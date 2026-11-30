@@ -36,10 +36,9 @@ _CACHE: dict = {}
 
 
 def diagnosis_module():
-    """python/docker_diagnosis.py (the table-driven classifier), found next to this package like python/docker_setup.py."""
-    folder = str(Path(__file__).resolve().parent.parent / "python")
-    if folder not in sys.path:
-        sys.path.insert(0, folder)
+    """python/docker_diagnosis.py (the table-driven classifier), found in the pipeline folder (plasbench/roots.py), like python/docker_setup.py."""
+    from . import roots
+    roots.ensure_python_on_path()
     import docker_diagnosis
     return docker_diagnosis
 
@@ -51,9 +50,8 @@ def diagnose(text, context=None) -> dict:
 def detected_environment():
     """docker_setup.detect_environment() (reads files and the environment only), or {} when it cannot be read."""
     try:
-        folder = str(Path(__file__).resolve().parent.parent / "python")
-        if folder not in sys.path:
-            sys.path.insert(0, folder)
+        from . import roots
+        roots.ensure_python_on_path()
         import docker_setup
         return docker_setup.detect_environment()
     except Exception:  # noqa: BLE001 - advice only; the checks do not depend on it

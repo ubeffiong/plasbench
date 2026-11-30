@@ -7,8 +7,7 @@ The window renders one form per command from this description, generated from th
 from __future__ import annotations
 
 import argparse
-import contextlib
-import io
+import threading
 from pathlib import Path
 
 from . import ui_help
@@ -42,12 +41,10 @@ def _options_for(dest):
     key = ARG_SETTINGS.get(dest)
     if not key:
         return None
-    import sys
-    python_dir = str(Path(__file__).resolve().parent.parent / "python")
-    if python_dir not in sys.path:
-        sys.path.insert(0, python_dir)
+    from . import roots
+    roots.ensure_python_on_path()
     import setting_options
-    return setting_options.load(Path(__file__).resolve().parent.parent).get(key)
+    return setting_options.load(roots.project_root()).get(key)
 
 
 ALIASES = {"meta": "metagenomics", "beta": "metagenomics", "rebuild-report": "regenerate-visuals"}
@@ -164,16 +161,46 @@ def schema():
             "page_help": {k: ui_help.page_tip(v) for k, v in ui_help.PAGE.items()}}
 
 
+class _Refused(Exception):
+    """A command line the parser refused (or `-h`): raised by the quiet parsers instead of exiting or printing."""
+
+    def __init__(self, message="", code=2):
+        super().__init__(message)
+        self.message, self.code = message, code
+
+
+def _quiet(parser):
+    """Make `parser` and every sub-parser report instead of printing or exiting: error() and exit() raise _Refused and nothing is written to sys.stdout / sys.stderr. This replaces
+    redirecting the process-wide streams, which is not safe when several request threads validate at once (one thread's output went into another's buffer, or stayed redirected)."""
+    def error(message):
+        raise _Refused(f"{parser.prog}: error: {message}", 2)
+
+    def exit_(status=0, message=None):
+        raise _Refused(message or "", status)
+    parser.error, parser.exit = error, exit_
+    parser._print_message = lambda *a, **k: None
+    for action in parser._actions:
+        for sub in (getattr(action, "choices", None) or {}).values() if isinstance(getattr(action, "choices", None), dict) else ():
+            _quiet(sub)
+    return parser
+
+
+_PARSER: list = []
+_PARSER_LOCK = threading.Lock()
+
+
 def validate_argv(argv):
-    """Parse a command line exactly as `plasbench` would. Returns (ok, message)."""
-    parser = build_parser()
-    err = io.StringIO()
-    try:
-        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
-            parser.parse_args(list(argv))
-    except SystemExit as exc:
-        if exc.code in (0, None):
-            return True, ""
-        message = err.getvalue().strip().splitlines()
-        return False, message[-1] if message else "invalid command line"
+    """Parse a command line exactly as `plasbench` would. Returns (ok, message). The parser is built once and reused (under a lock); no global stream is touched."""
+    with _PARSER_LOCK:
+        if not _PARSER:
+            _PARSER.append(_quiet(build_parser()))
+        try:
+            _PARSER[0].parse_args(list(argv))
+        except _Refused as exc:
+            if exc.code in (0, None):
+                return True, ""
+            message = (exc.message or "").strip().splitlines()
+            return False, message[-1] if message else "invalid command line"
+        except SystemExit as exc:   # a custom action that exits by itself
+            return (True, "") if exc.code in (0, None) else (False, "invalid command line")
     return True, ""
