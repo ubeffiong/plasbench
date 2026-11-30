@@ -24,6 +24,7 @@ Standard library only; Python 3.9 compatible.
 """
 from __future__ import annotations
 
+import datetime
 import email.utils
 import hashlib
 import http.client
@@ -109,9 +110,15 @@ class Fatal(OSError):
 
 
 class Throttled(OSError):
-    def __init__(self, message, wait=0.0):
+    forbidden = False       # True for HTTP 403: tolerated briefly (ENA has answered a ranged request with 403 once), never for 8 x 300 s
+
+    def __init__(self, message, wait=0.0, forbidden=False):
         super().__init__(message)
         self.wait = wait
+        self.forbidden = forbidden
+
+
+FORBIDDEN_RETRIES = 3       # consecutive 403s on one chunk before the download gives up
 
 
 # --- connection budget -----------------------------------------------------------------------------------------------------------
@@ -133,6 +140,7 @@ class Budget:
         self.peak = 0
         self.owners = {}
         self.reduced_from = None
+        self._memo_checked = time.time()
         remembered = self._read_memo()
         if remembered and remembered < self.limit:
             self.limit = remembered
@@ -146,6 +154,19 @@ class Budget:
         except (OSError, ValueError, TypeError, AttributeError):
             pass
         return None
+
+    MEMO_REREAD_SECONDS = 20.0
+
+    def _refresh_memo(self):
+        """Another parallel download of the same run set may have lowered the shared budget memo after this process started: pick that up every few seconds."""
+        now = time.time()
+        if not self.memo_path or now - self._memo_checked < self.MEMO_REREAD_SECONDS:
+            return
+        self._memo_checked = now
+        remembered = self._read_memo()
+        if remembered and remembered < self.limit:
+            log(f"another download lowered the shared connection budget: {self.limit} -> {remembered}")
+            self.limit = remembered
 
     def register(self, owner):
         with self.cond:
@@ -166,6 +187,7 @@ class Budget:
             while True:
                 if stop is not None and stop.is_set():
                     return False
+                self._refresh_memo()
                 mine = self.owners.get(owner, 0)
                 if self.active < self.limit and mine < min(self.share(), cap or 10 ** 6):
                     self.owners[owner] = mine + 1
@@ -333,6 +355,8 @@ def write_progress_file(path, run, snap, line, sample=""):
             time.sleep(0.02)
         except OSError:
             return
+    if fd is None:          # the lock was never obtained (another writer holds it): skip this update rather than race it; the next one (2 s later) carries the state
+        return
     try:
         data = {}
         try:
@@ -481,8 +505,10 @@ def parse_retry_after(value):
         return float(value)
     try:
         when = email.utils.parsedate_to_datetime(value)
+        if when.tzinfo is None:          # "-0000" or a zone-less date parses as naive: HTTP dates are UTC, not local time
+            when = when.replace(tzinfo=datetime.timezone.utc)
         return max(0.0, when.timestamp() - time.time())
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 0.0
 
 
@@ -495,7 +521,8 @@ def open_range(url, start, end, timeout):
         code = exc.code
         if code in (429, 503, 403):
             # 403 is treated like a throttle, not as fatal: during testing ENA answered a plain ranged request with 403 Forbidden once and with 206 a few seconds later.
-            raise Throttled(f"HTTP {code} from the server", parse_retry_after(exc.headers.get("Retry-After") if exc.headers else ""))
+            # It is only retried FORBIDDEN_RETRIES times (see worker), so a real refusal does not hold the run for hours.
+            raise Throttled(f"HTTP {code} from the server", parse_retry_after(exc.headers.get("Retry-After") if exc.headers else ""), forbidden=(code == 403))
         if code == 416:
             raise RemoteChanged(f"the server says the requested range {start}-{end} is outside the file (HTTP 416): the file has changed")
         if code in (400, 401, 404, 410):
@@ -691,6 +718,9 @@ class Chunked:
                 return
             except Throttled as exc:
                 self.progress.retries += 1
+                if exc.forbidden and attempts.get(index, 0) + 1 > FORBIDDEN_RETRIES:
+                    self._fail(Fatal(f"{self.name}: the server keeps answering HTTP 403 Forbidden ({FORBIDDEN_RETRIES} retries); giving up instead of waiting for hours"))
+                    return
                 self.budget.reduce(str(exc))
                 wait = min(self.cfg["retry_after_max"], max(exc.wait, self._backoff(attempts.get(index, 0) + 1)))
                 log(f"{self.name}: the server asked for a pause ({exc}); waiting {wait:.0f} s, then retrying chunk {index + 1} of {self.n_chunks()}")

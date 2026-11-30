@@ -37,6 +37,7 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from validate_cohort import derive_truth_technology  # noqa: E402
+import ncbi_client  # noqa: E402
 from plasbench_common import net_require  # noqa: E402
 from truth_provenance import classify_method  # noqa: E402
 
@@ -51,31 +52,12 @@ EVIDENCE = ("single replicon in the deposited RefSeq complete assembly; absence 
 AUDIT_COLUMNS = ["organism", "accession", "biosample", "outcome", "reason"]
 
 
-class Ncbi:
-    def __init__(self, email, api_key, pause=None):
-        self.email, self.key = email, api_key
-        self.pause = pause if pause is not None else (0.11 if api_key else 0.35)
-        self.last = 0.0
+class Ncbi(ncbi_client.Client):
+    """The shared paced, retrying NCBI client (python/ncbi_client.py): E-utilities get the API key as a query parameter, Datasets as an `api-key` header,
+    Retry-After is honoured, and a 404/400 is raised at once instead of retried."""
 
-    def get(self, url, params=None, headers=None, as_json=True):
-        if params:
-            url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
-        hdrs = {"User-Agent": "PlasBench negative-control discovery"}
-        if self.key:
-            hdrs["api-key"] = self.key
-        hdrs.update(headers or {})
-        for attempt in range(5):
-            wait = self.pause - (time.time() - self.last)
-            if wait > 0:
-                time.sleep(wait)
-            self.last = time.time()
-            try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers=hdrs), timeout=60) as response:
-                    payload = response.read().decode("utf-8")
-                return json.loads(payload) if as_json else payload
-            except Exception:
-                time.sleep(2 + 3 * attempt)
-        raise RuntimeError(f"NCBI request failed: {url[:120]}")
+    def __init__(self, email, api_key, pause=None):
+        super().__init__(email, api_key, pause, user_agent="PlasBench negative-control discovery")
 
     def complete_genomes(self, taxon, max_pages):
         base = f"https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/{taxon}/dataset_report"
@@ -93,12 +75,12 @@ class Ncbi:
 
     def runs_for_biosample(self, biosample):
         found = self.get("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
-                         {"db": "sra", "term": f"{biosample}[BioSample]", "retmax": 50, "retmode": "json", "email": self.email, "tool": "plasbench"})
+                         {"db": "sra", "term": f"{biosample}[BioSample]", "retmax": 50, "retmode": "json"})
         ids = found.get("esearchresult", {}).get("idlist", [])
         if not ids:
             return []
         text = self.get("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
-                        {"db": "sra", "id": ",".join(ids), "rettype": "runinfo", "retmode": "text", "email": self.email, "tool": "plasbench"}, as_json=False)
+                        {"db": "sra", "id": ",".join(ids), "rettype": "runinfo", "retmode": "text"}, as_json=False)
         return list(csv.DictReader(text.splitlines()))
 
 
@@ -230,7 +212,7 @@ def main():
         for item in args.taxon:
             name, _, tid = item.partition("=")
             taxa.append((name, int(tid)))
-    ncbi = Ncbi(os.environ.get("NCBI_EMAIL") or "plasbench@example.org", os.environ.get("NCBI_API_KEY"))
+    ncbi = Ncbi(ncbi_client.contact_email(), os.environ.get("NCBI_API_KEY"))     # no made-up address: omitted (with one warning) when NCBI_EMAIL is not set
     audit = []
     chosen = discover(ncbi, taxa, args.per_species, args.per_bioproject, args.max_pages, audit)
     rows = write_outputs(chosen, audit, args.out, args.audit, args.per_species, args.per_bioproject)

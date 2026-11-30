@@ -34,6 +34,8 @@ import urllib.request
 from collections import OrderedDict
 from pathlib import Path
 
+import ncbi_client
+
 DIR = Path(__file__).resolve().parent.parent / "cohorts" / "candidates"
 PLSMD_RAW = DIR / "plsmd2026_supplementary_table_1_raw.tsv"
 MOB_RAW = DIR / "mobsuite2018_table_s1_raw.tsv"
@@ -100,8 +102,7 @@ def fetch_ena(runs, out_path, batch=40):
                                        "fields": ",".join(ENA_FIELDS), "format": "tsv",
                                        "limit": "0"}).encode()
         req = urllib.request.Request("https://www.ebi.ac.uk/ena/portal/api/search", data=data)
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            text = resp.read().decode("utf-8")
+        text = ncbi_client.fetch(req, 120, 4, "ENA portal search", parse=lambda b: b.decode("utf-8"))    # retries 429/5xx honouring Retry-After; a 400/404 is raised at once
         rows.extend(csv.DictReader(text.splitlines(), delimiter="\t"))
         time.sleep(0.5)
     with open(out_path, "w", newline="", encoding="utf-8") as handle:

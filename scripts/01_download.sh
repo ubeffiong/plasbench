@@ -106,7 +106,8 @@ preserve_downloads() {
         [[ -s "$sdir/$f" ]] && files+=("$f")
     done
     [[ ${#files[@]} -gt 0 ]] || return 0
-    (cd "$sdir" && sha256sum "${files[@]}" > downloads.sha256)
+    (cd "$sdir" && sha256sum "${files[@]}" > downloads.sha256) || return 0
+    write_download_stat "$sdir"
     chmod 0444 "$sdir/${sra}_1.fastq.gz" "$sdir/${sra}_2.fastq.gz" 2>/dev/null || true   # read-only, and never executable: a Windows drive seen from WSL reports every file as 0755, which chmod a-w turned into r-xr-xr-x
 }
 # Are the reads on disk valid for the READ_DEPTH_CAP_X of THIS run? (python/depth_cap.py decide.) Whole files are always kept, even when a cap is now set (never deleted or shrunk);
@@ -126,16 +127,63 @@ reads_state_ok() {
     fi
     return 0
 }
-# 0 when every file in the manifest still matches (or there is no manifest yet).
+# "size mtime" of a file (GNU stat, then BSD stat); empty when it cannot be read.
+file_stat() { stat -c '%s %Y' "$1" 2>/dev/null || stat -f '%z %m' "$1" 2>/dev/null || true; }
+# downloads.stat records the size and mtime of every file in downloads.sha256 at the moment it was hashed, so a later check can skip re-reading
+# gigabytes of FASTQ (the manifest used to be hashed three times per sample) when nothing about a file has changed.
+write_download_stat() {
+    local sdir="$1" line name st
+    [[ -s "$sdir/downloads.sha256" ]] || { rm -f "$sdir/downloads.stat"; return 0; }
+    while IFS= read -r line; do
+        name="${line#*[[:space:]]}"; name="${name#[ *]}"
+        st="$(file_stat "$sdir/$name")"
+        [[ -n "$st" ]] && printf '%s\t%s\n' "$name" "$st"
+    done < "$sdir/downloads.sha256" > "$sdir/downloads.stat.tmp" 2>/dev/null
+    mv -f "$sdir/downloads.stat.tmp" "$sdir/downloads.stat" 2>/dev/null || true
+}
+# 0 when every file in the manifest was recorded with the size and mtime it has now.
+download_stat_matches() {
+    local sdir="$1" name size mtime st n=0
+    [[ -s "$sdir/downloads.stat" && -s "$sdir/downloads.sha256" ]] || return 1
+    while IFS=$'\t' read -r name st; do
+        [[ -n "$name" ]] || continue
+        [[ "$(file_stat "$sdir/$name")" == "$st" ]] || return 1
+        n=$((n + 1))
+    done < "$sdir/downloads.stat"
+    [[ "$(grep -c . "$sdir/downloads.sha256")" -eq "$n" ]]
+}
+# 0 when the files on disk are intact. With a manifest: unchanged size+mtime is accepted without re-hashing, anything else is checked with SHA-256 (and the stat record
+# refreshed on success). WITHOUT a manifest nothing vouches for the files, so a gzip is at least test-decoded (gzip -t): a half-written .gz must not count as valid.
 verify_downloads() {
-    local sdir="$1"
-    [[ -s "$sdir/downloads.sha256" ]] || return 0
-    (cd "$sdir" && sha256sum --quiet -c downloads.sha256 > /dev/null 2>&1)
+    local sdir="$1" f
+    if [[ ! -s "$sdir/downloads.sha256" ]]; then
+        for f in "$sdir"/*.fastq.gz; do
+            [[ -e "$f" ]] || continue
+            gzip -t "$f" > /dev/null 2>&1 || return 1
+        done
+        return 0
+    fi
+    download_stat_matches "$sdir" && return 0
+    (cd "$sdir" && sha256sum --quiet -c downloads.sha256 > /dev/null 2>&1) || return 1
+    write_download_stat "$sdir"
+    return 0
+}
+# Compress FASTQ file $1 to $1.gz through a temp name and a rename, so an interrupted run never leaves a short .gz under the final name; removes $1 only after the .gz tests clean.
+compress_fastq() {
+    local f="$1" tmp="$1.gz.tmp"
+    [[ -f "$f" ]] || return 0
+    if { pigz -c "$f" > "$tmp" 2>/dev/null || gzip -c "$f" > "$tmp" 2>/dev/null; } && gzip -t "$tmp" > /dev/null 2>&1 && mv -f "$tmp" "$f.gz"; then
+        rm -f "$f"
+    else
+        rm -f "$tmp"
+        return 1
+    fi
 }
 
 # Paired FASTQ for one run from ENA (python/fetch_ena_reads.py: chunked and resumable, MD5-checked, the read-depth cap applies; see READ_DEPTH_CAP_X).
 # Every attempt is APPENDED to logs/<sample>.ena.log under a header with its number and time, so the message of an earlier failure is never overwritten.
-# Returns 0 when the reads are in place, 4 when ENA has no usable paired FASTQ for the run, 1 for any other failure (finished chunks stay on disk for the next attempt).
+# Returns 0 when the reads are in place, 4 when ENA has no usable paired FASTQ for the run, 5 when ENA could not be asked (a transient failure that outlived the lookup's retries:
+# nothing is known about the run), 1 for any other failure (finished chunks stay on disk for the next attempt).
 fetch_from_ena() {
     local sample="$1" run="$2" sdir="$3" ref="${5:-}"   # $4 (the size to download) is no longer needed: the downloader reports its own totals
     local interval="${DOWNLOAD_PROGRESS_SECONDS:-30}" waited=0 pid rc attempt logf="$LOG_DIR/${sample}.ena.log"
@@ -167,6 +215,10 @@ fetch_from_ena() {
     if [[ "$rc" -eq 4 ]]; then
         log "  ENA has no usable paired FASTQ for $run"
         return 4
+    fi
+    if [[ "$rc" -eq 5 ]]; then
+        warn "ENA could not be reached to look up $run (a temporary failure after retries, not a fact about the run): $(grep -v '^[[:space:]]*$' "$logf" | tail -n 1 | cut -c1-200)"
+        return 5
     fi
     warn "ENA download failed for $sample ($run), attempt $attempt: $(grep -v '^[[:space:]]*$' "$logf" | tail -n 1 | cut -c1-200). Chunks already downloaded are kept and the next attempt resumes from them; every attempt is in $logf"
     return 1
@@ -400,6 +452,8 @@ download_sample() {
             if [[ -z "$VIA" ]]; then
                 if [[ "$ENA_RC" -eq 4 ]]; then
                     log "  ENA has no paired FASTQ for $SRA: using the SRA Toolkit (prefetch, fasterq-dump)"
+                elif [[ "$ENA_RC" -eq 5 ]]; then
+                    log "  ENA could not be reached for $SRA (temporary, after retries; the run itself is fine): trying the SRA Toolkit (prefetch, fasterq-dump)"
                 else
                     log "  ENA failed for $SRA after its retries: trying the SRA Toolkit (prefetch, fasterq-dump)"
                 fi
@@ -435,8 +489,8 @@ download_sample() {
                 return 0
             fi
             # compress
-            [[ -f "$SDIR/${SRA}_1.fastq" ]] && pigz -f "$SDIR/${SRA}_1.fastq" 2>/dev/null || gzip -f "$SDIR/${SRA}_1.fastq" 2>/dev/null || true
-            [[ -f "$SDIR/${SRA}_2.fastq" ]] && pigz -f "$SDIR/${SRA}_2.fastq" 2>/dev/null || gzip -f "$SDIR/${SRA}_2.fastq" 2>/dev/null || true
+            compress_fastq "$SDIR/${SRA}_1.fastq" || true
+            compress_fastq "$SDIR/${SRA}_2.fastq" || true
             rm -rf "${SDIR:?}/${SRA:?}"   # remove .sra cache dir
             if [[ ! -s "$R1" || ! -s "$R2" ]]; then
                 warn "paired FASTQ not produced for $SRA (single-end run?); skipping $SAMPLE"
@@ -487,7 +541,7 @@ download_sample() {
             # writes <RUN>.fastq directly. Rename into the fixed
             # $LONG_READS_FILE location every long-read/hybrid tool expects.
             if [[ -f "$SDIR/${LONG_READ_SRA_RUN}.fastq" ]]; then
-                pigz -f "$SDIR/${LONG_READ_SRA_RUN}.fastq" 2>/dev/null || gzip -f "$SDIR/${LONG_READ_SRA_RUN}.fastq" 2>/dev/null || true
+                compress_fastq "$SDIR/${LONG_READ_SRA_RUN}.fastq" || true
                 mv -f "$SDIR/${LONG_READ_SRA_RUN}.fastq.gz" "$LONG_READS"
             fi
             rm -rf "${SDIR:?}/${LONG_READ_SRA_RUN:?}"

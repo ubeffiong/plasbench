@@ -20,37 +20,7 @@ from plasbench_common import net_explain, net_require
 
 
 LOCK_SCHEMA_VERSION = "1.1"
-RETRYABLE_STATUS = (429, 500, 502, 503, 504)
-# A dropped keep-alive surfaces as http.client.RemoteDisconnected, which is not a
-# URLError; without it here a single flaky connection discards a whole cohort run.
-TRANSIENT = (URLError, TimeoutError, ConnectionError, http.client.HTTPException,
-             json.JSONDecodeError, UnicodeDecodeError)
-
-
-def request_interval(api_key=None):
-    """Seconds to pause between per-record NCBI request bursts.
-
-    NCBI allows 3 requests/second without an API key and 10 with one. Each
-    cohort record costs several requests, so callers that loop over records
-    must pace themselves rather than rely on 429 retry to absorb the overrun.
-    """
-    return 0.11 if api_key else 0.34
-
-
-def fetch(request, timeout=30, retries=4, label="NCBI request", parse=None):
-    """Read a URL with bounded retry across HTTP and connection-level failures."""
-    for attempt in range(retries):
-        try:
-            with urlopen(request, timeout=timeout) as response:
-                payload = response.read()
-            return parse(payload) if parse else payload
-        except (HTTPError, *TRANSIENT) as exc:
-            fatal = isinstance(exc, HTTPError) and exc.code not in RETRYABLE_STATUS
-            if attempt == retries - 1 or fatal:
-                raise ValueError(f"{label} failed after {attempt + 1} attempt(s): {exc}") from exc
-            retry_after = exc.headers.get("Retry-After") if isinstance(exc, HTTPError) else None
-            time.sleep(float(retry_after) if retry_after and retry_after.isdigit()
-                       else min(30, 2 ** attempt + random.random()))
+from ncbi_client import RETRYABLE_STATUS, TRANSIENT, fetch, request_interval  # noqa: E402,F401  (one retry/pacing helper; re-exported for the other cohort tools)
 
 
 REQUIRED = ("sample_id", "assembly_accession", "sra_run", "organism", "truth_technology",
