@@ -50,7 +50,8 @@ def _candidates():
 
     # plasbench/tools.py -> plasbench/ -> repository root. This is the case
     # where PlasBench is run straight from a checkout without installing.
-    yield Path(__file__).resolve().parent.parent, "source checkout"
+    from . import roots
+    yield roots.project_root(), "PlasBench folder (plasbench/roots.py)"
 
     # Finally the working directory: after `pip install .` inside an unpacked
     # release archive, the package lives in site-packages while the pipeline is

@@ -38,6 +38,26 @@ from .terminal import Terminal, TerminalError
 from .sessionlog import SessionLog, describe as describe_event
 
 TOKEN = secrets.token_urlsafe(24)
+NONCES: dict = {}                 # single-use, short-lived opening links: nonce -> expiry (the browser command line carries one of these, never TOKEN)
+NONCE_SECONDS = 60.0
+NONCE_LOCK = threading.Lock()
+
+
+def mint_nonce() -> str:
+    """A one-time key good for NONCE_SECONDS, for the address handed to a browser. Visiting `/?n=<nonce>` swaps it for the cookie and redirects to the page; it works once."""
+    now = time.time()
+    with NONCE_LOCK:
+        for k in [k for k, t in NONCES.items() if t < now]:
+            NONCES.pop(k, None)
+        n = secrets.token_urlsafe(18)
+        NONCES[n] = now + NONCE_SECONDS
+        return n
+
+
+def consume_nonce(n: str) -> bool:
+    with NONCE_LOCK:
+        t = NONCES.pop(n, None)
+    return bool(t) and t >= time.time()
 PAGE_FILE = Path(__file__).resolve().parent / "data" / "ui.html"
 WINDOWS = windowlife.Registry()   # window stability: the windows that pinged recently
 REOPEN_LIMIT = windowlife.RateLimit()   # /api/reopen helps at most once per 10 s
@@ -891,6 +911,16 @@ def _is_own_process(pid) -> bool:
     return hasattr(os, "getpgrp") and pid == os.getpgrp()
 
 
+JOB_ID_RE = re.compile(r"\d{8}-\d{6}-[0-9a-f]{6}")   # what Jobs._launch makes; anything else in a URL is never a job (it would become part of a file path)
+
+
+def valid_job_id(job_id) -> str:
+    """The job id when it has the exact shape Jobs._launch gives, otherwise KeyError (a URL segment containing dots and slashes must never reach a file path)."""
+    if not isinstance(job_id, str) or not JOB_ID_RE.fullmatch(job_id):
+        raise KeyError(job_id)
+    return job_id
+
+
 class Jobs:
     """Each job is one `plasbench` command, started through the detached runner (plasbench/jobrunner.py), so it outlives this server.
 
@@ -1199,6 +1229,10 @@ class Jobs:
                 pass
             if save:
                 self._save()
+        try:
+            os.unlink(self._paths(job_id)["input"])   # typed answers (some are secrets) are not kept once the run has ended
+        except OSError:
+            pass
         if code not in (0, None):
             # Never end silently: the console's last line says how and why the command stopped.
             from .exitcodes import explain, is_informational
@@ -1268,7 +1302,7 @@ class Jobs:
         state = jobrunner.run_state(str(self.dir), job_id)
         if state["runner_alive"] or not state["group_alive"]:
             return
-        stopped = jobrunner.kill_group(state["pgid"])
+        stopped = jobrunner.kill_group(state["pgid"], start=state.get("pgid_start"))
         self._append_log(job_id, "\n[PlasBench] The runner was killed but its command was still running: " +
                          ("its processes were stopped.\n" if stopped else f"some processes of group {state['pgid']} could not be stopped; Resume stays unavailable until they are gone.\n"))
         session_log().event("job_orphans_stopped", job=job_id, group=state["pgid"], stopped=stopped)
@@ -1407,6 +1441,7 @@ class Jobs:
             raise ValueError("one line at a time")
         if len(text) > 4096:
             raise ValueError("answer too long")
+        valid_job_id(job_id)
         job = self.jobs.get(job_id)
         if not job or job["state"] != "running" or not self._alive(job):
             raise ValueError("this job is not running")
@@ -1426,9 +1461,14 @@ class Jobs:
         threading.Thread(target=jobrunner.stop_job_container, args=(str(self.dir), job_id), daemon=True).start()   # a Docker run: stop its container too
         if not pid or _is_own_process(pid):
             return   # never signal this very process (or its group): a stale or foreign record that names our own pid must not make a window kill itself
+        if not jobrunner.same_process(pid, info.get("runner_start")):
+            # the runner is gone (or its number was handed to an unrelated program): never signal it. The command may still be going, though: its recorded group is stopped below.
+            if info.get("pgid") and os.name != "nt":
+                threading.Thread(target=jobrunner.kill_group, args=(info["pgid"],), kwargs={"start": info.get("child_start")}, daemon=True).start()
+            return
         if info.get("pgid") and os.name != "nt":
             # the command is in its own process group: stop it (and everything it started) even if the runner is already gone
-            threading.Thread(target=jobrunner.kill_group, args=(info["pgid"],), daemon=True).start()
+            threading.Thread(target=jobrunner.kill_group, args=(info["pgid"],), kwargs={"start": info.get("child_start")}, daemon=True).start()
         if os.name == "nt":
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True)
         else:
@@ -1441,6 +1481,7 @@ class Jobs:
                     pass
 
     def cancel(self, job_id: str) -> dict:
+        valid_job_id(job_id)
         with self.lock:
             job = self.jobs.get(job_id)
             if not job or job["state"] not in ("running", "cancelling"):
@@ -1455,6 +1496,7 @@ class Jobs:
     def resume(self, job_id: str) -> dict:
         """Start the same command again for a run that failed, was interrupted or was cancelled. Finished work is reused (docs/SCIENTIFIC_GUIDE.md: an interrupted run resumes), so this
         picks up where it stopped. The new job is linked to the old one both ways."""
+        valid_job_id(job_id)
         job = self.jobs.get(job_id)
         if not job:
             raise KeyError(job_id)
@@ -1484,6 +1526,7 @@ class Jobs:
 
     # -- reading -----------------------------------------------------------------------------------------------
     def get(self, job_id: str, offset: int = 0) -> dict:
+        valid_job_id(job_id)
         job = self.jobs.get(job_id)
         if not job:
             raise KeyError(job_id)
@@ -1646,6 +1689,9 @@ class Jobs:
         return out
 
     def delete(self, job_id: str):
+        valid_job_id(job_id)
+        if job_id not in self.jobs and not os.path.exists(self._meta_path(job_id)):
+            raise KeyError(job_id)
         with self.lock:
             job = self.jobs.get(job_id)
             if job and job["state"] in ("running", "cancelling"):
@@ -2234,8 +2280,9 @@ def make_handler(project: Project, jobs: Jobs):
             if not REOPEN_LIMIT.allow():
                 return {"ok": False, "opened": False, "message": "PlasBench was just asked to open a window. Wait a few seconds."}
             from . import appwindow
-            url = f"http://127.0.0.1:{self.server.server_address[1]}/?t={quote(TOKEN)}"
-            threading.Thread(target=lambda: appwindow.open_app_window(url, UI_HOME / "app-window", False, seen=lambda since: PAGE_SEEN["t"] > since), daemon=True).start()
+            port = self.server.server_address[1]
+            threading.Thread(target=lambda: appwindow.open_app_window(lambda: f"http://127.0.0.1:{port}/?n={mint_nonce()}", UI_HOME / "app-window", False, seen=lambda since: PAGE_SEEN["t"] > since,
+                                                                     manual_url=f"http://127.0.0.1:{port}/"), daemon=True).start()
             return {"ok": True, "opened": True, "message": "Opening the current PlasBench window. Close this old one."}
 
         def same_origin(self):
@@ -2264,6 +2311,17 @@ def make_handler(project: Project, jobs: Jobs):
                 return self.send(200, loadcache.memo(("png", path), __version__, lambda: desktop.png_bytes(64) if path == "/favicon.ico" else desktop.png_bytes(192)), "image/png", extra={"static": True})
             if path in ai_help.CALLBACK_PATHS:   # AI help sign-in: the provider sends the pop-up here; no key can be present (a cross-site redirect), so a one-time `state` is the guard (plasbench/ai_help.py)
                 return self.send(200, ai_help.handle_callback(ai_help.FLOWS, ai_help.Settings(project), q, path), "text/html; charset=utf-8")
+            if path == "/" and "n" in q:   # an opening link made by mint_nonce: single use; the key goes to the cookie, never into the address bar or the browser's command line
+                if consume_nonce(q["n"]):
+                    self.send_response(302)
+                    self.send_header("Location", "/")
+                    self.send_header("Set-Cookie", f"{self.cookie_name()}={TOKEN}; Path=/; SameSite=Strict; HttpOnly; Max-Age=2592000")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Referrer-Policy", "no-referrer")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                return self.send(403, KEY_PAGE.encode("utf-8"), "text/html; charset=utf-8")
             if not self.token_ok():
                 return self.send(403, KEY_PAGE.encode("utf-8"), "text/html; charset=utf-8")
             if path == "/":
@@ -2321,6 +2379,8 @@ def make_handler(project: Project, jobs: Jobs):
             if route == "docker/offer":      # "run in Docker instead": the docker probe runs in the background (loadcache.swr), never on the page-load path
                 return self.jsend(200, docker_offer_state(project.root))
             # ---- end native folder window ----
+            if route == "open-link":   # a single-use address for a browser to open (so the key is not put on its command line); see mint_nonce
+                return self.jsend(200, {"n": mint_nonce()})
             if route == "info":
                 info = project.info()
                 info["token_header"] = "X-PlasBench-Token"
@@ -2354,7 +2414,7 @@ def make_handler(project: Project, jobs: Jobs):
                 out["commands"] = {k: (v if v is not None else None) for k, v in netgate.NET_COMMANDS.items()}
                 out["subcommands"] = netgate.SUBCOMMAND_NET
                 out["forced_offline"] = netgate.forced_offline()
-                out["offline_install"] = netgate.offline_install_profiles()
+                out["offline_install"] = netgate.offline_install_profiles(project.root)
                 return self.jsend(200, out)
             if route == "github/account":
                 return self.jsend(200, ghsignin.account(github_cmd()))
@@ -3581,7 +3641,11 @@ def serve(root: Path, host: str = "127.0.0.1", port: int = 8770, open_browser: b
         print(f"PlasBench is already running: {existing}", flush=True)
         if open_browser:
             port = int(urlparse(existing).port or 0)
-            print(reuse_window(existing, lambda: appwindow.open_app_window(existing, UI_HOME / "app-window", tab, seen=lambda since: _page_seen_of(port)[2] > since)), flush=True)   # window stability
+            def link():
+                got = _call_old_server(existing, "open-link")   # the running server makes a single-use link; an older one has none, so its own address is used
+                base = existing.split("?", 1)[0]
+                return f"{base}?n={got['n']}" if isinstance(got, dict) and got.get("n") else existing
+            print(reuse_window(existing, lambda: appwindow.open_app_window(link, UI_HOME / "app-window", tab, seen=lambda since: _page_seen_of(port)[2] > since, manual_url=existing)), flush=True)   # window stability
         return
     # Every check and command started from the window finds the plasbench environment's tools, however the window was
     # started (a desktop icon does not run `conda activate`).
@@ -3591,6 +3655,8 @@ def serve(root: Path, host: str = "127.0.0.1", port: int = 8770, open_browser: b
             signal.signal(signal.SIGHUP, signal.SIG_IGN)
         except (ValueError, OSError):
             pass
+    from . import roots as _roots
+    _roots.set_active(root)
     project = Project(root)
     jobs = Jobs(project)
     handler = make_handler(project, jobs)
@@ -3620,8 +3686,9 @@ def serve(root: Path, host: str = "127.0.0.1", port: int = 8770, open_browser: b
     print(f"PlasBench {__version__} window: {url}", flush=True)
     print("Keep this running while you use the window; close it with Quit in the window, or Ctrl+C here.", flush=True)
     if open_browser:
-        threading.Timer(0.6, lambda: print("Opened: " + appwindow.open_app_window(url, UI_HOME / "app-window", tab, seen=lambda since: PAGE_SEEN["t"] > since),
-                                           flush=True)).start()
+        port = server.server_address[1]
+        threading.Timer(0.6, lambda: print("Opened: " + appwindow.open_app_window(lambda: f"http://127.0.0.1:{port}/?n={mint_nonce()}", UI_HOME / "app-window", tab,
+                                                                                  seen=lambda since: PAGE_SEEN["t"] > since, manual_url=url), flush=True)).start()
     try:
         failures = 0
         while True:   # an unexpected error in the accept loop must not take the window down with it

@@ -162,6 +162,13 @@ def ui_state_command(args, root, how) -> int:
     return 0
 
 
+def _expand_vars(value):
+    """$HOME, ${HOME} and other environment variables in a local.env value (HOME is the user's folder even where the variable is not set, as on Windows)."""
+    home = os.path.expanduser("~")
+    value = re.sub(r"\$\{HOME\}|\$HOME(?![A-Za-z0-9_])", lambda m: home, value)
+    return os.path.expandvars(value)
+
+
 def configured_data_dir(root):
     """Return the persistent data location configured by install.sh.
 
@@ -182,7 +189,8 @@ def configured_data_dir(root):
                 except ValueError:
                     break
                 if len(values) == 1:
-                    return Path(values[0]).expanduser()
+                    # install.sh writes values such as "$HOME/plasbench-data" (shlex does not expand variables): expand them as the Bash configuration does
+                    return Path(_expand_vars(values[0])).expanduser()
     return root / "data"
 
 
@@ -1299,6 +1307,10 @@ def main(argv=None):
     if args.command == "net":
         raise SystemExit(net_command(args))
     root, how, tried = roots.resolve(args.project_root)
+    roots.set_active(root)
+    from . import netcheck, netgate
+    if netcheck.refresh():
+        netgate.SERVICES = tuple(netcheck.SERVICES)
     if args.command == "ui-state":
         raise SystemExit(ui_state_command(args, root, how))
     if args.command == "stop":

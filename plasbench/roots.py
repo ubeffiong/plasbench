@@ -93,6 +93,39 @@ def resolve(explicit=None, cwd=None, env=None, package_file=None) -> tuple:
     return None, "", tried
 
 
+_ACTIVE: list = []
+
+
+def set_active(root) -> None:
+    """Remember the folder this process runs against (the CLI after it resolved --project-root, the window server at start), so every module that needs the pipeline tree asks
+    project_root() and gets the same answer. A pip install puts the package in site-packages, where `Path(__file__).parent.parent` is NOT the pipeline folder."""
+    _ACTIVE[:] = [Path(root)] if root else []
+
+
+def project_root(root=None) -> Path:
+    """The ONE place that says where the pipeline tree (scripts/, python/, config/, adapters/) is. In order: `root` when the caller has one, the folder set with set_active(), the
+    resolution of resolve() (PLASBENCH_HOME, the current folder, the install record, the imported checkout, ~/PlasBench). When nothing is a PlasBench folder it returns the checkout
+    the package sits in (the old behaviour), so a caller can still try its file and report it missing."""
+    if root:
+        return Path(root)
+    if _ACTIVE:
+        return _ACTIVE[0]
+    found = resolve()[0]
+    return Path(found) if found else Path(__file__).resolve().parent.parent
+
+
+def python_dir(root=None) -> Path:
+    return project_root(root) / "python"
+
+
+def ensure_python_on_path(root=None) -> str:
+    """Put <pipeline folder>/python on sys.path (once) and return it, so `import docker_setup` and the other pipeline modules work from an installed copy of the package."""
+    folder = str(python_dir(root))
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    return folder
+
+
 def not_found_message(tried) -> str:
     return ("plasbench could not find the PlasBench folder (the one with scripts/run_all.sh). Looked at: " + "; ".join(tried) + ".\n"
             "Fix it one of three ways:\n"

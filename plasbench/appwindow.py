@@ -110,13 +110,9 @@ def app_args(exe: str, url: str, geometry, profile: str) -> list:
 
 
 def _pid_alive(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except (PermissionError, OSError):
-        return True
-    return True
+    """One liveness check for the whole program (plasbench/jobrunner.py): os.kill(pid, 0) is not a probe on Windows, it terminates the process."""
+    from . import jobrunner
+    return jobrunner.pid_alive(pid)
 
 
 def _pid_is_browser(pid: int, profile: str) -> bool:
@@ -177,13 +173,18 @@ def _wait_for_page(seen, since: float, seconds: float) -> bool:
     return False
 
 
-def open_app_window(url: str, profile_dir: Path, tab: bool = False, seen=None, wait: float = 10.0) -> str:
+def open_app_window(url, profile_dir: Path, tab: bool = False, seen=None, wait: float = 10.0, manual_url: str = "") -> str:
     """Open the window; returns a short description of what was opened.
+
+    `url` may be a function that returns a fresh address each time it is called. The window server passes one that makes a single-use, short-lived link (webui.mint_nonce), so the
+    session key never appears on the browser's command line (any program of this user can read it there); `manual_url` is what the last line tells the user to open by hand.
 
     With `seen` (a function: has the page loaded since this time?) the window is VERIFIED, and a launch that did not produce a window is retried a different way instead of being
     repeated: 1. the app window, after clearing stale profile locks; 2. an app window with a fresh profile (a corrupt or locked profile cannot affect it); 3. the default browser in a
     tab. The last line of the answer says which one worked, or that none did, with the address to open by hand. Without `seen` (a test) it launches once, as before."""
     import time
+    make_url = url if callable(url) else (lambda: url)
+    manual_url = manual_url or (url if isinstance(url, str) else "")
     if not tab:
         exe, from_wsl = find_browser()
         if exe:
@@ -192,7 +193,7 @@ def open_app_window(url: str, profile_dir: Path, tab: bool = False, seen=None, w
             note = f" (cleared stale profile locks: {', '.join(cleared)})" if cleared else ""
             since = time.time()
             try:
-                _launch(exe, url, profile, from_wsl)
+                _launch(exe, make_url(), profile, from_wsl)
             except OSError:
                 note += " (the browser could not be started)"
             else:
@@ -203,19 +204,19 @@ def open_app_window(url: str, profile_dir: Path, tab: bool = False, seen=None, w
                 fresh = str(Path(profile_dir).parent / f"{Path(profile_dir).name}-{int(time.time())}")
                 since = time.time()
                 try:
-                    _launch(exe, url, fresh, False)
+                    _launch(exe, make_url(), fresh, False)
                     if seen is None or _wait_for_page(seen, since, wait):
                         return f"app window via {Path(exe).name} with a fresh profile" + note
                 except OSError:
                     pass
                 note += " (still no window; opening the default browser)"
             since = time.time()
-            webbrowser.open(url)
+            webbrowser.open(make_url())
             if seen is None or _wait_for_page(seen, since, 6.0):
                 return "default browser" + note
-            return f"NO WINDOW APPEARED{note}. Open this address in a browser: {url}"
+            return f"NO WINDOW APPEARED{note}. Open this address in a browser: {manual_url}"
     if _in_wsl() and shutil.which("wslview"):
-        subprocess.Popen(["wslview", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(["wslview", make_url()], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return "Windows default browser (wslview)"
-    webbrowser.open(url)
+    webbrowser.open(make_url())
     return "default browser"

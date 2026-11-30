@@ -350,11 +350,8 @@ SETTINGS = {
 # MultiQC versus the built-in QC panel: ONE text (python/multiqc_note.py), shown in the report's QC panel and PDF, here as the help of the MULTIQC_REPORT setting and
 # as REPORT_NOTES["qc"] for the window's Report-view / QC area.
 def _multiqc_text():
-    import sys
-    from pathlib import Path
-    folder = str(Path(__file__).resolve().parent.parent / "python")
-    if folder not in sys.path:
-        sys.path.insert(0, folder)
+    from . import roots
+    roots.ensure_python_on_path()
     try:
         import multiqc_note
         return multiqc_note.TITLE, multiqc_note.text()

@@ -77,6 +77,8 @@ def parse_command(cmd: str):
             return None, "it sets an environment variable"
         if ABS_PATH.match(tok) or any(p == ".." for p in re.split(r"[\\/]", tok)):
             return None, "it uses an absolute or parent-folder path (use a path inside the study or project folder)"
+        if re.match(r"^-[A-Za-z]", tok) and len(tok) > 2 and (ABS_PATH.match(tok[2:]) or ".." in re.split(r"[\\/]", tok[2:])):   # -o/etc/x: the value is attached to a short option
+            return None, "it points outside the project folder"
         opt, _, value = tok.partition("=")
         if opt == "--project-root" or (value and (ABS_PATH.match(value) or ".." in re.split(r"[\\/]", value))):
             return None, "it points outside the project folder"

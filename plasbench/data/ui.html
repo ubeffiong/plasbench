@@ -1526,6 +1526,8 @@ if (location.search) history.replaceState(null, "", location.pathname + location
 const S = {info:null, schema:null, env:null, tools:null, user:null, settings:null, cohorts:null, runs:null, jobs:[], docs:null,
            cmd:{name:null, sub:null, values:{}}, wiz:{step:0, values:{}, source:"demo"}, consJob:null, consOffset:0, follow:true};
 const $ = (s, el=document) => el.querySelector(s), $$ = (s, el=document) => [...el.querySelectorAll(s)];
+/* An address from server data goes into href only when it is http(s) or relative: javascript:, data: and the like become "#". Always used together with esc(). */
+const safeUrl = u => { const t = String(u ?? "").replace(/[\u0000-\u0020\u007f-\u009f]/g, ""); /* browsers ignore tabs and newlines inside a scheme */ return (/^https?:\/\//i.test(t) || /^(?![A-Za-z][A-Za-z0-9+.-]*:)/.test(t)) && !/^\/\//.test(t) ? t : "#"; };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* A value for use as an argument inside an inline handler: onclick="fn(${jsq(x)})".
    esc() alone is NOT enough there: the browser decodes &#39; back to ' before the script is parsed, so a name containing '); breaks out of the string.
@@ -3145,7 +3147,7 @@ function updRender() {
       const size = c.asset && c.asset.size != null ? ` (${fmtSize(c.asset.size)})` : "";
       html += `<div class="note" style="margin-top:8px">${icon("info", "ico")}<div><b>PlasBench ${esc(c.latest)} is available</b>${size}.
         ${c.notes && c.notes.length ? `<div class="small" style="margin-top:6px"><b>What's new</b></div><ul class="small updnotes">${c.notes.map(n => `<li>${esc(n.replace(/^- /, ""))}</li>`).join("")}</ul>` : ""}
-        ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Full release notes on GitHub</a>` : ""}</div></div>`;
+        ${c.url ? `<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer">Full release notes on GitHub</a>` : ""}</div></div>`;
     } else if (c.relation === "same") html += `<div class="note" style="margin-top:8px">${icon("check", "ico")}<div>PlasBench ${esc(c.current || d.current)} is the latest release.</div></div>`;
     else if (c.relation === "older") html += `<div class="note" style="margin-top:8px">${icon("info", "ico")}<div>This installation (${esc(d.current)}) is newer than the latest published release (${esc(c.latest)}). Nothing to install.</div></div>`;
   } else if (!c.checked && !c.error) html += `<div class="note" style="margin-top:8px">${icon("info", "ico")}<div>PlasBench has not looked for a newer release yet. Press Check for updates.</div></div>`;
@@ -3654,8 +3656,8 @@ async function dockerInstall() {
   let st = DK.state && !DK.state.pending ? DK.state : await dockerLoad(false);
   if (!st || st.pending) return toast("PlasBench is still looking at Docker; try again in a moment.", "");
   if (st.state === "ready") return toast(`${st.title} Nothing to install.`, "ok");
-  const p = st.plan || {}, links = (p.links || []).map(l => `<li><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join("");
-  const licence = p.licence ? `<p class="small"><b>Licence.</b> ${esc(p.licence.replace(/ https?:\/\/\S+$/, ""))} <a href="${esc(st.licence_url)}" target="_blank" rel="noopener">Docker subscription terms</a>. PlasBench cannot accept them for you.</p>` : "";
+  const p = st.plan || {}, links = (p.links || []).map(l => `<li><a href="${esc(safeUrl(l[1]))}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join("");
+  const licence = p.licence ? `<p class="small"><b>Licence.</b> ${esc(p.licence.replace(/ https?:\/\/\S+$/, ""))} <a href="${esc(safeUrl(st.licence_url))}" target="_blank" rel="noopener">Docker subscription terms</a>. PlasBench cannot accept them for you.</p>` : "";
   if (p.runs) {         // winget / Homebrew: consent to start the installer; the operating system asks for its own approval
     const x = await modalDialog({title: "Install Docker?", wide: true, buttons: [{id: "cancel", label: "Cancel"}, {id: "ok", label: "Install Docker", primary: true}],
       facts: [["What will run", p.runs.join(" ")], ["Who elevates", p.who_elevates], ["Internet", (p.internet || []).length ? "Needed (" + p.internet.join(", ") + ")" : "Not needed"], ["Size", p.size || "not measured"], ["Time", "not measured"]],
@@ -6730,7 +6732,7 @@ function aiRender() {
   if (!st.consent) {
     html += `<div class="aicard"><h4>Before you start: ${esc(d.headline || "")}</h4><div style="margin-bottom:6px"><b>${esc(d.declaration || "")}</b></div><div style="margin-bottom:6px">${esc(d.general || "")}</div><div>What is sent:</div><ul>${(d.sent || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul><div>What is not sent:</div><ul>${(d.not_sent || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       <div>${esc(d.free || "")}</div><div style="margin-top:4px">${esc(d.stored || "")} ${esc(d.delete || "")}</div>
-      <div style="margin-top:4px">${Object.entries(d.links || {}).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k.replace(/_/g, " "))}</a>`).join(" · ")}</div>
+      <div style="margin-top:4px">${Object.entries(d.links || {}).map(([k, u]) => `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(k.replace(/_/g, " "))}</a>`).join(" · ")}</div>
       <div class="row"><button class="btn" id="ai_consent">I understand</button></div></div>`;
   } else if (st.needs_key && !st.signed_in) {
     const blocked = AI.note === "blocked";
@@ -6853,7 +6855,7 @@ function aiMsgHtml(m, mi) {
   (m.fileplans || []).forEach((fp, i) => { h += `<div class="aicard2"><div class="ch"><b>Proposed file changes</b></div><div class="cb">${fp.error ? `<div class="no">${esc(fp.error)}</div>` : `<button class="btn sm" data-aif="reviewplan" data-i="${i}">Review the plan (nothing changes yet)</button>`}</div></div>`; });
   if (m.truncated && !m.error) h += `<div class="aimeta"><span>The answer was cut off (the model's length limit or a lost connection).</span><button class="btn sec sm" type="button" data-aicont="1">Continue</button></div>`;
   if (m.sources && m.sources.length && !m.error) h += aiSourcesHtml(m.sources);
-  if (m.link) h += `<div class="aimeta"><a href="${esc(m.link)}" target="_blank" rel="noopener">More information</a></div>`;
+  if (m.link) h += `<div class="aimeta"><a href="${esc(safeUrl(m.link))}" target="_blank" rel="noopener">More information</a></div>`;
   if (m.usage) h += `<div class="aimeta">${aiAnswerTip(m)}
       <button class="aithumb ${m.vote === 1 ? "on" : ""}" data-aivote="1" title="Helpful (kept only in this browser)" aria-label="Helpful">&#128077;</button><button class="aithumb ${m.vote === -1 ? "on" : ""}" data-aivote="-1" title="Not helpful (kept only in this browser)" aria-label="Not helpful">&#128078;</button></div>`;
   return h + `</div>`;
