@@ -203,12 +203,14 @@ def test_discover_design_cohort(tmp):
              {"reports": [{"accession": "GCA_3", "assembly_info": {"release_date": "2022-02-02"}}]}]
     calls = []
 
-    def fake_get_json(url, key):
-        calls.append(url)
-        return pages[len(calls) - 1]
+    class FakeClient:
+        def get(self, url, params=None, label=""):
+            calls.append(url + " " + " ".join(f"{k}={v}" for k, v in sorted((params or {}).items())))
+            return pages[len(calls) - 1]
 
-    real_get, real_sleep = ddc.get_json, ddc.time.sleep
-    ddc.get_json = fake_get_json
+    real_clients, real_sleep = dict(ddc._CLIENTS), ddc.time.sleep
+    ddc._CLIENTS.clear()
+    ddc._CLIENTS[None] = FakeClient()
     ddc.time.sleep = lambda s: None
     try:
         got = ddc.complete_genomes("Escherichia coli", None, 10)
@@ -219,7 +221,9 @@ def test_discover_design_cohort(tmp):
         check("paging stops once max_reports are in hand (the second page is never requested)",
               [r["accession"] for r in ddc.complete_genomes("Escherichia coli", None, 2)] == ["GCA_2", "GCA_1"] and len(calls) == 1, calls)
     finally:
-        ddc.get_json, ddc.time.sleep = real_get, real_sleep
+        ddc._CLIENTS.clear()
+        ddc._CLIENTS.update(real_clients)
+        ddc.time.sleep = real_sleep
 
     def report(acc, sample, project, method="Flye v2.9; Medaka", tech="Oxford Nanopore; Illumina"):
         return {"accession": acc, "organism": {"organism_name": "Escherichia coli X"},
