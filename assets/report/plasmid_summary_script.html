@@ -25,7 +25,7 @@ function render(){const a=d.visualizations[$('vq-sample').value],t=$('vq-tool').
   const impure=records.filter(r=>[...elsewhere[r]].some(x=>x!==id));
   return {id,len:info.length,circular:circ.has(id),c:rec.completeness||0,n:records.length,impure};});
  rows.sort((x,y)=>y.c-x.c);
- host.innerHTML='<h3>Truth plasmids for '+t+'</h3><p class="muted">One row per truth plasmid. “Impure records” are predicted records that also align to the chromosome or another truth plasmid; completeness alone cannot reveal them. Select a row to load its tracks.</p>'
+ host.innerHTML='<h3>Truth plasmids for '+pbEsc(t)+'</h3><p class="muted">One row per truth plasmid. “Impure records” are predicted records that also align to the chromosome or another truth plasmid; completeness alone cannot reveal them. Select a row to load its tracks.</p>'
   +'<div class="panel"><table><thead><tr><th>Truth plasmid</th><th>Length</th><th>Circular truth</th><th>Completeness</th><th>Contributing records</th><th>Impure records</th><th>Classification</th></tr></thead><tbody>'
   +rows.map(r=>`<tr data-p="${pbEsc(r.id)}" class="${r.id===$('vq-plasmid').value?'sel':''}"><td>${pbEsc(r.id)}</td><td>${r.len.toLocaleString()} bp</td><td>${r.circular?'yes':'not declared'}</td><td>${(r.c*100).toFixed(1)}%</td><td>${r.n}</td><td>${r.impure.length||'0'}</td><td>${classify(r.c,r.n,r.impure.length>0)}</td></tr>`).join('')
   +'</tbody></table></div>';
@@ -35,7 +35,7 @@ function render(){const a=d.visualizations[$('vq-sample').value],t=$('vq-tool').
  // which no per-plasmid row can show. Report it against the tool instead.
  const chrRecords=[...new Set(tool.blocks.filter(b=>b.molecule_type==='CHROMOSOME').map(b=>b.record_id))];
  const chrBp=tool.chromosome_aligned_bp||0;
- if(chrRecords.length)host.insertAdjacentHTML('beforeend','<div class="vq-warn"><strong>Chromosomal contamination for '+t+':</strong> '
+ if(chrRecords.length)host.insertAdjacentHTML('beforeend','<div class="vq-warn"><strong>Chromosomal contamination for '+pbEsc(t)+':</strong> '
   +chrBp.toLocaleString()+' bp across '+chrRecords.length+' predicted record(s) — '+chrRecords.map(pbEsc).join(', ')
   +'. These are counted as false positives and are not attributable to any truth plasmid, so they do not appear in the rows above.</div>');
  const mean=rows.length?rows.reduce((s,r)=>s+r.c,0)/rows.length:0;

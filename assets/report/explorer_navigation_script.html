@@ -31,8 +31,8 @@ function setRange(lo,hi){const c=ctx();if(!c)return;
 function renderRows(){const c=ctx();if(!c){rows.innerHTML='';return}
  const names=Object.keys(c.a.tools);
  rows.innerHTML='<strong style="font:12px Arial,sans-serif">Tool rows</strong>'+names.map(n=>
-  `<label class="${solo===n?'solo':''}"><input type="checkbox" data-n="${n}" ${hidden.has(n)?'':'checked'}> ${n}`
-  +` <button type="button" data-solo="${n}">${solo===n?'all':'only'}</button></label>`).join('');
+  `<label class="${solo===n?'solo':''}"><input type="checkbox" data-n="${pbEsc(n)}" ${hidden.has(n)?'':'checked'}> ${pbEsc(n)}`
+  +` <button type="button" data-solo="${pbEsc(n)}">${solo===n?'all':'only'}</button></label>`).join('');
  rows.querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?hidden.delete(i.dataset.n):hidden.add(i.dataset.n);solo=null;apply()});
  rows.querySelectorAll('button[data-solo]').forEach(b=>b.onclick=()=>{
   const n=b.dataset.solo;if(solo===n){solo=null;hidden.clear()}else{solo=n;hidden.clear();Object.keys(c.a.tools).forEach(x=>{if(x!==n)hidden.add(x)})}
@@ -84,7 +84,7 @@ function jump(dir){const c=ctx();if(!c)return;const list=events();if(!list.lengt
  cursor=next.at;
  const span=Math.max(400,hi-lo);
  setRange(next.at-span/2,next.at+span/2);
- hits.innerHTML+='<em>'+next.why+' near '+next.at.toLocaleString()+'</em>'}
+ hits.innerHTML+='<em>'+pbEsc(next.why)+' near '+next.at.toLocaleString()+'</em>'}
 $('vq-next-ev').onclick=()=>jump(1);$('vq-prev-ev').onclick=()=>jump(-1);
 function stepPlasmid(dir){const sel=$('vq-plasmid'),i=sel.selectedIndex+dir;
  if(i>=0&&i<sel.options.length){sel.selectedIndex=i;sel.dispatchEvent(new Event('change'))}}

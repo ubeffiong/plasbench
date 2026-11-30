@@ -1562,6 +1562,7 @@
 
 
     <script>
+        const pbEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         //  MOCK DATA GENERATOR (enhanced)
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2406,7 +2407,7 @@
             const statusLabel = status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, ' ');
 
             let html = `
-                <div class="tt-title">${sid} · ${tool.label}</div>
+                <div class="tt-title">${pbEsc(sid)} · ${pbEsc(tool.label)}</div>
                 <div class="tt-row"><span class="tt-label">Base F1</span><span class="tt-value">${m.baseF1 || 0}</span></div>
                 <div class="tt-row"><span class="tt-label">Precision</span><span class="tt-value">${Math.round((m.basePrecision||0)*100)}%</span></div>
                 <div class="tt-row"><span class="tt-label">Recall</span><span class="tt-value">${Math.round((m.baseRecall||0)*100)}%</span></div>
@@ -2417,8 +2418,8 @@
                 <div class="tt-row"><span class="tt-label">Runtime</span><span class="tt-value">${m.runtime || 0} min</span></div>
                 <div class="tt-row"><span class="tt-label">Memory</span><span class="tt-value">${m.memory || 0} GB</span></div>
                 <div class="tt-row"><span class="tt-label">Status</span><span class="tt-value"><span class="status-dot ${status}"></span>${statusLabel}</span></div>
-                <div class="tt-row"><span class="tt-label">Organism</span><span class="tt-value">${meta.organism}</span></div>
-                <div class="tt-row"><span class="tt-label">Technology</span><span class="tt-value">${meta.technology}</span></div>
+                <div class="tt-row"><span class="tt-label">Organism</span><span class="tt-value">${pbEsc(meta.organism)}</span></div>
+                <div class="tt-row"><span class="tt-label">Technology</span><span class="tt-value">${pbEsc(meta.technology)}</span></div>
             `;
             tooltip.innerHTML = html;
             tooltip.classList.add('visible');
@@ -2533,7 +2534,7 @@
                     }).join('');
                     tracksHtml += `
                         <div class="track-row">
-                            <div class="track-label"><span class="tool-name">${t.label}</span></div>
+                            <div class="track-label"><span class="tool-name">${pbEsc(t.label)}</span></div>
                             <div class="track-bar">${segHtml}</div>
                             <span style="font-size:8px;color:var(--text-muted);width:30px;text-align:right;flex-shrink:0;">${recov}%</span>
                         </div>
@@ -2541,7 +2542,7 @@
                 });
 
                 const amrBadges = p.amrGenes.length > 0 ?
-                    p.amrGenes.map(g => `<span style="font-size:7px;background:var(--bg-input);padding:1px 6px;border-radius:10px;color:var(--text-secondary);">${g}</span>`)
+                    p.amrGenes.map(g => `<span style="font-size:7px;background:var(--bg-input);padding:1px 6px;border-radius:10px;color:var(--text-secondary);">${pbEsc(g)}</span>`)
                     .join(' ') :
                     '<span style="font-size:8px;color:var(--text-muted);">—</span>';
                 const proteinNames = (p.proteins || []).slice(0, 6).map(x => x.gene || x.product || 'CDS');
@@ -2550,10 +2551,10 @@
                 const isDrilldownActive = state.selectedPlasmid === p.id && drilldownModal.classList.contains('open');
 
                 html += `
-                    <div class="plasmid-item ${isSelected ? 'selected' : ''} ${isDrilldownActive ? 'drilldown-active' : ''}" data-plasmid="${p.id}" data-idx="${idx}">
-                        <div class="plasmid-header" data-plasmid="${p.id}">
+                    <div class="plasmid-item ${isSelected ? 'selected' : ''} ${isDrilldownActive ? 'drilldown-active' : ''}" data-plasmid="${pbEsc(p.id)}" data-idx="${idx}">
+                        <div class="plasmid-header" data-plasmid="${pbEsc(p.id)}">
                             <div class="name">
-                                ${p.id}
+                                ${pbEsc(p.id)}
                                 <span class="badge">${p.length.toLocaleString()} bp</span>
                                 ${p.circular ? '<span style="font-size:9px;color:var(--accent-cyan);"><i class="fas fa-circle"></i> circ</span>' : ''}
                                 <span class="tag ${tagClass}">${tagLabel}</span>
@@ -2562,7 +2563,7 @@
                                 <span>Rec <span class="num">${p.recoveryPct}%</span></span>
                                 <span>Purity <span class="num">${p.purityPct}%</span></span>
                                 <span>Struct <span class="num">${Math.round(p.structuralConcordance*100)}%</span></span>
-                                <span>${p.replicon}</span>
+                                <span>${pbEsc(p.replicon)}</span>
                             </div>
                         </div>
                         <div class="plasmid-tracks">
@@ -2574,8 +2575,8 @@
                                 <span><span class="dot" style="background:var(--accent-red);"></span> contam.</span>
                                 <span><span class="dot" style="background:var(--accent-amber);"></span> ambiguous</span>
                                 <span style="margin-left:6px;">AMR: ${amrBadges}</span>
-                                <span style="margin-left:6px;" title="${proteinText}"><i class="fas fa-flask"></i> ${proteinNames.length} proteins</span>
-                                <span style="margin-left:6px;cursor:pointer;color:var(--accent-blue);font-weight:600;" class="drilldown-trigger" data-plasmid="${p.id}"><i class="fas fa-search-plus"></i> drilldown</span>
+                                <span style="margin-left:6px;" title="${pbEsc(proteinText)}"><i class="fas fa-flask"></i> ${proteinNames.length} proteins</span>
+                                <span style="margin-left:6px;cursor:pointer;color:var(--accent-blue);font-weight:600;" class="drilldown-trigger" data-plasmid="${pbEsc(p.id)}"><i class="fas fa-search-plus"></i> drilldown</span>
                             </div>
                         </div>
                     </div>
@@ -2724,10 +2725,10 @@
                 }).join('');
 
                 html += `
-                    <div class="contig-row" data-contig="${c.id}" data-idx="${idx}">
+                    <div class="contig-row" data-contig="${pbEsc(c.id)}" data-idx="${idx}">
                         <div class="contig-header">
                             <div class="cname">
-                                ${c.id}
+                                ${pbEsc(c.id)}
                                 <span class="cstatus ${statusClass}">${statusLabel}</span>
                                 ${c.hasInversion ? '<span class="pill pill-warn"><i class="fas fa-arrows-alt-h"></i> inv</span>' : ''}
                                 ${c.hasContam ? '<span class="pill pill-bad"><i class="fas fa-skull"></i> contam</span>' : ''}

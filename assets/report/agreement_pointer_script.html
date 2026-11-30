@@ -95,7 +95,7 @@ function build(){
    no.map(s=>s.tool).join(', ')+(no.length===1?' has':' have')+' no aligned block over this '
    +'position while '+yes.length+' other'+(yes.length===1?'':'s')+' do. Open the tracks above '
    +'at this coordinate to see whether it is missing, inverted, or assigned elsewhere.';
-  box.innerHTML='<b>'+bp.toLocaleString()+' bp</b> on '+x.p+' · <b>'+yes.length+' of '+
+  box.innerHTML='<b>'+bp.toLocaleString()+' bp</b> on '+pbEsc(x.p)+' · <b>'+yes.length+' of '+
    support.length+'</b> methods cover it'+(title?' · band '+title:'')+
    '<span class="who">'+chips+'</span>'+
    '<span class="note">'+meaning+'</span>'}

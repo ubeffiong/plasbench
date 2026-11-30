@@ -24,6 +24,17 @@ history is lost, only the numbering is cleaner. See
 - **Composite score ties** share a rank (competition ranking) instead of being ordered by tool name. **`matching.py`** rejects NaN or infinite weights.
 - **`adapters/SCORES.md`** documents `brier_score`, `expected_calibration_error` and `calibration_records` in `pr_summary.tsv`.
 
+### Fixed -- names and feature fields from the data are escaped wherever the report writes HTML
+- The evidence explorer (track and dot-plot selectors, tool and plasmid labels, bin flow, context features, protein table, alignment-block details) and the standalone explorer and enterprise views interpolated sample, tool, plasmid, record and feature fields into `innerHTML` unescaped; a name such as `<img onerror=...>` would have run in the report. Every such value now goes through `pbEsc`. `test/test_report_html_escaping.py` runs the explorer scripts in node against hostile names and checks the templates.
+
+### Changed -- CI
+- The test shards run with `REQUIRE_NO_SKIPS=1`, so a missing node, browser, minimap2 or demo fails the run instead of skipping silently. `REQUIRE_NO_SKIPS_EXCEPT` (a regex) names the skips that are expected on every machine (PlasEval cross-check, opt-in browser checks, WSL-only checks). The shell lint also covers `install.sh`, `update.sh`, `config/`, `recipes/` and `tools.d/`.
+- `.gitignore` no longer re-includes `__pycache__/` under `test/`, `demo/`, `docs/` and the other directories it un-ignores.
+- New tests for `report_post`, `long_read_support`, `review_candidate_cohort`, `validate_structural_evidence`, `write_operational_override_report` and `discover_design_cohort` (`test/test_small_modules.py`).
+
+### Docs
+- FAQ Q47-Q50 name the release that fixed each problem (v0.5.1) instead of "after v0.5.0 (next release)".
+
 ## [0.5.8] - 2026-11-27
 
 Console colours by information type with a Colours menu; the AI help in its own drawer with a calmer pane; both right-hand drawers the same width; dropdowns for every setting with a known set of values; compact fingerprint, feature matrix and 3D landscape without overlap, and a sample report that matches a real run. Details are in the entries below.
