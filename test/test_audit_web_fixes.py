@@ -139,9 +139,10 @@ def main():
     finally:
         bprs.fetch = orig
     check("the efetch key is in the POST body, not the URL", "SECRETKEY123" not in seen["url"] and b"SECRETKEY123" in (seen["data"] or b""), seen)
-    check("the cohort builder keeps its key out of the URL", "api_key" in (ROOT / "python" / "build_publication_cohorts.py").read_text(encoding="utf-8")
-          and 'endpoint + "?"' in (ROOT / "python" / "build_publication_cohorts.py").read_text(encoding="utf-8")
-          and "urlencode(params).encode" in (ROOT / "python" / "build_publication_cohorts.py").read_text(encoding="utf-8"))
+    check("the cohort builder keeps its key out of the URL (it posts through the shared client, which puts E-utilities form data in the body)",
+          "post=bool(self.key)" in (ROOT / "python" / "build_publication_cohorts.py").read_text(encoding="utf-8")
+          and "urlencode(params).encode" in (ROOT / "python" / "ncbi_client.py").read_text(encoding="utf-8")
+          and "post and host == EUTILS" in (ROOT / "python" / "ncbi_client.py").read_text(encoding="utf-8"))
 
     print("AU-043 dead code")
     check("is_signal and wsl_available are gone", not hasattr(exitcodes, "is_signal") and not hasattr(terminal, "wsl_available"))

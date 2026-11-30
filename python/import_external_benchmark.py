@@ -43,8 +43,9 @@ REL_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 PKG_REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
 
 
-def read_part(book, name, limit=MAX_ENTRY_BYTES):
+def read_part(book, name, limit=None):
     """One zip entry's bytes, refusing one whose declared OR actual size is over `limit` (the declared size can lie, so the read itself is bounded too)."""
+    limit = MAX_ENTRY_BYTES if limit is None else limit
     if book.getinfo(name).file_size > limit:
         raise ValueError(f"{name} inflates to more than {limit} bytes; refusing to read it")
     with book.open(name) as handle:
