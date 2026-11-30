@@ -36,6 +36,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, HERE)
 from truth_provenance import classify_method  # noqa: E402
+import cohort_schema  # noqa: E402
+import ncbi_client  # noqa: E402
 from validate_cohort import derive_truth_technology  # noqa: E402
 TAB, NL = chr(9), chr(10)
 
@@ -99,54 +101,51 @@ class Entrez:
         self.cache_path, self.email, self.key = cache_path, email, api_key
         self.cache = {}
         if cache_path and os.path.isfile(cache_path):
-            with open(cache_path, encoding="utf-8") as handle:
-                self.cache = json.load(handle)
-        self.last = 0.0
+            try:
+                with open(cache_path, encoding="utf-8") as handle:
+                    loaded = json.load(handle)
+                self.cache = loaded if isinstance(loaded, dict) else {}
+            except (OSError, ValueError):       # a truncated or corrupt cache is only a cache: start empty, say so, and it is rewritten whole on the next save
+                sys.stderr.write(f"[build-publication-cohorts] the cache {cache_path} is unreadable; starting with an empty one" + chr(10))
+        self.client = ncbi_client.Client(email, api_key, user_agent="PlasBench publication cohorts")
 
     def _get(self, tool, **params):
         from plasbench_common import net_require
         net_require(["ncbi"], action="Resolving publication isolates at NCBI")
-        params.update({"retmode": "json", "tool": "plasbench", "email": self.email})
-        endpoint = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/{tool}.fcgi"
-        if self.key:   # the key goes in the POST body, never in the URL (proxy logs, tracebacks)
-            params["api_key"] = self.key
-            url = urllib.request.Request(endpoint, data=urllib.parse.urlencode(params).encode("ascii"))
-        else:
-            url = endpoint + "?" + urllib.parse.urlencode(params)
-        for attempt in range(5):
-            wait = (0.12 if self.key else 0.36) - (time.time() - self.last)
-            if wait > 0:
-                time.sleep(wait)
-            self.last = time.time()
-            try:
-                with urllib.request.urlopen(url, timeout=60) as response:
-                    return json.loads(response.read().decode("utf-8"))
-            except Exception:
-                time.sleep(2 + 3 * attempt)
-        raise RuntimeError(f"NCBI request failed: {tool}")
+        params["retmode"] = "json"
+        # The key goes in the POST body, never in the URL (proxy logs, tracebacks); retry, Retry-After and pacing come from python/ncbi_client.py.
+        return self.client.get(f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/{tool}.fcgi", params, post=bool(self.key), label=f"NCBI {tool}")
+
+    def _save_cache(self):
+        """Atomic: a temp file in the same folder, then os.replace, so a crash never leaves a truncated cache."""
+        if not self.cache_path:
+            return
+        tmp = f"{self.cache_path}.{os.getpid()}.tmp"
+        with open(tmp, "w", encoding="utf-8") as handle:
+            json.dump(self.cache, handle, indent=0)
+        os.replace(tmp, self.cache_path)
 
     def assembly_info(self, assembly_accession):
-        """Assembly method and sequencing technology from the NCBI Datasets report, cached under 'info:<accession>'."""
+        """Assembly method and sequencing technology from the NCBI Datasets report, cached under 'info:<accession>'.
+        A permanent answer (HTTP 404/400: no such report) is cached; a transient failure (network, 429, 5xx after the retries) is NOT, so a later run asks again."""
         key = "info:" + assembly_accession
         if key not in self.cache:
             from plasbench_common import net_require
             net_require(["ncbi_datasets"], action="Reading assembly reports from NCBI Datasets")
             url = f"https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{assembly_accession}/dataset_report"
-            request = urllib.request.Request(url, headers={"api-key": self.key} if self.key else {})
-            info = {}
-            for attempt in range(4):
-                try:
-                    with urllib.request.urlopen(request, timeout=60) as response:
-                        reports = json.loads(response.read().decode("utf-8")).get("reports", [])
-                    block = (reports[0].get("assembly_info") if reports else None) or {}
-                    info = {"assembly_method": block.get("assembly_method", ""), "sequencing_tech": block.get("sequencing_tech", "")}
-                    break
-                except Exception:
-                    time.sleep(2 + 3 * attempt)
-            self.cache[key] = info
-            if self.cache_path:
-                with open(self.cache_path, "w", encoding="utf-8") as handle:
-                    json.dump(self.cache, handle, indent=0)
+            try:
+                reports = self.client.get(url, label=f"NCBI Datasets report {assembly_accession}").get("reports", [])
+            except ncbi_client.PermanentError as exc:
+                sys.stderr.write(f"[build-publication-cohorts] {assembly_accession}: no Datasets report ({exc}); not retried" + chr(10))
+                self.cache[key] = {"assembly_method": "", "sequencing_tech": "", "permanent_error": str(exc)[:200]}
+                self._save_cache()
+                return self.cache[key]
+            except ncbi_client.TransientError as exc:
+                sys.stderr.write(f"[build-publication-cohorts] {assembly_accession}: Datasets report unavailable for now ({exc}); not cached, a later run asks again" + chr(10))
+                return {}
+            block = (reports[0].get("assembly_info") if reports else None) or {}
+            self.cache[key] = {"assembly_method": block.get("assembly_method", ""), "sequencing_tech": block.get("sequencing_tech", "")}
+            self._save_cache()
         return self.cache[key]
 
     def assembly_records(self, assembly_accession):
@@ -176,9 +175,7 @@ class Entrez:
                 entry = summary[uid]
                 records[entry["accessionversion"]] = {"accession": entry["accessionversion"], "title": entry.get("title", ""), "length": int(entry.get("slen") or 0)}
         self.cache[assembly_accession] = sorted(records.values(), key=lambda r: r["accession"])
-        if self.cache_path:
-            with open(self.cache_path, "w", encoding="utf-8") as handle:
-                json.dump(self.cache, handle, indent=0)
+        self._save_cache()
         return self.cache[assembly_accession]
 
 
@@ -207,7 +204,7 @@ def build(args):
                     outcomes_dir[study][r.get("biosample")] = f"{label}" if reason == label else f"{label}: {reason}"
     entrez = None
     if args.online:
-        entrez = Entrez(args.truth_cache, os.environ.get("NCBI_EMAIL") or "plasbench@example.org", os.environ.get("NCBI_API_KEY"))
+        entrez = Entrez(args.truth_cache, ncbi_client.contact_email(), os.environ.get("NCBI_API_KEY"))
     header = list(v4_header) + [c for c in EXTRA_COLUMNS if c not in v4_header]
     audit, per_study = [], OrderedDict()
     for study, info in STUDIES.items():
@@ -269,10 +266,10 @@ def build(args):
             funnel[f"truth {kind}"] += 1
             # Use the paper's own run when it is one of the row's verified paired runs, so the reads are the ones the paper used.
             paper_run = cand.get("sra_run", "")
-            alternates = [r for r in re.split(r"[;,\s]+", row.get("alternate_paired_runs", "") or "") if r]
+            alternates = cohort_schema.parse_runs(row.get("alternate_paired_runs"))
             if paper_run and row.get("sra_run") != paper_run and paper_run in alternates:
                 alternates = [row["sra_run"]] + [r for r in alternates if r != paper_run]
-                row["sra_run"], row["alternate_paired_runs"] = paper_run, ",".join(alternates)
+                row["sra_run"], row["alternate_paired_runs"] = paper_run, cohort_schema.format_runs(alternates)
             row["paper_run_used"] = "yes" if paper_run and row.get("sra_run") == paper_run else "no"
             # source_study stays blank on purpose: validate-cohort grades a row tier A when a reviewed source study is named, and the
             # truth provenance of these papers has not been reviewed here (published_studies records the paper instead). Tier B.
@@ -284,12 +281,8 @@ def build(args):
 
 
 def write_sheet(path, header, rows, comment_lines):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        for line in comment_lines:
-            handle.write("# " + line + NL)
-        writer = csv.DictWriter(handle, fieldnames=header, delimiter=TAB, lineterminator=NL, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
+    # A value for a column the header lacks used to vanish silently (extrasaction="ignore"); it is now reported on stderr.
+    cohort_schema.write_tsv(path, rows, header, on_drop="warn", label=path, comment_lines=comment_lines)
 
 
 def main():
