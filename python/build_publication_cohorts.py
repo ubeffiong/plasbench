@@ -36,6 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, HERE)
 from truth_provenance import classify_method  # noqa: E402
+import cohort_schema  # noqa: E402
 import ncbi_client  # noqa: E402
 from validate_cohort import derive_truth_technology  # noqa: E402
 TAB, NL = chr(9), chr(10)
@@ -265,10 +266,10 @@ def build(args):
             funnel[f"truth {kind}"] += 1
             # Use the paper's own run when it is one of the row's verified paired runs, so the reads are the ones the paper used.
             paper_run = cand.get("sra_run", "")
-            alternates = [r for r in re.split(r"[;,\s]+", row.get("alternate_paired_runs", "") or "") if r]
+            alternates = cohort_schema.parse_runs(row.get("alternate_paired_runs"))
             if paper_run and row.get("sra_run") != paper_run and paper_run in alternates:
                 alternates = [row["sra_run"]] + [r for r in alternates if r != paper_run]
-                row["sra_run"], row["alternate_paired_runs"] = paper_run, ",".join(alternates)
+                row["sra_run"], row["alternate_paired_runs"] = paper_run, cohort_schema.format_runs(alternates)
             row["paper_run_used"] = "yes" if paper_run and row.get("sra_run") == paper_run else "no"
             # source_study stays blank on purpose: validate-cohort grades a row tier A when a reviewed source study is named, and the
             # truth provenance of these papers has not been reviewed here (published_studies records the paper instead). Tier B.
@@ -280,12 +281,8 @@ def build(args):
 
 
 def write_sheet(path, header, rows, comment_lines):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        for line in comment_lines:
-            handle.write("# " + line + NL)
-        writer = csv.DictWriter(handle, fieldnames=header, delimiter=TAB, lineterminator=NL, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
+    # A value for a column the header lacks used to vanish silently (extrasaction="ignore"); it is now reported on stderr.
+    cohort_schema.write_tsv(path, rows, header, on_drop="warn", label=path, comment_lines=comment_lines)
 
 
 def main():

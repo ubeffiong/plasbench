@@ -23,8 +23,7 @@ LOCK_SCHEMA_VERSION = "1.1"
 from ncbi_client import RETRYABLE_STATUS, TRANSIENT, fetch, request_interval  # noqa: E402,F401  (one retry/pacing helper; re-exported for the other cohort tools)
 
 
-REQUIRED = ("sample_id", "assembly_accession", "sra_run", "organism", "truth_technology",
-            "truth_quality_tier", "biosample", "bioproject")
+from cohort_schema import REQUIRED  # noqa: E402  (the one column list: python/cohort_schema.py)
 ACCESSION = re.compile(r"^GC[AF]_\d+\.\d+$")
 RUN = re.compile(r"^(SRR|ERR|DRR)\d+$")
 LONG_READ = re.compile(r"nanopore|\bont\b|pacbio|\bsmrt\b|minion|promethion|sequel|revio", re.IGNORECASE)

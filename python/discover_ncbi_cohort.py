@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request
 
+import cohort_schema
 from curate_cohort import OUT_COLUMNS, safe_id, write_rows
 from validate_cohort import assembly_metadata, fetch, ncbi_json, request_interval
 from plasbench_common import net_require  # noqa: E402
@@ -159,7 +160,7 @@ def main():
                 # One assembly is one biological benchmark unit. Prefer the
                 # deepest paired run and retain alternates for curator review.
                 paired.sort(key=lambda row: int(row.get("bases") or 0), reverse=True)
-                selected, alternates = paired[0], ",".join(row["Run"] for row in paired[1:])
+                selected, alternates = paired[0], cohort_schema.format_runs(row["Run"] for row in paired[1:])
                 # Informational only: surfaces a possible independent-long-read
                 # pair for the long-read/hybrid track (docs/FINDING_DATA.md).
                 # Never populated for a normal single-run BioSample, since one

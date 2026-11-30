@@ -37,23 +37,72 @@ def read_delimited(path):
         return list(csv.DictReader(handle, delimiter="\t" if path.suffix.lower() == ".tsv" else ","))
 
 
+MAX_ENTRY_BYTES = 64 * 1024 * 1024      # no single XML part of a workbook may inflate beyond this (a zip bomb inside an .xlsx)
+NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+REL_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+PKG_REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+
+
+def read_part(book, name, limit=MAX_ENTRY_BYTES):
+    """One zip entry's bytes, refusing one whose declared OR actual size is over `limit` (the declared size can lie, so the read itself is bounded too)."""
+    if book.getinfo(name).file_size > limit:
+        raise ValueError(f"{name} inflates to more than {limit} bytes; refusing to read it")
+    with book.open(name) as handle:
+        data = handle.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f"{name} inflates to more than {limit} bytes; refusing to read it")
+    return data
+
+
+def first_sheet_part(book):
+    """The part holding the FIRST worksheet in the workbook's own order (xl/workbook.xml + its relationships), not the first sheetN.xml by file name
+    (a workbook whose first tab is sheet2.xml, or one with sheet10.xml, is read in the order its author sees)."""
+    names = set(book.namelist())
+    try:
+        workbook = ET.fromstring(read_part(book, "xl/workbook.xml"))
+        rels = {rel.get("Id"): rel.get("Target") for rel in ET.fromstring(read_part(book, "xl/_rels/workbook.xml.rels")).iter(f"{PKG_REL_NS}Relationship")}
+        for sheet in workbook.iter(f"{NS}sheet"):
+            target = rels.get(sheet.get(f"{REL_NS}id"))
+            if target:
+                part = target.lstrip("/") if target.startswith("/") else "xl/" + target
+                if part in names:
+                    return part
+    except (KeyError, ET.ParseError):
+        pass
+    numbered = [n for n in names if n.startswith("xl/worksheets/sheet") and n.endswith(".xml")]
+    if not numbered:
+        raise ValueError("workbook has no worksheet")
+    digits = lambda n: int("".join(c for c in n.rsplit("/", 1)[1] if c.isdigit()) or 0)   # sheet2 before sheet10
+    return sorted(numbered, key=digits)[0]
+
+
+def cell_text(cell, shared):
+    """A cell's text: a shared string (t="s"), an inline string (t="inlineStr", <is><t>...), or the plain value."""
+    kind = cell.get("t")
+    if kind == "inlineStr":
+        inline = cell.find(f"{NS}is")
+        return "".join(inline.itertext()) if inline is not None else ""
+    value = cell.findtext(f"{NS}v", default="")
+    if kind == "s" and value:
+        index = int(value)
+        return shared[index] if 0 <= index < len(shared) else ""
+    return value
+
+
 def read_xlsx(path):
-    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    ns = NS
     with zipfile.ZipFile(path) as book:
         shared = []
         if "xl/sharedStrings.xml" in book.namelist():
-            root = ET.fromstring(book.read("xl/sharedStrings.xml"))
+            root = ET.fromstring(read_part(book, "xl/sharedStrings.xml"))
             shared = ["".join(node.itertext()) for node in root.findall(f"{ns}si")]
-        sheets = [name for name in book.namelist() if name.startswith("xl/worksheets/sheet") and name.endswith(".xml")]
-        if not sheets: raise ValueError("workbook has no worksheet")
         grid = []
-        for row in ET.fromstring(book.read(sorted(sheets)[0])).iter(f"{ns}row"):
+        for row in ET.fromstring(read_part(book, first_sheet_part(book))).iter(f"{ns}row"):
             values = []
             for cell in row.findall(f"{ns}c"):
                 index = column_index(cell.get("r", "A1"))
                 while len(values) <= index: values.append("")
-                value = cell.findtext(f"{ns}v", default="")
-                values[index] = shared[int(value)] if cell.get("t") == "s" and value else value
+                values[index] = cell_text(cell, shared)
             grid.append(values)
     if not grid: return []
     headers = [value.strip() or f"column_{i + 1}" for i, value in enumerate(grid[0])]

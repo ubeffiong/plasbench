@@ -37,6 +37,7 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from validate_cohort import derive_truth_technology  # noqa: E402
+import cohort_schema  # noqa: E402
 import ncbi_client  # noqa: E402
 from plasbench_common import net_require  # noqa: E402
 from truth_provenance import classify_method  # noqa: E402
@@ -45,9 +46,7 @@ TAB, NL = chr(9), chr(10)
 TAXA = [("Escherichia coli", 562), ("Klebsiella pneumoniae", 573), ("Salmonella enterica", 28901), ("Staphylococcus aureus", 1280),
         ("Acinetobacter baumannii", 470), ("Pseudomonas aeruginosa", 287), ("Enterococcus faecium", 1352), ("Enterococcus faecalis", 1351),
         ("Enterobacter hormaechei", 158836), ("Citrobacter freundii", 546), ("Klebsiella oxytoca", 571), ("Serratia marcescens", 615)]
-COLUMNS = ["sample_id", "assembly_accession", "sra_run", "organism", "truth_technology", "truth_quality_tier", "biosample", "bioproject", "sample_origin",
-           "read_depth_x", "assembly_plasmid_count", "source_study", "alternate_paired_runs", "truth_assembly_strategy", "truth_polish_reads",
-           "assembly_method", "assembly_sequencing_technology", "genome_size", "truth_release_date", "control_type", "plasmid_free_evidence"]
+COLUMNS = list(cohort_schema.COHORT_COLUMNS + cohort_schema.CONTROL_COLUMNS)     # python/cohort_schema.py
 EVIDENCE = ("single replicon in the deposited RefSeq complete assembly; absence of plasmids is the submitter's, not independently verified")
 AUDIT_COLUMNS = ["organism", "accession", "biosample", "outcome", "reason"]
 
@@ -173,7 +172,7 @@ def discover(ncbi, taxa, per_species, per_bioproject, max_pages, audit):
 def to_row(index, cand):
     return {"sample_id": f"negctl_{cand['species'].lower().replace(' ', '_')}_{cand['accession'].replace('.', '_').lower()}", "assembly_accession": cand["accession"], "sra_run": cand["run"],
             "organism": cand["species"], "truth_technology": cand["technology"], "truth_quality_tier": "B", "biosample": cand["biosample"], "bioproject": cand["bioproject"],
-            "sample_origin": "", "read_depth_x": f"{cand['depth']:.1f}", "assembly_plasmid_count": "0", "source_study": "", "alternate_paired_runs": ",".join(cand["alternates"]),
+            "sample_origin": "", "read_depth_x": f"{cand['depth']:.1f}", "assembly_plasmid_count": "0", "source_study": "", "alternate_paired_runs": cohort_schema.format_runs(cand["alternates"]),
             "truth_assembly_strategy": cand["strategy"], "truth_polish_reads": cand["polish"], "assembly_method": cand["method"], "assembly_sequencing_technology": cand["tech"],
             "genome_size": str(cand["length"]), "truth_release_date": cand["release"], "control_type": "plasmid_free", "plasmid_free_evidence": EVIDENCE}
 

@@ -36,6 +36,7 @@ import time
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cohort_schema  # noqa: E402
 import ncbi_client  # noqa: E402
 from discover_ncbi_cohort import runinfo_for_biosample  # noqa: E402
 from truth_provenance import classify_method  # noqa: E402
@@ -43,9 +44,7 @@ from validate_cohort import verify_row  # noqa: E402
 from plasbench_common import net_require  # noqa: E402
 
 TAXON_REPORT = "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/{}/dataset_report"
-COLUMNS = ["sample_id", "assembly_accession", "sra_run", "organism", "truth_technology", "truth_quality_tier",
-           "biosample", "bioproject", "sample_origin", "read_depth_x", "assembly_plasmid_count", "source_study",
-           "truth_assembly_strategy", "truth_polish_reads"]
+COLUMNS = list(cohort_schema.CORE + cohort_schema.TRUTH)     # python/cohort_schema.py
 
 
 _CLIENTS = {}
@@ -168,10 +167,7 @@ def main():
                              f"({info.get('assembly_method', '')})\n")
         sys.stderr.write(f"[discover] {species}: accepted {found}/{need} after {checks} online check(s)\n")
 
-    with open(args.out, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(accepted)
+    cohort_schema.write_tsv(args.out, accepted, COLUMNS, label=args.out)
     with open(args.evidence_out, "w", newline="", encoding="utf-8") as handle:
         fields = ["sample_id", "assembly_accession", "sra_run", "bioproject", "assembly_method", "sequencing_tech",
                   "assembly_release_date", "evidence"]

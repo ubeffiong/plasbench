@@ -51,14 +51,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plasbench_common import (LEAKAGE_DATE_BASES, leakage_release_date, parse_iso_date)  # noqa: E402
 from truth_provenance import classify_method  # noqa: E402
+import cohort_schema  # noqa: E402
 from validate_cohort import derive_truth_technology  # noqa: E402
 
-COLUMNS = ["sample_id", "assembly_accession", "sra_run", "organism", "truth_technology", "truth_quality_tier",
-           "biosample", "bioproject", "sample_origin", "read_depth_x", "assembly_plasmid_count", "source_study",
-           "truth_assembly_strategy", "truth_polish_reads", "alternate_paired_runs",
-           "truth_release_date", "first_read_year", "cluster_key", "region", "africa_subregion",
-           "isolation_source_category", "assembly_method", "assembly_sequencing_technology", "plasmid_accessions",
-           "genome_size", "selection_arm", "plasmid_names"]
+COLUMNS = list(cohort_schema.COHORT_COLUMNS + cohort_schema.SELECTION_EXTRA)     # python/cohort_schema.py
 LONG_READ_FIRST = ("long_read_only", "long_read_first_hybrid")
 REQUIRED_POOL_COLUMNS = ("assembly_accession", "organism_name", "biosample", "seq_rel_date", "assembly_method",
                          "assembly_sequencing_technology", "sra_runs", "read_bioprojects", "first_matching_read_year")
@@ -126,7 +122,7 @@ def to_cohort_row(row, strategy, polish):
         "source_study": "",
         "truth_assembly_strategy": strategy,
         "truth_polish_reads": polish,
-        "alternate_paired_runs": ";".join(runs[1:]),
+        "alternate_paired_runs": cohort_schema.format_runs(runs[1:]),
         "truth_release_date": row.get("seq_rel_date", ""),
         "first_read_year": row.get("first_matching_read_year", ""),
         "cluster_key": cluster_key(row),
@@ -260,10 +256,7 @@ def select(passing, args):
 
 
 def write_tsv(path, rows, fields):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n", extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
+    cohort_schema.write_tsv(path, rows, fields, label=path)
 
 
 def main():
