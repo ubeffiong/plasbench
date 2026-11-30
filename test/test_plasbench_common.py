@@ -100,6 +100,9 @@ def main():
     test_union_find(rng)
     test_names_and_mash()
     test_readers()
+    # the one shared interval union (contig_classification, bin_quality and baseline_predictors use it)
+    assert pc.union_length([(0, 10), (5, 20), (30, 40), (32, 35), (50, 50), (60, 55)]) == 30
+    assert pc.union_length([]) == 0
     print("plasbench_common: intervals, union-find, names, mash settings, readers -> PASS")
 
 

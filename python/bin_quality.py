@@ -7,7 +7,9 @@ that end up in a trustworthy bin.
 
 For each bin the best-overlapping truth plasmid p* is found on the reference. Then:
     completeness  = reference bases of p* covered by the bin / length of p*
-    contamination = 1 - (bin bases that align to p*) / (bin bases that align anywhere)
+    contamination = 1 - (bin bases that align to p*) / (bin bases that align anywhere to a truth sequence)
+                    (both counts are bases of the BIN's own contigs, so a repeat that aligns twice does not
+                    inflate the numerator; clamped to [0, 1])
 Tiers (thresholds are options; defaults follow the genome-bin convention):
     high    completeness >= 0.90 and contamination <= 0.05
     medium  completeness >= 0.50 and contamination <= 0.10
@@ -44,7 +46,7 @@ FIELDS = ("sample", "tool", "analysis_track", "n_truth_plasmids", "n_bins", "n_h
           "medium_or_better_yield", "homogeneity", "completeness", "v_measure")
 
 
-from plasbench_common import read_truth_split, read_bin_membership, iter_paf, paf_identity  # noqa: E402
+from plasbench_common import read_truth_split, read_bin_membership, iter_paf, paf_identity, union_length  # noqa: E402
 
 
 # Shared validated readers. Before, this script filed every non-PLASMID row as
@@ -58,20 +60,16 @@ def read_bins(path):
     return read_bin_membership(path)
 
 
-def union_bp(intervals):
-    total, cursor = 0, -1
-    for start, end in sorted(intervals):
-        start = max(start, cursor)
-        if end > start:
-            total += end - start
-            cursor = end
-    return total
+union_bp = union_length
 
 
 def read_alignments(paf, membership, plasmids, chromosomes, min_length, min_identity, min_mapq, min_qcov):
-    """bin -> target -> [(tstart, tend)] and bin -> mapped query bases (any truth target)."""
+    """(bin -> target -> [(tstart, tend)], bin -> mapped query bases on any truth target,
+    (bin, target) -> mapped query bases on that target)."""
     ref = defaultdict(lambda: defaultdict(list))
     query = defaultdict(list)
+    query_on = defaultdict(lambda: defaultdict(list))
+    truth_length = {**chromosomes, **plasmids}
     for row in iter_paf(paf, label="bin-quality PAF"):
         if "tp:A:S" in row["tags"] or row["qname"] not in membership:
             continue
@@ -83,13 +81,18 @@ def read_alignments(paf, membership, plasmids, chromosomes, min_length, min_iden
             continue
         if tname not in plasmids and tname not in chromosomes:
             continue
+        if row["tlen"] != truth_length[tname]:
+            raise ValueError(f"PAF target length for '{tname}' ({row['tlen']}) disagrees with truth ({truth_length[tname]})")
         bin_id = membership[row["qname"]]
-        ref[bin_id][tname].append((min(ts, te), max(ts, te)))
-        query[(bin_id, row["qname"])].append((min(qs, qe), max(qs, qe)))
+        ref[bin_id][tname].append((max(0, min(ts, te)), min(truth_length[tname], max(ts, te))))
+        qspan = (max(0, min(qs, qe)), min(qlen, max(qs, qe)) if qlen else max(qs, qe))
+        query[(bin_id, row["qname"])].append(qspan)
+        query_on[(bin_id, tname)][row["qname"]].append(qspan)
     mapped = defaultdict(int)
     for (bin_id, _), intervals in query.items():
         mapped[bin_id] += union_bp(intervals)
-    return ref, mapped
+    mapped_on = {key: sum(union_bp(iv) for iv in per_query.values()) for key, per_query in query_on.items()}
+    return ref, mapped, mapped_on
 
 
 def entropy(weights):
@@ -118,7 +121,7 @@ def homogeneity_completeness(table):
     return homogeneity, completeness, v
 
 
-def analyse(plasmids, chromosomes, ref, mapped, bins, thresholds):
+def analyse(plasmids, chromosomes, ref, mapped, bins, thresholds, mapped_on=None):
     high_c, high_k, med_c, med_k = thresholds
     tiers = {"high": 0, "medium": 0, "low": 0, "spurious": 0}
     best_tier_for = {}                     # plasmid -> best tier rank among bins whose best match it is
@@ -143,7 +146,10 @@ def analyse(plasmids, chromosomes, ref, mapped, bins, thresholds):
             continue
         completeness = overlaps[best] / plasmids[best]
         total_mapped = mapped.get(bin_id, 0)
-        contamination = 1 - overlaps[best] / total_mapped if total_mapped else 1.0
+        # query side: the bin's own bases aligning to p* over the bin's bases aligning anywhere. Without the per-target query
+        # counts (older callers) the reference-side overlap is the stand-in.
+        on_best = mapped_on.get((bin_id, best), 0) if mapped_on is not None else overlaps[best]
+        contamination = min(1.0, max(0.0, 1 - on_best / total_mapped)) if total_mapped else 1.0
         if completeness >= high_c and contamination <= high_k:
             tier = "high"
         elif completeness >= med_c and contamination <= med_k:
@@ -194,13 +200,13 @@ def main():
     args = ap.parse_args()
     plasmids, chromosomes = read_truth(args.truth)
     membership = read_bins(args.bins)
-    ref, mapped = read_alignments(args.paf, membership, plasmids, chromosomes, args.min_alignment_length,
+    ref, mapped, mapped_on = read_alignments(args.paf, membership, plasmids, chromosomes, args.min_alignment_length,
                                   args.min_alignment_identity, args.min_alignment_mapq,
                                   args.min_alignment_query_coverage)
     bins = sorted(set(membership.values()))
     result = analyse(plasmids, chromosomes, ref, mapped, bins,
                      (args.high_completeness, args.high_contamination,
-                      args.medium_completeness, args.medium_contamination))
+                      args.medium_completeness, args.medium_contamination), mapped_on)
     row = {"sample": args.sample, "tool": args.tool, "analysis_track": args.analysis_track, **result}
     new = not os.path.exists(args.out) or os.path.getsize(args.out) == 0
     with open(args.out, "a", newline="", encoding="utf-8") as handle:

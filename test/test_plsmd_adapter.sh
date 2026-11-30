@@ -54,6 +54,8 @@ printf '>bad\nACGTXX\n' > "$TMP/e/plasmid_files/x_plasmid_contigs.fasta"
 if bash "$ROOT/adapters/adapt_plsmd.sh" "$TMP/e" /dev/null "$TMP/e.plasmid.fasta" 2>/dev/null; then
     echo "FAIL: non-ACGTN accepted" >&2; exit 1
 fi
+mkdir -p "$TMP/g/plasmid_files"; printf '>iu\nACGRYKMSWBDHVN\n' > "$TMP/g/plasmid_files/x_plasmid_contigs.fasta"
+bash "$ROOT/adapters/adapt_plsmd.sh" "$TMP/g" /dev/null "$TMP/g.plasmid.fasta" 2>/dev/null || { echo "FAIL: IUPAC letters rejected" >&2; exit 1; }
 printf '>\nACGT\n' > "$TMP/f/plasmid_files/x_plasmid_contigs.fasta"
 if bash "$ROOT/adapters/adapt_plsmd.sh" "$TMP/f" /dev/null "$TMP/f.plasmid.fasta" 2>/dev/null; then
     echo "FAIL: headerless id accepted" >&2; exit 1

@@ -52,7 +52,18 @@ distinct probability value as a threshold and writes:
   endpoint -- the standard `precision_recall_curve` convention, not the
   0/0 -> 0.0 fallback the rest of this codebase otherwise uses, which would
   spuriously depress the trapezoidal AUC.
-- `<tool>.pr_summary.tsv` -- `pr_auc, pr_n_thresholds`, one row.
+- `<tool>.pr_summary.tsv` -- `pr_auc, pr_n_thresholds, brier_score,
+  expected_calibration_error, calibration_records`, one row. The last three
+  describe calibration (is a probability right as often as it claims?), from a
+  soft label per scored record: the share of its truth-aligned bases that land
+  on PLASMID rather than CHROMOSOME reference, weighted by those aligned bases.
+  `brier_score` is the weighted mean of `(probability - soft label)^2` (0 is
+  perfect); `expected_calibration_error` is the weighted mean of
+  `|mean probability - mean soft label|` over ten equal-width probability bins
+  (0 is perfectly calibrated); `calibration_records` is how many records could
+  be scored at all (a record with no truth-labelled alignment is left out), and
+  the two measures are blank when it is 0. `--calibration-out` also writes the
+  per-bin reliability table, `<tool>.calibration.tsv`.
 
 `python/merge_pr_metrics.py` folds `pr_auc`/`pr_n_thresholds` into `scores.tsv`
 (mirroring `merge_bin_metrics.py`'s existing role for `bin_f1`), and

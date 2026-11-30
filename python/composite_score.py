@@ -27,6 +27,9 @@ Component rules (all clamped to 0-100):
                  --log-range (default 2) orders of magnitude worse. Relative, so it moves with
                  the tools compared; it is a within-benchmark view, not an absolute grade.
 
+Ties: tools whose composites are equal (to 9 decimals) share a rank (competition ranking: 1, 2, 2, 4); they are not
+ordered by name.
+
 Honest handling of missing evidence:
   * A component with no value is skipped; a dimension with no component is "not evaluated".
   * A dimension is used in the composite only if EVERY tool in the track has it. Otherwise it is
@@ -165,8 +168,11 @@ def combine(dim_scores, weights, used):
 
 
 def rank_of(composites):
-    ordered = sorted((t for t, c in composites.items() if c is not None), key=lambda t: (-composites[t], t))
-    return {tool: i + 1 for i, tool in enumerate(ordered)}
+    """Competition ranking (1, 2, 2, 4): tools with the same composite (equal to 9 decimals, so float noise does not
+    split a tie) share a rank instead of being ordered by name, which would credit one of them with a difference
+    that is not in the data."""
+    scored = {t: round(c, 9) for t, c in composites.items() if c is not None}
+    return {t: 1 + sum(1 for other in scored.values() if other > value) for t, value in scored.items()}
 
 
 def kendall_free_ranks(tools, dims, weights, used, gated):

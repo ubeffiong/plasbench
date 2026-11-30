@@ -13,6 +13,17 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- review findings in the scorers and adapters
+- **Adapters fail on a missing required column.** `adapt_rfplasmid.sh`, `adapt_plasmidhunter.sh` and `adapt_plasgraph2.sh` used to skip every row when the header lacked a required column and exit 0 with an empty prediction (scored F1 = 0); they now exit non-zero (a failed run, not a skipped one). `adapt_genomad.sh` and `adapt_plasme.sh` (the column only feeds the optional scores) warn loudly instead. `adapt_plsmd.sh` accepts IUPAC letters.
+- **gplas.** The per-bin `*_bin_*.fasta` files are used, and the combined `*plasmid*.fasta` only when there is no bin file (it no longer adds records a bin file already has). A run that wrote its result tables but no plasmid sequence is an empty prediction (F1 = 0 on a plasmid-bearing isolate); a run that wrote no result file at all is failed (`require_tool_output`).
+- **`make_truth.py`** reads a single-line JSON array, a `{"reports": [...]}` wrapper and pretty-printed JSON (it used to fail or label everything REVIEW).
+- **`bin_quality.py`** contamination is now query-side (the bin's bases aligning to the best plasmid over the bin's bases aligning to any truth sequence, clamped to 0-1), as documented; a repeat that aligns twice no longer counts as contamination. Target ranges are clipped to the truth length and a PAF target length that disagrees with the truth is an error (also in `alignment_accuracy.py`).
+- **`compare_scoring_methods.py`** uses the scorer's F1 rule (a tool that claimed nothing while plasmid exists is F1 0, not blank). **`copy_number.py`** no longer takes log2 of a zero predicted copy number and looks contigs up through an index. **`score_plasmids.py`** applies `--min-contig-length` to the candidates PAF of the PR sweep too.
+- **Contig layer and bin agreement.** `bin_agreement.py` now excludes the same four label categories as `contig_classification.py` (SHORT, AMBIGUOUS, CHIMERIC, UNPLACED; it used to leave out only AMBIGUOUS and CHIMERIC, so its `bestmatch_contigs_excluded` and the bins it scores can change for assemblies with UNPLACED or SHORT contigs). A prediction counts as assembly contigs only when more than half of its ids match an assembly contig (one stray matching id used to be enough). `merge` of both keys on (sample, tool, analysis track) when the shard was written with the new `--analysis-track`.
+- **One interval union.** `contig_classification.py`, `bin_quality.py` and `baseline_predictors.py` use `plasbench_common.union_length`.
+- **Composite score ties** share a rank (competition ranking) instead of being ordered by tool name. **`matching.py`** rejects NaN or infinite weights.
+- **`adapters/SCORES.md`** documents `brier_score`, `expected_calibration_error` and `calibration_records` in `pr_summary.tsv`.
+
 ## [0.5.8] - 2026-11-27
 
 Console colours by information type with a Colours menu; the AI help in its own drawer with a calmer pane; both right-hand drawers the same width; dropdowns for every setting with a known set of values; compact fingerprint, feature matrix and 3D landscape without overlap, and a sample report that matches a real run. Details are in the entries below.

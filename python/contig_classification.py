@@ -44,7 +44,7 @@ assembly-aware denominator for binning recall (score_bins.py
 
 Per tool (subcommand `score`), a contig is called plasmid when its id appears in
 the tool's predicted-plasmid FASTA. Tools that output reassembled sequences
-rather than assembly contigs (no predicted id matches an assembly contig) are
+rather than assembly contigs (no more than half of the predicted ids match an assembly contig) are
 marked not applicable rather than scored as calling nothing. Abstention: tools
 in this pipeline do not report an explicit "unclassified" call, so abstention
 is not measured; a contig a tool did not call plasmid counts as called
@@ -79,7 +79,7 @@ SCORE_FIELDS = ["contig_min_length", "contigs_evaluable", "contigs_short", "cont
                 "contig_bin_precision_bp", "contig_bin_recall_bp", "contig_bin_f1_bp"]
 
 
-from plasbench_common import read_truth_table, read_fasta_length_map, iter_paf, paf_identity  # noqa: E402
+from plasbench_common import read_truth_table, read_fasta_length_map, iter_paf, paf_identity, union_length  # noqa: E402
 
 
 def read_truth(path):
@@ -92,12 +92,7 @@ def read_fasta_lengths(path):
     return read_fasta_length_map(path)
 
 
-def merged_length(intervals):
-    total, end = 0, -1
-    for start, stop in sorted(intervals):
-        total += max(0, stop - max(end, start))
-        end = max(end, stop)
-    return total
+merged_length = union_length  # the one shared interval-union (plasbench_common.union_length)
 
 
 def cmd_label(args):
@@ -189,7 +184,10 @@ def cmd_score(args):
     contig_ids = {row["contig"] for row in labels}
     row = {field: "" for field in SCORE_FIELDS}
     row["contig_min_length"] = args.min_length
-    if called and not (called & contig_ids):
+    if getattr(args, "analysis_track", ""):
+        row["analysis_track"] = args.analysis_track
+    # a majority of the predicted ids must be assembly contigs; one stray matching id does not make reassembled sequences contigs
+    if called and 2 * len(called & contig_ids) <= len(called):
         row["contig_classification_status"] = "not_applicable: predictions are not assembly contigs"
     else:
         tallies = {"n": [0, 0, 0, 0], "bp": [0, 0, 0, 0]}  # tp, fp, fn, tn
@@ -224,7 +222,8 @@ def cmd_score(args):
                         f"contig_f1_{suffix}": fmt(f1), f"contig_mcc_{suffix}": fmt(mcc)})
         row["contig_classification_status"] = "scored"
     with open(args.out, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=SCORE_FIELDS, delimiter="\t", lineterminator="\n")
+        writer = csv.DictWriter(handle, fieldnames=SCORE_FIELDS + (["analysis_track"] if "analysis_track" in row else []),
+                                delimiter="\t", lineterminator="\n")
         writer.writeheader()
         writer.writerow(row)
 
@@ -263,13 +262,16 @@ def cmd_merge(args):
     for path in Path(args.results_dir).glob("*/*.contig_classification.tsv"):
         tool = path.name.removesuffix(".contig_classification.tsv")
         with open(path, newline="", encoding="utf-8") as handle:
-            summaries[(path.parent.name, tool)] = next(csv.DictReader(handle, delimiter="\t"), {})
+            summary = next(csv.DictReader(handle, delimiter="\t"), {})
+        # a shard written with --analysis-track belongs to that track only; one without it matches whichever track the tool has
+        summaries[(path.parent.name, tool, summary.get("analysis_track", ""))] = summary
     with open(args.scores, newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
     fields = list(rows[0]) if rows else []
     fields += [f for f in SCORE_FIELDS if f not in fields]
     for row in rows:
-        summary = summaries.get((row["sample"], row["tool"]), {})
+        summary = (summaries.get((row["sample"], row["tool"], row.get("analysis_track", "")))
+                   or summaries.get((row["sample"], row["tool"], "")) or {})
         for field in SCORE_FIELDS:
             row[field] = summary.get(field, "")
     with open(args.scores, "w", newline="", encoding="utf-8") as handle:
@@ -299,6 +301,8 @@ def main():
     sco.add_argument("--pred-fasta", required=True)
     sco.add_argument("--out", required=True)
     sco.add_argument("--min-length", type=int, default=1000)
+    sco.add_argument("--analysis-track", default="",
+                     help="record the tool's analysis track in the shard so merge never joins it to another track's row")
     sco.add_argument("--bins", help="the tool's bins TSV (sequence_id, bin_id): adds contig-level binning F1")
     sco.set_defaults(func=cmd_score)
     mer = sub.add_parser("merge", help="join per-tool rows into scores.tsv")

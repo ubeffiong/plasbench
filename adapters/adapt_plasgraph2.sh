@@ -59,6 +59,12 @@ awk -F',' -v scores_out="$SCORES" -v candidates_out="$CANDIDATES" -v plasmid_out
     }
     keep_candidate { print > candidates_out }
     keep_plasmid { print > plasmid_out }
+    END {
+        if (!(contig_col && score_col && label_col)) {
+            print "[adapt_plasgraph2] required column(s) not found in the header of the output CSV (contig, plasmid_score, label): this is a failed run (or a changed output format), not a run that found no plasmids" > "/dev/stderr"
+            exit 3
+        }
+    }
 ' "$OUT_CSV" "$BASE_ASM"
 
 echo "[adapt_plasgraph2] wrote $OUT_FASTA ($(awk '/^>/{n++} END{print n+0}' "$OUT_FASTA") plasmid record(s))" >&2

@@ -89,16 +89,23 @@ def read_contigs(path):
     return contigs
 
 
-def lookup(contigs, name):
+def build_lookup_index(contigs):
+    """normalised id -> first contig id carrying it (built once, so lookups are not a scan of every contig)."""
+    index = {}
+    for cid in contigs:
+        index.setdefault(normalise_id(cid), cid)
+    return index
+
+
+def lookup(contigs, name, index=None):
     if name in contigs:
         return name
     n = normalise_id(name)
     if n in contigs:
         return n
-    for cid in contigs:
-        if normalise_id(cid) == n:
-            return cid
-    return None
+    if index is None:
+        index = build_lookup_index(contigs)
+    return index.get(n)
 
 
 def weighted_median(pairs):
@@ -191,7 +198,7 @@ def compute_rows(sample, tool, track, truth, bins_path, contigs_path, truth_dept
                  min_chrom_length=10000):
     def row(plasmid="", bin_id="", pred="", tru="", status="ok"):
         ratio = ""
-        if pred != "" and tru not in ("", 0):
+        if pred != "" and tru != "" and pred > 0 and tru > 0:
             ratio = f"{math.log2(pred / tru):.4f}"
         fmt = lambda v: f"{v:.4f}" if v != "" else ""
         return {"sample": sample, "tool": tool, "analysis_track": track, "true_plasmid": plasmid,
@@ -203,7 +210,8 @@ def compute_rows(sample, tool, track, truth, bins_path, contigs_path, truth_dept
     if not contigs_path or not os.path.isfile(contigs_path):
         return [row(status="not_applicable_not_assembly_contigs")]
     contigs = read_contigs(contigs_path)
-    resolved = {b: [lookup(contigs, s) for s in seqs] for b, seqs in bins.items()}
+    index = build_lookup_index(contigs)
+    resolved = {b: [lookup(contigs, s, index) for s in seqs] for b, seqs in bins.items()}
     if not any(c for cs in resolved.values() for c in cs):
         return [row(status="not_applicable_not_assembly_contigs")]
     plasmids = read_truth_types(truth)

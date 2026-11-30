@@ -109,6 +109,24 @@ def main():
         assert rows == [("pFoo", "PLASMID", "4")], rows
     print("chr_name used only as an unambiguous last resort -> PASS")
 
+    # 7. a single-line JSON array, a {"reports": [...]} wrapper and a pretty array all parse (not misread as JSONL)
+    recs = [{"genbank_accession": "A1.1", "assigned_molecule_location_type": "Plasmid"},
+            {"genbank_accession": "C1.1", "assigned_molecule_location_type": "Chromosome"}]
+    for label, text in (("one-line array", json.dumps(recs)), ("reports wrapper", json.dumps({"reports": recs})),
+                        ("pretty array", json.dumps(recs, indent=2))):
+        with tempfile.TemporaryDirectory(prefix="make_truth_test_") as tmp:
+            fasta = os.path.join(tmp, "r.fna"); report = os.path.join(tmp, "r.json"); out = os.path.join(tmp, "t.tsv")
+            with open(fasta, "w") as h:
+                h.write(">A1.1\nAAAA\n>C1.1\nCCCC\n")
+            with open(report, "w") as h:
+                h.write(text)
+            subprocess.run([sys.executable, SCRIPT, "--report", report, "--fasta", fasta, "--out", out],
+                           text=True, capture_output=True, check=True)
+            with open(out, newline="") as h:
+                got = [(r["sequence_id"], r["molecule_type"]) for r in csv.DictReader(h, delimiter="\t")]
+            assert got == [("A1.1", "PLASMID"), ("C1.1", "CHROMOSOME")], (label, got)
+    print("JSON array / reports wrapper reports are flattened -> PASS")
+
     print("ALL MAKE-TRUTH TESTS PASSED")
 
 

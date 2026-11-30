@@ -111,8 +111,12 @@ def blastn_f1(hits_text, truth):
     fn = max(0, total_plasmid - tp)
     precision = tp / (tp + fp) if (tp + fp) > 0 else None
     recall = tp / (tp + fn) if (tp + fn) > 0 else None
-    if precision is None or recall is None or (precision + recall) == 0:
+    # score_plasmids.py's rule: F1 is undefined only when there was nothing to recall; a tool that claimed nothing while true plasmid
+    # exists has recall 0 and F1 0, not "undefined".
+    if recall is None:
         return None
+    if precision is None or (precision + recall) == 0:
+        return 0.0
     return 2 * precision * recall / (precision + recall)
 
 

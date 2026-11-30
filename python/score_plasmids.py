@@ -648,7 +648,8 @@ def main():
             probabilities = read_pred_scores(args.pred_scores, set(candidate_lengths))
             _, _, _, _, _, candidates_covered_by_query = parse_paf_intervals(
                 args.pred_candidates_paf, truth, candidate_lengths, args.min_alignment_length,
-                args.min_alignment_identity, args.min_alignment_mapq, args.min_alignment_query_coverage)
+                args.min_alignment_identity, args.min_alignment_mapq, args.min_alignment_query_coverage,
+                args.min_contig_length)
         except ValueError as exc:
             sys.stderr.write(f"WARNING: PR-curve sweep skipped for {args.sample}/{args.tool}: {exc}\n")
         else:

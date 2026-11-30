@@ -74,6 +74,9 @@ def main():
         f1 = csm.blastn_f1(hits, truth)
         # tp=1000, fp=500, fn=0 -> precision=1000/1500=0.6667, recall=1.0 -> f1=2*0.6667*1/(1.6667)=0.8
         assert abs(f1 - 0.8) < 1e-3, f1
+        # no hit at all while true plasmid exists: recall 0, F1 0 (the scorer's rule), not undefined
+        assert csm.blastn_f1("", {"p1": ("PLASMID", 1000)}) == 0.0
+        assert csm.blastn_f1("q\t1\tchr1\t1\t500\n", {"p1": ("PLASMID", 1000), "chr1": ("CHROMOSOME", 5000)}) == 0.0
         print("blastn_f1 counts a hit to a truth CHROMOSOME sequence as a false positive -> PASS")
 
         # --- blastn_f1: a hit to a sequence absent from truth.tsv is

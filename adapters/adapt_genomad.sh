@@ -66,6 +66,9 @@ awk -F'\t' -v base_asm="$BASE_ASM" -v scores_out="$SCORES" -v candidates_out="$C
         keep = (id in wanted)
     }
     keep { print > candidates_out }
+    END {
+        if (!(seq_col && score_col)) print "[adapt_genomad] WARNING: seq_name / plasmid_score column not found in the aggregated classification header; scores and candidates are EMPTY (point prediction unaffected, PR-curve metrics unavailable)" > "/dev/stderr"
+    }
 ' "${classification_tsv[0]}" "$BASE_ASM"
 
 echo "[adapt_genomad] wrote $SCORES and $CANDIDATES ($(tail -n +2 "$SCORES" | wc -l | tr -d ' ') scored record(s))" >&2

@@ -120,6 +120,16 @@ def main():
         check("summary", s["T1"]["median_abs_log2_ratio"] == 0 and s["T1"]["fraction_within_1.5x"] == 1.0
               and s["T2"]["median_abs_log2_ratio"] == 1.0 and s["T2"]["fraction_within_1.5x"] == 0.0
               and s["T1"]["n"] == 1, s)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        # a bin whose depth header is 0 gives a predicted PCN of 0: no log2 of zero, the ratio is blank
+        zero = fa([("NODE_1_length_20000_cov_50.0", 20000), ("NODE_2_length_5000_cov_0.0", 5000)])
+        r = one(tmp / "z", "z", zero, [("NODE_2_length_5000_cov_0.0", "b1")])
+        check("zero predicted PCN does not crash and leaves the ratio blank", len(r) == 1 and r[0]["log2_ratio"] == "", r)
+        # the index resolves normalised ids like the old scan did
+        idx = cn.build_lookup_index({"ctg1": {}, "ctg2": {}})
+        check("lookup via index", cn.lookup({"ctg1": {}, "ctg2": {}}, "ctg2_R", idx) == "ctg2"
+              and cn.lookup({"ctg1": {}}, "zzz") is None)
     if FAILED:
         print(f"{len(FAILED)} FAILED")
         sys.exit(1)

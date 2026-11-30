@@ -25,8 +25,8 @@ declare -A MARKER=(
 )
 content_of() {
     case "$1" in
-        plasmidhunter) printf 'Prediction\tProbability of 1\n' ;;
-        rfplasmid) printf 'contigID\tprediction\n' ;;
+        plasmidhunter) printf '\tPrediction (0: chromosome, 1: plasmid)\tProbability of 1\n' ;;
+        rfplasmid) printf '"","prediction","votes chromosomal","votes plasmid","contigID"\n' ;;
         *) : ;;
     esac
 }
@@ -48,6 +48,19 @@ for tool in "${!MARKER[@]}"; do
     [[ "$rc" == "0" && ! -s "$TMP/$tool.ran.plasmid.fasta" && -f "$TMP/$tool.ran.plasmid.fasta" ]] || { echo "FAIL: adapt_$tool.sh must accept a tool that ran and found no plasmid (exit $rc)" >&2; cat "$TMP/$tool.ran.err" >&2; exit 1; }
 done
 echo "10 adapters: an empty or log-only folder fails with 'no output from <tool>'; a tool that ran and found nothing stays a completed empty prediction -> PASS"
+
+# a result file whose header lacks the required columns is a FAILED run (exit non-zero), never an empty prediction scored F1=0
+for tool in rfplasmid plasmidhunter; do
+    d="$TMP/$tool.badhdr"; mkdir -p "$d"
+    if [[ "$tool" == rfplasmid ]]; then f=prediction.csv; printf '"","prediction","contigID"\n"g1","p","c1"\n' > "$d/$f"
+    else f=predictions.tsv; printf '\tPrediction (0: chromosome, 1: plasmid)\nc1\t1\n' > "$d/$f"; fi
+    rc=0; bash "$ROOT/adapters/adapt_$tool.sh" "$d" "$TMP/asm.fasta" "$TMP/$tool.badhdr.plasmid.fasta" > /dev/null 2> "$TMP/$tool.badhdr.err" || rc=$?
+    [[ "$rc" != "0" ]] || { echo "FAIL: adapt_$tool.sh exited 0 although a required column is missing" >&2; exit 1; }
+    grep -q "required column" "$TMP/$tool.badhdr.err" || { echo "FAIL: adapt_$tool.sh must name the missing column" >&2; cat "$TMP/$tool.badhdr.err" >&2; exit 1; }
+done
+d="$TMP/plasgraph2.badhdr"; mkdir -p "$d"; printf 'sample,contig,length\ns,c1,8\n' > "$d/out.csv"
+if bash "$ROOT/adapters/adapt_plasgraph2.sh" "$d/out.csv" "$TMP/asm.fasta" "$TMP/pg2.plasmid.fasta" > /dev/null 2>&1; then echo "FAIL: plasgraph2 with a missing column exited 0" >&2; exit 1; fi
+echo "a missing required header column fails the adapter -> PASS"
 
 # the six adapters that already failed on a missing output still do (the control)
 for tool in gplas hybracter plassembler plasmidec; do

@@ -112,6 +112,23 @@ class Report:
                     self.add(self.names, val, mtype)
 
 
+def _flatten_records(values):
+    """Yield every report object in parsed JSON values.
+
+    A value may be one report object, a list of them (a single-line JSON array is also valid JSONL), or a wrapper
+    {"reports": [...]} / {"sequences": [...]}; nested lists are flattened. Anything that is not an object is ignored.
+    """
+    for value in values:
+        if isinstance(value, list):
+            yield from _flatten_records(value)
+        elif isinstance(value, dict):
+            inner = value.get("reports", value.get("sequences"))
+            if isinstance(inner, list):
+                yield from _flatten_records(inner)
+            else:
+                yield value
+
+
 def read_report(path):
     """Parse JSONL (one object per line) or a JSON array/object into a Report."""
     report = Report()
@@ -130,14 +147,9 @@ def read_report(path):
         except json.JSONDecodeError:
             jsonl_ok = False
             break
-    if jsonl_ok:
-        records = parsed
-    else:
-        data = json.loads(content)
-        if isinstance(data, dict):
-            data = data.get("reports", data.get("sequences", [data]))
-        records = data
-    for obj in records:
+    if not jsonl_ok:
+        parsed = [json.loads(content)]
+    for obj in _flatten_records(parsed):
         report.ingest(obj)
     return report
 
