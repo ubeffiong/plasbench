@@ -87,3 +87,7 @@ docs/images/reference/*.png
 google-client.json
 openrouter.json
 huggingface.json
+
+# Re-ignore bytecode after the negations above (!test/**, !demo/**, !docs/** ... re-include everything beneath them, caches included).
+**/__pycache__/
+*.pyc
