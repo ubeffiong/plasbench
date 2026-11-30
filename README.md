@@ -3023,6 +3023,20 @@ plasbench run --cohort public-v2
 `--verify-lock` re-checks the sheet's SHA-256 and the stored NCBI evidence, so you are
 re-verifying a published panel rather than trusting it. A mismatch is a hard failure.
 
+**Choose isolates by date, organism, place or source.** A large cohort rarely needs to run whole. See what it holds, then filter; the filters run before
+`--independent-truth-only` and `--max-isolates`, and nothing is dropped silently:
+
+```bash
+plasbench cohort-summary --cohort public-v4        # oldest / latest of every date field, top organisms, regions, countries
+plasbench run --cohort public-v4 --organism "Klebsiella pneumoniae" --date-from 2023 --max-isolates 40
+plasbench run --cohort public-v4 --country Switzerland --date-from 2022 --date-to 2023 --source-category "Human clinical"
+plasbench run --cohort public-v4 --organism "E. coli" --where "read_depth_x >= 50" --include-missing
+plasbench enrich-sheet --samples my_isolates.tsv   # your own sheet has no dates? fetch them from NCBI into a new sheet
+```
+
+Partial dates mean the whole year or month, isolates with a missing value are left out (and counted) unless you add `--include-missing`, and public-v4's
+collection date, country and host come from its lock. Every option, the date rules and more recipes: [`docs/FILTERS.md`](docs/FILTERS.md).
+
 ---
 
 ### 4.2 Build a cohort of your own

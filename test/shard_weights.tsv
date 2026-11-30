@@ -526,3 +526,6 @@ test_setting_options_browser.py	0.3
 test_ai_pane_tidy.py	1.0
 test_report_html_escaping.py	1.5
 test_small_modules.py	1.5
+test_sheet_filter.py	12.0
+test_enrich_sheet.py	3.0
+test_sheet_filter_ui.py	8.0

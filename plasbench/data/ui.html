@@ -5067,6 +5067,7 @@ function renderWizard() {
         </div>
         <div class="field"><label>Which isolates${argTip("run", "isolate_order")}</label><div class="ctl"><select id="w_isolate_order" data-dest="isolate_order"><option value="">balanced (recommended)</option><option value="file" ${V.isolate_order === "file" ? "selected" : ""}>the first rows in the sheet</option></select></div></div>
         <div class="field"><label for="w_profile">How thorough${argTip("run", "profile")}</label><div class="ctl"><select id="w_profile" data-dest="profile"><option value="">standard (default)</option><option value="fast" ${V.profile === "fast" ? "selected" : ""}>fast: skips optional analyses, same leaderboard</option><option value="thorough" ${V.profile === "thorough" ? "selected" : ""}>thorough: adds optional extras</option></select></div></div></div></div>` : ""}
+      ${W.source === "cohort" || W.source === "sheet" ? wizFilterCard() : ""}
       ${W.source !== "demo" ? `<div class="card" style="margin-top:12px"><div class="hd"><h3>Study folder</h3><span class="sub">everything this benchmark produces goes here</span></div><div class="bd">
         <div class="field"><label for="wstudy">Study name${wizTip("study")}</label><div class="ctl"><input type="text" id="wstudy" value="${esc(V.study || "")}" placeholder="${esc(wizDefaultStudy())}"></div>
         <div class="help" id="wstudyhelp">${esc(studyWhere())}</div></div>
@@ -5147,6 +5148,7 @@ function renderWizard() {
   $("#wbody").innerHTML = html;
   $("#wprev").disabled = W.step === 0; $("#wnext").hidden = W.step === WSTEPS.length - 1;
   bindWizard();
+  if (W.step === 0) wizFilterBind();
   if (typeof wfAfterWizard === "function") wfAfterWizard();   // workflow steps: the Workflow view of the tool step
 }
 function wizDefaultStudy() {
@@ -5158,12 +5160,85 @@ function studyWhere() {
   const name = S.wiz.values.study || wizDefaultStudy(), SW = S.wizStudy || {}, base = SW.where === "other" ? (SW.location || "(choose a folder)") : (S.ws?.path || "the workspace");
   return `${base}${S.info?.sep || "/"}${name}  (results, report, logs and study.json)` + (S.wiz.values.study ? "" : " — named after the isolates; type a name to choose your own");
 }
+/* Filter isolates (docs/FILTERS.md): the same engine as `plasbench run --organism ... --date-from ...`, asked through /api/sheet/preview so the number shown is the number the run gets. */
+const WIZ_FILTER_DESTS = ["organism", "date_field", "date_from", "date_to", "region", "country", "source_category", "source_study", "technology", "where", "include_missing"];
+const WFLT = {key: "", summary: null, preview: null, err: "", timer: 0, seq: 0, q: {}};
+const WF_CHOICES = [["organism", "Organism", "organism"], ["region", "Region", "region"], ["country", "Country", "country"], ["source_category", "Source", "isolation_source_category"]];
+function wizFilterSpec() { const V = S.wiz.values, o = {};
+  WIZ_FILTER_DESTS.forEach(d => { const v = V[d]; if (v !== undefined && v !== "" && v !== false && !(Array.isArray(v) && !v.length)) o[d] = v; }); return o; }
+function wizFilterText() { const V = S.wiz.values, parts = [];
+  if (S.wiz.source !== "cohort" && S.wiz.source !== "sheet") return "none";
+  ["organism", "region", "country", "source_category", "source_study", "technology"].forEach(d => { if ((V[d] || []).length) parts.push(d.replace("_", " ") + " " + V[d].join(" or ")); });
+  if (V.date_from || V.date_to) parts.push((V.date_field || "date") + " " + (V.date_from || "…") + " to " + (V.date_to || "…"));
+  (V.where || []).filter(Boolean).forEach(w => parts.push(w));
+  if (parts.length && V.include_missing) parts.push("keep isolates with a missing value");
+  return parts.join("; ") || "none (all isolates)"; }
+function wizFilterSource() { const W = S.wiz, V = W.values; return W.source === "cohort" ? (V.cohort ? {cohort: V.cohort} : null) : (V.samples ? {samples: V.samples} : null); }
+function wizFilterCard() {
+  const V = S.wiz.values, sum = WFLT.summary, src = wizFilterSource();
+  if (!src) return "";
+  const dates = (sum?.dates || []);
+  const dateHint = dates.length ? dates.map(d => `<div class="small"><code>${esc(d.field)}</code>: ${d.oldest ? `oldest <b>${esc(d.oldest.value)}</b>, latest <b>${esc(d.latest.value)}</b>` : "no readable dates"} <span class="mut">(${esc(String(d.n_missing))} missing)</span></div>`).join("") : `<div class="small mut">${sum ? "This sheet has no date columns; plasbench enrich-sheet can add them." : "Reading the sheet…"}</div>`;
+  const choice = ([dest, label, key]) => { const t = sum?.values?.[key]; if (!t || !t.all.length) return "";
+    const q = (WFLT.q[dest] || "").toLowerCase(), chosen = V[dest] || [];
+    const rows = t.all.filter(r => !q || r.value.toLowerCase().includes(q) || chosen.includes(r.value)).slice(0, 40);
+    return `<details class="fgroup" ${chosen.length ? "open" : ""}><summary>${esc(label)} <span class="n">— ${esc(String(t.distinct))} values${chosen.length ? `, ${esc(String(chosen.length))} chosen` : ""}</span></summary><div class="fb">
+      ${t.distinct > 12 ? `<input type="text" data-wfq="${dest}" value="${esc(WFLT.q[dest] || "")}" placeholder="search ${esc(label.toLowerCase())}" style="margin-bottom:6px">` : ""}
+      <div class="wfchoices" style="max-height:190px;overflow:auto">${rows.map(r => `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-wfc="${dest}" value="${esc(r.value)}" ${chosen.includes(r.value) ? "checked" : ""}><span>${esc(r.value)}</span><span class="mut small" style="margin-left:auto">${esc(String(r.n))}</span></label>`).join("") || `<span class="mut small">no match</span>`}</div></div></details>`; };
+  const where = (V.where || []).map((w, i) => `<div class="ctl" style="margin-bottom:6px"><input type="text" data-wfw="${i}" value="${esc(w)}" placeholder="read_depth_x >= 50"><button type="button" class="btn ghost sm" data-wfwdel="${i}" aria-label="Remove this row">${icon("x")}</button></div>`).join("");
+  return `<div class="card" style="margin-top:12px" id="wfilter"><div class="hd"><h3>Filter isolates</h3><span class="sub">optional · applied before “Run only”</span></div><div class="bd">
+    <div class="field"><label>Date${argTip("run", "date_from")}</label><div class="ctl" style="flex-wrap:wrap;gap:8px">
+      <select data-dest="date_field" aria-label="Date field"><option value="">best available${sum?.default_date_field ? ` (${esc(sum.default_date_field)})` : ""}</option>${dates.map(d => `<option value="${esc(d.field)}" ${V.date_field === d.field ? "selected" : ""}>${esc(d.field)}</option>`).join("")}</select>
+      <input type="text" data-dest="date_from" value="${esc(V.date_from || "")}" placeholder="from YYYY[-MM[-DD]]" style="max-width:170px" aria-label="Date from">
+      <input type="text" data-dest="date_to" value="${esc(V.date_to || "")}" placeholder="to YYYY[-MM[-DD]]" style="max-width:170px" aria-label="Date to"></div>${dateHint}</div>
+    ${WF_CHOICES.map(choice).join("")}
+    <div class="field"><label>Study or BioProject contains</label><div class="ctl"><input type="text" id="wf_study" value="${esc((V.source_study || []).join(", "))}" placeholder="e.g. PRJNA, or part of a study name"></div></div>
+    <div class="field"><label>Other conditions${argTip("run", "where")}</label><div class="ctl" style="display:block"><div id="wfwhere">${where}</div><button type="button" class="btn sec sm" id="wfwadd">${icon("plus")}Add a condition</button>
+      <div class="help">e.g. <code>read_depth_x &gt;= 50</code>, <code>host = missing</code></div></div></div>
+    <div class="field"><label>Isolates with a missing value${argTip("run", "include_missing")}</label><div class="ctl"><label class="switch"><input type="checkbox" data-dest="include_missing" ${V.include_missing ? "checked" : ""}><span></span></label><span class="mut small">${V.include_missing ? "kept" : "left out (and counted)"}</span></div></div>
+    <div id="wfresult" class="note info" aria-live="polite">${wizFilterResultHTML()}</div></div></div>`;
+}
+function wizFilterResultHTML() { const p = WFLT.preview;
+  if (WFLT.err) return `${icon("info", "ico")}<div>${esc(WFLT.err)}</div>`;
+  if (!p) return `${icon("info", "ico")}<div>Counting…</div>`;
+  if (p.ok === false) return `${icon("x", "ico")}<div>${esc(p.message || "These filters cannot be used.")}</div>`;
+  const chosen = Object.keys(wizFilterSpec()).filter(k => k !== "include_missing").length;
+  return `${icon(p.kept ? "check" : "x", "ico")}<div><b>${esc(String(p.kept))} of ${esc(String(p.total))} isolates match</b>${chosen ? "" : " (no filter chosen)"}${p.date_field ? `<div class="small">dates: ${esc(p.date_field)}</div>` : ""}${(p.lines || []).map(l => `<div class="small">${esc(l)}</div>`).join("")}${p.kept === 0 && p.message ? `<div class="small bad-t" style="white-space:pre-wrap">${esc(p.message)}</div>` : ""}</div>`; }
+async function wizFilterRefresh(full) {
+  const src = wizFilterSource(); if (!src) return;
+  const key = JSON.stringify(src), my = ++WFLT.seq;
+  try {
+    if (full || WFLT.key !== key || !WFLT.summary) { WFLT.key = key; WFLT.summary = null; WFLT.preview = null; WFLT.err = "";
+      const r = await api("sheet/preview", {...src, summary: true, filters: wizFilterSpec()}); if (my !== WFLT.seq) return;
+      WFLT.summary = r.summary || null; WFLT.preview = r;
+      if ($("#wfilter")) { const keep = document.activeElement?.id; renderWizard(); if (keep) $("#" + keep)?.focus(); } return; }
+    const r = await api("sheet/preview", {...src, filters: wizFilterSpec()}); if (my !== WFLT.seq) return; WFLT.preview = r; WFLT.err = "";
+  } catch (e) { if (my !== WFLT.seq) return; WFLT.err = "Could not read this sheet to count isolates: " + e.message; }
+  const el = $("#wfresult"); if (el) el.innerHTML = wizFilterResultHTML();
+}
+function wizFilterBind() {
+  const host = $("#wfilter"); if (!host) return; const V = S.wiz.values;
+  const soon = () => { clearTimeout(WFLT.timer); WFLT.timer = setTimeout(() => wizFilterRefresh(false), 300); };
+  host.addEventListener("change", e => { const t = e.target;
+    if (t.dataset.wfc) { const s = new Set(V[t.dataset.wfc] || []); t.checked ? s.add(t.value) : s.delete(t.value); V[t.dataset.wfc] = [...s]; soon(); }
+    else if (t.dataset.dest) soon(); });
+  host.addEventListener("input", e => { const t = e.target;
+    if (t.dataset.dest && t.type !== "checkbox") soon();
+    if (t.id === "wf_study") { V.source_study = t.value.split(",").map(x => x.trim()).filter(Boolean); soon(); }
+    if (t.dataset.wfw !== undefined) { V.where = V.where || []; V.where[+t.dataset.wfw] = t.value; soon(); }
+    if (t.dataset.wfq) { WFLT.q[t.dataset.wfq] = t.value; const keep = t.dataset.wfq; renderWizard(); const n = document.querySelector(`[data-wfq="${keep}"]`); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } });
+  host.addEventListener("click", e => { const t = e.target.closest("button"); if (!t) return;
+    if (t.id === "wfwadd") { V.where = [...(V.where || []), ""]; renderWizard(); }
+    if (t.dataset.wfwdel !== undefined) { V.where = (V.where || []).filter((_, i) => i !== +t.dataset.wfwdel); renderWizard(); wizFilterRefresh(false); } });
+  if (WFLT.key !== JSON.stringify(wizFilterSource())) wizFilterRefresh(true);
+}
 function wizArgv() {
   const W = S.wiz, V = W.values;
   if (W.source === "demo") return ["demo", "--no-report-prompt", ...(V.open_report ? ["--open-report"] : [])];
   const vals = {...V};
   if (W.source === "cohort") { delete vals.samples; } else { delete vals.cohort; }
   if (W.source === "meta") vals.mode = "metagenomics";
+  if (W.source === "meta") WIZ_FILTER_DESTS.forEach(d => delete vals[d]);
   vals.no_report_prompt = true;
   vals.open_report = W.source !== "meta" && !!V.open_report;
   const D = S.wizData || {mode: "shared"}, SW = S.wizStudy || {};
@@ -5199,7 +5274,7 @@ function wizSummary() {
   const W = S.wiz, V = W.values;
   const src = {demo:"Offline demo", cohort:`Cohort ${V.cohort || "(choose)"}`, sheet:`Sheet ${V.samples || "(choose)"}`, meta:"Metagenomics track"}[W.source];
   const on = Object.entries(V).filter(([k, v]) => v === "on").map(([k]) => k), off = Object.entries(V).filter(([k, v]) => v === "off").map(([k]) => k);
-  return [["Isolates", src + (V.max_isolates ? ` (${V.max_isolates} only, ${V.isolate_order === "file" ? "the first rows" : "balanced"})` : "")], ["Study folder", W.source === "demo" ? "results_demo (the demo's own folder)" : (S.ws?.path || "") + (S.info?.sep || "/") + (V.study || wizDefaultStudy())], ["Tools changed for this run", [...on.map(t => "+" + t), ...off.map(t => "−" + t), ...(V.user_tools || []).map(u => "+" + u + " (yours)")].join(", ") || "defaults"],
+  return [["Isolates", src + (V.max_isolates ? ` (${V.max_isolates} only, ${V.isolate_order === "file" ? "the first rows" : "balanced"})` : "")], ["Filters", wizFilterText()], ["Study folder", W.source === "demo" ? "results_demo (the demo's own folder)" : (S.ws?.path || "") + (S.info?.sep || "/") + (V.study || wizDefaultStudy())], ["Tools changed for this run", [...on.map(t => "+" + t), ...off.map(t => "−" + t), ...(V.user_tools || []).map(u => "+" + u + " (yours)")].join(", ") || "defaults"],
           ["Threads per tool", V.threads || "default"], ["Results folder", V.results_dir || "default (results/)"], ["Stages", (V.stages || []).join(" ") || "all"], ["Assembler", V.assembler || "default"],
           ["Downloaded data", W.source === "meta" ? "not used by the metagenomics track" : ({shared: "shared folder (default)", study: "inside the study folder (git-ignored)", custom: (S.wizData || {}).path || "another folder (choose one)"})[(S.wizData || {mode: "shared"}).mode]],
           ["Study location", (S.wizStudy || {}).where === "other" ? ((S.wizStudy || {}).location || "another folder (choose one)") : "the workspace"],
