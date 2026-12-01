@@ -17,7 +17,9 @@ DEFAULT_SIZE=1690687855
 DEST_PARENT="$(dirname "$PLATON_DB")"
 mkdir -p "$DEST_PARENT"
 
-if [[ -d "$PLATON_DB" ]] && [[ -n "$(ls -A "$PLATON_DB" 2>/dev/null)" ]]; then
+# A finished install carries the marker db_mark_complete writes; a folder with content but no marker is an install of an earlier release (kept as complete). An unpack
+# that died half way never gets here as a final folder: it is extracted into a .partial folder and moved into place only when whole.
+if db_dir_complete "$PLATON_DB"; then
     echo "[platon_db] already present at $PLATON_DB — nothing to do."
     exit 0
 fi
@@ -48,10 +50,20 @@ verify_or_record_download "$DEST_PARENT/db.tar.gz" "$URL" "Platon database" "${P
 }
 
 echo "[platon_db] unpacking ..."
-tar -xzf db.tar.gz
+PARTIAL="$DEST_PARENT/.platon_unpack.partial"
+rm -rf "$PARTIAL"; mkdir -p "$PARTIAL"
+tar -xzf db.tar.gz -C "$PARTIAL" || { rm -rf "$PARTIAL"; die "could not unpack db.tar.gz (kept for another try); nothing was installed"; }
 rm -f db.tar.gz
-if [[ -d "$PLATON_DB" ]] && [[ -n "$(ls -A "$PLATON_DB" 2>/dev/null)" ]]; then
+# The archive holds one top folder (db/); take it by name, else its only folder.
+UNPACKED="$PARTIAL/$(basename "$PLATON_DB")"
+[[ -d "$UNPACKED" ]] || UNPACKED="$(find "$PARTIAL" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+if [[ -n "$UNPACKED" && -d "$UNPACKED" && -n "$(ls -A "$UNPACKED" 2>/dev/null)" ]]; then
+    [[ -d "$PLATON_DB" ]] && rm -rf "$PLATON_DB"      # an empty or marker-less leftover; a populated legacy folder returned above
+    mv "$UNPACKED" "$PLATON_DB"
+    rm -rf "$PARTIAL"
+    db_mark_complete "$PLATON_DB"
     echo "[platon_db] done: $PLATON_DB ($(ls "$PLATON_DB" | wc -l) files)"
 else
+    rm -rf "$PARTIAL"
     die "the archive did not unpack to $PLATON_DB; check the archive layout"
 fi

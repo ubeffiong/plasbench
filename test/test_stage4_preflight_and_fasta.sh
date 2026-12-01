@@ -30,7 +30,7 @@ esac
 printf 'ID\n' > "$outdir/$prefix.tsv"
 EOF
 chmod +x "$TMP/bin/platon"
-mkdir -p "$TMP/platon_db"
+mkdir -p "$TMP/platon_db"; : > "$TMP/platon_db/db.marker"      # a database folder holds something: an empty one is not a database (db_preflight_fail)
 
 run() {
     local name="$1" script="$2"; shift 2

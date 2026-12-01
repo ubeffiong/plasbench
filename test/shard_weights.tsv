@@ -112,6 +112,7 @@ test_explorer_view.py	0.3
 test_external_benchmark_import.py	0.3
 test_external_review_log.py	0.3
 test_failed_tool_exit_code.sh	4.7
+test_review_pipeline_fixes.sh	60
 test_feature_preservation.py	0.3
 test_fetch_ena_parallel.py	5.7
 test_fetch_ena_reads.py	0.3

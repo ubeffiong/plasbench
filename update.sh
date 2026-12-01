@@ -74,7 +74,14 @@ phase() { printf '[plasbench-update] PHASE %s\n' "$*"; }
 # A failure the window can name: ERROR[reason]: ... (reasons: offline, checksum, disk, permission, name, lock, notfound, extract).
 fail() { local reason="$1"; shift; echo "ERROR[$reason]: $*" >&2; exit 1; }
 # True when the first version is older than the second (GNU sort -V).
-version_older() { [[ "$1" != "$2" && "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" == "$1" ]]; }
+version_older() {
+    [[ "$1" != "$2" ]] || return 1
+    local first
+    if first="$(printf '%s\n%s\n' "$1" "$2" | sort -V 2>/dev/null | head -n1)" && [[ -n "$first" ]]; then [[ "$first" == "$1" ]]; return; fi
+    # sort -V is GNU only (BSD/macOS sort lacks it): compare the dotted numbers field by field.
+    awk -v a="$1" -v b="$2" 'BEGIN { na = split(a, x, /[.-]/); nb = split(b, y, /[.-]/); n = (na > nb ? na : nb)
+        for (i = 1; i <= n; i++) { p = x[i] + 0; q = y[i] + 0; if (p < q) exit 0; if (p > q) exit 1 } exit 1 }'
+}
 MAX_DOWNLOAD_MB="${PLASBENCH_UPDATE_MAX_MB:-1024}"
 
 # Carry forward an existing shared location if an earlier install already configured one.

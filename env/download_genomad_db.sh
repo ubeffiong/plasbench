@@ -30,7 +30,7 @@ have genomad || die "genomad not found; install it first: plasbench install-tool
 # check env/download_platon_db.sh uses -- geNomad's exact internal marker
 # filename is not relied on here, only that the tool populated the directory.
 DB_PATH="$OUTPUT_DIR/genomad_db"
-if [[ -d "$DB_PATH" ]] && [[ -n "$(ls -A "$DB_PATH" 2>/dev/null)" ]]; then
+if db_dir_complete "$DB_PATH"; then
     log "geNomad database already present at $DB_PATH — nothing to do."
     log "Point PlasBench at it with: export GENOMAD_DB=$OUTPUT_DIR"
     exit 0
@@ -52,7 +52,15 @@ fi
 mkdir -p "$OUTPUT_DIR"
 require_internet --action "Downloading the geNomad database" --hint "Download it on a computer with internet (genomad download-database DIR) and copy it to $OUTPUT_DIR." zenodo
 log "Running genomad download-database (this can take a while)..."
-genomad download-database "$OUTPUT_DIR" || die "genomad download-database failed"
+# Into a .partial folder first, moved into place (and marked) only when the download finished: a dropped download leaves no half-filled genomad_db behind.
+PARTIAL="$OUTPUT_DIR/.genomad_download.partial"
+rm -rf "$PARTIAL"; mkdir -p "$PARTIAL"
+genomad download-database "$PARTIAL" || { rm -rf "$PARTIAL"; die "genomad download-database failed"; }
+[[ -d "$PARTIAL/genomad_db" && -n "$(ls -A "$PARTIAL/genomad_db" 2>/dev/null)" ]] || { rm -rf "$PARTIAL"; die "genomad download-database wrote no genomad_db folder"; }
+rm -rf "$DB_PATH"
+mv "$PARTIAL/genomad_db" "$DB_PATH"
+rm -rf "$PARTIAL"
+db_mark_complete "$DB_PATH"
 
 log "geNomad database ready at $DB_PATH."
 log "Point PlasBench at it with: export GENOMAD_DB=$OUTPUT_DIR"

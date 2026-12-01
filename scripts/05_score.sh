@@ -21,6 +21,7 @@ source "$HERE/lib.sh"
 need minimap2
 need python3
 mkdir -p "$RESULTS_DIR" "$LOG_DIR"
+TOOL_STATUS_FILE="${TOOL_STATUS_FILE:-$RESULTS_DIR/tool_status.tsv}"      # stage 4's record of what it produced in its last run: only completed/reused tools are scored
 acquire_run_lock "stage 5 (score)"
 stage_timing_begin 5
 auto_parallel_apply 5       # AUTO_PARALLEL: several isolates scored at once, threads divided (python/parallel_plan.py)
@@ -195,7 +196,7 @@ score_sample() {
         if [[ ! -s "$TRUTH_PROTEINS" || "$TRUTH_PROTEINS" -ot "$REF" ]]; then
             python3 "$HERE/../python/annotate_proteins.py" --fasta "$REF" --out "$TRUTH_PROTEINS" \
                 --provenance "$SDIR/truth_proteins.provenance.json" --engine "$PROTEIN_ANNOTATION_ENGINE" \
-                --cache-dir "$CACHE" --threads "$PROTEIN_ANNOTATION_THREADS" --minimum-bp "$PROTEIN_ANNOTATION_MIN_BP" "${PROTEIN_DB_ARGS[@]}" \
+                --cache-dir "$CACHE" --threads "$PROTEIN_ANNOTATION_THREADS" --minimum-bp "$PROTEIN_ANNOTATION_MIN_BP" ${PROTEIN_DB_ARGS[@]+"${PROTEIN_DB_ARGS[@]}"} \
                 >> "$LOG_DIR/${SAMPLE}.protein_annotation.log" 2>&1 || warn "truth protein annotation failed for $SAMPLE"
         fi
     fi
@@ -239,6 +240,11 @@ score_sample() {
         tool="${base#pred_}"; tool="${tool%.plasmid.fasta}"
         DONE="$RDIR/.${tool}.complete"
         [[ -e "$DONE" ]] || { warn "  ignoring incomplete $tool result for $SAMPLE"; continue; }
+        # Only what stage 4 produced in ITS last run is scored: a leftover prediction of a tool that was skipped, disabled or failed this time is not a result.
+        # Without a status file (stage 4 never ran here, or a hand-made results folder) every complete prediction is scored, as before.
+        if [[ -f "$TOOL_STATUS_FILE" ]] && ! awk -F'	' -v s="$SAMPLE" -v t="$tool" '$1 == s && $2 == t && ($3 == "completed" || $3 == "reused") { ok = 1 } END { exit !ok }' "$TOOL_STATUS_FILE"; then
+            warn "  ignoring $tool for $SAMPLE: stage 4 did not complete it in its last run (see $TOOL_STATUS_FILE)"; continue
+        fi
         local TOOL_TRACK
         TOOL_TRACK="$(tool_analysis_track "$tool" || true)"
         if [[ -z "$TOOL_TRACK" ]]; then
@@ -254,7 +260,7 @@ score_sample() {
             if [[ ! -s "$PROTEINS" || "$PROTEINS" -ot "$PRED" ]]; then
                 python3 "$HERE/../python/annotate_proteins.py" --fasta "$PRED" --out "$PROTEINS" \
                     --provenance "$RDIR/${tool}.proteins.provenance.json" --engine "$PROTEIN_ANNOTATION_ENGINE" \
-                    --cache-dir "$CACHE" --threads "$PROTEIN_ANNOTATION_THREADS" --minimum-bp "$PROTEIN_ANNOTATION_MIN_BP" "${PROTEIN_DB_ARGS[@]}" \
+                    --cache-dir "$CACHE" --threads "$PROTEIN_ANNOTATION_THREADS" --minimum-bp "$PROTEIN_ANNOTATION_MIN_BP" ${PROTEIN_DB_ARGS[@]+"${PROTEIN_DB_ARGS[@]}"} \
                     >> "$LOG_DIR/${SAMPLE}.${tool}.protein_annotation.log" 2>&1 || warn "protein annotation failed for $SAMPLE/$tool"
             fi
         fi
@@ -331,11 +337,11 @@ score_sample() {
             --min-alignment-mapq "$MIN_ALIGNMENT_MAPQ" \
             --min-alignment-query-coverage "$MIN_ALIGNMENT_QUERY_COVERAGE" \
             --analysis-track "$TOOL_TRACK" \
-            "${AMBIGUITY_ARGS[@]}" \
-            "${AMR_ARGS[@]}" \
-            "${CIRCULAR_ARGS[@]}" \
-            "${SCORABLE_ARGS[@]}" \
-            "${PRSCORE_ARGS[@]}" \
+            ${AMBIGUITY_ARGS[@]+"${AMBIGUITY_ARGS[@]}"} \
+            ${AMR_ARGS[@]+"${AMR_ARGS[@]}"} \
+            ${CIRCULAR_ARGS[@]+"${CIRCULAR_ARGS[@]}"} \
+            ${SCORABLE_ARGS[@]+"${SCORABLE_ARGS[@]}"} \
+            ${PRSCORE_ARGS[@]+"${PRSCORE_ARGS[@]}"} \
             --per-plasmid-out "$RDIR/${tool}.per_plasmid.tsv" \
             --sample "$SAMPLE" --tool "$tool" --out "$SCORE_SHARD" \
             2>> "$LOG_DIR/${SAMPLE}.${tool}.score.log"; then
@@ -384,7 +390,7 @@ score_sample() {
         fi
         local BINS="$RDIR/pred_${tool}.bins.tsv"
         if [[ -s "$BINS" ]] && binning_capable "$tool"; then
-            if ! python3 "$HERE/../python/score_bins.py" --truth "$SCORE_TRUTH" --paf "$PAF" --bins "$BINS" --pred-fasta "$PRED" "${AMBIGUITY_ARGS[@]}" "${ASM_COV_ARGS[@]}" \
+            if ! python3 "$HERE/../python/score_bins.py" --truth "$SCORE_TRUTH" --paf "$PAF" --bins "$BINS" --pred-fasta "$PRED" ${AMBIGUITY_ARGS[@]+"${AMBIGUITY_ARGS[@]}"} ${ASM_COV_ARGS[@]+"${ASM_COV_ARGS[@]}"} \
                 --threshold "$PLASMID_RECOVERY_THRESHOLD" --out "$RDIR/${tool}.bin_matches.tsv" \
                 --min-alignment-length "$MIN_ALIGNMENT_LENGTH" \
                 --min-alignment-identity "$MIN_ALIGNMENT_IDENTITY" \
@@ -451,7 +457,7 @@ score_sample() {
             rm -f "$RDIR/${tool}.accuracy.tsv" "$RDIR/${tool}.missing_regions.tsv" \
                   "$RDIR/${tool}.feature_preservation.tsv" "$RDIR/${tool}.ngoc.tsv" "$RDIR/${tool}.bin_quality.tsv"
             python3 "$HERE/../python/alignment_accuracy.py" --truth "$SCORE_TRUTH" --paf "$PAF" \
-                --sample "$SAMPLE" --tool "$tool" --analysis-track "$TOOL_TRACK" "${DIM_FILTERS[@]}" \
+                --sample "$SAMPLE" --tool "$tool" --analysis-track "$TOOL_TRACK" ${DIM_FILTERS[@]+"${DIM_FILTERS[@]}"} \
                 --out "$RDIR/${tool}.accuracy.tsv" --regions-out "$RDIR/${tool}.missing_regions.tsv" \
                 2>> "$LOG_DIR/${SAMPLE}.${tool}.score.log" || \
                 warn "accuracy analysis failed for $SAMPLE/$tool; base-level score is retained"
@@ -462,15 +468,15 @@ score_sample() {
             elif [[ -s "$FEATURES" ]]; then FEATURE_TABLE="$FEATURES"; fi
             if [[ -n "$FEATURE_TABLE" ]]; then
                 python3 "$HERE/../python/feature_preservation.py" --truth "$SCORE_TRUTH" --paf "$PAF" \
-                    --features "$FEATURE_TABLE" "${CIRCULAR_ARGS[@]}" \
-                    --sample "$SAMPLE" --tool "$tool" --analysis-track "$TOOL_TRACK" "${DIM_FILTERS[@]}" \
+                    --features "$FEATURE_TABLE" ${CIRCULAR_ARGS[@]+"${CIRCULAR_ARGS[@]}"} \
+                    --sample "$SAMPLE" --tool "$tool" --analysis-track "$TOOL_TRACK" ${DIM_FILTERS[@]+"${DIM_FILTERS[@]}"} \
                     --out "$RDIR/${tool}.feature_preservation.tsv" --ngoc-out "$RDIR/${tool}.ngoc.tsv" \
                     2>> "$LOG_DIR/${SAMPLE}.${tool}.score.log" || \
                     warn "feature-preservation analysis failed for $SAMPLE/$tool; base-level score is retained"
             fi
             if [[ -s "$BINS" ]] && binning_capable "$tool"; then
                 python3 "$HERE/../python/bin_quality.py" --truth "$SCORE_TRUTH" --paf "$PAF" --bins "$BINS" \
-                    --sample "$SAMPLE" --tool "$tool" --analysis-track "$TOOL_TRACK" "${DIM_FILTERS[@]}" \
+                    --sample "$SAMPLE" --tool "$tool" --analysis-track "$TOOL_TRACK" ${DIM_FILTERS[@]+"${DIM_FILTERS[@]}"} \
                     --out "$RDIR/${tool}.bin_quality.tsv" \
                     2>> "$LOG_DIR/${SAMPLE}.${tool}.score.log" || \
                     warn "bin-quality analysis failed for $SAMPLE/$tool; base-level score is retained"
@@ -542,7 +548,7 @@ while IFS=$'\t' read -r -u 3 SAMPLE ASM SRA; do
     [[ -z "${SAMPLE:-}" ]] && continue
     failure_shards+=("$FAILURE_SHARDS/${SAMPLE}.tsv")
 done 3< <(read_samples "$SAMPLE_SHEET")
-merge_shards "$SCORE_FAILURES.tmp" "$(printf 'sample\ttool\tstage\treason')" "${failure_shards[@]}"
+merge_shards "$SCORE_FAILURES.tmp" "$(printf 'sample\ttool\tstage\treason')" ${failure_shards[@]+"${failure_shards[@]}"}
 mv -f "$SCORE_FAILURES.tmp" "$SCORE_FAILURES"
 rm -rf "$SCORE_SHARDS" "$FAILURE_SHARDS"
 
