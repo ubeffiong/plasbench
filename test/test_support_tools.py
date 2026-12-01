@@ -7,6 +7,7 @@ scripts for every program they require (`need X`, `check_tool X`) and fails when
 import csv
 import json
 import os
+import shutil
 import re
 import stat
 import subprocess
@@ -140,7 +141,9 @@ with tempfile.TemporaryDirectory(prefix="support_tools_") as tmp:
         fake("samtools", 'sleep 5')
         fake("minimap2", 'exit 3')
         fake("seqtk", 'echo "Usage: seqtk <command>" >&2; exit 1')
-        env = {"PATH": bindir + os.pathsep + os.environ.get("PATH", ""), "PLASBENCH_DB_DIR": os.path.join(tmp, "db")}
+        # the machine's own copy of the tool this test calls absent must not be on PATH (a developer's conda environment has it)
+        rest = [d for d in os.environ.get("PATH", "").split(os.pathsep) if d and not shutil.which("quast.py", path=d) and not shutil.which("quast", path=d)]
+        env = {"PATH": os.pathsep.join([bindir, *rest]), "PLASBENCH_DB_DIR": os.path.join(tmp, "db")}
         doc_ = st.status(ROOT, env, extra_dirs=[], timeout=1.0, only={"fastp", "multiqc", "mash", "samtools", "minimap2", "seqtk", "quast"})
         got = {t["id"]: t for t in doc_["tools"]}
         check("a found tool is ok with its parsed version", got["fastp"]["state"] == "ok" and got["fastp"]["version"] == "0.23.4", got["fastp"])

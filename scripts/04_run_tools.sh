@@ -688,6 +688,11 @@ run_platon() {
     fi
 }
 
+# reads_cleaned T1 T2: true only when the reads are not on disk BECAUSE `plasbench clean` removed them (docs/CLEANUP.md)
+reads_cleaned() {
+    [[ ! -s "$1" || ! -s "$2" ]] && python3 -I "$PROJECT_ROOT/python/cleanup_state.py" reads-removed "$(dirname "$1")" 2>/dev/null < /dev/null
+}
+
 run_plasmidspades() {
     local SAMPLE="$1" RDIR="$2" CONTIGS="$3" T1="$4" T2="$5"
     if tool_enabled RUN_PLASMIDSPADES plasmidspades && have plasmidspades.py; then
@@ -695,11 +700,11 @@ run_plasmidspades() {
         local OUT_FINAL=""; tool_local_out      # a local work folder when the results folder is on a slow mount (WORK_DIR)
         if is_complete "$DONE" "$PRED"; then
             log "  plasmidSPAdes: reusing completed result"; record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "completed result reused"
-        elif [[ ! -s "$T1" || ! -s "$T2" ]] && [[ -e "$DONE" && -s "$PRED" ]]; then
+        elif reads_cleaned "$T1" "$T2" && [[ -e "$DONE" && -s "$PRED" ]]; then
             # the reads are gone (plasbench clean): never delete a finished prediction that cannot be made again
             warn "  plasmidSPAdes: settings or versions changed for $SAMPLE but its reads are not on disk; the earlier result is KEPT. To remake it: CLEANUP_REFETCH_READS=1 and run again."
             record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "earlier result kept: reads not on disk, it was made with earlier settings"
-        elif [[ ! -s "$T1" || ! -s "$T2" ]]; then
+        elif reads_cleaned "$T1" "$T2"; then
             warn "  plasmidSPAdes: no trimmed reads for $SAMPLE; skipped (CLEANUP_REFETCH_READS=1 fetches removed reads again)"
             record_status "$SAMPLE" "$TOOL" "skipped" "" "reads unavailable"
         else
