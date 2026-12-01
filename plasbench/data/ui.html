@@ -1912,8 +1912,7 @@ function route() {
   if (window.mtOnRoute) mtOnRoute(v);
   const sub = rest.join("/");
   ({home:loadHome, setup:loadSetup, tools:loadTools, addtool:loadAddTool, settings:loadSettings, prereg:loadPrereg, wizard:loadWizard,
-    workspace:loadWorkspace, git:loadGit, isolates:loadIsolates, cohorts:loadCohorts, submit:loadSubmit, runs:() => { if (["ongoing", "attention", "completed", "all"].includes(sub)) S.sessTab = sub; loadRuns(); }, jobs:renderJobs, commands:() => loadCommands(sub), help:() => loadHelp(sub)})[v]();
-    workspace:loadWorkspace, storage:loadStorage, git:loadGit, isolates:loadIsolates, cohorts:loadCohorts, runs:() => { if (["ongoing", "attention", "completed", "all"].includes(sub)) S.sessTab = sub; loadRuns(); }, jobs:renderJobs, commands:() => loadCommands(sub), help:() => loadHelp(sub)})[v]();
+    workspace:loadWorkspace, storage:loadStorage, git:loadGit, isolates:loadIsolates, cohorts:loadCohorts, submit:loadSubmit, runs:() => { if (["ongoing", "attention", "completed", "all"].includes(sub)) S.sessTab = sub; loadRuns(); }, jobs:renderJobs, commands:() => loadCommands(sub), help:() => loadHelp(sub)})[v]();
 }
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); }

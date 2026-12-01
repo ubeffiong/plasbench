@@ -276,6 +276,16 @@ def database_registry(project_root):
         return {"unavailable": f"{type(exc).__name__}: {exc}"}
 
 
+def support_tools_record(project_root):
+    """The support tools, companions and databases this run's settings use, with state and version (python/support_tools.py, config/support_tools.tsv). Extra detail,
+    never a reason to lose the manifest."""
+    try:
+        import support_tools
+        return support_tools.manifest_record(project_root)
+    except Exception as exc:  # noqa: BLE001
+        return {"unavailable": f"{type(exc).__name__}: {exc}"}
+
+
 def directory_identity(path):
     """Identify a database without hashing multi-gigabyte contents on every run."""
     if not path:
@@ -533,6 +543,8 @@ def main():
             sample_sheet, manifest_warnings, "sample sheet"), "truth_tables": truth_tables},
         "read_downloads": read_downloads(args.data_dir, samples),
         "samples": samples, "tools": {name: command_version(name) for name in TOOLS},
+        # Support tools and companions (not scored): MultiQC, fastp, SPAdes, annotation callers, databases: state and version when this manifest was written.
+        "support_tools": support_tools_record(args.project_root),
         # User-added tools (python/user_tools.py): their manifests, and versions the report reads by tool name.
         "user_tools": user_records, "method_versions": user_versions,
         "execution_profiles": status_rows(args.results_dir),

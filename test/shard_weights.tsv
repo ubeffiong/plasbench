@@ -543,3 +543,4 @@ test_batches_demo_e2e.py	5.0
 test_cleanup.py	6.0
 test_cleanup_cli.py	8.0
 test_webui_storage.py	6.0
+test_support_tools.py	6.0

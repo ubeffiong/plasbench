@@ -1128,6 +1128,35 @@ def run_manifest_html(manifest_path, tool_versions):
         item("Databases", "; ".join(parts))
     if tool_versions:
         item("Tool versions (tools that ran)", "; ".join(f"{label}: {value}" for label, value in sorted(tool_versions.items())))
+    support = (manifest.get("support_tools") or {}).get("tools") if isinstance(manifest.get("support_tools"), dict) else None
+    if isinstance(support, dict) and support:
+        used = [f"{t.get('name', k)}{' ' + t['version'] if t.get('version') else ''}" for k, t in sorted(support.items()) if isinstance(t, dict) and t.get("kind") != "database"
+                and t.get("state") == "ok" and t.get("used_by_settings") in ("required", "needed", "when_present")]
+        skipped = [f"{t.get('name', k)} ({'needed by your settings' if t.get('used_by_settings') in ('required', 'needed') else 'optional'})" for k, t in sorted(support.items())
+                   if isinstance(t, dict) and t.get("kind") != "database" and t.get("state") in ("missing", "broken") and t.get("used_by_settings") in ("required", "needed", "when_present")]
+        if used:
+            item("Support tools used", "; ".join(used) + ". Support tools are not scored; python/support_tools.py and docs/SUPPORT_TOOLS.md describe each.")
+        if skipped:
+            item("Support tools not installed", "; ".join(skipped) + ". What is missing is recorded as not evaluated, never as a result; plasbench support-tools status says how to install each.")
+    mq_setting = str((manifest.get("settings") or {}).get("MULTIQC_REPORT") or "auto").lower() if isinstance(manifest.get("settings"), dict) else "auto"
+    try:
+        import report_readqc_panel
+        mq_dir = Path(manifest_path).resolve().parent
+        mq = report_readqc_panel.multiqc_status(str(mq_dir))
+        href = report_readqc_panel.multiqc_link(str(mq_dir), str(mq_dir))
+        if mq_setting == "off" and mq.get("state") != "ok":
+            mq_text = "off (MULTIQC_REPORT=off)"
+        elif mq.get("state") == "ok":
+            mq_text = (f"built: <a href='{esc(href)}'>multiqc/multiqc_report.html</a>" if href else "built: multiqc/multiqc_report.html") + (f" (MultiQC {esc(mq['version'])})" if mq.get("version") else "")
+        elif mq.get("state") in ("failed", "no_inputs"):
+            mq_text = f"tried, not built ({esc(mq.get('note') or mq.get('state'))})"
+        elif isinstance(support, dict) and (support.get("multiqc") or {}).get("state") == "ok":
+            mq_text = "installed, but no MultiQC report was built for this run (run stage 6 again)"
+        else:
+            mq_text = "not installed (optional companion; install with plasbench install-tools multiqc)"
+        items.append(f"<div><small>MultiQC companion</small>{mq_text}</div>")
+    except Exception:  # noqa: BLE001 - an extra line must never lose the Run metadata
+        pass
     settings = manifest.get("settings") if isinstance(manifest.get("settings"), dict) else {}
     shown = [f"{key}={settings[key]}" for key in KEY_SETTINGS if key in settings]
     if shown:

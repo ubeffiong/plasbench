@@ -71,7 +71,7 @@ EXIT_CONSENT = 21     # nothing was changed: a first install of a source-built t
 EXIT_NOTHING_TO_DO = 10   # internal to `resolve`: a built-in profile; env/install_tools.sh turns it into exit 0
 
 # Profiles env/install_tools.sh installs through its own case branch although no registry row names them.
-SCRIPT_PROFILES = ("core", "assembly", "mobsuite", "locked", "metagenomics", "simulate", "quast", "long-read", "utilities",
+SCRIPT_PROFILES = ("core", "assembly", "mobsuite", "locked", "metagenomics", "simulate", "quast", "multiqc", "long-read", "utilities",
                    "reference-annotation", "annotation", "annotation-prokka", "gplas", "docker", "all")
 # Profiles that check the internet themselves, and only for the route that needs it (Docker: winget or Homebrew; a hand-off or an already-working Docker fetches nothing), so
 # neither the command line's pre-flight nor the window's gating asks for conda / PyPI / GitHub on their behalf.
@@ -153,6 +153,20 @@ def needs_network(name: str, rows: list[dict[str, str]]) -> bool:
     return name not in ACTIONS and name not in SELF_GATED and resolve(name, rows)[0] == 0
 
 
+def support_rows() -> list[dict[str, str]]:
+    """The support tools and companions that have an automatic installer (config/support_tools.tsv: MultiQC, QUAST, abricate, ...), shown after the adapters so `list` and `plan`
+    name them too. They are not adapters (no capability row, not scored); an unreadable support registry shows none rather than failing the listing."""
+    try:
+        import support_tools
+        rows = support_tools.load()
+    except (ImportError, OSError, ValueError):
+        return []
+    return [{"tool": r["id"], "profile": r["install_profile"], "install_mode": r["install_mode"], "automated": "yes",
+             "runtime": "plasbench-" + r["own_env"] if r["own_env"] else "plasbench", "database_mode": "none",
+             "verify_command": r["verify_command"], "notes": "Support tool, not scored (config/support_tools.tsv); `plasbench support-tools show " + r["id"] + "` says what it is for."}
+            for r in rows if r["install_mode"] in support_tools.AUTOMATED_MODES and r["install_profile"]]
+
+
 def main(argv: list[str] | None = None) -> int:
     root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
@@ -198,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     writer.writerow(("tool", "profile", "install_mode", "automated", "runtime", "database_mode", "verify_command", "notes"))
     for row in rows:
         writer.writerow(tuple(row[column] for column in ("tool", "profile", "install_mode", "automated", "runtime", "database_mode", "verify_command", "notes")))
-    for row in meta_rows + RUNTIME_ROWS:
+    for row in meta_rows + RUNTIME_ROWS + support_rows():
         writer.writerow(tuple(row[column] for column in ("tool", "profile", "install_mode", "automated", "runtime", "database_mode", "verify_command", "notes")))
     return 0
 
