@@ -346,7 +346,7 @@ def main(argv=None):
     if args.study == "connor" and not args.table:
         parser.error("connor needs --table")
     from plasbench_common import net_require
-    net_require(["ncbi_datasets"], action="Building a literature cohort from public metadata")
+    net_require(["ncbi_datasets", "ena"], action="Building a literature cohort from public metadata")
     web = Web(args.cache)
     name, rows, audit, comments, meta = (build_connor if args.study == "connor" else build_teixeira)(args, web)
     if not rows:
