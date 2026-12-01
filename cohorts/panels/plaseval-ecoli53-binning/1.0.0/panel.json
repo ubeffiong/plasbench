@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "plaseval-ecoli53-binning",
+  "release": "1.0.0",
+  "title": "PlasEval 53-isolate binning replication panel",
+  "status": "public_regression",
+  "evaluation_task": "binning_reconstruction",
+  "analysis_track": "short_read",
+  "cohort_sheet": "cohorts/plaseval-ecoli53.tsv",
+  "source_population": 53,
+  "intended_use": "Public replication of the published PlasEval binning comparison and its declared comparison gate. It is a single-species replication cohort, not a broad independent leaderboard panel.",
+  "released_at": "2026-11-30",
+  "citation": {
+    "title": "PlasEval: a comprehensive tool for plasmid binning evaluation",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11612018/",
+    "doi": "10.1186/s12859-024-05941-0"
+  },
+  "limitations": [
+    "All samples are Escherichia coli from a narrow source population.",
+    "The truth is a Unicycler hybrid assembly constructed from the same reads used by the benchmark; this limits truth independence.",
+    "The paper text and released truth bundle differ slightly in plasmid counts; the released truth bundle is the evaluated artifact and the discrepancy is documented in the cohort file.",
+    "This dataset is public and supports replication/regression claims only."
+  ],
+  "strata": ["organism", "bioproject", "truth_assembly_strategy", "truth_quality_tier"],
+  "independence_claim": "none"
+}

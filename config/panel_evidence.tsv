@@ -1,0 +1,7 @@
+# Source-reported evidence linked to a panel. It is shown beside a panel report and never mixed into native scores: no metric mapping has been reviewed.
+panel_id	kind	path	population	note
+teixeira2025-detection	paper_outcomes	cohorts/published/teixeira2025.published.tsv	250	Outcomes as the paper reports them, with the paper's definitions (see teixeira2025.meta.json).
+teixeira2025-detection	source_metadata	cohorts/published/teixeira2025.meta.json	250	Sources, definitions and how the published table was built.
+teixeira2025-reconstruction	paper_outcomes	cohorts/published/teixeira2025.published.tsv	250	Outcomes as the paper reports them, with the paper's definitions (see teixeira2025.meta.json).
+teixeira2025-reconstruction	source_metadata	cohorts/published/teixeira2025.meta.json	250	Sources, definitions and how the published table was built.
+plaseval-ecoli53-binning	replication_notes	cohorts/plaseval_ecoli53/README.md	53	Paper replication; its truth comes from the same reads, so it is not independent.

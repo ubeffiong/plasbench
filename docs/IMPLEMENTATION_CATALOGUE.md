@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 233 analysis modules, 28 registered tools and baselines (20 real tools), 223 registered
-outputs, 55 run switches, 525 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 260 analysis modules, 28 registered tools and baselines (20 real tools), 227 registered
+outputs, 55 run switches, 544 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -375,7 +375,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-233 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+260 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -606,12 +606,20 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 |---|---|
 | `audit_three_class_scoring.py` | One-off three-class scoring audit (Phase E, Part 14 of the sibling-repo |
 | `awake_clock.py` | Computer sleep (suspend) bookkeeping: find the time a computer was asleep during a run and take it out of every "how long did this take" figure. |
+| `benchmark_panels.py` | Validate and inventory versioned benchmark-panel releases. |
+| `benchmark_policy.py` | Read and check config/external_benchmark_policy.tsv: the decisions of docs/EXTERNAL_BENCHMARK_PROTOCOL.md that code depends on. |
+| `benchmark_submission.py` | Validate a versioned PlasBench benchmark submission bundle. |
 | `build_ai_kb.py` | Build the knowledge index of PlasBench's AI help (plasbench/data/ai_kb.json.gz). |
 | `build_publication_cohort_candidates.py` | Build CANDIDATE ledgers for three published plasmid-reconstruction cohorts. |
 | `build_publication_cohorts.py` | Build the publication cohorts: the isolates a published benchmark used, as runnable PlasBench cohorts. |
 | `build_published_outcomes.py` | Turn the supplementary data of published plasmid benchmarks into long-format "published outcome" tables. |
 | `build_selection_report.py` | write cohorts/<name>.selection.json: how a cohort was selected. |
+| `build_support_tools_doc.py` | Keep the support-tools tables in README.md and docs/SUPPORT_TOOLS.md equal to config/support_tools.tsv, so the documentation cannot drift from the registry. |
 | `check_prediction_fasta.py` | Stage-4 well-formedness check of a tool's prediction FASTA (audit AU-035). |
+| `check_submission_pr.py` | The intake check of a submissions repository: a pull request adds exactly one new submission folder, and the folder meets the rules. |
+| `cleanup_state.py` | What `plasbench clean` left behind, readable from the pipeline's bash scripts (standard library only; Python 3.9 compatible). |
+| `cohort_schema.py` | the one definition of a PlasBench cohort sheet's columns, and the shared TSV writer and run-list parser. |
+| `consolidate_results.py` | Consolidate the results of several batches (or of runs made on other computers) into ONE results folder. |
 | `data_nature.py` | Is this run made of synthetic (demo) data, real data, or a mix? A mix is refused, and a synthetic run says so inside its report. |
 | `depth_cap.py` | The read-depth cap: fetch only the first N read pairs of a very deep short-read run (READ_DEPTH_CAP_X, default 150; 0 or `off` = whole files). |
 | `docker_diagnosis.py` | Say WHY a docker pull, build or start failed, from the words docker printed, and what to do about it. Never guess. |
@@ -626,9 +634,17 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `keep_awake.py` | Ask the operating system not to put the computer to sleep while a PlasBench run is active, and let go when the run ends or dies. |
 | `keep_report_inputs.py` | keep the small per-sample inputs the report needs inside the results folder. |
 | `make_demo_readqc.py` | SYNTHETIC short-read QC and assembly-candidate tables for the six isolates of the offline demonstration. Never for real data. |
+| `make_submissions_repo.py` | Write a ready-to-push submissions repository from docs/submissions-repo-template, pinned to one PlasBench commit and one curator. |
 | `make_workflow_crate.py` | Build the Workflow RO-Crate that WorkflowHub registers: dist/plasbench-score.crate.zip. |
+| `metric_audit.py` | Validate and summarize the independent review status of binning metrics. |
+| `metric_cards.py` | Metric cards of the audited binning metrics (config/metric_cards.tsv), checked against the audit registry and written to docs/METRIC_CARDS.md. |
 | `multiqc_note.py` | The one plain-language note on MultiQC versus PlasBench's own QC panel, shared by every place that shows it. |
+| `ncbi_client.py` | one retry/pacing helper for every NCBI (E-utilities, Datasets) and ENA-portal client in PlasBench. |
 | `net_bench.py` | plasbench net-bench: how fast does ENA deliver to THIS computer with 1, 4, 8 and 16 connections, and what should ENA_MAX_CONNECTIONS be? |
+| `panel_baseline.py` | Baseline snapshots of a panel run, and what differs between two of them. |
+| `panel_exposure_audit.py` | Leakage controls for a blind holdout: an exposure audit, a tamper-evident access log, and retirement. |
+| `panel_report.py` | The panel part of a run's report contract, rebuilt from the run folder alone: |
+| `panel_summary.py` | Per-tool and per-stratum results of one panel run, on the panel task's headline measure, with every denominator. |
 | `parallel_plan.py` | AUTO_PARALLEL: how many isolates a stage runs at the same time, sized to this computer. |
 | `performance_drivers.py` | What drives per-plasmid reconstruction accuracy? A multivariable, study-clustered regression per tool. |
 | `pipeline_overlap.py` | PIPELINE_OVERLAP=1 (default 0): start stage 2 (truth and reference annotation) for an isolate as soon as stage 1 has finished it, while stage 1 goes on download |
@@ -639,6 +655,9 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `qc_pilot.py` | A short-read QC pilot on real reads: the first part of each run's paired FASTQ files, measured with short_read_qc.py. |
 | `regenerate_visuals.py` | say which report sections a finished results folder can draw, and rebuild the cheap missing inputs in place. |
 | `relabel_cohort_provenance.py` | Recompute a cohort sheet's truth_assembly_strategy and truth_polish_reads from the sheet's own assembly_method and assembly_sequencing_technology columns. |
+| `release_gate.py` | May a release be published? Each release-supported tool (decision release_supported_tools) needs: |
+| `release_rehearsal.py` | A repeatable, offline rehearsal of the external benchmark program, written as a record: pass, fail or not covered, never assumed. |
+| `require_pinned_real_tool_inputs.py` | Fail a release real-tool check when a required database lacks a SHA-256 pin. |
 | `resolve_contributed_cohort.py` | verify importer candidates against NCBI, run the |
 | `resource_adapt.py` | Resource adaptation: classify why a tool failed for lack of a resource, choose ONE safe response, remember what an isolate needs. |
 | `run_consistency.py` | Do the run tables agree before anything is ranked? |
@@ -650,7 +669,15 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `setting_options.py` | The one registry of settings whose valid values are a finite known set (config/setting_options.tsv), and the checks built on it. |
 | `setting_ranges.py` | The one table of what each numeric Scoring-decision setting accepts (config/setting_ranges.tsv), and the checks built on it. |
 | `source_install.py` | Install the source-distributed tools PlasBench can run, pinned, isolated and verified. |
+| `strict_json.py` | Strict JSON reading for benchmark contracts: no duplicate keys, no NaN or Infinity, no number that overflows to infinity. |
+| `submission_add.py` | For the curator: add a submission that did not arrive as a pull request (a Zenodo record, or a zip sent to you) to the submissions repository. |
+| `submission_bundle.py` | Make a submission bundle from a finished run, package it, and (only when asked) offer it as a GitHub pull request. |
+| `submission_help.py` | What each submission validation code means and how to fix it. |
+| `submission_intake.py` | Take a submission in, and score it. |
+| `submission_states.py` | The life of a submission in an intake archive: states, who changed them and why, export/import, and the public listing. |
+| `support_tools.py` | Support tools, companions and databases: the registry (config/support_tools.tsv) and what is installed on this machine. |
 | `sync_publishing_versions.py` | Bring the version written in the publishing files up to the version in pyproject.toml (run it in the version-bump commit of a release). |
+| `sync_submissions.py` | Rewrite docs/EXTERNAL_SUBMISSIONS.md from a checkout of the submissions repository. |
 | `tool_install_proof.py` | Prove, on a clean Linux runner, that every tool PlasBench installs really installs (.github/workflows/tool-install-proof.yml). |
 | `tool_readiness.py` | Is an annotation tool READY to work, not just present on PATH? |
 | `work_dir.py` | A fast work folder for stage 3 (fastp output and the assembly) when the data folder is on a slow file system. |
@@ -658,7 +685,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-223 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+227 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -700,6 +727,8 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.ngoc.tsv` | feature_preservation.py | feature-preservation | shown | Gene order conservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.outcome_states.tsv` | aggregate_results.py | outcome-states | shown | Run outcome states: Table. |
 | `benchmark.paired_comparisons.tsv` | aggregate_results.py | statistics | shown | Paired tool comparisons: Table. |
+| `benchmark.panel_bundle.json` | panel_report.py | method | partly | Panel run card, metric inventory and download digests: Summarised in the method section and linked for download. |
+| `benchmark.panel_summary.tsv` | panel_report.py | method | shown | Panel results by stratum: Table in the method section, with denominators; only for a declared public panel. |
 | `benchmark.performance.tsv` | performance_summary.py | performance | shown | Computational performance: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.performance_drivers.json` | performance_drivers.py | learn-drivers | shown | Performance-drivers models: Per tool: plasmids, studies, R2, the size effect, drivers left out and warnings; or why it was not estimable. |
 | `benchmark.performance_drivers.tsv` | performance_drivers.py | learn-drivers | shown | Performance drivers: Per tool and term: effect on per-plasmid recovery, 95% interval, status and the variance the driver explains. |
@@ -745,6 +774,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.tool_agreement.tsv` | bin_agreement.py | learn-agreement | shown | Tool-versus-tool dissimilarity: Matrix. |
 | `benchmark.truth_depth_anomalies.tsv` | truth_depth_anomalies.py | learn-truthqc | shown | Depth anomalies of the truth: Table. |
 | `benchmark.truth_exclusion_sensitivity.tsv` | truth_exclusion_sensitivity.py | truth-label-audit | shown | Headline with and without the truth exclusion: Table. |
+| `benchmark.truth_exclusion_sensitivity_reconstruction.tsv` | truth_exclusion_sensitivity.py | truth-label-audit | shown | Reconstruction headlines under both truth schemes: Paired re-scores from retained stage-5 files; limited to tools with bins and samples with both truth tables. |
 | `benchmark.truth_label_audit.tsv` | audit_truth_labels.py | truth-label-audit | shown | Truth-label audit: Table. |
 | `benchmark.truth_marker_overlap.tsv` | truth_marker_overlap.py | truth-label-audit | shown | Truth-marker databases shared with tools: Table. |
 | `benchmark.truth_provenance.tsv` | truth_provenance.py | headline-design | shown | Truth provenance: Tier shown with the design. |
@@ -768,6 +798,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `short_read_qc.provenance.json` | make_demo_readqc.py | learn-readqc | shown | Marker: the QC tables are synthetic: Written only by the offline demo's generator; the QC panel then carries a Synthetic note. |
 | `short_read_qc.tsv` | short_read_qc.py | learn-readqc | shown | Short-read QC metrics: The QC panel (MultiQC-style): General statistics with inline bars, per-metric distributions with the threshold lines, a side panel per sample with each metric as a gauge against its threshold, and the earlier table under All values. Not measured in this run is said when the table is absent. |
 | `short_read_qc_status.tsv` | short_read_qc.py | learn-readqc | shown | Short-read QC decision: PASS, WARN or REJECT per sample and the action taken: Decisions and reasons in the QC panel. |
+| `submissions.json` | submission_bundle.py | method | partly | Submission bundles made from this run: Listed in run_manifest.json. |
 | `tool_outcomes.tsv` | aggregate_results.py | outcome-states | partly | Outcome of each tool run: Folded into outcome states. |
 | `tool_status.tsv` | 04_run_tools.sh | outcome-states | shown | How each run ended: Every run's status and reason. |
 | `{any}.log` | scripts/*.sh | None | partly | Run logs: Kept for debugging. It is listed in the Artifact explorer only. |

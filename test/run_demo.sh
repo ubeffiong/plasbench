@@ -244,6 +244,7 @@ python3 "$PY/build_html_report.py" \
     --truth-label-audit "$DEMO/benchmark.truth_label_audit.tsv" \
     --truth-marker-overlap "$DEMO/benchmark.truth_marker_overlap.tsv" \
     --truth-exclusion-sensitivity "$DEMO/benchmark.truth_exclusion_sensitivity.tsv" \
+    --truth-exclusion-reconstruction "$DEMO/benchmark.truth_exclusion_sensitivity_reconstruction.tsv" \
     --dataset-features "$DEMO/benchmark.dataset_features.tsv" \
     --dimensions-prefix "$DEMO/benchmark" \
     --comparisons "$DEMO/benchmark.paired_comparisons.tsv" \

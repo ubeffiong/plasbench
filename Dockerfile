@@ -35,6 +35,8 @@ RUN micromamba create -y -n mobsuite -c conda-forge -c bioconda \
       "blast>=2.9.0,<2.16.0" "mash>=2.0" \
     && micromamba clean --all --yes
 USER root
+# GNU time (/usr/bin/time) measures each tool's peak memory (scripts/04_run_tools.sh); the micromamba base image may not ship it.
+RUN if [ ! -x /usr/bin/time ]; then apt-get update && apt-get install -y --no-install-recommends time && rm -rf /var/lib/apt/lists/*; fi
 RUN mkdir -p /opt/plasbench-bin \
  && for cmd in mob_recon mob_typer mob_cluster mob_init; do \
       { echo '#!/bin/sh'; echo 'PATH=/opt/conda/envs/mobsuite/bin:$PATH'; echo 'export PATH'; echo "exec /opt/conda/envs/mobsuite/bin/$cmd \"\$@\""; } > "/opt/plasbench-bin/$cmd"; \

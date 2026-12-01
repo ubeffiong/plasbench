@@ -1,0 +1,36 @@
+name: validate
+
+# pull_request (never pull_request_target): the job has a read-only token and no secrets, and it only reads the submitted files.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: intake
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: PLASBENCH_REPOSITORY
+          ref: PLASBENCH_REF   # the full commit hash of a PlasBench commit that has the validator; never a branch
+          path: plasbench
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check the submission
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          ASSOCIATION: ${{ github.event.pull_request.author_association }}
+        run: |
+          MAINTENANCE=""
+          case "$ASSOCIATION" in OWNER|MEMBER|COLLABORATOR) MAINTENANCE="--maintenance" ;; esac
+          python plasbench/python/check_submission_pr.py --repo intake --base "$BASE" $MAINTENANCE

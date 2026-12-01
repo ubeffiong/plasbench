@@ -220,7 +220,9 @@ def main():
         check("install-git runs a known installer", any(x in plan["argv"][0].lower() for x in ("winget", "conda", "mamba", "micromamba", "xcode-select")))
     shells = term.available_shells()
     check("the terminal offers at least one shell", bool(shells))
-    check("WSL distributions are offered by name", all(k.startswith("wsl:") or k in ("posix", "powershell") for k in shells), shells)
+    check("every offered shell is one the window knows", all(k.startswith("wsl:") or k in ("posix", "powershell", *term.WINDOWS_ONLY) for k in shells), shells)
+    windows = term.available_shells({"host": "windows", "distros": [{"name": "Ubuntu", "default": True}], "git_bash": "bash.exe", "pwsh": "", "cmd": "cmd.exe"})
+    check("WSL distributions are offered by name, first", next(iter(windows), "") == "wsl:Ubuntu", windows)
     check("Git Bash is never the WSL launcher", not (term.git_for_windows_bash() or "").lower().endswith(("system32\\bash.exe", "system32/bash.exe")))
 
     print("console")

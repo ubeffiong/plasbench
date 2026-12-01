@@ -897,11 +897,13 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
   <button class="nav" data-view="setup"><svg class="ico"><use href="#i-wrench"/></svg><span class="t"><b>Set up this computer</b><small id="s_setup">Checking…</small></span><span class="badge" id="b_setup" hidden></span></button>
   <h6>Benchmark</h6>
   <button class="nav" data-view="workspace"><svg class="ico"><use href="#i-folder"/></svg><span class="t"><b>Workspace &amp; studies</b><small id="s_workspace">Where runs are kept</small></span><span class="badge warn" id="b_workspace" hidden>!</span></button>
+  <button class="nav" data-view="storage"><svg class="ico"><use href="#i-folder"/></svg><span class="t"><b>Storage</b><small>Free disk space safely</small></span></button>
   <button class="nav" data-view="cohorts"><svg class="ico"><use href="#i-users"/></svg><span class="t"><b>Cohorts</b><small id="s_cohorts">Bundled study sets</small></span></button>
   <button class="nav" data-view="isolates"><svg class="ico"><use href="#i-flask"/></svg><span class="t"><b>Your own isolates</b><small>Add FASTQ + reference</small></span></button>
   <button class="nav" data-view="wizard"><svg class="ico"><use href="#i-rocket"/></svg><span class="t"><b>New benchmark</b><small>Guided, step by step</small></span></button>
   <h6>Results</h6>
   <button class="nav" data-view="runs"><svg class="ico"><use href="#i-chart"/></svg><span class="t"><b>Runs &amp; reports</b><small id="s_runs">Finding results…</small></span><span class="badge bad" id="b_runs" hidden title="Runs that failed or were interrupted since you last looked">0</span></button>
+  <button class="nav" data-view="submit"><svg class="ico"><use href="#i-check"/></svg><span class="t"><b>Submit results</b><small>Check, package, share</small></span></button>
   <button class="nav" data-view="jobs"><svg class="ico"><use href="#i-list"/></svg><span class="t"><b>Jobs</b><small id="s_jobs">Nothing running</small></span><span class="badge run" id="b_jobs" hidden></span></button>
   <h6>Tools &amp; rules</h6>
   <button class="nav" data-view="tools"><svg class="ico"><use href="#i-box"/></svg><span class="t"><b>Tools</b><small id="s_tools">Catalogue and installs</small></span></button>
@@ -1111,6 +1113,27 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
   </section>
 
   <!-- ISOLATES ------------------------------------------------------------------------------------ -->
+  <!-- STORAGE ------------------------------------------------------------------------------------ -->
+  <section class="view" id="v_storage" hidden>
+   <div class="vhead"><div class="ttl"><div class="crumbs">Benchmark</div><h1>Storage</h1>
+    <p>Delete files a finished study will not need again (downloaded and trimmed reads, assembler and tool work folders, leftovers, old logs). Predictions, scores, truth, contigs and the reference are never deleted, and nothing changes until you confirm.</p></div>
+    <div class="row"><button class="btn sec" id="st_ref">Refresh</button></div></div>
+   <div class="card"><div class="hd"><h3>Study</h3></div><div class="bd">
+    <div class="field"><label for="st_study">Study</label><div class="ctl"><select id="st_study"></select></div></div>
+    <div class="row wrap" id="st_policies" style="gap:8px"><span class="small mut">Shortcuts:</span>
+     <button class="btn ghost sm" data-spol="minimal">Minimal</button><button class="btn ghost sm" data-spol="reads">Reads</button><button class="btn ghost sm" data-spol="aggressive">Aggressive</button><button class="btn ghost sm" data-spol="none">None</button></div>
+    <div class="small mut" id="st_msg" aria-live="polite" style="margin-top:8px"></div></div></div>
+   <div class="card"><div class="hd"><h3>What takes space</h3><span class="sub" id="st_iso"></span></div>
+    <div class="tablewrap"><table class="data"><thead><tr><th></th><th>Category</th><th>Files</th><th>Size</th><th>Would free</th><th>Needed again for</th></tr></thead><tbody id="st_tb"></tbody></table></div>
+    <div class="ft"><span id="st_total" class="small"></span></div></div>
+   <div class="card"><div class="hd"><h3>Delete the ticked categories</h3></div><div class="bd">
+    <div class="note info"><div>Preview first, then type the shown byte total to delete. Incomplete isolates are skipped.</div></div>
+    <div class="row wrap" style="margin-top:10px;gap:8px"><button class="btn sec" id="st_preview">1. Preview</button>
+     <input type="text" id="st_confirm" placeholder="type the byte total" aria-label="Type the byte total to confirm" inputmode="numeric" style="max-width:220px" disabled>
+     <button class="btn danger" id="st_delete" disabled>2. Delete selected</button></div>
+    <pre class="mono small" id="st_out" style="white-space:pre-wrap;margin-top:10px"></pre></div></div>
+  </section>
+
   <section class="view" id="v_isolates" hidden>
    <div class="vhead"><div class="ttl"><div class="crumbs">Benchmark</div><h1>Your own isolates<span data-tipid="p_isolates"></span></h1>
     <p>Point PlasBench at your reads and references; it places and tests them before any run.</p></div></div>
@@ -1160,6 +1183,48 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
     <p>Study sets shipped with PlasBench: validate one, or benchmark it directly.</p></div></div>
    <div class="card"><div class="tablewrap"><table class="data"><thead><tr><th>Cohort</th><th>Isolates</th><th>Lock</th><th>Track</th><th></th></tr></thead><tbody id="cohtb"></tbody></table></div></div>
    <div class="card" id="cohdetail" style="margin-top:14px" hidden></div>
+  </section>
+
+  <!-- SUBMIT RESULTS ------------------------------------------------------------------------------ -->
+  <section class="view" id="v_submit" hidden>
+   <div class="vhead"><div class="ttl"><div class="crumbs">Results</div><h1>Submit results<span data-tipid="p_submit"></span></h1>
+    <p>Check a tool's results against a benchmark panel, then package or share them.</p></div></div>
+   <div class="card"><div class="hd"><h3>1. Benchmark panel</h3></div><div class="bd">
+     <div class="field"><label for="sb_panel">Panel <span class="req">*</span></label><div class="ctl"><select id="sb_panel"></select></div></div>
+     <div class="small mut" id="sb_panelnote" aria-live="polite"></div></div></div>
+   <div class="card" style="margin-top:14px"><div class="hd"><h3>2. Results</h3><div class="chips" role="tablist" aria-label="Where the bundle comes from"><button type="button" class="btn sm" data-sbmode="create" role="tab">From a finished run</button><button type="button" class="btn sec sm" data-sbmode="open" role="tab">I have a bundle</button></div></div><div class="bd">
+     <div id="sb_create">
+       <div class="field"><label for="sb_results">Results folder <span class="req">*</span></label><div class="ctl"><input type="text" id="sb_results" list="sb_runlist" placeholder="results"><datalist id="sb_runlist"></datalist><button type="button" class="btn sec sm" data-browse="sb_results" data-dir="1">Browse</button></div></div>
+       <div class="field"><label for="sb_tool">Tool <span class="req">*</span></label><div class="ctl"><select id="sb_tool"><option value="">Choose a results folder first</option></select></div></div>
+       <div class="small mut" id="sb_runnote" aria-live="polite"></div>
+       <div class="field"><label for="sb_source">Tool source <span class="req">*</span><span data-tipid="sb_source_help"></span></label><div class="ctl"><input type="text" id="sb_source" placeholder="release:v3.1.9"></div></div>
+       <div class="field"><label for="sb_license">License</label><div class="ctl"><input type="text" id="sb_license" placeholder="CC-BY-4.0 (needed to publish)"></div></div>
+       <div class="field"><label for="sb_contact">Public contact</label><div class="ctl"><input type="text" id="sb_contact" placeholder="optional; it becomes public"></div></div>
+       <details><summary>More details (optional)</summary>
+         <div class="field"><label for="sb_version">Tool version</label><div class="ctl"><input type="text" id="sb_version" placeholder="empty = the version the run recorded"></div></div>
+         <div class="field"><label for="sb_unit">Output unit</label><div class="ctl"><input type="text" id="sb_unit" placeholder="only for a tool you added yourself"></div></div>
+         <div class="field"><label for="sb_db">Databases</label><div class="ctl"><textarea id="sb_db" rows="2" placeholder="one per line: ID=version=SHA-256"></textarea></div></div>
+         <div class="field"><label for="sb_citation">Citation</label><div class="ctl"><input type="text" id="sb_citation"></div></div>
+         <div class="field"><label for="sb_out">New bundle folder</label><div class="ctl"><input type="text" id="sb_out" placeholder="empty = a new folder under submissions/"><button type="button" class="btn sec sm" data-browse="sb_out" data-dir="1">Browse</button></div></div>
+       </details>
+       <div class="row" style="margin-top:12px"><button type="button" class="btn" id="sb_make">Create and check bundle</button></div>
+     </div>
+     <div id="sb_open" hidden>
+       <div class="field"><label for="sb_manifest">submission.json <span class="req">*</span></label><div class="ctl"><input type="text" id="sb_manifest" placeholder="submissions/my-bundle/submission.json"><button type="button" class="btn sec sm" data-browse="sb_manifest" data-dir="0">Browse</button></div></div>
+       <div class="row" style="margin-top:12px"><button type="button" class="btn" id="sb_check">Check bundle</button></div>
+     </div></div></div>
+   <div class="card" style="margin-top:14px" id="sb_resultcard" hidden><div class="hd"><h3>3. Verdict</h3><span class="tag" id="sb_verdict"></span></div><div class="bd" aria-live="polite">
+     <div id="sb_summary"></div><div id="sb_issues"></div><div id="sb_warnings"></div>
+     <div class="row" style="margin-top:12px"><button type="button" class="btn sec" id="sb_json">Download report (JSON)</button><button type="button" class="btn sec" id="sb_ask">Ask AI help about this</button><button type="button" class="btn sec" id="sb_zip">Package as .zip</button></div>
+     <div class="small" id="sb_zipnote" aria-live="polite"></div>
+     <div id="sb_after" hidden>
+       <div class="field" style="margin-top:12px"><label for="sb_data">Data folder<span data-tipid="sb_data_help"></span></label><div class="ctl"><input type="text" id="sb_data" placeholder="empty = the shared data folder"><button type="button" class="btn sec sm" data-browse="sb_data" data-dir="1">Browse</button></div></div>
+       <div class="row"><button type="button" class="btn sec" id="sb_score">Score against local truth…</button><button type="button" class="btn sec" id="sb_ingest">Add to intake archive</button></div>
+       <div class="small" id="sb_ingestnote" aria-live="polite"></div></div></div></div>
+   <div class="card" style="margin-top:14px" id="sb_pubcard" hidden><div class="hd"><h3>4. Share on GitHub (optional)</h3></div><div class="bd">
+     <div class="field"><label for="sb_repo">Submissions repository</label><div class="ctl"><input type="text" id="sb_repo" placeholder="owner/name"></div></div>
+     <div class="row"><button type="button" class="btn sec" id="sb_preview">Show what would become public</button><button type="button" class="btn" id="sb_publish" hidden>Open pull request…</button></div>
+     <pre class="small" id="sb_plan" hidden style="white-space:pre-wrap;margin-top:10px"></pre></div></div>
   </section>
 
   <!-- RUNS ---------------------------------------------------------------------------------------- -->
@@ -1834,7 +1899,7 @@ const cmdText = argv => "plasbench " + argv.map(quote).join(" ");
 /* ===================================================================================================
    Navigation
    =================================================================================================== */
-const VIEWS = ["home","setup","tools","addtool","prereg","settings","workspace","git","wizard","isolates","cohorts","runs","jobs","commands","help"];
+const VIEWS = ["home","setup","tools","addtool","prereg","settings","workspace","storage","git","wizard","isolates","cohorts","runs","submit","jobs","commands","help"];
 function go(view, sub) { location.hash = sub ? `${view}/${sub}` : view; }
 function route() {
   const [view, ...rest] = (location.hash.slice(1) || "home").split("/");
@@ -1847,7 +1912,7 @@ function route() {
   if (window.mtOnRoute) mtOnRoute(v);
   const sub = rest.join("/");
   ({home:loadHome, setup:loadSetup, tools:loadTools, addtool:loadAddTool, settings:loadSettings, prereg:loadPrereg, wizard:loadWizard,
-    workspace:loadWorkspace, git:loadGit, isolates:loadIsolates, cohorts:loadCohorts, runs:() => { if (["ongoing", "attention", "completed", "all"].includes(sub)) S.sessTab = sub; loadRuns(); }, jobs:renderJobs, commands:() => loadCommands(sub), help:() => loadHelp(sub)})[v]();
+    workspace:loadWorkspace, storage:loadStorage, git:loadGit, isolates:loadIsolates, cohorts:loadCohorts, submit:loadSubmit, runs:() => { if (["ongoing", "attention", "completed", "all"].includes(sub)) S.sessTab = sub; loadRuns(); }, jobs:renderJobs, commands:() => loadCommands(sub), help:() => loadHelp(sub)})[v]();
 }
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); }
@@ -4138,6 +4203,26 @@ $("#ut_text").addEventListener("input", () => { if (!utSync) utChanged(true); })
    PAGE HELP: every page has a Help button (and F1) explaining what it is for and how to use it
    =================================================================================================== */
 const PAGE_HELP = {
+"submit": {
+"title": "Submit results",
+"what": "Checks one tool's results against a benchmark panel, packages them and, if you choose, offers them to a public submissions repository.",
+"steps": [
+"Choose the benchmark panel your run evaluated.",
+"Pick <b>From a finished run</b> (PlasBench copies the predictions and fills in checksums and run details) or <b>I have a bundle</b>.",
+"Read the verdict. Each problem has its fix; fix them all and check again.",
+"<b>Package as .zip</b> writes an archive on this computer. Sharing on GitHub is optional: preview it first, then confirm."
+],
+"tips": [
+"Accepted means complete and traceable, not scored or ranked.",
+"Anything you publish is public and permanent, including your GitHub name and commit e-mail.",
+"Every error code is explained in the guide SUBMISSION_TROUBLESHOOTING."
+],
+"cli": [
+"plasbench submission create --panel PANEL --results-dir results --tool NAME --tool-source release:TAG",
+"plasbench submission validate BUNDLE/submission.json --panel PANEL",
+"plasbench submission submit BUNDLE/submission.json --panel PANEL --dry-run"
+]
+},
 "home": {
 "title": "Overview",
 "what": "The starting point. It shows how ready this computer is, what to do next, and your latest results.",
@@ -5038,9 +5123,17 @@ async function loadWizard() {
   await getSchema(); await getCohorts(); await getTools(); await getUser(); await getWorkspace();
   // Refresh where each database is, so one installed since the window opened shows as found.
   try { S.info = await api("info"); } catch (e) { /* keep the start-up copy */ }
+  try { S.panels = (await api("submission/options")).panels; } catch (e) { S.panels = []; }
   renderWizard();
 }
 function wizRun() { return command("run"); }
+/* Versioned panel releases that were made from the chosen cohort sheet: optional; the run records which release it evaluated. */
+function wizPanels() { const W = S.wiz; return W.source === "cohort" ? (S.panels || []).filter(p => p.valid && p.cohort === W.values.cohort) : []; }
+function wizPanelCard() {
+  const rows = wizPanels(); if (!rows.length) return "";
+  return `<div class="card" style="margin-top:12px"><div class="hd"><h3>Benchmark panel</h3><span class="sub">optional</span></div><div class="bd">
+    <div class="field"><label for="w_panel">Record as${argTip("run", "panel_manifest")}</label><div class="ctl"><select id="w_panel"><option value="">no panel</option>${rows.map(p => `<option value="${esc(p.path)}"${S.wiz.values.panel_manifest === p.path ? " selected" : ""}>${esc(p.panel_id)} ${esc(p.release)} (${esc(p.task.replace(/_/g, " "))})</option>`).join("")}</select></div></div></div></div>`;
+}
 function renderWizard() {
   const W = S.wiz;
   $("#wsteps").innerHTML = WSTEPS.map(([t, d], i) => `<button class="${i === W.step ? "on" : i < W.step ? "done" : ""}" data-ws="${i}"><span class="n">${i < W.step ? icon("check") : i + 1}</span><span style="min-width:0"><b>${t}</b><small>${d}</small></span></button>`).join("");
@@ -5062,11 +5155,15 @@ function renderWizard() {
           <div class="field"><label>Local inputs only${wizTip("local_inputs")}</label><div class="ctl"><label class="switch"><input type="checkbox" id="wlocal" ${V.local_inputs ? "checked" : ""}><span></span></label></div></div>` :
         `<div class="field"><label>Community sheet</label><div class="ctl"><input type="text" id="wsheet" value="${esc(V.samples || "")}" placeholder="meta_samples.tsv"><button class="btn sec sm" data-browse="wsheet" data-dir="0">Browse</button></div></div>
          <div class="field"><label>Predictions folder${pageTip("w_predictions")}</label><div class="ctl"><input type="text" id="wpred" value="${esc(V.predictions_dir || "")}" placeholder="predictions_meta"><button class="btn sec sm" data-browse="wpred" data-dir="1">Browse</button></div></div>`}</div></div>
+      ${wizPanelCard()}
       ${W.source === "cohort" || W.source === "sheet" ? `<div class="card" style="margin-top:12px"><div class="hd"><h3>How many isolates</h3><span class="sub">optional</span></div><div class="bd">
         <div class="field"><label for="w_max_isolates">Run only${argTip("run", "max_isolates")}</label><div class="ctl"><input type="number" min="1" step="1" id="w_max_isolates" data-dest="max_isolates" value="${esc(V.max_isolates || "")}" placeholder="all" style="max-width:120px"><span class="mut small">isolates${W.source === "cohort" && cohorts.find(c => c.name === V.cohort) ? ` of ${cohorts.find(c => c.name === V.cohort).rows}` : ""}</span></div>
         </div>
         <div class="field"><label>Which isolates${argTip("run", "isolate_order")}</label><div class="ctl"><select id="w_isolate_order" data-dest="isolate_order"><option value="">balanced (recommended)</option><option value="file" ${V.isolate_order === "file" ? "selected" : ""}>the first rows in the sheet</option></select></div></div>
+        <div class="field"><label for="w_batch_size">Batch size${argTip("run", "batch_size")}</label><div class="ctl"><input type="number" min="1" step="1" id="w_batch_size" data-dest="batch_size" value="${esc(V.batch_size || "")}" placeholder="one run" style="max-width:120px"><span class="mut small">isolates per batch: a big cohort runs in slices, then one consolidated report</span></div></div>
+        <div id="batchesPanel" class="note" style="margin:8px 0" hidden></div>
         <div class="field"><label for="w_profile">How thorough${argTip("run", "profile")}</label><div class="ctl"><select id="w_profile" data-dest="profile"><option value="">standard (default)</option><option value="fast" ${V.profile === "fast" ? "selected" : ""}>fast: skips optional analyses, same leaderboard</option><option value="thorough" ${V.profile === "thorough" ? "selected" : ""}>thorough: adds optional extras</option></select></div></div></div></div>` : ""}
+      ${W.source === "cohort" || W.source === "sheet" ? wizFilterCard() : ""}
       ${W.source !== "demo" ? `<div class="card" style="margin-top:12px"><div class="hd"><h3>Study folder</h3><span class="sub">everything this benchmark produces goes here</span></div><div class="bd">
         <div class="field"><label for="wstudy">Study name${wizTip("study")}</label><div class="ctl"><input type="text" id="wstudy" value="${esc(V.study || "")}" placeholder="${esc(wizDefaultStudy())}"></div>
         <div class="help" id="wstudyhelp">${esc(studyWhere())}</div></div>
@@ -5097,7 +5194,7 @@ function renderWizard() {
     // Database paths are overrides, not inputs: a run left blank reuses the installed copy, so
     // they sit in a closed "optional" fold with a one-line summary instead of in the main form.
     const DB_DESTS = ["platon_db", "genomad_db", "plasme_db", "plasgraph2_model_dir"];
-    const allIo = byGroup("inputs and outputs").filter(a => !["samples","cohort","local_inputs","open_report","no_report_prompt","data_dir","keep_data_in_study","study_location"].includes(a.dest));
+    const allIo = byGroup("inputs and outputs").filter(a => !["cleanup","samples","cohort","local_inputs","open_report","no_report_prompt","data_dir","keep_data_in_study","study_location"].includes(a.dest));
     const io = allIo.filter(a => !DB_DESTS.includes(a.dest)), dbArgs = allIo.filter(a => DB_DESTS.includes(a.dest));
     const dbName = {platon_db: "Platon", genomad_db: "geNomad", plasme_db: "PLASMe"};
     const dbSummary = Object.entries(dbName).map(([d, n]) => { const s = S.info?.databases?.[d];
@@ -5109,6 +5206,7 @@ function renderWizard() {
     const reportCard = W.source === "meta" ? `<div class="note info" style="margin-bottom:16px">${icon("info", "ico")}<div>The metagenomics track does not open a report by itself (the command opens reports of isolate runs only). The run still never stops to ask a question.</div></div>`
       : `<div class="card" style="margin-bottom:16px"><div class="hd"><h3>When the run finishes</h3></div><div class="bd"><div class="field"><label for="wopen">Open the report in my browser when the run finishes${wizTip("open_report_run")}${wizTip("no_report_prompt")}</label><div class="ctl"><label class="switch"><input type="checkbox" id="wopen" ${V.open_report ? "checked" : ""}><span></span></label></div>
         </div></div></div>`;
+    const cleanCard = W.source === "meta" ? "" : `<div class="card" style="margin-bottom:16px"><div class="hd"><h3>Disk space</h3></div><div class="bd"><div class="field"><label for="wcleanup">Free disk space after the run</label><div class="ctl"><select id="wcleanup"><option value="">No: keep everything</option>${[["minimal", "Minimal: download leftovers and tool work folders"], ["reads", "Reads: also the downloaded and trimmed reads"], ["aggressive", "Aggressive: also assembler work folders and old logs"]].map(([k, t]) => `<option value="${esc(k)}" ${V.cleanup === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div></div><div class="small mut">Only after the whole run succeeds, and only for isolates whose results are complete. Predictions, scores, truth and contigs are never deleted. See the Storage page.</div></div></div>`;
     const dlCard = W.source === "cohort" || W.source === "sheet" ? `<details class="fgroup" style="margin-bottom:16px" ${Object.values(E).some(v => v !== "" && v != null && v !== false) ? "open" : ""}><summary>Downloads and reliability <span class="n">— optional; sent with this run only</span>${pageTip("w_env")}</summary><div class="fb">
         ${ef("read_source", "Read source", "read_source", `<select id="we_read_source" data-wenv="read_source"><option value="">default (auto)</option>${["auto", "sra", "ena"].map(c => `<option ${E.read_source === c ? "selected" : ""}>${c}</option>`).join("")}</select>`, "Where stage 1 gets short reads: auto, sra or ena.")}
         ${ef("max_gb", "Largest read download per isolate, GB", "max_run_download_gb", num("max_gb", "no limit"), "Empty = no limit.")}
@@ -5132,7 +5230,7 @@ function renderWizard() {
         ${D.mode === "custom" ? `<div class="ctl" style="margin:0 0 6px 28px"><input type="text" id="wd_path" value="${esc(D.path || "")}" placeholder="a folder with room for the reads" aria-label="Folder for downloaded data"><button class="btn sec sm" data-browse="wd_path" data-dir="1">Choose a folder</button></div><div class="small" id="wd_check" aria-live="polite" style="margin-left:28px"></div>` : ""}
       </div></div>` : "";
     html = W.source === "demo" ? `<div class="card"><div class="bd">${fieldHTML(command("demo").args.find(a => a.dest === "open_report"), V, "w")}</div></div>` :
-      reportCard + dataCard + dlCard + `<div class="card"><div class="hd"><h3>Stages ${wizTip("stages")}</h3><span class="sub">leave all off to run the whole pipeline</span></div><div class="bd"><div class="chips" id="wstages">${
+      reportCard + dataCard + cleanCard + dlCard + `<div class="card"><div class="hd"><h3>Stages ${wizTip("stages")}</h3><span class="sub">leave all off to run the whole pipeline</span></div><div class="bd"><div class="chips" id="wstages">${
         [["0","Check"],["1","Download"],["2","Truth"],["3","Assemble"],["4","Run tools"],["5","Score"],["6","Aggregate & report"],["7","Long-read tools"]].map(([s, l]) =>
         `<button type="button" class="chip ${(V.stages || []).includes(s) ? "on" : ""}" data-stage="${s}">${s} · ${l}</button>`).join("")}</div></div></div>
        <div class="small mut" style="margin-top:16px">Nothing here needs filling in to reuse what you have.${pageTip("w_reuse")}</div>
@@ -5144,9 +5242,10 @@ function renderWizard() {
       <div class="cmdline"><span class="p">$</span><code>${esc(envPrefix(wizEnv()) + cmdText(argv))}</code></div>${Object.keys(wizEnv()).length ? `<p class="mut small" style="margin:8px 0 0">The settings before the command are passed to this run only. <b>Save as a script</b> cannot carry them: the script holds the command alone.</p>` : ""}<div id="wverr" style="margin-top:10px"></div></div>
       <div class="ft"><button class="btn sec" id="wcopy">${icon("copy")}Copy command</button>${W.source !== "demo" ? `<button class="btn sec" id="wscript">${icon("file")}Save as a script</button>` : ""}<button class="btn lg" id="wstart">${icon("play")}Start benchmark</button></div></div>`;
   }
-  $("#wbody").innerHTML = html;
+  $("#wbody").innerHTML = html; if (W.step === 0) loadBatchesPanel();
   $("#wprev").disabled = W.step === 0; $("#wnext").hidden = W.step === WSTEPS.length - 1;
   bindWizard();
+  if (W.step === 0) wizFilterBind();
   if (typeof wfAfterWizard === "function") wfAfterWizard();   // workflow steps: the Workflow view of the tool step
 }
 function wizDefaultStudy() {
@@ -5158,18 +5257,110 @@ function studyWhere() {
   const name = S.wiz.values.study || wizDefaultStudy(), SW = S.wizStudy || {}, base = SW.where === "other" ? (SW.location || "(choose a folder)") : (S.ws?.path || "the workspace");
   return `${base}${S.info?.sep || "/"}${name}  (results, report, logs and study.json)` + (S.wiz.values.study ? "" : " — named after the isolates; type a name to choose your own");
 }
+/* Filter isolates (docs/FILTERS.md): the same engine as `plasbench run --organism ... --date-from ...`, asked through /api/sheet/preview so the number shown is the number the run gets. */
+const WIZ_FILTER_DESTS = ["organism", "date_field", "date_from", "date_to", "region", "country", "source_category", "source_study", "technology", "where", "include_missing"];
+const WFLT = {key: "", summary: null, preview: null, err: "", timer: 0, seq: 0, q: {}};
+const WF_CHOICES = [["organism", "Organism", "organism"], ["region", "Region", "region"], ["country", "Country", "country"], ["source_category", "Source", "isolation_source_category"]];
+function wizFilterSpec() { const V = S.wiz.values, o = {};
+  WIZ_FILTER_DESTS.forEach(d => { const v = V[d]; if (v !== undefined && v !== "" && v !== false && !(Array.isArray(v) && !v.length)) o[d] = v; }); return o; }
+function wizFilterText() { const V = S.wiz.values, parts = [];
+  if (S.wiz.source !== "cohort" && S.wiz.source !== "sheet") return "none";
+  ["organism", "region", "country", "source_category", "source_study", "technology"].forEach(d => { if ((V[d] || []).length) parts.push(d.replace("_", " ") + " " + V[d].join(" or ")); });
+  if (V.date_from || V.date_to) parts.push((V.date_field || "date") + " " + (V.date_from || "…") + " to " + (V.date_to || "…"));
+  (V.where || []).filter(Boolean).forEach(w => parts.push(w));
+  if (parts.length && V.include_missing) parts.push("keep isolates with a missing value");
+  return parts.join("; ") || "none (all isolates)"; }
+function wizFilterSource() { const W = S.wiz, V = W.values; return W.source === "cohort" ? (V.cohort ? {cohort: V.cohort} : null) : (V.samples ? {samples: V.samples} : null); }
+function wizFilterCard() {
+  const V = S.wiz.values, sum = WFLT.summary, src = wizFilterSource();
+  if (!src) return "";
+  const dates = (sum?.dates || []);
+  const dateHint = dates.length ? dates.map(d => `<div class="small"><code>${esc(d.field)}</code>: ${d.oldest ? `oldest <b>${esc(d.oldest.value)}</b>, latest <b>${esc(d.latest.value)}</b>` : "no readable dates"} <span class="mut">(${esc(String(d.n_missing))} missing)</span></div>`).join("") : `<div class="small mut">${sum ? "This sheet has no date columns; plasbench enrich-sheet can add them." : "Reading the sheet…"}</div>`;
+  const choice = ([dest, label, key]) => { const t = sum?.values?.[key]; if (!t || !t.all.length) return "";
+    const q = (WFLT.q[dest] || "").toLowerCase(), chosen = V[dest] || [];
+    const rows = t.all.filter(r => !q || r.value.toLowerCase().includes(q) || chosen.includes(r.value)).slice(0, 40);
+    return `<details class="fgroup" ${chosen.length ? "open" : ""}><summary>${esc(label)} <span class="n">— ${esc(String(t.distinct))} values${chosen.length ? `, ${esc(String(chosen.length))} chosen` : ""}</span></summary><div class="fb">
+      ${t.distinct > 12 ? `<input type="text" data-wfq="${dest}" value="${esc(WFLT.q[dest] || "")}" placeholder="search ${esc(label.toLowerCase())}" style="margin-bottom:6px">` : ""}
+      <div class="wfchoices" style="max-height:190px;overflow:auto">${rows.map(r => `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-wfc="${dest}" value="${esc(r.value)}" ${chosen.includes(r.value) ? "checked" : ""}><span>${esc(r.value)}</span><span class="mut small" style="margin-left:auto">${esc(String(r.n))}</span></label>`).join("") || `<span class="mut small">no match</span>`}</div></div></details>`; };
+  const where = (V.where || []).map((w, i) => `<div class="ctl" style="margin-bottom:6px"><input type="text" data-wfw="${i}" value="${esc(w)}" placeholder="read_depth_x >= 50"><button type="button" class="btn ghost sm" data-wfwdel="${i}" aria-label="Remove this row">${icon("x")}</button></div>`).join("");
+  return `<div class="card" style="margin-top:12px" id="wfilter"><div class="hd"><h3>Filter isolates</h3><span class="sub">optional · applied before “Run only”</span></div><div class="bd">
+    <div class="field"><label>Date${argTip("run", "date_from")}</label><div class="ctl" style="flex-wrap:wrap;gap:8px">
+      <select data-dest="date_field" aria-label="Date field"><option value="">best available${sum?.default_date_field ? ` (${esc(sum.default_date_field)})` : ""}</option>${dates.map(d => `<option value="${esc(d.field)}" ${V.date_field === d.field ? "selected" : ""}>${esc(d.field)}</option>`).join("")}</select>
+      <input type="text" data-dest="date_from" value="${esc(V.date_from || "")}" placeholder="from YYYY[-MM[-DD]]" style="max-width:170px" aria-label="Date from">
+      <input type="text" data-dest="date_to" value="${esc(V.date_to || "")}" placeholder="to YYYY[-MM[-DD]]" style="max-width:170px" aria-label="Date to"></div>${dateHint}</div>
+    ${WF_CHOICES.map(choice).join("")}
+    <div class="field"><label>Study or BioProject contains</label><div class="ctl"><input type="text" id="wf_study" value="${esc((V.source_study || []).join(", "))}" placeholder="e.g. PRJNA, or part of a study name"></div></div>
+    <div class="field"><label>Other conditions${argTip("run", "where")}</label><div class="ctl" style="display:block"><div id="wfwhere">${where}</div><button type="button" class="btn sec sm" id="wfwadd">${icon("plus")}Add a condition</button>
+      <div class="help">e.g. <code>read_depth_x &gt;= 50</code>, <code>host = missing</code></div></div></div>
+    <div class="field"><label>Isolates with a missing value${argTip("run", "include_missing")}</label><div class="ctl"><label class="switch"><input type="checkbox" data-dest="include_missing" ${V.include_missing ? "checked" : ""}><span></span></label><span class="mut small">${V.include_missing ? "kept" : "left out (and counted)"}</span></div></div>
+    <div id="wfresult" class="note info" aria-live="polite">${wizFilterResultHTML()}</div></div></div>`;
+}
+function wizFilterResultHTML() { const p = WFLT.preview;
+  if (WFLT.err) return `${icon("info", "ico")}<div>${esc(WFLT.err)}</div>`;
+  if (!p) return `${icon("info", "ico")}<div>Counting…</div>`;
+  if (p.ok === false) return `${icon("x", "ico")}<div>${esc(p.message || "These filters cannot be used.")}</div>`;
+  const chosen = Object.keys(wizFilterSpec()).filter(k => k !== "include_missing").length;
+  return `${icon(p.kept ? "check" : "x", "ico")}<div><b>${esc(String(p.kept))} of ${esc(String(p.total))} isolates match</b>${chosen ? "" : " (no filter chosen)"}${p.date_field ? `<div class="small">dates: ${esc(p.date_field)}</div>` : ""}${(p.lines || []).map(l => `<div class="small">${esc(l)}</div>`).join("")}${p.kept === 0 && p.message ? `<div class="small bad-t" style="white-space:pre-wrap">${esc(p.message)}</div>` : ""}</div>`; }
+async function wizFilterRefresh(full) {
+  const src = wizFilterSource(); if (!src) return;
+  const key = JSON.stringify(src), my = ++WFLT.seq;
+  try {
+    if (full || WFLT.key !== key || !WFLT.summary) { WFLT.key = key; WFLT.summary = null; WFLT.preview = null; WFLT.err = "";
+      const r = await api("sheet/preview", {...src, summary: true, filters: wizFilterSpec()}); if (my !== WFLT.seq) return;
+      WFLT.summary = r.summary || null; WFLT.preview = r;
+      if ($("#wfilter")) { const keep = document.activeElement?.id; renderWizard(); if (keep) $("#" + keep)?.focus(); } return; }
+    const r = await api("sheet/preview", {...src, filters: wizFilterSpec()}); if (my !== WFLT.seq) return; WFLT.preview = r; WFLT.err = "";
+  } catch (e) { if (my !== WFLT.seq) return; WFLT.err = "Could not read this sheet to count isolates: " + e.message; }
+  const el = $("#wfresult"); if (el) el.innerHTML = wizFilterResultHTML();
+}
+function wizFilterBind() {
+  const host = $("#wfilter"); if (!host) return; const V = S.wiz.values;
+  const soon = () => { clearTimeout(WFLT.timer); WFLT.timer = setTimeout(() => wizFilterRefresh(false), 300); };
+  host.addEventListener("change", e => { const t = e.target;
+    if (t.dataset.wfc) { const s = new Set(V[t.dataset.wfc] || []); t.checked ? s.add(t.value) : s.delete(t.value); V[t.dataset.wfc] = [...s]; soon(); }
+    else if (t.dataset.dest) soon(); });
+  host.addEventListener("input", e => { const t = e.target;
+    if (t.dataset.dest && t.type !== "checkbox") soon();
+    if (t.id === "wf_study") { V.source_study = t.value.split(",").map(x => x.trim()).filter(Boolean); soon(); }
+    if (t.dataset.wfw !== undefined) { V.where = V.where || []; V.where[+t.dataset.wfw] = t.value; soon(); }
+    if (t.dataset.wfq) { WFLT.q[t.dataset.wfq] = t.value; const keep = t.dataset.wfq; renderWizard(); const n = document.querySelector(`[data-wfq="${keep}"]`); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } });
+  host.addEventListener("click", e => { const t = e.target.closest("button"); if (!t) return;
+    if (t.id === "wfwadd") { V.where = [...(V.where || []), ""]; renderWizard(); }
+    if (t.dataset.wfwdel !== undefined) { V.where = (V.where || []).filter((_, i) => i !== +t.dataset.wfwdel); renderWizard(); wizFilterRefresh(false); } });
+  if (WFLT.key !== JSON.stringify(wizFilterSource())) wizFilterRefresh(true);
+}
+/* The Batches panel (plasbench batches status for the study named in the wizard). All text from the server goes through esc(). */
+async function loadBatchesPanel() {
+  const box = $("#batchesPanel"); if (!box) return;
+  const W = S.wiz, name = W.values.study || wizDefaultStudy();
+  let info; try { info = await api("batches?study=" + encodeURIComponent(name)); } catch (e) { box.hidden = true; return; }
+  if (!info.plan) { box.hidden = true; return; }
+  const t = info.totals || {}, c = info.consolidated;
+  box.hidden = false;
+  box.innerHTML = `<div><b>Batches of study ${esc(info.study)}</b>: ${esc(String(info.plan.n_batches))} of up to ${esc(String(info.plan.batch_size))} isolates. ` +
+    ["done", "partial", "running", "failed", "pending"].filter(k => t[k]).map(k => `${esc(String(t[k]))} ${esc(k)}`).join(", ") + `. ` +
+    (c ? esc(c.label || "Consolidated results are complete") : "Consolidated results not built yet.") + `</div>` +
+    `<table class="data" style="margin:6px 0"><tr><th>Batch</th><th>Isolates</th><th>State</th><th>Scored</th></tr>` +
+    info.batches.map(b => `<tr><td>${esc(b.id)}</td><td>${esc(String(b.rows))}</td><td>${esc(b.state)}</td><td>${b.n_ok == null ? "" : esc(String(b.n_ok))}</td></tr>`).join("") + `</table>` +
+    `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="bpNext">Run next batch</button><button type="button" class="btn sec sm" id="bpAll">Run all batches</button><button type="button" class="btn sec sm" id="bpCons">Consolidate</button></div>`;
+  $("#bpNext").onclick = () => startJob(wizArgv(), "Run next batch");
+  $("#bpAll").onclick = () => startJob([...wizArgv(), "--all-batches"], "Run all batches");
+  $("#bpCons").onclick = () => startJob(["batches", "consolidate", "--study", info.study, "--no-report-prompt"], "Consolidate batches");
+}
 function wizArgv() {
   const W = S.wiz, V = W.values;
   if (W.source === "demo") return ["demo", "--no-report-prompt", ...(V.open_report ? ["--open-report"] : [])];
   const vals = {...V};
   if (W.source === "cohort") { delete vals.samples; } else { delete vals.cohort; }
   if (W.source === "meta") vals.mode = "metagenomics";
+  if (W.source === "meta") WIZ_FILTER_DESTS.forEach(d => delete vals[d]);
   vals.no_report_prompt = true;
   vals.open_report = W.source !== "meta" && !!V.open_report;
   const D = S.wizData || {mode: "shared"}, SW = S.wizStudy || {};
   delete vals.data_dir; delete vals.keep_data_in_study; delete vals.study_location;
   if (W.source !== "meta") { if (D.mode === "custom" && D.path) vals.data_dir = D.path; if (D.mode === "study") vals.keep_data_in_study = true; }
   if (SW.where === "other" && SW.location) vals.study_location = SW.location;
+  if (!wizPanels().some(p => p.path === vals.panel_manifest)) delete vals.panel_manifest;      // another cohort or source: the panel no longer applies
   const run = wizRun(), argv = buildArgv(run, vals, ["run"]);
   for (const u of V.user_tools || []) argv.push("--tool", u);
   return argv;
@@ -5199,9 +5390,10 @@ function wizSummary() {
   const W = S.wiz, V = W.values;
   const src = {demo:"Offline demo", cohort:`Cohort ${V.cohort || "(choose)"}`, sheet:`Sheet ${V.samples || "(choose)"}`, meta:"Metagenomics track"}[W.source];
   const on = Object.entries(V).filter(([k, v]) => v === "on").map(([k]) => k), off = Object.entries(V).filter(([k, v]) => v === "off").map(([k]) => k);
-  return [["Isolates", src + (V.max_isolates ? ` (${V.max_isolates} only, ${V.isolate_order === "file" ? "the first rows" : "balanced"})` : "")], ["Study folder", W.source === "demo" ? "results_demo (the demo's own folder)" : (S.ws?.path || "") + (S.info?.sep || "/") + (V.study || wizDefaultStudy())], ["Tools changed for this run", [...on.map(t => "+" + t), ...off.map(t => "−" + t), ...(V.user_tools || []).map(u => "+" + u + " (yours)")].join(", ") || "defaults"],
+  return [["Isolates", src + (V.max_isolates ? ` (${V.max_isolates} only, ${V.isolate_order === "file" ? "the first rows" : "balanced"})` : "")], ["Filters", wizFilterText()], ["Study folder", W.source === "demo" ? "results_demo (the demo's own folder)" : (S.ws?.path || "") + (S.info?.sep || "/") + (V.study || wizDefaultStudy())], ["Tools changed for this run", [...on.map(t => "+" + t), ...off.map(t => "−" + t), ...(V.user_tools || []).map(u => "+" + u + " (yours)")].join(", ") || "defaults"],
           ["Threads per tool", V.threads || "default"], ["Results folder", V.results_dir || "default (results/)"], ["Stages", (V.stages || []).join(" ") || "all"], ["Assembler", V.assembler || "default"],
           ["Downloaded data", W.source === "meta" ? "not used by the metagenomics track" : ({shared: "shared folder (default)", study: "inside the study folder (git-ignored)", custom: (S.wizData || {}).path || "another folder (choose one)"})[(S.wizData || {mode: "shared"}).mode]],
+          ["Benchmark panel", wizPanels().find(p => p.path === V.panel_manifest)?.panel_id || "none"],
           ["Study location", (S.wizStudy || {}).where === "other" ? ((S.wizStudy || {}).location || "another folder (choose one)") : "the workspace"],
           ["Open report when done", W.source === "demo" ? (V.open_report ? "yes" : "no") : W.source === "meta" ? "not for the metagenomics track" : V.open_report ? "yes" : "no"],
           ["Downloads and reliability", Object.entries(wizEnv()).map(([k, v]) => `${k}=${v}`).join(", ") || "defaults"]];
@@ -5209,12 +5401,14 @@ function wizSummary() {
 function bindWizard() {
   const W = S.wiz, V = W.values;
   $$("[name=wsrc]").forEach(r => r.onchange = () => { W.source = r.value; if (r.value === "cohort" && !V.cohort) V.cohort = S.cohorts.find(c => !c.metagenomic && !c.ledger)?.name; renderWizard(); });
-  if ($("#wcoh")) { if (!V.cohort) V.cohort = $("#wcoh").value; $("#wcoh").onchange = e => { V.cohort = e.target.value; if ($("#wstudy")) { $("#wstudy").placeholder = wizDefaultStudy(); $("#wstudyhelp").textContent = studyWhere(); } }; }
+  if ($("#w_panel")) $("#w_panel").onchange = e => { V.panel_manifest = e.target.value; };
+  if ($("#wcoh")) { if (!V.cohort) V.cohort = $("#wcoh").value; $("#wcoh").onchange = e => { V.cohort = e.target.value; V.panel_manifest = ""; setTimeout(renderWizard); if ($("#wstudy")) { $("#wstudy").placeholder = wizDefaultStudy(); $("#wstudyhelp").textContent = studyWhere(); } }; }
   if ($("#wsheet")) $("#wsheet").oninput = e => { V.samples = e.target.value; if ($("#wstudy")) { $("#wstudy").placeholder = wizDefaultStudy(); $("#wstudyhelp").textContent = studyWhere(); } };
   if ($("#wstudy")) $("#wstudy").oninput = e => { V.study = e.target.value.trim(); $("#wstudyhelp").textContent = studyWhere(); };
   if ($("#wpred")) $("#wpred").oninput = e => V.predictions_dir = e.target.value;
   if ($("#wlocal")) $("#wlocal").onchange = e => V.local_inputs = e.target.checked;
   if ($("#wopen")) $("#wopen").onchange = e => V.open_report = e.target.checked;
+  if ($("#wcleanup")) $("#wcleanup").onchange = e => { if (e.target.value) V.cleanup = e.target.value; else delete V.cleanup; };
   $$("[name=wdata]").forEach(r => r.onchange = () => { (S.wizData = S.wizData || {}).mode = r.value; renderWizard(); });
   $$("[name=wloc]").forEach(r => r.onchange = () => { (S.wizStudy = S.wizStudy || {}).where = r.value; renderWizard(); });
   const liveCheck = (inputId, outId, store, key) => { const el = $("#" + inputId); if (!el) return; let t = 0;
@@ -5515,6 +5709,92 @@ async function loadCohorts() {
     <td style="text-align:right;white-space:nowrap"><button class="btn sec sm" onclick="cohortInfo(${jsq(c.name)})">${icon("info")}Details</button> ${c.selection ? `<button class="btn sec sm" onclick="selectionReport(${jsq(c.name)})">Selection report</button> ` : ""}${c.metagenomic ? "" : `<button class="btn sec sm" data-run="${dattr(["validate-cohort", "--samples", c.path])}" data-label="Validate ${esc(c.name)}">Validate</button>
       ${c.ledger ? "" : `<button class="btn sec sm" onclick="benchCohort(${jsq(c.name)})">${icon("play")}Benchmark</button>`}`}</td></tr>`).join("");
 }
+/* ---- Submit results (plasbench/submission_api.py): panel -> bundle -> verdict with fixes -> package -> publication preview. Publishing is an ordinary job. ---- */
+const SB = {mode: "create", opts: null, last: null, argv: null};
+async function loadSubmit() {
+  sbMode(SB.mode);
+  try {
+    const [opts, runs] = await Promise.all([api("submission/options"), getRuns()]);
+    SB.opts = opts;
+    const keep = $("#sb_panel").value;
+    $("#sb_panel").innerHTML = `<option value="">Choose a panel…</option>` + opts.panels.map(p => `<option value="${esc(p.path)}"${p.valid ? "" : " disabled"}>${esc(p.panel_id)} ${esc(p.release)} (${esc(p.task.replace(/_/g, " "))}, ${p.samples} samples)${p.valid ? "" : " - not valid"}</option>`).join("");
+    $("#sb_panel").value = keep;
+    $("#sb_runlist").innerHTML = runs.map(r => `<option value="${esc(r.path || r.folder || "")}"></option>`).join("");
+    if (!$("#sb_repo").value) $("#sb_repo").value = opts.repo || "";
+    sbPanelNote();
+  } catch (e) { toast(e.message, "bad"); }
+}
+function sbPanelNote() {
+  const p = SB.opts?.panels.find(x => x.path === $("#sb_panel").value), bad = SB.opts?.panels.filter(x => !x.valid) || [];
+  $("#sb_panelnote").textContent = p ? `${p.title} · ${p.track.replace(/_/g, " ")}` : bad.length ? `${bad.length} release(s) cannot be used: ${bad[0].errors[0] || "invalid"}. Check with plasbench panels validate.` : "";
+}
+function sbMode(mode) {
+  SB.mode = mode; $("#sb_create").hidden = mode !== "create"; $("#sb_open").hidden = mode !== "open";
+  $$("[data-sbmode]").forEach(b => { const on = b.dataset.sbmode === mode; b.classList.toggle("sec", !on); b.setAttribute("aria-selected", String(on)); });
+}
+async function sbRunTools() {
+  const folder = $("#sb_results").value.trim(), sel = $("#sb_tool"), note = $("#sb_runnote");
+  note.textContent = "";
+  if (!folder) { sel.innerHTML = `<option value="">Choose a results folder first</option>`; return; }
+  try {
+    const r = await api("submission/run?results=" + encodeURIComponent(folder));
+    if (folder !== $("#sb_results").value.trim()) return;
+    sel.innerHTML = `<option value="">Choose a tool…</option>` + r.tools.map(t => `<option value="${esc(t.tool)}">${esc(t.tool)}${t.version ? " " + esc(t.version) : ""} (${t.completed} of ${t.samples} samples completed)</option>`).join("");
+    note.textContent = r.panel_id ? `This run declared panel ${r.panel_id} ${r.release}.` : "This run declared no panel: samples are matched by ID only.";
+  } catch (e) { sel.innerHTML = `<option value="">No tools found</option>`; note.textContent = e.message; }
+}
+async function sbAct(button, what, body) {
+  if (!$("#sb_panel").value) { toast("Choose a panel first", "bad"); $("#sb_panel").focus(); return null; }
+  button.disabled = true;
+  try { return await api("submission/" + what, {panel: $("#sb_panel").value, ...body}); }
+  catch (e) { toast(e.message, "bad"); sbError(e.message); return null; }
+  finally { button.disabled = false; }
+}
+function sbError(message) {
+  SB.last = null; $("#sb_resultcard").hidden = false; $("#sb_pubcard").hidden = true;
+  $("#sb_verdict").className = "tag warn"; $("#sb_verdict").textContent = "Could not check";
+  $("#sb_summary").innerHTML = `<div class="note bad" style="white-space:pre-wrap">${esc(message)}</div>`; $("#sb_issues").innerHTML = ""; $("#sb_warnings").innerHTML = "";
+  ["#sb_json", "#sb_ask", "#sb_zip", "#sb_after"].forEach(id => $(id).hidden = true); $("#sb_zipnote").textContent = "";
+}
+function sbShow(done) {
+  const r = done.report; SB.last = done; SB.argv = null;
+  $("#sb_resultcard").hidden = false; $("#sb_pubcard").hidden = !r.valid; $("#sb_publish").hidden = true; $("#sb_plan").hidden = true; $("#sb_zipnote").textContent = "";
+  $("#sb_verdict").className = "tag " + (r.valid ? "ok" : "warn"); $("#sb_verdict").textContent = r.valid ? "Accepted" : `Rejected: ${r.issues.length} problem(s)`;
+  $("#sb_summary").innerHTML = `<p>${r.valid ? "The bundle is complete and traceable. It is not scored or ranked." : "Fix each problem below, then check again."}</p><p class="mut small">${esc(done.manifest)}</p>`
+    + (done.notes || []).map(n => `<div class="note info">${esc(n)}</div>`).join("");
+  $("#sb_issues").innerHTML = r.issues.length ? `<div class="tablewrap"><table class="data"><thead><tr><th>Problem</th><th>How to fix it</th></tr></thead><tbody>` + r.issues.map(i => `<tr><td>${esc(i.message)}<div class="mut small"><code>${esc(i.code)}</code></div></td><td>${esc(i.fix)}</td></tr>`).join("") + `</tbody></table></div>` : "";
+  $("#sb_warnings").innerHTML = (r.warnings || []).length ? `<details><summary>${r.warnings.length} warning(s)</summary><ul class="flow">${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>` : "";
+  $("#sb_json").hidden = false; $("#sb_ask").hidden = r.valid || $("#aibtn").hidden; $("#sb_zip").hidden = !r.valid; $("#sb_after").hidden = !r.valid; $("#sb_ingestnote").textContent = "";
+  $("#sb_resultcard").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+$("#sb_panel").onchange = () => { sbPanelNote(); $("#sb_resultcard").hidden = true; $("#sb_pubcard").hidden = true; };
+$("#sb_results").onchange = sbRunTools;
+$$("[data-sbmode]").forEach(b => b.onclick = () => sbMode(b.dataset.sbmode));
+$("#sb_make").onclick = async e => {
+  const done = await sbAct(e.currentTarget, "create", {results: $("#sb_results").value, tool: $("#sb_tool").value, tool_source: $("#sb_source").value, tool_version: $("#sb_version").value,
+    output_unit: $("#sb_unit").value, license: $("#sb_license").value, contact: $("#sb_contact").value, citation: $("#sb_citation").value, databases: $("#sb_db").value, out: $("#sb_out").value});
+  if (done) { sbShow(done); $("#sb_manifest").value = done.manifest; }
+};
+$("#sb_check").onclick = async e => { const done = await sbAct(e.currentTarget, "validate", {manifest: $("#sb_manifest").value}); if (done) sbShow(done); };
+$("#sb_json").onclick = () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(SB.last.report, null, 2) + "\n"], {type: "application/json"}));
+  a.download = "validation.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("#sb_ask").onclick = () => {      // fills the question; the person reads it and sends it (nothing is sent from here)
+  const codes = SB.last.report.issues.slice(0, 8).map(i => `${i.code}: ${i.message}`).join("; ");
+  setAiDrawer(true); const box = $("#ai_in"); box.value = `My submission bundle was rejected. How do I fix these? ${codes}`.replace(/(?:[A-Za-z]:\\|\/(?:home|Users|mnt)\/)\S+/g, "<local path>").slice(0, 1500); aiFit(); box.focus();
+};
+$("#sb_zip").onclick = async e => { const done = await sbAct(e.currentTarget, "package", {manifest: SB.last.manifest}); if (done) $("#sb_zipnote").textContent = `Wrote ${done.archive} (${done.files.length} files, SHA-256 ${done.sha256}). Nothing was sent.`; };
+$("#sb_score").onclick = async e => { const done = await sbAct(e.currentTarget, "score", {manifest: SB.last.manifest, data_dir: $("#sb_data").value}); if (done) confirmRun(done.argv, "Score the submission against local truth"); };
+$("#sb_ingest").onclick = async e => { const done = await sbAct(e.currentTarget, "ingest", {manifest: SB.last.manifest}); if (done) $("#sb_ingestnote").textContent = `${done.state === "ingested" ? "Added" : "Already there"}: ${done.folder} (read-only).`; };
+$("#sb_preview").onclick = async e => {
+  const done = await sbAct(e.currentTarget, "preview", {manifest: SB.last.manifest, repo: $("#sb_repo").value});
+  $("#sb_publish").hidden = !done; $("#sb_plan").hidden = !done; SB.argv = done ? done.argv : null;
+  if (done) $("#sb_plan").textContent = done.text;
+};
+$("#sb_repo").oninput = () => { SB.argv = null; $("#sb_publish").hidden = true; $("#sb_plan").hidden = true; };
+$("#sb_publish").onclick = () => { if (SB.argv) confirmRun(SB.argv, "Publish the submission (a public pull request)"); };
+
 /* cohort details: what is in it, from the sheet, its lock and cohorts/README.md (nothing is downloaded) */
 const NCBI = [[/^GC[AF]_\d+\.\d+$/, "https://www.ncbi.nlm.nih.gov/datasets/genome/"], [/^[SED]RR\d+$/, "https://www.ncbi.nlm.nih.gov/sra/"],
               [/^PRJ[A-Z]+\d+$/, "https://www.ncbi.nlm.nih.gov/bioproject/"], [/^SAM[A-Z]+\d+$/, "https://www.ncbi.nlm.nih.gov/biosample/"]];
@@ -5695,6 +5975,80 @@ function renderWorkspaceNav() {
   $("#where").textContent = w.path; $("#where").title = `Workspace (all studies): ${w.path}`;
   $("#s_workspace").textContent = w.available ? `${w.studies.length} stud${w.studies.length === 1 ? "y" : "ies"}` : "Folder not available";
   $("#b_workspace").hidden = w.available;
+}
+/* Storage page: category table from GET /api/storage/usage, a preview (dry run) and a delete that needs the exact byte total typed back (POST /api/storage/clean). Everything shown is escaped. */
+const ST = {usage: null, ticked: new Set(), plan: null};
+const stBytes = n => { n = Number(n) || 0; for (const [u, z] of [["TB", 1e12], ["GB", 1e9], ["MB", 1e6], ["kB", 1e3]]) if (n >= z) return (n / z).toFixed(1) + " " + u; return n + " B"; };
+async function loadStorage() {
+  try {
+    const w = await getWorkspace();
+    const sel = $("#st_study"), names = (w.studies || []).map(s => s.name);
+    const keep = sel.value;
+    sel.innerHTML = names.length ? names.map(n => `<option value="${esc(n)}" ${n === keep ? "selected" : ""}>${esc(n)}</option>`).join("") : `<option value="">No studies yet</option>`;
+    sel.onchange = () => { ST.ticked = new Set(); stRefresh(); };
+    $("#st_ref").onclick = () => stRefresh();
+    $$("[data-spol]").forEach(b => b.onclick = () => stPolicy(b.dataset.spol));
+    $("#st_preview").onclick = stPreview;
+    $("#st_delete").onclick = stDelete;
+    $("#st_confirm").oninput = stGate;
+    await stRefresh();
+  } catch (e) { $("#st_msg").textContent = "Could not load the studies: " + e.message; }
+}
+async function stRefresh() {
+  const study = $("#st_study").value;
+  ST.plan = null; $("#st_out").textContent = ""; $("#st_confirm").value = ""; stGate();
+  if (!study) { $("#st_tb").innerHTML = ""; return; }
+  $("#st_msg").textContent = "Measuring the study's folders (this can take a while for a large study)...";
+  try {
+    ST.usage = await api("storage/usage?study=" + encodeURIComponent(study));
+    $("#st_msg").textContent = "";
+    stRender();
+  } catch (e) { ST.usage = null; $("#st_tb").innerHTML = ""; $("#st_msg").textContent = String(e.message || e); }
+}
+function stRender() {
+  const u = ST.usage; if (!u) return;
+  const iso = u.isolates;
+  $("#st_iso").textContent = `${iso.examined} isolates; ${iso.skipped.length} kept untouched`;
+  const rows = u.categories.filter(c => c.files > 0 || !c.protected);
+  $("#st_tb").innerHTML = rows.map(c => {
+    const box = c.protected ? `<span title="Protected: never deleted">kept</span>` : `<input type="checkbox" data-scat="${esc(c.name)}" aria-label="Delete ${esc(c.name)}" ${ST.ticked.has(c.name) ? "checked" : ""}>`;
+    return `<tr><td>${box}</td><td><b>${esc(c.name)}</b><div class="small mut">${esc(c.description)}</div></td><td>${esc(c.files)}</td><td>${esc(stBytes(c.bytes))}</td><td>${c.protected ? "-" : esc(stBytes(c.reclaimable ?? 0))}</td><td class="small">${esc(c.needed_again_for)}</td></tr>`;
+  }).join("");
+  $$("[data-scat]").forEach(b => b.onchange = () => { b.checked ? ST.ticked.add(b.dataset.scat) : ST.ticked.delete(b.dataset.scat); ST.plan = null; stGate(); });
+  const p = u.policies_free || {};
+  $("#st_total").textContent = `Reclaimable now: minimal ${stBytes(p.minimal)}, reads ${stBytes(p.reads)}, aggressive ${stBytes(p.aggressive)}. Protected (never deleted): ${stBytes(u.protected_bytes)}.`;
+}
+function stPolicy(name) {
+  ST.ticked = new Set();
+  if (name !== "none" && ST.usage) ST.usage.categories.forEach(c => { if (!c.protected && (c.policies || []).includes(name)) ST.ticked.add(c.name); });
+  ST.plan = null; stRender(); stGate();
+}
+function stGate() {
+  const ok = ST.plan && ST.plan.plan.total_bytes > 0;
+  $("#st_confirm").disabled = !ok;
+  $("#st_delete").disabled = !(ok && $("#st_confirm").value.trim() === String(ST.plan.plan.total_bytes));
+}
+async function stPreview() {
+  const study = $("#st_study").value, what = [...ST.ticked].join(",");
+  if (!study || !what) { $("#st_out").textContent = "Tick at least one category (or press a shortcut) first."; return; }
+  try {
+    ST.plan = await api("storage/clean", {study, what});
+    const p = ST.plan.plan;
+    $("#st_out").textContent = `Would free ${stBytes(p.total_bytes)} (${p.total_bytes} bytes) in ${p.total_files} files from ${p.isolates.cleanable} isolates.\n` +
+      (p.isolates.skipped.length ? "Kept untouched:\n" + p.isolates.skipped.slice(0, 15).map(s => `  ${s.sample}: ${s.reason}`).join("\n") + "\n" : "") +
+      (p.total_bytes > 0 ? `To delete, type ${p.total_bytes} in the box and press Delete selected.` : "Nothing to delete.");
+    stGate();
+  } catch (e) { ST.plan = null; $("#st_out").textContent = String(e.message || e); stGate(); }
+}
+async function stDelete() {
+  const study = $("#st_study").value, what = [...ST.ticked].join(",");
+  if (!ST.plan) return;
+  try {
+    const r = await api("storage/clean", {study, what, apply: true, confirm_bytes: $("#st_confirm").value.trim()});
+    const res = r.result;
+    $("#st_out").textContent = `Freed ${stBytes(res.freed_bytes)} from ${res.samples_cleaned} isolates.` + (res.errors.length ? `\n${res.errors.length} problem(s):\n` + res.errors.slice(0, 15).join("\n") : "") + (res.log ? `\nLog: ${res.log}` : "");
+    ST.plan = null; $("#st_confirm").value = ""; await stRefresh();
+  } catch (e) { $("#st_out").textContent = String(e.message || e); }
 }
 async function loadWorkspace(force) {
   try {

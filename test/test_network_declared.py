@@ -39,6 +39,8 @@ GUARDS = ("require_internet", "net_require", "net_explain", "netcheck", "PLASBEN
 # file -> why a network-looking word there is not an unguarded network call.
 ALLOWED = {
     "install.sh": "delegates every download to guarded scripts (env/bootstrap_conda.sh, env/setup_conda.sh, plasbench install-tools); its pip install is a local --no-deps install of this checkout",
+    "python/make_submissions_repo.py": "prints the `gh repo create` command for the curator to run; it makes no request",
+    "plasbench/roots.py": "builds the local `pip install --no-deps <this folder>` command (cli.py's upgrade repair runs it) and prints it as advice; no download",
     "plasbench/webui.py": "a loopback health check on 127.0.0.1 and tool-name lists; not the internet",
     "plasbench/cli.py": "the upgrade repair runs a local `pip install --no-deps <this folder>` after update.sh (which is guarded and declared); the other matches are advice text",
     "plasbench/server_state.py": "a loopback health check of the replacement window server on 127.0.0.1; not the internet",

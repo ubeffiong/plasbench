@@ -298,6 +298,10 @@ recognises the tool's output files by their content and fails loudly, listing wh
 **Answer.** A card at the bottom right of every page says "Installing ..." with the time it has been running and the latest log line, for as long as any install, pull, build or update is going. **View log** opens the live log, **Cancel** stops it after you confirm, **Hide** folds it into an Installing chip in the top bar (click the chip to bring it back). It is drawn from the job list, so it is still there after a reload, in another window, and for an install started from the terminal. A step that waits for you (Docker Desktop), a missing consent, a manual step, a stall and a failure each say so and stay until you dismiss them; Done goes away by itself after about eight seconds.
 **Status.** Implemented (`plasbench/jobs_labels.py`, the toast in `plasbench/data/ui.html`, `test/test_install_toast.py`).
 
+### Q20g. How do I run only the isolates from a date range, a country, a species or a source?
+**Answer.** Filter them: `plasbench cohort-summary --cohort public-v4` shows the oldest and latest dates and the top values, then for example `plasbench run --cohort public-v4 --organism "E. coli" --date-from 2022 --country Switzerland --max-isolates 40`. Options: `--organism`, `--date-from/--date-to` (with `--date-field`), `--region`, `--country`, `--source-category`, `--source-study`, `--technology`, `--where "COLUMN OP VALUE"` and `--include-missing`; the **Filter isolates** card of **New benchmark** does the same with a live count. A partial date means the whole year or month, an isolate with a missing value is left out (and counted) unless `--include-missing`, and an empty result is an error, never an empty run. A sheet with no dates (your own isolates) gets them from NCBI with `plasbench enrich-sheet --samples FILE`, into a new sheet.
+**Status.** Implemented (`plasbench/sheet_filter.py`, `plasbench/enrich_sheet.py`, `docs/FILTERS.md`; `test/test_sheet_filter.py`, `test/test_enrich_sheet.py`, `test/test_sheet_filter_ui.py`).
+
 ### Q21. Is the per-plasmid side file safe against stale results?
 **Answer.** It is rewritten on each scoring run, but a tool removed from a later run leaves its old
 `*.per_plasmid.tsv` behind, and the stratifier globs the results directory. `scores.tsv` has the same
@@ -471,6 +475,7 @@ benchmark. That is why `enforce` is not the default.
 
 ### Q33a. Does PlasBench use MultiQC? Which should I look at, MultiQC or the built-in QC panel?
 **Answer.** No, PlasBench does not use MultiQC to make its QC (that is fastp plus `python/short_read_qc.py`). The report's QC panel is PlasBench's own, modelled on MultiQC's layout. Real MultiQC is an optional companion: `plasbench install-tools multiqc`, then `MULTIQC_REPORT=auto` (default) runs it in stage 6 over the fastp and QUAST outputs into `results/multiqc/`, and the panel links to the report (it is never embedded). The built-in panel has PlasBench's thresholds, decisions and selection outcome and works offline in one file; MultiQC has more plots, is a separate file and knows nothing of the thresholds. Both read the same files, so shared figures should agree closely (the panel measures the first read pairs; fastp counts every read); if they differ a lot, compare the files. A MultiQC failure never fails a run.
+**Where to see it.** `plasbench support-tools show multiqc` says whether it is installed on this computer and how to install it; `plasbench support-tools status` lists it with every other support tool, and the report's Run metadata has a "MultiQC companion" line (built, not installed or off). See `docs/SUPPORT_TOOLS.md`.
 **Evidence.** `python/run_multiqc.py`, `python/multiqc_note.py`, `test/test_run_multiqc.py` (a fake `multiqc` on PATH). **Not verified** against a real MultiQC install in this repository's tests.
 
 ### Q34. How is noise picked up when a tool reports more than one sequence for a plasmid?
@@ -767,6 +772,10 @@ Run `plasbench status` first: it names the stage, isolate and step and how long 
 
 ### Q77. Can I ask questions inside the window, and what does it send?
 Yes: the **AI help** drawer (the top-bar button, or Alt+Shift+H; it takes the place of the side panel) and `plasbench ask "your question"` answer from PlasBench's own guides, with the sources as chips and the exact command to run, and the place to run it (PlasBench's Terminal tab, Windows PowerShell, your Ubuntu terminal). It uses **free** models only (OpenRouter, sign-in in a small pop-up; Hugging Face if the owner registered an app; or a model on your own computer, which sends nothing anywhere). Nothing is sent until you sign in, read the notice and ask; it sends your question, a few guide excerpts and a short setup line, never paths, your user name or e-mail address, or your data. It never runs a command by itself: a suggested command has a **Run in PlasBench** button that opens the usual confirmation with the exact command. Free models are limited by the provider and a provider may log prompts under its own policy, so read the notice. See [docs/AI_HELP.md](docs/AI_HELP.md); `AI_HELP_ENABLED=0` turns it off.
+
+### Q82. How do I free disk space after a study without breaking anything?
+**Answer.** Run `plasbench disk-usage --study NAME` to see what takes space, then `plasbench clean --study NAME --policy reads` (a dry run) and, when the plan looks right, add `--apply`. Only isolates with complete results are touched; predictions, scores, truth, contigs and the reference are never deleted; reads you staged yourself are never deleted. A later run reuses the finished results and does not download the reads again unless you ask for something that needs them. See docs/CLEANUP.md.
+**Evidence.** `plasbench/cleanup.py`, `config/storage_catalogue.tsv`, `test/test_cleanup.py`.
 
 ## Part 2. The reviewer question bank, section by section
 
@@ -1100,3 +1109,6 @@ The console now shows the colours programs write (and removes cursor and title c
 with a cross, warnings amber with a triangle, successes green with a tick, PlasBench's notes blue, headings bold, details grey italic; ordinary output stays plain so that the
 coloured lines stand out. **Colours** in the console header changes it (Headers and status, Full by type, Off) and explains each colour. Copy and Save give plain text.
 The scheme and its reasons are in the User Guide, "Console colours".
+
+### Q82. How do I run 7,000 isolates without filling the disk or losing a day to a crash?
+Run them in batches: `plasbench run --cohort public-v4 --batch-size 1000 --all-batches`. Each batch has its own results folder, finished batches are skipped when you run the command again, and one consolidated report is built at the end. See `docs/BATCHES.md`.

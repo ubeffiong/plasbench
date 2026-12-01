@@ -143,7 +143,7 @@ write_download_stat() {
 }
 # 0 when every file in the manifest was recorded with the size and mtime it has now.
 download_stat_matches() {
-    local sdir="$1" name size mtime st n=0
+    local sdir="$1" name st n=0
     [[ -s "$sdir/downloads.stat" && -s "$sdir/downloads.sha256" ]] || return 1
     while IFS=$'\t' read -r name st; do
         [[ -n "$name" ]] || continue

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "submission_id": "fixture-valid",
+  "panel_id": "teixeira2025-detection",
+  "panel_release": "1.0.1",
+  "task": "classification",
+  "analysis_track": "short_read",
+  "evaluation": {
+    "selection_rule": "One isolate was run; the others are listed as skipped.",
+    "sample_ids": [
+      "citrobacter_portucalensis_bidmc108_004"
+    ]
+  },
+  "tool": {
+    "tool_id": "example_classifier",
+    "version": "1.0.0",
+    "source": "release:v1.0.0",
+    "output_unit": "contig_calls"
+  },
+  "parameters": {},
+  "databases": [],
+  "runtime_environment": {
+    "os": "linux",
+    "python": "3.11",
+    "container_image": "host"
+  },
+  "submitted_at": "2026-11-30T00:00:00Z",
+  "results": [
+    {
+      "sample_id": "citrobacter_portucalensis_bidmc108_004",
+      "status": "completed",
+      "outputs": [
+        {
+          "path": "outputs/calls.tsv",
+          "role": "contig_calls",
+          "media_type": "text/tab-separated-values",
+          "producer": "example_classifier 1.0.0",
+          "sha256": "36e0e418b7bccd618f27407ddab7a9d3d577f103c2ee19a8058d936c990fb0a7",
+          "size_bytes": 52
+        }
+      ]
+    }
+  ]
+}

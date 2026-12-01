@@ -36,10 +36,26 @@ TIME_BIN="${PLASBENCH_TIME_BIN:-/usr/bin/time}"; export TIME_BIN
 [[ -x "$TIME_BIN" ]] || warn "$TIME_BIN is not installed: peak memory and CPU time cannot be measured; peak_rss_kb stays blank and tool_run_resources.tsv says so for each run"
 # One notice naming every enabled tool that is not installed (they are recorded below as "skipped" with the reason, never silently dropped). `plasbench run` stops
 # before this stage when tools are missing (stage 0, scripts/00_setup.sh); this covers stage 4 started on its own.
+# TOOLS (scripts/lib.sh PLASBENCH_TOOLS) is the one list of tools: this notice, the no-contigs skip below, the status merge order and the "tools wanted" check all loop over it.
+declare -A TOOL_EXECUTABLE=(
+    [mob_recon]=mob_recon [gplas2_mob]=gplas [gplas2_external]=gplas [platon]=platon
+    [plasmidspades]=plasmidspades.py [genomad]=genomad [plasme]=PLASMe.py [rfplasmid]=rfplasmid
+    [plasmidhunter]=plasmidhunter [plasmer]=Plasmer [plascope]=plaScope.sh
+    [plasgraph2]=plASgraph2_classify.py [plasmidec]=plasmidEC.sh
+)
+tool_executable() {   # the command a tool needs on PATH (empty when it has none: baselines, plasbin_flow)
+    case "$1" in
+        plsmd) printf '%s' "${PLSMD_CMD:-}" ;;
+        plasmidec) printf '%s' "${PLASMIDEC_CMD:-${TOOL_EXECUTABLE[plasmidec]}}" ;;
+        *) printf '%s' "${TOOL_EXECUTABLE[$1]:-}" ;;
+    esac
+}
 missing_enabled=()
-for pair in RUN_MOB_RECON:mob_recon RUN_PLATON:platon RUN_PLASMIDSPADES:plasmidspades.py RUN_GPLAS2_MOB:gplas RUN_GPLAS2_EXTERNAL:gplas RUN_GENOMAD:genomad RUN_PLASME:PLASMe.py             RUN_RFPLASMID:rfplasmid RUN_PLASMIDHUNTER:plasmidhunter RUN_PLASMER:Plasmer RUN_PLASCOPE:plaScope.sh RUN_PLASGRAPH2:plASgraph2_classify.py; do
-    flag_name="${pair%%:*}"
-    if [[ "${!flag_name:-0}" == "1" ]] && ! have "${pair#*:}"; then missing_enabled+=("${pair#*:}"); fi
+for t in "${PLASBENCH_TOOLS[@]}"; do
+    exe="$(tool_executable "$t")"; exe="${exe%% *}"
+    [[ -n "$exe" ]] || continue
+    flag_name="RUN_${t^^}"
+    if [[ "${!flag_name:-0}" == "1" ]] && ! have "$exe" && [[ " ${missing_enabled[*]-} " != *" $exe "* ]]; then missing_enabled+=("$exe"); fi
 done
 if [[ -z "${ONLY_TOOL:-}" && ${#missing_enabled[@]} -gt 0 ]]; then
     warn "enabled tools that are not installed: ${missing_enabled[*]}. Each is recorded as skipped (not run) with the reason. Install them with: plasbench install-tools <profile> --yes (plasbench check lists the profile)."
@@ -74,7 +90,14 @@ record_status() {
     fi
     if [[ "$status" == "failed" && -s "$LOG_DIR/${sample}.${tool}.exit" ]]; then
         exit_code="$(tr -d '[:space:]' < "$LOG_DIR/${sample}.${tool}.exit")"
-        reason="${reason:+$reason; }exit_code=$exit_code"
+        # The .exit file holds the TOOL command's exit code. A run whose command succeeded but whose adapter or copy-back failed is still a failure, but "exit_code=0"
+        # would read as a tool that exited cleanly: record no code for it (the reason and the log say what failed).
+        if [[ "$exit_code" == "0" ]]; then exit_code=""; else reason="${reason:+$reason; }exit_code=$exit_code"; fi
+    fi
+    # A run that produced nothing this time (skipped, failed, infrastructure failure) must not leave the prediction or completion marker of an EARLIER run behind:
+    # stage 5 would score it as if this run had made it.
+    if [[ "$status" != "completed" && "$status" != "reused" ]]; then
+        rm -f "$RESULTS_DIR/$sample/pred_${tool}.plasmid.fasta" "$RESULTS_DIR/$sample/.${tool}.complete"
     fi
     if [[ "$status" == "failed" ]]; then
         failure_class="$(classify_failure "$exit_code" "$LOG_DIR/${sample}.${tool}.log")"
@@ -126,6 +149,16 @@ record_status() {
             > "$RESOURCE_SHARDS/${sample}.${tool}.tsv"
     fi
 }
+
+# record_missing_tool_status SAMPLE TOOL JOB_EXIT: after a sample's tool jobs ended, an enabled tool that left no status row died before it could write one.
+record_missing_tool_status() {
+    local sample="$1" tool="$2" jrc="${3:-0}"
+    [[ -e "$STATUS_SHARDS/${sample}.${tool}.tsv" ]] && return 0
+    warn "$tool: the job for $sample ended without recording a result (exit $jrc); recorded as failed"
+    printf 'the %s job for %s ended (exit %s) without recording a result\n' "$tool" "$sample" "$jrc" >> "$LOG_DIR/${sample}.${tool}.log"
+    record_status "$sample" "$tool" "failed" "" "job ended without a result (exit $jrc); see $LOG_DIR/${sample}.${tool}.log"
+}
+
 
 # resource (124 timeout, 137 SIGKILL/OOM), infrastructure (125/126/127: the
 # container or command could not start; or the log shows the disk filled), else tool.
@@ -219,12 +252,6 @@ profile_exec_in_dir() {
 # its database, changing a parameter or re-assembling re-runs that tool instead of
 # silently reusing stale predictions. Bash dynamic scoping: TOOL, CONTIGS and the
 # optional T1, T2, OUTFILE, CLASSIFIER are the caller's (run_<tool>) locals.
-declare -A TOOL_EXECUTABLE=(
-    [mob_recon]=mob_recon [gplas2_mob]=gplas [gplas2_external]=gplas [platon]=platon
-    [plasmidspades]=plasmidspades.py [genomad]=genomad [plasme]=PLASMe.py [rfplasmid]=rfplasmid
-    [plasmidhunter]=plasmidhunter [plasmer]=Plasmer [plascope]=plaScope.sh
-    [plasgraph2]=plASgraph2_classify.py [plasmidec]=plasmidEC.sh
-)
 # Identity of a tool's executable without running it: resolved path, size and
 # modification time. Upgrading or reinstalling a tool rewrites its entry point (conda
 # and pip regenerate the console-script shim), so this changes with the installed
@@ -235,13 +262,21 @@ executable_identity() {
     local exe="$1" path
     [[ -n "$exe" ]] || { printf 'none'; return; }
     path="$(command -v "$exe" 2>/dev/null)" || { printf 'unavailable'; return; }
-    path="$(readlink -f "$path" 2>/dev/null || printf '%s' "$path")"
-    printf '%s %s' "$path" "$(stat -c '%s:%Y' "$path" 2>/dev/null || printf 'unknown')"
+    path="$(pb_realpath "$path")"
+    printf '%s %s' "$path" "$(pb_file_sig "$path")"
 }
 
 file_digest() {
     [[ -n "${1:-}" && -f "$1" ]] || { printf 'none'; return; }
-    sha256sum "$1" | cut -d' ' -f1
+    pb_sha256 "$1" 2>/dev/null || printf 'unavailable'
+}
+
+# dir_digest DIR: one digest of the names and contents of the regular files in DIR (two levels deep), "none" when there is no such folder.
+dir_digest() {
+    [[ -n "${1:-}" && -d "$1" ]] || { printf 'none'; return; }
+    local f lines=""
+    while IFS= read -r f; do lines+="${f#"$1"/}:$(file_digest "$f")"$'\n'; done < <(find "$1" -maxdepth 2 -type f 2>/dev/null | LC_ALL=C sort)
+    local tmp; tmp="$(mktemp)"; printf '%s' "$lines" > "$tmp"; pb_sha256 "$tmp" 2>/dev/null || printf 'unavailable'; rm -f "$tmp"
 }
 
 tool_fingerprint() {
@@ -259,6 +294,23 @@ tool_fingerprint() {
     # THREADS and MEMORY_GB are left out: they decide whether and how fast a tool finishes, not what it predicts, and the memory budget defaults to a figure computed from the
     # memory that is free when the run starts, so it differs between two runs on the same machine; counting it re-ran finished tools for no scientific reason.
     params="$( { env | grep "^${upper}_" | grep -v -e "^${upper}_THREADS=" -e "^${upper}_MEMORY_GB=" | LC_ALL=C sort | tr '\n' ';'; } || true)"
+    # Settings that decide a tool's output but do not carry its name prefix, and the files they point to: a baseline reads BASELINE_MIN_CONTIG_LENGTH, the replicon
+    # baseline REPLICON_ABRICATE_DBS (and the databases' release), the reference baseline the content of PLASMID_REFERENCE_FASTA, the gplas2 runners GPLAS2_*/GPLAS_*.
+    local extra_vars="" extra_files="" v
+    case "$TOOL" in
+        baseline_replicon) extra_vars="BASELINE_MIN_CONTIG_LENGTH REPLICON_ABRICATE_DBS" ;;
+        baseline_coverage) extra_vars="BASELINE_MIN_CONTIG_LENGTH" ;;
+        baseline_reference) extra_vars="BASELINE_MIN_CONTIG_LENGTH"; extra_files="${PLASMID_REFERENCE_FASTA:-}" ;;
+    esac
+    for v in $extra_vars; do params+="${v}=${!v:-};"; done
+    if [[ "$TOOL" == gplas2_* ]]; then
+        params+="$( { env | grep -e '^GPLAS2_' -e '^GPLAS_' | grep -v -e '_THREADS=' -e '_MEMORY_GB=' -e "^${upper}_" | LC_ALL=C sort | tr '\n' ';'; } || true)"
+    fi
+    if [[ "$TOOL" == "baseline_replicon" ]] && have abricate; then
+        # the Abricate databases named in REPLICON_ABRICATE_DBS, with their sequence count and date (`abricate --list`): a refreshed database changes the hits
+        params+="abricate_dbs=$(abricate --list 2>/dev/null | awk -F'\t' -v dbs=" ${REPLICON_ABRICATE_DBS:-} " 'index(dbs, " " $1 " ") { printf "%s:%s:%s,", $1, $2, $3 }');"
+    fi
+    for v in $extra_files; do params+="file=$(file_digest "$v");"; done
     printf 'plasbench_fingerprint=1\n'
     printf 'tool=%s\n' "$TOOL"
     printf 'plasbench=%s\n' "$(sed -n 's/^__version__ *= *["'"'"']\([^"'"'"']*\).*/\1/p' "$PROJECT_ROOT/plasbench/__init__.py" 2>/dev/null)"
@@ -271,9 +323,12 @@ tool_fingerprint() {
     printf 'contigs=%s\n' "$(file_digest "${CONTIGS:-}")"
     printf 'outfile=%s\n' "$(file_digest "${OUTFILE:-}")"
     printf 'classifier=%s\n' "$(file_digest "${CLASSIFIER:-}")"
+    # The upstream result a tool consumes (gplas2_mob reads mob_recon's output): what it is NOW, not what the last gplas2_mob run saw.
+    printf 'upstream_pred=%s\n' "$(file_digest "${UPSTREAM_PRED:-}")"
+    printf 'upstream_dir=%s\n' "$(dir_digest "${UPSTREAM_DIR:-}")"
     local reads="" r
     for r in "${T1:-}" "${T2:-}"; do
-        [[ -n "$r" && -f "$r" ]] && reads+="$(stat -c '%s:%Y' "$r");"
+        [[ -n "$r" && -f "$r" ]] && reads+="$(pb_file_sig "$r");"
     done
     printf 'reads=%s\n' "$reads"
 }
@@ -326,7 +381,10 @@ tool_enabled() {
 # the database, never scored) with the path in the reason. Returns 0 when it handled the run, 1 when the database is there.
 db_preflight_fail() {
     local sample="$1" tool="$2" path="$3"
-    [[ -n "$path" && -e "$path" ]] && return 1
+    # A database folder counts when it is marked complete or holds content (an earlier release's install); an empty folder, or a half-extracted one, does not.
+    if [[ -n "$path" && -e "$path" ]]; then
+        if [[ ! -d "$path" ]] || db_dir_complete "$path"; then return 1; fi
+    fi
     warn "$tool: database not found (${path:-not set}); not launched for $sample"
     printf 'pre-flight: %s database not found (%s); the tool was not launched\n' "$tool" "${path:-not set}" > "$LOG_DIR/${sample}.${tool}.log"
     printf '127\n' > "$LOG_DIR/${sample}.${tool}.exit"; rm -f "$LOG_DIR/${sample}.${tool}.attempts"
@@ -439,7 +497,14 @@ run_gplas2_mob() {
         local TOOL="gplas2_mob" OUT="$RDIR/gplas2_mob" PRED="$RDIR/pred_gplas2_mob.plasmid.fasta" DONE="$RDIR/.gplas2_mob.complete"
         local GRAPH="$SDIR/assembly_graph.gfa" MOB_OUT="$RDIR/mob_recon"
         local CLASSIFIER="$OUT/${SAMPLE}.mob_classifier.tsv" PROVENANCE="$OUT/${SAMPLE}.mob_classifier.provenance.json"
-        if is_complete "$DONE" "$PRED"; then
+        # Its classifier seed is mob_recon's output of THIS run: when mob_recon was not completed or reused now, whatever sits in $MOB_OUT is an older run's, and an
+        # older gplas2_mob result must not be reused on top of it. The reuse fingerprint also holds a digest of mob_recon's current prediction and output folder.
+        local UPSTREAM_PRED="$RDIR/pred_mob_recon.plasmid.fasta" UPSTREAM_DIR="$MOB_OUT" MOB_STATE=""
+        MOB_STATE="$(awk -F'\t' '$3 != "" { print $3; exit }' "$STATUS_SHARDS/${SAMPLE}.mob_recon.tsv" 2>/dev/null || true)"
+        if [[ "$MOB_STATE" != "completed" && "$MOB_STATE" != "reused" ]]; then
+            warn "  $TOOL requires mob_recon completed or reused in this run (it was: ${MOB_STATE:-not run}); skipped for $SAMPLE"
+            record_status "$SAMPLE" "$TOOL" "skipped" "" "mob_recon did not complete in this run (${MOB_STATE:-not run}); MOB-recon output unavailable"
+        elif is_complete "$DONE" "$PRED"; then
             log "  $TOOL: reusing completed result"; record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "completed result reused"
         elif [[ ! -s "$GRAPH" ]]; then
             warn "  $TOOL needs an assembly graph; skipped for $SAMPLE"; record_status "$SAMPLE" "$TOOL" "skipped" "" "assembly graph unavailable"
@@ -745,7 +810,7 @@ run_rfplasmid() {
             local START; START=$(profile_start)
             local jelly_flag=(); [[ "$RFPLASMID_JELLY" == "1" ]] && jelly_flag=(--jelly)
             if profile_exec rfplasmid --species "$RFPLASMID_SPECIES" --input "$STAGE" --out "$OUT" \
-                    --threads "$RFPLASMID_THREADS" "${jelly_flag[@]}" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                    --threads "$RFPLASMID_THREADS" ${jelly_flag[@]+"${jelly_flag[@]}"} > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 run_adapter adapt_rfplasmid.sh "$OUT" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log" && tool_local_finish; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "" "$(profile_elapsed "$START")"
             else
@@ -892,7 +957,7 @@ run_plasmidec() {
             log "  plasmidec ($SAMPLE, species=$species) ..."
             local START; START=$(profile_start)
             if profile_exec $PLASMIDEC_CMD -i "$RDIR/plasmidec_in/${SAMPLE}.fasta" -o "$OUT" -s "$species" -t "$PLASMIDEC_THREADS" \
-                    -l "$PLASMIDEC_MIN_LENGTH" "${EXTRA[@]}" -f > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                    -l "$PLASMIDEC_MIN_LENGTH" ${EXTRA[@]+"${EXTRA[@]}"} -f > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 bash "$ADAPT/adapt_plasmidec.sh" "$OUT" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log"; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "species: $species" "$(profile_elapsed "$START")"
             else
@@ -968,9 +1033,11 @@ elif [[ -n "${USER_TOOLS:-}" ]]; then
 fi
 # Every registry id the selected tools produce: <name> and, for a multi-task tool, <name>__<task> (one status row each).
 USER_TOOL_IDS=()
-for ut in "${USER_TOOL_LIST[@]}"; do
+declare -A USER_TOOL_JOB_IDS=()      # user tool name -> its registry ids (space-separated), for the died-without-a-row check after the jobs
+for ut in ${USER_TOOL_LIST[@]+"${USER_TOOL_LIST[@]}"}; do
+    USER_TOOL_JOB_IDS[$ut]=""
     while IFS= read -r uid; do
-        uid="${uid%$'\r'}"; [[ -n "$uid" ]] && USER_TOOL_IDS+=("$uid")
+        uid="${uid%$'\r'}"; [[ -n "$uid" ]] && { USER_TOOL_IDS+=("$uid"); USER_TOOL_JOB_IDS[$ut]+="$uid "; }
     done < <(python3 "$PROJECT_ROOT/python/user_tools.py" task-ids "$ut" 2>/dev/null || printf '%s\n' "$ut")
 done
 [[ ${#USER_TOOL_LIST[@]} -gt 0 ]] && log "User tools: ${USER_TOOL_LIST[*]}"
@@ -990,7 +1057,7 @@ user_tool_runner() {
 # Uses IDS (id=task pairs), SAMPLE; the outcome carries no prediction file.
 user_tool_status_all() {
     local status="$1" reason="$2" elapsed="${3:-}" pair
-    for pair in "${IDS[@]}"; do record_status "$SAMPLE" "${pair%%=*}" "$status" "" "$reason" "$elapsed"; done
+    for pair in ${IDS[@]+"${IDS[@]}"}; do record_status "$SAMPLE" "${pair%%=*}" "$status" "" "$reason" "$elapsed"; done
 }
 
 # Convert the tool's output (one run) into one task row's prediction files. Uses SPEC, SAMPLE, CONTIGS, RDIR, LOGF.
@@ -1043,16 +1110,16 @@ run_user_tool() {
     # The command runs ONCE per sample. Every task row is converted from its output; a row whose result is current is
     # reused, unless the command itself has to run again (then every row is converted afresh).
     local -a REUSED=() TODO=()
-    for pair in "${IDS[@]}"; do
+    for pair in ${IDS[@]+"${IDS[@]}"}; do
         id="${pair%%=*}"
         TOOL="$id"
         if is_complete "$RDIR/.${id}.complete" "$RDIR/pred_${id}.plasmid.fasta"; then REUSED+=("$pair"); else TODO+=("$pair"); fi
     done
     TOOL="$PRIMARY"
     local PRIMARY_REUSED=0 r
-    for r in "${REUSED[@]}"; do [[ "${r%%=*}" == "$PRIMARY" ]] && PRIMARY_REUSED=1; done
-    if [[ "$PRIMARY_REUSED" -eq 0 ]]; then REUSED=(); TODO=("${IDS[@]}"); fi
-    for pair in "${REUSED[@]}"; do
+    for r in ${REUSED[@]+"${REUSED[@]}"}; do [[ "${r%%=*}" == "$PRIMARY" ]] && PRIMARY_REUSED=1; done
+    if [[ "$PRIMARY_REUSED" -eq 0 ]]; then REUSED=(); TODO=(${IDS[@]+"${IDS[@]}"}); fi
+    for pair in ${REUSED[@]+"${REUSED[@]}"}; do
         id="${pair%%=*}"
         log "  $id: reusing completed result"
         record_status "$SAMPLE" "$id" "reused" "$RDIR/pred_${id}.plasmid.fasta" "completed result reused"
@@ -1060,7 +1127,7 @@ run_user_tool() {
     [[ ${#TODO[@]} -gt 0 ]] || return 0
     local START; START=$(profile_start)
     if [[ "$PRIMARY_REUSED" -eq 0 ]]; then
-        local TODO_IDS=""; for pair in "${TODO[@]}"; do TODO_IDS+="${pair%%=*} "; done
+        local TODO_IDS=""; for pair in ${TODO[@]+"${TODO[@]}"}; do TODO_IDS+="${pair%%=*} "; done
         rm -f "$RDIR/pred_${PRIMARY}.plasmid.fasta" "$RDIR/.${PRIMARY}.complete"
         log "  $PRIMARY ($SAMPLE, user tool, ${SPEC[mode]}${SPEC[task_ids]:+; rows: ${TODO_IDS% }}) ..."
         if [[ "${SPEC[mode]}" == "command" ]]; then
@@ -1071,19 +1138,19 @@ run_user_tool() {
                 [[ ${#RUNNER[@]} -gt 0 ]] || warn "$TOOL: environment ${SPEC[env_name]} not found; running from PATH (install it with: plasbench install-tools $TOOL)"
             fi
             local TOOL_TIMEOUT_SECONDS="${SPEC[timeout]:-${TOOL_TIMEOUT_SECONDS:-}}"
-            if ! profile_exec_in_dir "$OUT" "${RUNNER[@]}" bash -c "${SPEC[command]}" > "$LOGF" 2>&1; then
-                for pair in "${TODO[@]}"; do rm -f "$RDIR/pred_${pair%%=*}.plasmid.fasta" "$RDIR/.${pair%%=*}.complete"; done
+            if ! profile_exec_in_dir "$OUT" ${RUNNER[@]+"${RUNNER[@]}"} bash -c "${SPEC[command]}" > "$LOGF" 2>&1; then
+                for pair in ${TODO[@]+"${TODO[@]}"}; do rm -f "$RDIR/pred_${pair%%=*}.plasmid.fasta" "$RDIR/.${pair%%=*}.complete"; done
                 warn "$TOOL failed for $SAMPLE; excluded from scoring"
-                IDS=("${TODO[@]}"); user_tool_status_all "failed" "see $LOGF" "$(profile_elapsed "$START")"
+                IDS=(${TODO[@]+"${TODO[@]}"}); user_tool_status_all "failed" "see $LOGF" "$(profile_elapsed "$START")"
                 return 0
             fi
         fi
     elif [[ "${SPEC[mode]}" == "command" && ! -e "${SPEC[output]}" ]]; then
-        IDS=("${TODO[@]}"); user_tool_status_all "skipped" "the tool's output ${SPEC[output]} is gone; re-run with FORCE_RERUN_TOOLS=1"
+        IDS=(${TODO[@]+"${TODO[@]}"}); user_tool_status_all "skipped" "the tool's output ${SPEC[output]} is gone; re-run with FORCE_RERUN_TOOLS=1"
         return 0
     fi
     local first=1
-    for pair in "${TODO[@]}"; do
+    for pair in ${TODO[@]+"${TODO[@]}"}; do
         id="${pair%%=*}"; task="${pair#*=}"
         user_tool_convert "$id" "$task" "$([[ $first -eq 1 ]] && profile_elapsed "$START" || true)"
         first=0
@@ -1097,28 +1164,23 @@ process_sample() {
     local RDIR="$RESULTS_DIR/$SAMPLE"; mkdir -p "$RDIR"
     local CONTIGS="$SDIR/contigs.fasta"
     local T1="$SDIR/${SRA}_1.trim.fastq.gz" T2="$SDIR/${SRA}_2.trim.fastq.gz"
+    # A tool's exit-code / attempts files of an EARLIER run must not be read as this run's (a run that fails before the tool starts, in its adapter or its copy-back,
+    # never rewrites them): clear them for every tool of this sample before any job starts.
+    local stale_tool
+    for stale_tool in "${PLASBENCH_TOOLS[@]}" ${USER_TOOL_LIST[@]+"${USER_TOOL_LIST[@]}"} ${USER_TOOL_IDS[@]+"${USER_TOOL_IDS[@]}"}; do
+        rm -f "$LOG_DIR/${SAMPLE}.${stale_tool}.exit" "$LOG_DIR/${SAMPLE}.${stale_tool}.attempts" "$LOG_DIR/${SAMPLE}.${stale_tool}.attempt_times"
+    done
     local SKIP_REASON="assembly contigs unavailable"
     [[ -f "$SDIR/.qc_rejected" ]] && SKIP_REASON="short-read QC rejected"
     [[ -f "$SDIR/.assembly_ineligible" ]] && SKIP_REASON="no eligible assembly"
     if [[ ! -s "$CONTIGS" || -f "$SDIR/.qc_rejected" || -f "$SDIR/.assembly_ineligible" ]]; then
         warn "no usable contigs for $SAMPLE ($SKIP_REASON); run 03_assemble.sh"
-        tool_enabled RUN_MOB_RECON mob_recon && record_status "$SAMPLE" "mob_recon" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_PLATON platon && record_status "$SAMPLE" "platon" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_PLASMIDSPADES plasmidspades && record_status "$SAMPLE" "plasmidspades" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_GPLAS2_MOB gplas2_mob && record_status "$SAMPLE" "gplas2_mob" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_GPLAS2_EXTERNAL gplas2_external && record_status "$SAMPLE" "gplas2_external" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_GENOMAD genomad && record_status "$SAMPLE" "genomad" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_PLASME plasme && record_status "$SAMPLE" "plasme" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_RFPLASMID rfplasmid && record_status "$SAMPLE" "rfplasmid" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_PLASMIDHUNTER plasmidhunter && record_status "$SAMPLE" "plasmidhunter" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_PLASMER plasmer && record_status "$SAMPLE" "plasmer" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_PLASCOPE plascope && record_status "$SAMPLE" "plascope" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_PLASGRAPH2 plasgraph2 && record_status "$SAMPLE" "plasgraph2" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_BASELINE_COVERAGE baseline_coverage && record_status "$SAMPLE" "baseline_coverage" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_BASELINE_REFERENCE baseline_reference && record_status "$SAMPLE" "baseline_reference" "skipped" "" "$SKIP_REASON"
-        tool_enabled RUN_BASELINE_REPLICON baseline_replicon && record_status "$SAMPLE" "baseline_replicon" "skipped" "" "$SKIP_REASON"
+        local skip_tool
+        for skip_tool in "${PLASBENCH_TOOLS[@]}"; do
+            if tool_enabled "RUN_${skip_tool^^}" "$skip_tool"; then record_status "$SAMPLE" "$skip_tool" "skipped" "" "$SKIP_REASON"; fi
+        done
         local ut uid
-        for ut in "${USER_TOOL_LIST[@]}"; do
+        for ut in ${USER_TOOL_LIST[@]+"${USER_TOOL_LIST[@]}"}; do
             while IFS= read -r uid; do
                 [[ -n "$uid" ]] && record_status "$SAMPLE" "${uid%$'\r'}" "skipped" "" "assembly contigs unavailable"
             done < <(python3 "$PROJECT_ROOT/python/user_tools.py" task-ids "$ut" 2>/dev/null || printf '%s\n' "$ut")
@@ -1131,36 +1193,50 @@ process_sample() {
         mkdir -p "$STAGE4_SAMPLE_WORK" || STAGE4_SAMPLE_WORK=""
     fi
 
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_mob_recon "$SAMPLE" "$RDIR" "$CONTIGS" &
-    local mob_recon_pid=$!
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_platon "$SAMPLE" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_plsmd "$SAMPLE" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_plasbin_flow "$SAMPLE" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_plasmidspades "$SAMPLE" "$RDIR" "$CONTIGS" "$T1" "$T2" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_gplas2_external "$SAMPLE" "$SDIR" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_genomad "$SAMPLE" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_plasme "$SAMPLE" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_rfplasmid "$SAMPLE" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_plasmidhunter "$SAMPLE" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_plasmer "$SAMPLE" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_plascope "$SAMPLE" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_plasmidec "$SAMPLE" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_plasgraph2 "$SAMPLE" "$SDIR" "$RDIR" "$CONTIGS" &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_baseline "$SAMPLE" "$RDIR" "$CONTIGS" baseline_coverage RUN_BASELINE_COVERAGE &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_baseline "$SAMPLE" "$RDIR" "$CONTIGS" baseline_reference RUN_BASELINE_REFERENCE &
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_baseline "$SAMPLE" "$RDIR" "$CONTIGS" baseline_replicon RUN_BASELINE_REPLICON &
+    # Every job's pid and name are kept, so that after the wait a job that died without writing its status row (a crash, a kill, an unexpected non-zero return) is
+    # recorded as FAILED instead of silently missing from the table (a bare `wait` hides how a job ended).
+    local -a job_pids=() job_names=()
+    launch_tool_job() { local jname="$1"; shift; job_slot_wait "$MAX_PARALLEL_TOOLS"; "$@" & job_pids+=("$!"); job_names+=("$jname"); }
+
+    launch_tool_job mob_recon run_mob_recon "$SAMPLE" "$RDIR" "$CONTIGS"
+    local mob_recon_pid="${job_pids[0]}"
+    launch_tool_job platon run_platon "$SAMPLE" "$RDIR" "$CONTIGS"
+    launch_tool_job plsmd run_plsmd "$SAMPLE" "$RDIR" "$CONTIGS"
+    launch_tool_job plasbin_flow run_plasbin_flow "$SAMPLE" "$RDIR" "$CONTIGS"
+    launch_tool_job plasmidspades run_plasmidspades "$SAMPLE" "$RDIR" "$CONTIGS" "$T1" "$T2"
+    launch_tool_job gplas2_external run_gplas2_external "$SAMPLE" "$SDIR" "$RDIR" "$CONTIGS"
+    launch_tool_job genomad run_genomad "$SAMPLE" "$RDIR" "$CONTIGS"
+    launch_tool_job plasme run_plasme "$SAMPLE" "$RDIR" "$CONTIGS"
+    launch_tool_job rfplasmid run_rfplasmid "$SAMPLE" "$RDIR" "$CONTIGS"
+    launch_tool_job plasmidhunter run_plasmidhunter "$SAMPLE" "$RDIR" "$CONTIGS"
+    launch_tool_job plasmer run_plasmer "$SAMPLE" "$RDIR" "$CONTIGS"
+    launch_tool_job plascope run_plascope "$SAMPLE" "$RDIR" "$CONTIGS"
+    launch_tool_job plasmidec run_plasmidec "$SAMPLE" "$RDIR" "$CONTIGS"
+    launch_tool_job plasgraph2 run_plasgraph2 "$SAMPLE" "$SDIR" "$RDIR" "$CONTIGS"
+    launch_tool_job baseline_coverage run_baseline "$SAMPLE" "$RDIR" "$CONTIGS" baseline_coverage RUN_BASELINE_COVERAGE
+    launch_tool_job baseline_reference run_baseline "$SAMPLE" "$RDIR" "$CONTIGS" baseline_reference RUN_BASELINE_REFERENCE
+    launch_tool_job baseline_replicon run_baseline "$SAMPLE" "$RDIR" "$CONTIGS" baseline_replicon RUN_BASELINE_REPLICON
     local ut
-    for ut in "${USER_TOOL_LIST[@]}"; do
-        job_slot_wait "$MAX_PARALLEL_TOOLS"; run_user_tool "$ut" "$SAMPLE" "$SDIR" "$RDIR" "$CONTIGS" "$T1" "$T2" &
+    for ut in ${USER_TOOL_LIST[@]+"${USER_TOOL_LIST[@]}"}; do
+        launch_tool_job "$ut" run_user_tool "$ut" "$SAMPLE" "$SDIR" "$RDIR" "$CONTIGS" "$T1" "$T2"
     done
 
     # gplas2_mob's classifier seed comes straight from mob_recon's own output
     # directory, so it must not start until that finished (successfully or
     # not -- run_gplas2_mob itself checks for the output it needs).
     wait "$mob_recon_pid" 2>/dev/null || true
-    job_slot_wait "$MAX_PARALLEL_TOOLS"; run_gplas2_mob "$SAMPLE" "$SDIR" "$RDIR" "$CONTIGS" &
+    launch_tool_job gplas2_mob run_gplas2_mob "$SAMPLE" "$SDIR" "$RDIR" "$CONTIGS"
 
-    wait
+    local k jrc jid jtool
+    for k in "${!job_pids[@]}"; do
+        jrc=0; wait "${job_pids[$k]}" 2>/dev/null || jrc=$?      # 127: already collected by the slot pool; the missing-row check below does not need it
+        jtool="${job_names[$k]}"
+        if [[ -n "${USER_TOOL_JOB_IDS[$jtool]+x}" ]]; then
+            for jid in ${USER_TOOL_JOB_IDS[$jtool]}; do record_missing_tool_status "$SAMPLE" "$jid" "$jrc"; done
+        elif tool_enabled "RUN_${jtool^^}" "$jtool"; then
+            record_missing_tool_status "$SAMPLE" "$jtool" "$jrc"
+        fi
+    done
     if [[ -n "$STAGE4_SAMPLE_WORK" ]]; then rm -rf "$STAGE4_SAMPLE_WORK"; STAGE4_SAMPLE_WORK=""; fi
 }
 
@@ -1190,30 +1266,30 @@ wait
 shards=()
 while IFS=$'\t' read -r -u 3 SAMPLE ASM SRA; do
     [[ -z "${SAMPLE:-}" ]] && continue
-    for tool in mob_recon gplas2_mob platon plasmidspades gplas2_external genomad plasme rfplasmid plasmidhunter plasmer plascope plasmidec plasgraph2 baseline_coverage baseline_reference plsmd baseline_replicon plasbin_flow "${USER_TOOL_IDS[@]}"; do
+    for tool in "${PLASBENCH_TOOLS[@]}" ${USER_TOOL_IDS[@]+"${USER_TOOL_IDS[@]}"}; do
         shards+=("$STATUS_SHARDS/${SAMPLE}.${tool}.tsv")
     done
 done 3< <(read_samples "$SAMPLE_SHEET")
 # AU-001: a cohort with tools to run must leave status shards. None means they were lost (another process wiped them, or every sample job died before
 # recording anything): fail loudly instead of writing a header-only table and reporting "complete".
 found_shards=0
-for shard in "${shards[@]}"; do [[ -s "$shard" ]] && found_shards=$(( found_shards + 1 )); done
+for shard in ${shards[@]+"${shards[@]}"}; do [[ -s "$shard" ]] && found_shards=$(( found_shards + 1 )); done
 tools_wanted=0
 [[ ${#USER_TOOL_LIST[@]} -gt 0 ]] && tools_wanted=1
-for tool in mob_recon gplas2_mob platon plasmidspades gplas2_external genomad plasme rfplasmid plasmidhunter plasmer plascope plasmidec plasgraph2 baseline_coverage baseline_reference plsmd baseline_replicon plasbin_flow; do
+for tool in "${PLASBENCH_TOOLS[@]}"; do
     flag="RUN_${tool^^}"
     tool_enabled "$flag" "$tool" && tools_wanted=1
 done
 if [[ "$found_shards" -eq 0 && "$tools_wanted" -eq 1 && ${#shards[@]} -gt 0 ]]; then
     die "stage 4: no tool status was recorded for any of the ${#shards[@]} sample x tool pair(s) (the status shards in $STATUS_SHARDS are missing or empty). Another process may have removed them, or every sample job died first; see $LOG_DIR/run_errors.log. Nothing was written to $STATUS."
 fi
-merge_shards "$STATUS.tmp" "$(printf 'sample\ttool\tstatus\tprediction_fasta\treason\truntime_seconds\tpeak_rss_kb')" "${shards[@]}"
+merge_shards "$STATUS.tmp" "$(printf 'sample\ttool\tstatus\tprediction_fasta\treason\truntime_seconds\tpeak_rss_kb')" ${shards[@]+"${shards[@]}"}
 mv -f "$STATUS.tmp" "$STATUS"
-outcome_shards=("${shards[@]/#$STATUS_SHARDS/$OUTCOME_SHARDS}")
-merge_shards "$OUTCOMES.tmp" "$(printf 'sample\ttool\tstatus\texit_code\tfailure_class\tattempts')" "${outcome_shards[@]}"
+outcome_shards=("${shards[@]/#"$STATUS_SHARDS"/"$OUTCOME_SHARDS"}")
+merge_shards "$OUTCOMES.tmp" "$(printf 'sample\ttool\tstatus\texit_code\tfailure_class\tattempts')" ${outcome_shards[@]+"${outcome_shards[@]}"}
 mv -f "$OUTCOMES.tmp" "$OUTCOMES"
-resource_shards=("${shards[@]/#$STATUS_SHARDS/$RESOURCE_SHARDS}")
-merge_shards "$RESULTS_DIR/tool_run_resources.tsv.tmp" "$(printf 'sample\ttool\tthreads\tattempt_seconds\tpeak_rss_kb\trss_note')" "${resource_shards[@]}"
+resource_shards=("${shards[@]/#"$STATUS_SHARDS"/"$RESOURCE_SHARDS"}")
+merge_shards "$RESULTS_DIR/tool_run_resources.tsv.tmp" "$(printf 'sample\ttool\tthreads\tattempt_seconds\tpeak_rss_kb\trss_note')" ${resource_shards[@]+"${resource_shards[@]}"}
 mv -f "$RESULTS_DIR/tool_run_resources.tsv.tmp" "$RESULTS_DIR/tool_run_resources.tsv"
 rm -rf "$STATUS_SHARDS" "$OUTCOME_SHARDS" "$RESOURCE_SHARDS"
 

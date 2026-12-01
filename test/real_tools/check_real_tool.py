@@ -19,11 +19,14 @@ One TSV row per run (tool, versions, database, exit codes, problems, plasmid sha
 """
 import argparse
 import csv
+import hashlib
+import json
 import os
 import shutil
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -153,6 +156,92 @@ def expected_floor(tool, path=EXPECTED):
     return 0.0
 
 
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def inventory_identity(path):
+    """Cheap directory identity, explicitly not a content checksum."""
+    path = Path(path)
+    if not path.is_dir():
+        return {"available": False, "path": str(path) if str(path) else None, "identity_kind": "unavailable"}
+    digest = hashlib.sha256()
+    count = 0
+    for item in sorted(p for p in path.rglob("*") if p.is_file()):
+        stat = item.stat()
+        digest.update(f"{item.relative_to(path)}\t{stat.st_size}\t{stat.st_mtime_ns}\n".encode())
+        count += 1
+    return {"available": True, "path": str(path.resolve()), "file_count": count,
+            "identity_sha256": digest.hexdigest(), "identity_kind": "relative-path-size-mtime inventory; not content-hashed"}
+
+
+def database_archive_evidence(tool):
+    if tool == "platon" and os.environ.get("PLATON_DB"):
+        marker = Path(os.environ["PLATON_DB"]).parent / "db.tar.gz.sha256"
+        if marker.is_file():
+            parts = marker.read_text(encoding="utf-8").strip().split()
+            if not parts:
+                return {"label": "Platon database", "verified": False, "reason": "source archive digest marker is empty"}
+            observed = parts[0]
+            try:
+                with open(ROOT / "config" / "download_checksums.tsv", newline="", encoding="utf-8") as handle:
+                    row = next((r for r in csv.DictReader(handle, delimiter="\t") if r.get("label") == "Platon database"), {})
+                return {"label": "Platon database", "observed_sha256": observed, "registered_sha256": row.get("sha256"),
+                        "status": row.get("status"), "verified": row.get("status") == "pinned" and row.get("sha256") == observed}
+            except (OSError, StopIteration):
+                pass
+    if tool == "mob_recon" and os.environ.get("PLASBENCH_DB_DIR"):
+        provenance = Path(os.environ["PLASBENCH_DB_DIR"]) / "mob_suite" / "download_provenance.jsonl"
+        if provenance.is_file():
+            try:
+                rows = [json.loads(line) for line in provenance.read_text(encoding="utf-8").splitlines() if line.strip()]
+                if rows:
+                    row = rows[-1]
+                    return {"label": row.get("label"), "observed_sha256": row.get("sha256"),
+                            "registered_verification": row.get("sha256_verified", False), "verified": bool(row.get("sha256_verified"))}
+            except (OSError, ValueError):
+                pass
+    return {"verified": False, "reason": "source archive digest evidence was not captured"}
+
+
+def write_real_record(path, tool, row, assembly, reads, workdir, environment_lock=None):
+    """Write machine-readable evidence that distinguishes a real process from adapter fixtures."""
+    record = {"schema_version": "1.0", "evidence_type": "real_tool_run", "validation_tier": "real_tool_run_passed" if row.get("status") == "pass" else "real_tool_run_failed",
+              "tool_id": tool, "tool_version": row.get("version") or "unreported", "observed_at": datetime.now(timezone.utc).isoformat(),
+              "status": row.get("status"), "problems": row.get("problems") or "", "tool_exit": row.get("tool_exit"),
+              "adapter_exit": row.get("adapter_exit"), "duration_seconds": row.get("seconds"),
+              "validation_checks": ["real process exit", "adapter output presence", "output naming and bins structure", "fixture recovery guard"],
+              "fixture": {"assembly_path": str(Path(assembly).name), "assembly_sha256": file_sha256(assembly),
+                          "reads_sha256": [file_sha256(p) for p in reads] if reads else []},
+              "database": {"declared": row.get("database") or "unknown",
+                           "platon": inventory_identity(os.environ["PLATON_DB"]) if tool == "platon" and os.environ.get("PLATON_DB") else None,
+                           "mob_suite": inventory_identity(Path(os.environ["PLASBENCH_DB_DIR"]) / "mob_suite") if tool == "mob_recon" and os.environ.get("PLASBENCH_DB_DIR") else None,
+                           "source_archive_evidence": database_archive_evidence(tool)},
+              "runtime": {"python": sys.version.split()[0], "platform": sys.platform,
+                          "container_image": os.environ.get("CONTAINER_IMAGE") or None,
+                          "container_digest": os.environ.get("CONTAINER_IMAGE_DIGEST") or None}}
+    if environment_lock and Path(environment_lock).is_file():
+        record["runtime"]["explicit_environment_lock_sha256"] = file_sha256(environment_lock)
+    try:
+        revision = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10)
+        if revision.returncode == 0:
+            record["plasbench_revision"] = revision.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    outputs = {}
+    for candidate in Path(workdir).glob("pred_*"):
+        if candidate.is_file():
+            outputs[candidate.name] = {"sha256": file_sha256(candidate), "bytes": candidate.stat().st_size}
+    record["adapter_outputs"] = outputs
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def judge(problems, tool_exit, adapter_exit, share, floor, recovered=None, min_recovered=0.0):
     """('pass'|'fail', reasons) from the run: structural problems and exit codes fail; a share under the floor fails; a tool that calls NOTHING as plasmid on an input that is a plasmid fails even where the floor is 0 (a floor of 0 means the value is not yet set, not that zero is acceptable)."""
     reasons = list(problems)
@@ -208,13 +297,17 @@ def main():
     parser.add_argument("--reads-1")
     parser.add_argument("--reads-2")
     parser.add_argument("--timeout", type=int, default=3600)
+    parser.add_argument("--record", help="Optional machine-readable real-run evidence JSON output.")
+    parser.add_argument("--environment-lock", help="Optional explicit conda package list to hash into the record.")
     args = parser.parse_args()
     workdir = Path(args.workdir)
     shutil.rmtree(workdir, ignore_errors=True)
     workdir.mkdir(parents=True)
     reads = (args.reads_1, args.reads_2) if args.reads_1 and args.reads_2 else None
     problem = database_problem(args.tool)
-    row = {"tool": args.tool, "version": "", "database": os.environ.get(NEEDS_DATABASE.get(args.tool, ""), "") if args.tool in NEEDS_DATABASE else "none required",
+    database_label = ("MOB-suite database (checksum-gated download)" if args.tool == "mob_recon" else
+                      os.environ.get(NEEDS_DATABASE[args.tool], "") if args.tool in NEEDS_DATABASE else "none required")
+    row = {"tool": args.tool, "version": "", "database": database_label,
            "tool_exit": "", "adapter_exit": "", "seconds": "", "plasmid_share": "", "expected_min_share": "", "problems": "", "status": ""}
     if problem:
         row.update(problems=problem, status="fail")
@@ -246,6 +339,8 @@ def main():
         if fresh:
             writer.writeheader()
         writer.writerow(row)
+    if args.record:
+        write_real_record(args.record, args.tool, row, args.assembly, reads, workdir, args.environment_lock)
     print(f"[{args.tool}] {row['status']}: {row['problems'] or 'no problems'} (plasmid share {row['plasmid_share'] or 'n/a'}, recovered {row['plasmid_recovered'] or 'n/a'})")
     sys.exit(0 if row["status"] == "pass" else 1)
 

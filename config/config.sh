@@ -48,6 +48,19 @@ plasbench_db_path() {
 export RESULTS_DIR="${RESULTS_DIR:-$PROJECT_ROOT/results}" # all outputs
 export LOG_DIR="${LOG_DIR:-$PROJECT_ROOT/logs}"
 export TMP_DIR="${TMP_DIR:-$PROJECT_ROOT/tmp}"
+# The four folders are absolute from here on: a stage that changes directory (a tool run in its own folder, a `cd "$sdir" && ...`) must not re-read a relative
+# DATA_DIR=data or RESULTS_DIR=out against a different working directory. A relative setting is taken relative to where the command was started.
+_pb_absolute_dir() {
+    case "$1" in
+        /*|[A-Za-z]:/*|[A-Za-z]:\\*) printf '%s' "$1" ;;
+        .) printf '%s' "$PWD" ;;
+        ./*) printf '%s/%s' "$PWD" "${1#./}" ;;
+        *) printf '%s/%s' "$PWD" "$1" ;;
+    esac
+}
+DATA_DIR="$(_pb_absolute_dir "$DATA_DIR")"; RESULTS_DIR="$(_pb_absolute_dir "$RESULTS_DIR")"
+LOG_DIR="$(_pb_absolute_dir "$LOG_DIR")"; TMP_DIR="$(_pb_absolute_dir "$TMP_DIR")"
+export DATA_DIR RESULTS_DIR LOG_DIR TMP_DIR
 
 # --- Sample sheet ------------------------------------------------------------
 # TSV with header: sample_id  assembly_accession  sra_run

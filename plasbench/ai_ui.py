@@ -20,9 +20,9 @@ import re
 
 from . import ai_actions
 
-VIEWS = ("home", "setup", "tools", "addtool", "prereg", "settings", "workspace", "git", "wizard", "isolates", "cohorts", "runs", "jobs", "commands", "help")
+VIEWS = ("home", "setup", "tools", "addtool", "prereg", "settings", "workspace", "git", "wizard", "isolates", "cohorts", "runs", "submit", "jobs", "commands", "help")
 VIEW_NAMES = {"home": "Home", "setup": "Setup", "tools": "Tools", "addtool": "Add a tool", "prereg": "Pre-registration", "settings": "Settings", "workspace": "Workspace and studies",
-              "git": "Version control", "wizard": "New benchmark", "isolates": "Your own isolates", "cohorts": "Cohorts", "runs": "Runs", "jobs": "Jobs", "commands": "Commands", "help": "Guides"}
+              "git": "Version control", "wizard": "New benchmark", "isolates": "Your own isolates", "cohorts": "Cohorts", "runs": "Runs", "submit": "Submit results", "jobs": "Jobs", "commands": "Commands", "help": "Guides"}
 SUBS = {"runs": ("ongoing", "attention", "completed", "all")}
 FLOWS = {"setup_isolates": "Set up my isolates from a folder", "check_sheet": "Check my sample sheet", "why_failed": "Why did my run fail?", "where_run": "Where is my run?",
          "install_tools": "Install the tools I need", "add_tool": "Add my own tool",

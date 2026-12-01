@@ -1,0 +1,9 @@
+# Every locked release and the SHA-256 of its lock. Written by `plasbench panels lock`; a row is never edited or removed (docs/EXTERNAL_BENCHMARK_PROTOCOL.md section 4).
+# protocol: legacy = locked before the protocol required curator, rights, selection and limitations reports.
+panel_id	release	lock_sha256	protocol
+plaseval-ecoli53-binning	1.0.0	616ddf02ac2f7d69c74990528e5349f305c088822257077be6fdafed100e2c2b	legacy
+plaseval-ecoli53-binning	1.0.1	0c18aabbe882a596c5ae6861f1e6496dda57e4c4682717eaeae54415a22bdaaf	legacy
+teixeira2025-detection	1.0.0	ba71f269e1f3215753c82c486a4dd2d55abbdb42a1ce4a70fabfa9831b6397da	legacy
+teixeira2025-detection	1.0.1	902800e97e77ed43fa9ae4d4be85a017f5b6f0d03c437f4a92771c91e051f6a9	legacy
+teixeira2025-reconstruction	1.0.0	012894c4399bd53181e0d568fd219929fb7cb09f7b5a1807dd037ac57052dd60	legacy
+teixeira2025-reconstruction	1.0.1	c3b5471f0debc25a62e64dade34d7529670fe277f12a3cdb1d3017e5f4287545	legacy

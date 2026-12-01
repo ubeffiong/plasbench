@@ -1,5 +1,11 @@
 # PlasBench public cohorts
 
+The versioned benchmark-panel catalog is under [`panels/`](panels/README.md). It
+adds immutable panel identity and intended-use labels on top of the cohort
+sheets below; it does not replace these sheets or their evidence locks. See
+[`docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md`](../docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md)
+for validation and external submission commands.
+
 Two panels are published here. They differ in curation grade, not in the
 evidence rules applied to them — every row in both files passes the same
 `validate-cohort --online` checks.

@@ -1841,6 +1841,58 @@ bash env/lock_environment.sh
 Review `docs/METHODS.md` when writing methods. Use the citations for the tools
 you enable, plus the appropriate NCBI/SRA data citations.
 
+## External Benchmark Panels and Submissions
+
+PlasBench can attach a versioned public benchmark-panel release to a run and
+validate a standardized external submission bundle. Public releases are for
+regression and named paper comparisons; they do not establish blind
+independent performance. A locked panel records its manifest and cohort-sheet
+digests, while a run manifest records the selected sample IDs and subset rule.
+The report also displays counts for the panel's declared strata with
+denominators and unknown values visible.
+
+```text
+plasbench panels list
+plasbench panels validate
+plasbench metric-audit list
+plasbench run --cohort pub-teixeira2025 \
+  --panel-manifest cohorts/panels/teixeira2025-detection/1.0.1/panel.json
+plasbench submission validate submission-bundle/submission.json \
+  --panel cohorts/panels/teixeira2025-detection/1.0.1/panel.json \
+  --out submission-bundle/validation.json
+plasbench submission create --panel cohorts/panels/teixeira2025-detection/1.0.1/panel.json \
+  --results-dir results --tool mob_recon --tool-source release:v3.1.9 --license CC-BY-4.0
+plasbench submission package submissions/<bundle>/submission.json --panel <panel.json>
+plasbench submission submit submissions/<bundle>/submission.json --panel <panel.json> \
+  --repo owner/name --dry-run
+plasbench submission ingest received.zip --panel <panel.json>
+# curator: a zip or Zenodo DOI from someone without GitHub
+plasbench submission add <zip or DOI> --checkout <submissions repo> --submitter "Name" --permission-confirmed --open-pr
+plasbench submission score submissions/<bundle>/submission.json --panel <panel.json>
+```
+
+The **Submit results** page of `plasbench ui` does the same with a panel picker and
+shows each problem with its fix
+([troubleshooting](SUBMISSION_TROUBLESHOOTING.md)). Publishing is optional, opens a
+GitHub pull request only after you confirm, and can follow a run with
+`--submit-profile`.
+
+Submission validation checks schema, panel identity, a result for every panel
+sample, an immutable tool source, safe and fully listed bundle files, checksums,
+and the format of TSV, CSV, JSON and FASTA outputs. It does not
+run submitted software, recompute scores, or grant ranking eligibility. The
+current PlasBench release has no controlled blind-holdout service; keep
+confidential results and any future holdout data out of public repositories,
+reports, and CI artifacts. See
+[`BENCHMARK_PANELS_AND_SUBMISSIONS.md`](BENCHMARK_PANELS_AND_SUBMISSIONS.md)
+for the contract, panel status definitions, examples, and limitations.
+
+The external benchmark program's protocol decisions, baselines, holdout exposure
+audit, metric cards, release gate and rehearsal are under `plasbench benchmark`;
+`plasbench panels draft` starts a new panel release and `plasbench submission state`
+moves an archived submission on. See the guide above and
+[`EXTERNAL_BENCHMARK_PROTOCOL.md`](EXTERNAL_BENCHMARK_PROTOCOL.md).
+
 ## Public Deployment
 
 The repository includes Docker, GitHub Actions, Bioconda recipe scaffolding,

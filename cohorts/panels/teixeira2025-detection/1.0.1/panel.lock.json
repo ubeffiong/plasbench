@@ -1,0 +1,14 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "cohorts/candidates/teixeira2025_repo_ground_truth_summary.tsv": "e8fce4ddef0a56bc66aadce1070ea405205fbd79b73606ff982dabbd6b053be5",
+    "cohorts/pub-teixeira2025.lock.json": "c76b86968aa82917ece4cd5d80292cfd9b05cd5d11cbcf6d0be682886f175b86",
+    "cohorts/pub-teixeira2025.tsv": "c8e53458d828af651c27687b3fad4859edc8bad2dd4c71c71684fccb479ff9fe",
+    "cohorts/published/teixeira2025.meta.json": "a9f51e27c92ec042372177915c82bb8ed1e3d12b69723bfd366998d2da6d3b54",
+    "cohorts/published/teixeira2025.published.tsv": "2e56a53d594fe4981c5eb2dc717b11d83049e244b8a984c3c942404c492996a2",
+    "panel.json": "91e2c024a585b5e7b26bb9af4dbb145241c2fb277e21aa704624c6c38edf64a3"
+  },
+  "lock_schema_version": "1.0",
+  "panel_id": "teixeira2025-detection",
+  "release": "1.0.1"
+}

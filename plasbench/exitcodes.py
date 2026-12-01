@@ -28,6 +28,12 @@ _INSTALL_MEANING = {
 }
 
 
+# `plasbench submission`: a rejected bundle is a verdict about the bundle, not a broken command.
+_SUBMISSION_MEANING = {
+    3: "the submission bundle was rejected: each problem and its fix is listed above",
+}
+
+
 # Exit codes that are information, not failure: 20 a tool cannot be installed automatically (a verified limit, the notice lists the steps), 21 a first install
 # of a source-built tool is waiting for consent. Every wrapper (the window's console, the terminal page, scripts/lib.sh) must say so without "ERROR" and without red.
 INFORMATIONAL = (20, 21)
@@ -50,6 +56,8 @@ def explain(code, command=None) -> str:
         return "finished"
     if command == "install-tools" and code in _INSTALL_MEANING:
         return _INSTALL_MEANING[code]
+    if command == "submission" and code in _SUBMISSION_MEANING:
+        return _SUBMISSION_MEANING[code]
     if code < 0:
         code = 128 - code
     if code in _MEANING:
