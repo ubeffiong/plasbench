@@ -896,7 +896,7 @@ def add_batches_parser(sub, add_common=None):
             p.add_argument("--no-aggregate", action="store_true", help="only merge the tables; skip the leaderboard and report")
             p.add_argument("--copy", action="store_true", help="copy files instead of hard-linking them")
             p.add_argument("--data-dir", type=Path, help="the shared data folder (default: the study's)")
-            p.add_argument("--runtime", choices=("conda", "docker"), help="where the tools run (as for `run`)")
+            p.add_argument("--runtime", choices=("conda", "docker", "apptainer", "singularity"), help="where the tools run (as for `run`)")
             p.add_argument("--no-report-prompt", action="store_true", help="never ask to open the report")
             p.add_argument("--open-report", action="store_true", help="open the report when done")
     return parser

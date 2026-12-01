@@ -23,6 +23,9 @@ the Windows checksum check and the error messages, is in the README under "I alr
 
 ---
 
+**On an HPC cluster** (no root, no Docker, compute nodes without internet) follow [docs/HPC.md](docs/HPC.md): it covers where to put data and
+databases, prestaging, Apptainer and job scripts.
+
 ## 1. Install Miniforge (conda/mamba)
 
 If you don't already have conda, let PlasBench check and offer to install it for you:

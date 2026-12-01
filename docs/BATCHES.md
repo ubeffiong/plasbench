@@ -26,16 +26,16 @@ folder is rewritten by every run. `--batch-size N` cuts the isolates into batche
 
 ```bash
 plasbench batches plan --cohort public-v4 --batch-size 1000 --study v4     # the plan only, nothing runs
-plasbench run --cohort public-v4 --batch-size 1000 --study v4 --cleanup-after-batch reads
+plasbench run --cohort public-v4 --batch-size 1000 --study v4 --cleanup reads
 ```
 
 The second command runs batch 1 and prints what is left with the exact command to continue. To run everything:
 
 ```bash
-plasbench run --cohort public-v4 --batch-size 1000 --study v4 --cleanup-after-batch reads --all-batches
+plasbench run --cohort public-v4 --batch-size 1000 --study v4 --cleanup reads --all-batches
 ```
 
-`--cleanup-after-batch reads` (see the cleanup feature) frees each batch's reads after the batch succeeded and before the next starts, so 7,000 isolates never
+`--cleanup reads` (see the cleanup feature) frees each batch's reads after the batch succeeded and before the next starts, so 7,000 isolates never
 need 7,000 isolates of reads on disk. A batch that fails is not cleaned. Other selections: `--batch 3`, `--batches 2-4,7`. `--keep-going` continues past a
 failed batch (the exit status is still non-zero); `--no-consolidate` skips the automatic consolidation after the last batch.
 

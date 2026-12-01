@@ -546,3 +546,5 @@ test_cleanup_cli.py	8.0
 test_webui_storage.py	6.0
 test_support_tools.py	6.0
 test_cleanup_script_hooks.sh	30.0
+test_hpc_cmd.py	5.0
+test_hpc_env.py	1.0

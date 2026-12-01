@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 260 analysis modules, 28 registered tools and baselines (20 real tools), 227 registered
-outputs, 55 run switches, 545 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 262 analysis modules, 28 registered tools and baselines (20 real tools), 227 registered
+outputs, 55 run switches, 548 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -375,7 +375,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-260 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+262 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -629,6 +629,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `download_scratch.py` | Where a read download is written and checked: a fast local scratch folder when the data folder is on a slow mount, then moved into place. |
 | `ena_download.py` | A resumable, chunked, parallel HTTP downloader for the big read files stage 1 fetches from ENA. |
 | `generate_install_audit.py` | Write docs/TOOL_INSTALL_AUDIT.md from the registries (config/tool_installers.tsv, config/metagenomic_tool_installers.tsv, config/source_tools.json). |
+| `hpc_env.py` | What this job or login session may actually use: CPUs, memory, scratch space, scheduler, file systems. |
 | `install_diagnosis.py` | Say WHY a package install failed when the cause is a read-only environment, in the style of assembler_diagnosis.py. |
 | `intake.py` | Bring your own isolates: get the sheet right, point at your folders, check that PlasBench can see and use what you have. |
 | `keep_awake.py` | Ask the operating system not to put the computer to sleep while a PlasBench run is active, and let go when the run ends or dies. |
@@ -661,6 +662,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `resolve_contributed_cohort.py` | verify importer candidates against NCBI, run the |
 | `resource_adapt.py` | Resource adaptation: classify why a tool failed for lack of a resource, choose ONE safe response, remember what an isolate needs. |
 | `run_consistency.py` | Do the run tables agree before anything is ranked? |
+| `run_lock_host.py` | Is a run lock live or stale when the results folder may be shared between machines? |
 | `run_multiqc.py` | Optional MultiQC companion: run `multiqc` over the fastp (and QUAST) outputs of a run into results/multiqc/. Never fails the run. |
 | `run_profile.py` | `plasbench profile-run`: where did the time of a run go? |
 | `run_profiles.py` | Run profiles: fast, standard and thorough (config/run_profiles.tsv). |
