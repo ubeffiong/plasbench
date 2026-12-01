@@ -9,7 +9,28 @@ permissions:
   packages: write
 
 jobs:
+  # Blocks publication unless every release-supported tool has current real-run evidence and pinned databases (or a visible, unexpired waiver).
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Real-tool and database release gate
+        run: python python/release_gate.py
+      - name: Release rehearsal (contract, metric and migration checks)
+        run: python python/release_rehearsal.py --out rehearsal.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        if: always()
+        with:
+          name: release-rehearsal
+          path: rehearsal.json
+          if-no-files-found: warn
   publish:
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

@@ -1,0 +1,8 @@
+id	audit_status	current_use	critique_scope	review_checklist
+lw_bin_f1	review_pending	primary_provisional	Length weighting and matching behavior	Contig-length imbalance; chromosome/background handling; repeats; omitted contigs; exact and permuted labels
+bin_f1	review_pending	supplemental	Count-based cluster agreement	Contig-length imbalance; chromosome/background handling; repeats; omitted contigs; exact and permuted labels
+nmi	review_pending	supplemental	Clustering agreement	Contig-length imbalance; chromosome/background handling; repeats; omitted contigs; exact and permuted labels
+vi	review_pending	supplemental	Clustering information distance	Contig-length imbalance; chromosome/background handling; repeats; omitted contigs; exact and permuted labels
+purity	review_pending	supplemental	Bin-level precision diagnostic	Contig-length imbalance; chromosome/background handling; repeats; omitted contigs; empty bins and zero denominators
+split	review_pending	supplemental	Split-event diagnostic	Contig-length imbalance; chromosome/background handling; repeats; omitted contigs; exact and permuted labels
+merge	review_pending	supplemental	Merge-event diagnostic	Contig-length imbalance; chromosome/background handling; repeats; omitted contigs; exact and permuted labels

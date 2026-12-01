@@ -2462,6 +2462,9 @@ def make_handler(project: Project, jobs: Jobs):
                 return self.jsend(200, {"settings": project.settings_resolved(), "local_env": str(project.local_env_path())})
             if route == "cohorts":
                 return self.jsend(200, {"cohorts": project.cohorts()})
+            if route.startswith("submission/"):   # Submit results page (plasbench/submission_api.py)
+                from . import submission_api
+                return self.jsend(200, submission_api.get(project.root, route, q))
             if route == "cohorts/info":
                 from . import cohort_info
                 return self.jsend(200, cohort_info.info(project.root, q.get("name", "")))
@@ -2761,6 +2764,9 @@ def make_handler(project: Project, jobs: Jobs):
             if route.startswith("jobs/") and route.endswith("/delete"):
                 jobs.delete(route[len("jobs/"):-len("/delete")])
                 return self.jsend(200, {"ok": True})
+            if route.startswith("submission/"):   # Submit results page: writes only a new bundle folder or archive; publishing is a confirmed job
+                from . import submission_api
+                return self.jsend(200, submission_api.post(project.root, route, data))
             if route == "validate":
                 ok, message = ui_schema.validate_argv(data.get("argv") or [])
                 return self.jsend(200, {"ok": ok, "message": message})

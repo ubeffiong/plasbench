@@ -66,7 +66,7 @@ class Resp(list):
 
 
 info = {}
-got = list(orr.stream_chat("http://x", "k", "m", [], 10, opener=lambda req, t: Resp(lines), headers_out=info))
+got = list(orr.stream_chat("http://127.0.0.1:9", "k", "m", [], 10, opener=lambda req, t: Resp(lines), headers_out=info))
 check("a stream that ends with finish_reason=length is recorded, so the page can offer Continue", info.get("finish_reason") == "length" and ("delta", "Hello") in got, (info, got))
 page = (ROOT / "plasbench" / "data" / "ui.html").read_text(encoding="utf-8")
 check("the page shows a question card with quick-reply buttons that only send text, and a Continue button for a cut answer",

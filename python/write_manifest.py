@@ -136,6 +136,96 @@ def sample_rows(path):
     return rows
 
 
+def previous_panel_declaration(sample_sheet, results_dir):
+    """(manifest path, selection rule) an earlier run of this results folder declared for the same sample sheet, else None.
+
+    `plasbench report` and a resumed run rewrite run_manifest.json without repeating --panel-manifest; the declaration must
+    survive that, but must not pass to a different set of samples.
+    """
+    try:
+        previous = json.loads((Path(results_dir) / "run_manifest.json").read_text(encoding="utf-8"))["benchmark_panel"]
+        if previous.get("status") != "declared" or previous.get("run_sample_sheet_sha256") != sha256(sample_sheet):
+            return None
+        return previous["manifest_path"], previous.get("selection_rule", "not recorded")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def made_submissions(results_dir):
+    try:
+        found = json.loads((Path(results_dir) / "submissions.json").read_text(encoding="utf-8"))
+        return found if isinstance(found, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def benchmark_panel_record(sample_sheet, samples, warnings, results_dir=None):
+    """Record the validated panel release and exact run subset, when declared."""
+    manifest_value = os.environ.get("PLASBENCH_PANEL_MANIFEST", "").strip()
+    selection_rule = os.environ.get("PLASBENCH_PANEL_SELECTION_RULE", "not recorded")
+    carried = False
+    if not manifest_value and results_dir:
+        previous = previous_panel_declaration(sample_sheet, results_dir)
+        if previous:
+            manifest_value, selection_rule = previous
+            carried = True
+    if not manifest_value:
+        return {"status": "not_declared"}
+    root = Path(__file__).resolve().parents[1]
+    panel_path = Path(manifest_value)
+    panel_path = (panel_path if panel_path.is_absolute() else root / panel_path).resolve()
+    try:
+        portable_panel_path = panel_path.relative_to(root).as_posix()
+    except ValueError:
+        portable_panel_path = str(panel_path)
+    record = {"status": "declared", "manifest_path": portable_panel_path, "carried_forward": carried}
+    try:
+        import benchmark_panels
+        report = benchmark_panels.validate(panel_path)
+        panel_path, panel = benchmark_panels.load_manifest(panel_path)
+        record.update({"schema_version": panel.get("schema_version"), "panel_id": panel.get("panel_id"),
+                       "release": panel.get("release"), "visibility": panel.get("status"),
+                       "evaluation_task": panel.get("evaluation_task"), "analysis_track": panel.get("analysis_track"),
+                       "source_population": panel.get("source_population"), "evaluated_population": report.get("evaluated_sample_count"),
+                       "manifest_sha256": sha256(panel_path), "valid": report.get("valid", False),
+                       "warnings": report.get("warnings", []), "errors": report.get("errors", [])})
+        lock_path = panel_path.parent / benchmark_panels.LOCK_NAME
+        record["lock_sha256"] = sha256(lock_path) if lock_path.is_file() else None
+        record["cohort_sheet"] = panel.get("cohort_sheet")
+        record["cohort_sheet_sha256"] = sha256(Path(benchmark_panels.ROOT) / panel["cohort_sheet"])
+        panel_ids = {row.get("sample_id", "") for row in benchmark_panels.read_tsv(Path(benchmark_panels.ROOT) / panel["cohort_sheet"])[0]}
+        run_ids = [row.get("sample_id", "") for row in samples if row.get("sample_id")]
+        unknown = sorted(set(run_ids) - panel_ids)
+        if unknown:
+            record["valid"] = False
+            record.setdefault("errors", []).append("run sample(s) outside the declared panel: " + ", ".join(unknown[:20]))
+        record["run_sample_count"] = len(run_ids)
+        record["run_sample_ids"] = run_ids
+        record["run_sample_sheet_sha256"] = sha256(sample_sheet) if Path(sample_sheet).is_file() else None
+        record["selection_rule"] = selection_rule
+        record["strata"] = panel.get("strata", [])
+        from collections import Counter
+        stratum_counts = {}
+        for field in panel.get("strata", []):
+            counts = Counter((str(row.get(field, "")).strip() or "(unknown)") for row in samples)
+            ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+            shown = ordered[:20]
+            stratum_counts[field] = {"sample_count": len(samples), "levels": [{"value": value, "count": count} for value, count in shown],
+                                     "suppressed_level_count": max(0, len(ordered) - len(shown)),
+                                     "suppressed_sample_count": sum(count for _value, count in ordered[len(shown):])}
+        record["strata_counts"] = stratum_counts
+        record["claim_scope"] = "public regression; not a blind independent-performance claim"
+        if not record["valid"]:
+            warnings.append("Declared benchmark panel failed validation or does not cover the run samples; see benchmark_panel.errors")
+        if panel.get("status") != "public_regression":
+            warnings.append("A non-public-regression panel was attached to a run; this status is not supported for public reports")
+    except (ImportError, OSError, ValueError, KeyError, TypeError) as exc:
+        record["valid"] = False
+        record["errors"] = [str(exc)]
+        warnings.append(f"Could not validate declared benchmark panel: {exc}")
+    return record
+
+
 def container_engine_record():
     """What python/docker_setup.py last recorded about Docker ({} when it was never checked): state, client and server version, context, when."""
     try:
@@ -406,6 +496,7 @@ def main():
             outputs[path.name] = checksum_record(path, manifest_warnings, "output")
     selected_candidates = collect_selected_candidates(Path(args.results_dir), manifest_warnings)
     user_records, user_versions = user_tool_records(args.results_dir)
+    panel_record = benchmark_panel_record(sample_sheet, samples, manifest_warnings, args.results_dir)
     manifest = {
         "schema_version": "1.0", "tool": "PlasBench", "tool_version": tool_version(),
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -445,6 +536,11 @@ def main():
         # User-added tools (python/user_tools.py): their manifests, and versions the report reads by tool name.
         "user_tools": user_records, "method_versions": user_versions,
         "execution_profiles": status_rows(args.results_dir),
+        # A versioned external/public panel is an explicit, locked declaration;
+        # the exact run subset and its selection rule are retained here too.
+        "benchmark_panel": panel_record,
+        # Submission bundles made from this results folder (python/submission_bundle.py): identities and digests.
+        "submissions": made_submissions(args.results_dir),
         # The container engine as last verified by `plasbench install-tools docker` / `plasbench check` (version and context; empty when never checked). Read, never probed here.
         "container_engine": container_engine_record(),
         "outputs": outputs, "selected_candidates": selected_candidates,

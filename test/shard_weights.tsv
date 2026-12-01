@@ -526,3 +526,10 @@ test_setting_options_browser.py	0.3
 test_ai_pane_tidy.py	1.0
 test_report_html_escaping.py	1.5
 test_small_modules.py	1.5
+test_benchmark_contracts.py	6.0
+test_app_layer_review.py	5.0
+test_review_intake_fixes.py	5.0
+test_submission_workflow.py	8.0
+test_submission_score.sh	12.0
+test_metric_oracle.py	15.0
+test_benchmark_program.py	30.0

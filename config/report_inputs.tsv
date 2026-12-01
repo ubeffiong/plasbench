@@ -105,6 +105,9 @@ resource_profile.tsv	aggregate	03_assemble.sh / resource_adapt.py	3	the memory, 
 download_status.tsv	aggregate	01_download.sh	1	network access (ENA/NCBI) and the sample sheet	re-download with stage 1 (scripts/01_download.sh)		enriches	health
 quast_diagnostics.tsv	aggregate	run_quast_diagnostics.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	quast-diagnostics
 run_manifest.json	aggregate	write_manifest.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	method
+benchmark.panel_summary.tsv	aggregate	panel_report.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	method
+benchmark.panel_bundle.json	aggregate	panel_report.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	method
+submissions.json	aggregate	submission_bundle.py	6	a finished run	make a bundle again (plasbench submission create)		enriches	method
 orthogonal_validation.summary.json	aggregate	validate_orthogonal_evidence.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	orthogonal-evidence
 samples.tsv	aggregate	curate_cohort.py	6	the sample sheet	copy of the sample sheet; supply it with --samples		enriches	samples
 regenerated_inputs.json	aggregate	regenerate_visuals.py	5	a regenerate-visuals run	written by plasbench regenerate-visuals; absent when nothing was regenerated		enriches	metadata
@@ -134,6 +137,7 @@ benchmark.recovery_by_replicon.tsv	aggregate	stratify_recovery.py	6	scores.tsv, 
 benchmark.truth_label_audit.tsv	aggregate	audit_truth_labels.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	truth-label-audit
 benchmark.truth_marker_overlap.tsv	aggregate	truth_marker_overlap.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	truth-label-audit
 benchmark.truth_exclusion_sensitivity.tsv	aggregate	truth_exclusion_sensitivity.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	truth-label-audit
+benchmark.truth_exclusion_sensitivity_reconstruction.tsv	aggregate	truth_exclusion_sensitivity.py	6	stage-5 PAF and bins files plus truth.tsv and truth.scored.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	truth-label-audit
 benchmark.truth_provenance.tsv	aggregate	truth_provenance.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	headline-design
 benchmark.stratified.tsv	aggregate	select_operational_method.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	stratified
 benchmark.recommendations.tsv	aggregate	select_operational_method.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	recommendations

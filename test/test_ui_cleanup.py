@@ -32,7 +32,7 @@ def check(label, good, detail=""):
 
 
 # ---- 1. word budget ---------------------------------------------------------------------------------------------------------------------------------
-VIEWS = ["home", "setup", "tools", "addtool", "prereg", "settings", "wizard", "workspace", "isolates", "cohorts", "runs", "jobs", "git", "commands", "help"]
+VIEWS = ["home", "setup", "tools", "addtool", "prereg", "settings", "wizard", "workspace", "isolates", "cohorts", "runs", "submit", "jobs", "git", "commands", "help"]
 BUDGET = 28          # words of explanation per page in the static markup (page subtitle + any leftover paragraph); the subtitle alone is about 12
 # These carry a state, a warning or a decision, not an explanation of a control, so they are not counted.
 ALLOW_IDS = {"herop", "pc_body", "pc_comp", "dk_title", "dk_wait", "dk_steps", "instbar", "ws_report", "ws_recent", "sessnote", "sc_msg", "in_scan_msg", "in_run_msg", "wt_status",

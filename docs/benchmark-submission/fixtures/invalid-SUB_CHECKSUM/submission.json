@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "submission_id": "fixture-valid",
+  "panel_id": "teixeira2025-detection",
+  "panel_release": "1.0.1",
+  "task": "classification",
+  "analysis_track": "short_read",
+  "evaluation": {
+    "selection_rule": "One isolate was run; the others are listed as skipped.",
+    "sample_ids": [
+      "citrobacter_portucalensis_bidmc108_004",
+      "citrobacter_freundii_mgh279_061",
+      "citrobacter_freundii_mgh281_062",
+      "citrobacter_freundii_mgh281c_063",
+      "citrobacter_freundii_mgh283_064"
+    ]
+  },
+  "tool": {
+    "tool_id": "example_classifier",
+    "version": "1.0.0",
+    "source": "release:v1.0.0",
+    "output_unit": "contig_calls"
+  },
+  "parameters": {},
+  "databases": [],
+  "runtime_environment": {
+    "os": "linux",
+    "python": "3.11",
+    "container_image": "host"
+  },
+  "submitted_at": "2026-11-30T00:00:00Z",
+  "results": [
+    {
+      "sample_id": "citrobacter_portucalensis_bidmc108_004",
+      "status": "completed",
+      "outputs": [
+        {
+          "path": "outputs/calls.tsv",
+          "role": "contig_calls",
+          "media_type": "text/tab-separated-values",
+          "producer": "example_classifier 1.0.0",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size_bytes": 52
+        }
+      ]
+    },
+    {
+      "sample_id": "citrobacter_freundii_mgh279_061",
+      "status": "skipped",
+      "reason": "Not run in this example.",
+      "outputs": []
+    },
+    {
+      "sample_id": "citrobacter_freundii_mgh281_062",
+      "status": "skipped",
+      "reason": "Not run in this example.",
+      "outputs": []
+    },
+    {
+      "sample_id": "citrobacter_freundii_mgh281c_063",
+      "status": "skipped",
+      "reason": "Not run in this example.",
+      "outputs": []
+    },
+    {
+      "sample_id": "citrobacter_freundii_mgh283_064",
+      "status": "skipped",
+      "reason": "Not run in this example.",
+      "outputs": []
+    }
+  ]
+}

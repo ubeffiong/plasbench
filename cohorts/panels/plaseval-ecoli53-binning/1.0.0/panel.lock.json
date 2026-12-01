@@ -1,0 +1,10 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "cohorts/plaseval-ecoli53.tsv": "4c7aa98145e42dd08c44bebba404182ec6d3655e23fb9801abea8f63a4bacb65",
+    "panel.json": "8a4ec0033a6aef1b432c7b40441c753293607fd0026aa2cfec8223dc57634c2f"
+  },
+  "lock_schema_version": "1.0",
+  "panel_id": "plaseval-ecoli53-binning",
+  "release": "1.0.0"
+}

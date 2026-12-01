@@ -9,6 +9,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import webbrowser
 from pathlib import Path
@@ -40,6 +41,7 @@ DOC_TOPICS = {
     "console": "Console Messages",
     "troubleshooting": "Troubleshooting",
     "reproducibility": "Reproducibility and Citation",
+    "benchmark-panels": "External Benchmark Panels and Submissions",
     "deployment": "Public Deployment",
 }
 
@@ -207,6 +209,84 @@ def run(command, root, env=None):
         sys.stderr.write(f"\nERROR: PlasBench stopped: {explain(code)} (exit {code}). Finished work is kept; run the "
                          "same command again to continue. The logs folder has the last messages.\n")
     return code
+
+
+def submission_command(args) -> list:
+    """The script and arguments behind `plasbench submission ...`. Paths are the user's: resolved here, because the script runs in the PlasBench folder."""
+    path = lambda value: str(Path(value).expanduser().resolve())
+    if args.submission_action in ("ingest", "state", "list", "export"):
+        command = [sys.executable, "python/submission_intake.py", args.submission_action]
+        if args.submission_action == "ingest":
+            command += [path(args.source), "--panel", path(args.panel)] + (["--trust-history"] if args.trust_history else [])
+        elif args.submission_action in ("state", "export"):
+            command.append(args.submission_id)
+        command += [f"--{name}={getattr(args, name)}" for name in ("to", "actor", "reason") if getattr(args, name, None)]
+        for name in ("archive", "out"):
+            if getattr(args, name, None):
+                command += [f"--{name}", path(getattr(args, name))]
+        return command + (["--write-doc"] if getattr(args, "write_doc", False) else [])
+    if args.submission_action == "validate":          # the validator itself takes no subcommand
+        command = [sys.executable, "python/benchmark_submission.py", path(args.manifest)]
+    else:
+        command = [sys.executable, "python/submission_bundle.py", args.submission_action]
+        if getattr(args, "manifest", None):
+            command.append(path(args.manifest))
+    command += ["--panel", path(args.panel)]
+    for dest, flag in (("bundle_dir", "--bundle-dir"), ("out", "--out"), ("results_dir", "--results-dir"), ("submission_profile", "--profile")):
+        if getattr(args, dest, None):
+            command += [flag, path(getattr(args, dest))]
+    for dest in ("tool", "tool_source", "tool_version", "output_unit", "license", "contact", "citation", "selection_rule", "submission_id", "repo"):
+        if getattr(args, dest, None):
+            command.append(f"--{dest.replace('_', '-')}={getattr(args, dest)}")
+    for dest in ("database", "param"):
+        command += [f"--{dest}={value}" for value in getattr(args, dest, None) or []]
+    return command + [f"--{dest.replace('_', '-')}" for dest in ("json", "yes", "dry_run") if getattr(args, dest, False)]
+
+
+BENCHMARK_TASKS = {"policy": "benchmark_policy.py", "baseline": "panel_baseline.py", "exposure": "panel_exposure_audit.py", "metric-cards": "metric_cards.py",
+                   "gate": "release_gate.py", "rehearsal": "release_rehearsal.py", "panel-report": "panel_report.py",
+                   "submissions-repo": "make_submissions_repo.py", "sync-submissions": "sync_submissions.py"}
+
+
+def benchmark_command(args) -> list:
+    """`plasbench benchmark TASK ...`. Relative paths in the options are the user's, so they are resolved before the script runs in the PlasBench folder."""
+    passed, resolve = [], False
+    for value in args.benchmark_args:
+        if resolve and not value.startswith("-"):
+            value, resolve = str(Path(value).expanduser().resolve()), False
+        elif value in ("--panel", "--results-dir", "--out-dir", "--out", "--holdout", "--key-file", "--log", "--records", "--waivers", "--policy", "--checkout", "--doc", "--report"):
+            resolve = True
+        passed.append(value)
+    if args.task == "baseline" and passed[:1] == ["compare"]:
+        passed = ["compare"] + [v if v.startswith("-") else str(Path(v).expanduser().resolve()) for v in passed[1:]]
+    return [sys.executable, f"python/{BENCHMARK_TASKS[args.task]}", *passed]
+
+
+def score_submission(args, root) -> int:
+    """`plasbench submission score`: lay the bundle out as results (python), score it with stage 5 where the tools run, summarise (python)."""
+    manifest = args.manifest.expanduser().resolve()
+    out = (args.out.expanduser() if args.out else Path(root) / "submissions" / "scores" / f"{manifest.parent.name}-{time.strftime('%Y%m%dT%H%M%S')}").resolve()
+    handle, name = tempfile.mkstemp(prefix="pb-score-", suffix=".json")
+    os.close(handle)
+    env_file = Path(name)
+    try:
+        code = run([sys.executable, "python/submission_intake.py", "prepare", str(manifest), "--panel", str(args.panel.expanduser().resolve()),
+                    "--out", str(out), "--env-out", str(env_file)], root)
+        if code:
+            return code
+        env = json.loads(env_file.read_text(encoding="utf-8"))
+    finally:
+        env_file.unlink(missing_ok=True)
+    for key in ("SAMPLE_SHEET", "RESULTS_DIR", "LOG_DIR", "PLASBENCH_CAPABILITIES"):
+        env[key] = (out / env[key]).as_posix()
+    if args.data_dir:
+        env["DATA_DIR"] = args.data_dir.expanduser().resolve().as_posix()
+    runtime = chosen_runtime(args, root)
+    code = run_in_runtime(runtime, [bash_command(), "scripts/run_all.sh", "5"], ["bash", "scripts/run_all.sh", "5"], root, env, False, "plasbench submission score")
+    if code:
+        print(f"[plasbench] Scoring stopped (see above). The prepared folder is {out}.")
+        return code
+    return run([sys.executable, "python/submission_intake.py", "summarise", str(out)], root)
 
 
 def bash_command():
@@ -725,6 +805,93 @@ def build_parser():
     cohort_parser.add_argument("--verify-lock", type=Path, help="Require a verification lock that matches the cohort TSV.")
     cohort_parser.add_argument("--ledger", type=Path, help="cohorts/accepted_accessions.tsv (build-ledger); "
                                                             "rejects a row whose BioSample is already in a prior released cohort.")
+    panels_parser = sub.add_parser("panels", help="List, validate, or lock versioned public benchmark-panel releases.")
+    panels_sub = panels_parser.add_subparsers(dest="panels_action", required=True)
+    panels_sub.add_parser("list", help="List the registered panel releases and validation state.")
+    panel_validate = panels_sub.add_parser("validate", help="Check a panel manifest, cohort sheet, strata, and immutable file lock.")
+    panel_validate.add_argument("manifest", nargs="?", type=Path, help="panel.json; omit to validate all releases under cohorts/panels.")
+    panel_validate.add_argument("--no-lock", action="store_true", help="Allow an unlocked candidate while curating; never a release check.")
+    panel_validate.add_argument("--online", action="store_true", help="Also check that the cited sources answer (needs the internet).")
+    panel_draft = panels_sub.add_parser("draft", help="Start a new candidate release from an existing one, with its selection and limitations reports.")
+    panel_draft.add_argument("manifest", type=Path, help="An existing panel.json")
+    panel_draft.add_argument("release", help="The new version, for example 1.1.0")
+    panel_lock = panels_sub.add_parser("lock", help="Write the SHA-256 lock for a reviewed public_regression release (only once).")
+    panel_lock.add_argument("manifest", type=Path, help="panel.json to lock")
+    submission_parser = sub.add_parser("submission", help="Create, validate, package or submit an external benchmark result bundle.")
+    submission_sub = submission_parser.add_subparsers(dest="submission_action", required=True)
+    submission_validate = submission_sub.add_parser("validate", help="Validate manifest, panel membership, sample accounting, and output hashes.")
+    submission_validate.add_argument("manifest", type=Path, help="submission.json inside the bundle directory")
+    submission_validate.add_argument("--bundle-dir", type=Path, help="Bundle root (default: the manifest's directory).")
+    submission_validate.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
+    submission_validate.add_argument("--out", type=Path, help="Also write the JSON report (for example validation.json).")
+    submission_validate.add_argument("--json", action="store_true", help="Print the JSON report instead of the plain summary with fixes.")
+
+    def add_submission_profile(command_parser):
+        command_parser.add_argument("--results-dir", type=Path, help="Results folder of the finished run.")
+        command_parser.add_argument("--tool", help="Tool ID as it appears in the run (for example mob_recon).")
+        command_parser.add_argument("--tool-source", help="commit:<hash>, release:<tag> or container:<image>@sha256:<digest>.")
+        command_parser.add_argument("--tool-version", help="Default: the version the run recorded.")
+        command_parser.add_argument("--output-unit", help="Only for a tool that is not built in.")
+        command_parser.add_argument("--license", help="License of the submitted files (required to publish), for example CC-BY-4.0.")
+        command_parser.add_argument("--contact", help="Public contact for the submission.")
+        command_parser.add_argument("--citation", help="How to cite the tool or the run.")
+        command_parser.add_argument("--database", action="append", help="ID=VERSION=SHA256 of a database the tool used (repeatable).")
+        command_parser.add_argument("--param", action="append", help="NAME=VALUE of a non-default tool parameter (repeatable).")
+        command_parser.add_argument("--selection-rule", help="How the samples were chosen.")
+        command_parser.add_argument("--submission-id", help="Default: made from the tool, panel and time.")
+        command_parser.add_argument("--profile", dest="submission_profile", type=Path, help="JSON file holding these options, to reuse them.")
+
+    submission_create = submission_sub.add_parser("create", help="Make a bundle from a finished run: predictions, checksums and run details, then validate it.")
+    submission_create.add_argument("--panel", type=Path, required=True, help="The panel.json release the run evaluated.")
+    submission_create.add_argument("--out", type=Path, help="New bundle folder (default: submissions/<tool>-<panel>-<time>).")
+    add_submission_profile(submission_create)
+    submission_package = submission_sub.add_parser("package", help="Zip an accepted bundle. Nothing is sent anywhere.")
+    submission_package.add_argument("manifest", type=Path, help="submission.json inside the bundle directory")
+    submission_package.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
+    submission_package.add_argument("--out", type=Path, help="Archive to write (default: next to the bundle folder).")
+    submission_submit = submission_sub.add_parser("submit", help="Show what would become public, then (after you confirm) open a GitHub pull request on the submissions repository.")
+    submission_submit.add_argument("manifest", type=Path, nargs="?", help="An existing bundle's submission.json; omit to create one from --results-dir.")
+    submission_submit.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
+    submission_submit.add_argument("--out", type=Path, help="Bundle folder to create (with --results-dir).")
+    submission_submit.add_argument("--repo", help="Submissions repository, owner/name (default: PLASBENCH_SUBMISSION_REPO).")
+    submission_submit.add_argument("--yes", action="store_true", help="Publish without asking: you have checked what becomes public.")
+    submission_submit.add_argument("--dry-run", action="store_true", help="Show what would be published and stop.")
+    add_submission_profile(submission_submit)
+    submission_ingest = submission_sub.add_parser("ingest", help="Verify a bundle or .zip and keep a read-only copy in an intake archive, with duplicate detection.")
+    submission_ingest.add_argument("source", type=Path, help="submission.json, or a .zip of a bundle")
+    submission_ingest.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
+    submission_ingest.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
+    submission_ingest.add_argument("--trust-history", action="store_true", help="Restore the states carried by an export of your own archive.")
+    submission_ingest.add_argument("--actor", help="Who is taking it in (recorded in its history).")
+    submission_state = submission_sub.add_parser("state", help="Change an archived submission's state, recording who and why.")
+    submission_state.add_argument("submission_id")
+    submission_state.add_argument("--to", required=True, help="schema_valid, provenance_incomplete, scientifically_ineligible, scored_private, published, withdrawn")
+    submission_state.add_argument("--actor", required=True)
+    submission_state.add_argument("--reason", required=True)
+    submission_state.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
+    submission_list = submission_sub.add_parser("list", help="List archived submissions and their states; --write-doc writes the public listing of published ones.")
+    submission_list.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
+    submission_list.add_argument("--write-doc", action="store_true", help="Write LISTING.md in the archive (published submissions only).")
+    submission_export = submission_sub.add_parser("export", help="Zip an archived submission with its history.")
+    submission_export.add_argument("submission_id")
+    submission_export.add_argument("--out", type=Path, required=True)
+    submission_export.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
+    submission_score = submission_sub.add_parser("score", help="Recompute scores for a bundle's predictions against the reference truth on this computer (stage 5).")
+    submission_score.add_argument("manifest", type=Path, help="submission.json inside the bundle directory")
+    submission_score.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
+    submission_score.add_argument("--data-dir", type=Path, help="Folder holding each panel sample's reference.fna and truth.tsv (default: the shared data folder). "
+                                                               "Make them with: plasbench run 1 2 --cohort <panel cohort>.")
+    submission_score.add_argument("--out", type=Path, help="New scoring folder (default: submissions/scores/<bundle>-<time>).")
+    submission_score.add_argument("--runtime", choices=("conda", "docker"), help="Where the aligner runs (default: PLASBENCH_RUNTIME, else conda).")
+    benchmark_parser = sub.add_parser(
+        "benchmark", help="External benchmark program: protocol decisions, baselines, holdout exposure audit, metric cards, release gate and rehearsal.",
+        description="Each task has its own options: 'plasbench benchmark baseline --help'.")
+    benchmark_parser.add_argument("task", nargs="?", choices=sorted(BENCHMARK_TASKS), help="Which part to run.")
+    benchmark_parser.add_argument("benchmark_args", nargs=argparse.REMAINDER, help="Options passed to that part.")
+    metric_audit_parser = sub.add_parser("metric-audit", help="Show the independent review state of binning metric definitions.")
+    metric_audit_parser.add_argument("action", nargs="?", choices=("list", "validate"), default="list",
+                                     help="list: show each metric's review state; validate: check the registry file (default: list).")
+    metric_audit_parser.add_argument("--registry", type=Path, help="Audit registry TSV (default: config/metric_audit.tsv).")
     orthogonal_parser = sub.add_parser("validate-orthogonal-evidence", help="Validate optional laboratory or independent-technology evidence without changing computational scores.")
     orthogonal_parser.add_argument("--evidence", type=Path, required=True, help="TSV described in docs/ORTHOGONAL_VALIDATION.md.")
     orthogonal_parser.add_argument("--out", type=Path, help="Optional summary JSON, normally results/orthogonal_validation.summary.json.")
@@ -1030,6 +1197,7 @@ def build_parser():
                "  plasbench run --cohort public-v1 --threads 8\n"
                "  plasbench run --samples my_samples.tsv --threads 8\n"
                "  plasbench run --cohort public-v4 --max-isolates 40   (a balanced 40 of its isolates; any N)\n"
+               "  plasbench run --cohort pub-teixeira2025 --panel-manifest cohorts/panels/teixeira2025-detection/1.0.1/panel.json\n"
                "  plasbench run --cohort public-v1 --write-script run_public_v1.sh\n"
                "  plasbench run 3 4 5 6 --platon off --assembler unicycler\n"
                "  plasbench run --parallel-samples 3 --parallel-tools 2\n"
@@ -1037,7 +1205,9 @@ def build_parser():
                "--cohort NAME picks a curated panel from cohorts/NAME.tsv (see cohorts/README.md\n"
                "for what ships, e.g. public-v1 and public-v2); --write-script writes the exact\n"
                "commands this invocation would run to a file you can read, edit, and run yourself\n"
-               "with bash, instead of running them now.",
+               "with bash, instead of running them now. Versioned panels and external result\n"
+               "bundles: `plasbench panels --help`, `plasbench submission --help`, and\n"
+               "`plasbench docs --topic benchmark-panels`.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     # `choices` is deliberately NOT used here. With nargs="*", argparse on
@@ -1059,6 +1229,8 @@ def build_parser():
                                  "a balanced selection, spread across species, studies and recent / older genomes, so a small run is a "
                                  "fair miniature of the cohort; --isolate-order file takes the first N rows instead. The sheet itself is "
                                  "not changed: a copy with those rows is written next to the results and used for this run.")
+        inputs.add_argument("--panel-manifest", type=Path,
+                            help="Attach a validated versioned cohorts/panels/.../panel.json release to the run manifest. The panel must be public_regression; this records provenance and does not make the data independent.")
         inputs.add_argument("--independent-truth-only", action="store_true",
                             help="Run only the isolates whose truth is independent of the benchmark's reads (long-read-only or long-read-first, polished with no reads "
                                  "or independent reads). With public-v4 that is about 15%% of the cohort. Combine with --max-isolates for a balanced N of them. "
@@ -1174,6 +1346,11 @@ def build_parser():
                                 "missing tool and the command that installs it. Sets INSTALL_MISSING_TOOLS=1.")
 
     add_run_options(run_parser)
+    submit_group = run_parser.add_argument_group("submit the results afterwards (optional)")
+    submit_group.add_argument("--submit-profile", type=Path, metavar="FILE",
+                              help="After a successful run, make a submission bundle for --panel-manifest from this JSON profile (tool, tool_source, license, ...), "
+                                   "show what would become public and ask before opening a pull request.")
+    submit_group.add_argument("--submit-yes", action="store_true", help="With --submit-profile: publish without asking, for an unattended run.")
     add_run_options(report_parser)
     run_parser.add_argument("-m", "--mode", choices=("isolate", "metagenomics", "meta", "beta"), default="isolate",
                             help="Workflow mode (default: isolate). With --cohort bmock12, meta materializes/reuses the bundled physical control before scoring normalized community outputs.")
@@ -1497,6 +1674,33 @@ def main(argv=None):
             command.extend(["--verify-lock", str(args.verify_lock)])
         if args.ledger:
             command.extend(["--ledger", str(args.ledger)])
+        code = run(command, root)
+    elif args.command == "panels":
+        command = [sys.executable, "python/benchmark_panels.py", args.panels_action]
+        if args.panels_action == "validate":
+            if args.manifest:
+                command.append(str(args.manifest))
+            if args.no_lock:
+                command.append("--no-lock")
+            if args.online:
+                command.append("--online")
+        elif args.panels_action == "draft":
+            command += [str(args.manifest.resolve()), args.release]
+        elif args.panels_action == "lock":
+            command.append(str(args.manifest))
+        code = run(command, root)
+    elif args.command == "submission":
+        code = score_submission(args, root) if args.submission_action == "score" else run(submission_command(args), root)
+    elif args.command == "benchmark":
+        if not args.task:
+            print("Choose one: " + ", ".join(sorted(BENCHMARK_TASKS)) + ". Example: plasbench benchmark gate")
+            code = 0
+        else:
+            code = run(benchmark_command(args), root)
+    elif args.command == "metric-audit":
+        command = [sys.executable, "python/metric_audit.py", args.action]
+        if args.registry:
+            command.extend(["--registry", str(args.registry)])
         code = run(command, root)
     elif args.command == "validate-orthogonal-evidence":
         command = [sys.executable, "python/validate_orthogonal_evidence.py", "--evidence", str(args.evidence)]
@@ -1930,6 +2134,53 @@ def main(argv=None):
             else:
                 print(f"[plasbench] --max-isolates {args.max_isolates}: {Path(source_sheet).name} has only {limited.total}; running all of them")
         env = {}
+        if getattr(args, "submit_profile", None) or getattr(args, "submit_yes", False):
+            # checked before the run starts: hours later is too late to learn the profile was unusable
+            if not (args.submit_profile and args.panel_manifest):
+                parser.error("--submit-profile needs --panel-manifest (the panel the results are submitted to), and --submit-yes needs --submit-profile")
+            sys.path.insert(0, str(root / "python"))
+            import submission_bundle
+            try:
+                profile = submission_bundle.load_profile(args.submit_profile)
+            except submission_bundle.BundleError as exc:
+                parser.error(str(exc))
+            absent = [key for key in ("tool", "tool_source", "license") if not str(profile.get(key) or "").strip()]
+            if absent:
+                parser.error(f"--submit-profile {args.submit_profile} lacks: {', '.join(absent)}")
+        if getattr(args, "panel_manifest", None):
+            sys.path.insert(0, str(root / "python"))
+            from benchmark_panels import read_tsv as read_panel_tsv, validate as validate_panel
+            panel_path = Path(args.panel_manifest).resolve()
+            panel_result = validate_panel(panel_path)
+            if not panel_result["valid"]:
+                parser.error("--panel-manifest is not a valid locked public panel:\n  " + "\n  ".join(panel_result["errors"]))
+            panel_data = json.loads(panel_path.read_text(encoding="utf-8"))
+            if panel_data["status"] != "public_regression":
+                parser.error("--panel-manifest must identify a public_regression release")
+            if args.analysis_track and args.analysis_track != panel_data["analysis_track"]:
+                parser.error(f"--analysis-track {args.analysis_track} does not match the panel's declared track {panel_data['analysis_track']}")
+            declared_rows, _ = read_panel_tsv(root / panel_data["cohort_sheet"])
+            declared_ids = {row["sample_id"] for row in declared_rows}
+            selected_sheet = args.samples or Path(os.environ.get("SAMPLE_SHEET") or root / "config" / "accessions.tsv")
+            selected_rows, _ = read_panel_tsv(selected_sheet)
+            selected_ids = {row["sample_id"] for row in selected_rows}
+            unknown_ids = sorted(selected_ids - declared_ids)
+            if unknown_ids:
+                parser.error("--panel-manifest does not cover every selected sample: " + ", ".join(unknown_ids[:20]))
+            selection_rules = []
+            if getattr(args, "independent_truth_only", False):
+                selection_rules.append("--independent-truth-only")
+            if getattr(args, "max_isolates", None) is not None:
+                selection_rules.append(f"--max-isolates {args.max_isolates}, order={args.isolate_order}")
+            selection_rule = ("; ".join(selection_rules) + "; exact selected sample IDs are in the run manifest"
+                              if selection_rules else "all rows in the selected cohort sheet")
+            # Repository-relative where possible: the same value then names the file on the host, in WSL and inside the container.
+            try:
+                env["PLASBENCH_PANEL_MANIFEST"] = panel_path.relative_to(Path(root).resolve()).as_posix()
+            except ValueError:
+                env["PLASBENCH_PANEL_MANIFEST"] = panel_path.as_posix()
+            env["PLASBENCH_PANEL_SELECTION_RULE"] = selection_rule
+            env["ANALYSIS_TRACK_FILTER"] = panel_data["analysis_track"]
         path_options = {
             "samples": "SAMPLE_SHEET", "data_dir": "DATA_DIR", "results_dir": "RESULTS_DIR",
             "log_dir": "LOG_DIR", "platon_db": "PLATON_DB", "genomad_db": "GENOMAD_DB", "plasme_db": "PLASME_DB",
@@ -2032,4 +2283,12 @@ def main(argv=None):
             results_dir = args.results_dir or (root / "results")
             announce_report(results_dir / "benchmark.report.html", args.open_report,
                             not args.no_report_prompt)
+    if code == 0 and getattr(args, "submit_profile", None) and not args.write_script:
+        results_dir = args.results_dir or Path(os.environ.get("RESULTS_DIR") or root / "results")
+        print("\n[plasbench] The run finished. Preparing the submission you asked for with --submit-profile.")
+        code = run([sys.executable, "python/submission_bundle.py", "submit", "--panel", str(Path(args.panel_manifest).resolve()),
+                    "--results-dir", str(Path(results_dir).resolve()), "--profile", str(args.submit_profile.expanduser().resolve())]
+                   + (["--yes"] if args.submit_yes else []), root)
+        if code:
+            print(f"[plasbench] The run's results are complete in {results_dir}; only the submission step stopped (see above).")
     raise SystemExit(code)

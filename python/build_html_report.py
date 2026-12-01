@@ -1023,6 +1023,41 @@ KEY_SETTINGS = ("RUN_PROFILE", "ANALYSIS_TRACK", "ASSEMBLER", "CONTIG_MIN_LENGTH
                 "PLASMID_RECOVERY_THRESHOLD", "CPRR_MIN_COVERAGE", "CPRR_MIN_IDENTITY", "HEADLINE_MAX_REFERENCE_TIER", "MIN_SPECIES_CLUSTERS", "RESOURCE_FAILURES")
 
 
+def panel_results_html(results_dir):
+    """The panel's results by stratum with every denominator (benchmark.panel_bundle.json and benchmark.panel_summary.tsv, python/panel_report.py).
+    Withheld and unavailable are said as such; adapter checks are never presented as real-tool validation."""
+    def box(body):
+        return "<div class='panel-strata' id='panel-results'><small>Panel results</small>" + body + "</div>"
+    try:
+        bundle = json.loads((results_dir / "benchmark.panel_bundle.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return box("not available (no benchmark.panel_bundle.json; re-run stage 6)")
+    if bundle.get("state") != "shown":
+        return box("withheld: " + esc(bundle.get("reason") or "no reason recorded"))
+    rows = read_tsv(results_dir / "benchmark.panel_summary.tsv") if (results_dir / "benchmark.panel_summary.tsv").is_file() else []
+    out = [f"<p>{esc(bundle.get('headline'))}. A mean over fewer than {esc(bundle.get('minimum_group'))} isolates is withheld. Public regression data: not a blind or "
+           "independent result. Strata are shown, never combined into another ranking.</p><ul>"]
+    for tool in bundle.get("tools", []):
+        cell = tool.get("overall") or {}
+        mean = "withheld" if cell.get("state") == "withheld_small_group" else "no value" if cell.get("mean") is None else f"{cell['mean']:.4f}"
+        out.append(f"<li><b>{esc(tool.get('tool'))}</b>: {esc(mean)} ({esc(cell.get('scored'))} of {esc(cell.get('expected'))} isolates scored). Evidence: {esc(tool.get('validation_evidence'))}</li>")
+    out.append("</ul><details><summary>By stratum</summary><table><thead><tr><th>Tool</th><th>Stratum</th><th>Value</th><th>Scored / expected</th><th>Mean</th></tr></thead><tbody>")
+    for row in rows:
+        if row.get("stratum") == "(all)":
+            continue
+        shown = row.get("mean") or ("withheld (small group)" if row.get("state") == "withheld_small_group" else "no value")
+        out.append("<tr>" + "".join(f"<td>{esc(v)}</td>" for v in (row.get("tool"), row.get("stratum"), row.get("value"), f"{row.get('scored')} / {row.get('expected')}", shown)) + "</tr>")
+    out.append("</tbody></table></details>")
+    evidence = bundle.get("source_evidence") or []
+    if evidence:
+        out.append("<p><small>Source-reported evidence (separate definitions, not merged): " + "; ".join(
+            f"{esc(e.get('path'))} ({esc(e.get('kind'))}, population {esc(e.get('population'))}, {esc(e.get('state'))})" for e in evidence) + "</small></p>")
+    links = [f"<a href='{esc(item['file'])}' download>{esc(item['file'])}</a>" for item in bundle.get("downloads", [])]
+    links.append("<a href='benchmark.panel_bundle.json' download>benchmark.panel_bundle.json</a>")
+    out.append("<p><small>Downloads: " + ", ".join(links) + "</small></p>")
+    return box("".join(out))
+
+
 def run_manifest_html(manifest_path, tool_versions):
     """The Run metadata items taken from run_manifest.json: PlasBench version, container, databases (path, files, checksum), versions of the tools that ran, key settings and the
     manifest's own warnings. Home folders are redacted. Without a manifest one item says so."""
@@ -1038,6 +1073,38 @@ def run_manifest_html(manifest_path, tool_versions):
         items.append(f"<div><small>{esc(label)}</small>{esc(redact_paths(value))}</div>")
     version = manifest.get("tool_version")
     item("PlasBench version", f"{manifest.get('tool') or 'PlasBench'} {version}" if version else "not recorded")
+    panel = manifest.get("benchmark_panel") if isinstance(manifest.get("benchmark_panel"), dict) else {}
+    if panel.get("status") == "not_declared":
+        item("Benchmark panel", "not declared as a versioned panel release")
+    elif panel:
+        identity = f"{panel.get('panel_id') or 'unknown panel'} {panel.get('release') or 'unknown release'}"
+        item("Benchmark panel", f"{identity}; {panel.get('visibility') or 'status unknown'}; "
+             f"{panel.get('run_sample_count', '?')} run sample(s) / {panel.get('evaluated_population', '?')} evaluable panel sample(s); "
+             f"lock {str(panel.get('lock_sha256') or 'missing')[:12]}; {panel.get('claim_scope') or 'claim scope not recorded'}")
+        if panel.get("valid") is False:
+            item("Panel validation", "invalid: " + "; ".join(str(x) for x in panel.get("errors", [])[:3]))
+        if panel.get("selection_rule"):
+            item("Panel sample selection", panel["selection_rule"])
+        strata = panel.get("strata_counts") if isinstance(panel.get("strata_counts"), dict) else {}
+        if strata:
+            table = ["<details><summary>Panel stratum counts (run subset denominators; top 20 levels per stratum)</summary>",
+                     "<table><thead><tr><th>Stratum</th><th>Value</th><th>Samples</th><th>Denominator</th></tr></thead><tbody>"]
+            for field, summary in sorted(strata.items()):
+                if not isinstance(summary, dict):
+                    continue
+                denominator = summary.get("sample_count", "?")
+                levels = summary.get("levels") if isinstance(summary.get("levels"), list) else []
+                for level in levels:
+                    if isinstance(level, dict):
+                        table.append("<tr><td>" + esc(field) + "</td><td>" + esc(level.get("value", "")) + "</td><td>" + esc(level.get("count", "")) + "</td><td>" + esc(denominator) + "</td></tr>")
+                other = summary.get("suppressed_sample_count", 0)
+                omitted = summary.get("suppressed_level_count", 0)
+                if omitted:
+                    table.append("<tr><td>" + esc(field) + "</td><td>Other (" + esc(omitted) + " levels)</td><td>" + esc(other) + "</td><td>" + esc(denominator) + "</td></tr>")
+            table.append("</tbody></table></details>")
+            items.append("<div class='panel-strata'><small>Panel composition</small>" + "".join(table) + "</div>")
+    if panel and panel.get("status") == "declared":
+        items.append(panel_results_html(Path(manifest_path).parent))
     container = manifest.get("container") if isinstance(manifest.get("container"), dict) else {}
     item("Container", " ".join(str(v) for v in (container.get("image"), container.get("image_digest")) if v) or "no container image recorded (run on the host)")
     rt = manifest.get("runtime") if isinstance(manifest.get("runtime"), dict) else {}
@@ -1065,6 +1132,17 @@ def run_manifest_html(manifest_path, tool_versions):
     shown = [f"{key}={settings[key]}" for key in KEY_SETTINGS if key in settings]
     if shown:
         item("Key settings", "; ".join(shown) + f" ({len(settings)} settings are recorded in run_manifest.json)")
+    try:
+        import metric_audit
+        audit_path = Path(__file__).resolve().parents[1] / "config" / "metric_audit.tsv"
+        audit = metric_audit.summary(audit_path)
+        provisional = audit.get("provisional_primary") or []
+        message = f"{audit['pending_count']} binning metric(s) have independent review pending"
+        if provisional:
+            message += "; current primary use pending review: " + ", ".join(provisional)
+        item("Binning metric review", message + ". See the metric audit registry and guide before interpreting bin diagnostics.")
+    except (ImportError, OSError, ValueError, TypeError):
+        item("Binning metric review", "audit registry could not be read; review status is unavailable")
     capped = {k: v["read_depth_cap"] for k, v in (manifest.get("read_downloads") or {}).items() if isinstance(v, dict) and (v.get("read_depth_cap") or {}).get("applied")}
     if capped:
         shown_caps = "; ".join(f"{k}: first {c['target_pairs']:,} pairs of {c['read_pairs_available']:,} (about {c.get('estimated_depth')}x of {c.get('depth_available')}x)"
@@ -2501,6 +2579,7 @@ def main():
     ap.add_argument("--dataset-features", help="Optional benchmark.dataset_features.tsv (characterise_dataset.py): per-isolate characteristics, each marked truth-free or truth-derived.")
     ap.add_argument("--truth-marker-overlap", help="Optional benchmark.truth_marker_overlap.tsv (truth_marker_overlap.py): which tools share a database with the truth evidence.")
     ap.add_argument("--truth-exclusion-sensitivity", help="Optional benchmark.truth_exclusion_sensitivity.tsv (truth_exclusion_sensitivity.py): the headline F1 with and without the evidence-based truth exclusion.")
+    ap.add_argument("--truth-exclusion-reconstruction", help="Optional benchmark.truth_exclusion_sensitivity_reconstruction.tsv: paired reconstruction re-scores under both truth label schemes.")
     ap.add_argument("--stratified", help="Optional evidence-gated stratified performance TSV (select_operational_method.py).")
     ap.add_argument("--orthogonal-summary", help="Optional orthogonal-validation summary JSON (validate_orthogonal_evidence.py).")
     ap.add_argument("--embed-dashboard", action="store_true", default=os.environ.get("REPORT_EMBED_DASHBOARD", "0") == "1",
@@ -2981,6 +3060,29 @@ def main():
            if exclusion_tool_rows else
            "<div class='panel'><p>Not run: no with/without-exclusion table was available (stage 6 writes it with python/truth_exclusion_sensitivity.py when the truth evidence callers ran).</p></div>")
         + ((" <p><a href='{}' download>Download the full table</a>.</p>".format(relative_link(Path(args.truth_exclusion_sensitivity), out))) if exclusion_rows else ""))
+    reconstruction_path = getattr(args, "truth_exclusion_reconstruction", None)
+    reconstruction_rows = read_tsv(reconstruction_path) if reconstruction_path and Path(reconstruction_path).is_file() else []
+    reconstruction_tool_rows = [r for r in reconstruction_rows if r.get("row_kind") == "tool"]
+    reconstruction_group_rows = [r for r in reconstruction_rows if r.get("row_kind") == "group"]
+    reconstruction_metric = {"lw_bin_f1": "Length-weighted binning F1", "cprr": "CPRR"}
+    reconstruction_html = (
+        "<h3>Reconstruction headlines under both truth schemes</h3>"
+        "<p class='muted'>These are paired re-scores from the retained stage-5 PAF and bin files, not a new pipeline run. The same samples and settings are used on both sides, but assembly-aware recall and the ambiguity PAF are not applied, so absolute values can differ slightly from the main score tables. Only tools with bin files and samples with both truth tables are included. This sensitivity view does not replace the pre-registered primary result.</p>"
+        + ("<div class='panel'><table class='sortable'><thead><tr><th>Track</th><th>Metric</th><th>Tool</th><th>Shares a truth database</th><th>Without exclusion</th><th>With exclusion</th><th>Change</th><th>Paired samples</th><th>Rank without</th><th>Rank with</th></tr></thead><tbody>"
+           + "".join("<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>".format(
+               esc(r.get("analysis_track", "-")), esc(reconstruction_metric.get(r.get("metric"), r.get("metric", "-"))),
+               esc(display_tool_name(r.get("tool", "-"))), esc(r.get("shares_truth_database", "-")), esc(r.get("mean_without_exclusion", "-")),
+               esc(r.get("mean_with_exclusion", "-")), esc(r.get("delta_with_minus_without", "-")), esc(r.get("n_samples", "-")),
+               esc(r.get("rank_without_exclusion", "-")), esc(r.get("rank_with_exclusion", "-"))) for r in reconstruction_tool_rows)
+           + "".join("<tr><td>{}</td><td>{}</td><td colspan='2'><em>{}</em></td><td colspan='2'></td><td>{}</td><td>{}</td><td colspan='2'></td></tr>".format(
+               esc(r.get("analysis_track", "-")), esc(reconstruction_metric.get(r.get("metric"), r.get("metric", "-"))), esc(r.get("tool", "-")),
+               esc(r.get("delta_with_minus_without") or "n/a"), esc(r.get("n_samples", "-"))) for r in reconstruction_group_rows)
+           + "</tbody></table></div>"
+           if reconstruction_rows else
+           "<div class='panel'><p>Not available in this run: reconstruction sensitivity needs retained PAF and bin files plus both truth tables for at least one tool and sample.</p></div>")
+        + ((" <p><a href='{}' download>Download the full reconstruction sensitivity table</a>.</p>".format(
+            relative_link(Path(reconstruction_path), out))) if reconstruction_rows else ""))
+    exclusion_html += reconstruction_html
     truth_label_audit_download = ""
     if args.truth_label_audit and Path(args.truth_label_audit).is_file():
         truth_label_audit_download = " <a href='{}' download>Download the full audit</a>.".format(

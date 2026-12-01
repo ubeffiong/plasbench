@@ -2,6 +2,9 @@
 
 ## Tagging a release
 
+Before tagging, work through [`docs/RELEASE_CHECKLIST_EXTERNAL.md`](docs/RELEASE_CHECKLIST_EXTERNAL.md): the workflow's first job is a release gate and
+rehearsal, and nothing is published if either fails.
+
 Push a `v*` tag (e.g. `v0.3.0`). `.github/workflows/release.yml` then:
 
 1. Builds and pushes the container image to GHCR.

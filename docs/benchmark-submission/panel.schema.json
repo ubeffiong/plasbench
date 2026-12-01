@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:plasbench:schema:benchmark-panel:1.0",
+  "title": "PlasBench benchmark panel release manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "panel_id", "release", "title", "status", "evaluation_task", "analysis_track", "cohort_sheet", "source_population", "intended_use", "released_at", "citation", "limitations", "strata"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "panel_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "release": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"},
+    "title": {"type": "string", "minLength": 1},
+    "status": {"enum": ["candidate", "public_regression", "private_holdout", "retired"]},
+    "evaluation_task": {"enum": ["binning_reconstruction", "sequence_reassembly", "classification"]},
+    "analysis_track": {"enum": ["short_read", "long_read", "hybrid"]},
+    "cohort_sheet": {"type": "string", "pattern": "^cohorts/[^\\\\].*\\.tsv$"},
+    "source_population": {"type": "integer", "minimum": 1},
+    "intended_use": {"type": "string", "minLength": 1},
+    "released_at": {"type": "string", "format": "date"},
+    "citation": {"type": "object", "additionalProperties": false, "required": ["title", "url"], "properties": {"title": {"type": "string", "minLength": 1}, "url": {"type": "string", "format": "uri"}, "doi": {"type": "string"}}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "strata": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "independence_claim": {"enum": ["none", "unknown"]},
+    "curator": {"type": "string", "minLength": 1},
+    "rights": {"type": "string", "minLength": 1},
+    "selection_report": {"type": "string", "minLength": 1},
+    "limitations_report": {"type": "string", "minLength": 1},
+    "source_files": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1, "pattern": "^[^\\\\:]+$"}}
+  }
+}

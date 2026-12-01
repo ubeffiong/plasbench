@@ -1,0 +1,14 @@
+# The decisions the external benchmark program depends on (docs/EXTERNAL_BENCHMARK_PROTOCOL.md). Code reads the values; people own them.
+# status: proposed = a default PlasBench applies until someone decides; ratified = decided, with who and when. Only a person ratifies.
+key	value	status	decided_by	decided_on	applies_to	rationale
+first_submission_slice	classification:short_read,sequence_reassembly:short_read,binning_reconstruction:short_read	proposed			phase4	These three have a public panel, a scorer and a submission path today.
+release_supported_tools	mob_recon,platon,plasmidspades	proposed			phase6	The three integrations that have a real-binary check.
+real_record_max_age_days	45	proposed			phase6	The scheduled check runs weekly; 45 days allows for a few missed runs.
+min_stratum_size	5	proposed			phase7	Means over fewer isolates are withheld and the count is still shown.
+max_submission_file_mib	50	proposed			phase4	Below the size a git host warns about.
+accepted_submission_licenses	CC0-1.0,CC-BY-4.0	proposed			phase4	Open licenses that allow a listing to be reused.
+submission_license_required	yes	proposed			phase4	Nothing is published without a stated license.
+holdout_operational	no	proposed			phase3	There is no controlled storage or steward, so no blind claim is made.
+challenged_metrics_primary	unchanged	proposed			phase5	Whether metrics under independent review stay rankable is a scientific decision; the build does not change rankings.
+data_rights_review	required	proposed			phase1	A new panel release states its rights and curator before it can be locked.
+intake_hosting	local	proposed			phase4	Local and curator-mediated intake first; a hosted portal is a separate project.

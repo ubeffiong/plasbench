@@ -518,6 +518,13 @@ NATIVE_PICKER = {
 # Rule: text that explains what a control means or how it works is a tooltip (this dict); text that reports a state, a problem or a decision the person must
 # make stays visible. Entries: title (bold first line), summary, bullets (a short list), when (a closing line). test_ui_cleanup keeps the pages inside a word budget.
 PAGE = {
+    "p_submit": {"title": "Submit results", "summary": "Check a tool's predictions against a versioned benchmark panel, package them, and optionally open a pull request on a public submissions repository.",
+                 "bullets": ["The check covers panel samples, file checksums, formats and provenance. It does not score or rank.", "Nothing leaves this computer unless you preview the publication and confirm it."],
+                 "when": "After a run, or to check a bundle someone sent you."},
+    "sb_data_help": {"title": "Data folder", "summary": "Where each panel sample's reference.fna and truth.tsv are, for scoring on this computer.",
+                     "bullets": ["Make them once with: plasbench run 1 2 --cohort <panel cohort>.", "Samples without them are listed as not scored."]},
+    "sb_source_help": {"title": "Tool source", "summary": "Where the exact tool you ran comes from, in a form that cannot change later.",
+                       "bullets": ["commit:<hex hash of at least 7 characters>", "release:<version tag with a digit>", "container:<image>@sha256:<digest>"]},
     "ai_privacy": {"title": "AI help: free models and what is sent", "summary": "The assistant answers from PlasBench's own guides. Your question and a few guide excerpts go to the provider you chose; nothing is sent before you sign in, accept the notice and ask.",
                    "bullets": ["Free models are limited by the provider (OpenRouter: 20 requests a minute, 50 a day; 1000 a day once 10 credits were ever bought).", "A provider of a free model may keep or train on prompts under its own policy; read the model's page before sending anything sensitive.", "Commands it suggests never run by themselves: you press Run, then confirm the exact command."],
                    "when": "A model running on this computer (Ollama, LM Studio) sends nothing anywhere."},

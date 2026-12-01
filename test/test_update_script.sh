@@ -185,11 +185,15 @@ def fake_run(command, received_root, env=None):
     return 0
 
 cli.run = fake_run
+# What runs after update.sh (test_stale_false_positive.py covers it) would pip-install into this Python and write to the real HOME.
+verified = []
+cli.verify_after_upgrade = lambda received_root, *args, **kwargs: (verified.append(received_root), 0)[1]
 try:
     cli.main(["--project-root", str(root), "upgrade", "--yes"])
 except SystemExit as exc:
     assert exc.code == 0, exc.code
 assert calls == [([cli.bash_command(), "update.sh", "--yes"], root, None)], calls
+assert verified == [root], verified
 print("plasbench upgrade delegates to update.sh with --yes -> PASS")
 PY
 

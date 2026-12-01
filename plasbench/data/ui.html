@@ -902,6 +902,7 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
   <button class="nav" data-view="wizard"><svg class="ico"><use href="#i-rocket"/></svg><span class="t"><b>New benchmark</b><small>Guided, step by step</small></span></button>
   <h6>Results</h6>
   <button class="nav" data-view="runs"><svg class="ico"><use href="#i-chart"/></svg><span class="t"><b>Runs &amp; reports</b><small id="s_runs">Finding results…</small></span><span class="badge bad" id="b_runs" hidden title="Runs that failed or were interrupted since you last looked">0</span></button>
+  <button class="nav" data-view="submit"><svg class="ico"><use href="#i-check"/></svg><span class="t"><b>Submit results</b><small>Check, package, share</small></span></button>
   <button class="nav" data-view="jobs"><svg class="ico"><use href="#i-list"/></svg><span class="t"><b>Jobs</b><small id="s_jobs">Nothing running</small></span><span class="badge run" id="b_jobs" hidden></span></button>
   <h6>Tools &amp; rules</h6>
   <button class="nav" data-view="tools"><svg class="ico"><use href="#i-box"/></svg><span class="t"><b>Tools</b><small id="s_tools">Catalogue and installs</small></span></button>
@@ -1160,6 +1161,48 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
     <p>Study sets shipped with PlasBench: validate one, or benchmark it directly.</p></div></div>
    <div class="card"><div class="tablewrap"><table class="data"><thead><tr><th>Cohort</th><th>Isolates</th><th>Lock</th><th>Track</th><th></th></tr></thead><tbody id="cohtb"></tbody></table></div></div>
    <div class="card" id="cohdetail" style="margin-top:14px" hidden></div>
+  </section>
+
+  <!-- SUBMIT RESULTS ------------------------------------------------------------------------------ -->
+  <section class="view" id="v_submit" hidden>
+   <div class="vhead"><div class="ttl"><div class="crumbs">Results</div><h1>Submit results<span data-tipid="p_submit"></span></h1>
+    <p>Check a tool's results against a benchmark panel, then package or share them.</p></div></div>
+   <div class="card"><div class="hd"><h3>1. Benchmark panel</h3></div><div class="bd">
+     <div class="field"><label for="sb_panel">Panel <span class="req">*</span></label><div class="ctl"><select id="sb_panel"></select></div></div>
+     <div class="small mut" id="sb_panelnote" aria-live="polite"></div></div></div>
+   <div class="card" style="margin-top:14px"><div class="hd"><h3>2. Results</h3><div class="chips" role="tablist" aria-label="Where the bundle comes from"><button type="button" class="btn sm" data-sbmode="create" role="tab">From a finished run</button><button type="button" class="btn sec sm" data-sbmode="open" role="tab">I have a bundle</button></div></div><div class="bd">
+     <div id="sb_create">
+       <div class="field"><label for="sb_results">Results folder <span class="req">*</span></label><div class="ctl"><input type="text" id="sb_results" list="sb_runlist" placeholder="results"><datalist id="sb_runlist"></datalist><button type="button" class="btn sec sm" data-browse="sb_results" data-dir="1">Browse</button></div></div>
+       <div class="field"><label for="sb_tool">Tool <span class="req">*</span></label><div class="ctl"><select id="sb_tool"><option value="">Choose a results folder first</option></select></div></div>
+       <div class="small mut" id="sb_runnote" aria-live="polite"></div>
+       <div class="field"><label for="sb_source">Tool source <span class="req">*</span><span data-tipid="sb_source_help"></span></label><div class="ctl"><input type="text" id="sb_source" placeholder="release:v3.1.9"></div></div>
+       <div class="field"><label for="sb_license">License</label><div class="ctl"><input type="text" id="sb_license" placeholder="CC-BY-4.0 (needed to publish)"></div></div>
+       <div class="field"><label for="sb_contact">Public contact</label><div class="ctl"><input type="text" id="sb_contact" placeholder="optional; it becomes public"></div></div>
+       <details><summary>More details (optional)</summary>
+         <div class="field"><label for="sb_version">Tool version</label><div class="ctl"><input type="text" id="sb_version" placeholder="empty = the version the run recorded"></div></div>
+         <div class="field"><label for="sb_unit">Output unit</label><div class="ctl"><input type="text" id="sb_unit" placeholder="only for a tool you added yourself"></div></div>
+         <div class="field"><label for="sb_db">Databases</label><div class="ctl"><textarea id="sb_db" rows="2" placeholder="one per line: ID=version=SHA-256"></textarea></div></div>
+         <div class="field"><label for="sb_citation">Citation</label><div class="ctl"><input type="text" id="sb_citation"></div></div>
+         <div class="field"><label for="sb_out">New bundle folder</label><div class="ctl"><input type="text" id="sb_out" placeholder="empty = a new folder under submissions/"><button type="button" class="btn sec sm" data-browse="sb_out" data-dir="1">Browse</button></div></div>
+       </details>
+       <div class="row" style="margin-top:12px"><button type="button" class="btn" id="sb_make">Create and check bundle</button></div>
+     </div>
+     <div id="sb_open" hidden>
+       <div class="field"><label for="sb_manifest">submission.json <span class="req">*</span></label><div class="ctl"><input type="text" id="sb_manifest" placeholder="submissions/my-bundle/submission.json"><button type="button" class="btn sec sm" data-browse="sb_manifest" data-dir="0">Browse</button></div></div>
+       <div class="row" style="margin-top:12px"><button type="button" class="btn" id="sb_check">Check bundle</button></div>
+     </div></div></div>
+   <div class="card" style="margin-top:14px" id="sb_resultcard" hidden><div class="hd"><h3>3. Verdict</h3><span class="tag" id="sb_verdict"></span></div><div class="bd" aria-live="polite">
+     <div id="sb_summary"></div><div id="sb_issues"></div><div id="sb_warnings"></div>
+     <div class="row" style="margin-top:12px"><button type="button" class="btn sec" id="sb_json">Download report (JSON)</button><button type="button" class="btn sec" id="sb_ask">Ask AI help about this</button><button type="button" class="btn sec" id="sb_zip">Package as .zip</button></div>
+     <div class="small" id="sb_zipnote" aria-live="polite"></div>
+     <div id="sb_after" hidden>
+       <div class="field" style="margin-top:12px"><label for="sb_data">Data folder<span data-tipid="sb_data_help"></span></label><div class="ctl"><input type="text" id="sb_data" placeholder="empty = the shared data folder"><button type="button" class="btn sec sm" data-browse="sb_data" data-dir="1">Browse</button></div></div>
+       <div class="row"><button type="button" class="btn sec" id="sb_score">Score against local truth…</button><button type="button" class="btn sec" id="sb_ingest">Add to intake archive</button></div>
+       <div class="small" id="sb_ingestnote" aria-live="polite"></div></div></div></div>
+   <div class="card" style="margin-top:14px" id="sb_pubcard" hidden><div class="hd"><h3>4. Share on GitHub (optional)</h3></div><div class="bd">
+     <div class="field"><label for="sb_repo">Submissions repository</label><div class="ctl"><input type="text" id="sb_repo" placeholder="owner/name"></div></div>
+     <div class="row"><button type="button" class="btn sec" id="sb_preview">Show what would become public</button><button type="button" class="btn" id="sb_publish" hidden>Open pull request…</button></div>
+     <pre class="small" id="sb_plan" hidden style="white-space:pre-wrap;margin-top:10px"></pre></div></div>
   </section>
 
   <!-- RUNS ---------------------------------------------------------------------------------------- -->
@@ -1834,7 +1877,7 @@ const cmdText = argv => "plasbench " + argv.map(quote).join(" ");
 /* ===================================================================================================
    Navigation
    =================================================================================================== */
-const VIEWS = ["home","setup","tools","addtool","prereg","settings","workspace","git","wizard","isolates","cohorts","runs","jobs","commands","help"];
+const VIEWS = ["home","setup","tools","addtool","prereg","settings","workspace","git","wizard","isolates","cohorts","runs","submit","jobs","commands","help"];
 function go(view, sub) { location.hash = sub ? `${view}/${sub}` : view; }
 function route() {
   const [view, ...rest] = (location.hash.slice(1) || "home").split("/");
@@ -1847,7 +1890,7 @@ function route() {
   if (window.mtOnRoute) mtOnRoute(v);
   const sub = rest.join("/");
   ({home:loadHome, setup:loadSetup, tools:loadTools, addtool:loadAddTool, settings:loadSettings, prereg:loadPrereg, wizard:loadWizard,
-    workspace:loadWorkspace, git:loadGit, isolates:loadIsolates, cohorts:loadCohorts, runs:() => { if (["ongoing", "attention", "completed", "all"].includes(sub)) S.sessTab = sub; loadRuns(); }, jobs:renderJobs, commands:() => loadCommands(sub), help:() => loadHelp(sub)})[v]();
+    workspace:loadWorkspace, git:loadGit, isolates:loadIsolates, cohorts:loadCohorts, submit:loadSubmit, runs:() => { if (["ongoing", "attention", "completed", "all"].includes(sub)) S.sessTab = sub; loadRuns(); }, jobs:renderJobs, commands:() => loadCommands(sub), help:() => loadHelp(sub)})[v]();
 }
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); }
@@ -4138,6 +4181,26 @@ $("#ut_text").addEventListener("input", () => { if (!utSync) utChanged(true); })
    PAGE HELP: every page has a Help button (and F1) explaining what it is for and how to use it
    =================================================================================================== */
 const PAGE_HELP = {
+"submit": {
+"title": "Submit results",
+"what": "Checks one tool's results against a benchmark panel, packages them and, if you choose, offers them to a public submissions repository.",
+"steps": [
+"Choose the benchmark panel your run evaluated.",
+"Pick <b>From a finished run</b> (PlasBench copies the predictions and fills in checksums and run details) or <b>I have a bundle</b>.",
+"Read the verdict. Each problem has its fix; fix them all and check again.",
+"<b>Package as .zip</b> writes an archive on this computer. Sharing on GitHub is optional: preview it first, then confirm."
+],
+"tips": [
+"Accepted means complete and traceable, not scored or ranked.",
+"Anything you publish is public and permanent, including your GitHub name and commit e-mail.",
+"Every error code is explained in the guide SUBMISSION_TROUBLESHOOTING."
+],
+"cli": [
+"plasbench submission create --panel PANEL --results-dir results --tool NAME --tool-source release:TAG",
+"plasbench submission validate BUNDLE/submission.json --panel PANEL",
+"plasbench submission submit BUNDLE/submission.json --panel PANEL --dry-run"
+]
+},
 "home": {
 "title": "Overview",
 "what": "The starting point. It shows how ready this computer is, what to do next, and your latest results.",
@@ -5038,9 +5101,17 @@ async function loadWizard() {
   await getSchema(); await getCohorts(); await getTools(); await getUser(); await getWorkspace();
   // Refresh where each database is, so one installed since the window opened shows as found.
   try { S.info = await api("info"); } catch (e) { /* keep the start-up copy */ }
+  try { S.panels = (await api("submission/options")).panels; } catch (e) { S.panels = []; }
   renderWizard();
 }
 function wizRun() { return command("run"); }
+/* Versioned panel releases that were made from the chosen cohort sheet: optional; the run records which release it evaluated. */
+function wizPanels() { const W = S.wiz; return W.source === "cohort" ? (S.panels || []).filter(p => p.valid && p.cohort === W.values.cohort) : []; }
+function wizPanelCard() {
+  const rows = wizPanels(); if (!rows.length) return "";
+  return `<div class="card" style="margin-top:12px"><div class="hd"><h3>Benchmark panel</h3><span class="sub">optional</span></div><div class="bd">
+    <div class="field"><label for="w_panel">Record as${argTip("run", "panel_manifest")}</label><div class="ctl"><select id="w_panel"><option value="">no panel</option>${rows.map(p => `<option value="${esc(p.path)}"${S.wiz.values.panel_manifest === p.path ? " selected" : ""}>${esc(p.panel_id)} ${esc(p.release)} (${esc(p.task.replace(/_/g, " "))})</option>`).join("")}</select></div></div></div></div>`;
+}
 function renderWizard() {
   const W = S.wiz;
   $("#wsteps").innerHTML = WSTEPS.map(([t, d], i) => `<button class="${i === W.step ? "on" : i < W.step ? "done" : ""}" data-ws="${i}"><span class="n">${i < W.step ? icon("check") : i + 1}</span><span style="min-width:0"><b>${t}</b><small>${d}</small></span></button>`).join("");
@@ -5062,6 +5133,7 @@ function renderWizard() {
           <div class="field"><label>Local inputs only${wizTip("local_inputs")}</label><div class="ctl"><label class="switch"><input type="checkbox" id="wlocal" ${V.local_inputs ? "checked" : ""}><span></span></label></div></div>` :
         `<div class="field"><label>Community sheet</label><div class="ctl"><input type="text" id="wsheet" value="${esc(V.samples || "")}" placeholder="meta_samples.tsv"><button class="btn sec sm" data-browse="wsheet" data-dir="0">Browse</button></div></div>
          <div class="field"><label>Predictions folder${pageTip("w_predictions")}</label><div class="ctl"><input type="text" id="wpred" value="${esc(V.predictions_dir || "")}" placeholder="predictions_meta"><button class="btn sec sm" data-browse="wpred" data-dir="1">Browse</button></div></div>`}</div></div>
+      ${wizPanelCard()}
       ${W.source === "cohort" || W.source === "sheet" ? `<div class="card" style="margin-top:12px"><div class="hd"><h3>How many isolates</h3><span class="sub">optional</span></div><div class="bd">
         <div class="field"><label for="w_max_isolates">Run only${argTip("run", "max_isolates")}</label><div class="ctl"><input type="number" min="1" step="1" id="w_max_isolates" data-dest="max_isolates" value="${esc(V.max_isolates || "")}" placeholder="all" style="max-width:120px"><span class="mut small">isolates${W.source === "cohort" && cohorts.find(c => c.name === V.cohort) ? ` of ${cohorts.find(c => c.name === V.cohort).rows}` : ""}</span></div>
         </div>
@@ -5170,6 +5242,7 @@ function wizArgv() {
   delete vals.data_dir; delete vals.keep_data_in_study; delete vals.study_location;
   if (W.source !== "meta") { if (D.mode === "custom" && D.path) vals.data_dir = D.path; if (D.mode === "study") vals.keep_data_in_study = true; }
   if (SW.where === "other" && SW.location) vals.study_location = SW.location;
+  if (!wizPanels().some(p => p.path === vals.panel_manifest)) delete vals.panel_manifest;      // another cohort or source: the panel no longer applies
   const run = wizRun(), argv = buildArgv(run, vals, ["run"]);
   for (const u of V.user_tools || []) argv.push("--tool", u);
   return argv;
@@ -5202,6 +5275,7 @@ function wizSummary() {
   return [["Isolates", src + (V.max_isolates ? ` (${V.max_isolates} only, ${V.isolate_order === "file" ? "the first rows" : "balanced"})` : "")], ["Study folder", W.source === "demo" ? "results_demo (the demo's own folder)" : (S.ws?.path || "") + (S.info?.sep || "/") + (V.study || wizDefaultStudy())], ["Tools changed for this run", [...on.map(t => "+" + t), ...off.map(t => "−" + t), ...(V.user_tools || []).map(u => "+" + u + " (yours)")].join(", ") || "defaults"],
           ["Threads per tool", V.threads || "default"], ["Results folder", V.results_dir || "default (results/)"], ["Stages", (V.stages || []).join(" ") || "all"], ["Assembler", V.assembler || "default"],
           ["Downloaded data", W.source === "meta" ? "not used by the metagenomics track" : ({shared: "shared folder (default)", study: "inside the study folder (git-ignored)", custom: (S.wizData || {}).path || "another folder (choose one)"})[(S.wizData || {mode: "shared"}).mode]],
+          ["Benchmark panel", wizPanels().find(p => p.path === V.panel_manifest)?.panel_id || "none"],
           ["Study location", (S.wizStudy || {}).where === "other" ? ((S.wizStudy || {}).location || "another folder (choose one)") : "the workspace"],
           ["Open report when done", W.source === "demo" ? (V.open_report ? "yes" : "no") : W.source === "meta" ? "not for the metagenomics track" : V.open_report ? "yes" : "no"],
           ["Downloads and reliability", Object.entries(wizEnv()).map(([k, v]) => `${k}=${v}`).join(", ") || "defaults"]];
@@ -5209,7 +5283,8 @@ function wizSummary() {
 function bindWizard() {
   const W = S.wiz, V = W.values;
   $$("[name=wsrc]").forEach(r => r.onchange = () => { W.source = r.value; if (r.value === "cohort" && !V.cohort) V.cohort = S.cohorts.find(c => !c.metagenomic && !c.ledger)?.name; renderWizard(); });
-  if ($("#wcoh")) { if (!V.cohort) V.cohort = $("#wcoh").value; $("#wcoh").onchange = e => { V.cohort = e.target.value; if ($("#wstudy")) { $("#wstudy").placeholder = wizDefaultStudy(); $("#wstudyhelp").textContent = studyWhere(); } }; }
+  if ($("#w_panel")) $("#w_panel").onchange = e => { V.panel_manifest = e.target.value; };
+  if ($("#wcoh")) { if (!V.cohort) V.cohort = $("#wcoh").value; $("#wcoh").onchange = e => { V.cohort = e.target.value; V.panel_manifest = ""; setTimeout(renderWizard); if ($("#wstudy")) { $("#wstudy").placeholder = wizDefaultStudy(); $("#wstudyhelp").textContent = studyWhere(); } }; }
   if ($("#wsheet")) $("#wsheet").oninput = e => { V.samples = e.target.value; if ($("#wstudy")) { $("#wstudy").placeholder = wizDefaultStudy(); $("#wstudyhelp").textContent = studyWhere(); } };
   if ($("#wstudy")) $("#wstudy").oninput = e => { V.study = e.target.value.trim(); $("#wstudyhelp").textContent = studyWhere(); };
   if ($("#wpred")) $("#wpred").oninput = e => V.predictions_dir = e.target.value;
@@ -5515,6 +5590,92 @@ async function loadCohorts() {
     <td style="text-align:right;white-space:nowrap"><button class="btn sec sm" onclick="cohortInfo(${jsq(c.name)})">${icon("info")}Details</button> ${c.selection ? `<button class="btn sec sm" onclick="selectionReport(${jsq(c.name)})">Selection report</button> ` : ""}${c.metagenomic ? "" : `<button class="btn sec sm" data-run="${dattr(["validate-cohort", "--samples", c.path])}" data-label="Validate ${esc(c.name)}">Validate</button>
       ${c.ledger ? "" : `<button class="btn sec sm" onclick="benchCohort(${jsq(c.name)})">${icon("play")}Benchmark</button>`}`}</td></tr>`).join("");
 }
+/* ---- Submit results (plasbench/submission_api.py): panel -> bundle -> verdict with fixes -> package -> publication preview. Publishing is an ordinary job. ---- */
+const SB = {mode: "create", opts: null, last: null, argv: null};
+async function loadSubmit() {
+  sbMode(SB.mode);
+  try {
+    const [opts, runs] = await Promise.all([api("submission/options"), getRuns()]);
+    SB.opts = opts;
+    const keep = $("#sb_panel").value;
+    $("#sb_panel").innerHTML = `<option value="">Choose a panel…</option>` + opts.panels.map(p => `<option value="${esc(p.path)}"${p.valid ? "" : " disabled"}>${esc(p.panel_id)} ${esc(p.release)} (${esc(p.task.replace(/_/g, " "))}, ${p.samples} samples)${p.valid ? "" : " - not valid"}</option>`).join("");
+    $("#sb_panel").value = keep;
+    $("#sb_runlist").innerHTML = runs.map(r => `<option value="${esc(r.path || r.folder || "")}"></option>`).join("");
+    if (!$("#sb_repo").value) $("#sb_repo").value = opts.repo || "";
+    sbPanelNote();
+  } catch (e) { toast(e.message, "bad"); }
+}
+function sbPanelNote() {
+  const p = SB.opts?.panels.find(x => x.path === $("#sb_panel").value), bad = SB.opts?.panels.filter(x => !x.valid) || [];
+  $("#sb_panelnote").textContent = p ? `${p.title} · ${p.track.replace(/_/g, " ")}` : bad.length ? `${bad.length} release(s) cannot be used: ${bad[0].errors[0] || "invalid"}. Check with plasbench panels validate.` : "";
+}
+function sbMode(mode) {
+  SB.mode = mode; $("#sb_create").hidden = mode !== "create"; $("#sb_open").hidden = mode !== "open";
+  $$("[data-sbmode]").forEach(b => { const on = b.dataset.sbmode === mode; b.classList.toggle("sec", !on); b.setAttribute("aria-selected", String(on)); });
+}
+async function sbRunTools() {
+  const folder = $("#sb_results").value.trim(), sel = $("#sb_tool"), note = $("#sb_runnote");
+  note.textContent = "";
+  if (!folder) { sel.innerHTML = `<option value="">Choose a results folder first</option>`; return; }
+  try {
+    const r = await api("submission/run?results=" + encodeURIComponent(folder));
+    if (folder !== $("#sb_results").value.trim()) return;
+    sel.innerHTML = `<option value="">Choose a tool…</option>` + r.tools.map(t => `<option value="${esc(t.tool)}">${esc(t.tool)}${t.version ? " " + esc(t.version) : ""} (${t.completed} of ${t.samples} samples completed)</option>`).join("");
+    note.textContent = r.panel_id ? `This run declared panel ${r.panel_id} ${r.release}.` : "This run declared no panel: samples are matched by ID only.";
+  } catch (e) { sel.innerHTML = `<option value="">No tools found</option>`; note.textContent = e.message; }
+}
+async function sbAct(button, what, body) {
+  if (!$("#sb_panel").value) { toast("Choose a panel first", "bad"); $("#sb_panel").focus(); return null; }
+  button.disabled = true;
+  try { return await api("submission/" + what, {panel: $("#sb_panel").value, ...body}); }
+  catch (e) { toast(e.message, "bad"); sbError(e.message); return null; }
+  finally { button.disabled = false; }
+}
+function sbError(message) {
+  SB.last = null; $("#sb_resultcard").hidden = false; $("#sb_pubcard").hidden = true;
+  $("#sb_verdict").className = "tag warn"; $("#sb_verdict").textContent = "Could not check";
+  $("#sb_summary").innerHTML = `<div class="note bad" style="white-space:pre-wrap">${esc(message)}</div>`; $("#sb_issues").innerHTML = ""; $("#sb_warnings").innerHTML = "";
+  ["#sb_json", "#sb_ask", "#sb_zip", "#sb_after"].forEach(id => $(id).hidden = true); $("#sb_zipnote").textContent = "";
+}
+function sbShow(done) {
+  const r = done.report; SB.last = done; SB.argv = null;
+  $("#sb_resultcard").hidden = false; $("#sb_pubcard").hidden = !r.valid; $("#sb_publish").hidden = true; $("#sb_plan").hidden = true; $("#sb_zipnote").textContent = "";
+  $("#sb_verdict").className = "tag " + (r.valid ? "ok" : "warn"); $("#sb_verdict").textContent = r.valid ? "Accepted" : `Rejected: ${r.issues.length} problem(s)`;
+  $("#sb_summary").innerHTML = `<p>${r.valid ? "The bundle is complete and traceable. It is not scored or ranked." : "Fix each problem below, then check again."}</p><p class="mut small">${esc(done.manifest)}</p>`
+    + (done.notes || []).map(n => `<div class="note info">${esc(n)}</div>`).join("");
+  $("#sb_issues").innerHTML = r.issues.length ? `<div class="tablewrap"><table class="data"><thead><tr><th>Problem</th><th>How to fix it</th></tr></thead><tbody>` + r.issues.map(i => `<tr><td>${esc(i.message)}<div class="mut small"><code>${esc(i.code)}</code></div></td><td>${esc(i.fix)}</td></tr>`).join("") + `</tbody></table></div>` : "";
+  $("#sb_warnings").innerHTML = (r.warnings || []).length ? `<details><summary>${r.warnings.length} warning(s)</summary><ul class="flow">${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>` : "";
+  $("#sb_json").hidden = false; $("#sb_ask").hidden = r.valid || $("#aibtn").hidden; $("#sb_zip").hidden = !r.valid; $("#sb_after").hidden = !r.valid; $("#sb_ingestnote").textContent = "";
+  $("#sb_resultcard").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+$("#sb_panel").onchange = () => { sbPanelNote(); $("#sb_resultcard").hidden = true; $("#sb_pubcard").hidden = true; };
+$("#sb_results").onchange = sbRunTools;
+$$("[data-sbmode]").forEach(b => b.onclick = () => sbMode(b.dataset.sbmode));
+$("#sb_make").onclick = async e => {
+  const done = await sbAct(e.currentTarget, "create", {results: $("#sb_results").value, tool: $("#sb_tool").value, tool_source: $("#sb_source").value, tool_version: $("#sb_version").value,
+    output_unit: $("#sb_unit").value, license: $("#sb_license").value, contact: $("#sb_contact").value, citation: $("#sb_citation").value, databases: $("#sb_db").value, out: $("#sb_out").value});
+  if (done) { sbShow(done); $("#sb_manifest").value = done.manifest; }
+};
+$("#sb_check").onclick = async e => { const done = await sbAct(e.currentTarget, "validate", {manifest: $("#sb_manifest").value}); if (done) sbShow(done); };
+$("#sb_json").onclick = () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(SB.last.report, null, 2) + "\n"], {type: "application/json"}));
+  a.download = "validation.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("#sb_ask").onclick = () => {      // fills the question; the person reads it and sends it (nothing is sent from here)
+  const codes = SB.last.report.issues.slice(0, 8).map(i => `${i.code}: ${i.message}`).join("; ");
+  setAiDrawer(true); const box = $("#ai_in"); box.value = `My submission bundle was rejected. How do I fix these? ${codes}`.replace(/(?:[A-Za-z]:\\|\/(?:home|Users|mnt)\/)\S+/g, "<local path>").slice(0, 1500); aiFit(); box.focus();
+};
+$("#sb_zip").onclick = async e => { const done = await sbAct(e.currentTarget, "package", {manifest: SB.last.manifest}); if (done) $("#sb_zipnote").textContent = `Wrote ${done.archive} (${done.files.length} files, SHA-256 ${done.sha256}). Nothing was sent.`; };
+$("#sb_score").onclick = async e => { const done = await sbAct(e.currentTarget, "score", {manifest: SB.last.manifest, data_dir: $("#sb_data").value}); if (done) confirmRun(done.argv, "Score the submission against local truth"); };
+$("#sb_ingest").onclick = async e => { const done = await sbAct(e.currentTarget, "ingest", {manifest: SB.last.manifest}); if (done) $("#sb_ingestnote").textContent = `${done.state === "ingested" ? "Added" : "Already there"}: ${done.folder} (read-only).`; };
+$("#sb_preview").onclick = async e => {
+  const done = await sbAct(e.currentTarget, "preview", {manifest: SB.last.manifest, repo: $("#sb_repo").value});
+  $("#sb_publish").hidden = !done; $("#sb_plan").hidden = !done; SB.argv = done ? done.argv : null;
+  if (done) $("#sb_plan").textContent = done.text;
+};
+$("#sb_repo").oninput = () => { SB.argv = null; $("#sb_publish").hidden = true; $("#sb_plan").hidden = true; };
+$("#sb_publish").onclick = () => { if (SB.argv) confirmRun(SB.argv, "Publish the submission (a public pull request)"); };
+
 /* cohort details: what is in it, from the sheet, its lock and cohorts/README.md (nothing is downloaded) */
 const NCBI = [[/^GC[AF]_\d+\.\d+$/, "https://www.ncbi.nlm.nih.gov/datasets/genome/"], [/^[SED]RR\d+$/, "https://www.ncbi.nlm.nih.gov/sra/"],
               [/^PRJ[A-Z]+\d+$/, "https://www.ncbi.nlm.nih.gov/bioproject/"], [/^SAM[A-Z]+\d+$/, "https://www.ncbi.nlm.nih.gov/biosample/"]];

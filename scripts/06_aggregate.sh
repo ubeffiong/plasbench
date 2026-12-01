@@ -459,6 +459,9 @@ python3 "$HERE/../python/write_manifest.py" \
 # The `resources` section of the manifest: the final memory/threads/mode per tool and isolate and every automatic adjustment (AUTO_RESOURCES), so the results state exactly what ran.
 python3 -I "$HERE/../python/resource_adapt.py" manifest --table "$RESULTS_DIR/resource_profile.tsv" --manifest "$RESULTS_DIR/run_manifest.json" --events "$RESULTS_DIR/run_events.jsonl" </dev/null \
     || warn "could not add the resources section to run_manifest.json"
+# The panel's run card, per-stratum table and download digests, from the run folder alone (python/panel_report.py). Writes nothing without a panel.
+python3 "$HERE/../python/panel_report.py" --results-dir "$RESULTS_DIR" \
+    || warn "the panel summary was not written; the report says the panel results are unavailable"
 
 # Optional MultiQC companion over the fastp (and QUAST) outputs (MULTIQC_REPORT: auto runs it only when multiqc is installed). It never fails the run: a problem is a
 # warning event and a note in the report's QC panel, which links to results/multiqc/multiqc_report.html when it exists.
@@ -490,6 +493,7 @@ python3 "$HERE/../python/build_html_report.py" \
     --truth-label-audit "$RESULTS_DIR/benchmark.truth_label_audit.tsv" \
     --truth-marker-overlap "$RESULTS_DIR/benchmark.truth_marker_overlap.tsv" \
     --truth-exclusion-sensitivity "$RESULTS_DIR/benchmark.truth_exclusion_sensitivity.tsv" \
+    --truth-exclusion-reconstruction "$RESULTS_DIR/benchmark.truth_exclusion_sensitivity_reconstruction.tsv" \
     --dataset-features "$RESULTS_DIR/benchmark.dataset_features.tsv" \
     --stratified "$RESULTS_DIR/benchmark.stratified.tsv" \
     --orthogonal-summary "$RESULTS_DIR/orthogonal_validation.summary.json" \

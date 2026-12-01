@@ -4651,7 +4651,12 @@ swept across every threshold. It never replaces F1 and never changes it — see
 ## 9. Reproducibility notes
 
 - Regenerate the explicit lock with `bash env/lock_environment.sh`; do not overwrite it with `conda env export`.
-- Record tool versions per run (add `--version` calls to a manifest — a nice sprint task).
+- Runs record tool versions, settings, database identity, input checksums, and execution details in `run_manifest.json`.
+- Versioned public benchmark panels and the external submission bundle contract are documented in
+  [docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md](docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md); inspect them with `plasbench panels validate`, and create, check, package or share a result bundle with `plasbench submission` (or the **Submit results** page of `plasbench ui`).
+- The external benchmark program (protocol decisions, baselines, exposure audit, release gate and rehearsal) is under
+  `plasbench benchmark`; see [docs/EXTERNAL_BENCHMARK_PROTOCOL.md](docs/EXTERNAL_BENCHMARK_PROTOCOL.md).
+- Binning metric review state is separate from metric definitions and is available with `plasbench metric-audit list`; see [docs/METRIC_AUDIT.md](docs/METRIC_AUDIT.md).
 - Deposit your curated sample sheet + truth tables on **Zenodo** for a citable dataset —
   this is the actual publishable artifact PlasBench asks for.
 

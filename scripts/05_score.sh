@@ -46,7 +46,8 @@ warn_resource_oversubscription "stage 5 (scoring)" "$MAX_PARALLEL_SAMPLES" "$SCO
 
 SCORES="$RESULTS_DIR/scores.tsv"
 SCORE_FAILURES="$RESULTS_DIR/score_failures.tsv"
-CAPABILITIES="$PROJECT_ROOT/config/tool_capabilities.tsv"
+# PLASBENCH_CAPABILITIES: `plasbench submission score` adds the submitted tool to a copy of the registry.
+CAPABILITIES="${PLASBENCH_CAPABILITIES:-$PROJECT_ROOT/config/tool_capabilities.tsv}"
 [[ -s "$CAPABILITIES" ]] || die "tool capability registry missing: $CAPABILITIES"
 reset_shard_dir "score"
 reset_shard_dir "score_failures"

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:plasbench:schema:benchmark-submission:1.0",
+  "title": "PlasBench benchmark submission manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "submission_id", "panel_id", "panel_release", "task", "analysis_track", "evaluation", "tool", "parameters", "databases", "runtime_environment", "submitted_at", "results"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "submission_id": {"type": "string", "minLength": 1},
+    "panel_id": {"type": "string", "minLength": 1},
+    "panel_release": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"},
+    "task": {"enum": ["binning_reconstruction", "sequence_reassembly", "classification"]},
+    "analysis_track": {"enum": ["short_read", "long_read", "hybrid"]},
+    "evaluation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["selection_rule", "sample_ids"],
+      "properties": {"selection_rule": {"type": "string", "minLength": 1}, "sample_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}}
+    },
+    "tool": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tool_id", "version", "source", "output_unit"],
+      "properties": {"tool_id": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1}, "source": {"type": "string", "pattern": "^(commit:[0-9a-fA-F]{7,64}|release:[A-Za-z0-9._+/-]*[0-9][A-Za-z0-9._+/-]*|container:\\S+@sha256:[0-9a-fA-F]{64})$"}, "output_unit": {"type": "string", "minLength": 1}, "validation_evidence": {"type": "string"}}
+    },
+    "parameters": {"type": "object"},
+    "databases": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["database_id", "version", "sha256"], "properties": {"database_id": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}},
+    "runtime_environment": {"type": "object", "additionalProperties": true, "required": ["os", "python"], "properties": {"os": {"type": "string", "minLength": 1}, "python": {"type": "string", "minLength": 1}, "container_image": {"type": ["string", "null"]}, "container_digest": {"type": ["string", "null"]}}, "anyOf": [{"required": ["container_digest"]}, {"required": ["container_image"]}]},
+    "submitted_at": {"type": "string", "format": "date-time"},
+    "results": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/result"}},
+    "citation": {"type": "string", "minLength": 1},
+    "contact": {"type": "string", "minLength": 1},
+    "license": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sample_id", "status", "outputs"],
+      "properties": {
+        "sample_id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["completed", "failed", "skipped", "not_applicable"]},
+        "reason": {"type": "string"},
+        "outputs": {"type": "array", "items": {"$ref": "#/$defs/output"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"enum": ["failed", "skipped", "not_applicable"]}}, "required": ["status"]}, "then": {"required": ["reason"]}},
+        {"if": {"properties": {"status": {"const": "completed"}}, "required": ["status"]}, "then": {"properties": {"outputs": {"minItems": 1}}}}
+      ]
+    },
+    "output": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "role", "media_type", "producer", "sha256", "size_bytes"],
+      "properties": {"path": {"type": "string", "minLength": 1}, "role": {"type": "string", "minLength": 1}, "media_type": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "size_bytes": {"type": "integer", "minimum": 0}, "producer": {"type": "string", "minLength": 1}, "empty_prediction": {"type": "boolean"}}
+    }
+  }
+}

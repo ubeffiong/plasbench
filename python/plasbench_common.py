@@ -610,16 +610,18 @@ _NETCHECK = []
 
 
 def netcheck_module():
-    """plasbench/netcheck.py as a module, or None when it cannot be found (a stripped-down copy of the scripts)."""
+    """plasbench/netcheck.py as a module, or None when it cannot be found (a stripped-down copy of the scripts).
+
+    Imported as part of its package, not by file path: it asks plasbench.roots where the folder is, and a by-path load broke that import and
+    silently switched every script's offline check off."""
     if not _NETCHECK:
         module = None
         try:
-            import importlib.util
-            path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plasbench", "netcheck.py")
-            spec = importlib.util.spec_from_file_location("plasbench_netcheck_by_path", path)
-            module = importlib.util.module_from_spec(spec)
-            sys.modules["plasbench_netcheck_by_path"] = module     # dataclass-free, but keeps pickling and repeated loads sane
-            spec.loader.exec_module(module)
+            import importlib
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if root not in sys.path:
+                sys.path.insert(0, root)
+            module = importlib.import_module("plasbench.netcheck")
         except Exception:  # noqa: BLE001 - the check is a courtesy; a script still runs without it
             module = None
         _NETCHECK.append(module)
