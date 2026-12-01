@@ -155,7 +155,7 @@ with tempfile.TemporaryDirectory(prefix="support_tools_") as tmp:
         check("an absent tool is missing", got["quast"]["state"] == "missing")
         check("found path and location are reported", got["fastp"]["found_path"].startswith(bindir) and got["fastp"]["location"])
         check("summary counts add up", doc_["summary"]["total"] == 7 and doc_["summary"]["ok"] == 4 and doc_["summary"]["broken"] == 2 and doc_["summary"]["missing"] == 1, doc_["summary"])
-        check("needed_but_missing names what the settings need", "minimap2" not in doc_["summary"]["needed_but_missing"] and "quast" not in doc_["summary"]["needed_but_missing"])
+        check("needed_but_missing names what the settings need (the broken required tool, not the optional absent one)", "minimap2" in doc_["summary"]["needed_but_missing"] and "quast" not in doc_["summary"]["needed_but_missing"], doc_["summary"])
         json.dumps(doc_)
         record = st.show("multiqc", ROOT, env, extra_dirs=[])
         check("show returns the full record with live status", record["status"]["state"] == "ok" and record["verify_command"] == "multiqc --version" and record["settings"] == ["MULTIQC_REPORT"])
