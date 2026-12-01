@@ -2465,6 +2465,15 @@ def make_handler(project: Project, jobs: Jobs):
             if route.startswith("submission/"):   # Submit results page (plasbench/submission_api.py)
                 from . import submission_api
                 return self.jsend(200, submission_api.get(project.root, route, q))
+            if route == "batches":     # the Batches panel: `plasbench batches status` for one study (read-only; the name is validated and resolved by studies.study_path)
+                from . import batching, studies
+                try:
+                    folder = studies.study_path(project.root, q.get("study", ""))
+                except ValueError as exc:
+                    return self.jsend(400, {"error": str(exc)})
+                if not folder.is_dir():
+                    return self.jsend(200, {"plan": None, "batches": [], "dir": "", "study": folder.name})
+                return self.jsend(200, dict(batching.status(folder / "batches"), study=folder.name))
             if route == "cohorts/info":
                 from . import cohort_info
                 return self.jsend(200, cohort_info.info(project.root, q.get("name", "")))

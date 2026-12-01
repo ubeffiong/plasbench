@@ -2498,6 +2498,15 @@ written next to the results and used for the run. In the window, **New benchmark
 many isolates*. If N is larger than the cohort, all of it runs. A sheet with no `organism` column has nothing to
 balance on and is read in file order.
 
+**Run a large cohort in batches.** `--batch-size N` cuts the cohort into batches of N isolates, runs them one after another, and builds one
+consolidated leaderboard and report. [`docs/BATCHES.md`](docs/BATCHES.md) explains plan, resume and merging results from several computers:
+
+```bash
+plasbench run --cohort public-v4 --batch-size 1000 --cleanup-after-batch reads --all-batches   # 8 batches, then one report
+plasbench batches status --study public-v4
+plasbench batches consolidate --study public-v4 --from /other/computer/batches
+```
+
 #### Metagenomic community workflow
 
 This is a **separate** workflow for mixed communities, including wastewater,

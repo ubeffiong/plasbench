@@ -14,7 +14,7 @@ import time
 import webbrowser
 from pathlib import Path
 
-from . import __version__, roots
+from . import __version__, batching, roots
 
 
 STAGE_HELP = """stage numbers: 0=setup, 1=download, 2=truth, 3=assemble,
@@ -1381,6 +1381,8 @@ def build_parser():
                                    "show what would become public and ask before opening a pull request.")
     submit_group.add_argument("--submit-yes", action="store_true", help="With --submit-profile: publish without asking, for an unattended run.")
     add_run_options(report_parser)
+    batching.add_batch_options(run_parser)
+    batching.add_batches_parser(sub)
     run_parser.add_argument("-m", "--mode", choices=("isolate", "metagenomics", "meta", "beta"), default="isolate",
                             help="Workflow mode (default: isolate). With --cohort bmock12, meta materializes/reuses the bundled physical control before scoring normalized community outputs.")
     run_parser.add_argument("-p", "--predictions-dir", type=Path,
@@ -1494,6 +1496,9 @@ def scan_isolates_command(args, root):
 
 
 def main(argv=None):
+    plan_argv = batching.rewrite_plan_argv(sys.argv[1:] if argv is None else argv)
+    if plan_argv is not None:
+        argv = plan_argv
     parser = build_parser()
     args = parser.parse_args(argv)
     # Keep accepted shorthand spellings out of downstream control flow and
@@ -1565,6 +1570,10 @@ def main(argv=None):
                             + (["--no-desktop"] if args.no_desktop else []))
     if args.command == "scan-isolates":
         raise SystemExit(scan_isolates_command(args, root))
+    if args.command == "batches":
+        if args.batches_command == "plan":
+            parser.error("use: plasbench batches plan --cohort NAME --batch-size N")
+        raise SystemExit(batching.batches_command(args, root, parser))
     if args.command == "demo":
         code = run([bash_command(), "test/run_demo.sh"], root)
     elif args.command == "open-report":
@@ -2118,6 +2127,7 @@ def main(argv=None):
         # Every run keeps what it produces in its own study folder (plasbench/studies.py); downloads stay shared.
         # `report` uses a study only when named, so `report --results-dir DIR` and the old layout keep working.
         study_tmp = None
+        study_folder = None
         # An explicit RESULTS_DIR in the environment (a script, a container) is honoured like --results-dir.
         explicit_results = bool(os.environ.get("RESULTS_DIR")) and not args.study
         if not args.results_dir and not explicit_results and (args.study or args.command == "run"):
@@ -2140,6 +2150,7 @@ def main(argv=None):
             if args.command == "run" and data_note:
                 print(f"[plasbench] {data_note}")
             args.results_dir = folder / "results"
+            study_folder = folder
             if not args.log_dir:
                 args.log_dir = folder / "logs"
             study_tmp = (folder / "tmp").resolve().as_posix()
@@ -2176,6 +2187,12 @@ def main(argv=None):
                       f"isolates of {Path(source_sheet).name}, {how} (copy: {limited.path})")
             else:
                 print(f"[plasbench] --max-isolates {args.max_isolates}: {Path(source_sheet).name} has only {limited.total}; running all of them")
+        if args.command == "run" and batching.wants_batches(args):
+            # Batched run (plasbench/batching.py): the sheet, filters and limits above have produced the isolates to cut into batches; each batch re-runs this command in its own results folder.
+            raise SystemExit(batching.command_run(
+                args, parser, root, argv or sys.argv[1:], study_folder,
+                args.samples or Path(os.environ.get("SAMPLE_SHEET") or root / "config" / "accessions.tsv"),
+                args.results_dir or Path(os.environ.get("RESULTS_DIR") or root / "results"), args.data_dir, study_tmp))
         env = {}
         if getattr(args, "submit_profile", None) or getattr(args, "submit_yes", False):
             # checked before the run starts: hours later is too late to learn the profile was unusable
