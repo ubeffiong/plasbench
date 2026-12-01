@@ -1553,7 +1553,7 @@ is what you repeat for each study.
 |---|---|---|---|
 | CPU | 4 cores | 8–16 cores | Assembly and BLAST dominate the run |
 | RAM | 8 GB | 16–32 GB | SPAdes scales with **read count**. A 250× isolate needed **7.8 GB** for k-mer counting alone and failed under a 7 GB cap |
-| Free disk | 30 GB | 60–100 GB | ~630 MB per isolate, plus 2.9 GB MOB-suite and 2.7 GB Platon databases |
+| Free disk | 30 GB | 60–100 GB | ~630 MB per isolate (mostly reads and intermediates that `plasbench clean --policy reads` removes once an isolate is finished, see docs/CLEANUP.md), plus 2.9 GB MOB-suite and 2.7 GB Platon databases |
 | Internet | required for steps 3, 7, 8, 10 | | Scoring itself is offline |
 
 **Time.** Steps 1–9 take 1–3 hours, mostly downloading. After that, budget roughly
@@ -3208,6 +3208,19 @@ for a real-world result. See
 for the full column reference.
 
 ---
+
+### 4.3b Free disk space
+
+Reads, trimmed reads and tool work folders are only needed to re-run something. Look, then clean (a dry run unless you add `--apply`):
+
+```bash
+plasbench disk-usage --study my-cohort                    # read-only: sizes per category and what each policy frees
+plasbench clean --study my-cohort --policy reads          # dry run: shows the plan, deletes nothing
+plasbench clean --study my-cohort --policy reads --apply  # asks you to type yes after the byte total
+plasbench run --cohort my-cohort --cleanup reads          # clean after the whole run succeeds
+```
+
+Policies: `minimal` (download leftovers, tool output folders), `reads` (also raw and trimmed reads), `aggressive` (also assembler work folders and old logs). Predictions, scores, truth, contigs and the reference are never deleted, and only isolates with complete results are touched. See [docs/CLEANUP.md](docs/CLEANUP.md).
 
 ### 4.3 Run the study
 

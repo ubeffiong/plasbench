@@ -1,0 +1,38 @@
+# PlasBench storage catalogue: what `plasbench clean` and `plasbench disk-usage` may touch. Read by plasbench/cleanup.py; the first row that matches a file wins.
+# root: data = DATA_DIR/<sample>/, results = RESULTS_DIR/<sample>/, logs = the study's logs folder (files named <sample>.*), study = the study folder.
+# pattern: globs relative to that folder, '|' separates alternatives, '*' stays within one folder level, '**' crosses folders, a trailing '/' matches folders only; <tooldir> = a folder named after a tool that has a pred_<tool>.* or .<tool>.complete next to it.
+# condition: downloaded (the file is in downloads.sha256 or the isolate has an ENA provenance record), long_fetched (the sheet names a long_read_sra_run), tooldir, older_logs, stale (over a day old). A row whose condition fails is skipped, so a later row decides.
+# protected: yes = never deletable by any option. policies: which of minimal, reads, aggressive include the category (- = only with --what).
+category	root	pattern	condition	protected	policies	description	needed_again_for
+state_markers	data	.plasbench_cleaned.json		yes	-	Bookkeeping: the record `plasbench clean` keeps, finished-step markers (.fastp.complete, .assembly_selected, .qc_rejected) and finished-tool markers with their reuse fingerprints.	Telling the pipeline that missing reads were removed on purpose.
+state_markers	data	.*		yes	-	Hidden marker files the pipeline uses to know a step finished (.fastp.complete, .assembly_selected, .qc_rejected, ...).	Skipping finished steps on a re-run.
+tool_intermediates	data	truth_reads.bam|truth_reads.bam.bai		no	minimal,reads,aggressive	Temporary working files: each tool's own output folder (<tool>/, <tool>_in/), minimap2 indexes and read alignments. Predictions are copied out to pred_<tool>.* and kept.	Re-deriving the depth anomaly tables; made again when needed.
+truth	data	truth*		yes	-	The truth tables (truth.tsv, truth_amr.tsv, truth_circular.tsv, truth_features.tsv, truth_proteins.tsv, depth and repeat tables).	Scoring every tool, now or later.
+truth	data	observed_*		yes	-	Depth and read-quality measurements taken from the reads for the report.	The report's read panels.
+truth	data	label_schemes.tsv|annotation_provenance.json|simulation_provenance.json|stage2_timing.tsv		yes	-	Truth label schemes and provenance records.	Scoring and the report's provenance panel.
+reference	data	reference*		yes	-	The truth genome (reference.fna, reference.full.fna).	Re-scoring or re-deriving the truth.
+reference	data	sequence_report.jsonl|assembly_data_report.jsonl		yes	-	NCBI's records of the truth assembly.	Rebuilding the truth labels.
+download_manifest	data	downloads.sha256|downloads.stat|*.ena_provenance.json		yes	-	Checksums and provenance of the downloaded files (small).	Proving which reads were used and checking them if they are fetched again.
+qc_reports	data	fastp.json|fastp.html		yes	-	The trimming report of each isolate (small).	The report's read-QC panel.
+contigs	data	contigs.fasta|assembly_graph.gfa|contigs_vs_ref.paf|difficulty_features.tsv		yes	-	The assembly the tools ran on (contigs and graph).	Running another tool or re-running one, re-scoring.
+contigs	data	assemblies/*/contigs.fasta|assemblies/*/assembly_graph.gfa		yes	-	Alternative assemblies kept as candidates.	Assembly selection and re-running tools on a chosen assembly.
+derived_tables	data	contig_labels*|plasmid_assembly_coverage.tsv|assembly_stats.tsv|structural_*.tsv|assembly_candidates.tsv		yes	-	Tables derived from truth and contigs.	Scoring and the report.
+derived_tables	data	visualization/		yes	-	Data the report's drilldown draws.	The report.
+derived_tables	data	*.tsv|*.json|*.paf|*.fasta|*.fna|*.gfa|*.md|*.html|*.txt		yes	-	Other small tables and records in an isolate's data folder.	The report and re-scoring.
+long_reads	data	long_reads.fastq.gz|long_reads.fastq|*.long.fastq.gz|*.long.fastq	long_fetched	no	reads,aggressive	Long reads PlasBench downloaded itself (self-assembled hybrid truth only).	Re-building the self-assembled truth or running long-read tools again (downloaded again for free).
+local_reads	data	long_reads.fastq.gz|long_reads.fastq|*.long.fastq.gz|*.long.fastq		yes	-	Long reads YOU staged: PlasBench cannot download them again, so they are never deleted.	Everything long-read.
+trimmed_reads	data	*.trim.fastq.gz|*.trim.fastq		no	reads,aggressive	Reads after fastp trimming (<run>_1.trim.fastq.gz, <run>_2.trim.fastq.gz), made by the pipeline.	Re-assembling, or running a tool that reads the reads (plasmidSPAdes) again; re-made from the raw reads.
+download_leftovers	data	*.part|*.part.state|*.prefix.part|*.cap.part|*.tmp|*.partial|*.partial.fastq.gz|*.sra|*.sralite|*.vdbcache|ncbi.zip|ncbi/|[SED]RR[0-9]*/|fasterq.tmp.*/|contigs.fasta.partial|assembly_graph.gfa.partial		no	minimal,reads,aggressive	Unfinished or temporary download and trimming files: .part chunks and their state files, SRA prefetch caches, the NCBI datasets bundle.	Nothing: they are leftovers; a download that needs them starts again.
+raw_reads	data	*.fastq.gz|*.fastq|*.fq.gz|*.fq	downloaded	no	reads,aggressive	The downloaded short reads (<run>_1.fastq.gz, <run>_2.fastq.gz). Usually the biggest files.	Re-assembling, changing assembler or trimming settings, tools that read the reads; PlasBench downloads them again when needed.
+local_reads	data	*.fastq.gz|*.fastq|*.fq.gz|*.fq		yes	-	Reads YOU staged by hand (not in the download manifest): PlasBench cannot fetch them again, so they are never deleted.	Everything.
+assembly_intermediates	data	assembly/|assemblies/*/work/		no	aggressive	The assembler's working folder (SPAdes or Unicycler: corrected reads, k-mer graphs, scaffolds, logs). The final contigs are kept elsewhere.	Re-running the assembler produces it again; nothing else reads it.
+tool_intermediates	data	truth_reads.bam|truth_reads.bam.bai|*.mmi|*.bam|*.bam.bai|*.sam		no	minimal,reads,aggressive	Mapping files made while building the truth (read alignments, minimap2 indexes).	Re-deriving the depth tables; made again when needed.
+state_markers	results	.*.complete|.*.adapter.err		yes	-	Finished-tool markers with the reuse fingerprint inside.	Reusing a finished tool run instead of running it again.
+tool_intermediates	results	.reference.*.mmi|*.mmi		no	minimal,reads,aggressive	minimap2 index of the reference, rebuilt on demand.	Scoring again (made again automatically).
+state_markers	results	.*		yes	-	Hidden marker files.	Skipping finished steps.
+predictions	results	pred_*		yes	-	The predictions of every tool (pred_<tool>.plasmid.fasta, bins, candidates, scores).	Everything: this is what is being benchmarked.
+scores	results	*.tsv|*.json|*.paf|*.fasta|*.fna|*.md|*.html|*.txt		yes	-	Per-tool score tables, alignments and records of this isolate.	The leaderboard, the report and its drilldown.
+scores	results	visualization/|selected_candidate/		yes	-	Report drilldown data and the chosen candidate.	The report.
+tool_intermediates	results	<tooldir>/|<tooldir>_*/	tooldir	no	minimal,reads,aggressive	Each tool's own output folder (<tool>/, <tool>_in/ ...). The prediction itself is copied out to pred_<tool>.* and is kept.	Re-running that tool re-creates it.
+logs	logs	<sample>.*	older_logs	no	aggressive	Per-isolate tool and stage logs in the study's logs folder, older than --log-days (default 14).	Diagnosing a problem with that run.
+download_leftovers	study	tmp/.run.*/|tmp/.pb_missing.*|logs/recovered_shards/	stale	no	minimal,reads,aggressive	Temporary folders of runs that ended (older than a day).	Nothing.
