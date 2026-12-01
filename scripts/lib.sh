@@ -218,31 +218,82 @@ slow_step_note() {   # slow_step_note DESCRIPTION ELAPSED TYPICAL
     run_event slow_step "what=$what" "elapsed=$elapsed" "typical=$typical" "factor=${STEP_SLOW_FACTOR:-3}"
 }
 
+# ---- portable file helpers (GNU coreutils, BSD/macOS and busybox differ) ------------------------------------------------------------
+# pb_file_size FILE: size in bytes (0 when unreadable). pb_file_mtime FILE: modification time, epoch seconds (empty when unknown).
+pb_file_size() { stat -c %s "$1" 2>/dev/null || stat -f %z "$1" 2>/dev/null || wc -c < "$1" 2>/dev/null | tr -d '[:space:]' || echo 0; }
+pb_file_mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || true; }
+# pb_file_sig FILE: "size:mtime", the cheap identity used by the reuse fingerprints ("unknown" when neither stat flavour works).
+pb_file_sig() {
+    local sig
+    sig="$(stat -c '%s:%Y' "$1" 2>/dev/null || stat -f '%z:%m' "$1" 2>/dev/null)" || sig=""
+    printf '%s' "${sig:-unknown}"
+}
+# pb_realpath PATH: the resolved path (readlink -f is GNU only: macOS lacks it), else the path itself.
+pb_realpath() {
+    local p="$1" r
+    r="$(readlink -f "$p" 2>/dev/null)" && [[ -n "$r" ]] && { printf '%s' "$r"; return; }
+    r="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$p" 2>/dev/null)" && [[ -n "$r" ]] && { printf '%s' "$r"; return; }
+    printf '%s' "$p"
+}
+# pb_sha256 FILE: the SHA-256 hex digest (sha256sum, else python3); empty with a non-zero status when none exists.
+pb_sha256() {
+    if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
+    else python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$1"
+    fi
+}
+
+# ---- database folders: a finished download is marked, a half-written one is not ----------------------------------------------------
+# The database installers (env/download_*_db.sh) fetch into <dir>.partial (or a *.partial folder beside it), move it into place only when the download finished and
+# then write this marker. db_dir_complete is true for a marked folder, and for a folder with content but no marker (a database installed by an earlier release or by
+# hand), so existing installs keep working; an empty folder is never complete.
+PB_DB_MARKER=".plasbench_db_complete"
+db_dir_complete() { [[ -d "$1" ]] && { [[ -e "$1/$PB_DB_MARKER" ]] || [[ -n "$(ls -A "$1" 2>/dev/null)" ]]; }; }
+db_mark_complete() { date -u +%Y-%m-%dT%H:%M:%SZ > "$1/$PB_DB_MARKER"; }
+
+# The one list of built-in tools, in the order stage 4 writes tool_status.tsv. Stage 4 (missing-tool notice, no-contigs skip, status merge, "tools wanted" check) and
+# stage 8 loop over this instead of keeping their own copies. A tool's run flag is RUN_<TOOL upper-case>.
+# shellcheck disable=SC2034  # read by the stage scripts that source this file
+PLASBENCH_TOOLS=(mob_recon gplas2_mob platon plasmidspades gplas2_external genomad plasme rfplasmid plasmidhunter plasmer plascope plasmidec plasgraph2 baseline_coverage baseline_reference plsmd baseline_replicon plasbin_flow)
+# The tools an operational (reads-only) reconstruction may name: real reconstruction tools, not baselines, and not those that need a reference or an external output.
+# shellcheck disable=SC2034
+PLASBENCH_OPERATIONAL_TOOLS=(mob_recon platon plasmidspades gplas2_mob gplas2_external genomad plasme plasgraph2 rfplasmid plasmidhunter plasmer plascope plasmidec)
+
 # awake_timeout SECONDS COMMAND...: like `timeout`, but the limit counts time the computer was awake (exit 124 at the limit). A wall-clock `timeout` kills a tool for the time the
 # computer slept (TOOL_TIMEOUT_SECONDS would score a tool as failed because the lid was closed). The command's own exit code is passed through.
 awake_timeout() {
     local limit="$1"; shift
-    local pid rc=0 started now prev asleep=0 gsize gsize_seen="" min_gap="${SUSPEND_MIN_SECONDS:-60}"
+    local pid rc=0 started now prev asleep=0 gsize gsize_seen="" min_gap="${SUSPEND_MIN_SECONDS:-60}" grace="${AWAKE_TIMEOUT_KILL_GRACE:-10}" pgid_mode=0
     started="$(_pb_now)"; prev="$started"
-    "$@" & pid=$!
+    # The command runs in its OWN process group (setsid), so the limit reaches everything it started (a tool's workers, a container client, `bash -c` wrappers), not
+    # only its direct children, and a stuck grandchild cannot keep the wait open. Where setsid is missing (or the command is a shell function) the command runs as before and only its tree is signalled.
+    if command -v setsid >/dev/null 2>&1 && [[ "$(type -t "$1" 2>/dev/null)" == "file" ]]; then pgid_mode=1; setsid "$@" & pid=$!; else "$@" & pid=$!; fi
     while kill -0 "$pid" 2>/dev/null; do
         sleep 1
         now="$(_pb_now)"
         if [[ "$min_gap" =~ ^[0-9]+$ && $(( now - prev )) -gt $(( min_gap + 1 )) ]]; then _pb_note_suspend "$(( prev + 1 ))" "$now"; fi
         prev="$now"
-        gsize="$(stat -c %s "${RESULTS_DIR:-/nonexistent}/.suspend_gaps" 2>/dev/null || stat -f %z "${RESULTS_DIR:-/nonexistent}/.suspend_gaps" 2>/dev/null || echo 0)"
+        gsize="$(pb_file_size "${RESULTS_DIR:-/nonexistent}/.suspend_gaps" 2>/dev/null || echo 0)"
         if [[ "$gsize" != "$gsize_seen" ]]; then asleep="$(_pb_suspended_between "$started" "$now")"; gsize_seen="$gsize"; fi
         if (( now - started - asleep >= limit )); then
             asleep="$(_pb_suspended_between "$started" "$now")"      # look once more before killing anything: the sentinel may have just recorded a sleep
             (( now - started - asleep >= limit )) || continue
-            pkill -TERM -P "$pid" 2>/dev/null || true
-            kill -TERM "$pid" 2>/dev/null || true
+            _pb_signal_tree "$pid" "$pgid_mode" TERM
+            local waited=0
+            while kill -0 "$pid" 2>/dev/null && (( waited < grace )); do sleep 1; waited=$(( waited + 1 )); done
+            if kill -0 "$pid" 2>/dev/null; then _pb_signal_tree "$pid" "$pgid_mode" KILL; fi
             wait "$pid" 2>/dev/null || true
             return 124
         fi
     done
     wait "$pid" || rc=$?
     return "$rc"
+}
+# _pb_signal_tree PID GROUP_MODE SIGNAL: signal the whole process group (setsid made PID its leader) or, without one, PID and its direct children.
+_pb_signal_tree() {
+    local pid="$1" group="$2" sig="$3"
+    if [[ "$group" == "1" ]]; then kill "-$sig" -- "-$pid" 2>/dev/null || true; fi
+    pkill "-$sig" -P "$pid" 2>/dev/null || true
+    kill "-$sig" "$pid" 2>/dev/null || true
 }
 
 # ---- computer sleep (suspend): time the computer was asleep is not time the step took -------------------------------------------------
@@ -812,6 +863,7 @@ read_samples() {
     local sheet="$1"
     # skip header (first non-comment line), comments, blanks
     awk -F'\t' '
+        { sub(/\r$/, "") }      # a sheet saved on Windows ends its lines with CR: it must not become part of the last field
         /^[[:space:]]*#/ {next}
         /^[[:space:]]*$/ {next}
         {
@@ -829,12 +881,14 @@ validate_sample_sheet() {
     local sheet="$1"
     [[ -f "$sheet" ]] || die "sample sheet not found: $sheet"
     awk -F'\t' '
+        { sub(/\r$/, "") }      # CR from a Windows-saved sheet (read_samples strips it too)
         /^[[:space:]]*#/ {next}
         /^[[:space:]]*$/ {next}
         !seen_header {seen_header=1; next}
         {data_rows++}
-        NF < 3 || $1 == "" || $2 == "" || $3 == "" {
-            print "ERROR: invalid sample-sheet row " NR "; expected sample_id, assembly_accession, sra_run" > "/dev/stderr"
+        # The assembly accession may be empty: a reads-only ("operational") row has none, and read_samples turns it into NA.
+        NF < 3 || $1 == "" || $3 == "" {
+            print "ERROR: invalid sample-sheet row " NR "; expected sample_id, assembly_accession (may be empty for a reads-only row), sra_run" > "/dev/stderr"
             bad=1; next
         }
         $1 !~ /^[A-Za-z0-9][A-Za-z0-9._-]*$/ {
@@ -1209,12 +1263,12 @@ resumable_download() {
         want="$(curl -sSIL --max-time 30 "$url" 2>/dev/null | tr -d '\r' \
                 | awk 'tolower($1)=="content-length:"{n=$2} END{print n}')" || want=""
     fi
-    if [[ -s "$dest" ]] && { [[ -z "$want" ]] || [[ "$(stat -c %s "$dest")" == "$want" ]]; }; then
+    if [[ -s "$dest" ]] && { [[ -z "$want" ]] || [[ "$(pb_file_size "$dest")" == "$want" ]]; }; then
         log "  already downloaded: $dest"; return 0
     fi
     for (( attempt = 1; attempt <= max; attempt++ )); do
         wait_online "$host" || { warn "still offline after ${PLASBENCH_OFFLINE_MAX_MINUTES:-120} min; the partial file is kept: $part"; return 1; }
-        got="$( [[ -f "$part" ]] && stat -c %s "$part" || echo 0)"
+        got="$( [[ -f "$part" ]] && pb_file_size "$part" || echo 0)"
         if [[ -n "$want" && "$got" -gt "$want" ]]; then
             warn "  partial file is larger than the source ($got > $want bytes); starting it again"
             rm -f "$part"; got=0
@@ -1226,7 +1280,7 @@ resumable_download() {
         fi
         if curl -fL -C - --connect-timeout 30 --speed-limit 1024 --speed-time 120 \
                -o "$part" "$url"; then
-            got="$(stat -c %s "$part")"
+            got="$(pb_file_size "$part")"
             if [[ -z "$want" || "$got" == "$want" ]]; then
                 mv -f "$part" "$dest"
                 log "  download complete: $dest ($(( got / 1048576 )) MB)"
@@ -1238,7 +1292,7 @@ resumable_download() {
             # 33 = the server refused the range (a stale partial file): start over once.
             [[ "$rc" -eq 33 ]] && { warn "  server could not resume this file; starting it again"; rm -f "$part"; }
             local wait=$(( attempt * 15 )); (( wait > 300 )) && wait=300
-            warn "  download interrupted (curl exit $rc); keeping $(( $( [[ -f "$part" ]] && stat -c %s "$part" || echo 0) / 1048576 )) MB, retrying in ${wait}s"
+            warn "  download interrupted (curl exit $rc); keeping $(( $( [[ -f "$part" ]] && pb_file_size "$part" || echo 0) / 1048576 )) MB, retrying in ${wait}s"
             sleep "${PLASBENCH_RETRY_SLEEP:-$wait}"
         fi
     done
