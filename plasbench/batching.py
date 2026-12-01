@@ -35,7 +35,7 @@ USABLE = ("done", "partial")
 BATCH_DESTS = {"batch_size", "batch", "batches", "all_batches", "keep_going", "no_consolidate", "replan", "rerun_done", "plan_only"}
 # Options that decide WHICH isolates run, or where the results go: the batch re-run gets its own sheet and folders instead.
 CHILD_DROP = {"samples", "cohort", "max_isolates", "independent_truth_only", "isolate_order", "study", "study_location", "results_dir", "log_dir",
-              "write_script", "open_report", "no_report_prompt", "keep_data_in_study", "data_dir", "cleanup_after_batch", "help",
+              "write_script", "open_report", "no_report_prompt", "keep_data_in_study", "data_dir", "cleanup_after_batch", "help", "submit_profile", "submit_yes",
               "organism", "date_field", "date_from", "date_to", "region", "country", "source_category", "source_study", "technology", "where", "include_missing"}
 LOCK_WAIT_SECONDS = 30.0
 
@@ -414,6 +414,12 @@ def parse_batches(text: str, n: int) -> list:
     return sorted(set(out))
 
 
+def finished(entry) -> bool:
+    """A batch that ran to its end: done, or partial only because some isolates produced no scores (not interrupted, exit 0)."""
+    entry = entry or {}
+    return entry.get("state") == "done" or (entry.get("state") == "partial" and not entry.get("interrupted") and entry.get("exit_code") == 0)
+
+
 def select_batches(plan: dict, state: State, batch=None, batches=None, all_batches=False, rerun_done=False) -> list:
     n = len(plan["batches"])
     if batch is not None:
@@ -427,7 +433,7 @@ def select_batches(plan: dict, state: State, batch=None, batches=None, all_batch
     else:
         # --batch-size alone: the next batch that is not finished (batch 1 on a fresh plan)
         data = state.load()["batches"]
-        nxt = next((e["index"] for e in plan["batches"] if (data.get(e["id"]) or {}).get("state") != "done"), None)
+        nxt = next((e["index"] for e in plan["batches"] if not finished(data.get(e["id"]))), None)
         picked = [nxt] if nxt else []
     return picked
 
@@ -594,7 +600,7 @@ class Run:
         if interrupted:
             final = "partial" if n_ok else "failed"
         elif code != 0:
-            final = "failed"
+            final = "partial" if n_ok else "failed"     # scored isolates are kept and consolidated; the exit code still reports the problem
         elif n_bad:
             final = "partial"
         else:
@@ -635,7 +641,7 @@ def run_selected(run: Run, picked: list, keep_going=False, rerun_done=False) -> 
             results[k] = "partial"
             return {"results": results, "exit": 130}
         results[k] = final
-        if final in ("failed", "busy"):
+        if final in ("failed", "busy") or (final == "partial" and (run.state.get(bid).get("exit_code") or 0) != 0):
             exit_code = 1
             if not keep_going:
                 run.log(f"[plasbench] {bid} {'failed' if final == 'failed' else 'could not start'}: stopping (add --keep-going to continue with the next batch).")
@@ -733,7 +739,7 @@ def consolidate(root, batches_dir, out_dir, parser=None, args=None, data_dir=Non
     code = subprocess.run(cmd, cwd=root, env=child_env(tmp_dir)).returncode
     if code != 0 or no_aggregate:
         return code
-    drop = CHILD_DROP | BATCH_DESTS | filter_dests() | {"stages"}
+    drop = CHILD_DROP | BATCH_DESTS | filter_dests() | {"stages", "cleanup"}   # `report` has no --cleanup: each batch already cleaned after its own run
     extra = ["--results-dir", str(out_dir), "--samples", str(Path(out_dir) / "samples.tsv"), "--no-report-prompt"]
     if data_dir:
         extra += ["--data-dir", str(data_dir)]
@@ -811,6 +817,8 @@ def command_run(args, parser, root, argv, study_folder, source_sheet, results_di
     if getattr(args, "plan_only", False):
         print(format_status(status(batches_dir)))
         return 0
+    if getattr(args, "submit_profile", None):
+        parser.error("--submit-profile cannot be combined with batches (it would submit each batch on its own): consolidate first, then use `plasbench submission create` on the consolidated results")
     try:
         picked = select_batches(plan, run.state, args.batch, args.batches, args.all_batches, args.rerun_done)
     except ValueError as exc:
@@ -823,7 +831,8 @@ def command_run(args, parser, root, argv, study_folder, source_sheet, results_di
     out = run_selected(run, picked, bool(args.keep_going), bool(args.rerun_done))
     info = status(batches_dir)
     t = info["totals"]
-    all_done = t.get("done", 0) == n
+    data = run.state.load()["batches"]
+    all_done = sum(1 for e in run.plan["batches"] if finished(data.get(e["id"]))) == n
     print(format_status(info))
     if out["exit"] == 130:
         return 130
@@ -832,8 +841,11 @@ def command_run(args, parser, root, argv, study_folder, source_sheet, results_di
         if code == 0 and not args.no_report_prompt:
             from . import cli
             cli.announce_report(results_dir / "benchmark.report.html", args.open_report, True)
+        if code == 0 and t.get("done", 0) != n:
+            print("[plasbench] The consolidated report is PARTIAL: some isolates produced no scores (see tool_status.tsv and `plasbench batches status`).")
+            return out["exit"] or code or 1
         return out["exit"] or code
-    left = [b for b in info["batches"] if b["state"] != "done"]
+    left = [b for b in info["batches"] if not finished(data.get(b["id"]))]
     if left and out["exit"] == 0:
         print(f"[plasbench] {len(left)} of {n} batches still to run ({', '.join(b['id'] for b in left[:6])}{' ...' if len(left) > 6 else ''}). To run them all, then consolidate:\n"
               f"  {next_command(argv or sys.argv[1:])}")

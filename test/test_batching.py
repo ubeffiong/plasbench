@@ -188,7 +188,7 @@ with tempfile.TemporaryDirectory() as tmp:
     os.environ["STUB_MODE"] = "fail"
     run2 = make_run()
     out = batching.run_selected(run2, [3, 1], keep_going=False, rerun_done=True)
-    check("a failing batch is failed and stops the loop, exit non-zero", run2.state.get("b0003")["state"] == "failed" and run2.state.get("b0003")["exit_code"] == 7 and out["exit"] == 1 and 1 not in out["results"], out)
+    check("a failing batch (with scores kept from earlier: partial) stops the loop, exit non-zero", run2.state.get("b0003")["state"] == "partial" and run2.state.get("b0003")["exit_code"] == 7 and out["exit"] == 1 and 1 not in out["results"], out)
     out = batching.run_selected(run2, [3, 1], keep_going=True, rerun_done=True)
     check("--keep-going carries on (and the exit is still non-zero)", 1 in out["results"] and out["exit"] == 1)
     os.environ["STUB_MODE"] = "ok"

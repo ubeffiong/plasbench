@@ -357,7 +357,7 @@ class _Ctx:
         if cond == "downloaded":
             return name.lower() in self.manifest or self.has_prov
         if cond == "long_fetched":
-            return bool(self.long_fetched)
+            return bool(self.long_fetched) and (self.has_prov or bool(self.manifest))     # staged by you (no download record): never deleted
         if cond == "tooldir":
             return self.tooldir(name)
         if cond == "older_logs":
@@ -1077,7 +1077,12 @@ def execute(scanned, plan, apply=True, policy_label="", check_running=True, prog
     result["log"] = log_path
     state = scanned["state"]
     try:
+        from . import data_use
         for scan, units in plan["_chosen"]:
+            holder = data_use.busy_samples(scanned["roots"]["data"]).get(scan.sample)
+            if holder:      # another run reads this isolate from the shared data folder
+                result["errors"].append(f"{scan.sample}: left alone, another run is using it ({holder})")
+                continue
             rows = []
             res = _clean_sample(scan, units, state, policy_label, rows)
             _log_append(log_path, rows)

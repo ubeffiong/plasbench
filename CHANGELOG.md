@@ -13,6 +13,13 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- release review
+- Batches: `--cleanup` no longer breaks the consolidated report; `--submit-profile` is refused with batches; a batch with a few unscored isolates counts as finished and the report is built and labelled PARTIAL; scored results of a batch that ended with an error are kept.
+- Consolidation refuses to overwrite results it did not make.
+- Cleanup: finished long-read and plasmidSPAdes results survive when their reads were removed; a newly enabled tool downloads the reads again; long reads you staged are never deleted; another run using the same data folder keeps its isolates.
+- `run 4 5` keeps the long-read rows of the tool status table.
+- Generated job scripts use absolute paths; `--set` with `--write-script` keeps its settings file; `hpc script` and the command dictionary work on Python 3.9.
+
 ### Changed -- the AI help and the new features
 - It can guide setup, settings, sample-sheet preparation, filters, batches, storage and cluster use, open the Storage page and fill the filter and batch fields of New benchmark; everything that deletes or installs asks again.
 - **Security:** a proposed command may no longer change settings (`--set`, `settings set`/`unset`), pass `--api-key`, use `--local-env`, abbreviate an option, follow a log, or publish a submission.

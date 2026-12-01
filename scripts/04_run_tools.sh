@@ -695,6 +695,13 @@ run_plasmidspades() {
         local OUT_FINAL=""; tool_local_out      # a local work folder when the results folder is on a slow mount (WORK_DIR)
         if is_complete "$DONE" "$PRED"; then
             log "  plasmidSPAdes: reusing completed result"; record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "completed result reused"
+        elif [[ ! -s "$T1" || ! -s "$T2" ]] && [[ -e "$DONE" && -s "$PRED" ]]; then
+            # the reads are gone (plasbench clean): never delete a finished prediction that cannot be made again
+            warn "  plasmidSPAdes: settings or versions changed for $SAMPLE but its reads are not on disk; the earlier result is KEPT. To remake it: CLEANUP_REFETCH_READS=1 and run again."
+            record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "earlier result kept: reads not on disk, it was made with earlier settings"
+        elif [[ ! -s "$T1" || ! -s "$T2" ]]; then
+            warn "  plasmidSPAdes: no trimmed reads for $SAMPLE; skipped (CLEANUP_REFETCH_READS=1 fetches removed reads again)"
+            record_status "$SAMPLE" "$TOOL" "skipped" "" "reads unavailable"
         else
             rm -rf "$OUT" "$PRED" "$DONE"
             stage4_local_reads
@@ -1290,6 +1297,15 @@ if [[ "$found_shards" -eq 0 && "$tools_wanted" -eq 1 && ${#shards[@]} -gt 0 ]]; 
     die "stage 4: no tool status was recorded for any of the ${#shards[@]} sample x tool pair(s) (the status shards in $STATUS_SHARDS are missing or empty). Another process may have removed them, or every sample job died first; see $LOG_DIR/run_errors.log. Nothing was written to $STATUS."
 fi
 merge_shards "$STATUS.tmp" "$(printf 'sample\ttool\tstatus\tprediction_fasta\treason\truntime_seconds\tpeak_rss_kb')" ${shards[@]+"${shards[@]}"}
+# Rows of stage 7 (long-read and hybrid tools that are still switched on) are kept: stage 5 scores only what the table lists, so `run 4 5` must not forget them.
+if [[ -f "$STATUS" ]]; then
+    kept=""
+    for tool in "${PLASBENCH_LONG_TOOLS[@]}"; do tool_enabled "RUN_${tool^^}" "$tool" && kept+=" $tool"; done
+    if [[ -n "$kept" ]]; then
+        awk -F'\t' -v tools="$kept " 'NR == FNR { if (FNR > 1) here[$1] = 1; next } FNR > 1 && index(tools, " " $2 " ") && ($1 in here)' "$STATUS.tmp" "$STATUS" > "$STATUS.long.tmp"
+        cat "$STATUS.long.tmp" >> "$STATUS.tmp"; rm -f "$STATUS.long.tmp"
+    fi
+fi
 mv -f "$STATUS.tmp" "$STATUS"
 outcome_shards=("${shards[@]/#"$STATUS_SHARDS"/"$OUTCOME_SHARDS"}")
 merge_shards "$OUTCOMES.tmp" "$(printf 'sample\ttool\tstatus\texit_code\tfailure_class\tattempts')" ${outcome_shards[@]+"${outcome_shards[@]}"}

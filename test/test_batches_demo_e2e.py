@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
             col = rows[0].split("\t").index("sample") if "sample" in rows[0].split("\t") else None
             if col is None:
                 continue
-            (res / table.name).write_text("\n".join([rows[0]] + [r for r in rows[1:] if r.split("\t")[col] in mine]) + "\n", encoding="utf-8", newline="")
+            (res / table.name).write_bytes(("\n".join([rows[0]] + [r for r in rows[1:] if r.split("\t")[col] in mine]) + "\n").encode("utf-8"))
         for sample in mine:
             shutil.copytree(DEMO / sample, res / sample)
         state.update(entry["id"], state="done", rows=entry["rows"])

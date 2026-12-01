@@ -34,7 +34,7 @@ See also [SUBMISSION_TROUBLESHOOTING.md](SUBMISSION_TROUBLESHOOTING.md), [CLEANU
 
 ## Out of disk space (disk_guard, exit 6)
 - Diagnose: `plasbench setup --only disk`, `plasbench disk-usage --study NAME`, `plasbench workspace show`. `disk_guard` in `scripts/lib.sh` stops a stage with exit 6 before the disk fills.
-- Fix: preview then delete: `plasbench clean --study NAME --policy reads`, then add `--apply --yes`. Or move the big folders: `plasbench settings set DATA_DIR=/bigger/disk/data`, `plasbench workspace set /bigger/disk/studies --create`; `plasbench study delete-data NAME --yes`. Then resume. For large cohorts use `--batch-size` with `--cleanup-after-batch` ([BATCHES.md](BATCHES.md)).
+- Fix: preview then delete: `plasbench clean --study NAME --policy reads`, then add `--apply --yes`. Or move the big folders: `plasbench settings set DATA_DIR=/bigger/disk/data`, `plasbench workspace set /bigger/disk/studies --create`; `plasbench study delete-data NAME --yes`. Then resume. For large cohorts use `--batch-size` with `--cleanup` ([BATCHES.md](BATCHES.md)).
 
 ## Stale lock, "another run in progress"
 - The lock is `results/.run.lock` (with `.run.lock.heartbeat`). A lock whose process is gone is taken over automatically; the message `another PlasBench run is already using ...` names the pid.

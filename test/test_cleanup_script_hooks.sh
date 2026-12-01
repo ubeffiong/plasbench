@@ -22,10 +22,13 @@ printf '{"categories": {"raw_reads": {"files": 2, "bytes": 10}, "trimmed_reads":
 printf 'sample\ttool\tstatus\tprediction_fasta\treason\nS1\tmob_recon\tcompleted\t\t\n' > "$T/results/tool_status.tsv"
 printf 'sample\ttool\tanalysis_track\tf1\nS1\tmob_recon\tshort_read\t1\n' > "$T/results/scores.tsv"
 
+# only mob_recon is switched on: the tool table below lists exactly the tools this study ran (a tool that never ran makes the reads needed again)
+ONLY_MOB=(RUN_MOB_RECON=1)
+for t in $(bash -c 'source "$1/scripts/lib.sh" > /dev/null 2>&1; echo "${PLASBENCH_TOOLS[@]}"' _ "$ROOT"); do [[ "$t" == "mob_recon" ]] || ONLY_MOB+=("RUN_${t^^}=0"); done
 run_stage() {   # SCRIPT [VAR=VALUE ...]
     local script="$1"; shift
     env PATH="$T/bin:$PATH" SAMPLE_SHEET="$T/sheet.tsv" DATA_DIR="$T/data" RESULTS_DIR="$T/results" LOG_DIR="$T/logs" TMP_DIR="$T/tmp" \
-        PLASBENCH_ASSUME_ONLINE=1 PLASBENCH_SKIP_RESOURCE_CHECK=1 KEEP_AWAKE=0 AUTO_PARALLEL=0 READ_SOURCE=sra "$@" \
+        PLASBENCH_ASSUME_ONLINE=1 PLASBENCH_SKIP_RESOURCE_CHECK=1 KEEP_AWAKE=0 AUTO_PARALLEL=0 READ_SOURCE=sra "${ONLY_MOB[@]}" "$@" \
         bash "$ROOT/scripts/$script" > "$T/out.log" 2>&1
 }
 
@@ -51,4 +54,12 @@ rm -f "$T/calls.log" "$T/results/scores.tsv"
 run_stage 01_download.sh || true
 grep -qE "^(prefetch|fasterq-dump) " "$T/calls.log" 2>/dev/null || { cat "$T/out.log" >&2; fail "an incomplete isolate was not downloaded"; }
 echo "ok   an incomplete isolate is downloaded as before"
+# a tool that never ran for the isolate makes its removed reads needed again
+printf 'sample	tool	analysis_track	f1
+S1	mob_recon	short_read	1
+' > "$T/results/scores.tsv"
+rm -f "$T/calls.log"
+run_stage 01_download.sh RUN_PLASMIDSPADES=1 || true
+grep -qE "^(prefetch|fasterq-dump) " "$T/calls.log" 2>/dev/null || { cat "$T/out.log" >&2; fail "a newly enabled tool did not fetch the removed reads"; }
+echo "ok   a newly enabled tool fetches them again"
 echo "CLEANUP SCRIPT HOOK TESTS PASSED"

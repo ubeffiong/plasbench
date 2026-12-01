@@ -67,3 +67,9 @@ A short-read isolate typically holds about 0.3 to 2 GB of reads (more at high de
 ## The window
 
 The **Storage** page lists the study's categories with sizes and tick boxes, policy shortcuts, a preview, and a delete that needs you to type the exact byte total the preview shows. The run wizard has "Free disk space after the run".
+
+## What cleanup cannot notice
+
+- A finished assembly is reused as it is, also when you change `ASSEMBLER` or trimming settings after removing the reads. To reassemble, run with `CLEANUP_REFETCH_READS=1` and delete the isolate's `contigs.fasta` (or use a new data folder).
+- When plasmidSPAdes or a long-read tool would need removed reads, its earlier prediction is kept and the tool status says so. `CLEANUP_REFETCH_READS=1` downloads the reads again.
+- Switching on a tool that never ran for an isolate downloads that isolate's reads again.

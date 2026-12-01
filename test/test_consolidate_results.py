@@ -61,7 +61,7 @@ def make_results(results, sample_ids, tools=TOOLS, salt="", header_override=None
                     lines.append(row_for(table, sample, tool, salt))
             else:
                 lines.append(row_for(table, sample, "", salt))
-        (results / table).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="")
+        (results / table).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
     (results / "benchmark.leaderboard.tsv").write_text("derived\n", encoding="utf-8")
     (results / "stage_timing.tsv").write_text("stage\tseconds\n1\t2\n", encoding="utf-8")       # not sample-keyed
     for sample in sample_ids:
@@ -81,7 +81,7 @@ def make_study(base, ids, size, done=None, states=None, salt="", **kw):
     base = Path(base)
     base.mkdir(parents=True, exist_ok=True)
     sheet = base / "cohort.tsv"
-    sheet.write_text(sheet_text(ids), encoding="utf-8", newline="")
+    sheet.write_bytes((sheet_text(ids)).encode("utf-8"))
     bdir = base / "study" / "batches"
     plan = batching.ensure_plan(bdir, sheet, size, "file", "test", "../results")
     state = batching.State(bdir)

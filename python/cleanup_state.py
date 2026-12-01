@@ -156,7 +156,11 @@ def needs_reads(sample_dir, results_dir, tools=None, force=False):
         return True, "reads were not removed by plasbench clean"
     sample = os.path.basename(os.path.normpath(str(sample_dir)))
     data_dir = os.path.dirname(os.path.normpath(str(sample_dir)))
-    ok, why = isolate_complete(sample, load_tables(results_dir), results_dir, data_dir, tools)
+    tables = load_tables(results_dir)
+    new = [t for t in tools or () if t not in tables["status"].get(sample, {}) and t not in tables["scored"].get(sample, set())]
+    if new:
+        return True, f"{', '.join(new)} has not been run for this isolate"
+    ok, why = isolate_complete(sample, tables, results_dir, data_dir)
     if not ok:
         return True, why
     return False, "reads were removed on purpose and the results are complete"

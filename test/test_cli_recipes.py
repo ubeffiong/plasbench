@@ -49,7 +49,7 @@ else:
     tmp = Path(tempfile.mkdtemp())
 
     def table(name, rows):
-        (tmp / name).write_text("".join("\t".join(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
+        (tmp / name).write_bytes(("".join("\t".join(r) + "\n" for r in rows)).encode("utf-8"))
 
     table("tool_status.tsv", [["sample", "tool", "status", "prediction_fasta", "reason", "runtime_seconds", "peak_rss_kb"],
                               ["s1", "mob_like", "completed", "p", "", "52", "1048576"], ["s2", "mob_like", "failed", "", "boom", "9", "2097152"]])

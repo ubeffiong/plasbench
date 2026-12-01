@@ -173,7 +173,7 @@ def apply(root, assignments: dict, proj=None, dry_run: bool = False) -> dict:
     return {k: {"old": mask(k, before.get(k)), "new": mask(k, v) if v is not None else "(removed: back to the default)"} for k, v in assignments.items()}
 
 
-def one_off(root, pairs, proj=None) -> tuple:
+def one_off(root, pairs, proj=None, keep_as=None) -> tuple:
     """For `plasbench run --set KEY=VALUE`: validate the pairs exactly as `settings set` would, without saving anything.
     Returns (env, settings_file): the variables to pass to the run and, when config/local.env also sets one of those keys (it is sourced after the
     environment and would win), the path of a temporary copy of it with the one-off values appended, to pass as PLASBENCH_LOCAL_SETTINGS. None otherwise."""
@@ -197,7 +197,12 @@ def one_off(root, pairs, proj=None) -> tuple:
     import shlex
     path = proj.local_env_path()
     text = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
-    fd, tmp = tempfile.mkstemp(prefix="plasbench-oneoff-", suffix=".env")
+    if keep_as:     # a written script is run later: its settings file has to stay, beside the script
+        tmp = os.path.abspath(str(keep_as))
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        tmp = tmp.replace("\\", "/")
+    else:
+        fd, tmp = tempfile.mkstemp(prefix="plasbench-oneoff-", suffix=".env")
     with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text.rstrip("\n") + "\n# one-off values of this run (plasbench run --set); the saved file is unchanged\n")
         for key, value in env.items():
@@ -206,6 +211,7 @@ def one_off(root, pairs, proj=None) -> tuple:
         os.chmod(tmp, 0o600)
     except OSError:
         pass
-    import atexit
-    atexit.register(lambda p=tmp: os.path.exists(p) and os.unlink(p))
+    if not keep_as:
+        import atexit
+        atexit.register(lambda p=tmp: os.path.exists(p) and os.unlink(p))
     return env, tmp

@@ -156,7 +156,11 @@ download_stat_matches() {
 # 0 when the files on disk are intact. With a manifest: unchanged size+mtime is accepted without re-hashing, anything else is checked with SHA-256 (and the stat record
 # refreshed on success). WITHOUT a manifest nothing vouches for the files, so a gzip is at least test-decoded (gzip -t): a half-written .gz must not count as valid.
 # reads removed on purpose by `plasbench clean`, and every result of the isolate complete: nothing to fetch or require (docs/CLEANUP.md)
-reads_not_needed() { python3 -I "$HERE/../python/cleanup_state.py" needs-reads "$1" "$RESULTS_DIR" --quiet < /dev/null; }
+reads_not_needed() {
+    local t flag enabled=""
+    for t in "${PLASBENCH_TOOLS[@]}"; do flag="RUN_${t^^}"; [[ "${!flag:-0}" == "1" ]] && enabled+="${enabled:+,}$t"; done
+    python3 -I "$HERE/../python/cleanup_state.py" needs-reads "$1" "$RESULTS_DIR" --tools "$enabled" --quiet < /dev/null
+}
 verify_downloads() {
     local sdir="$1" f
     if [[ ! -s "$sdir/downloads.sha256" ]]; then

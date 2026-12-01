@@ -254,6 +254,9 @@ db_mark_complete() { date -u +%Y-%m-%dT%H:%M:%SZ > "$1/$PB_DB_MARKER"; }
 # stage 8 loop over this instead of keeping their own copies. A tool's run flag is RUN_<TOOL upper-case>.
 # shellcheck disable=SC2034  # read by the stage scripts that source this file
 PLASBENCH_TOOLS=(mob_recon gplas2_mob platon plasmidspades gplas2_external genomad plasme rfplasmid plasmidhunter plasmer plascope plasmidec plasgraph2 baseline_coverage baseline_reference plsmd baseline_replicon plasbin_flow)
+# The long-read and hybrid tools of stage 7.
+# shellcheck disable=SC2034
+PLASBENCH_LONG_TOOLS=(flye_mob_recon plassembler hybracter_long hybracter_hybrid trycycler_mob_recon)
 # The tools an operational (reads-only) reconstruction may name: real reconstruction tools, not baselines, and not those that need a reference or an external output.
 # shellcheck disable=SC2034
 PLASBENCH_OPERATIONAL_TOOLS=(mob_recon platon plasmidspades gplas2_mob gplas2_external genomad plasme plasgraph2 rfplasmid plasmidhunter plasmer plascope plasmidec)

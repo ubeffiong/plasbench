@@ -210,6 +210,7 @@ def run_set_env(args, parser, root):
     """For `plasbench run --set KEY=VALUE`: (env, settings_file) validated like `settings set`; a refused value is a usage error (exit 2)."""
     from . import settings_core as sc
     try:
-        return sc.one_off(root, getattr(args, "set", None))
+        script = getattr(args, "write_script", None)
+        return sc.one_off(root, getattr(args, "set", None), keep_as=f"{script}.settings.env" if script else None)
     except sc.SettingError as exc:
         parser.error(f"--set: {exc}")

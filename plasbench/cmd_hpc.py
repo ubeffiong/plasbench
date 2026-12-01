@@ -645,6 +645,10 @@ def script_command(args, root, runner=None, environ=None, planner=None):
     if args.array and args.single:
         print("[plasbench] ERROR: --array and --single exclude each other.", file=sys.stderr)
         return 2
+    for attr in ("samples", "data_dir", "workspace"):     # the job runs `cd $PLASBENCH_DIR`, so a relative path would point somewhere else
+        value = getattr(args, attr, None)
+        if value:
+            setattr(args, attr, Path(value).expanduser().resolve().as_posix())
     mode = "single" if args.single else ("array" if (args.array or args.batch_size) else "single")
     if mode == "array" and not args.batch_size:
         print("[plasbench] ERROR: --array needs --batch-size N.", file=sys.stderr)
@@ -704,11 +708,11 @@ def script_command(args, root, runner=None, environ=None, planner=None):
         return 2
     main_file = Path(args.out or f"plasbench-{name}.{ {'slurm': 'sbatch', 'pbs': 'pbs', 'sge': 'sge'}[args.scheduler] }")
     cons_file = main_file.with_name(main_file.stem + ".consolidate" + main_file.suffix)
-    main_file.write_text(out["main"], encoding="utf-8", newline="\n")
+    main_file.write_bytes((out["main"]).encode("utf-8"))
     print(f"[plasbench] wrote {main_file} ({out['n_tasks']} task(s))")
     cmds = submit_commands(args.scheduler, main_file, cons_file, mode == "array", plan_cmd)
     if mode == "array":
-        cons_file.write_text(out["consolidate"], encoding="utf-8", newline="\n")
+        cons_file.write_bytes((out["consolidate"]).encode("utf-8"))
         print(f"[plasbench] wrote {cons_file} (runs after all tasks succeed)")
     print("[plasbench] Submit with:")
     for c in cmds:

@@ -519,6 +519,12 @@ def consolidate(args) -> dict:
         if out == r or r in out.parents:
             raise Refuse(f"--out {out} is inside the results folder of {src.label()}: choose another folder")
     out.mkdir(parents=True, exist_ok=True)
+    marker = out / ".consolidating"
+    own = [n for n in ("scores.tsv", "tool_status.tsv") if (out / n).is_file()]
+    if own and not (out / "consolidation.json").is_file() and not marker.is_file():
+        raise Refuse(f"{out} already holds results that consolidation did not make ({', '.join(own)}); they would be overwritten. "
+                     "Choose another folder with --out, or add that folder as a source with --from and write elsewhere")
+    marker.write_text("consolidation in progress\n", encoding="utf-8")
     pool_rows = {}
     for src in sources:
         inspect_source(src, pool_rows)
@@ -545,10 +551,13 @@ def consolidate(args) -> dict:
     plan_note = f"Sources: {', '.join(s.label() for s in sources)}." + (f" PARTIAL: {len(sources)} of {len(planned)} batches." if missing else "")
     n_sheet = build_sheet(sources, owner, out, plan_note)
     not_merged = sorted({n for s in sources for n in s.not_merged})
-    partial = bool(missing)
+    incomplete = [s.label() for s in sources if s.state == "partial"]
+    partial = bool(missing) or bool(incomplete)
     n_rows_total = sum(int(e.get("rows") or 0) for e in planned) if planned else None
     label = None
-    if partial:
+    if incomplete and not missing:
+        label = f"PARTIAL: {len(incomplete)} batch(es) with isolates that have no scores ({', '.join(incomplete[:6])})"
+    if missing:
         done_rows = sum(int(e.get("rows") or 0) for e in planned if e["id"] not in {m["id"] for m in missing})
         label = f"PARTIAL: {len(planned) - len(missing)} of {len(planned)} batches ({done_rows} of {n_rows_total} isolates)"
     summary = {
@@ -573,6 +582,7 @@ def consolidate(args) -> dict:
     stale = [p.name for p in (out / "benchmark.report.html",) if p.is_file()]
     summary["derived_outputs_stale"] = bool(stale) and args.no_aggregate
     atomic_write(out / "consolidation.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    marker.unlink(missing_ok=True)
     write_manifest(out, sources, facts, {k: summary[k] for k in ("partial", "label", "batches_planned", "batches_included", "batches_missing", "n_samples")})
     return {"out": out, "summary": summary}
 

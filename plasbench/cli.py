@@ -2428,7 +2428,11 @@ def main(argv=None):
             code = 0
         else:
             runtime = chosen_runtime(args, root)
-            code = run_in_runtime(runtime, [bash_command(), "scripts/run_all.sh", *stages], ["bash", "scripts/run_all.sh", *stages], root, env, False, f"plasbench {args.command}")
+            from . import data_use
+            data_folder = env.get("DATA_DIR") or os.environ.get("DATA_DIR") or configured_data_dir(root) or root / "data"
+            sheet = env.get("SAMPLE_SHEET") or os.environ.get("SAMPLE_SHEET") or root / "config" / "accessions.tsv"
+            with data_use.using(data_folder if args.command == "run" else None, sheet):     # cleanup elsewhere leaves these isolates alone
+                code = run_in_runtime(runtime, [bash_command(), "scripts/run_all.sh", *stages], ["bash", "scripts/run_all.sh", *stages], root, env, False, f"plasbench {args.command}")
     # A report is an end product, not an unadvertised file. Keep this handoff
     # in the Python CLI so demo, local-isolate, and cohort benchmark workflows
     # behave identically even though they use different Bash entry points.

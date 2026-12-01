@@ -167,7 +167,7 @@ def command(args, parser):
     if args.write or args.check:
         text = render_markdown(parser)
         if args.write:
-            Path(args.write).write_text(text, encoding="utf-8", newline="\n")
+            Path(args.write).write_bytes((text).encode("utf-8"))
             print(f"wrote {args.write} ({len(items)} commands)")
             return 0
         current = Path(args.check).read_text(encoding="utf-8").replace("\r\n", "\n") if Path(args.check).is_file() else ""

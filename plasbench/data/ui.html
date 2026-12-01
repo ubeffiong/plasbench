@@ -4222,6 +4222,20 @@ $("#ut_text").addEventListener("input", () => { if (!utSync) utChanged(true); })
    PAGE HELP: every page has a Help button (and F1) explaining what it is for and how to use it
    =================================================================================================== */
 const PAGE_HELP = {
+"storage": {
+"title": "Storage",
+"what": "Shows what a study's folders hold and deletes the files you will not need again. Results, predictions, truth and reports are never deleted.",
+"steps": [
+"Choose a study.",
+"Tick the kinds of files, or pick a policy.",
+"Press the preview button: it lists what would be deleted and deletes nothing.",
+"Type the byte total shown to confirm the deletion."
+],
+"tips": [
+"Removed reads are downloaded again only when something needs them.",
+"On a server the same is <code>plasbench disk-usage</code> and <code>plasbench clean</code>."
+]
+},
 "submit": {
 "title": "Submit results",
 "what": "Checks one tool's results against a benchmark panel, packages them and, if you choose, offers them to a public submissions repository.",
