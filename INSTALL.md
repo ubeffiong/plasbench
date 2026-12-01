@@ -581,3 +581,7 @@ system (`uname -a` or `ver`) and the installer's last 40 lines.
   `logs/<sample>.<tool>.log`. A successful tool that predicts no plasmids is still
   scored as an empty prediction (all true plasmid bases are FN).
 - **Conda solve is slow** → use `mamba`, or `conda config --set channel_priority strict`.
+
+## Headless computers and clusters
+
+No window is needed: `plasbench setup` shows what is missing (`--fix --yes` installs it) and `plasbench databases list` the databases. See [docs/CLI_PARITY.md](docs/CLI_PARITY.md) and [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).

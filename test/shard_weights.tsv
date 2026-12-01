@@ -48,6 +48,7 @@ test_circular_origin.py	0.3
 test_classifier_semantics.py	0.3
 test_classify_operational_plasmid.py	0.3
 test_cli_help_all.py	0.3
+test_cli_parity.py	8.0
 test_cli_project_root.py	0.3
 test_cohort_and_write_script.sh	0.3
 test_cohort_validation.py	0.7

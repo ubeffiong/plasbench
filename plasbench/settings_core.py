@@ -15,6 +15,8 @@ import re
 import tempfile
 from pathlib import Path
 
+from . import loadcache
+
 SECRET = re.compile(r"(?:^|_)(?:API_?KEY|TOKEN|SECRET|PASSWORD|PASSWD)$|_KEY$")
 # Settings the program reads that config.sh does not export, so the window's list does not show them, but that are valid to save.
 EXTRA_KEYS = {
@@ -165,6 +167,7 @@ def apply(root, assignments: dict, proj=None, dry_run: bool = False) -> dict:
     if not dry_run:
         try:
             proj.save_local_env(dict(assignments))
+            loadcache.clear()          # this process reads the file again at once (the remembered file stamp is a moment old)
         except ValueError as exc:
             raise SettingError(str(exc)) from None
     return {k: {"old": mask(k, before.get(k)), "new": mask(k, v) if v is not None else "(removed: back to the default)"} for k, v in assignments.items()}

@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added
+
+- Command-line twins of the window for headless and cluster use: `plasbench settings`, `setup` (alias `doctor`), `databases`, `study`, `workspace`, `runs`, `cohorts`, `computer`, `explain`, `troubleshoot`, and `plasbench run --set KEY=VALUE`. `docs/CLI_PARITY.md` maps every window page and action to a command; `docs/TROUBLESHOOTING.md` and `config/troubleshooting.tsv` (also in the AI help index) give symptom, diagnosis and fix. Settings are now saved atomically.
+
 ### Added -- choose isolates by metadata
 - **Metadata filters for `plasbench run` and `report`:** `--organism` (species, genus, `E. coli` abbreviation or `Kleb*` prefix), `--date-field`, `--date-from`, `--date-to` (YYYY, YYYY-MM, YYYY-MM-DD; partial dates mean the whole period; NCBI ranges and `missing` / `not collected` forms are read), `--region`, `--country`, `--source-category`, `--source-study`, `--technology`, `--where "COLUMN OP VALUE"` (`=` `!=` `>=` `<=` `>` `<` `~` `!~` `in` `not in`; numbers and dates compared as such) and `--include-missing`. Filters are ANDed, run before `--independent-truth-only` and `--max-isolates`, drop (and count) isolates with a missing value unless `--include-missing`, and stop with per-filter counts when nothing matches. The filtered copy keeps every kept line byte-for-byte, with a header comment and a `sheet_filter.json` record; the cohort file is never changed. Fields a sheet lacks (collection date, country, host, isolation source) are read from the cohort lock, so the filters work on `public-v4`. The engine (`plasbench/sheet_filter.py`: `load_sheet`, `filter_sheet`) is reusable.
 - **`plasbench cohort-summary [--cohort NAME | --samples FILE] [--json]`:** oldest and latest of every date-like field, missing counts, and the top organisms, regions, countries, sources, studies and technologies.
