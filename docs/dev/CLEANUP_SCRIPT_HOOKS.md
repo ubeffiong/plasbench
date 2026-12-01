@@ -1,6 +1,6 @@
-# Script hooks for `plasbench clean` (apply after the pipeline fixes merge)
+# Script hooks for `plasbench clean` (applied)
 
-`scripts/*` were not edited in this change. `python/cleanup_state.py` (standard library, call with `python3 -I`) is the contract. The tombstone is `DATA_DIR/<sample>/.plasbench_cleaned.json`, written by `plasbench clean`.
+These hooks are applied in `scripts/01_download.sh`, `03_assemble.sh` and `04_run_tools.sh` and covered by `test/test_cleanup_script_hooks.sh`. `python/validate_local_inputs.py --results-dir` applies the same rule to `--local-inputs`. `python/cleanup_state.py` (standard library, call with `python3 -I`) is the contract. The tombstone is `DATA_DIR/<sample>/.plasbench_cleaned.json`, written by `plasbench clean`.
 
 ```
 cleanup_state.py status        DATA_DIR/SAMPLE                      exit 0 + text if tombstoned, else exit 1

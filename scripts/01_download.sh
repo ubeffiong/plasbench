@@ -154,6 +154,8 @@ download_stat_matches() {
 }
 # 0 when the files on disk are intact. With a manifest: unchanged size+mtime is accepted without re-hashing, anything else is checked with SHA-256 (and the stat record
 # refreshed on success). WITHOUT a manifest nothing vouches for the files, so a gzip is at least test-decoded (gzip -t): a half-written .gz must not count as valid.
+# reads removed on purpose by `plasbench clean`, and every result of the isolate complete: nothing to fetch or require (docs/CLEANUP.md)
+reads_not_needed() { python3 -I "$HERE/../python/cleanup_state.py" needs-reads "$1" "$RESULTS_DIR" --quiet < /dev/null; }
 verify_downloads() {
     local sdir="$1" f
     if [[ ! -s "$sdir/downloads.sha256" ]]; then
@@ -164,6 +166,11 @@ verify_downloads() {
         return 0
     fi
     download_stat_matches "$sdir" && return 0
+    # `plasbench clean` never edits the manifest: with files it removed, check the ones that are here
+    if [[ -s "$sdir/.plasbench_cleaned.json" ]] && python3 -I "$HERE/../python/cleanup_state.py" reads-removed "$sdir" < /dev/null; then
+        (cd "$sdir" && sha256sum --quiet --ignore-missing -c downloads.sha256 > /dev/null 2>&1) || return 1
+        return 0
+    fi
     (cd "$sdir" && sha256sum --quiet -c downloads.sha256 > /dev/null 2>&1) || return 1
     write_download_stat "$sdir"
     return 0
@@ -327,8 +334,10 @@ download_sample() {
         elif [[ "$TRUTH_SOURCE" == "self_assembled_hybrid" ]]; then
             [[ -s "$LONG_READS" || -s "$SDIR/truth.tsv" ]] || missing+=("$LONG_READS or $SDIR/truth.tsv")
         fi
-        [[ -s "$R1" ]] || missing+=("$R1")
-        [[ -s "$R2" ]] || missing+=("$R2")
+        if [[ -s "$R1" && -s "$R2" ]] || ! reads_not_needed "$SDIR"; then
+            [[ -s "$R1" ]] || missing+=("$R1")
+            [[ -s "$R2" ]] || missing+=("$R2")
+        fi
         if [[ ${#missing[@]} -gt 0 ]]; then
             die "local-inputs mode is missing for $SAMPLE: ${missing[*]}"
         fi
@@ -339,6 +348,7 @@ download_sample() {
         else
             log "  local paired reads verified (no accession: reference/truth skipped); download skipped"
         fi
+        record_download "$SAMPLE" "ok" "local inputs"
         return 0
     fi
 
@@ -396,6 +406,12 @@ download_sample() {
         [[ -s "$ADR" ]] && cp "$ADR" "$SDIR/assembly_data_report.jsonl"
         rm -f "$ZIP"
         log "  reference -> $REF"
+    fi
+
+    if [[ ! -s "$R1" && ! -s "$R2" ]] && reads_not_needed "$SDIR"; then
+        log "  reads were removed by plasbench clean and the results are complete; not downloading them again (CLEANUP_REFETCH_READS=1 fetches them)"
+        record_download "$SAMPLE" "ok" "reads removed by cleanup"
+        return 0
     fi
 
     # ---- (b) Illumina reads ----
@@ -554,6 +570,7 @@ download_sample() {
         fi
     fi
 
+    python3 -I "$HERE/../python/cleanup_state.py" clear "$SDIR" --what reads > /dev/null 2>&1 < /dev/null || true   # the reads are on disk again
     preserve_downloads "$SDIR" "$SRA"
     record_download "$SAMPLE" "ok" ""
 }
@@ -564,7 +581,7 @@ download_sample() {
 # table each fail hours later or, worse, not at all.
 if [[ "$LOCAL_INPUTS_ONLY" == "1" ]]; then
     if ! python3 "$HERE/../python/validate_local_inputs.py" \
-            --samples "$SAMPLE_SHEET" --data-dir "$DATA_DIR"; then
+            --samples "$SAMPLE_SHEET" --data-dir "$DATA_DIR" --results-dir "$RESULTS_DIR"; then
         die "local inputs are not usable; nothing was run"
     fi
 fi
@@ -585,6 +602,8 @@ require_downloads_online() {
         if [[ "$has_ref" -eq 1 && ! ( -s "$sdir/reference.fna" && -s "$sdir/sequence_report.jsonl" ) ]]; then
             need_ref=1; lacking+=" $sample:reference"
         fi
+        # an isolate whose reads were removed by `plasbench clean` and whose results are complete needs nothing online for them
+        if [[ ! -s "$sdir/${sra}_1.fastq.gz" && ! -s "$sdir/${sra}_2.fastq.gz" ]] && reads_not_needed "$sdir"; then continue; fi
         if [[ "$truth" != "simulated" ]] && ! { [[ -s "$sdir/${sra}_1.fastq.gz" && -s "$sdir/${sra}_2.fastq.gz" ]] && verify_downloads "$sdir" && reads_state_ok "$sdir" "$sra" quiet; }; then
             need_reads=1; lacking+=" $sample:reads"
         fi

@@ -344,7 +344,13 @@ is_complete() {
         log "  $TOOL: earlier result has no fingerprint; re-running (REUSE_UNFINGERPRINTED=1 reuses it unchecked)"
         return 1
     fi
-    if [[ "$(cat "$1")" == "$(tool_fingerprint)" ]]; then
+    local fresh stored
+    fresh="$(tool_fingerprint)"; stored="$(cat "$1")"
+    # reads removed on purpose by `plasbench clean`: their size and time are not an input change
+    if [[ -n "${T1:-}" && ! -f "${T1:-}" ]] && python3 -I "$PROJECT_ROOT/python/cleanup_state.py" reads-removed "$(dirname "$T1")" 2>/dev/null < /dev/null; then
+        fresh="$(grep -v '^reads=' <<< "$fresh" || true)"; stored="$(grep -v '^reads=' <<< "$stored" || true)"
+    fi
+    if [[ "$stored" == "$fresh" ]]; then
         return 0
     fi
     log "  $TOOL: version, database, parameters or inputs changed since the last run; re-running"

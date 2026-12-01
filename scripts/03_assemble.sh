@@ -415,6 +415,10 @@ assemble_sample_inner() {
     local SDIR="$DATA_DIR/$SAMPLE"
     local R1="$SDIR/${SRA}_1.fastq.gz" R2="$SDIR/${SRA}_2.fastq.gz"
     if [[ ! -s "$R1" || ! -s "$R2" ]]; then
+        if [[ -s "$SDIR/contigs.fasta" ]] && python3 -I "$HERE/../python/cleanup_state.py" reads-removed "$SDIR" < /dev/null; then
+            record_assembly_status "$SAMPLE" "reused" "$SDIR/contigs.fasta" "completed assembly reused (reads removed by cleanup)"
+            return 0
+        fi
         note_missing reads "$SAMPLE"
         record_assembly_status "$SAMPLE" "skipped" "" "reads unavailable"
         return 0
