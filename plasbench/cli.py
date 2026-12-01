@@ -229,6 +229,10 @@ def chosen_runtime(args, root):
     from . import docker_helper, docker_runtime
     if docker_helper.in_docker():
         return "conda"      # already inside the container: its own tools are the ones that run
+    from . import apptainer_runtime
+    asked = apptainer_runtime.canonical(getattr(args, "runtime", None) or docker_runtime.setting(root, "PLASBENCH_RUNTIME", ""))
+    if asked:
+        return asked
     try:
         return docker_runtime.runtime_setting(root, getattr(args, "runtime", None))
     except ValueError as exc:
@@ -239,6 +243,9 @@ def chosen_runtime(args, root):
 def run_in_runtime(runtime, host_command, container_command, root, env=None, yes=False, action="a container run"):
     """conda: exactly the host command, as before. docker: the same work as `container_command`, started in a container of the PlasBench image (plasbench/docker_runtime.py);
     the exit code is the container's."""
+    if runtime == "apptainer":
+        from . import apptainer_runtime
+        return apptainer_runtime.execute(root, container_command, env, out=lambda text: print(text, flush=True))
     if runtime != "docker":
         return run(host_command, root, env)
     from . import docker_runtime, netcheck
@@ -276,6 +283,34 @@ def runtime_command(args, root):
     """`plasbench runtime ...`: status, use, check, pull, build."""
     from . import docker_runtime as dr, netcheck
     action = args.action
+    from . import apptainer_runtime as ar
+    apt = ar.canonical(args.choice) or ((ar.canonical(getattr(args, "runtime", None)) or ar.canonical(dr.setting(root, "PLASBENCH_RUNTIME", ""))) if action in ("pull", "doctor", "check") else None)
+    if apt and action == "use":
+        dr.save_local_setting(root, "PLASBENCH_RUNTIME", "apptainer")
+        st = ar.status(root)
+        print("[plasbench] The tools now run in: apptainer (saved as PLASBENCH_RUNTIME in config/local.env).")
+        print(f"[plasbench] {st['name'] or 'apptainer'}: " + (f"{st['exe']} {st['version']}" if st["installed"] else "not on PATH (module load apptainer?)") + f"; image {st['sif']} " + ("present" if st["sif_present"] else "missing: plasbench runtime pull apptainer"))
+        return 0
+    if apt and action in ("doctor", "check"):
+        rows = ar.doctor(root)
+        if args.json:
+            print(json.dumps(rows, indent=2))
+        else:
+            for r in rows:
+                print(f"  [{'ok' if r['ok'] else 'FAIL'}] {r['step']}: {r['detail']}" + ("" if r["ok"] else f"\n         fix: {r['fix']}"))
+        return 0 if all(r["ok"] for r in rows) else 3
+    if apt and action == "pull":
+        from . import netcheck
+        netcheck.require(["ghcr"], action="plasbench runtime pull")
+        return ar.pull(root, out=lambda t: print(t, flush=True), force=args.rebuild)
+    if action == "status" and ar.canonical(dr.setting(root, "PLASBENCH_RUNTIME", "")):
+        st = ar.status(root)
+        if args.json:
+            print(json.dumps({"runtime": "apptainer", "apptainer": st}, indent=2))
+        else:
+            print("Runtime: apptainer  (change with: plasbench runtime use conda|docker|apptainer)")
+            print(f"Apptainer: {st['exe'] or 'not found'} {st['version']}\nImage    : {st['sif']} " + ("present" if st["sif_present"] else "missing (plasbench runtime pull apptainer)"))
+        return 0
     if action == "use":
         if not args.choice:
             print("[plasbench] ERROR: say which: plasbench runtime use conda   or   plasbench runtime use docker", file=sys.stderr)
@@ -341,15 +376,23 @@ def open_report_in_browser(report):
     report = Path(report).resolve()
     if not report.is_file():
         raise SystemExit(f"ERROR: report not found: {report}")
+    from . import cmd_hpc
+    why = cmd_hpc.no_browser_reason()
+    if why:
+        print(f"[plasbench] Not opening a browser: {why}.\n[plasbench] Report file: {report}\n[plasbench] Copy it to a computer with a browser, e.g.  scp HOST:{report} .")
+        return False
     if os.name == "nt":
         os.startfile(str(report))  # type: ignore[attr-defined]
-        return
+        return True
     # wslview translates the Linux pathname to Windows before opening it.
     if os.environ.get("WSL_DISTRO_NAME") and shutil.which("wslview"):
         subprocess.Popen(["wslview", str(report)], stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL)
-        return
-    webbrowser.open(report.as_uri())
+        return True
+    if not webbrowser.open(report.as_uri()):
+        print(f"[plasbench] No browser could be started. Report file: {report}")
+        return False
+    return True
 
 
 def announce_report(report, open_now=False, prompt=True):
@@ -361,8 +404,8 @@ def announce_report(report, open_now=False, prompt=True):
     print(f"[plasbench] Report file : {report}")
     print(f"[plasbench] Open command: plasbench open-report --report {shlex.quote(str(report))}")
     if open_now:
-        open_report_in_browser(report)
-        print("[plasbench] Opening the report in your default browser.")
+        if open_report_in_browser(report):
+            print("[plasbench] Opening the report in your default browser.")
     elif prompt and sys.stdin.isatty():
         try:
             answer = input("[plasbench] Open the report now? [y/N] ").strip().lower()
@@ -526,6 +569,8 @@ def build_parser():
                         help="The PlasBench folder. Default: the current folder (or a parent), else PLASBENCH_HOME, the folder recorded at install time, the folder this program was "
                              "installed from, or ~/PlasBench; the one used is named when it is not the current folder.")
     sub = parser.add_subparsers(dest="command", required=True)
+    from . import cmd_hpc
+    cmd_hpc.register(sub)
     ui_parser = sub.add_parser(
         "ui", help="Open the PlasBench window: set up, add tools, run benchmarks and read results without the command line.")
     ui_parser.add_argument("--port", type=int, default=8770, help="Local port (default 8770; the next free one is used).")
@@ -582,7 +627,7 @@ def build_parser():
                     "check: step-by-step self-test of Docker (PASS or FAIL per step).  doctor: the Docker engine health checks with evidence and a plan (exit 0 healthy, 3 problems).  pull: get the published image.  build: build the image from this folder's Dockerfile "
                     "(when it cannot be pulled).  Guide: docs/USER_GUIDE.md, 'Choosing where tools run'.")
     runtime_parser.add_argument("action", nargs="?", choices=("status", "use", "check", "doctor", "pull", "build"), default="status", help="What to do (default: status).")
-    runtime_parser.add_argument("choice", nargs="?", choices=("conda", "docker"), help="With `use`: conda or docker.")
+    runtime_parser.add_argument("choice", nargs="?", choices=("conda", "docker", "apptainer", "singularity"), help="With `use`: conda, docker or apptainer (alias singularity).")
     runtime_parser.add_argument("--yes", action="store_true", help="Agree to a pull or build without asking.")
     runtime_parser.add_argument("--rebuild", action="store_true", help="With `build`: build again even if an image of this version exists.")
     runtime_parser.add_argument("--json", action="store_true", help="Print status, check or doctor as JSON.")
@@ -632,6 +677,8 @@ def build_parser():
         status_group.add_argument("--results-dir", type=Path, help="A results folder to inspect (its run_events.jsonl and .run.lock are read).")
         status_parser.add_argument("--json", action="store_true", help="Print the summary as JSON, for scripts and the window.")
         status_parser.add_argument("--watch", type=int, metavar="SECONDS", help="Repeat every SECONDS until you press Ctrl+C.")
+        status_parser.add_argument("--exit-code", action="store_true", help="Exit 0 finished clean, 1 failed or finished with warnings, 2 running, 3 stale or unknown (for job scripts).")
+        status_parser.add_argument("--all", action="store_true", help="One line per study, with the same exit-code rule (worst wins).")
     profile_parser = sub.add_parser(
         "profile-run",
         help="Where did the time of a run go: a per-stage, per-step and per-isolate table, the time the computer was asleep, and the five biggest costs with a plain suggestion for each.")
@@ -1139,7 +1186,7 @@ def build_parser():
                                     "(default: config value, normally 4). Higher is more robust but "
                                     "multiplies stage-7 runtime for trycycler_mob_recon proportionally.")
         tools = command_parser.add_argument_group("tools")
-        tools.add_argument("--runtime", choices=("conda", "docker"),
+        tools.add_argument("--runtime", choices=("conda", "docker", "apptainer", "singularity"),
                            help="Where the tools run: conda (the plasbench environment on this computer) or docker (a container of the PlasBench image; see `plasbench runtime`). "
                                 "Default: the PLASBENCH_RUNTIME setting, else conda.")
         for option, destination, label in (
@@ -1335,6 +1382,9 @@ def main(argv=None):
     if problem:
         print(f"[plasbench] ERROR: {problem}", file=sys.stderr)
         raise SystemExit(3)
+    if args.command in ("hpc", "results", "logs", "tail"):
+        from . import cmd_hpc
+        raise SystemExit(cmd_hpc.dispatch(args, root, parser))
     if args.command == "ui":
         from .webui import serve
         serve(root, port=args.port, open_browser=not args.no_browser, tab=args.tab, new_instance=args.new_instance, port_wait=args.port_wait, handoff_file=args.handoff_file)
@@ -1357,9 +1407,11 @@ def main(argv=None):
         code = run([bash_command(), "test/run_demo.sh"], root)
     elif args.command == "open-report":
         report = args.report or (args.results_dir / "benchmark.report.html")
-        open_report_in_browser(report)
-        print(f"[plasbench] Opening report: {Path(report).resolve()}")
-        code = 0
+        if open_report_in_browser(report):
+            print(f"[plasbench] Opening report: {Path(report).resolve()}")
+            code = 0
+        else:
+            code = 2
     elif args.command == "report-pdf":
         report = args.report or (args.results_dir / "benchmark.report.html")
         command = [sys.executable, str(root / "python" / "export_report_pdf.py"), "--report", str(report)]
@@ -1410,6 +1462,9 @@ def main(argv=None):
         code = run(command, root)
     elif args.command in ("status", "diagnose"):
         from . import studies
+        if args.exit_code or args.all:
+            from . import cmd_hpc
+            raise SystemExit(cmd_hpc.status_command(args, root))
         if args.results_dir:
             results_dir = Path(args.results_dir)
         elif args.study:
