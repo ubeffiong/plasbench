@@ -76,6 +76,8 @@ PROTEIN_ANNOTATION_ENGINE	enum	prokka	Prokka	Protein annotation with Prokka.		py
 PROTEIN_ANNOTATION_ENGINE	enum	none	None	No protein annotation engine.		python/annotate_proteins.py --engine choices				
 PLASBENCH_RUNTIME	enum	conda	Conda	Tools run from the plasbench conda environment on this computer.	yes	plasbench/cli.py runtime choices				
 PLASBENCH_RUNTIME	enum	docker	Docker	Commands that need the tools run inside a container of the PlasBench image.		plasbench/cli.py runtime choices				
+PLASBENCH_RUNTIME	enum	apptainer	Apptainer	Tools run in an Apptainer container of the PlasBench image, without root (servers and clusters).		plasbench/cli.py runtime choices				
+PLASBENCH_RUNTIME	enum	singularity	Singularity	The same as Apptainer, under its older name.		plasbench/cli.py runtime choices				
 PLASBENCH_DOCKER_PULL	enum	missing	When missing	Pull the image only when it is not on this computer.	yes	plasbench/docker_runtime.py PULL_POLICIES				
 PLASBENCH_DOCKER_PULL	enum	always	Always	Pull the image before every run.		plasbench/docker_runtime.py PULL_POLICIES				
 PLASBENCH_DOCKER_PULL	enum	never	Never	Never pull; fail if the image is missing.		plasbench/docker_runtime.py PULL_POLICIES				
