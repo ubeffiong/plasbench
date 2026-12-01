@@ -897,6 +897,7 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
   <button class="nav" data-view="setup"><svg class="ico"><use href="#i-wrench"/></svg><span class="t"><b>Set up this computer</b><small id="s_setup">Checking…</small></span><span class="badge" id="b_setup" hidden></span></button>
   <h6>Benchmark</h6>
   <button class="nav" data-view="workspace"><svg class="ico"><use href="#i-folder"/></svg><span class="t"><b>Workspace &amp; studies</b><small id="s_workspace">Where runs are kept</small></span><span class="badge warn" id="b_workspace" hidden>!</span></button>
+  <button class="nav" data-view="storage"><svg class="ico"><use href="#i-folder"/></svg><span class="t"><b>Storage</b><small>Free disk space safely</small></span></button>
   <button class="nav" data-view="cohorts"><svg class="ico"><use href="#i-users"/></svg><span class="t"><b>Cohorts</b><small id="s_cohorts">Bundled study sets</small></span></button>
   <button class="nav" data-view="isolates"><svg class="ico"><use href="#i-flask"/></svg><span class="t"><b>Your own isolates</b><small>Add FASTQ + reference</small></span></button>
   <button class="nav" data-view="wizard"><svg class="ico"><use href="#i-rocket"/></svg><span class="t"><b>New benchmark</b><small>Guided, step by step</small></span></button>
@@ -1111,6 +1112,27 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
   </section>
 
   <!-- ISOLATES ------------------------------------------------------------------------------------ -->
+  <!-- STORAGE ------------------------------------------------------------------------------------ -->
+  <section class="view" id="v_storage" hidden>
+   <div class="vhead"><div class="ttl"><div class="crumbs">Benchmark</div><h1>Storage</h1>
+    <p>Delete files a finished study will not need again (downloaded and trimmed reads, assembler and tool work folders, leftovers, old logs). Predictions, scores, truth, contigs and the reference are never deleted, and nothing changes until you confirm.</p></div>
+    <div class="row"><button class="btn sec" id="st_ref">Refresh</button></div></div>
+   <div class="card"><div class="hd"><h3>Study</h3></div><div class="bd">
+    <div class="field"><label for="st_study">Study</label><div class="ctl"><select id="st_study"></select></div></div>
+    <div class="row wrap" id="st_policies" style="gap:8px"><span class="small mut">Shortcuts:</span>
+     <button class="btn ghost sm" data-spol="minimal">Minimal</button><button class="btn ghost sm" data-spol="reads">Reads</button><button class="btn ghost sm" data-spol="aggressive">Aggressive</button><button class="btn ghost sm" data-spol="none">None</button></div>
+    <div class="small mut" id="st_msg" aria-live="polite" style="margin-top:8px"></div></div></div>
+   <div class="card"><div class="hd"><h3>What takes space</h3><span class="sub" id="st_iso"></span></div>
+    <div class="tablewrap"><table class="data"><thead><tr><th></th><th>Category</th><th>Files</th><th>Size</th><th>Would free</th><th>Needed again for</th></tr></thead><tbody id="st_tb"></tbody></table></div>
+    <div class="ft"><span id="st_total" class="small"></span></div></div>
+   <div class="card"><div class="hd"><h3>Delete the ticked categories</h3></div><div class="bd">
+    <div class="note info"><div>Step 1 shows exactly what would be deleted. Step 2: type the number of bytes it shows to confirm. Isolates whose results are not complete are skipped.</div></div>
+    <div class="row wrap" style="margin-top:10px;gap:8px"><button class="btn sec" id="st_preview">1. Preview</button>
+     <input type="text" id="st_confirm" placeholder="type the byte total" aria-label="Type the byte total to confirm" inputmode="numeric" style="max-width:220px" disabled>
+     <button class="btn danger" id="st_delete" disabled>2. Delete selected</button></div>
+    <pre class="mono small" id="st_out" style="white-space:pre-wrap;margin-top:10px"></pre></div></div>
+  </section>
+
   <section class="view" id="v_isolates" hidden>
    <div class="vhead"><div class="ttl"><div class="crumbs">Benchmark</div><h1>Your own isolates<span data-tipid="p_isolates"></span></h1>
     <p>Point PlasBench at your reads and references; it places and tests them before any run.</p></div></div>
@@ -1834,7 +1856,7 @@ const cmdText = argv => "plasbench " + argv.map(quote).join(" ");
 /* ===================================================================================================
    Navigation
    =================================================================================================== */
-const VIEWS = ["home","setup","tools","addtool","prereg","settings","workspace","git","wizard","isolates","cohorts","runs","jobs","commands","help"];
+const VIEWS = ["home","setup","tools","addtool","prereg","settings","workspace","storage","git","wizard","isolates","cohorts","runs","jobs","commands","help"];
 function go(view, sub) { location.hash = sub ? `${view}/${sub}` : view; }
 function route() {
   const [view, ...rest] = (location.hash.slice(1) || "home").split("/");
@@ -1847,7 +1869,7 @@ function route() {
   if (window.mtOnRoute) mtOnRoute(v);
   const sub = rest.join("/");
   ({home:loadHome, setup:loadSetup, tools:loadTools, addtool:loadAddTool, settings:loadSettings, prereg:loadPrereg, wizard:loadWizard,
-    workspace:loadWorkspace, git:loadGit, isolates:loadIsolates, cohorts:loadCohorts, runs:() => { if (["ongoing", "attention", "completed", "all"].includes(sub)) S.sessTab = sub; loadRuns(); }, jobs:renderJobs, commands:() => loadCommands(sub), help:() => loadHelp(sub)})[v]();
+    workspace:loadWorkspace, storage:loadStorage, git:loadGit, isolates:loadIsolates, cohorts:loadCohorts, runs:() => { if (["ongoing", "attention", "completed", "all"].includes(sub)) S.sessTab = sub; loadRuns(); }, jobs:renderJobs, commands:() => loadCommands(sub), help:() => loadHelp(sub)})[v]();
 }
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); }
@@ -5097,7 +5119,7 @@ function renderWizard() {
     // Database paths are overrides, not inputs: a run left blank reuses the installed copy, so
     // they sit in a closed "optional" fold with a one-line summary instead of in the main form.
     const DB_DESTS = ["platon_db", "genomad_db", "plasme_db", "plasgraph2_model_dir"];
-    const allIo = byGroup("inputs and outputs").filter(a => !["samples","cohort","local_inputs","open_report","no_report_prompt","data_dir","keep_data_in_study","study_location"].includes(a.dest));
+    const allIo = byGroup("inputs and outputs").filter(a => !["cleanup","samples","cohort","local_inputs","open_report","no_report_prompt","data_dir","keep_data_in_study","study_location"].includes(a.dest));
     const io = allIo.filter(a => !DB_DESTS.includes(a.dest)), dbArgs = allIo.filter(a => DB_DESTS.includes(a.dest));
     const dbName = {platon_db: "Platon", genomad_db: "geNomad", plasme_db: "PLASMe"};
     const dbSummary = Object.entries(dbName).map(([d, n]) => { const s = S.info?.databases?.[d];
@@ -5109,6 +5131,7 @@ function renderWizard() {
     const reportCard = W.source === "meta" ? `<div class="note info" style="margin-bottom:16px">${icon("info", "ico")}<div>The metagenomics track does not open a report by itself (the command opens reports of isolate runs only). The run still never stops to ask a question.</div></div>`
       : `<div class="card" style="margin-bottom:16px"><div class="hd"><h3>When the run finishes</h3></div><div class="bd"><div class="field"><label for="wopen">Open the report in my browser when the run finishes${wizTip("open_report_run")}${wizTip("no_report_prompt")}</label><div class="ctl"><label class="switch"><input type="checkbox" id="wopen" ${V.open_report ? "checked" : ""}><span></span></label></div>
         </div></div></div>`;
+    const cleanCard = W.source === "meta" ? "" : `<div class="card" style="margin-bottom:16px"><div class="hd"><h3>Disk space</h3></div><div class="bd"><div class="field"><label for="wcleanup">Free disk space after the run</label><div class="ctl"><select id="wcleanup"><option value="">No: keep everything</option>${[["minimal", "Minimal: download leftovers and tool work folders"], ["reads", "Reads: also the downloaded and trimmed reads"], ["aggressive", "Aggressive: also assembler work folders and old logs"]].map(([k, t]) => `<option value="${esc(k)}" ${V.cleanup === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div></div><div class="small mut">Only after the whole run succeeds, and only for isolates whose results are complete. Predictions, scores, truth and contigs are never deleted. See the Storage page.</div></div></div>`;
     const dlCard = W.source === "cohort" || W.source === "sheet" ? `<details class="fgroup" style="margin-bottom:16px" ${Object.values(E).some(v => v !== "" && v != null && v !== false) ? "open" : ""}><summary>Downloads and reliability <span class="n">— optional; sent with this run only</span>${pageTip("w_env")}</summary><div class="fb">
         ${ef("read_source", "Read source", "read_source", `<select id="we_read_source" data-wenv="read_source"><option value="">default (auto)</option>${["auto", "sra", "ena"].map(c => `<option ${E.read_source === c ? "selected" : ""}>${c}</option>`).join("")}</select>`, "Where stage 1 gets short reads: auto, sra or ena.")}
         ${ef("max_gb", "Largest read download per isolate, GB", "max_run_download_gb", num("max_gb", "no limit"), "Empty = no limit.")}
@@ -5132,7 +5155,7 @@ function renderWizard() {
         ${D.mode === "custom" ? `<div class="ctl" style="margin:0 0 6px 28px"><input type="text" id="wd_path" value="${esc(D.path || "")}" placeholder="a folder with room for the reads" aria-label="Folder for downloaded data"><button class="btn sec sm" data-browse="wd_path" data-dir="1">Choose a folder</button></div><div class="small" id="wd_check" aria-live="polite" style="margin-left:28px"></div>` : ""}
       </div></div>` : "";
     html = W.source === "demo" ? `<div class="card"><div class="bd">${fieldHTML(command("demo").args.find(a => a.dest === "open_report"), V, "w")}</div></div>` :
-      reportCard + dataCard + dlCard + `<div class="card"><div class="hd"><h3>Stages ${wizTip("stages")}</h3><span class="sub">leave all off to run the whole pipeline</span></div><div class="bd"><div class="chips" id="wstages">${
+      reportCard + dataCard + cleanCard + dlCard + `<div class="card"><div class="hd"><h3>Stages ${wizTip("stages")}</h3><span class="sub">leave all off to run the whole pipeline</span></div><div class="bd"><div class="chips" id="wstages">${
         [["0","Check"],["1","Download"],["2","Truth"],["3","Assemble"],["4","Run tools"],["5","Score"],["6","Aggregate & report"],["7","Long-read tools"]].map(([s, l]) =>
         `<button type="button" class="chip ${(V.stages || []).includes(s) ? "on" : ""}" data-stage="${s}">${s} · ${l}</button>`).join("")}</div></div></div>
        <div class="small mut" style="margin-top:16px">Nothing here needs filling in to reuse what you have.${pageTip("w_reuse")}</div>
@@ -5215,6 +5238,7 @@ function bindWizard() {
   if ($("#wpred")) $("#wpred").oninput = e => V.predictions_dir = e.target.value;
   if ($("#wlocal")) $("#wlocal").onchange = e => V.local_inputs = e.target.checked;
   if ($("#wopen")) $("#wopen").onchange = e => V.open_report = e.target.checked;
+  if ($("#wcleanup")) $("#wcleanup").onchange = e => { if (e.target.value) V.cleanup = e.target.value; else delete V.cleanup; };
   $$("[name=wdata]").forEach(r => r.onchange = () => { (S.wizData = S.wizData || {}).mode = r.value; renderWizard(); });
   $$("[name=wloc]").forEach(r => r.onchange = () => { (S.wizStudy = S.wizStudy || {}).where = r.value; renderWizard(); });
   const liveCheck = (inputId, outId, store, key) => { const el = $("#" + inputId); if (!el) return; let t = 0;
@@ -5695,6 +5719,80 @@ function renderWorkspaceNav() {
   $("#where").textContent = w.path; $("#where").title = `Workspace (all studies): ${w.path}`;
   $("#s_workspace").textContent = w.available ? `${w.studies.length} stud${w.studies.length === 1 ? "y" : "ies"}` : "Folder not available";
   $("#b_workspace").hidden = w.available;
+}
+/* Storage page: category table from GET /api/storage/usage, a preview (dry run) and a delete that needs the exact byte total typed back (POST /api/storage/clean). Everything shown is escaped. */
+const ST = {usage: null, ticked: new Set(), plan: null};
+const stBytes = n => { n = Number(n) || 0; for (const [u, z] of [["TB", 1e12], ["GB", 1e9], ["MB", 1e6], ["kB", 1e3]]) if (n >= z) return (n / z).toFixed(1) + " " + u; return n + " B"; };
+async function loadStorage() {
+  try {
+    const w = await getWorkspace();
+    const sel = $("#st_study"), names = (w.studies || []).map(s => s.name);
+    const keep = sel.value;
+    sel.innerHTML = names.length ? names.map(n => `<option value="${esc(n)}" ${n === keep ? "selected" : ""}>${esc(n)}</option>`).join("") : `<option value="">No studies yet</option>`;
+    sel.onchange = () => { ST.ticked = new Set(); stRefresh(); };
+    $("#st_ref").onclick = () => stRefresh();
+    $$("[data-spol]").forEach(b => b.onclick = () => stPolicy(b.dataset.spol));
+    $("#st_preview").onclick = stPreview;
+    $("#st_delete").onclick = stDelete;
+    $("#st_confirm").oninput = stGate;
+    await stRefresh();
+  } catch (e) { $("#st_msg").textContent = "Could not load the studies: " + e.message; }
+}
+async function stRefresh() {
+  const study = $("#st_study").value;
+  ST.plan = null; $("#st_out").textContent = ""; $("#st_confirm").value = ""; stGate();
+  if (!study) { $("#st_tb").innerHTML = ""; return; }
+  $("#st_msg").textContent = "Measuring the study's folders (this can take a while for a large study)...";
+  try {
+    ST.usage = await api("storage/usage?study=" + encodeURIComponent(study));
+    $("#st_msg").textContent = "";
+    stRender();
+  } catch (e) { ST.usage = null; $("#st_tb").innerHTML = ""; $("#st_msg").textContent = String(e.message || e); }
+}
+function stRender() {
+  const u = ST.usage; if (!u) return;
+  const iso = u.isolates;
+  $("#st_iso").textContent = `${iso.examined} isolates; ${iso.skipped.length} kept untouched`;
+  const rows = u.categories.filter(c => c.files > 0 || !c.protected);
+  $("#st_tb").innerHTML = rows.map(c => {
+    const box = c.protected ? `<span title="Protected: never deleted">kept</span>` : `<input type="checkbox" data-scat="${esc(c.name)}" aria-label="Delete ${esc(c.name)}" ${ST.ticked.has(c.name) ? "checked" : ""}>`;
+    return `<tr><td>${box}</td><td><b>${esc(c.name)}</b><div class="small mut">${esc(c.description)}</div></td><td>${esc(c.files)}</td><td>${esc(stBytes(c.bytes))}</td><td>${c.protected ? "-" : esc(stBytes(c.reclaimable ?? 0))}</td><td class="small">${esc(c.needed_again_for)}</td></tr>`;
+  }).join("");
+  $$("[data-scat]").forEach(b => b.onchange = () => { b.checked ? ST.ticked.add(b.dataset.scat) : ST.ticked.delete(b.dataset.scat); ST.plan = null; stGate(); });
+  const p = u.policies_free || {};
+  $("#st_total").textContent = `Reclaimable now: minimal ${stBytes(p.minimal)}, reads ${stBytes(p.reads)}, aggressive ${stBytes(p.aggressive)}. Protected (never deleted): ${stBytes(u.protected_bytes)}.`;
+}
+function stPolicy(name) {
+  ST.ticked = new Set();
+  if (name !== "none" && ST.usage) ST.usage.categories.forEach(c => { if (!c.protected && (c.policies || []).includes(name)) ST.ticked.add(c.name); });
+  ST.plan = null; stRender(); stGate();
+}
+function stGate() {
+  const ok = ST.plan && ST.plan.plan.total_bytes > 0;
+  $("#st_confirm").disabled = !ok;
+  $("#st_delete").disabled = !(ok && $("#st_confirm").value.trim() === String(ST.plan.plan.total_bytes));
+}
+async function stPreview() {
+  const study = $("#st_study").value, what = [...ST.ticked].join(",");
+  if (!study || !what) { $("#st_out").textContent = "Tick at least one category (or press a shortcut) first."; return; }
+  try {
+    ST.plan = await api("storage/clean", {study, what});
+    const p = ST.plan.plan;
+    $("#st_out").textContent = `Would free ${stBytes(p.total_bytes)} (${p.total_bytes} bytes) in ${p.total_files} files from ${p.isolates.cleanable} isolates.\n` +
+      (p.isolates.skipped.length ? "Kept untouched:\n" + p.isolates.skipped.slice(0, 15).map(s => `  ${s.sample}: ${s.reason}`).join("\n") + "\n" : "") +
+      (p.total_bytes > 0 ? `To delete, type ${p.total_bytes} in the box and press Delete selected.` : "Nothing to delete.");
+    stGate();
+  } catch (e) { ST.plan = null; $("#st_out").textContent = String(e.message || e); stGate(); }
+}
+async function stDelete() {
+  const study = $("#st_study").value, what = [...ST.ticked].join(",");
+  if (!ST.plan) return;
+  try {
+    const r = await api("storage/clean", {study, what, apply: true, confirm_bytes: $("#st_confirm").value.trim()});
+    const res = r.result;
+    $("#st_out").textContent = `Freed ${stBytes(res.freed_bytes)} from ${res.samples_cleaned} isolates.` + (res.errors.length ? `\n${res.errors.length} problem(s):\n` + res.errors.slice(0, 15).join("\n") : "") + (res.log ? `\nLog: ${res.log}` : "");
+    ST.plan = null; $("#st_confirm").value = ""; await stRefresh();
+  } catch (e) { $("#st_out").textContent = String(e.message || e); }
 }
 async function loadWorkspace(force) {
   try {

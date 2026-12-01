@@ -768,6 +768,10 @@ Run `plasbench status` first: it names the stage, isolate and step and how long 
 ### Q77. Can I ask questions inside the window, and what does it send?
 Yes: the **AI help** drawer (the top-bar button, or Alt+Shift+H; it takes the place of the side panel) and `plasbench ask "your question"` answer from PlasBench's own guides, with the sources as chips and the exact command to run, and the place to run it (PlasBench's Terminal tab, Windows PowerShell, your Ubuntu terminal). It uses **free** models only (OpenRouter, sign-in in a small pop-up; Hugging Face if the owner registered an app; or a model on your own computer, which sends nothing anywhere). Nothing is sent until you sign in, read the notice and ask; it sends your question, a few guide excerpts and a short setup line, never paths, your user name or e-mail address, or your data. It never runs a command by itself: a suggested command has a **Run in PlasBench** button that opens the usual confirmation with the exact command. Free models are limited by the provider and a provider may log prompts under its own policy, so read the notice. See [docs/AI_HELP.md](docs/AI_HELP.md); `AI_HELP_ENABLED=0` turns it off.
 
+### Q82. How do I free disk space after a study without breaking anything?
+**Answer.** Run `plasbench disk-usage --study NAME` to see what takes space, then `plasbench clean --study NAME --policy reads` (a dry run) and, when the plan looks right, add `--apply`. Only isolates with complete results are touched; predictions, scores, truth, contigs and the reference are never deleted; reads you staged yourself are never deleted. A later run reuses the finished results and does not download the reads again unless you ask for something that needs them. See docs/CLEANUP.md.
+**Evidence.** `plasbench/cleanup.py`, `config/storage_catalogue.tsv`, `test/test_cleanup.py`.
+
 ## Part 2. The reviewer question bank, section by section
 
 A 500-question examination bank (31 sections, grouped into Parts I-XVII, plus five foundational questions

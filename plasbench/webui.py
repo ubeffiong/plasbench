@@ -2583,6 +2583,12 @@ def make_handler(project: Project, jobs: Jobs):
                     except (OSError, ValueError):
                         pass
                 return self.jsend(200, run_status_json(project.root, real, log_dir, data_dir))
+            if route == "storage/usage":            # read-only: what a study's folders hold and what `plasbench clean` could free (plasbench/cleanup.py)
+                from . import cleanup
+                try:
+                    return self.jsend(200, cleanup.web_usage(project.root, q.get("study", ""), q.get("policy") or None, q.get("what") or None, q.get("even_if_incomplete") == "1"))
+                except cleanup.CleanupError as exc:
+                    return self.jsend(400, {"error": str(exc)})
             if route == "studies/facts":           # what a delete or archive would involve, shown before the user confirms
                 from . import study_manage
                 return self.jsend(200, study_manage.facts(project.root, q.get("name", "")))
@@ -2716,6 +2722,12 @@ def make_handler(project: Project, jobs: Jobs):
                     raise ValueError("argv must be a non-empty list of strings")
                 netgate.require_job(argv, data.get("env") or {}, "start this command", reads_present=lambda: reads_present(argv, data.get("env") or {}))
                 return self.jsend(200, jobs.start(argv, data.get("label", ""), data.get("env") or None))
+            if route == "storage/clean":            # dry run unless apply=true; applying needs the exact byte total typed back (plasbench/cleanup.py)
+                from . import cleanup
+                try:
+                    return self.jsend(200, cleanup.web_clean(project.root, data))
+                except cleanup.CleanupError as exc:
+                    return self.jsend(400, {"error": str(exc)})
             if route == "github/signin/start":
                 cmd = github_cmd()
                 if not cmd:

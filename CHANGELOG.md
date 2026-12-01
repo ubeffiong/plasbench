@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- free disk space safely: `plasbench disk-usage`, `plasbench clean`, `run --cleanup`
+- **`plasbench disk-usage`** (read-only) and **`plasbench clean`** (dry run by default; `--apply`, `--yes`, `--policy minimal|reads|aggressive` or `--what CATEGORIES`, `--samples`, `--batch`, `--even-if-incomplete`) delete files a finished isolate will not need again: downloaded and trimmed reads, assembler and tool work folders, download leftovers, old logs. The catalogue is `config/storage_catalogue.tsv`. Predictions, scores, truth, contigs, the reference, markers and reads you staged yourself are never deleted; incomplete isolates, links, junctions, other drives and wrong-looking roots are refused. Deletion is atomic per isolate (rename, tombstone `.plasbench_cleaned.json`, remove), resumable, tolerant of locked files, logged to `cleanup_log.tsv`, and exits non-zero on any error.
+- **`run --cleanup POLICY`** cleans after the whole run succeeds; `plasbench.cleanup.run(root, data_dir, results_dir, policy, apply, samples)` is the function batches call. The window has a **Storage** page (typed byte-total confirmation) and "Free disk space after the run" in the run wizard.
+- `python/cleanup_state.py` lets the pipeline tell removed reads from a failed download (hooks in `docs/dev/CLEANUP_SCRIPT_HOOKS.md`). Guide: `docs/CLEANUP.md`.
+
 ### Fixed -- review findings in the scorers and adapters
 - **Adapters fail on a missing required column.** `adapt_rfplasmid.sh`, `adapt_plasmidhunter.sh` and `adapt_plasgraph2.sh` used to skip every row when the header lacked a required column and exit 0 with an empty prediction (scored F1 = 0); they now exit non-zero (a failed run, not a skipped one). `adapt_genomad.sh` and `adapt_plasme.sh` (the column only feeds the optional scores) warn loudly instead. `adapt_plsmd.sh` accepts IUPAC letters.
 - **gplas.** The per-bin `*_bin_*.fasta` files are used, and the combined `*plasmid*.fasta` only when there is no bin file (it no longer adds records a bin file already has). A run that wrote its result tables but no plasmid sequence is an empty prediction (F1 = 0 on a plasmid-bearing isolate); a run that wrote no result file at all is failed (`require_tool_output`).

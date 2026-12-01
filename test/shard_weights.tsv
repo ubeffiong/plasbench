@@ -526,3 +526,6 @@ test_setting_options_browser.py	0.3
 test_ai_pane_tidy.py	1.0
 test_report_html_escaping.py	1.5
 test_small_modules.py	1.5
+test_cleanup.py	6.0
+test_cleanup_cli.py	8.0
+test_webui_storage.py	6.0

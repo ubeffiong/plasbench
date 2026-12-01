@@ -1023,6 +1023,8 @@ def build_parser():
     rq_report_parser.add_argument("--manifest", type=Path, required=True)
     rq_report_parser.add_argument("--out-prefix", type=Path, required=True)
     rq_report_parser.add_argument("--metric", choices=("precision", "recall", "f1", "plasmid_recall"), default="f1")
+    from . import cleanup as _cleanup
+    _cleanup.add_parsers(sub)
     run_parser = sub.add_parser(
         "run",
         help="Run the full benchmark or selected stages.",
@@ -1114,6 +1116,10 @@ def build_parser():
                             help="Named decision_score weight set for operational recommendations (default: "
                                  "accuracy_first, today's original formula). A different profile only changes "
                                  "which tool ranks highest; it never changes which tools are eligible.")
+        inputs.add_argument("--cleanup", choices=("minimal", "reads", "aggressive"), metavar="POLICY",
+                            help="After the whole run finishes successfully, delete files the finished isolates will not need again to free disk space: minimal = download leftovers and tool "
+                                 "output folders; reads = minimal + downloaded and trimmed reads; aggressive = reads + assembler work folders + old logs. Predictions, scores, truth and "
+                                 "contigs are never deleted, and isolates whose results are incomplete are left alone. See `plasbench disk-usage` and docs/CLEANUP.md.")
         resources = command_parser.add_argument_group("resources and assembly")
         resources.add_argument("--profile", choices=("fast", "standard", "thorough"),
                                help="Run profile (RUN_PROFILE). standard (default) is today's behaviour; fast switches off optional analyses that never change the leaderboard "
@@ -1353,6 +1359,9 @@ def main(argv=None):
                             + (["--no-desktop"] if args.no_desktop else []))
     if args.command == "scan-isolates":
         raise SystemExit(scan_isolates_command(args, root))
+    if args.command in ("disk-usage", "clean"):
+        from . import cleanup
+        raise SystemExit(cleanup.disk_usage_command(args, root) if args.command == "disk-usage" else cleanup.clean_command(args, root))
     if args.command == "demo":
         code = run([bash_command(), "test/run_demo.sh"], root)
     elif args.command == "open-report":
@@ -1870,6 +1879,8 @@ def main(argv=None):
                 parser.error(sheetcheck.refusal(args.samples, sheetcheck.cohort_sheets(root / "cohorts") if (root / "cohorts").is_dir() else []))
         if args.study and args.results_dir:
             parser.error("give --study or --results-dir, not both")
+        if getattr(args, "cleanup", None) and args.command != "run":
+            parser.error("--cleanup frees disk space after a run: use it with `plasbench run`, or run `plasbench clean` on its own")
         if getattr(args, "keep_data_in_study", False) and args.data_dir:
             parser.error("give --keep-data-in-study or --data-dir, not both")
         if getattr(args, "keep_data_in_study", False) and args.results_dir:
@@ -2032,4 +2043,7 @@ def main(argv=None):
             results_dir = args.results_dir or (root / "results")
             announce_report(results_dir / "benchmark.report.html", args.open_report,
                             not args.no_report_prompt)
+    if code == 0 and args.command == "run" and getattr(args, "cleanup", None) and not args.write_script and getattr(args, "mode", "isolate") == "isolate":
+        from . import cleanup
+        code = cleanup.after_run(root, args, args.data_dir or configured_data_dir(root), args.results_dir or (root / "results"), args.log_dir, args.cleanup)
     raise SystemExit(code)
