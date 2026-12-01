@@ -970,6 +970,16 @@ def build_parser():
     contrib_parser.add_argument("--branch-label", help="contrib/<label> branch name; required when contributing more than one sample.")
     contrib_parser.add_argument("--email", help="Contact email sent to NCBI E-utilities.")
     contrib_parser.add_argument("--api-key", help="NCBI API key; defaults to NCBI_API_KEY when omitted.")
+    summary_parser = sub.add_parser("cohort-summary", help="Show what a cohort or sample sheet holds for choosing isolates: oldest and latest of every date field, missing counts, top organisms, regions, countries, sources, studies, technologies.")
+    summary_parser.add_argument("-c", "--cohort", help="A shipped cohort, e.g. public-v4 (cohorts/NAME.tsv; its lock supplies collection date, country and host).")
+    summary_parser.add_argument("-s", "--samples", type=Path, help="Any sample-sheet TSV.")
+    summary_parser.add_argument("--json", action="store_true", help="Print the summary as JSON.")
+    enrich_parser = sub.add_parser("enrich-sheet", help="Add collection date, release dates, country, host and source to a sample sheet from NCBI (online; never changes the input).")
+    enrich_parser.add_argument("-s", "--samples", type=Path, required=True, help="The sample sheet to enrich (needs assembly_accession, sra_run or biosample columns).")
+    enrich_parser.add_argument("--out", type=Path, help="Where to write the enriched sheet; default: NAME.enriched.tsv beside the input.")
+    enrich_parser.add_argument("--cache", type=Path, help="Folder that keeps every answer from NCBI, so an interrupted or repeated run fetches only what is missing; default: NAME.enrich_cache beside the output.")
+    enrich_parser.add_argument("--email", help="Contact e-mail sent to NCBI (default NCBI_EMAIL).")
+    enrich_parser.add_argument("--api-key", help="NCBI API key (default NCBI_API_KEY); raises the request allowance from 3 to 10 per second.")
     discover_parser = sub.add_parser("discover-cohort", help="Discover strict assembly/paired-Illumina candidate pairs from NCBI.")
     discover_parser.add_argument("--organism", action="append", required=True, help="Scientific name; repeat for each taxon.")
     discover_parser.add_argument("--out-dir", type=Path, required=True)
@@ -1252,6 +1262,8 @@ def build_parser():
                             help="Run only the isolates whose truth is independent of the benchmark's reads (long-read-only or long-read-first, polished with no reads "
                                  "or independent reads). With public-v4 that is about 15%% of the cohort. Combine with --max-isolates for a balanced N of them. "
                                  "The cohort file is not changed; a copy is written next to the results.")
+        from . import sheet_filter
+        sheet_filter.add_filter_options(command_parser.add_argument_group("filter isolates by metadata (docs/FILTERS.md)"))
         inputs.add_argument("--isolate-order", choices=("balanced", "file"), default="balanced",
                             help="With --max-isolates: balanced (default) spreads the N isolates across species, studies and "
                                  "recent / older genomes; file takes the first N rows exactly as they appear in the sheet.")
@@ -1533,6 +1545,12 @@ def main(argv=None):
         from .webui import serve
         serve(root, port=args.port, open_browser=not args.no_browser, tab=args.tab, new_instance=args.new_instance, port_wait=args.port_wait, handoff_file=args.handoff_file)
         return 0
+    if args.command == "cohort-summary":
+        from . import sheet_filter
+        raise SystemExit(sheet_filter.cohort_summary_command(args, root))
+    if args.command == "enrich-sheet":
+        from . import enrich_sheet
+        raise SystemExit(enrich_sheet.command(args, root))
     if args.command == "runtime":
         raise SystemExit(runtime_command(args, root))
     if args.command == "picker-check":
@@ -2126,6 +2144,14 @@ def main(argv=None):
                 args.log_dir = folder / "logs"
             study_tmp = (folder / "tmp").resolve().as_posix()
             print(f"[plasbench] Study folder: {folder}")
+        from . import sheet_filter
+        if sheet_filter.has_filters(args):      # metadata filters first: --independent-truth-only and --max-isolates then work on the filtered sheet
+            source_sheet = args.samples or Path(os.environ.get("SAMPLE_SHEET") or root / "config" / "accessions.tsv")
+            try:
+                filtered = sheet_filter.apply_cli(args, source_sheet, args.results_dir or Path(os.environ.get("RESULTS_DIR") or root / "results"))
+            except sheet_filter.FilterError as exc:
+                parser.error(str(exc))
+            args.samples = filtered.path or args.samples
         if getattr(args, "independent_truth_only", False):
             from . import sheet_limit
             source_sheet = args.samples or Path(os.environ.get("SAMPLE_SHEET") or root / "config" / "accessions.tsv")

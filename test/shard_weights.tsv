@@ -533,3 +533,6 @@ test_submission_workflow.py	8.0
 test_submission_score.sh	12.0
 test_metric_oracle.py	15.0
 test_benchmark_program.py	30.0
+test_sheet_filter.py	12.0
+test_enrich_sheet.py	3.0
+test_sheet_filter_ui.py	8.0

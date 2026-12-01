@@ -23,7 +23,7 @@ CATEGORIES = [
      ["depth-ladder", "depth-report", "read-quality-ladder", "read-quality-report"]),
     ("cohorts", "Cohorts and truth", "Find, curate and validate isolates and their reference truth.",
      ["discover-cohort", "discover-design-cohort", "review-candidates", "import-contributed-cohort", "resolve-contributed-cohort", "selection-report", "build-publication-cohorts", "curate-cohort", "validate-cohort",
-      "panels", "build-ledger", "collect-truth-provenance", "derive-amr-truth", "promote-amr-truth", "audit-truth-labels", "prepare-contribution"]),
+      "panels", "cohort-summary", "enrich-sheet", "build-ledger", "collect-truth-provenance", "derive-amr-truth", "promote-amr-truth", "audit-truth-labels", "prepare-contribution"]),
     ("results", "Results and analysis", "Reports, PDFs and standalone analyses of a completed run.",
      ["status", "diagnose", "profile-run", "open-report", "report-pdf", "check-results", "regenerate-visuals", "analysis", "candidate-dataset", "import-external-benchmark", "submission", "metric-audit", "benchmark", "compare-published",
       "validate-orthogonal-evidence"]),

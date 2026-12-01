@@ -2468,6 +2468,13 @@ def make_handler(project: Project, jobs: Jobs):
             if route == "cohorts/info":
                 from . import cohort_info
                 return self.jsend(200, cohort_info.info(project.root, q.get("name", "")))
+            if route == "sheet/preview":      # the Filter isolates step: what a cohort / sheet holds (summary=1) and, with filters=<json>, how many isolates they keep
+                from . import sheet_preview
+                try:
+                    filters = json.loads(q.get("filters") or "{}")
+                except ValueError:
+                    raise ValueError("filters must be JSON")
+                return self.jsend(200, sheet_preview.preview(project.root, {"cohort": q.get("cohort", ""), "samples": q.get("samples", ""), "filters": filters, "summary": q.get("summary") == "1"}))
             if route == "runs":
                 return self.jsend(200, {"runs": project.runs(state.get("runs", []))})
             if route == "files/read":
@@ -2713,6 +2720,9 @@ def make_handler(project: Project, jobs: Jobs):
         def api_post(self, route, data):
             if ai_help.is_ai_route(route):   # AI help (plasbench/ai_help.py)
                 return ai_help.serve(self, "POST", route, data, {}, project)
+            if route == "sheet/preview":      # same engine as `plasbench run --organism ...`; reads a bundled cohort or a .tsv sheet, returns counts only
+                from . import sheet_preview
+                return self.jsend(200, sheet_preview.preview(project.root, data if isinstance(data, dict) else {}))
             if route == "jobs":
                 argv = data.get("argv")
                 if not isinstance(argv, list) or not argv or not all(isinstance(a, str) for a in argv):
