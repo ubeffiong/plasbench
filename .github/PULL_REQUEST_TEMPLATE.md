@@ -11,3 +11,4 @@
 <!-- What you could not check (a platform, a real run, a browser), so the reviewer knows where to look. -->
 
 - [ ] No secrets, tokens or private data in the diff or the description
+- [ ] No AI assistant is named as author or co-author in any commit, or in this description (CONTRIBUTING.md)

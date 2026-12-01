@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- repository rule
+- No AI assistant is listed as an author or co-author of a commit: the `commit-msg` hook removes such lines, CI checks pull requests, and CONTRIBUTING.md, AGENTS.md and CLAUDE.md state the rule.
+
 ### Fixed -- release review
 - Batches: `--cleanup` no longer breaks the consolidated report; `--submit-profile` is refused with batches; a batch with a few unscored isolates counts as finished and the report is built and labelled PARTIAL; scored results of a batch that ended with an error are kept.
 - Consolidation refuses to overwrite results it did not make.

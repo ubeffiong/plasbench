@@ -552,3 +552,4 @@ test_command_dictionary.py	10.0
 test_cli_recipes.py	5.0
 test_ai_new_features.py	8.0
 test_release_review_fixes.py	5.0
+test_ai_attribution_rule.py	5.0
