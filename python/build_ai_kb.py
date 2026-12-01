@@ -32,7 +32,7 @@ SCHEMA = 1
 
 GUIDES = ["README.md", "FAQ.md", "INSTALL.md", "SUPPORT.md", "docs/USER_GUIDE.md", "docs/METHODS.md", "docs/SCIENTIFIC_GUIDE.md", "docs/METAGENOMICS.md",
           "docs/ADDING_TOOLS.md", "docs/RESOURCE_ADAPTATION.md", "docs/TOOL_INSTALL_AUDIT.md", "docs/publishing/README.md", "docs/INPUT_GUIDE.md", "docs/FINDING_DATA.md",
-          "docs/COHORTS.md", "SECURITY.md", "docs/AI_HELP.md", "docs/AI_CAPABILITIES.md"]
+          "docs/COHORTS.md", "SECURITY.md", "docs/AI_HELP.md", "docs/AI_CAPABILITIES.md", "docs/TROUBLESHOOTING.md", "docs/CLI_PARITY.md"]
 MIN_WORDS, MAX_WORDS = 70, 330
 
 sys.path.insert(0, str(ROOT))
@@ -412,13 +412,26 @@ def exit_chunks() -> list:
     return [one("plasbench/exitcodes.py", "Exit codes and what they mean", "\n".join(lines), "troubleshooting")]
 
 
+def troubleshooting_chunks() -> list:
+    """config/troubleshooting.tsv: the one symptom table that `plasbench explain --search`, `plasbench troubleshoot` and the window's help also read."""
+    rel = "config/troubleshooting.tsv"
+    out = []
+    if not (ROOT / rel).is_file():
+        return out
+    for r in tsv_rows(ROOT / rel):
+        text = (f"Symptom: {r['title']}. Log text or situation that shows it: {readable_regex(r['symptom_regex'])}. How to diagnose: {r['diagnose']}. How to fix: {r['fix']}. "
+                f"Guide: {r['doc']}. Applies to: {r['applies_to']}.")
+        out.append(one(rel, f"Troubleshooting: {r['title']}", re.sub(r"\s+", " ", text), "troubleshooting"))
+    return out
+
+
 def build_chunks() -> list:
     chunks = []
     for rel in GUIDES:
         p = ROOT / rel
         if p.is_file():
             chunks.extend(markdown_chunks(rel, p.read_text(encoding="utf-8", errors="replace")))
-    chunks += workflow_chunks() + tool_chunks() + settings_chunks() + cli_chunks() + help_chunks() + signature_chunks() + exit_chunks() + profile_chunks() + status_chunks()
+    chunks += workflow_chunks() + tool_chunks() + settings_chunks() + cli_chunks() + help_chunks() + signature_chunks() + exit_chunks() + profile_chunks() + status_chunks() + troubleshooting_chunks()
     for i, c in enumerate(chunks):
         c["id"] = i
     return chunks

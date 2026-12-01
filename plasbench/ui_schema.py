@@ -158,7 +158,17 @@ def schema():
             "native_picker_help": {k: ui_help.tooltip(v) for k, v in ui_help.NATIVE_PICKER.items()},
             "environment_help": {k: ui_help.tooltip(v) for k, v in ui_help.ENVIRONMENT.items()},
             "report_notes": ui_help.REPORT_NOTES,
-            "page_help": {k: ui_help.page_tip(v) for k, v in ui_help.PAGE.items()}}
+            "page_help": {k: ui_help.page_tip(v) for k, v in ui_help.PAGE.items()},
+            "troubleshooting": _troubleshooting()}
+
+
+def _troubleshooting() -> list:
+    """config/troubleshooting.tsv rows for the window's help (the same file `plasbench troubleshoot` and the AI help index read)."""
+    try:
+        from . import explain_core, roots
+        return [r for r in explain_core.table(roots.project_root()) if r.get("applies_to") in ("window", "both")]
+    except Exception:  # noqa: BLE001 - help text never breaks the page
+        return []
 
 
 class _Refused(Exception):
