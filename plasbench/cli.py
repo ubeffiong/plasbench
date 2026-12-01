@@ -1448,6 +1448,9 @@ def build_parser():
     run_parser.add_argument("-p", "--predictions-dir", type=Path,
                             help="Metagenomics only: directory holding <tool>/<community>.bins.tsv normalized outputs.")
 
+    from . import command_dictionary
+    command_dictionary.add_parsers(sub)
+    command_dictionary.apply_help(parser)
     return parser
 
 
@@ -1645,6 +1648,9 @@ def main(argv=None):
         if args.batches_command == "plan":
             parser.error("use: plasbench batches plan --cohort NAME --batch-size N")
         raise SystemExit(batching.batches_command(args, root, parser))
+    if args.command == "commands":
+        from . import command_dictionary
+        raise SystemExit(command_dictionary.command(args, build_parser()))
     if args.command in ("disk-usage", "clean"):
         from . import cleanup
         raise SystemExit(cleanup.disk_usage_command(args, root) if args.command == "disk-usage" else cleanup.clean_command(args, root))

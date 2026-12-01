@@ -1017,6 +1017,11 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
      <div class="chips" id="toolchips"></div></div>
     <div class="tablewrap"><table class="data"><thead><tr><th>Tool</th><th>Task and track</th><th>Installed</th><th>Reference database</th><th title="Whether this tool runs when you do not choose tools yourself (its RUN_ setting). Saved for this computer.">Runs by default</th><th></th></tr></thead><tbody id="tooltb"></tbody></table></div>
    </div>
+   <details class="card" id="supcard" style="margin-top:12px">
+    <summary style="padding:12px 14px;cursor:pointer"><b>Support tools, companions and databases</b> <span class="mut small">MultiQC, QUAST, annotators, downloaders; not scored</span></summary>
+    <div class="toolbar"><input type="search" id="supq" placeholder="Filter support tools…" aria-label="Filter support tools"></div>
+    <div class="tablewrap"><table class="data"><thead><tr><th>Name</th><th>Kind</th><th>Needed now</th><th>State</th><th>How to install</th></tr></thead><tbody id="suprows"></tbody></table></div>
+   </details>
   </section>
 
   <!-- ADD TOOL ------------------------------------------------------------------------------------ -->
@@ -3346,6 +3351,20 @@ const TF = {q:"", chip:"all"};
 // The three evaluation tasks, always under these names (README: "classification, binning reconstruction, sequence reassembly").
 const TASK_LABEL = {binning_reconstruction: "Binning reconstruction", sequence_reassembly: "Sequence reassembly", classification: "Classification"};
 const taskLabel = t => TASK_LABEL[t] || String(t || "").replace(/_/g, " ");
+/* Support tools: everything PlasBench uses besides the scored tools (docs/SUPPORT_TOOLS.md). All server text goes through esc(). */
+let SUPTOOLS = null;
+function paintSupportTools() {
+  const body = $("#suprows"); if (!body || !SUPTOOLS) return;
+  const q = ($("#supq").value || "").toLowerCase();
+  const rows = SUPTOOLS.tools.filter(t => !q || `${t.name} ${t.kind} ${t.state} ${t.id}`.toLowerCase().includes(q));
+  body.innerHTML = rows.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.kind)}</td><td>${esc(t.needed_by_settings)}</td><td>${esc(t.state)}${t.version ? ` <span class="mut small">${esc(t.version)}</span>` : ""}</td><td><code>${esc(t.install_how)}</code></td></tr>`).join("");
+}
+async function loadSupportTools() {
+  try { SUPTOOLS = await api("support-tools"); } catch (e) { return; }
+  paintSupportTools();
+}
+document.addEventListener("toggle", e => { if (e.target.id === "supcard" && e.target.open) loadSupportTools(); }, true);
+document.addEventListener("input", e => { if (e.target.id === "supq") paintSupportTools(); });
 async function loadTools(force) {
   try { await getTools(force); paintTools(); pollToolProbe(); } catch (e) { toast(e.message, "bad"); }
 }

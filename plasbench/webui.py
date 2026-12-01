@@ -1817,11 +1817,15 @@ def runtime_state(project) -> dict:
     until it has answered the state says pending. Conda's side is the cached platform probe."""
     from . import docker_helper, docker_runtime as dr
     root = project.root
-    try:
-        chosen = dr.runtime_setting(root)
-        problem = ""
-    except ValueError as exc:
-        chosen, problem = "conda", str(exc)
+    from . import apptainer_runtime
+    if apptainer_runtime.canonical(dr.setting(root, "PLASBENCH_RUNTIME", "")):   # chosen on the command line (docs/HPC.md)
+        chosen, problem = "apptainer", ""
+    else:
+        try:
+            chosen = dr.runtime_setting(root)
+            problem = ""
+        except ValueError as exc:
+            chosen, problem = "conda", str(exc)
     inside = docker_helper.in_docker()
     plat, plat_ready = loadcache.swr("platform", PLATFORM_TTL, _platform_probe, block=False)
     info = (plat or {}).get("info") or {}
@@ -2396,6 +2400,11 @@ def make_handler(project: Project, jobs: Jobs):
             if route.startswith("submission/"):   # Submit results page (plasbench/submission_api.py)
                 from . import submission_api
                 return self.jsend(200, submission_api.get(project.root, route, q))
+            if route == "support-tools":   # the Tools page's list of support tools, companions and databases (the same data as `plasbench support-tools status --json`)
+                from . import roots
+                roots.ensure_python_on_path(project.root)
+                import support_tools
+                return self.jsend(200, loadcache.swr("support_tools", 60.0, lambda: support_tools.status(str(project.root)), block=True)[0])
             if route == "batches":     # the Batches panel: `plasbench batches status` for one study (read-only; the name is validated and resolved by studies.study_path)
                 from . import batching, studies
                 try:

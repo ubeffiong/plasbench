@@ -1,4 +1,4 @@
-# HPC support: changes still to apply in shell, config and window files
+# HPC support: shell, config and window changes (sections 1 to 6 are applied; section 7 is still open)
 
 The `hpc` command family (`plasbench/cmd_hpc.py`, `python/hpc_env.py`, `python/run_lock_host.py`, `plasbench/apptainer_runtime.py`) works without these.
 They were left out because those files were being edited elsewhere. Anchors are function names or quoted lines. Apply, then run the named tests.

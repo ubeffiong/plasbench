@@ -47,7 +47,11 @@ plasbench_db_path() {
 }
 export RESULTS_DIR="${RESULTS_DIR:-$PROJECT_ROOT/results}" # all outputs
 export LOG_DIR="${LOG_DIR:-$PROJECT_ROOT/logs}"
+# On a scheduler node with its own scratch folder, temporary files go there instead of the shared file system.
+export TMP_DIR="${TMP_DIR:-${SLURM_TMPDIR:+$SLURM_TMPDIR/plasbench-tmp}}"
 export TMP_DIR="${TMP_DIR:-$PROJECT_ROOT/tmp}"
+# 1 = a run that finished with failed tool runs exits 1 instead of 0, so a scheduler dependency (afterok) does not treat it as clean.
+export PLASBENCH_FAIL_ON_WARNINGS="${PLASBENCH_FAIL_ON_WARNINGS:-0}"
 # The four folders are absolute from here on: a stage that changes directory (a tool run in its own folder, a `cd "$sdir" && ...`) must not re-read a relative
 # DATA_DIR=data or RESULTS_DIR=out against a different working directory. A relative setting is taken relative to where the command was started.
 _pb_absolute_dir() {
@@ -304,6 +308,9 @@ export HEARTBEAT_INTERVAL_SECONDS="${HEARTBEAT_INTERVAL_SECONDS:-60}"
 # quarters of a 64GB box unused. Detection is advisory -- an explicit THREADS or
 # MEMORY_GB (or --threads/--memory-gb) always wins, with no upper limit imposed.
 plasbench_detect_cores() {
+    # a scheduler allocation or cgroup limit, when there is one (python/hpc_env.py), else what the computer has
+    local _pb_c; _pb_c="$(python3 -I "$PROJECT_ROOT/python/hpc_env.py" cores 2>/dev/null < /dev/null || true)"
+    [[ "$_pb_c" =~ ^[0-9]+$ && "$_pb_c" -ge 1 ]] && { echo "$_pb_c"; return; }
     if command -v nproc >/dev/null 2>&1; then nproc
     elif [[ -r /proc/cpuinfo ]]; then grep -c '^processor' /proc/cpuinfo
     elif command -v sysctl >/dev/null 2>&1; then sysctl -n hw.ncpu 2>/dev/null || echo 4
@@ -346,6 +353,8 @@ plasbench_detect_memory_mb() {
         local room=$(( (limit - used) / 1048576 ))
         [[ "$room" -ge 0 && "$room" -lt "$mb" ]] && mb="$room"
     fi
+    local _pb_cap; _pb_cap="$(python3 -I "$PROJECT_ROOT/python/hpc_env.py" mem-mb 2>/dev/null < /dev/null || true)"
+    [[ "$_pb_cap" =~ ^[0-9]+$ && "$_pb_cap" -gt 0 && "$mb" =~ ^[0-9]+$ && "$_pb_cap" -lt "$mb" ]] && mb="$_pb_cap"
     echo "$mb"
 }
 

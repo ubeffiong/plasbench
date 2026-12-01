@@ -8,6 +8,11 @@
 
 > **[Open the sample HTML report](https://htmlpreview.github.io/?https://github.com/ubeffiong/plasbench/blob/main/docs/sample_report/benchmark.report.html)** (opens in your browser, nothing to install; Ctrl-click, Cmd-click or middle-click to open it in a new tab). It is the report PlasBench writes, built from the offline demo; the data are synthetic (the report opens with a "Demonstration data" banner), so its numbers are not real results. To open it from a clone instead: [docs/sample_report/benchmark.report.html](docs/sample_report/benchmark.report.html).
 
+**Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:
+`plasbench commands`, `plasbench commands run`, `plasbench commands --search "disk space"`. Without a window (servers, HPC):
+[docs/HPC.md](docs/HPC.md), [window-to-command table](docs/CLI_PARITY.md), [troubleshooting](docs/TROUBLESHOOTING.md). Large cohorts:
+[filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
+
 **Docs:** **[Run it: step-by-step lab guide](#3-standard-lab-workflow-from-a-new-machine-to-your-first-leaderboard)** · [FAQ](FAQ.md) · [Evaluation framework](#evaluation-framework-outcomes-metrics-and-endpoints) · [Benchmark workflow](#benchmark-workflow) · [Scoring at a glance](#how-scoring-works-at-a-glance) · [Methods](docs/METHODS.md) · [Real-data evaluation](#a-real-data-evaluation-cohort-1) · [Release notes](docs/releases/v0.5.0.md) · [QA result](docs/QA_RESULT_2026_11_18.md) · [Audit status](docs/AUDIT_2026_11_17_STATUS.md)
 
 > **Want to run it?** The dry-lab route is written out command by command in
@@ -1350,6 +1355,7 @@ window or the command line.
 | Command | When to run it | What it tells us |
 |---|---|---|
 | `plasbench issue-report` | **Always.** One paste does most of the work below | Version, install, computer, WSL/Docker kind, Python/conda/Docker versions, disk space, the latest run's status, the last 60 lines of its newest log and of each failed assembler or tool log, with secrets removed. `--out report.md` saves it to a file; `--include-logs 120` adds lines; `--study NAME` picks a study |
+| `plasbench logs` / `plasbench tail --follow` | You need the console output of a run, for example on a server | The end of the newest run log (`--events` for the step events) |
 | `plasbench status` and `plasbench diagnose` | A run failed, stopped or looks stuck | Stage, isolate and step, how long, CPU and memory, plain hints (add `--study NAME` if it is not the newest study) |
 | `plasbench profile-run` | You want to know where a run's time went | A per-stage, per-step and per-isolate time table, the annotation callers' times, any time the computer was asleep, and the five biggest costs with a suggestion for each (`--json`, `--summary`) |
 | `plasbench check` | A tool or database is missing or will not start | Tool and database checks. **It offers to install what is missing**, so answer **n** if you only want to report |

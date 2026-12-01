@@ -681,8 +681,11 @@ _lock_guard_leave() {
     return 0
 }
 
+# pb_hostname: this computer's name, the same one python/run_lock_host.py reads with gethostname() (empty when it cannot be read, which keeps the
+# same-computer rules). uname, not $HOSTNAME: a scheduler can export the submitting computer's HOSTNAME into a job.
+pb_hostname() { [[ -n "${_PB_HOSTNAME+x}" ]] || _PB_HOSTNAME="$(uname -n 2>/dev/null || true)"; printf '%s' "$_PB_HOSTNAME"; }
 acquire_run_lock() {
-    local what="$1" lock="${RESULTS_DIR:?}/.run.lock" holder_pid holder_pgid holder_start holder_what my_pgid hb_age stale_after
+    local what="$1" lock="${RESULTS_DIR:?}/.run.lock" holder_pid holder_pgid holder_start holder_what my_pgid hb_age stale_after holder_host my_host verdict vrc
     mkdir -p "$RESULTS_DIR"
     if [[ -n "${PLASBENCH_LOCK_PID:-}" && -f "$lock" ]] && grep -qx "pid=$PLASBENCH_LOCK_PID" "$lock" && _pid_alive "$PLASBENCH_LOCK_PID"; then
         return 0
@@ -697,22 +700,37 @@ acquire_run_lock() {
         hb_age="$(_lock_file_age "$lock.heartbeat")"
         stale_after="${PLASBENCH_LOCK_STALE_SECONDS:-60}"
         [[ "$stale_after" =~ ^[0-9]+$ ]] || stale_after=60
-        if [[ "$holder_pid" != "$$" ]] && _pid_alive "$holder_pid" && [[ -n "$hb_age" ]] && (( hb_age > stale_after )); then
-            warn "the run lock in $RESULTS_DIR names pid $holder_pid, which is alive, but its heartbeat is ${hb_age} s old (limit ${stale_after} s): treating the lock as stale (the pid was probably reused by another program, or that run has been stopped)."
-        elif [[ "$holder_pid" != "$$" ]] && _pid_alive "$holder_pid"; then
-            _lock_guard_leave
-            die "another PlasBench run is already using $RESULTS_DIR (pid $holder_pid, ${holder_what:-unknown stage}, started ${holder_start:-unknown}). Wait for it, stop it, or give this run its own results folder (--results-dir or --study)."
+        holder_host="$(sed -n 's/^host=//p' "$lock" | head -1)"
+        my_host="$(pb_hostname)"
+        if [[ -n "$holder_host" && -n "$my_host" && "$holder_host" != "$my_host" ]]; then
+            # another computer: its pid means nothing here, only the heartbeat decides (limit PLASBENCH_LOCK_STALE_SECONDS, default 600)
+            vrc=0
+            verdict="$(python3 -I "${PROJECT_ROOT:?}/python/run_lock_host.py" "$RESULTS_DIR")" || vrc=$?
+            if [[ "$vrc" -ne 1 && "$vrc" -ne 3 ]]; then
+                _lock_guard_leave
+                die "another PlasBench run holds $RESULTS_DIR from another computer: $(printf '%s' "$verdict" | cut -f2). Wait for it, or give this run its own results folder."
+            fi
+            warn "removing a stale run lock in $RESULTS_DIR: $(printf '%s' "$verdict" | cut -f2)"
+            rm -f "$lock" "$lock.heartbeat"
+        else
+            if [[ "$holder_pid" != "$$" ]] && _pid_alive "$holder_pid" && [[ -n "$hb_age" ]] && (( hb_age > stale_after )); then
+                warn "the run lock in $RESULTS_DIR names pid $holder_pid, which is alive, but its heartbeat is ${hb_age} s old (limit ${stale_after} s): treating the lock as stale (the pid was probably reused by another program, or that run has been stopped)."
+            elif [[ "$holder_pid" != "$$" ]] && _pid_alive "$holder_pid"; then
+                _lock_guard_leave
+                die "another PlasBench run is already using $RESULTS_DIR (pid $holder_pid, ${holder_what:-unknown stage}, started ${holder_start:-unknown}). Wait for it, stop it, or give this run its own results folder (--results-dir or --study)."
+            fi
+            if _pgroup_alive "$holder_pgid" "$$"; then
+                _lock_guard_leave
+                die "a previous run in $RESULTS_DIR (pid ${holder_pid:-?}) is gone, but processes of its process group $holder_pgid are still running (a killed run leaves its tools behind). Stop them first (kill -- -$holder_pgid), then start again."
+            fi
+            warn "removing a stale run lock in $RESULTS_DIR (pid ${holder_pid:-unknown}, ${holder_what:-unknown stage}, started ${holder_start:-unknown}): that run is no longer alive."
+            rm -f "$lock" "$lock.heartbeat"
         fi
-        if _pgroup_alive "$holder_pgid" "$$"; then
-            _lock_guard_leave
-            die "a previous run in $RESULTS_DIR (pid ${holder_pid:-?}) is gone, but processes of its process group $holder_pgid are still running (a killed run leaves its tools behind). Stop them first (kill -- -$holder_pgid), then start again."
-        fi
-        warn "removing a stale run lock in $RESULTS_DIR (pid ${holder_pid:-unknown}, ${holder_what:-unknown stage}, started ${holder_start:-unknown}): that run is no longer alive."
-        rm -f "$lock" "$lock.heartbeat"
     fi
     my_pgid="$(ps -o pgid= -p "$$" 2>/dev/null | tr -d ' ' || true)"
     [[ "$my_pgid" == "$$" || ( -n "$my_pgid" && "${PLASBENCH_JOB_GROUP:-}" == "1" ) ]] || my_pgid=""
-    if ! ( set -o noclobber; printf 'pid=%s\npgid=%s\nstarted=%s\nwhat=%s\n' "$$" "$my_pgid" "$(date '+%Y-%m-%d %H:%M:%S')" "$what" > "$lock" ) 2>/dev/null; then
+    if ! ( set -o noclobber; printf 'pid=%s\npgid=%s\nstarted=%s\nwhat=%s\nhost=%s\njob=%s\n' "$$" "$my_pgid" "$(date '+%Y-%m-%d %H:%M:%S')" "$what" \
+            "$(pb_hostname)" "${SLURM_JOB_ID:-${PBS_JOBID:-${JOB_ID:-}}}${SLURM_ARRAY_TASK_ID:+_$SLURM_ARRAY_TASK_ID}" > "$lock" ) 2>/dev/null; then
         _lock_guard_leave
         die "another PlasBench run took the lock on $RESULTS_DIR at the same moment ($(sed -n 's/^pid=//p' "$lock" 2>/dev/null | head -1)); start again when it has finished."
     fi

@@ -13,6 +13,7 @@ The last column names the window's API routes (a name ending in `/` stands for e
 | Set up | Fix buttons | `plasbench setup --fix --yes`, `plasbench install-conda --yes`, `plasbench install-git`, `plasbench install-tools NAME --yes` | |
 | Set up | Databases | `plasbench databases list`, `plasbench databases status`, `plasbench databases install NAME --yes` | |
 | Set up | Support tools card | `plasbench support-tools list`, `plasbench support-tools needs` | |
+| Tools | Support tools, companions and databases table | `plasbench support-tools status`, `plasbench support-tools show NAME` | `support-tools` |
 | Set up | NCBI email and key | `plasbench settings set NCBI_EMAIL=you@example.org`, `plasbench settings set NCBI_API_KEY=-` | |
 | Set up | Runtime (conda or Docker), health, image pull | `plasbench runtime status`, `plasbench runtime use docker`, `plasbench runtime check`, `plasbench runtime pull` | `runtime`, `runtime/health`, `runtime/pull`, `runtime/ready`, `runtime/test`, `runtime/use` |
 | Set up | Install or start Docker | `plasbench install-tools docker --dry-run`, `plasbench install-tools docker --start` | `docker/offer`, `docker/plan`, `docker/setup` |
