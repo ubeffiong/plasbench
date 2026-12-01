@@ -559,3 +559,4 @@ test_prior_work_analyses.py	7.0
 test_simulated_truth.py	8.0
 test_tool_config_provenance.py	1.0
 test_literature_cohorts.py	1.0
+test_ai_attribution_rule.py	5.0

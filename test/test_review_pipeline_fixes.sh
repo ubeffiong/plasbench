@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034  # the variables set below are read by the functions extracted from the stage scripts
 # Regression tests for the pipeline review findings (scripts/04_run_tools.sh, 05_score.sh, lib.sh, config.sh, env/download_*_db.sh, update.sh):
 #   1  stage 4 removes the prediction/marker of a run that produced nothing, and stage 5 scores only completed/reused tools of tool_status.tsv
 #   2  awake_timeout kills the whole process group (TERM, then KILL) and returns 124

@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- repository rule
+- No AI assistant is listed as an author or co-author of a commit: the `commit-msg` hook removes such lines, CI checks pull requests, and CONTRIBUTING.md, AGENTS.md and CLAUDE.md state the rule.
+
 ### Scoring: read this before comparing with earlier results
 
 - **Fixed:** `score_bins.py` merged chromosome alignments of one bin across different chromosome sequences, so with two or
@@ -22,8 +25,12 @@ history is lost, only the numbering is cleaner. See
   `multimap_mixed_bp`, `noalignment_pred_bp`, `precision_resolved_lower`, `recall_resolved_lower`, `f1_resolved_lower`,
   `f1_resolved_upper`, `f1_resolved_strict` and `lw_bin_f1_resolved_lower`, `_upper`, `_strict`
   (`python/repeat_resolution.py`), validated on simulated truth. The all-placements alignment now uses `-c -N 50`.
-- **Known, not changed:** `ambiguously_mapped_pred_bp` and `repeat_ambiguity_bp` apply the MAPQ filter to the
-  all-placements alignment, which removes the multi-mappers they are meant to show. Use the `multimap_*` columns.
+- **Fixed:** `ambiguously_mapped_pred_bp` and `repeat_ambiguity_bp` applied the MAPQ filter to the all-placements
+  alignment, which removed the multi-mappers they report. Values can now be non-zero, and the strict reference
+  reconstruction label, which requires them to be zero, can change from yes to no.
+- Leaderboard columns `strict_metric`, `strict_score`, `strict_rank`, `leader_confirmed_strict`; a separated leader is
+  claimed only when strict scoring confirms it. Manifest fields `scoring_version` (2.0) and `run_id`.
+- Leaderboard files are written as UTF-8 (on Windows they used the system code page).
 - `RFPLASMID_SPECIES` now defaults to `auto`: the model follows each isolate's organism.
 - **Fixed, affects the leakage screen:** the MOB-suite database was dated 2020-05-04 (record 3786915), but the pinned
   MOB-suite 3.1.9 downloads record 10304948 (v3.1.8, 2023-12-08). Truth genomes released between those dates were
