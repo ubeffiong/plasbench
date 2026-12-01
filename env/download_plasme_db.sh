@@ -30,7 +30,7 @@ have PLASMe_db.py || die "PLASMe_db.py not found; install PLASMe first (see INST
 # since PLASMe_db.py's exact extracted-file layout is not relied on here --
 # only that the directory was actually populated, not left empty by a
 # partial or failed download.
-if [[ -d "$OUTPUT_DIR" ]] && [[ -n "$(ls -A "$OUTPUT_DIR" 2>/dev/null)" ]]; then
+if db_dir_complete "$OUTPUT_DIR"; then
     log "PLASMe database already present at $OUTPUT_DIR — nothing to do."
     log "Point PlasBench at it with: export PLASME_DB=$OUTPUT_DIR"
     exit 0
@@ -56,7 +56,14 @@ log "Running PLASMe_db.py (this can take a while for a ~12.4 GB database)..."
 # confirmed (its README documents the script's existence and default
 # in-place download, not every flag) -- verify against the installed
 # version's --help at first real use and adjust if it differs.
-PLASMe_db.py --database "$OUTPUT_DIR" || die "PLASMe_db.py failed"
+# Into OUTPUT_DIR.partial first, moved into place (and marked) only when the download finished.
+PARTIAL="${OUTPUT_DIR%/}.partial"
+rm -rf "$PARTIAL"; mkdir -p "$PARTIAL"
+PLASMe_db.py --database "$PARTIAL" || { rm -rf "$PARTIAL"; die "PLASMe_db.py failed"; }
+[[ -n "$(ls -A "$PARTIAL" 2>/dev/null)" ]] || { rm -rf "$PARTIAL"; die "PLASMe_db.py wrote nothing"; }
+rm -rf "$OUTPUT_DIR"      # an empty leftover (a populated folder returned above)
+mv "$PARTIAL" "$OUTPUT_DIR"
+db_mark_complete "$OUTPUT_DIR"
 
 log "PLASMe database ready at $OUTPUT_DIR."
 log "Point PlasBench at it with: export PLASME_DB=$OUTPUT_DIR"

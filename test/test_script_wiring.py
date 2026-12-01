@@ -27,6 +27,10 @@ ONE_OFF = {
     "qc_pilot",                    # a maintainer tool that measures a short real-read pilot to freeze the QC thresholds; test_threshold_freeze.py runs it with the ENA stubbed
     "relabel_cohort_provenance",   # a maintainer tool that recomputes a cohort sheet's strategy and polish labels after classify_method changes; test_truth_provenance_tokens.py checks the shipped sheets against the same function
     "tool_install_proof",          # run by .github/workflows/tool-install-proof.yml (outside the scanned folders); test_tool_install_proof.py covers it
+    "require_pinned_real_tool_inputs",  # run by .github/workflows/real-tools.yml on a tag (outside the scanned folders); test_benchmark_contracts.py covers it
+    "check_submission_pr",         # run by the workflow of docs/submissions-repo-template (a separate repository); test_benchmark_program.py covers it
+    "make_submissions_repo",       # a curator's one-time step (plasbench benchmark submissions-repo); test_benchmark_program.py covers it
+    "sync_submissions",            # run by .github/workflows/sync-submissions.yml (outside the scanned folders); test_benchmark_program.py covers it
     "refresh_sample_report",       # called at the end of test/run_demo.sh (the demo is not a pipeline stage); test_refresh_sample_report.py covers it
     "make_workflow_crate",         # builds the WorkflowHub package (dist/plasbench-score.crate.zip) on a maintainer's request; test_publishing.py runs it with --check
     "sync_publishing_versions",    # run in the version-bump commit of a release (docs/RELEASING.md); test_publishing.py checks what it rewrites

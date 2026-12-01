@@ -157,6 +157,18 @@ upstream checksum. Source-built profiles (gplas2, PLASMe, plASgraph2, PlasmidEC,
 PlasBin-flow, the Mobilome Annotation Pipeline) are installed from a pinned commit, with
 `--yes`; see "Installing every tool".
 
+### Support tools, companions and databases
+
+`plasbench install-tools list` shows the scored tools first and then the support tools that have an automatic installer (MultiQC, QUAST, abricate and others). To see
+everything PlasBench uses besides the scored tools, whether each is installed here and the exact install command, run:
+
+```bash
+plasbench support-tools status
+plasbench support-tools show multiqc
+```
+
+`docs/SUPPORT_TOOLS.md` has the full list and what happens without each one. MultiQC is an optional companion, not a scored tool.
+
 ### Installing every tool
 
 Every tool the benchmark can run installs automatically, with your consent, in its own isolated environment, from a pinned release or an exact commit. Nothing is installed

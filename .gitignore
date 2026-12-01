@@ -91,3 +91,5 @@ huggingface.json
 # Re-ignore bytecode after the negations above (!test/**, !demo/**, !docs/** ... re-include everything beneath them, caches included).
 **/__pycache__/
 *.pyc
+# Submission bundles made by `plasbench submission create` (may hold results you have not published).
+/submissions/
