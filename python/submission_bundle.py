@@ -117,7 +117,7 @@ def link_run(results_dir, payload, manifest_path, report, notes):
         record = results_dir / "submissions.json"
         entries = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else []
         entries.append(entry)
-        record.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8", newline="\n")
+        record.write_bytes((json.dumps(entries, indent=2) + "\n").encode("utf-8"))
         path = results_dir / "run_manifest.json"
         if path.is_file():
             manifest = json.loads(path.read_text(encoding="utf-8"))
@@ -223,7 +223,7 @@ def create(panel_path, results_dir, out, profile):
         for key in ("license", "contact", "citation"):
             if str(profile.get(key) or "").strip():
                 payload[key] = str(profile[key]).strip()
-        (staging / "submission.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+        (staging / "submission.json").write_bytes((json.dumps(payload, indent=2) + "\n").encode("utf-8"))
         if out.exists():
             out.rmdir()
         staging.rename(out)

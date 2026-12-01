@@ -122,7 +122,7 @@ def write(results_dir):
         (results_dir / SUMMARY).unlink(missing_ok=True)
     allowed = DOWNLOADS if bundle["state"] == "shown" else []
     bundle["downloads"] = [{"file": name, "sha256": panels.sha256(results_dir / name)} for name in allowed if (results_dir / name).is_file()]
-    (results_dir / BUNDLE).write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (results_dir / BUNDLE).write_bytes((json.dumps(bundle, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return bundle
 
 

@@ -139,7 +139,7 @@ def prepare(source, checkout, submitter, via=None, file_name=None, archive=None,
     if not submitter or "@" in submitter or len(submitter) > 120:
         raise BundleError("--submitter is the public name of who made the results (no e-mail address, at most 120 characters)")
     record_id = zenodo_record_id(str(source))
-    with tempfile.TemporaryDirectory(prefix="pb-add-", ignore_cleanup_errors=True) as temporary:
+    with tempfile.TemporaryDirectory(prefix="pb-add-") as temporary:
         facts = {}
         if record_id:
             via = "zenodo"
@@ -183,7 +183,7 @@ def prepare(source, checkout, submitter, via=None, file_name=None, archive=None,
         if facts.get("doi"):
             record["doi"] = facts["doi"]
         (checkout / "origins").mkdir(exist_ok=True)
-        (checkout / origin).write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        (checkout / origin).write_bytes((json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8"))
         changes = [("A", p.relative_to(checkout).as_posix()) for p in (checkout / relative).rglob("*") if p.is_file()] + [("A", origin)]
         problems = check_submission_pr.check(checkout, changes, maintenance=True)
         if problems:

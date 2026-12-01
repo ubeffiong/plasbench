@@ -114,7 +114,7 @@ def sync(checkout, repository="", doc=None):
     strip = lambda t: re.sub(r"[0-9a-f]{40}", "", t)
     changed = strip(old) != strip(text)
     if changed:
-        doc.write_text(text, encoding="utf-8", newline="\n")
+        doc.write_bytes((text).encode("utf-8"))
     return {"listed": len(rows), "skipped": skipped, "changed": changed}
 
 
@@ -134,7 +134,7 @@ def main(argv=None):
             + ("\nLeft out:\n" + "\n".join(f"- {item}" for item in result["skipped"]) if result["skipped"] else ""))
     print(text)
     if args.report:
-        args.report.write_text(text + "\n", encoding="utf-8", newline="\n")
+        args.report.write_bytes((text + "\n").encode("utf-8"))
     return 0
 
 

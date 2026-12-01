@@ -52,7 +52,7 @@ def fake_run(folder, samples):
         rows.append(f"{sample}\tmy_tool\t{state}\t\t{reason}")
         if text is not None:
             (folder / sample).mkdir(parents=True)
-            (folder / sample / "pred_my_tool.plasmid.fasta").write_text(text, encoding="utf-8", newline="\n")
+            (folder / sample / "pred_my_tool.plasmid.fasta").write_bytes((text).encode("utf-8"))
     (folder / "tool_status.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     (folder / "run_manifest.json").write_text(json.dumps({"tools": {}, "method_versions": {"my_tool": "2.1.0"},
                                                           "platform": {"system": "Linux-test", "python": "3.12.1 (main)"}}), encoding="utf-8")

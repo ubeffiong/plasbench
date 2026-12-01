@@ -92,7 +92,7 @@ def write(panel_path, results_dir, name, allow_synthetic=False, out_dir=None):
     if target.exists():
         raise BaselineError(f"{target} exists; a recorded baseline is not overwritten")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    target.write_bytes((json.dumps(data, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return target
 
 

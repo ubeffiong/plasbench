@@ -53,11 +53,11 @@ def make(out, plasbench_ref, curator, repository, plasbench_repository="ubeffion
             text = path.read_text(encoding="utf-8")
             for old, new in replacements.items():
                 text = text.replace(old, new)
-            path.write_text(text, encoding="utf-8", newline="\n")
-    (out / ".github" / "CODEOWNERS").write_text(f"* @{curator}\n", encoding="utf-8", newline="\n")
-    (out / ".gitattributes").write_text("# Checksums are of these bytes.\n* -text\n", encoding="utf-8", newline="\n")
+            path.write_bytes((text).encode("utf-8"))
+    (out / ".github" / "CODEOWNERS").write_bytes((f"* @{curator}\n").encode("utf-8"))
+    (out / ".gitattributes").write_bytes(("# Checksums are of these bytes.\n* -text\n").encode("utf-8"))
     (out / "submissions").mkdir()
-    (out / "submissions" / "README.md").write_text("One folder per accepted submission: `<panel_id>/<release>/<submission_id>/`.\n", encoding="utf-8", newline="\n")
+    (out / "submissions" / "README.md").write_bytes(("One folder per accepted submission: `<panel_id>/<release>/<submission_id>/`.\n").encode("utf-8"))
     return out
 
 

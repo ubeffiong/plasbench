@@ -90,7 +90,7 @@ def main(argv=None):
     parser.add_argument("--write-doc", action="store_true", help="Write docs/SUBMISSION_TROUBLESHOOTING.md from the catalogue.")
     args = parser.parse_args(argv)
     if args.write_doc:
-        DOC.write_text(render_doc(), encoding="utf-8", newline="\n")
+        DOC.write_bytes((render_doc()).encode("utf-8"))
         print(f"wrote {DOC}")
         return 0
     print(render_doc())

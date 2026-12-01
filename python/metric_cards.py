@@ -52,7 +52,7 @@ def main(argv=None):
         if set(load()) != audit_ids():
             raise ValueError("every audited binning metric needs exactly one card")
         if args.write_doc:
-            DOC.write_text(render(), encoding="utf-8", newline="\n")
+            DOC.write_bytes((render()).encode("utf-8"))
             print(f"wrote {DOC}")
         else:
             print(render())
