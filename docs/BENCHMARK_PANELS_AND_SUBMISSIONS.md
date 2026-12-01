@@ -177,7 +177,19 @@ read-only intake check. Write a ready-to-push copy, pinned to one PlasBench comm
 plasbench benchmark submissions-repo --out ../plasbench-submissions --plasbench-ref <40-character commit> --curator <github user> --repository <owner/name>
 ```
 
-It prints the steps that create it on GitHub; nothing is sent for you. Once the repository variable `PLASBENCH_SUBMISSION_REPO` is set in PlasBench, the
+It prints the steps that create it on GitHub; nothing is sent for you. `--submissions-address` publishes where people without GitHub send a zip.
+
+**Contributors without GitHub** run `create` and `package`, then give the curator the zip (for example by e-mail) or the DOI of a Zenodo record holding
+it, with written permission to publish. The curator adds it:
+
+```text
+plasbench submission add received.zip --received-via email --checkout ../plasbench-submissions --submitter "Contributor name" --permission-confirmed --open-pr
+plasbench submission add 10.5281/zenodo.1234567 --checkout ../plasbench-submissions --submitter "Contributor name" --permission-confirmed --open-pr
+```
+
+`add` downloads only from Zenodo, checks the file against the record's size and checksum, verifies it as `ingest` does, writes the folder and an
+`origins/` record, runs the repository's check, and opens a pull request only after confirmation. Without `--open-pr` it just writes the files. The
+listing's Source column shows the DOI. Use the DOI of one version, not the "all versions" DOI. Once the repository variable `PLASBENCH_SUBMISSION_REPO` is set in PlasBench, the
 **Sync external submissions** workflow re-validates every accepted folder each week and opens a pull request updating
 [`EXTERNAL_SUBMISSIONS.md`](EXTERNAL_SUBMISSIONS.md); a maintainer merges it, and it ships with the next release. Run the same step by hand with
 `plasbench benchmark sync-submissions --checkout <repository checkout> --repository <owner/name>`. A folder that no longer validates, is withdrawn or

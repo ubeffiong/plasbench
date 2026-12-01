@@ -1866,6 +1866,8 @@ plasbench submission package submissions/<bundle>/submission.json --panel <panel
 plasbench submission submit submissions/<bundle>/submission.json --panel <panel.json> \
   --repo owner/name --dry-run
 plasbench submission ingest received.zip --panel <panel.json>
+# curator: a zip or Zenodo DOI from someone without GitHub
+plasbench submission add <zip or DOI> --checkout <submissions repo> --submitter "Name" --permission-confirmed --open-pr
 plasbench submission score submissions/<bundle>/submission.json --panel <panel.json>
 ```
 

@@ -21,6 +21,7 @@ import benchmark_submission as contract  # noqa: E402
 import build_html_report  # noqa: E402
 import check_submission_pr  # noqa: E402
 import make_submissions_repo  # noqa: E402
+import submission_add  # noqa: E402
 import sync_submissions  # noqa: E402
 import panel_baseline  # noqa: E402
 import panel_exposure_audit as exposure  # noqa: E402
@@ -306,6 +307,76 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
     check("a withdrawn submission leaves the listing", gone["listed"] == 0 and "withdrawn" in gone["skipped"][0], gone)
     (made_repo / "WITHDRAWN.tsv").write_text("garbage\n", encoding="utf-8")
     check("a damaged withdrawal list stops the update", raises(lambda: sync_submissions.sync(made_repo, "owner/subs", listing_doc), "header", ValueError))
+    print("curator adds a zip or a Zenodo record")
+    (made_repo / "WITHDRAWN.tsv").write_text("submission_id\twithdrawn_on\treason\n", encoding="utf-8")
+    shutil.rmtree(made_repo / "submissions" / "teixeira2025-detection")
+    git("add", "-A")
+    git("commit", "-q", "-m", "empty again")
+    sent = Path(bundle.package(made["manifest"], DETECTION, t / "sent.zip")["archive"])
+    add = lambda source=None, **kw: submission_add.prepare(source or sent, made_repo, kw.pop("submitter", "A. Contributor"), archive=t / "curator-archive", **kw)
+    check("the submitter is a public name, never an e-mail address", raises(lambda: add(submitter="a@example.org"), "no e-mail", bundle.BundleError))
+    check("only Zenodo is downloaded from", raises(lambda: add("https://example.org/x.zip"), "only Zenodo", bundle.BundleError))
+    plan = add(via="email")
+    record = json.loads((made_repo / plan["origin"]).read_text(encoding="utf-8"))
+    check("a received zip is written with its origin and passes the repository check", record["received_via"] == "email" and "doi" not in record
+          and (made_repo / plan["folder"] / "submission.json").is_file(), plan)
+    check("the same one cannot be added twice", raises(lambda: add(via="email"), "already in the repository", bundle.BundleError))
+    adds = [("A", name) for name in plan["files"]]
+    check("a contributor cannot write an origin record", any("belong in" in p for p in check_submission_pr.check(made_repo, adds)))
+    check("an origin record without its submission fails", check_submission_pr.check(made_repo, [("A", plan["origin"])], maintenance=True))
+    calls = []
+
+    def stand_in(argv, cwd=None):
+        calls.append(argv)
+        return 0, "main" if "--abbrev-ref" in argv else ("https://github.com/o/r/pull/2" if "pr" in argv else ""), ""
+
+    url = submission_add.open_pull_request(plan, made_repo, run=stand_in, gh="gh", git="git")
+    added_paths = next(c for c in calls if "add" in c)
+    check("the pull request holds only this submission and returns to the starting branch", url.endswith("/pull/2") and added_paths[-2:] == [plan["folder"], plan["origin"]]
+          and calls[-1] == ["git", "checkout", "main"] and not any("--force" in c and "push" in c for c in calls), calls)
+    shutil.rmtree(made_repo / "submissions" / "teixeira2025-detection")
+    (made_repo / plan["origin"]).unlink()
+
+    import hashlib
+    payload = sent.read_bytes()
+
+    def zenodo(record_change=None, body=payload):
+        entry = {"key": "bundle.zip", "size": len(payload), "checksum": "md5:" + hashlib.md5(payload).hexdigest(),
+                 "links": {"self": "https://zenodo.org/api/records/7/files/bundle.zip/content"}}
+        info = {"id": 7, "doi": "10.5281/zenodo.7", "files": [entry], "metadata": {"license": {"id": "cc-by-4.0"}}}
+        if record_change:
+            record_change(info)
+        return lambda url: io.BytesIO(body if url.endswith("/content") else json.dumps(info).encode("utf-8"))
+
+    for source in ("10.5281/zenodo.7", "https://doi.org/10.5281/zenodo.7", "https://zenodo.org/records/7"):
+        check(f"{source} names record 7", submission_add.zenodo_record_id(source) == "7")
+    check("a look-alike address is not Zenodo", submission_add.zenodo_record_id("https://zenodo.org.example.com/records/7") is None)
+    for label, opener, words in (
+            ("another record than asked", zenodo(lambda i: i.update(id=8)), "exact version"),
+            ("two zips", zenodo(lambda i: i["files"].append(dict(i["files"][0], key="b.zip"))), "exactly one .zip"),
+            ("a file hosted elsewhere", zenodo(lambda i: i["files"][0].update(links={"self": "https://evil.example/x"})), "somewhere else"),
+            ("changed bytes", zenodo(body=payload[:-1] + b"x"), "does not match"),
+            ("a longer download", zenodo(body=payload + b"x"), "larger than"),
+            ("no checksum", zenodo(lambda i: i["files"][0].update(checksum="")), "no checksum")):
+        check(f"a Zenodo record with {label} is refused", raises(lambda: add("10.5281/zenodo.7", opener=opener), words, bundle.BundleError))
+        check(f"{label}: nothing is left in the repository", not (made_repo / "origins" / (plan["origin"].split('/')[-1])).exists() and not (made_repo / plan["folder"]).exists())
+    from_zenodo = add("10.5281/zenodo.7", opener=zenodo())
+    check("a Zenodo record is added with its DOI and a license difference is warned", from_zenodo["record"]["doi"] == "10.5281/zenodo.7"
+          and any("license" in w for w in from_zenodo["warnings"]), from_zenodo)
+    git("add", "-A")
+    git("commit", "-q", "-m", "added from zenodo")
+    result = sync_submissions.sync(made_repo, "owner/subs", listing_doc)
+    check("the listing shows the DOI as its source", result["listed"] == 1 and "https://doi.org/10.5281/zenodo.7" in listing_doc.read_text(encoding="utf-8"), result)
+    (made_repo / from_zenodo["origin"]).write_text('{"received_via": "zenodo", "doi": "javascript:x"}', encoding="utf-8")
+    result = sync_submissions.sync(made_repo, "owner/subs", listing_doc)
+    check("a bad origin record never reaches the page", result["listed"] == 1 and "javascript" not in listing_doc.read_text(encoding="utf-8")
+          and "source is not shown" in result["skipped"][0], result)
+    done = subprocess.run([sys.executable, str(ROOT / "python" / "submission_add.py"), str(sent), "--checkout", str(made_repo), "--submitter", "x"], capture_output=True, text=True)
+    check("nothing is added without the permission statement", done.returncode == 1 and "permission" in done.stderr)
+    addressed = make_submissions_repo.make(t / "addressed", ref, "c", "o/r", submissions_address="submit@example.org")
+    check("the submissions address is published only when given", "submit@example.org" in (addressed / "README.md").read_text(encoding="utf-8")
+          and "not announced yet" in (t / "new-repo" / "README.md").read_text(encoding="utf-8"))
+
     sync_workflow = (ROOT / ".github" / "workflows" / "sync-submissions.yml").read_text(encoding="utf-8")
     check("the sync proposes a pull request, never merges, and waits to be configured", "gh pr create" in sync_workflow and "pr merge" not in sync_workflow
           and "vars.PLASBENCH_SUBMISSION_REPO != ''" in sync_workflow and "persist-credentials: false" in sync_workflow)

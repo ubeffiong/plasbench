@@ -214,6 +214,13 @@ def run(command, root, env=None):
 def submission_command(args) -> list:
     """The script and arguments behind `plasbench submission ...`. Paths are the user's: resolved here, because the script runs in the PlasBench folder."""
     path = lambda value: str(Path(value).expanduser().resolve())
+    if args.submission_action == "add":
+        source = path(args.source) if Path(args.source).expanduser().is_file() else args.source
+        command = [sys.executable, "python/submission_add.py", source, "--checkout", path(args.checkout), f"--submitter={args.submitter}"]
+        command += [f"--{name.replace('_', '-')}={getattr(args, name)}" for name in ("received_via", "file") if getattr(args, name)]
+        if args.archive:
+            command += ["--archive", path(args.archive)]
+        return command + [f"--{name.replace('_', '-')}" for name in ("permission_confirmed", "open_pr", "yes") if getattr(args, name)]
     if args.submission_action in ("ingest", "state", "list", "export"):
         command = [sys.executable, "python/submission_intake.py", args.submission_action]
         if args.submission_action == "ingest":
@@ -863,6 +870,16 @@ def build_parser():
     submission_ingest.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
     submission_ingest.add_argument("--trust-history", action="store_true", help="Restore the states carried by an export of your own archive.")
     submission_ingest.add_argument("--actor", help="Who is taking it in (recorded in its history).")
+    submission_add = submission_sub.add_parser("add", help="Curator: add a Zenodo record or a zip sent to you to your checkout of the submissions repository.")
+    submission_add.add_argument("source", help="A submission .zip, or a Zenodo version DOI or record address.")
+    submission_add.add_argument("--checkout", type=Path, required=True, help="Your clean checkout of the submissions repository.")
+    submission_add.add_argument("--submitter", required=True, help="Public name of who made the results.")
+    submission_add.add_argument("--permission-confirmed", action="store_true", help="You hold the contributor's permission to publish under the stated license.")
+    submission_add.add_argument("--received-via", choices=("email", "other"), help="How a file reached you (default: other).")
+    submission_add.add_argument("--file", help="Which .zip of a Zenodo record, when it holds several.")
+    submission_add.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
+    submission_add.add_argument("--open-pr", action="store_true", help="Also commit, push and open the pull request, after confirmation.")
+    submission_add.add_argument("--yes", action="store_true", help="With --open-pr: do not ask.")
     submission_state = submission_sub.add_parser("state", help="Change an archived submission's state, recording who and why.")
     submission_state.add_argument("submission_id")
     submission_state.add_argument("--to", required=True, help="schema_valid, provenance_incomplete, scientifically_ineligible, scored_private, published, withdrawn")

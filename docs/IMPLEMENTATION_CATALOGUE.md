@@ -8,7 +8,7 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 255 analysis modules, 28 registered tools and baselines (20 real tools), 227 registered
+**Size at the time of writing:** 256 analysis modules, 28 registered tools and baselines (20 real tools), 227 registered
 outputs, 55 run switches, 534 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
@@ -375,7 +375,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-255 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+256 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -667,6 +667,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `setting_ranges.py` | The one table of what each numeric Scoring-decision setting accepts (config/setting_ranges.tsv), and the checks built on it. |
 | `source_install.py` | Install the source-distributed tools PlasBench can run, pinned, isolated and verified. |
 | `strict_json.py` | Strict JSON reading for benchmark contracts: no duplicate keys, no NaN or Infinity, no number that overflows to infinity. |
+| `submission_add.py` | For the curator: add a submission that did not arrive as a pull request (a Zenodo record, or a zip sent to you) to the submissions repository. |
 | `submission_bundle.py` | Make a submission bundle from a finished run, package it, and (only when asked) offer it as a GitHub pull request. |
 | `submission_help.py` | What each submission validation code means and how to fix it. |
 | `submission_intake.py` | Take a submission in, and score it. |

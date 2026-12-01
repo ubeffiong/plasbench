@@ -7,6 +7,8 @@
 - Predictions of one tool, one version, on one PlasBench panel release listed in PlasBench's `cohorts/panels/`.
 - Only public regression panels. Never data from a restricted or blind panel.
 - One submission per pull request, as one new folder: `submissions/<panel_id>/<release>/<submission_id>/`.
+- A contributor without a GitHub account sends the zip, or its Zenodo version DOI, to the curator with written permission to publish. The curator adds it,
+  with an `origins/<submission_id>.json` record of where it came from. Contributors cannot add origin records.
 
 ## 2. License and right to publish
 

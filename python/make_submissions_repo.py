@@ -29,7 +29,7 @@ def commit_has_validator(ref, root=ROOT):
         return None
 
 
-def make(out, plasbench_ref, curator, repository, plasbench_repository="ubeffiong/plasbench"):
+def make(out, plasbench_ref, curator, repository, plasbench_repository="ubeffiong/plasbench", submissions_address=""):
     out = Path(out).resolve()
     if not SHA.fullmatch(plasbench_ref):
         raise ValueError("--plasbench-ref is the full 40-character commit hash (a branch or tag could change under the check)")
@@ -38,12 +38,16 @@ def make(out, plasbench_ref, curator, repository, plasbench_repository="ubeffion
     for value in (repository, plasbench_repository):
         if not REPOSITORY.fullmatch(value):
             raise ValueError(f"a repository is written owner/name: {value}")
+    address = " ".join(str(submissions_address).split())
+    if address and (len(address) > 200 or any(c in address for c in "<>`*|")):
+        raise ValueError("--submissions-address is a plain address or form link")
     if commit_has_validator(plasbench_ref) is False:
         raise ValueError(f"commit {plasbench_ref[:12]} does not hold the validator; pin a commit made after it was added")
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise ValueError(f"{out} already exists and is not an empty folder")
     shutil.copytree(TEMPLATE, out, dirs_exist_ok=True)
-    replacements = {"PLASBENCH_REF": plasbench_ref, "PLASBENCH_REPOSITORY": plasbench_repository, "CURATOR/REPOSITORY": repository}
+    replacements = {"PLASBENCH_REF": plasbench_ref, "PLASBENCH_REPOSITORY": plasbench_repository, "CURATOR/REPOSITORY": repository,
+                    "SUBMISSIONS_ADDRESS": address or "not announced yet (open an issue to ask)"}
     for path in out.rglob("*"):
         if path.is_file():
             text = path.read_text(encoding="utf-8")
@@ -74,9 +78,10 @@ def main(argv=None):
     parser.add_argument("--curator", required=True, help="GitHub user who reviews submissions.")
     parser.add_argument("--repository", required=True, help="The repository's future name, owner/name.")
     parser.add_argument("--plasbench-repository", default="ubeffiong/plasbench")
+    parser.add_argument("--submissions-address", default="", help="Public e-mail address or form link for people without GitHub (blank: none announced).")
     args = parser.parse_args(argv)
     try:
-        out = make(args.out, args.plasbench_ref, args.curator, args.repository, args.plasbench_repository)
+        out = make(args.out, args.plasbench_ref, args.curator, args.repository, args.plasbench_repository, args.submissions_address)
     except (OSError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

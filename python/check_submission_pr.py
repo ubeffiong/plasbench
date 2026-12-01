@@ -9,6 +9,7 @@ A pull request can edit the workflow that runs this, so a passing check is never
 python/sync_submissions.py validates every accepted folder again before it is listed.
 """
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -60,14 +61,46 @@ def folder_problems(repo, panel_id, release, folder_name):
     return problems, payload
 
 
+ORIGIN_FIELDS = {"submission_id", "received_via", "submitter", "source_sha256", "added_on", "permission_to_publish", "doi"}
+ZENODO_DOI = re.compile(r"^10\.5281/zenodo\.\d+$")
+
+
+def origin_problems(repo, name):
+    """(problems, record) of origins/<name>.json: where a submission the curator added came from."""
+    label = f"origins/{name}.json"
+    path = Path(repo) / label
+    try:
+        if path.is_symlink() or path.stat().st_size > 64 * 1024:
+            raise ValueError("not a small regular file")
+        record = strict_json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(record, dict) or set(record) - ORIGIN_FIELDS or any(not isinstance(v, str) or not v.strip() for v in record.values()):
+            raise ValueError("unknown or blank field")
+        missing = ORIGIN_FIELDS - {"doi"} - set(record)
+        if missing:
+            raise ValueError("missing " + ", ".join(sorted(missing)))
+        if record["submission_id"].replace(":", "_") != name:
+            raise ValueError("it names another submission")
+        if record["received_via"] not in ("zenodo", "email", "other"):
+            raise ValueError("received_via must be zenodo, email or other")
+        if (record["received_via"] == "zenodo") != ("doi" in record) or ("doi" in record and not ZENODO_DOI.fullmatch(record["doi"])):
+            raise ValueError("a Zenodo submission, and only that, names its 10.5281/zenodo DOI")
+        if "@" in "".join(record.values()):
+            raise ValueError("no e-mail addresses in this public record")
+    except (OSError, UnicodeError, ValueError) as exc:
+        return [f"{label}: {exc}"], None
+    return [], record
+
+
 def check(repo, changes, maintenance=False):
     """Problems of a list of (git status, path) changes in the submissions repository `repo`; [] when acceptable."""
-    if maintenance and changes and not any(Path(name).as_posix().split("/")[0] == "submissions" for _status, name in changes):
+    if maintenance and changes and not any(Path(name).as_posix().split("/")[0] in ("submissions", "origins") for _status, name in changes):
         return []
-    repo, problems, folders = Path(repo).resolve(), [], set()
+    repo, problems, folders, origins = Path(repo).resolve(), [], set(), []
     for status, name in changes:
         parts = Path(name).as_posix().split("/")
-        if status != "A":
+        if maintenance and status == "A" and len(parts) == 2 and parts[0] == "origins" and parts[1].endswith(".json"):
+            origins.append(parts[1][:-5])
+        elif status != "A":
             problems.append(f"{name}: only new files may be submitted (this one is {status})")
         elif len(parts) < 5 or parts[0] != "submissions":
             problems.append(f"{name}: files belong in submissions/<panel>/<release>/<submission_id>/")
@@ -80,8 +113,12 @@ def check(repo, changes, maintenance=False):
         problems.append("the pull request adds no submission")
     if len(folders) > 1:
         problems.append(f"one submission per pull request; this one adds {len(folders)}")
+    if origins and [f[2] for f in folders] != origins:
+        problems.append("an origin record must be for the one submission this change adds")
     if problems:
         return problems
+    for name in origins:
+        problems += origin_problems(repo, name)[0]
     for parts in sorted(folders):
         problems += folder_problems(repo, *parts)[0]
     return problems

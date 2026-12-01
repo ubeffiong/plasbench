@@ -65,7 +65,15 @@ def collect(checkout):
         added = git(checkout, "log", "--diff-filter=A", "--format=%cs", "--", f"{label}/submission.json").splitlines()
         files = ["submission.json"] + sorted({o["path"] for r in payload["results"] for o in r.get("outputs", [])})
         completed = sum(r["status"] == "completed" for r in payload["results"])
-        row = {"panel_id": parts[0], "panel_release": parts[1], "tool_id": payload["tool"]["tool_id"], "tool_version": payload["tool"]["version"],
+        source, doi = "pull request", ""
+        if (checkout / "origins" / f"{parts[2]}.json").exists():
+            origin_issues, record = check_submission_pr.origin_problems(checkout, parts[2])
+            if origin_issues:
+                skipped.append(f"{label}: listed, but its source is not shown: {origin_issues[0][:300]}")
+                source = "not recorded"
+            else:
+                source, doi = record["received_via"], record.get("doi", "")
+        row = {"source": source, "doi": doi, "panel_id": parts[0], "panel_release": parts[1], "tool_id": payload["tool"]["tool_id"], "tool_version": payload["tool"]["version"],
                "submission_id": sid, "added": added[-1] if added else "unknown", "samples": f"{completed} of {len(payload['results'])}",
                "license": payload.get("license", ""), "folder": label, "digest": submission_intake.content_digest(folder, files)}
         if sid in seen:
@@ -84,12 +92,13 @@ def render(rows, repository, commit):
         return "\n".join(lines + ["No submission has been accepted yet.", ""])
     clean = lambda v: re.sub(r"[|<>\[\]()`]", "/", " ".join(str(v).split()))[:120]
     linked = REPOSITORY.fullmatch(repository or "") and re.fullmatch(r"[0-9a-f]{40}", commit or "")
-    lines += ["| Panel | Release | Tool | Version | Samples completed | License | Accepted | Submission | Content digest |", "|---|---|---|---|---|---|---|---|---|"]
+    lines += ["| Panel | Release | Tool | Version | Samples completed | License | Accepted | Source | Submission | Content digest |", "|---|---|---|---|---|---|---|---|---|---|"]
     for row in sorted(rows, key=lambda r: (r["panel_id"], r["panel_release"], r["tool_id"], r["submission_id"])):
         name = clean(row["submission_id"])
         if linked:
             name = f"[{name}](https://github.com/{repository}/tree/{commit}/{row['folder']})"
-        cells = [clean(row[k]) for k in ("panel_id", "panel_release", "tool_id", "tool_version", "samples", "license", "added")] + [name, f"`{row['digest'][:16]}`"]
+        source = f"[{row['doi']}](https://doi.org/{row['doi']})" if row.get("doi") else clean(row.get("source", "pull request"))
+        cells = [clean(row[k]) for k in ("panel_id", "panel_release", "tool_id", "tool_version", "samples", "license", "added")] + [source, name, f"`{row['digest'][:16]}`"]
         lines.append("| " + " | ".join(cells) + " |")
     if linked:
         lines += ["", f"Source: `{repository}` at commit `{commit}`."]
