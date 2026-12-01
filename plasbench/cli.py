@@ -649,6 +649,8 @@ def build_parser():
     report_issue_parser.add_argument("--title", help="With --open: the issue title to fill in (default: a template sentence to complete).")
     from . import ai_cli
     ai_cli.add_parsers(sub)
+    from . import cmd_parity
+    cmd_parity.register(sub)       # settings, setup/doctor, databases, study, workspace, runs, cohorts, computer, explain, troubleshoot (plasbench/cmd_parity.py)
     icon_parser = sub.add_parser(
         "desktop-icon",
         help="Put a PlasBench icon on the desktop and in the applications/Start menu; clicking it starts PlasBench.")
@@ -1382,6 +1384,8 @@ def build_parser():
                            help="Install any enabled tool that is not installed before the run starts (each from its pinned release or commit, in its own environment; "
                                 "needs the internet). Without it a run with a missing enabled tool stops at the first check, before any sample work, naming every "
                                 "missing tool and the command that installs it. Sets INSTALL_MISSING_TOOLS=1.")
+        tools.add_argument("--set", action="append", metavar="KEY=VALUE",
+                           help="One-off setting for this run only, checked like `plasbench settings set` and not saved (repeatable). `plasbench settings describe KEY` explains a setting.")
 
     add_run_options(run_parser)
     submit_group = run_parser.add_argument_group("submit the results afterwards (optional)")
@@ -1398,6 +1402,11 @@ def build_parser():
                             help="Metagenomics only: directory holding <tool>/<community>.bins.tsv normalized outputs.")
 
     return parser
+
+
+def cmd_parity_commands():
+    from . import cmd_parity
+    return cmd_parity.COMMANDS
 
 
 def network_commands(root):
@@ -1551,6 +1560,9 @@ def main(argv=None):
         mutating = args.command in ("run", "upgrade", "install-tools", "init-local", "reconstruct", "intake")
         if how not in ("the current folder", "given with --project-root") or (mutating and not getattr(args, "json", False)):
             print(f"[plasbench] Using the PlasBench folder {root} ({how})", file=sys.stderr)
+    if args.command in cmd_parity_commands():
+        from . import cmd_parity
+        raise SystemExit(cmd_parity.dispatch(args, root))
     problem = network_preflight(args, root)
     if problem:
         print(f"[plasbench] ERROR: {problem}", file=sys.stderr)
@@ -2339,6 +2351,12 @@ def main(argv=None):
             env["FORCE_RERUN_TOOLS"] = "1"
         if getattr(args, "install_missing_tools", False):
             env["INSTALL_MISSING_TOOLS"] = "1"
+        if getattr(args, "set", None):
+            from . import cmd_parity
+            one_off_env, one_off_file = cmd_parity.run_set_env(args, parser, root)
+            env.update(one_off_env)
+            if one_off_file:
+                env["PLASBENCH_LOCAL_SETTINGS"] = one_off_file
         stages = ["6"] if args.command == "report" else args.stages
         if args.write_script:
             # A generic "bash", not bash_command()'s Windows-bash.exe-path
@@ -2373,4 +2391,6 @@ def main(argv=None):
     if code == 0 and args.command == "run" and getattr(args, "cleanup", None) and not args.write_script and getattr(args, "mode", "isolate") == "isolate":
         from . import cleanup
         code = cleanup.after_run(root, args, args.data_dir or configured_data_dir(root), args.results_dir or (root / "results"), args.log_dir, args.cleanup)
+    if code not in (0, None, 20, 21) and args.command == "run" and not args.write_script:
+        print("[plasbench] Why did it stop? Run `plasbench explain --last` (offline: the cause and the commands to try).", file=sys.stderr)
     raise SystemExit(code)

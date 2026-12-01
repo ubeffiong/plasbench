@@ -405,12 +405,14 @@ class Project:
             if key not in done and value is not None:
                 kept.append(f"export {key}={shlex.quote(str(value))}")
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="\n") as _fh:
+        tmp = path.with_name(path.name + f".{os.getpid()}.tmp")      # written whole, then renamed over the file: a crash never leaves a half-written settings file
+        with open(tmp, "w", encoding="utf-8", newline="\n") as _fh:
             _fh.write("\n".join(kept) + "\n")
         try:
-            os.chmod(path, 0o600)     # holds the NCBI key: owner only (a no-op on Windows, where the profile folder's ACL applies)
+            os.chmod(tmp, 0o600)     # holds the NCBI key: owner only (a no-op on Windows, where the profile folder's ACL applies)
         except OSError:
             pass
+        os.replace(tmp, path)
         return self.local_env()
 
     # -- your own isolates: sheet template, folder scan, staging, quick check (python/intake.py) -------------------------
@@ -617,79 +619,8 @@ class Project:
 
     # -- environment ------------------------------------------------------------------------------------------
     def env_checks(self) -> list[dict]:
-        from .cli import bash_command
-        checks = []
-
-        def add(id_, label, ok, detail, fix="", group="System", optional=False):
-            checks.append({"id": id_, "label": label, "ok": bool(ok), "detail": detail, "fix": fix, "group": group,
-                           "optional": optional})
-
-        add("python", "Python 3.9 or newer", sys.version_info >= (3, 9), sys.version.split()[0])
-        try:
-            bash = bash_command()
-            add("bash", "Bash (runs the pipeline stages)", bool(bash and loadcache.which_path(bash) or Path(str(bash)).exists()), str(bash),
-                "" if os.name != "nt" else "install-git")
-        except Exception as exc:
-            add("bash", "Bash (runs the pipeline stages)", False, str(exc), "install-git" if os.name == "nt" else "")
-        from . import platform_info
-        solver, solver_exe = platform_info.conda_solver()
-        add("conda", "Conda, mamba or micromamba (installs the tools)", solver, solver_exe or "not found",
-            "" if solver else "install-conda")
-        prefix = platform_info.env_prefix()
-        add("plasbench_env", "The plasbench conda environment (holds the tools)", prefix, str(prefix) if prefix else "not created yet",
-            "" if prefix else "install-tools core")
-        from .terminal import git_path_dirs
-        git = loadcache.which_path("git") or shutil.which("git", path=os.pathsep.join(git_path_dirs()))
-        add("git", "Git for Windows with Git Bash (version control of your runs, terminal)" if os.name == "nt"
-            else "Git (version control of your runs, upgrades)", git, git or "not found", "install-git", optional=True)
-        core = [("datasets", "NCBI datasets"), ("prefetch", "SRA toolkit: prefetch"), ("fasterq-dump", "SRA toolkit: fasterq-dump"),
-                ("fastp", "fastp (read trimming)"), ("minimap2", "minimap2 (scoring alignments)")]
-        for exe, label in core:
-            path = loadcache.which_path(exe)
-            add(exe, label, path, path or "not on PATH", "" if path else "install-tools core", group="Core tools")
-        for exe, label, profile in (("spades.py", "SPAdes (short-read assembly)", "assembly"), ("mash", "Mash (clonal groups)", "utilities")):
-            path = loadcache.which_path(exe)
-            add(exe, label, path, path or "not on PATH", "" if path else f"install-tools {profile}", group="Core tools",
-                optional=exe == "mash")
-        # The default reference-annotation stage (RUN_REFERENCE_ANNOTATION) calls these. Optional (an absent caller is recorded as not evaluated, never as "none found"), but listed
-        # here so they can be installed from the window like any other tool: the profile also fetches AMRFinderPlus's database and pins the fastcluster ISEScan needs.
-        for exe, label, profile in (("abricate", "abricate (AMR and replicon genes)", "reference-annotation"),
-                                    ("amrfinder", "AMRFinderPlus (AMR genes; needs its database)", "reference-annotation"),
-                                    ("isescan.py", "ISEScan (insertion sequences)", "reference-annotation"),
-                                    ("barrnap", "barrnap (rRNA genes)", "utilities"),
-                                    ("mob_typer", "MOB-typer (replicon typing)", "mobsuite"),
-                                    ("samtools", "samtools (alignment files)", "utilities")):
-            path = loadcache.which_path(exe)
-            detail, ok = path or "not on PATH", bool(path)
-            if path and exe == "amrfinder":
-                ready = self.amrfinder_ready()
-                if not ready[0]:
-                    ok, detail = False, f"{path}: installed, but {ready[1]}"
-            add(exe, label, ok, detail, "" if ok else f"install-tools {profile}", group="Annotation tools", optional=True)
-        # Tools of features that are off until you switch them on (RUN_QUAST_DIAGNOSTICS, MULTIQC_REPORT, the annotators, RUN_DIFFICULTY_FEATURES): listed so they can be installed ahead of time.
-        for exe, label, profile in (("quast.py", "QUAST (assembly diagnostics, optional)", "quast"), ("multiqc", "MultiQC (extra QC report, optional)", "multiqc"),
-                                    ("bakta", "Bakta (genome annotation, optional)", "annotation"), ("prokka", "Prokka (genome annotation, optional)", "annotation-prokka")):
-            path = loadcache.which_path(exe)
-            add(exe, label, path, path or "not on PATH", "" if path else f"install-tools {profile}", group="Optional tools", optional=True)
-        path = loadcache.which_path("deadends")
-        add("deadends", "deadends (assembly-graph dead ends, optional)", path, path or "not on PATH",
-            "" if path else "No package exists: INSTALL.md describes the manual binary install.", group="Optional tools", optional=True)
-        db = Path(os.environ.get("PLASBENCH_DB_DIR") or self.local_env().get("PLASBENCH_DB_DIR") or Path.home() / ".plasbench" / "databases")
-        present = sorted(p.name for p in db.iterdir() if p.is_dir()) if db.is_dir() else []
-        add("databases", "Tool databases", bool(present), f"{db}: " + (", ".join(present) if present else "none yet"),
-            "" if present else "check", group="Databases", optional=not present)
-        local = self.local_env()
-        email = os.environ.get("NCBI_EMAIL") or local.get("NCBI_EMAIL")
-        key = os.environ.get("NCBI_API_KEY") or local.get("NCBI_API_KEY")
-        add("ncbi_email", "NCBI contact email", email, email or "not set", "settings:NCBI_EMAIL", group="NCBI access", optional=True)
-        add("ncbi_key", "NCBI API key (faster downloads)", key, "set" if key else "not set", "settings:NCBI_API_KEY",
-            group="NCBI access", optional=True)
-        data = self.path_setting("DATA_DIR", "data")
-        probe = data if data.exists() else self.root
-        free = shutil.disk_usage(probe).free
-        add("disk", "Free disk space for data", free > 50 * 2**30, f"{free / 2**30:,.0f} GB free at {probe}",
-            "A full cohort needs hundreds of GB; free space or set DATA_DIR on a larger drive.", group="System", optional=True)
-        return checks
+        from . import envcheck
+        return envcheck.checks(self)
 
     # Run-form fields that name a tool database, with the config variable that overrides
     # it and its path under the machine-wide store (config/config.sh, plasbench_db_path).

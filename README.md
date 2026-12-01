@@ -1205,7 +1205,29 @@ plasbench test && plasbench demo
 
 ---
 
+## Everything the window does, from the command line
+
+The window is optional: on a server, over SSH or on a cluster every page of `plasbench ui` has a command. The full table, page by page and action by action, is [docs/CLI_PARITY.md](docs/CLI_PARITY.md); failures are covered by [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+| Window page | Commands |
+|---|---|
+| Set up this computer | `plasbench setup` (`--fix --yes`), `plasbench databases list`, `plasbench support-tools list`, `plasbench computer`, `plasbench runtime status` |
+| Settings | `plasbench settings list`, `describe KEY`, `set KEY=VALUE`, `unset KEY`; one run only: `plasbench run --set KEY=VALUE` |
+| Workspace & studies | `plasbench workspace show`, `plasbench study list`, `study rename|clone|archive|restore|delete|export|import|resume NAME` |
+| Storage, Batches, Cohorts | `plasbench disk-usage`, `plasbench clean`, `plasbench batches status`, `plasbench cohorts info NAME`, `plasbench cohort-summary` |
+| Runs & reports, Submit results | `plasbench runs list`, `plasbench status`, `plasbench report`, `plasbench submission create` |
+| When something fails | `plasbench explain --last`, `plasbench troubleshoot TEXT`, `plasbench issue-report` |
+
+```bash
+plasbench setup
+plasbench settings set THREADS=8
+plasbench study resume NAME --dry-run
+plasbench explain --last
+```
+
 ## Reporting an issue
+
+First try `plasbench explain --last` (offline) and [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
 **[Open a New issue](https://github.com/ubeffiong/plasbench/issues/new/choose)** and choose a form: **Bug report**, **Feature request** or **Question**. The Bug report form asks for
 everything in this section, so you can fill it in as you read. Issues are enabled on <https://github.com/ubeffiong/plasbench/issues>, and the fastest way to get a fix is a report that a

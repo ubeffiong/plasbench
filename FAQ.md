@@ -1112,3 +1112,7 @@ The scheme and its reasons are in the User Guide, "Console colours".
 
 ### Q82. How do I run 7,000 isolates without filling the disk or losing a day to a crash?
 Run them in batches: `plasbench run --cohort public-v4 --batch-size 1000 --all-batches`. Each batch has its own results folder, finished batches are skipped when you run the command again, and one consolidated report is built at the end. See `docs/BATCHES.md`.
+
+## Using PlasBench without the window
+
+Everything the window does has a command: [docs/CLI_PARITY.md](docs/CLI_PARITY.md). When a run fails, `plasbench explain --last` names the cause and the commands to try, offline; the longer guide is [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).

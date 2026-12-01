@@ -16,21 +16,21 @@ from .cli import build_parser
 # Where each command appears in the window. A command missing here still appears, under "More commands".
 CATEGORIES = [
     ("setup", "Set up", "Install, check and update PlasBench and its tools.",
-     ["ui", "ui-state", "stop", "desktop-icon", "picker-check", "runtime", "check", "install-conda", "install-git", "install-tools", "tools", "upgrade", "test"]),
+     ["ui", "setup", "doctor", "databases", "settings", "computer", "support-tools", "ui-state", "stop", "desktop-icon", "picker-check", "runtime", "check", "install-conda", "install-git", "install-tools", "tools", "upgrade", "test"]),
     ("benchmark", "Benchmark", "Run benchmarks on cohorts or your own isolates.",
-     ["demo", "run", "init-local", "scan-isolates", "intake", "report", "reconstruct", "select-candidates", "select-unknown"]),
+     ["demo", "run", "batches", "study", "workspace", "init-local", "scan-isolates", "intake", "report", "reconstruct", "select-candidates", "select-unknown"]),
     ("sweeps", "Depth and quality sweeps", "How far sequencing can be cut before recovery degrades.",
      ["depth-ladder", "depth-report", "read-quality-ladder", "read-quality-report"]),
     ("cohorts", "Cohorts and truth", "Find, curate and validate isolates and their reference truth.",
-     ["discover-cohort", "discover-design-cohort", "review-candidates", "import-contributed-cohort", "resolve-contributed-cohort", "selection-report", "build-publication-cohorts", "curate-cohort", "validate-cohort",
+     ["cohorts", "discover-cohort", "discover-design-cohort", "review-candidates", "import-contributed-cohort", "resolve-contributed-cohort", "selection-report", "build-publication-cohorts", "curate-cohort", "validate-cohort",
       "panels", "cohort-summary", "enrich-sheet", "build-ledger", "collect-truth-provenance", "derive-amr-truth", "promote-amr-truth", "audit-truth-labels", "prepare-contribution"]),
     ("results", "Results and analysis", "Reports, PDFs and standalone analyses of a completed run.",
-     ["status", "diagnose", "profile-run", "open-report", "report-pdf", "check-results", "regenerate-visuals", "analysis", "candidate-dataset", "import-external-benchmark", "submission", "metric-audit", "benchmark", "compare-published",
+     ["status", "diagnose", "profile-run", "open-report", "report-pdf", "runs", "disk-usage", "clean", "check-results", "regenerate-visuals", "analysis", "candidate-dataset", "import-external-benchmark", "submission", "metric-audit", "benchmark", "compare-published",
       "validate-orthogonal-evidence"]),
     ("meta", "Metagenomics track", "The separate graph-aware metagenomic track.",
      ["metagenomics", "audit-meta-cohort", "design-meta-synthetic", "validate-meta-intake", "materialize-meta-bmock12",
       "normalize-meta-classifier", "import-mobilome-evidence"]),
-    ("help", "Help", "Guides and the concept note.", ["docs", "concept-note", "net", "net-bench", "issue-report", "ask", "ai"]),
+    ("help", "Help", "Guides and the concept note.", ["docs", "explain", "troubleshoot", "concept-note", "net", "net-bench", "issue-report", "ask", "ai"]),
 ]
 # Shorthand spellings argparse registers as separate choices; the window shows each command once.
 # A command-line option that sets a setting with a known set of values offers the same options as the Settings page (config/setting_options.tsv): option dest -> setting key.
@@ -158,7 +158,17 @@ def schema():
             "native_picker_help": {k: ui_help.tooltip(v) for k, v in ui_help.NATIVE_PICKER.items()},
             "environment_help": {k: ui_help.tooltip(v) for k, v in ui_help.ENVIRONMENT.items()},
             "report_notes": ui_help.REPORT_NOTES,
-            "page_help": {k: ui_help.page_tip(v) for k, v in ui_help.PAGE.items()}}
+            "page_help": {k: ui_help.page_tip(v) for k, v in ui_help.PAGE.items()},
+            "troubleshooting": _troubleshooting()}
+
+
+def _troubleshooting() -> list:
+    """config/troubleshooting.tsv rows for the window's help (the same file `plasbench troubleshoot` and the AI help index read)."""
+    try:
+        from . import explain_core, roots
+        return [r for r in explain_core.table(roots.project_root()) if r.get("applies_to") in ("window", "both")]
+    except Exception:  # noqa: BLE001 - help text never breaks the page
+        return []
 
 
 class _Refused(Exception):
