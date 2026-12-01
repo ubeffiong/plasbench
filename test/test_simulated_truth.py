@@ -7,6 +7,7 @@ Needs minimap2 (prints SKIP without it).
 """
 
 import csv
+import os
 import random
 import shutil
 import subprocess
@@ -16,6 +17,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FAILURES = []
+OBSERVED = []
+TABLE = ROOT / "docs" / "validation" / "simulated_truth.tsv"
+TABLE_COLUMNS = ["case", "precision", "recall", "f1", "lw_bin_f1", "bin_f1", "cprr_plasmids", "cprr_correct_without_identity",
+                 "f1_resolved_lower", "f1_resolved_upper", "f1_resolved_strict", "lw_bin_f1_resolved_lower", "lw_bin_f1_resolved_upper",
+                 "lw_bin_f1_resolved_strict", "multimap_chromosome_bp", "multimap_plasmid_bp", "multimap_mixed_bp", "noalignment_pred_bp"]
 if not shutil.which("minimap2"):
     print("SKIP: minimap2 is not on PATH")
     sys.exit(0)
@@ -76,7 +82,9 @@ def score(work, name, records, bins):
           "--out", str(folder / "scores.tsv"), *FILTERS])
     call([sys.executable, str(ROOT / "python" / "score_bins.py"), *common, "--bins", str(folder / "bins.tsv"),
           "--out", str(folder / "matches.tsv"), "--summary", str(folder / "summary.tsv"), *FILTERS])
-    return {**last_row(folder / "scores.tsv"), **last_row(folder / "summary.tsv")}
+    result = {**last_row(folder / "scores.tsv"), **last_row(folder / "summary.tsv")}
+    OBSERVED.append({**{c: result.get(c, "") for c in TABLE_COLUMNS}, "case": name})
+    return result
 
 
 def near(row, column, value, tolerance=0.01):
@@ -136,6 +144,28 @@ with tempfile.TemporaryDirectory() as tmp:
     pieces = {f"s{i}": P1[i * 10000:(i + 1) * 10000 if i < 5 else len(P1)] for i in range(6)}
     split = score(work, "split", {**pieces, "y": P2}, {**{k: "b" + k for k in pieces}, "y": "by"})
     check("a split lowers binning", float(split["lw_bin_f1"]) < 0.5, split["lw_bin_f1"])
+
+# The published expected-versus-observed table (docs/validation/simulated_truth.tsv). UPDATE_SIMULATED_TRUTH=1 rewrites it, in a reviewed commit.
+if os.environ.get("UPDATE_SIMULATED_TRUTH") == "1":
+    TABLE.parent.mkdir(parents=True, exist_ok=True)
+    with open(TABLE, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=TABLE_COLUMNS, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(OBSERVED)
+print("published table")
+if TABLE.is_file():
+    with open(TABLE, newline="", encoding="utf-8") as handle:
+        published = {r["case"]: r for r in csv.DictReader(handle, delimiter="\t")}
+    check("every case is published", set(published) == {r["case"] for r in OBSERVED}, sorted(set(published) ^ {r["case"] for r in OBSERVED}))
+    drift = []
+    for row in OBSERVED:
+        for column in TABLE_COLUMNS[1:]:
+            old, new = published.get(row["case"], {}).get(column, ""), row[column]
+            if (old == "") != (new == "") or (old and abs(float(old) - float(new)) > (200 if column.endswith("_bp") else 0.005)):
+                drift.append(f"{row['case']} {column}: published {old}, observed {new}")
+    check("observed values match the published table", not drift, drift[:6])
+else:
+    check("docs/validation/simulated_truth.tsv exists", False)
 
 if FAILURES:
     print(f"SIMULATED TRUTH TESTS FAILED: {len(FAILURES)}")

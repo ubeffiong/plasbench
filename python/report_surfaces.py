@@ -312,6 +312,7 @@ def _file_entries():
           "Per task: does the leader or the order change when one study or species is removed, or every study weighs the same."),
         S("benchmark.study_sensitivity.tsv", ag, "Leave-one-study-out rankings", "ranking_stability.py", "learn-stability", "shown", "Table."),
         S("benchmark.species_sensitivity.tsv", ag, "Leave-one-species-out rankings", "ranking_stability.py", "learn-stability", "shown", "Table."),
+        S("benchmark.output_validation.tsv", ag, "Output validation", "validate_outputs.py", "files", "partly", "Impossible or implausible values, if any. Listed in the Run files panel."),
         S("benchmark.evidence_status.tsv", ag, "What the evidence supports", "evidence_status.py", "files", "partly", "One row per claim. Listed in the Run files panel."),
         S("benchmark.evidence_status.md", ag, "What the evidence supports, as Markdown", "evidence_status.py", "files", "partly", "Readable summary. Listed in the Run files panel."),
         S("benchmark.safeguard_ablation.tsv", ag, "Safeguard ablation", "safeguard_ablation.py", "files", "partly", "Ranking with each safeguard removed or added. Listed in the Run files panel."),

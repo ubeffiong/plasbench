@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # release.yml runs this whole workflow on the tagged commit before anything is published.
+  workflow_call:
 
 # A new push to a pull request cancels that PR's older run (its result is thrown away anyway). Runs on main are never cancelled: release
 # verification reads the check runs of main's merge commits, so every push to main must run to the end.
@@ -30,6 +32,12 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: python3 .githooks/ai_attribution.py check "$BASE" "$HEAD"
+      # Undefined names and syntax errors in Python fail the build; other pyflakes findings are not gated.
+      - name: python lint (undefined names, syntax)
+        run: |
+          python3 -m pip install --quiet pyflakes==3.2.0
+          python3 -m pyflakes python plasbench > pyflakes.txt 2>&1 || true
+          if grep -E "undefined name|syntax error|invalid syntax" pyflakes.txt; then exit 1; fi
       # shellcheck from the runner's package manager: ludeeus/action-shellcheck's
       # release download returns a non-archive on the current runner image, so
       # the job failed before any check ran.

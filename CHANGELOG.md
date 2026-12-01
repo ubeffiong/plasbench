@@ -16,6 +16,13 @@ history is lost, only the numbering is cleaner. See
 ### Changed -- repository rule
 - No AI assistant is listed as an author or co-author of a commit: the `commit-msg` hook removes such lines, CI checks pull requests, and CONTRIBUTING.md, AGENTS.md and CLAUDE.md state the rule.
 
+### Output checks, release safety and documentation
+
+- Stage 6 checks that result values are possible (`benchmark.output_validation.tsv`, `plasbench analysis validate-outputs`).
+- Releases run the whole CI suite as well as the release gate; actions are pinned by commit; CI fails on undefined Python names.
+- Real-tool checks now have accuracy floors. User-tool commands and manifest checksums are printed before they run.
+- New pages: quick start, architecture, settings tiers, compatibility, scoring changes, maintenance, external pilot, AMR curation, review status.
+
 ### Scoring: read this before comparing with earlier results
 
 - **Fixed:** `score_bins.py` merged chromosome alignments of one bin across different chromosome sequences, so with two or

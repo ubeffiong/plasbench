@@ -1246,3 +1246,6 @@ A predicted base claims one reference placement at most, preferring reference ba
 `lw_bin_f1_resolved_lower`, `_upper`, `_strict`. They are blank when no all-placements alignment was made. The registered
 endpoints are unchanged; making a resolved value a headline is a protocol decision
 ([registration](PROTOCOL_REGISTRATION.md)). `test/test_simulated_truth.py` checks both behaviours on simulated truth.
+
+The expected and observed values on simulated truth (repeats, foreign sequence, chimeras, two chromosomes, merges and splits) are
+published in [validation/simulated_truth.tsv](validation/simulated_truth.tsv) and checked by `test/test_simulated_truth.py`.

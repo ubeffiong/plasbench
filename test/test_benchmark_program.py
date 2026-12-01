@@ -422,7 +422,8 @@ with tempfile.TemporaryDirectory() as temporary:
         waivers.write_text(head + line, encoding="utf-8")
         check(f"an {words} waiver does not pass", not gate(waivers=waivers)["passed"])
     release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-    check("publishing needs the gate job, which runs the gate and the rehearsal", "needs: gate" in release and "python/release_gate.py" in release and "python/release_rehearsal.py" in release)
+    check("publishing needs the gate job, which runs the gate and the rehearsal", "needs: [gate, tests]" in release and "python/release_gate.py" in release and "python/release_rehearsal.py" in release)
+    check("publishing also needs the whole CI suite on the tagged commit", "uses: ./.github/workflows/ci.yml" in release)
 
     print("rehearsal")
     quick = release_rehearsal.rehearse([s for s in release_rehearsal.STEPS if s[0] != "metric oracle"])

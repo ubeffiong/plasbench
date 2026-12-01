@@ -463,6 +463,13 @@ python3 -I "$HERE/../python/resource_adapt.py" manifest --table "$RESULTS_DIR/re
 python3 "$HERE/../python/panel_report.py" --results-dir "$RESULTS_DIR" \
     || warn "the panel summary was not written; the report says the panel results are unavailable"
 
+# Are the numbers internally possible (python/validate_outputs.py)? An error is a defect in a scorer, an adapter or an edited table: it is shown, and
+# stops the run only with PLASBENCH_FAIL_ON_INVALID_OUTPUT=1.
+if ! python3 "$HERE/../python/validate_outputs.py" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark"; then
+    [[ "${PLASBENCH_FAIL_ON_INVALID_OUTPUT:-0}" == "1" ]] && die "the result tables hold impossible values: see $RESULTS_DIR/benchmark.output_validation.tsv"
+    warn "the result tables hold impossible values: see $RESULTS_DIR/benchmark.output_validation.tsv before using any number"
+fi
+
 # Evidence analyses (descriptive only; they never change a score or a rank, and only warn on failure). RUN_EVIDENCE_ANALYSES=0 skips them.
 #   evidence_status.py     which conclusions this run supports, claim by claim, and what is missing for the others (docs/RESEARCH_QUESTION.md)
 #   safeguard_ablation.py  whether each safeguard changes the leader or the order, and the hypotheses of config/research_hypotheses.tsv

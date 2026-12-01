@@ -72,6 +72,8 @@ annotations. These evidence layers are explicitly non-scoring. The
 [metagenomics guide](docs/METAGENOMICS.md) documents PPR-Meta, PlasmidHunter,
 EBI MAP, plsMD, and experimental Plassembler boundaries.
 
+**Start here:** [quick start](docs/QUICKSTART.md) · [what an external review found and what is fixed](docs/REVIEW_STATUS.md) · [architecture](docs/ARCHITECTURE.md) · [settings](docs/SETTINGS.md) · [tool compatibility](docs/COMPATIBILITY.md)
+
 ## Research question and what is established
 
 > **How much of the apparent difference between plasmid tools survives independent truth, accounting for failed runs,

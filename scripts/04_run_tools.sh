@@ -1158,6 +1158,8 @@ run_user_tool() {
         local TODO_IDS=""; for pair in ${TODO[@]+"${TODO[@]}"}; do TODO_IDS+="${pair%%=*} "; done
         rm -f "$RDIR/pred_${PRIMARY}.plasmid.fasta" "$RDIR/.${PRIMARY}.complete"
         log "  $PRIMARY ($SAMPLE, user tool, ${SPEC[mode]}${SPEC[task_ids]:+; rows: ${TODO_IDS% }}) ..."
+        # A manifest is code: it runs with your permissions. Show what will run and which manifest it came from, so a changed or untrusted one is visible.
+        [[ -n "${SPEC[command]:-}" ]] && log "    runs a command from a user manifest (checksum ${SPEC[checksum]:-unknown}): ${SPEC[command]}"
         if [[ "${SPEC[mode]}" == "command" ]]; then
             rm -rf "$OUT"; mkdir -p "$OUT"
             local -a RUNNER=()

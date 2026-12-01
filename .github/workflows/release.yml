@@ -29,8 +29,14 @@ jobs:
           name: release-rehearsal
           path: rehearsal.json
           if-no-files-found: warn
+  # The complete test suite on the tagged commit: a tag cannot publish untested code.
+  tests:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci.yml
   publish:
-    needs: gate
+    needs: [gate, tests]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

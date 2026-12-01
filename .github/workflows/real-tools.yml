@@ -32,11 +32,11 @@ jobs:
       # plasmidSPAdes is checked on its own real isolate (see 'Fetch real reads'); the others on the known plasmid pBR322.
       ACCESSION: ${{ github.event.inputs.accession || (matrix.tool == 'plasmidspades' && 'NZ_CP054231.1' || 'J01749.1') }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Require pinned database inputs for a release
         if: github.ref_type == 'tag'
         run: python python/require_pinned_real_tool_inputs.py --tool "${{ matrix.tool }}"
-      - uses: mamba-org/setup-micromamba@v3
+      - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39  # v3
         if: matrix.tool == 'mob_recon'
         with:
           environment-name: real
@@ -47,7 +47,7 @@ jobs:
             channels:
               - conda-forge
               - bioconda
-      - uses: mamba-org/setup-micromamba@v3
+      - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39  # v3
         if: matrix.tool != 'mob_recon'
         with:
           environment-name: real
@@ -76,7 +76,7 @@ jobs:
       - name: Platon database (cached)
         if: matrix.tool == 'platon' && github.ref_type != 'tag'
         id: platon_db_cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         with:
           path: platon_db
           key: platon-db-zenodo-4066768
@@ -124,7 +124,7 @@ jobs:
             echo "### ${{ matrix.tool }}" >> "$GITHUB_STEP_SUMMARY"
             column -t -s$'\t' "work/summary.${{ matrix.tool }}.tsv" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: real-tool-${{ matrix.tool }}

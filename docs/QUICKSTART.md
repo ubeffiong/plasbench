@@ -1,0 +1,52 @@
+# Quick start
+
+One route: Ubuntu or WSL with conda. Other routes are in [INSTALL](../INSTALL.md); only Linux, WSL and the container are tested.
+
+## 1. See it work (no tools, no downloads)
+
+```bash
+git clone https://github.com/ubeffiong/plasbench && cd plasbench
+bash install.sh
+conda activate plasbench
+plasbench demo
+```
+
+Open `results_demo/benchmark.report.html`. **The demo data are synthetic: no number in it says anything about a real tool.**
+
+## 2. Run three real tools on ten isolates
+
+```bash
+plasbench install-tools core --yes     # MOB-suite, Platon, plasmidSPAdes and their databases (several GB)
+plasbench check
+plasbench run --cohort public-v1 --threads 8
+```
+
+Allow hours, and tens of GB of disk. The same command resumes after an interruption.
+
+## 3. Read the result, in this order
+
+| File in `results/` | Question it answers |
+|---|---|
+| `benchmark.output_validation.tsv` | Are the numbers possible at all? An `error` row means stop |
+| `benchmark.evidence_status.md` | **Which statements may you make from this run?** Only those marked `yes` |
+| `benchmark.leaderboard.md` | Ranks within each task and input track, with warnings |
+| `benchmark.report.html` | Per-isolate detail and figures |
+| `run_manifest.json` | Versions, settings, databases, scoring version and run id |
+
+A ranking marked **provisional** is not a result. A leader with `leader_confirmed_strict = no` must not be called best.
+Ten isolates cannot support a comparison between tools.
+
+## 4. If something fails
+
+```bash
+plasbench status            # what is running or stopped, and why
+plasbench diagnose
+plasbench issue-report      # a redacted report to attach to an issue
+```
+
+## 5. Keep it reproducible
+
+```bash
+plasbench analysis archive-run create --results-dir results --data-dir data --sample-sheet <sheet.tsv> --out run-archive
+plasbench analysis archive-run rebuild run-archive
+```

@@ -572,6 +572,8 @@ ANALYSES = {
     "archive-run": ("archive_run.py", "Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild)"),
     "build-literature-cohorts": ("build_literature_cohorts.py", "Build the Connor 2025 and Teixeira 2025 self-built-truth cohorts from public metadata, with an audit"),
     "reproduce-teixeira": ("reproduce_teixeira_reconstruction.py", "Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run)"),
+    "validate-outputs": ("validate_outputs.py", "Check that a run's result tables hold only possible values (ranges, arithmetic identities, plausibility)"),
+    "build-reference-docs": ("build_reference_docs.py", "Regenerate docs/SETTINGS.md and docs/COMPATIBILITY.md from the registries (--check tests that they are current)"),
     "evidence-status": ("evidence_status.py", "Which conclusions a finished run supports, claim by claim, and what is missing for the others"),
     "safeguard-ablation": ("safeguard_ablation.py", "Whether each safeguard (failure accounting, reference filter, clustering, strict scoring) changes the ranking"),
     "contig-clustering": ("contig_clustering.py", "Contig-level homogeneity, completeness and NMI as published benchmarks compute them, and agreement between metric families"),
