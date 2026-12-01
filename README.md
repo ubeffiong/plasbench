@@ -2,6 +2,8 @@
 
 # PlasBench: A Reproducible, Evidence-Calibrated Benchmarking Framework for Plasmid Reconstruction Tools
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22549345.svg)](https://doi.org/10.5281/zenodo.22549345) Every GitHub release is archived on Zenodo; this DOI always points to the latest one, and the Zenodo record lists each version's own DOI.
+
 > **Benchmarking plasmid reconstruction and classification tools against complete reference assemblies.**
 
 > **[Open the sample HTML report](https://htmlpreview.github.io/?https://github.com/ubeffiong/plasbench/blob/main/docs/sample_report/benchmark.report.html)** (opens in your browser, nothing to install; Ctrl-click, Cmd-click or middle-click to open it in a new tab). It is the report PlasBench writes, built from the offline demo; the data are synthetic (the report opens with a "Demonstration data" banner), so its numbers are not real results. To open it from a clone instead: [docs/sample_report/benchmark.report.html](docs/sample_report/benchmark.report.html).

@@ -42,8 +42,11 @@ no code or workflow is needed once it's toggled on, and `.zenodo.json`
    Release, Zenodo automatically archives that release's source snapshot,
    mints a DOI, and lists it as a new version of the same Zenodo record on
    every subsequent tag.
-4. Add the resulting DOI badge to `README.md` (Zenodo's record page gives
-   you the exact Markdown snippet) once the first release has archived.
+4. The DOI badge in `README.md` and the `doi` in `CITATION.cff` use the record's concept DOI (10.5281/zenodo.22549345), which never changes and always
+   resolves to the newest version. After each release, check that a new version appears on the Zenodo record; if it does not, see below.
+
+If a release did not appear on Zenodo: confirm the repository's toggle is on at zenodo.org/account/settings/github, that the release was *published* (not a
+draft), and read the "Recent releases" panel on that page, which shows Zenodo's error. Zenodo archives only releases published after the toggle was on.
 
 Nothing else in this repository needs to change for this layer — it is
 purely a GitHub-side and Zenodo-side toggle.
