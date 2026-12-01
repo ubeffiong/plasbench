@@ -222,7 +222,7 @@ def main(argv=None):
         out = outside_repository(args.out, "the audit report")
         result = audit(args.holdout, args.key_file, databases=databases or None)
         result["panel"] = args.panel
-        out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+        out.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
         append_log(args.log, args.panel, args.actor, "exposure_audit", f"verdict {result['verdict']}")
         print(f"verdict: {result['verdict']}  ({result['overlap_counts']['sample_level']} sample-level, "
               f"{result['overlap_counts']['study_level_only']} study-only overlap(s), {len(result['gaps'])} gap(s))\nWrote {out}")

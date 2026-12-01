@@ -128,7 +128,8 @@ reads_state_ok() {
     return 0
 }
 # "size mtime" of a file (GNU stat, then BSD stat); empty when it cannot be read.
-file_stat() { stat -c '%s %Y' "$1" 2>/dev/null || stat -f '%z %m' "$1" 2>/dev/null || true; }
+# (size and modification time to the filesystem's precision: whole seconds let a same-size rewrite pass unhashed)
+file_stat() { stat -c '%s %y' "$1" 2>/dev/null || stat -f '%z %Fm' "$1" 2>/dev/null || true; }
 # downloads.stat records the size and mtime of every file in downloads.sha256 at the moment it was hashed, so a later check can skip re-reading
 # gigabytes of FASTQ (the manifest used to be hashed three times per sample) when nothing about a file has changed.
 write_download_stat() {

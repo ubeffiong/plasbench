@@ -80,11 +80,11 @@ def synthetic_run(folder, panel_path):
     scores, status = ["sample\ttool\tf1"], ["sample\ttool\tstatus\tprediction_fasta\treason"]
     for number, sample in enumerate(ids):
         (folder / sample).mkdir()
-        (folder / sample / "pred_rehearsal_tool.plasmid.fasta").write_text(">c1\nACGTACGT\n", encoding="utf-8", newline="\n")
+        (folder / sample / "pred_rehearsal_tool.plasmid.fasta").write_bytes((">c1\nACGTACGT\n").encode("utf-8"))
         scores.append(f"{sample}\trehearsal_tool\t{0.5 + number / (10 * len(ids)):.4f}")
         status.append(f"{sample}\trehearsal_tool\tcompleted\t\t")
-    (folder / "scores.tsv").write_text("\n".join(scores) + "\n", encoding="utf-8", newline="\n")
-    (folder / "tool_status.tsv").write_text("\n".join(status) + "\n", encoding="utf-8", newline="\n")
+    (folder / "scores.tsv").write_bytes(("\n".join(scores) + "\n").encode("utf-8"))
+    (folder / "tool_status.tsv").write_bytes(("\n".join(status) + "\n").encode("utf-8"))
     lock = Path(panel_path).parent / panels.LOCK_NAME
     declared = {"status": "declared", "valid": True, "manifest_path": Path(panel_path).resolve().relative_to(ROOT.resolve()).as_posix(),
                 "panel_id": panel["panel_id"], "release": panel["release"], "visibility": panel["status"], "evaluation_task": panel["evaluation_task"],
@@ -160,7 +160,7 @@ STEPS = [("policy", step_policy), ("panel releases", step_panels), ("submission 
 
 def rehearse(steps=None):
     results = []
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
+    with tempfile.TemporaryDirectory() as temporary:
         for name, call in steps or STEPS:
             work = Path(temporary) / name.replace(" ", "-")
             work.mkdir()
@@ -192,7 +192,7 @@ def main(argv=None):
     print(f"release gate: {'pass' if record['release_gate']['passed'] else 'BLOCKED (' + str(len(record['release_gate']['blockers'])) + ' blocker(s))'}")
     print("not covered:\n" + "\n".join(f"  - {item}" for item in record["not_covered"]))
     if args.out:
-        args.out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
+        args.out.write_bytes((json.dumps(record, indent=2) + "\n").encode("utf-8"))
         print(f"wrote {args.out}")
     print("REHEARSAL PASSED" if record["passed"] else "REHEARSAL FAILED")
     return 0 if record["passed"] else 1

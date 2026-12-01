@@ -47,7 +47,7 @@ def derived_fasta(bundle, outputs, destination):
     found = {line[1:].split()[0] for line in records if line.startswith(">")}
     if called - found:
         raise BundleError(f"{table['path']} calls contigs plasmid that {contigs['path']} does not hold: {', '.join(sorted(called - found)[:5])}")
-    destination.write_text("".join(line + "\n" for line in records), encoding="utf-8", newline="\n")
+    destination.write_bytes(("".join(line + "\n" for line in records)).encode("utf-8"))
     return destination
 
 MAX_ZIP_BYTES = 1024 * 1024 * 1024
@@ -134,8 +134,7 @@ def record_rejection(archive, source, reason):
     folder = Path(archive) / "rejected" / digest
     if not folder.exists():
         folder.mkdir(parents=True)
-        (folder / "record.json").write_text(json.dumps({"source_name": Path(source).name, "source_sha256": digest, "reason": reason[:4000]}, indent=2) + "\n",
-                                            encoding="utf-8", newline="\n")
+        (folder / "record.json").write_bytes((json.dumps({"source_name": Path(source).name, "source_sha256": digest, "reason": reason[:4000]}, indent=2) + "\n").encode("utf-8"))
         states.change(folder, "rejected", "intake", reason[:500] or "refused")
     return folder
 
@@ -244,14 +243,14 @@ def ingest(source, panel_path, archive, trust_history=False, actor="intake"):
             if content_digest(staging, files) != digest:
                 raise BundleError("the bundle changed while it was being read; try again")
             now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-            (staging / "validation.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-            (staging / "intake.json").write_text(json.dumps({"state": "ingested", "digest": digest, "ingested_at": now, "files": sorted(files),
-                                                             "output_digests": [d for _n, d in outputs]}, indent=2) + "\n", encoding="utf-8", newline="\n")
+            (staging / "validation.json").write_bytes((json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+            (staging / "intake.json").write_bytes((json.dumps({"state": "ingested", "digest": digest, "ingested_at": now, "files": sorted(files),
+                                                             "output_digests": [d for _n, d in outputs]}, indent=2) + "\n").encode("utf-8"))
             final = archive / relative
             final.parent.mkdir(parents=True, exist_ok=True)
             if final.exists():
                 raise BundleError(f"{final} exists but is not in the index; inspect it before ingesting again")
-            (staging / "normalized.tsv").write_text(normalise(staging, payload), encoding="utf-8", newline="\n")
+            (staging / "normalized.tsv").write_bytes((normalise(staging, payload)).encode("utf-8"))
             carried = temporary / states.HISTORY
             if carried.is_file():
                 shutil.copyfile(carried, staging / states.HISTORY)
@@ -326,8 +325,7 @@ def prepare(manifest_path, panel_path, out):
     cohort = (ROOT / panel["cohort_sheet"]).read_text(encoding="utf-8-sig").splitlines()
     lines = [line for line in cohort if line.strip() and not line.lstrip().startswith("#")]
     column = lines[0].split("\t").index("sample_id")
-    (results / "sheet.tsv").write_text("\n".join([lines[0]] + [line for line in lines[1:] if line.split("\t")[column] in runnable]) + "\n",
-                                   encoding="utf-8", newline="\n")
+    (results / "sheet.tsv").write_bytes(("\n".join([lines[0]] + [line for line in lines[1:] if line.split("\t")[column] in runnable]) + "\n").encode("utf-8"))
     # A tool the registry does not know is declared from the panel, so stage 5 scores its bins when the panel's task is binning.
     registry_path = ROOT / "config" / "tool_capabilities.tsv"
     text = registry_path.read_text(encoding="utf-8").rstrip("\n")
@@ -338,11 +336,11 @@ def prepare(manifest_path, panel_path, out):
                "description": "External submission", "analysis_track": panel["analysis_track"], "requires_independent_long_read_truth": "no",
                "validation_status": "untested", "validation_evidence": "", "evaluation_task": task, "output_unit": payload["tool"]["output_unit"]}
         text += "\n" + "\t".join(" ".join(str(row.get(name, "")).split()) for name in header)
-    (results / "capabilities.tsv").write_text(text + "\n", encoding="utf-8", newline="\n")
+    (results / "capabilities.tsv").write_bytes((text + "\n").encode("utf-8"))
     context = {"submission_id": payload["submission_id"], "panel_id": panel["panel_id"], "panel_release": panel["release"], "task": task,
                "analysis_track": panel["analysis_track"], "tool": tool, "manifest_sha256": report["manifest_sha256"],
                "samples": [{"sample_id": s, "submitted_status": state, "reason": reason} for s, _t, state, _f, reason in status_rows]}
-    (out / "context.json").write_text(json.dumps(context, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (out / "context.json").write_bytes((json.dumps(context, indent=2) + "\n").encode("utf-8"))
     return dict(SCORE_SETTINGS, SAMPLE_SHEET="results/sheet.tsv", RESULTS_DIR="results", LOG_DIR="logs", PLASBENCH_CAPABILITIES="results/capabilities.tsv",
                 ANALYSIS_TRACK=panel["analysis_track"], ANALYSIS_TRACK_FILTER=panel["analysis_track"])
 
@@ -391,12 +389,12 @@ def summarise(out):
             cells = line.split("\t")
             if cells[0] in unscorable:
                 lines[number] = "\t".join([cells[0], cells[1], "skipped", "", "submitted, but not scored here: no reference/truth on this computer"])
-        status.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        status.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
     scored = sum(entry["scored"] for entry in samples)
     summary = dict(context, panel_samples=len(samples), scored_samples=scored, samples=samples, ranking_eligible=False,
                    note="Recomputed from the submitted files against the truth on this computer. It does not show that the tool produced them. "
                         "Contig-level metrics are not computed. Samples that were not scored are not counted as zero; compare only with the denominator in view.")
-    (out / SUMMARY).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (out / SUMMARY).write_bytes((json.dumps(summary, indent=2) + "\n").encode("utf-8"))
     return summary
 
 
@@ -455,7 +453,7 @@ def main(argv=None):
             rows = listing(args.archive)
             if args.write_doc:
                 doc = args.doc or args.archive / "LISTING.md"
-                doc.write_text(states.render_listing(rows), encoding="utf-8", newline="\n")
+                doc.write_bytes((states.render_listing(rows)).encode("utf-8"))
                 print(f"wrote {doc}")
             else:
                 print("submission_id\tpanel\ttool\tstate\tchanged")

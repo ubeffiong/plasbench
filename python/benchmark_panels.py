@@ -378,15 +378,15 @@ def draft(source, release, directory=None):
                  "excluded": (panel.get("source_population") or len(rows)) - len(rows), "strata_counts": strata,
                  "ordering_rule": "TODO: how samples were ordered or chosen, with any seed",
                  "inclusion_rule": "TODO", "exclusion_reasons": "TODO: counts per reason"}
-    (target / "selection.json").write_text(json.dumps(selection, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    (target / "limitations.md").write_text("# Limitations\n\n" + "".join(f"- {item}\n" for item in panel.get("limitations", []))
-                                           + "- TODO: evidence tier, ascertainment, coverage, truth and comparability limits\n", encoding="utf-8", newline="\n")
+    (target / "selection.json").write_bytes((json.dumps(selection, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    (target / "limitations.md").write_bytes(("# Limitations\n\n" + "".join(f"- {item}\n" for item in panel.get("limitations", []))
+                                           + "- TODO: evidence tier, ascertainment, coverage, truth and comparability limits\n").encode("utf-8"))
     manifest = dict(panel, release=release, status="candidate", released_at=date.today().isoformat(), curator="TODO", rights="TODO",
                     selection_report="selection.json", limitations_report="limitations.md",
                     source_files=list(panel.get("source_files", [])) + [f"{relative}/selection.json", f"{relative}/limitations.md"])
     manifest["selection_report"], manifest["limitations_report"] = f"{relative}/selection.json", f"{relative}/limitations.md"
     manifest.pop("evaluated_sample_count", None)
-    (target / "panel.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (target / "panel.json").write_bytes((json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
     return target / "panel.json"
 
 

@@ -71,9 +71,10 @@ jobs:
       # A test that cannot run here prints SKIP and exits 0, which used to hide a missing tool; now any skip fails the shard (test/run_tests.sh).
       # The ubuntu-24.04 image already has node, Google Chrome and docker, minimap2 is installed below, and the shards build results_demo themselves.
       # The exception list is the skips that are expected on every CI machine: the PlasEval cross-check (needs an external checkout), the opt-in
-      # real-browser checks (PLASBENCH_BROWSER_TESTS, Playwright), and the WSL-only /mnt/c check.
+      # real-browser checks (PLASBENCH_BROWSER_TESTS, Playwright), the WSL-only /mnt/c check, the console-question check where no conda lets `plasbench check`
+      # ask, and the tag/branch clone that the static test server cannot serve.
       REQUIRE_NO_SKIPS: 1
-      REQUIRE_NO_SKIPS_EXCEPT: 'PLASEVAL_SRC|PLASBENCH_BROWSER_TESTS|playwright is not installed|no /mnt/c here'
+      REQUIRE_NO_SKIPS_EXCEPT: 'PLASEVAL_SRC|PLASBENCH_BROWSER_TESTS|playwright is not installed|no /mnt/c here|asked no question here|git tag/branch ref'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0

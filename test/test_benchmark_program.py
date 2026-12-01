@@ -51,7 +51,7 @@ def raises(call, words, kind=Exception):
     return False
 
 
-with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
+with tempfile.TemporaryDirectory() as temporary:
     t = Path(temporary).resolve()
 
     print("protocol decisions")
@@ -433,6 +433,21 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
     for item in t.rglob("*"):
         if item.is_file():
             item.chmod(0o644)
+
+print("supported Python versions")
+import ast as _ast
+offenders = []
+for folder in ("python", "plasbench", "test"):
+    for path in (ROOT / folder).rglob("*.py"):
+        for node in _ast.walk(_ast.parse(path.read_text(encoding="utf-8", errors="replace"))):
+            if isinstance(node, _ast.Call):
+                name, keywords = getattr(node.func, "attr", getattr(node.func, "id", "")), {k.arg for k in node.keywords}
+                if (name == "write_text" and "newline" in keywords) or "ignore_cleanup_errors" in keywords:
+                    offenders.append(f"{path.relative_to(ROOT).as_posix()}:{node.lineno}")
+check("no code uses arguments Python 3.9 lacks (write_text newline=, ignore_cleanup_errors)", not offenders, offenders)
+runner = (ROOT / "test" / "run_tests.sh").read_text(encoding="utf-8")
+python_list = next(line for line in runner.splitlines() if line.startswith("for test in "))
+check("no shell test is in the list that python runs", ".sh" not in python_list.split(";")[0])
 
 print()
 if not ok:
