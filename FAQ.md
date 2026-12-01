@@ -1100,3 +1100,6 @@ The console now shows the colours programs write (and removes cursor and title c
 with a cross, warnings amber with a triangle, successes green with a tick, PlasBench's notes blue, headings bold, details grey italic; ordinary output stays plain so that the
 coloured lines stand out. **Colours** in the console header changes it (Headers and status, Full by type, Off) and explains each colour. Copy and Save give plain text.
 The scheme and its reasons are in the User Guide, "Console colours".
+
+### Q82. How do I run 7,000 isolates without filling the disk or losing a day to a crash?
+Run them in batches: `plasbench run --cohort public-v4 --batch-size 1000 --all-batches`. Each batch has its own results folder, finished batches are skipped when you run the command again, and one consolidated report is built at the end. See `docs/BATCHES.md`.

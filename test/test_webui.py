@@ -127,6 +127,8 @@ def main():
     keys = {s["key"]: s for s in settings}
     check("settings come from config/config.sh with defaults and sections", "THREADS" in keys and "RESULTS_DIR" in keys
           and keys["THREADS"]["override"] == "2" and keys["RUN_PLATON"]["kind"] == "flag", keys.get("THREADS"))
+    check("the Batches panel's endpoint answers for a study with no plan, refuses a bad name and needs the token", json.loads(call("/api/batches?study=no-such-study")[1])["plan"] is None
+          and call("/api/batches?study=..%2F..%2Fx")[0] == 400 and call("/api/batches?study=x", tok=False)[0] == 403)
     check("cohorts are listed", any(c["name"] == "public-v1" for c in json.loads(call("/api/cohorts")[1])["cohorts"]))
     docs = json.loads(call("/api/docs")[1])["docs"]
     check("guides are listed and readable", any(d["name"] == "docs/ADDING_TOOLS.md" for d in docs)

@@ -2462,6 +2462,15 @@ def make_handler(project: Project, jobs: Jobs):
                 return self.jsend(200, {"settings": project.settings_resolved(), "local_env": str(project.local_env_path())})
             if route == "cohorts":
                 return self.jsend(200, {"cohorts": project.cohorts()})
+            if route == "batches":     # the Batches panel: `plasbench batches status` for one study (read-only; the name is validated and resolved by studies.study_path)
+                from . import batching, studies
+                try:
+                    folder = studies.study_path(project.root, q.get("study", ""))
+                except ValueError as exc:
+                    return self.jsend(400, {"error": str(exc)})
+                if not folder.is_dir():
+                    return self.jsend(200, {"plan": None, "batches": [], "dir": "", "study": folder.name})
+                return self.jsend(200, dict(batching.status(folder / "batches"), study=folder.name))
             if route == "cohorts/info":
                 from . import cohort_info
                 return self.jsend(200, cohort_info.info(project.root, q.get("name", "")))

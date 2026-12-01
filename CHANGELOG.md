@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- batched runs
+- **`--batch-size N`** (with `--batch K`, `--batches 2-4,7`, `--all-batches`, `--keep-going`, `--no-consolidate`, `--replan`) runs a large cohort in batches with a stable plan, atomic per-batch state, locks and crash recovery; **`plasbench batches plan|status|consolidate`** and `python/consolidate_results.py` merge the batches (and results from other computers with `--from`) into one results folder, leaderboard and report, labelled PARTIAL when batches are missing. Window: batch size field and a Batches panel. See `docs/BATCHES.md`.
+
 ### Fixed -- review findings in the scorers and adapters
 - **Adapters fail on a missing required column.** `adapt_rfplasmid.sh`, `adapt_plasmidhunter.sh` and `adapt_plasgraph2.sh` used to skip every row when the header lacked a required column and exit 0 with an empty prediction (scored F1 = 0); they now exit non-zero (a failed run, not a skipped one). `adapt_genomad.sh` and `adapt_plasme.sh` (the column only feeds the optional scores) warn loudly instead. `adapt_plsmd.sh` accepts IUPAC letters.
 - **gplas.** The per-bin `*_bin_*.fasta` files are used, and the combined `*plasmid*.fasta` only when there is no bin file (it no longer adds records a bin file already has). A run that wrote its result tables but no plasmid sequence is an empty prediction (F1 = 0 on a plasmid-bearing isolate); a run that wrote no result file at all is failed (`require_tool_output`).

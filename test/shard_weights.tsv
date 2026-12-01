@@ -526,3 +526,6 @@ test_setting_options_browser.py	0.3
 test_ai_pane_tidy.py	1.0
 test_report_html_escaping.py	1.5
 test_small_modules.py	1.5
+test_batching.py	6.0
+test_consolidate_results.py	60.0
+test_batches_demo_e2e.py	5.0

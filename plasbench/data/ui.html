@@ -5066,6 +5066,8 @@ function renderWizard() {
         <div class="field"><label for="w_max_isolates">Run only${argTip("run", "max_isolates")}</label><div class="ctl"><input type="number" min="1" step="1" id="w_max_isolates" data-dest="max_isolates" value="${esc(V.max_isolates || "")}" placeholder="all" style="max-width:120px"><span class="mut small">isolates${W.source === "cohort" && cohorts.find(c => c.name === V.cohort) ? ` of ${cohorts.find(c => c.name === V.cohort).rows}` : ""}</span></div>
         </div>
         <div class="field"><label>Which isolates${argTip("run", "isolate_order")}</label><div class="ctl"><select id="w_isolate_order" data-dest="isolate_order"><option value="">balanced (recommended)</option><option value="file" ${V.isolate_order === "file" ? "selected" : ""}>the first rows in the sheet</option></select></div></div>
+        <div class="field"><label for="w_batch_size">Batch size${argTip("run", "batch_size")}</label><div class="ctl"><input type="number" min="1" step="1" id="w_batch_size" data-dest="batch_size" value="${esc(V.batch_size || "")}" placeholder="one run" style="max-width:120px"><span class="mut small">isolates per batch: a big cohort runs in slices, then one consolidated report</span></div></div>
+        <div id="batchesPanel" class="note" style="margin:8px 0" hidden></div>
         <div class="field"><label for="w_profile">How thorough${argTip("run", "profile")}</label><div class="ctl"><select id="w_profile" data-dest="profile"><option value="">standard (default)</option><option value="fast" ${V.profile === "fast" ? "selected" : ""}>fast: skips optional analyses, same leaderboard</option><option value="thorough" ${V.profile === "thorough" ? "selected" : ""}>thorough: adds optional extras</option></select></div></div></div></div>` : ""}
       ${W.source !== "demo" ? `<div class="card" style="margin-top:12px"><div class="hd"><h3>Study folder</h3><span class="sub">everything this benchmark produces goes here</span></div><div class="bd">
         <div class="field"><label for="wstudy">Study name${wizTip("study")}</label><div class="ctl"><input type="text" id="wstudy" value="${esc(V.study || "")}" placeholder="${esc(wizDefaultStudy())}"></div>
@@ -5144,7 +5146,7 @@ function renderWizard() {
       <div class="cmdline"><span class="p">$</span><code>${esc(envPrefix(wizEnv()) + cmdText(argv))}</code></div>${Object.keys(wizEnv()).length ? `<p class="mut small" style="margin:8px 0 0">The settings before the command are passed to this run only. <b>Save as a script</b> cannot carry them: the script holds the command alone.</p>` : ""}<div id="wverr" style="margin-top:10px"></div></div>
       <div class="ft"><button class="btn sec" id="wcopy">${icon("copy")}Copy command</button>${W.source !== "demo" ? `<button class="btn sec" id="wscript">${icon("file")}Save as a script</button>` : ""}<button class="btn lg" id="wstart">${icon("play")}Start benchmark</button></div></div>`;
   }
-  $("#wbody").innerHTML = html;
+  $("#wbody").innerHTML = html; if (W.step === 0) loadBatchesPanel();
   $("#wprev").disabled = W.step === 0; $("#wnext").hidden = W.step === WSTEPS.length - 1;
   bindWizard();
   if (typeof wfAfterWizard === "function") wfAfterWizard();   // workflow steps: the Workflow view of the tool step
@@ -5157,6 +5159,24 @@ function wizDefaultStudy() {
 function studyWhere() {
   const name = S.wiz.values.study || wizDefaultStudy(), SW = S.wizStudy || {}, base = SW.where === "other" ? (SW.location || "(choose a folder)") : (S.ws?.path || "the workspace");
   return `${base}${S.info?.sep || "/"}${name}  (results, report, logs and study.json)` + (S.wiz.values.study ? "" : " — named after the isolates; type a name to choose your own");
+}
+/* The Batches panel (plasbench batches status for the study named in the wizard). All text from the server goes through esc(). */
+async function loadBatchesPanel() {
+  const box = $("#batchesPanel"); if (!box) return;
+  const W = S.wiz, name = W.values.study || wizDefaultStudy();
+  let info; try { info = await api("batches?study=" + encodeURIComponent(name)); } catch (e) { box.hidden = true; return; }
+  if (!info.plan) { box.hidden = true; return; }
+  const t = info.totals || {}, c = info.consolidated;
+  box.hidden = false;
+  box.innerHTML = `<div><b>Batches of study ${esc(info.study)}</b>: ${esc(String(info.plan.n_batches))} of up to ${esc(String(info.plan.batch_size))} isolates. ` +
+    ["done", "partial", "running", "failed", "pending"].filter(k => t[k]).map(k => `${esc(String(t[k]))} ${esc(k)}`).join(", ") + `. ` +
+    (c ? esc(c.label || "Consolidated results are complete") : "Consolidated results not built yet.") + `</div>` +
+    `<table class="data" style="margin:6px 0"><tr><th>Batch</th><th>Isolates</th><th>State</th><th>Scored</th></tr>` +
+    info.batches.map(b => `<tr><td>${esc(b.id)}</td><td>${esc(String(b.rows))}</td><td>${esc(b.state)}</td><td>${b.n_ok == null ? "" : esc(String(b.n_ok))}</td></tr>`).join("") + `</table>` +
+    `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="bpNext">Run next batch</button><button type="button" class="btn sec sm" id="bpAll">Run all batches</button><button type="button" class="btn sec sm" id="bpCons">Consolidate</button></div>`;
+  $("#bpNext").onclick = () => startJob(wizArgv(), "Run next batch");
+  $("#bpAll").onclick = () => startJob([...wizArgv(), "--all-batches"], "Run all batches");
+  $("#bpCons").onclick = () => startJob(["batches", "consolidate", "--study", info.study, "--no-report-prompt"], "Consolidate batches");
 }
 function wizArgv() {
   const W = S.wiz, V = W.values;
