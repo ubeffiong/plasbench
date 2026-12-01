@@ -874,6 +874,9 @@ def build_parser():
     install_parser.add_argument("--start", action="store_true", help="docker profile only: start Docker Desktop when it is installed but not running (Windows, WSL 2, macOS), then poll the engine. It never accepts the licence for you.")
     install_parser.add_argument("--wait", type=float, default=None, metavar="SECONDS", help="docker profile only: seconds to poll the engine afterwards (default 90 where Docker Desktop is running or was just started, 0 where you have to act first).")
     install_parser.add_argument("--open-integration", action="store_true", help="docker profile, WSL 2 only: open Docker Desktop's WSL integration settings and check every 5 seconds (up to 3 minutes) for you to switch it on.")
+    support_parser = sub.add_parser(
+        "support-tools", help="List the support tools, companions and databases PlasBench uses besides the scored tools (MultiQC, fastp, SPAdes, abricate, databases ...): what each is for, whether it is installed here, how to install it. Actions: list, status (default), show NAME, needs.")
+    support_parser.add_argument("rest", nargs=argparse.REMAINDER, help="[list|status|show NAME|needs] [--json] [--kind K] [--stage N] [--missing] [--deep] [--set KEY=VALUE] [--profile P]")
     tools_parser = sub.add_parser(
         "tools", help="Add your own plasmid tool (one or several tasks; from conda, pip, an https URL or a folder on this computer): create, validate, list and install user tool manifests (docs/ADDING_TOOLS.md).")
     tools_sub = tools_parser.add_subparsers(dest="tools_command", required=True)
@@ -1461,7 +1464,10 @@ def main(argv=None):
         command = [bash_command(), "scripts/00_setup.sh"]
         if args.yes:
             command.append("--yes")
-        code = run_in_runtime(chosen_runtime(args, root), command, ["bash"] + command[1:], root, None, args.yes, "plasbench check")
+        check_runtime = chosen_runtime(args, root)
+        code = run_in_runtime(check_runtime, command, ["bash"] + command[1:], root, None, args.yes, "plasbench check")
+        if check_runtime == "conda":      # optional companions your settings use (MultiQC, QUAST ...): advice only, never changes the exit code
+            run([sys.executable, "python/support_tools.py", "advice"], root)
     elif args.command == "init-local":
         data_dir = args.data_dir or configured_data_dir(root)
         command = [sys.executable, "python/init_local_sample.py",
@@ -1667,6 +1673,8 @@ def main(argv=None):
             extra["PLASBENCH_DOCKER_WAIT"] = str(args.wait)
         code = run_in_runtime(runtime, command, ["bash"] + command[1:], root, extra or None, args.yes, "plasbench install-tools")
 
+    elif args.command == "support-tools":
+        code = run([sys.executable, "python/support_tools.py"] + list(args.rest), root)
     elif args.command == "tools":
         if args.tools_command == "install":
             command = [bash_command(), "env/install_tools.sh", "--env", args.env, args.name]

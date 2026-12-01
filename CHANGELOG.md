@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- support tools, companions and databases are visible
+- **`config/support_tools.tsv`** is the one registry of the programs and databases PlasBench uses besides the scored tools (44 rows: NCBI Datasets, SRA Toolkit, fastp, SPAdes, minimap2, Mash, abricate, AMRFinderPlus, ISEScan, MultiQC, QUAST, runtimes, databases): purpose, stages, the setting that needs it, install route, verify command and what happens without it. **`python/support_tools.py`** and **`plasbench support-tools [list|status|show NAME|needs] [--json] [--kind K] [--stage N] [--missing]`** report what is installed here (version, where it lives, working or missing) without installing or using the network.
+- **`plasbench install-tools list/plan`** now also lists the support tools that have an automatic installer; `multiqc` is a known profile. `plasbench check` mentions missing optional tools and databases that your settings use, without failing.
+- **`run_manifest.json`** records `support_tools` (state and version), and the report's Run metadata lists the support tools used or missing and a "MultiQC companion" line (built, not installed or off).
+- **Docs.** `docs/SUPPORT_TOOLS.md` and a README section "Support tools and companions", generated from the registry by `python/build_support_tools_doc.py --write` (a test fails when they drift); INSTALL.md and FAQ Q33a point to them; the AI help indexes the page and the registry rows.
+
 ### Fixed -- review findings in the scorers and adapters
 - **Adapters fail on a missing required column.** `adapt_rfplasmid.sh`, `adapt_plasmidhunter.sh` and `adapt_plasgraph2.sh` used to skip every row when the header lacked a required column and exit 0 with an empty prediction (scored F1 = 0); they now exit non-zero (a failed run, not a skipped one). `adapt_genomad.sh` and `adapt_plasme.sh` (the column only feeds the optional scores) warn loudly instead. `adapt_plsmd.sh` accepts IUPAC letters.
 - **gplas.** The per-bin `*_bin_*.fasta` files are used, and the combined `*plasmid*.fasta` only when there is no bin file (it no longer adds records a bin file already has). A run that wrote its result tables but no plasmid sequence is an empty prediction (F1 = 0 on a plasmid-bearing isolate); a run that wrote no result file at all is failed (`require_tool_output`).

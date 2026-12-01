@@ -1484,6 +1484,62 @@ institutional ownership, funding, endorsement, or approval. See
 
 ---
 
+## Support tools and companions
+
+Besides the plasmid tools it scores, PlasBench uses support tools (data download, trimming, assembly, alignment, annotation), optional companions (MultiQC, QUAST, a
+browser for PDF export), runtimes and databases. None is scored. MultiQC is an optional companion: the report's QC panel is PlasBench's own, and a missing MultiQC
+never fails a run. They are all listed here, generated from `config/support_tools.tsv`; `docs/SUPPORT_TOOLS.md` describes each one.
+
+```bash
+plasbench support-tools status             # what is installed on this computer, with versions
+plasbench support-tools needs              # what your current settings use
+plasbench support-tools show multiqc       # one tool in full: purpose, install, what happens without it
+plasbench install-tools multiqc            # install an optional companion (see the Install column)
+```
+
+<!-- support-tools:readme-table:start -->
+| Tool | What it is for | Kind | Needed | Stages | Install |
+| --- | --- | --- | --- | --- | --- |
+| NCBI Datasets CLI (`ncbi_datasets`) | Downloads each isolate's finished reference assembly and its sequence report (which says which replicons are plasmids) from NCBI. | data-acquisition | required | 1, 2 | `plasbench install-tools core` |
+| SRA Toolkit (prefetch, fasterq-dump) (`sra_tools`) | Fetches Illumina (and long) reads from the NCBI Sequence Read Archive and converts them to FASTQ. | data-acquisition | needed for some runs | 1 | `plasbench install-tools core` |
+| Entrez Direct (esearch, efetch) (`entrez_direct`) | NCBI's command-line metadata queries. | data-acquisition | optional | 1 | `plasbench install-tools entrez-direct` |
+| aria2 (`aria2c`) | Optional multi-connection downloader for the ENA read files. | data-acquisition | optional | 1 | `plasbench install-tools aria2` |
+| unzip (`unzip`) | Unpacks the zip archive that NCBI Datasets returns for each reference assembly. | data-acquisition | required | 0, 1 | `plasbench install-tools core` |
+| pigz (`pigz`) | Parallel gzip: makes compressing and decompressing read files faster on many cores. | data-acquisition | optional | 1, 3 | `plasbench install-tools pigz` |
+| fastp (`fastp`) | Trims adapters and poor-quality ends from the Illumina reads before assembly and writes the per-sample QC numbers (fastp.json) that PlasBench's own... | qc | required | 3, 6 | `plasbench install-tools core` |
+| SPAdes (`spades`) | Assembles the trimmed reads into the contigs that every reconstruction tool then works on. | assembly | required | 3 | `plasbench install-tools assembly` |
+| Unicycler (`unicycler`) | Alternative assembler that gives cleaner assembly graphs. | assembly | optional | 3 | `plasbench install-tools assembly` |
+| minimap2 (`minimap2`) | Aligns each predicted plasmid back to the finished reference; those alignments are what the scores (precision, recall, F1) are computed from. | scoring | required | 2, 3, 5, 6 | `plasbench install-tools core` |
+| Mash (`mash`) | Fast k-mer distances: groups near-identical isolates into clonal groups (so they are not counted as independent), matches truth plasmids to the pla... | scoring | optional | 2, 3, 6 | `plasbench install-tools utilities` |
+| samtools (`samtools`) | Read-depth calculations behind the isolate difficulty features and the read-depth anomaly scan of the truth plasmids. | scoring | optional | 2, 3 | `plasbench install-tools utilities` |
+| seqtk (`seqtk`) | Subsamples reads: builds the depth-ladder cohorts (plasbench depth-ladder) and supports the read-depth difficulty feature. | scoring | optional | 3 | `plasbench install-tools core` |
+| Filtlong (`filtlong`) | Filters long reads by quality and length for the read-quality ladder (plasbench read-quality-ladder) and read-quality measurements. | scoring | optional | 1 | `plasbench install-tools long-read` |
+| GFA dead-end counter (deadends) (`deadends`) | Counts dead ends in the assembly graph, one of the isolate difficulty features. | scoring | optional | 3 | Download a release binary from https://github.com/rrwick/GFA-dead-end-counter, make it executable and put it on PATH (see INSTALL.md). |
+| BLAST+ (blastn) (`blast`) | Annotates insertion sequences by aligning the reference with a curated ISFinder FASTA (annotate_reference.py --isfinder) and supports plasmid-novel... | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| abricate (`abricate`) | Finds antimicrobial-resistance genes and plasmid replicons on the reference by BLAST against its own bundled databases (ncbi, plasmidfinder). | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| AMRFinderPlus (`amrfinder`) | NCBI's curated AMR-gene finder, run once on each reference. | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| ISEScan (`isescan`) | Finds insertion sequences on the reference plasmids (minutes per genome). | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| barrnap (`barrnap`) | Finds rRNA genes; they are chromosomal evidence used to check the plasmid/chromosome labels of the truth. | annotation | optional | 2 | `plasbench install-tools utilities` |
+| MOB-typer (`mob_typer`) | Replicon and relaxase typing of the reference plasmids. | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| Bakta (`bakta`) | Annotates the genes of predicted plasmids so their protein content can be compared. | annotation | optional | 5 | `plasbench install-tools annotation` |
+| Prokka (`prokka`) | Alternative gene annotator (PROTEIN_ANNOTATION_ENGINE=prokka) for the protein-content comparison. | annotation | optional | 5 | `plasbench install-tools annotation-prokka` |
+| MultiQC (`multiqc`) | Optional companion that draws the community-standard MultiQC report from the same fastp (and QUAST) files. | report-companion | optional | 6 | `plasbench install-tools multiqc` |
+| QUAST (`quast`) | Supplementary assembly-quality diagnostics: compares each prediction with the reference with QUAST. | report-companion | optional | 5 | `plasbench install-tools quast` |
+| Edge or Chrome (PDF export) (`browser_pdf`) | Prints the finished HTML report to PDF with a headless browser (plasbench report-pdf). | report-companion | optional | 6 | Install Microsoft Edge or Google Chrome (or set PLASBENCH_BROWSER to a Chromium-based browser). |
+| InSilicoSeq (iss) (`insilicoseq`) | Simulates Illumina reads for synthetic benchmarks. | simulation | optional | 1 | `plasbench install-tools simulate` |
+| Badread (`badread`) | Simulates long reads for synthetic benchmarks. | simulation | optional | 1 | `plasbench install-tools simulate` |
+| Python 3 (`python3`) | Runs PlasBench itself and all scoring and report code (standard library only, Python 3.9 or newer). | runtime | required | 0, 1, 2, 3, 4, 5, 6 | `bash env/setup_conda.sh` |
+| git (`git`) | Records the code revision in run provenance, installs pinned source tools (gplas2, PLASMe, plASgraph2 and others) and powers plasbench update. | runtime | optional | 0 | Windows: winget install Git.Git. macOS: xcode-select --install. Linux: sudo apt install git. |
+| Docker (container engine) (`docker`) | Optional. | runtime | optional | 0, 4 | `plasbench install-tools docker` |
+| conda / mamba / micromamba (`conda`) | Creates the environment PlasBench's tools are installed into. | runtime | required | 0 | `plasbench install-conda` |
+| curl or wget (`curl_wget`) | Downloads databases (PLSDB, PlaScope), Miniforge and releases in the installer scripts. | runtime | optional | 0 | Linux: sudo apt install curl. macOS and Windows 10 or later ship curl. |
+| Nextflow (mobilome-map) (`nextflow`) | Runs the EBI mobilome-annotation pipeline for the experimental metagenomics track; needs Docker. | metagenomics | optional | 4 | `plasbench install-tools mobilome-map` |
+
+The databases (MOB-suite, Platon, geNomad, PLASMe, Plassembler, Bakta, AMRFinderPlus, abricate, PLSDB, the plasmid reference set) are listed in [docs/SUPPORT_TOOLS.md](docs/SUPPORT_TOOLS.md).
+<!-- support-tools:readme-table:end -->
+
+---
+
 ## 1. What you need
 
 | Requirement | Why | Where it's covered |
