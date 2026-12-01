@@ -13,6 +13,14 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- command dictionary, recipes and cluster hooks
+- **`plasbench commands [NAME] [--search TEXT]`** and `docs/COMMANDS.md`: every command with options, examples, exit codes, what to do when it fails and the matching troubleshooting steps; generated from the command line, so it cannot drift.
+- **`docs/CLI_RECIPES.md`**: shell recipes on the result tables (failed runs, retry sheets, comparing runs, resubmitting batches), run by `test/test_cli_recipes.py`.
+- Troubleshooting rows for cluster and headless failures (job arrays, compute nodes without internet, locks held by another node, batch consolidation, cleaned reads).
+- Window: the Tools page lists the support tools, companions and databases.
+- Run lock and in-progress marker record the computer and job; another node's run is judged by its heartbeat. Core and memory detection respect scheduler and cgroup limits. `PLASBENCH_FAIL_ON_WARNINGS=1` makes a run with failed tool runs exit 1.
+- Fixed: `--local-inputs` runs stopped at stage 1 with "no sample downloaded successfully".
+
 ### Added
 
 - Command-line twins of the window for headless and cluster use: `plasbench settings`, `setup` (alias `doctor`), `databases`, `study`, `workspace`, `runs`, `cohorts`, `computer`, `explain`, `troubleshoot`, and `plasbench run --set KEY=VALUE`. `docs/CLI_PARITY.md` maps every window page and action to a command; `docs/TROUBLESHOOTING.md` and `config/troubleshooting.tsv` (also in the AI help index) give symptom, diagnosis and fix. Settings are now saved atomically.

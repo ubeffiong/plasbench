@@ -32,7 +32,7 @@ SCHEMA = 1
 
 GUIDES = ["README.md", "FAQ.md", "INSTALL.md", "SUPPORT.md", "docs/USER_GUIDE.md", "docs/METHODS.md", "docs/SCIENTIFIC_GUIDE.md", "docs/METAGENOMICS.md",
           "docs/ADDING_TOOLS.md", "docs/RESOURCE_ADAPTATION.md", "docs/TOOL_INSTALL_AUDIT.md", "docs/publishing/README.md", "docs/INPUT_GUIDE.md", "docs/FINDING_DATA.md",
-          "docs/COHORTS.md", "SECURITY.md", "docs/AI_HELP.md", "docs/AI_CAPABILITIES.md", "docs/TROUBLESHOOTING.md", "docs/CLI_PARITY.md", "docs/HPC.md", "docs/COMMANDS.md",
+          "docs/COHORTS.md", "SECURITY.md", "docs/AI_HELP.md", "docs/AI_CAPABILITIES.md", "docs/TROUBLESHOOTING.md", "docs/CLI_PARITY.md", "docs/HPC.md", "docs/COMMANDS.md", "docs/CLI_RECIPES.md",
           "docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md", "docs/SUBMISSION_TROUBLESHOOTING.md", "docs/METRIC_AUDIT.md",
           "docs/EXTERNAL_BENCHMARK_PROTOCOL.md", "docs/RELEASE_CHECKLIST_EXTERNAL.md", "docs/METRIC_CARDS.md", "docs/FILTERS.md", "docs/BATCHES.md", "docs/CLEANUP.md", "docs/SUPPORT_TOOLS.md"]
 MIN_WORDS, MAX_WORDS = 70, 330

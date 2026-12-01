@@ -89,3 +89,159 @@ See also [SUBMISSION_TROUBLESHOOTING.md](SUBMISSION_TROUBLESHOOTING.md), [CLEANU
 
 ## WSL specifics
 - Keep the data folder on Ubuntu's disk, not `/mnt/c` (slow, file locks). Memory and CPUs: `.wslconfig`, then `wsl --shutdown` from Windows. `plasbench computer` shows the drives and the limits PlasBench sees.
+
+## A batch or a job array task failed
+
+Diagnose:
+
+```bash
+plasbench batches status --study NAME
+plasbench logs --study NAME
+```
+
+Fix: re-run only that batch (finished isolates are reused): plasbench run --cohort public-v4 --batch-size 1000 --batch 3 --study NAME ; then plasbench batches consolidate --study NAME
+
+## The batch plan no longer matches the sheet, size or order
+
+Diagnose:
+
+```bash
+plasbench batches status --study NAME
+```
+
+Fix: repeat the original options, or start a new plan (old batches are kept under batches/superseded/): plasbench run --cohort public-v4 --batch-size 500 --study NAME --replan
+
+## Merging batch results is refused
+
+Diagnose:
+
+```bash
+plasbench batches status --study NAME
+```
+
+Fix: results from different versions or settings: re-run the older batch; the same isolate twice: plasbench batches consolidate --study NAME --prefer latest
+
+## The metadata filters match no isolate
+
+Diagnose:
+
+```bash
+plasbench cohort-summary --cohort public-v4
+```
+
+Fix: loosen the dates or names, keep rows with blank metadata with --include-missing, or fill them first: plasbench enrich-sheet --samples my.tsv
+
+## --local-inputs: files are missing on the compute node
+
+Diagnose:
+
+```bash
+plasbench hpc doctor --compute --cohort public-v1
+```
+
+Fix: on a node with internet: plasbench hpc prestage --cohort public-v1 ; your own files: plasbench scan-isolates /data/isolates
+
+## A compute node has no internet
+
+Diagnose:
+
+```bash
+plasbench net
+plasbench hpc doctor
+```
+
+Fix: download on the login node (plasbench hpc prestage --cohort public-v1), then run with --local-inputs and PLASBENCH_OFFLINE=1
+
+## Another node holds the results folder
+
+Diagnose:
+
+```bash
+plasbench status --study NAME
+```
+
+Fix: check the scheduler (squeue, qstat) and stop that job there; a dead job's lock is taken over once its heartbeat is older than PLASBENCH_LOCK_STALE_SECONDS; use one study per task
+
+## Reads were removed by cleanup but are wanted again
+
+Diagnose:
+
+```bash
+plasbench disk-usage --study NAME
+```
+
+Fix: set CLEANUP_REFETCH_READS=1 in the environment, then: plasbench run --study NAME
+
+## The run uses more CPUs or memory than the job was given
+
+Diagnose:
+
+```bash
+plasbench hpc doctor
+plasbench computer
+```
+
+Fix: state the allocation: plasbench run --study NAME --threads 8 --memory-gb 32 --parallel-samples 1
+
+## A tool's output format changed and its adapter refused it
+
+Diagnose:
+
+```bash
+plasbench logs --study NAME
+plasbench support-tools status
+```
+
+Fix: install the pinned tool version (plasbench install-tools list), or update the adapter in adapters/
+
+## Apptainer or Singularity does not run the tools
+
+Diagnose:
+
+```bash
+plasbench runtime status
+plasbench runtime doctor
+```
+
+Fix: plasbench runtime pull ; or go back to conda: plasbench runtime use conda
+
+## A job succeeded although some tool runs failed
+
+Diagnose:
+
+```bash
+plasbench status --study NAME --exit-code
+plasbench results show --study NAME --tool-status
+```
+
+Fix: export PLASBENCH_FAIL_ON_WARNINGS=1 in the job script when a dependency must not start
+
+## A sample sheet saved on Windows
+
+Diagnose:
+
+```bash
+plasbench validate-cohort --samples my.tsv
+```
+
+Fix: stages strip the carriage returns; for other programs: sed -i 's/\r$//' my.tsv
+
+## A changed setting has no effect
+
+Diagnose:
+
+```bash
+plasbench settings describe THREADS
+```
+
+Fix: an environment variable overrides config/local.env: unset it, or set it for one run with --set KEY=VALUE
+
+## No MultiQC report
+
+Diagnose:
+
+```bash
+plasbench support-tools show multiqc
+```
+
+Fix: plasbench install-tools multiqc ; plasbench settings set MULTIQC_REPORT=on ; then plasbench report --study NAME

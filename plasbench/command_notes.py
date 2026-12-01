@@ -225,3 +225,18 @@ FLAGS = {
     "name": "Name.", "names": "Study names.", "path": "Folder or file path.", "runs_action": "list, show, add, forget or delete.", "submission_id": "Submission identifier.",
     "target": "Run identifier or folder.", "workspace_action": "show, check or set.",
 }
+
+# command -> rows of config/troubleshooting.tsv shown with it (`plasbench commands NAME`, docs/COMMANDS.md)
+TOPICS = {
+    "run": ["run_stuck", "run_killed", "out_of_memory", "disk_full", "stale_lock", "download_failed", "stale_results", "resume_crash", "array_task_failed", "batch_plan_refused",
+            "filter_matches_nothing", "local_inputs_missing", "wrong_allocation", "reads_removed", "setting_ignored"],
+    "report": ["report_problem", "multiqc_absent"], "status": ["run_stuck", "stale_marker", "warnings_exit_zero"], "diagnose": ["run_stuck", "run_killed"],
+    "logs": ["tool_failed_one", "adapter_columns"], "results": ["tool_failed_one", "empty_prediction", "warnings_exit_zero"], "explain": ["run_killed", "report_issue"],
+    "batches": ["array_task_failed"], "batches status": ["array_task_failed"], "batches plan": ["batch_plan_refused"], "batches consolidate": ["consolidate_conflict"],
+    "cohort-summary": ["filter_matches_nothing"], "enrich-sheet": ["offline_node", "rate_limit"], "clean": ["disk_full", "reads_removed"], "disk-usage": ["disk_full"],
+    "check": ["conda_solve", "database_missing"], "setup": ["conda_solve", "read_only_env", "database_missing", "disk_full"], "doctor": ["conda_solve", "database_missing"],
+    "install-tools": ["conda_solve", "read_only_env", "download_failed"], "databases": ["database_missing", "checksum_mismatch"], "support-tools": ["multiqc_absent", "database_missing"],
+    "runtime": ["docker_problem", "apptainer_problem"], "hpc doctor": ["wrong_allocation", "offline_node", "other_host_lock"], "hpc prestage": ["offline_node", "download_failed", "checksum_mismatch"],
+    "hpc script": ["array_task_failed", "warnings_exit_zero", "wrong_allocation"], "settings": ["setting_ignored"], "validate-cohort": ["cohort_invalid", "crlf_sheet"],
+    "net": ["offline_node", "rate_limit"], "stop": ["other_host_lock", "stale_marker"], "study": ["resume_crash"], "upgrade": ["offline_node"], "ui": ["window_wont_open"],
+}

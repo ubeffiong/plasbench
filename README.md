@@ -10,7 +10,7 @@
 
 **Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:
 `plasbench commands`, `plasbench commands run`, `plasbench commands --search "disk space"`. Without a window (servers, HPC):
-[docs/HPC.md](docs/HPC.md), [window-to-command table](docs/CLI_PARITY.md), [troubleshooting](docs/TROUBLESHOOTING.md). Large cohorts:
+[docs/HPC.md](docs/HPC.md), [command-line recipes](docs/CLI_RECIPES.md), [window-to-command table](docs/CLI_PARITY.md), [troubleshooting](docs/TROUBLESHOOTING.md). Large cohorts:
 [filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
 
 **Docs:** **[Run it: step-by-step lab guide](#3-standard-lab-workflow-from-a-new-machine-to-your-first-leaderboard)** · [FAQ](FAQ.md) · [Evaluation framework](#evaluation-framework-outcomes-metrics-and-endpoints) · [Benchmark workflow](#benchmark-workflow) · [Scoring at a glance](#how-scoring-works-at-a-glance) · [Methods](docs/METHODS.md) · [Real-data evaluation](#a-real-data-evaluation-cohort-1) · [Release notes](docs/releases/v0.5.0.md) · [QA result](docs/QA_RESULT_2026_11_18.md) · [Audit status](docs/AUDIT_2026_11_17_STATUS.md)

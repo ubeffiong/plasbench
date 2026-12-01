@@ -59,6 +59,12 @@ for command, entry in notes.NOTES.items():
             named.append((command, related.strip()))
 check("related commands exist", not named, named)
 
+rows = cd.troubleshooting_rows(ROOT)
+unknown = sorted({(c, i) for c, ids in notes.TOPICS.items() for i in ids if i not in rows or c not in commands})
+check("every troubleshooting link names a command and a row that exist", rows and not unknown, unknown)
+unlinked = sorted(set(rows) - {i for ids in notes.TOPICS.values() for i in ids} - {"compare_runs", "wsl"})
+check("every troubleshooting row is reachable from a command", not unlinked, unlinked)
+
 document = ROOT / "docs" / "COMMANDS.md"
 current = document.read_text(encoding="utf-8").replace("\r\n", "\n") if document.is_file() else ""
 check("docs/COMMANDS.md is current (plasbench commands --write docs/COMMANDS.md)", current == cd.render_markdown(cli.build_parser()))
