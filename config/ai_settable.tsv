@@ -96,3 +96,4 @@ ISESCAN_SCOPE	choice	plasmids|all	ISEScan searches only the plasmids (default) o
 AUTO_PARALLEL	flag	0|1	Size isolates-at-a-time to this computer (threads divided; assembly only when memory allows)	medium
 ASSEMBLY_SLOT_GB	int	2..512	Memory one assembly is assumed to need when AUTO_PARALLEL decides how many run at once	medium
 PIPELINE_OVERLAP	flag	0|1	Start stage 2 for an isolate while stage 1 downloads the others (opt-in)	medium
+PLASBENCH_FAIL_ON_WARNINGS	flag	0|1	Exit 1 when a run finishes with failed tool runs	low

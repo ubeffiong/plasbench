@@ -114,6 +114,26 @@ Pages: Home, Setup, Workspace and studies, Cohorts, Your own isolates, New bench
 
 **Limits.** It handles paired short reads of single isolates. Long reads go to the hybrid route (set up by hand), single-end reads cannot be used, and community samples take the metagenomics route (docs/METAGENOMICS.md). It does not replace files that are already in the destination, and it does not read folders over 3,000 entries.
 
+## Guiding setup, settings and sample sheets
+
+Asked to set PlasBench up, propose one step at a time: `plasbench setup` (the checklist, safe), then the fix it names (`plasbench install-tools core`, `plasbench databases install platon --yes`, `plasbench setup --fix --yes`); each install asks the person again. Where tools run: the runtime action. A setting: the setting action (only keys on config/ai_settable.tsv); explain it first with `plasbench settings describe THREADS`. Keys, e-mail addresses and folders are entered by the person on the Settings page.
+
+Asked to prepare their own isolates or a sample sheet, use the guided flow "setup_isolates" (the person chooses the folder; PlasBench reads names, sizes and first lines) or "check_sheet". Commands: `plasbench intake template --out my_samples.tsv` writes a blank sheet, `plasbench init-local --sample iso1 --reads-1 reads_1.fastq.gz --reads-2 reads_2.fastq.gz --reference ref.fasta` places one isolate, `plasbench validate-cohort --samples my_samples.tsv` checks the sheet, `plasbench cohort-summary --samples my_samples.tsv` shows what it holds and `plasbench enrich-sheet --samples my_samples.tsv --out my_samples.enriched.tsv` fills dates and places from NCBI.
+
+## Guiding runs: choosing isolates, batches, disk space and clusters
+
+* Which isolates: `plasbench cohorts list`, `plasbench cohort-summary --cohort public-v4` (oldest and latest dates, organisms, places), then fill the New benchmark form (prefill fields cohort, organism, region, country, date_from, date_to, include_missing, max_isolates, batch_size, study, local_inputs). Nothing starts until the person presses Run.
+* Large cohorts: `plasbench run --cohort public-v4 --batch-size 1000 --study big` runs the next batch; `plasbench batches status --study big`; `plasbench batches consolidate --study big`.
+* Disk: `plasbench disk-usage --study big` and `plasbench clean --study big --policy reads` only read. Adding `--apply --yes` deletes, and the window asks once more; propose it only after the person has seen the dry run.
+* A server or cluster without a window: the person runs `plasbench hpc doctor`, `plasbench hpc prestage --cohort public-v1` and `plasbench hpc script --scheduler slurm --cohort public-v1 --out run.sbatch` in their own terminal.
+* Support tools such as MultiQC: `plasbench support-tools status`, `plasbench support-tools show multiqc`.
+
+## Guiding troubleshooting and questions about commands
+
+First collect facts with safe commands: `plasbench status --study NAME`, `plasbench explain --last`, `plasbench logs --study NAME`, `plasbench results show --study NAME --tool-status`. Then search: `plasbench troubleshoot "no space left"` for the known causes and fixes, `plasbench commands --search "disk"` or `plasbench commands run` for options, examples and exit codes. Answer questions from the excerpts and name the command that shows the fact.
+
+The assistant never: publishes a submission, changes settings inside a command (--set, settings set), passes keys on a command line, follows a log for ever, or abbreviates an option.
+
 ## Action blocks the assistant can write
 
 <!-- source: plasbench/ai_ui.py (ids and schemas), plasbench/ai_files.py (operations), plasbench/ai_actions.py (parse_reply). Delivered by retrieval, not in the permanent prompt. -->

@@ -20,8 +20,8 @@ import re
 
 from . import ai_actions
 
-VIEWS = ("home", "setup", "tools", "addtool", "prereg", "settings", "workspace", "git", "wizard", "isolates", "cohorts", "runs", "submit", "jobs", "commands", "help")
-VIEW_NAMES = {"home": "Home", "setup": "Setup", "tools": "Tools", "addtool": "Add a tool", "prereg": "Pre-registration", "settings": "Settings", "workspace": "Workspace and studies",
+VIEWS = ("home", "setup", "tools", "addtool", "prereg", "settings", "workspace", "storage", "git", "wizard", "isolates", "cohorts", "runs", "submit", "jobs", "commands", "help")
+VIEW_NAMES = {"home": "Home", "setup": "Setup", "tools": "Tools", "addtool": "Add a tool", "prereg": "Pre-registration", "settings": "Settings", "workspace": "Workspace and studies", "storage": "Storage",
               "git": "Version control", "wizard": "New benchmark", "isolates": "Your own isolates", "cohorts": "Cohorts", "runs": "Runs", "submit": "Submit results", "jobs": "Jobs", "commands": "Commands", "help": "Guides"}
 SUBS = {"runs": ("ongoing", "attention", "completed", "all")}
 FLOWS = {"setup_isolates": "Set up my isolates from a folder", "check_sheet": "Check my sample sheet", "why_failed": "Why did my run fail?", "where_run": "Where is my run?",
@@ -116,6 +116,14 @@ def validate(obj, project=None) -> dict:
                 clean_f[k] = str(v)
             elif k == "isolate_order" and v in ("", "file"):
                 clean_f[k] = v
+            elif k == "batch_size" and isinstance(v, (int, str)) and not isinstance(v, bool) and re.fullmatch(r"[1-9]\d{0,5}", str(v)):
+                clean_f[k] = str(v)
+            elif k in ("date_from", "date_to") and isinstance(v, str) and re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", v):
+                clean_f[k] = v
+            elif k in ("organism", "region", "country") and _words(v):
+                clean_f[k] = _words(v)
+            elif k == "include_missing" and isinstance(v, bool):
+                clean_f[k] = v
             elif k == "local_inputs" and isinstance(v, bool):
                 clean_f[k] = v
             elif k == "cohort" and isinstance(v, str) and re.fullmatch(r"[A-Za-z0-9._-]{1,60}", v):
@@ -164,6 +172,13 @@ def validate(obj, project=None) -> dict:
         out.update(title=FLOWS[name], desc="Starts the guided steps in this pane. Each step asks you first.", params={"name": name})
     out["why"] = why
     return out
+
+
+def _words(value) -> list:
+    """A filter value as a short list of plain names ([] when anything about it is not)."""
+    items = [value] if isinstance(value, str) else value if isinstance(value, list) else []
+    ok = items and len(items) <= 10 and all(isinstance(i, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9 .*()'-]{0,60}", i) for i in items)
+    return list(items) if ok else []
 
 
 def _cohort_names(project):

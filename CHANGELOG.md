@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- the AI help and the new features
+- It can guide setup, settings, sample-sheet preparation, filters, batches, storage and cluster use, open the Storage page and fill the filter and batch fields of New benchmark; everything that deletes or installs asks again.
+- **Security:** a proposed command may no longer change settings (`--set`, `settings set`/`unset`), pass `--api-key`, use `--local-env`, abbreviate an option, follow a log, or publish a submission.
+
 ### Added -- command dictionary, recipes and cluster hooks
 - **`plasbench commands [NAME] [--search TEXT]`** and `docs/COMMANDS.md`: every command with options, examples, exit codes, what to do when it fails and the matching troubleshooting steps; generated from the command line, so it cannot drift.
 - **`docs/CLI_RECIPES.md`**: shell recipes on the result tables (failed runs, retry sheets, comparing runs, resubmitting batches), run by `test/test_cli_recipes.py`.

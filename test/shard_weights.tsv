@@ -550,3 +550,4 @@ test_hpc_cmd.py	5.0
 test_hpc_env.py	1.0
 test_command_dictionary.py	10.0
 test_cli_recipes.py	5.0
+test_ai_new_features.py	8.0
