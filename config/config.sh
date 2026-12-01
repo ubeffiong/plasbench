@@ -533,7 +533,9 @@ export PLASGRAPH2_CPU_ONLY="${PLASGRAPH2_CPU_ONLY:-1}"
 # database this project downloads for you.
 export RUN_RFPLASMID="${RUN_RFPLASMID:-0}"
 export RFPLASMID_THREADS="${RFPLASMID_THREADS:-$THREADS}"
-export RFPLASMID_SPECIES="${RFPLASMID_SPECIES:-Enterobacteriaceae}"
+# auto (default): the model is chosen per isolate from its organism (python/rfplasmid_species.py; "Generic" when RFPlasmid has no model).
+# A model name applies to every isolate.
+export RFPLASMID_SPECIES="${RFPLASMID_SPECIES:-auto}"
 # --jelly (Jellyfish-based kmer counting) is RFPlasmid's own recommended,
 # faster path and is bundled by the bioconda package -- on by default here.
 export RFPLASMID_JELLY="${RFPLASMID_JELLY:-1}"
@@ -1019,6 +1021,8 @@ export RUN_REFERENCE_EVIDENCE_AUDIT="${RUN_REFERENCE_EVIDENCE_AUDIT:-1}"   # per
 #                                benchmark.assembler_sensitivity.tsv/.html (python/assembler_sensitivity.py). Unset: skipped.
 export ASSEMBLER_SENSITIVITY_RUNS="${ASSEMBLER_SENSITIVITY_RUNS:-}"
 export RUN_RANKING_STABILITY="${RUN_RANKING_STABILITY:-1}"   # leave-one-study/species-out ranking stability (python/ranking_stability.py)
+export RUN_EVIDENCE_ANALYSES="${RUN_EVIDENCE_ANALYSES:-1}"   # evidence status, safeguard ablation and contig-clustering views (descriptive; docs/RESEARCH_QUESTION.md)
+export CONTIG_CLUSTERING_BOOTSTRAP="${CONTIG_CLUSTERING_BOOTSTRAP:-1000}"   # cluster-bootstrap iterations of the contig-clustering view (0 writes no intervals)
 export RUN_PLASEVAL_GATE="${RUN_PLASEVAL_GATE:-auto}"
 export PLASEVAL_SRC="${PLASEVAL_SRC:-}"
 export PLASEVAL_PYTHON="${PLASEVAL_PYTHON:-python3}"

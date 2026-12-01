@@ -206,7 +206,7 @@ def main():
     check("Windows with powershell.exe", c["available"] and c["kind"] == "windows" and c["via"] == "powershell.exe", c)
     c = cap("wsl", {}, which_for("powershell.exe"))
     check("WSL with powershell.exe interop", c["available"] and c["kind"] == "wsl", c)
-    c = cap("wsl", {}, which_none)
+    c = cap("wsl", {}, which_none, exists=lambda p: False)   # without this the host's real /mnt/c PowerShell is found
     check("WSL without powershell.exe: unavailable, reason names interop", not c["available"] and "interop" in c["reason"], c)
     c = cap("mac", {}, which_for("osascript"))
     check("macOS with osascript", c["available"] and c["kind"] == "mac", c)

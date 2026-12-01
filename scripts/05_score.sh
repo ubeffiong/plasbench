@@ -279,7 +279,7 @@ score_sample() {
                 rm -f "$PAF"; warn "minimap2 failed for $SAMPLE/$tool; excluded from scoring"; continue
             fi
             if [[ "$REPORT_MAPPING_AMBIGUITY" == "1" ]]; then
-                if minimap2 --secondary=yes -N 20 -x "$MINIMAP2_PRESET" -t "$THREADS" "$MM2_TARGET" "$PRED" > "$AMBIGUITY_PAF" 2> "$LOG_DIR/${SAMPLE}.${tool}.minimap2.all.log"; then
+                if minimap2 -c --secondary=yes -N 50 -x "$MINIMAP2_PRESET" -t "$THREADS" "$MM2_TARGET" "$PRED" > "$AMBIGUITY_PAF" 2> "$LOG_DIR/${SAMPLE}.${tool}.minimap2.all.log"; then
                     AMBIGUITY_ARGS=(--ambiguity-paf "$AMBIGUITY_PAF")
                 else
                     rm -f "$AMBIGUITY_PAF"

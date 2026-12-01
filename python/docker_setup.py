@@ -193,7 +193,7 @@ def _detect_environment(env=None, which=shutil.which, exists=os.path.exists, rea
     version = (read("/proc/version") or "").lower()
     if forced in ("linux", "container"):
         version = ""                      # tests: a pretend plain Linux, even when the test itself runs inside WSL
-    if ("microsoft" in version or env.get("WSL_DISTRO_NAME") or env.get("WSL_INTEROP")) and forced not in ("linux", "container"):
+    if ("microsoft" in version or env.get("WSL_DISTRO_NAME") or env.get("WSL_INTEROP")) and forced not in ("linux", "container", "wsl2"):   # a forced wsl2 is pretended below, whatever the host's interop says
         out["wsl"] = True
         out["wsl_distro"] = env.get("WSL_DISTRO_NAME", "")
         out["kind"] = "wsl2" if ("wsl2" in version or "microsoft-standard" in version or env.get("WSL_INTEROP")) else "wsl1"

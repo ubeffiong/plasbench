@@ -1,0 +1,26 @@
+# Who chose each tool's configuration in PlasBench, and whether the tool's authors have reviewed it. A neutral benchmark has to show this, because
+# a comparison run by one tool's developer (or tuned by anyone) can favour it. Rules:
+#   developer_relationship  any relationship of a PlasBench maintainer to the tool's authors ("none", a description, or "not_declared" until someone declares it)
+#   author_review           "no" until the tool's authors have reviewed this row; then "yes: <who>, <date>, <where recorded>"
+# Every real tool of config/tool_capabilities.tsv needs a row (test/test_tool_config_provenance.py). Baselines and demo stand-ins do not.
+tool	configuration	species_scope	known_limit_of_this_setup	developer_relationship	author_review
+mob_recon	tool defaults; managed MOB-suite database	all organisms	registry and checksum tables name different database records	not_declared	no
+platon	tool defaults; managed Platon database	all organisms		not_declared	no
+plasmidspades	tool defaults on the trimmed reads; threads and memory set	all organisms	each contig is its own bin	not_declared	no
+gplas2_mob	seeded by this run's MOB-recon output; minimum contig 1000	all organisms	differs from setups that seed gplas2 with a classifier ensemble; not independent of mob_recon	not_declared	no
+gplas2_external	labels supplied by the user	depends on the labels	scores the classifier and the binner together	not_declared	no
+flye_mob_recon	PlasBench pipeline: Flye then MOB-recon	all organisms	assembler and binner effects are confounded	not_declared	no
+plassembler	chromosome length 1000000	all organisms	no real-binary run recorded	not_declared	no
+hybracter_long	chromosome length 1000000	all organisms		not_declared	no
+hybracter_hybrid	chromosome length 1000000	all organisms		not_declared	no
+trycycler_mob_recon	automated Trycycler consensus then MOB-recon	all organisms	Trycycler is designed for manual curation	not_declared	no
+genomad	end-to-end with tool defaults	all organisms		not_declared	no
+plasme	probability threshold 0.5	all organisms		not_declared	no
+rfplasmid	model chosen per isolate from the organism (RFPLASMID_SPECIES=auto)	genus models, the Enterobacteriaceae family model, otherwise Generic	the genera mapped to the family model are PlasBench's choice; an explicit RFPLASMID_SPECIES applies to every isolate	not_declared	no
+plasmidhunter	tool defaults	all organisms		not_declared	no
+plasmer	minimum length 500; chromosome length 500000	all organisms		not_declared	no
+plascope	database chosen from the isolate's organism; others skipped with the reason	Escherichia coli and Klebsiella		not_declared	no
+plasgraph2	shipped pretrained model	all organisms		not_declared	no
+plsmd	PLSDB index supplied by the user	all organisms	reference-guided: database containment must be assessed	not_declared	no
+plasbin_flow	the tool's own output is imported	depends on the supplied scores	PlasBench does not control its parameters	not_declared	no
+plasmidec	species model chosen from the organism; minimum length 1000	eight species	ensemble of RFPlasmid, PlaScope and Platon, so not independent of them	not_declared	no

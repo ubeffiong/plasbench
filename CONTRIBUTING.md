@@ -1,5 +1,9 @@
 # Contributing to PlasBench
 
+## Feature freeze
+
+A [feature freeze](docs/FEATURE_FREEZE.md) is in force: fixes, evidence, tests and documentation only.
+
 ## Code changes
 
 Standard GitHub flow: fork or branch, make your change, run

@@ -7,7 +7,8 @@
     recorded as verified, an explicit pin overrides the registry, a custom URL gets no registry pin;
   - PLASBENCH_REQUIRE_CHECKSUMS=1 refuses a download that has no pin at all;
   - the Dockerfile verifies the gplas2 archive when GPLAS2_SHA256 is given.
-Only the gplas2 archive is pinned (fetched and hashed on 2026-11-17); every other row says status=unpinned because its file was over ~300 MB and was not fetched.
+The gplas2 archive was pinned on 2026-11-17; the Platon, MOB-suite and two PlaScope archives on 2026-12-01, each hashed from a download that matched Zenodo's md5
+and size. PLSDB has no trusted default address and stays unpinned.
 Needs bash (skipped when none is usable).
 """
 import csv

@@ -38,6 +38,7 @@ from pathlib import Path
 import headline_design as hd
 import run_consistency
 import data_nature
+import strict_agreement
 # Resampling primitives (resampling.py); re-exported because validate_recommendations.py
 # and the tests import bootstrap_ci / paired_permutation_pvalue from this module.
 from resampling import (  # noqa: E402,F401
@@ -950,7 +951,7 @@ def attach_significance(summary, comparisons, alpha=0.05):
 def write_comparisons(rows, path, comparisons=None):
     if comparisons is None:
         comparisons = compute_comparisons(rows)
-    with open(path, "w") as handle:
+    with open(path, "w", encoding="utf-8") as handle:
         handle.write("tool_a\ttool_b\tpaired_samples\tmean_f1_difference\tdifference_ci_low\tdifference_ci_high\tpermutation_p_value\tpermutation_p_value_holm\twins_a\tties\twins_b\tanalysis_track\tpaired_clusters\ttask\tmetric"
                      "\twilcoxon_p_value\twilcoxon_p_value_holm\tequivalent\tsmallest_difference\tpermutation_method\tmin_attainable_p\tp_status\tholm_min_attainable_p"
                      "\teffect_status\ttestable\tci_method\n")
@@ -1013,8 +1014,8 @@ def write_tsv(summary, path):
             "unmapped_fraction", "off_truth_fraction", "ambiguous_fraction", "precision_gap",
             "sv_prr", "sv_prr_correct", "sv_prr_plasmids", "sv_prr_isolates", "cprr_on_sv_isolates",
             "ci_method", "max_cluster_share", "dominant_study",
-            "n_shared_samples", "ranking_warning", "shared_set_shrunk_by"]
-    with open(path, "w") as fh:
+            "n_shared_samples", "ranking_warning", "shared_set_shrunk_by"] + strict_agreement.COLUMNS
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write("\t".join(cols) + "\n")
         for i, s in enumerate(summary, start=1):
             values = [
@@ -1094,6 +1095,7 @@ def write_tsv(summary, path):
                 fmt4(s.get("max_cluster_share")),
                 "yes" if (s.get("max_cluster_share") or 0) > DOMINANT_STUDY_SHARE else ("no" if s.get("max_cluster_share") is not None else ""),
                 s.get("n_shared_samples", ""), s.get("ranking_warning", ""), s.get("shared_set_shrunk_by", ""),
+                s.get("strict_metric") or "", fmt4(s.get("strict_score")), s.get("strict_rank") or "", s.get("leader_confirmed_strict") or "",
             ]
             # The values are positional: a column added to `cols` without its value (or
             # the reverse) would shift every later column silently. Refuse instead.
@@ -1106,7 +1108,7 @@ def write_tsv(summary, path):
 def write_md(summary, path, notes=()):
     # Deliberately narrower than write_tsv(): the compact, at-a-glance ranking
     # view. Every other column lives in the TSV and the HTML report.
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write("# Plasmid reconstruction leaderboard\n\n")
         fh.write("Tools are ranked only within their own input track and task, never across them. "
                  "**Binning reconstruction** (tools that group existing contigs into plasmids) is ranked by length-weighted binning F1; "
@@ -1512,6 +1514,11 @@ def main():
     if args.database_containment:
         database_recovery(summary, args.database_containment, os.path.dirname(os.path.abspath(args.out_prefix)))
     comparisons = [row for *_, track_comparisons in per_track for row in track_comparisons]
+    # Does each group's leader still lead when sequence the endpoint ignores is charged (strict_agreement.py)? Added columns only.
+    unconfirmed = strict_agreement.annotate(per_track, args.scores, failed, design, {r["sample"] for r in all_rows if r["f1"] is not None})
+    for note in unconfirmed:
+        notes.append(note)
+        print(f"{chr(10)}[aggregate] WARNING: STRICT SCORING, {note}{chr(10)}")
     write_tsv(summary, args.out_prefix + ".leaderboard.tsv")
     with open(args.out_prefix + ".input_fingerprint.json", "w", encoding="utf-8") as handle:
         json.dump(run_consistency.fingerprint(args.scores), handle, indent=1)

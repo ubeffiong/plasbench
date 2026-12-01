@@ -77,6 +77,20 @@ grep -q -- "--input" "$TMP/rfplasmid_calls.log" || { echo "FAIL: expected rfplas
 [[ ! -d "$TMP/results/s1/rfplasmid_input" ]] || { echo "FAIL: expected the per-sample staging directory to be cleaned up" >&2; exit 1; }
 echo "RUN_RFPLASMID=1 stages a per-sample *.fasta dir, invokes rfplasmid, and records a completed prediction with scores/candidates -> PASS"
 
+# auto (the default) chooses the model from each isolate's organism, and falls back to Generic.
+for pair in "Staphylococcus aureus:Staphylococcus" "Klebsiella pneumoniae:Enterobacteriaceae" "Acinetobacter baumannii:Generic" ":Generic"; do
+    printf 'sample_id	assembly_accession	sra_run	organism
+s1	GCF_1	SRR1	%s
+' "${pair%%:*}" > "$TMP/sheet.tsv"
+    : > "$TMP/rfplasmid_calls.log"
+    run_stage env RUN_RFPLASMID=1 || { echo "FAIL: stage should succeed" >&2; cat "$TMP/stage.log" >&2; exit 1; }
+    grep -q -- "--species ${pair#*:} " "$TMP/rfplasmid_calls.log" || { echo "FAIL: organism '${pair%%:*}' should use model ${pair#*:}" >&2; cat "$TMP/rfplasmid_calls.log" >&2; exit 1; }
+done
+echo "RFPLASMID_SPECIES=auto picks the model from the organism, Generic otherwise -> PASS"
+printf 'sample_id	assembly_accession	sra_run
+s1	GCF_1	SRR1
+' > "$TMP/sheet.tsv"
+
 # Missing binary skips cleanly, not a stage failure.
 run_stage env RUN_RFPLASMID=1 PATH="/usr/bin:/bin" || { echo "FAIL: stage should not abort when rfplasmid is missing" >&2; cat "$TMP/stage.log" >&2; exit 1; }
 [[ "$(status_field 3)" == "skipped" ]] || { echo "FAIL: expected skipped when rfplasmid is missing, got: $(status_field 3)" >&2; cat "$TMP/results/tool_status.tsv" >&2; exit 1; }

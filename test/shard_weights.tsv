@@ -552,3 +552,10 @@ test_command_dictionary.py	10.0
 test_cli_recipes.py	5.0
 test_ai_new_features.py	8.0
 test_release_review_fixes.py	5.0
+test_archive_run.py	4.0
+test_database_record_consistency.py	1.0
+test_hyasp_adapter.py	2.0
+test_prior_work_analyses.py	7.0
+test_simulated_truth.py	8.0
+test_tool_config_provenance.py	1.0
+test_literature_cohorts.py	1.0

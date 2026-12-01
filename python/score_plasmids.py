@@ -55,6 +55,7 @@ from plasbench_common import interval_overlap_bp as overlap_bp, merge_intervals 
 
 from plasbench_common import read_truth_table as read_truth  # noqa: E402,F401  (moved to the shared module)
 from plasbench_common import read_fasta_length_map, paf_identity, iter_paf  # noqa: E402
+import repeat_resolution  # noqa: E402
 
 
 def read_fasta_lengths(path):
@@ -204,8 +205,8 @@ def ambiguous_query_bp(path, truth, pred_lengths, min_length, min_identity, min_
         if qname not in pred_lengths or qlen != pred_lengths[qname] or target not in truth:
             continue
         query_coverage = abs(qend - qstart) / qlen if qlen else 0.0
-        if (block_length < min_length or paf_identity(matches, block_length) < min_identity
-                or mapq < min_mapq or query_coverage < min_query_coverage):
+        # No MAPQ filter here: a sequence placed on several molecules has MAPQ 0, and that is exactly what this diagnostic reports.
+        if (block_length < min_length or paf_identity(matches, block_length) < min_identity or query_coverage < min_query_coverage):
             continue
         qstart, qend = sorted((max(0, min(qstart, qlen)), max(0, min(qend, qlen))))
         by_query[qname][truth[target][0]].append((qstart, qend))
@@ -269,6 +270,41 @@ def redundant_bp(covered, truth):
         raw = sum(max(0, min(e, length) - max(s, 0)) for s, e in intervals)
         total += max(0, raw - min(merge_intervals(intervals)[1], length))
     return total
+
+
+RESOLVED_COLUMNS = list(repeat_resolution.CATEGORIES) + [
+    "precision_resolved_lower", "recall_resolved_lower", "f1_resolved_lower", "f1_resolved_upper", "f1_resolved_strict"]
+
+
+def resolved_values(truth, total_plasmid, covered, resolution):
+    """Cells of RESOLVED_COLUMNS: all blank when no all-placements alignment was made (not measured, never zero)."""
+    if resolution is None:
+        return [""] * len(RESOLVED_COLUMNS)
+
+    def counts(bound):
+        merged = {target: list(intervals) for target, intervals in covered.items()}
+        for added in resolution[bound].values():
+            for target, start, end in added:
+                merged.setdefault(target, []).append((start, end))
+        return score(truth, total_plasmid, merged)
+
+    def triple(tp, fp, extra_fp=0):
+        # The undefined rules of the registered metrics: no recall without true plasmid; F1 0 when nothing was called on a plasmid isolate.
+        precision = tp / (tp + fp + extra_fp) if tp + fp + extra_fp else None
+        recall = tp / total_plasmid if total_plasmid else None
+        if recall is None:
+            return precision, None, None
+        if precision is None or precision + recall == 0:
+            return precision, recall, 0.0
+        return precision, recall, 2 * precision * recall / (precision + recall)
+
+    low_tp, low_fp, _ = counts("lower")
+    high_tp, high_fp, _ = counts("upper")
+    low, high = triple(low_tp, low_fp), triple(high_tp, high_fp)
+    strict = triple(low_tp, low_fp, resolution["counts"]["noalignment_pred_bp"])
+    cell = lambda value: "" if value is None else f"{value:.4f}"
+    return ([resolution["counts"][name] for name in repeat_resolution.CATEGORIES]
+            + [cell(low[0]), cell(low[1]), cell(low[2]), cell(high[2]), cell(strict[2])])
 
 
 def safe_div(a, b):
@@ -631,6 +667,14 @@ def main():
     except ValueError as exc:
         raise SystemExit(f"ERROR: {exc}")
     tp, fp, fn = score(truth, total_plasmid, covered)
+    # Added columns only (repeat_resolution.py): the registered TP, FP, precision, recall and F1 above are unchanged.
+    try:
+        resolution = repeat_resolution.resolve(args.paf, args.ambiguity_paf, truth, pred_lengths, covered_by_query,
+                                               args.min_alignment_length, args.min_alignment_identity,
+                                               args.min_alignment_mapq, args.min_alignment_query_coverage)
+    except ValueError as exc:
+        raise SystemExit(f"ERROR: {exc}")
+    resolved = resolved_values(truth, total_plasmid, covered, resolution)
 
     # Optional PR-curve sweep. Entirely additive: omitting --pred-scores (and
     # the two options it requires) touches none of the point-estimate code
@@ -810,6 +854,7 @@ def main():
         "scorable_plasmid_bp", "recall_ceiling", "ceiling_adjusted_recall",
         "TN_bp", "mcc", "f2", "f0_5", "abstention_rate",
     ]
+    header += RESOLVED_COLUMNS
     row = [
         args.sample, args.tool, args.analysis_track, total_plasmid, tp, fp, fn,
         mapped_pred_bp, "" if ambiguous_bp is None else max(0, mapped_pred_bp - ambiguous_bp), unmapped_pred_bp, off_truth_pred_bp, "" if ambiguous_bp is None else ambiguous_bp,
@@ -856,7 +901,7 @@ def main():
         f"{f2:.4f}" if f2 is not None else "",
         f"{f0_5:.4f}" if f0_5 is not None else "",
         f"{abstention_rate:.1f}",
-    ]
+    ] + resolved
 
     new_file = not os.path.exists(args.out) or os.path.getsize(args.out) == 0
     with open(args.out, "a") as fh:

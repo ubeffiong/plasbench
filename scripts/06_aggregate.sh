@@ -463,6 +463,20 @@ python3 -I "$HERE/../python/resource_adapt.py" manifest --table "$RESULTS_DIR/re
 python3 "$HERE/../python/panel_report.py" --results-dir "$RESULTS_DIR" \
     || warn "the panel summary was not written; the report says the panel results are unavailable"
 
+# Evidence analyses (descriptive only; they never change a score or a rank, and only warn on failure). RUN_EVIDENCE_ANALYSES=0 skips them.
+#   evidence_status.py     which conclusions this run supports, claim by claim, and what is missing for the others (docs/RESEARCH_QUESTION.md)
+#   safeguard_ablation.py  whether each safeguard changes the leader or the order, and the hypotheses of config/research_hypotheses.tsv
+#   contig_clustering.py   contig-level homogeneity, completeness and NMI as published benchmarks compute them, and agreement between metric families
+if [[ "${RUN_EVIDENCE_ANALYSES:-1}" == "1" ]]; then
+    EVIDENCE_ARGS=(--results-dir "$RESULTS_DIR" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET"
+        --headline-max-tier "${HEADLINE_MAX_REFERENCE_TIER:-2}" --headline-independence "${HEADLINE_INDEPENDENCE:-independent}"
+        --headline-min-clusters "${HEADLINE_MIN_CLUSTERS:-5}" --min-species-clusters "${MIN_SPECIES_CLUSTERS:-20}"
+        --resource-failures "${RESOURCE_FAILURES:-score-zero}")
+    python3 "$HERE/../python/evidence_status.py" "${EVIDENCE_ARGS[@]}" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark"         || warn "evidence status was not written; the other results are unaffected"
+    python3 "$HERE/../python/safeguard_ablation.py" "${EVIDENCE_ARGS[@]}" --out-prefix "$RESULTS_DIR/benchmark"         || warn "safeguard ablation failed; the leaderboard is unaffected"
+    python3 "$HERE/../python/contig_clustering.py" "${EVIDENCE_ARGS[@]}" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark"         --bootstrap "${CONTIG_CLUSTERING_BOOTSTRAP:-1000}"         || warn "contig clustering view failed; the leaderboard is unaffected"
+fi
+
 # Optional MultiQC companion over the fastp (and QUAST) outputs (MULTIQC_REPORT: auto runs it only when multiqc is installed). It never fails the run: a problem is a
 # warning event and a note in the report's QC panel, which links to results/multiqc/multiqc_report.html when it exists.
 python3 "$HERE/../python/run_multiqc.py" --data-dir "$DATA_DIR" --results-dir "$RESULTS_DIR" || warn "the optional MultiQC step stopped unexpectedly; the report is unaffected"

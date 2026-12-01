@@ -32,6 +32,8 @@ FIELDS = [
     "bin_ari", "lw_bin_recall_assembly_aware", "lw_bin_f1_assembly_aware",
     # Bases of a bin's contigs that align to no truth sequence (score_bins.py --pred-fasta) and the precision/F1 that charge them.
     "bin_unaligned_bp", "bin_unaligned_fraction", "lw_bin_precision_strict", "lw_bin_f1_strict",
+    # The same with predicted bases the registered filters leave out resolved (repeat_resolution.py); added columns, never the headline.
+    "lw_bin_f1_resolved_lower", "lw_bin_f1_resolved_upper", "lw_bin_f1_resolved_strict",
     # Per-plasmid outcome counts (score_bins.py --outcomes-out).
     "outcome_perfect", "outcome_fragmented", "outcome_merged", "outcome_fragmented_and_merged",
     "outcome_partial", "outcome_missed",

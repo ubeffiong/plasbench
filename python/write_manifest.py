@@ -21,6 +21,7 @@ TOOLS = ("datasets", "prefetch", "fasterq-dump", "fastp", "spades.py", "unicycle
 
 
 from plasbench_common import sha256  # noqa: E402,F401
+from plasbench_common import SCORING_VERSION  # noqa: E402
 
 
 def tool_version():
@@ -423,6 +424,17 @@ def performance_record(data_dir, samples):
     return record
 
 
+def run_identifier(manifest):
+    """A content-derived identifier: the same inputs, settings, tool versions and outputs give the same id; the time and paths do not count."""
+    core = {key: manifest.get(key) for key in ("tool_version", "scoring_version", "input_checksums", "tools", "database_registry", "preregistration")}
+    core["settings"] = {k: v for k, v in (manifest.get("settings") or {}).items()
+                        if v is not None and not re.search(r"(_DIR|_PATH|_SHEET|_FILE|_HOME|_ROOT)$", k)}
+    core["outputs"] = {name: (record or {}).get("sha256") for name, record in (manifest.get("outputs") or {}).items()}
+    core["preregistration"] = (core["preregistration"] or {}).get("sha256")
+    blob = json.dumps(core, sort_keys=True, default=str).encode("utf-8")
+    return "pb-" + hashlib.sha256(blob).hexdigest()[:20]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-root", required=True)
@@ -508,7 +520,7 @@ def main():
     user_records, user_versions = user_tool_records(args.results_dir)
     panel_record = benchmark_panel_record(sample_sheet, samples, manifest_warnings, args.results_dir)
     manifest = {
-        "schema_version": "1.0", "tool": "PlasBench", "tool_version": tool_version(),
+        "schema_version": "1.0", "tool": "PlasBench", "tool_version": tool_version(), "scoring_version": SCORING_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "project_root": str(Path(args.project_root).resolve()),
         "platform": {"python": sys.version, "system": platform.platform()},
@@ -558,6 +570,7 @@ def main():
         "outputs": outputs, "selected_candidates": selected_candidates,
         "warnings": manifest_warnings,
     }
+    manifest["run_id"] = run_identifier(manifest)
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2, sort_keys=True)
         handle.write("\n")

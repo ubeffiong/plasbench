@@ -20,6 +20,8 @@ evidence rules applied to them — every row in both files passes the same
 | [`pub-mobsuite.tsv`](pub-mobsuite.tsv) | 95 | all B | the MOB-suite benchmark (Robertson and Nash 2018; 133 genomes in the paper) |
 | [`pub-teixeira2025.tsv`](pub-teixeira2025.tsv) | 5 | all B | the 5 of Teixeira et al. 2025's 250 isolates that resolve to a deposited complete assembly (the rest need a rebuilt truth); the paper's calls ship for all 250 |
 | [`publication-v1.tsv`](publication-v1.tsv) | 168 | all B | the four publication cohorts together, each isolate once (`published_studies` lists its papers); never pool the studies into one leaderboard |
+| [`pub-teixeira2025-selfbuild.tsv`](pub-teixeira2025-selfbuild.tsv) | 232 | all B | Teixeira et al. 2025 isolates without a deposited assembly (232 of 245): PlasBench builds each truth from the isolate's long and short reads. Truth depends on the benchmarked reads: sensitivity analysis only |
+| [`pub-connor2025.tsv`](pub-connor2025.tsv) | 487 | all B | *Klebsiella pneumoniae* species complex (Connor et al. 2025 preprint; genomes of Hetland et al.): 487 of 579 table isolates. One study, truth strategy not classifiable: descriptive comparison only |
 | [`negative-controls-v1.tsv`](negative-controls-v1.tsv) | 136 | all B | plasmid-free negative controls: RefSeq complete genomes with a single replicon, long-read truth and a paired Illumina run (12 species, 88 BioProjects); for false-positive plasmid calling; see below |
 | [`plaseval-ecoli53.tsv`](plaseval-ecoli53.tsv) | 53 | all B | replicating the PlasEval paper's binning comparison and its comparison gate; not a headline panel (truth is a Unicycler hybrid on the same reads; one species). See [`docs/PLASEVAL_REPLICATION.md`](../docs/PLASEVAL_REPLICATION.md) |
 

@@ -813,6 +813,16 @@ run_rfplasmid() {
         local TOOL="rfplasmid" OUT="$RDIR/rfplasmid" PRED="$RDIR/pred_rfplasmid.plasmid.fasta" DONE="$RDIR/.rfplasmid.complete"
         local OUT_FINAL=""; tool_local_out      # a local work folder when the results folder is on a slow mount (WORK_DIR)
         local STAGE="$RDIR/rfplasmid_input"
+        # The model is chosen per isolate from its organism (RFPLASMID_SPECIES=auto, the default); an explicit value applies to every isolate. Exported under the tool's
+        # prefix so the reuse fingerprint sees it: a changed model re-runs the tool.
+        local RF_ORGANISM="" ; export RFPLASMID_MODEL="${RFPLASMID_SPECIES:-auto}"
+        if [[ "$RFPLASMID_MODEL" == "auto" ]]; then
+            RF_ORGANISM="$(sample_column "$SAMPLE_SHEET" "$SAMPLE" organism)"
+            RFPLASMID_MODEL="$(python3 -I "$HERE/../python/rfplasmid_species.py" "$RF_ORGANISM")"
+            if [[ -z "$RFPLASMID_MODEL" ]]; then
+                warn "  rfplasmid: no model could be chosen for $SAMPLE; skipped"; record_status "$SAMPLE" "$TOOL" "skipped" "" "no RFPlasmid model could be chosen"; return 0
+            fi
+        fi
         if is_complete "$DONE" "$PRED"; then
             log "  rfplasmid: reusing completed result"; record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "completed result reused"
         else
@@ -824,10 +834,10 @@ run_rfplasmid() {
             # internal genome/contig numbering stays this-sample-only.
             rm -rf "$OUT" "$PRED" "$DONE" "$STAGE"; mkdir -p "$STAGE"
             cp "$CONTIGS" "$STAGE/${SAMPLE}.fasta"
-            log "  rfplasmid ($SAMPLE) ..."
+            log "  rfplasmid ($SAMPLE, model=$RFPLASMID_MODEL${RF_ORGANISM:+, organism=$RF_ORGANISM}) ..."
             local START; START=$(profile_start)
             local jelly_flag=(); [[ "$RFPLASMID_JELLY" == "1" ]] && jelly_flag=(--jelly)
-            if profile_exec rfplasmid --species "$RFPLASMID_SPECIES" --input "$STAGE" --out "$OUT" \
+            if profile_exec rfplasmid --species "$RFPLASMID_MODEL" --input "$STAGE" --out "$OUT" \
                     --threads "$RFPLASMID_THREADS" ${jelly_flag[@]+"${jelly_flag[@]}"} > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 run_adapter adapt_rfplasmid.sh "$OUT" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log" && tool_local_finish; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "" "$(profile_elapsed "$START")"

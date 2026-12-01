@@ -72,6 +72,19 @@ annotations. These evidence layers are explicitly non-scoring. The
 [metagenomics guide](docs/METAGENOMICS.md) documents PPR-Meta, PlasmidHunter,
 EBI MAP, plsMD, and experimental Plassembler boundaries.
 
+## Research question and what is established
+
+> **How much of the apparent difference between plasmid tools survives independent truth, accounting for failed runs,
+> non-independent isolates, species balance and stricter scoring, and which conclusions can a given run support?**
+
+PlasBench is a benchmarking **instrument**. It does not yet hold a result that supports saying one tool is better than
+another: the real run shipped here (10 isolates, version 0.2.3) shows only that the pipeline works end to end on real reads.
+Its claimed contribution is the integration of evaluation safeguards, not a new metric, dataset or finding. The testable
+hypotheses, their decision rules and their registration status are in [the research question](docs/RESEARCH_QUESTION.md);
+every run states which claims its evidence supports (`benchmark.evidence_status.md`) and whether each safeguard changed the
+ranking (`benchmark.safeguard_ablation.tsv`). What was adopted from earlier benchmarks, and what is still missing, is in
+[prior work](docs/PRIOR_WORK_ADOPTION.md).
+
 ## Why PlasBench: merits over ad-hoc tool comparisons
 
 PlasBench does not compete with plasmid-reconstruction tools; it is the common
@@ -590,7 +603,8 @@ computed **per reference base**. Implementation: `python/score_plasmids.py`
 ### Primary metrics (F1 ranks the tools)
 
 All three are computed from the base counts TP, FP and FN above, once per
-(sample, tool) pair. They are the only metrics used to rank tools.
+(sample, tool) pair. Base-level F1 ranks the classification task; binning and reassembly tools are ranked on their own
+[pre-registered endpoints](#pre-registered-endpoints-by-task).
 
 #### Precision = TP / (TP + FP)
 
@@ -919,7 +933,7 @@ These need data, compute or an external tool, not code, or are being done elsewh
 | 5 | **Plasmid-free, hard-structure and taxonomically broader isolates** | Data curation. |
 | 6 | **The result of the PlasEval comparison gate on the 53-isolate cohort, and a first-class adapter** | The cohort, the paper's bins, the gate and the error-profile charts are built; the gate needs the original program and a machine that can run it. |
 | 7 | **Contig-level abstention (unclassified) rate** | No wrapped tool reports an explicit "unclassified" contig call; isolate-level abstention is reported. |
-| 7b | **Freeze the pre-registration** | Three parameters are `TO_FIX` (tool timeout, integrated-element depth, circular-path rule) and await the panel; then `plasbench analysis freeze-prereg --write`. |
+| 7b | **Register the protocol externally** | The pre-registered parameters are frozen inside the repository (`config/prereg.lock.json`), but nothing is registered with a timestamping registry. [Steps](docs/PROTOCOL_REGISTRATION.md). |
 | 7c | **Recommender on a multi-study real cohort** | `public-v1` has few independent studies; the recommender's verdict needs a broader real cohort. The contig layer is now cross-checked every run against an independent alignment-free scorer. |
 | 8 | **NGA50, AMI, and multi-membership scoring of ambiguous contigs** | NGA50 needs contig-level misassembly breaks; AMI's expected-information term is impractical over base counts; ambiguous contigs are currently excluded (the stated rule), not multi-assigned. |
 | 8b | **Stratification by plasmid copy number** | Needs per-plasmid read depth for every truth plasmid; size, ARG status, species, tier and database membership are stratified already. |

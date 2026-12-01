@@ -1,0 +1,79 @@
+{
+  "label": "Connor et al. 2025 (Klebsiella species complex)",
+  "citation": "Connor et al. 2025, bioRxiv, doi 10.1101/2025.07.24.666686",
+  "published_summary": {
+    "metric": "median per-isolate F1 (QUAST-based), as reported in the preprint; not a PlasBench definition",
+    "values": {
+      "plascope": 0.9494,
+      "mob_recon": 0.9447,
+      "platon": 0.8903,
+      "plasmer": 0.8615,
+      "plasmidhunter": 0.7708,
+      "plasmidspades": 0.5643
+    },
+    "assembly": "SPAdes 3.15.4",
+    "isolates_reported": 568
+  },
+  "published_outcomes": "connor2025",
+  "candidates": 579,
+  "table_sha256": "ad961575492f23fd4541da489fe6c7024e1d9a39951e256c008b9f7ed23d7c36",
+  "checks": [
+    "GenBank complete assembly whose replicon accessions equal the study table's",
+    "assembly BioSample cross-references the reads' BioSample",
+    "at least one declared plasmid",
+    "Illumina paired-end run on that BioSample (ENA)",
+    "a long-read platform recorded for the assembly"
+  ],
+  "schema_version": 1,
+  "cohort": "pub-connor2025",
+  "generated": "2026-12-01",
+  "isolates": 487,
+  "note": "Isolates and accessions: Hetland et al., Figshare 10.6084/m9.figshare.29040521 (CC BY 4.0). The preprint reports 568 isolates; which table rows it used is not listed. One study: under PlasBench's rule these isolates share few independent clusters. Truth was polished with Illumina reads, so it is not independent. biosample/bioproject describe the reference assembly; reads_biosample/reads_bioproject describe the reads (linked by NCBI BioSample cross-reference). Do not pool with other publication cohorts into one leaderboard.",
+  "compare_command": "plasbench compare-published --results-dir <results> --samples cohorts/pub-connor2025.tsv",
+  "funnel": [
+    {
+      "stage": "Isolates in the study table or list",
+      "n": 579
+    },
+    {
+      "stage": "Passed every metadata check",
+      "n": 487
+    }
+  ],
+  "truth_match": [
+    {
+      "value": "exact",
+      "n": 487
+    }
+  ],
+  "verification": "public metadata checks by build_literature_cohorts.py; no validate-cohort --online lock yet",
+  "left_out": [
+    {
+      "reason": "the assembly declares no plasmid replicon",
+      "n": 64
+    },
+    {
+      "reason": "no complete GenBank assembly under the study's BioProjects for this BioSample or strain",
+      "n": 28
+    }
+  ],
+  "species": [
+    {
+      "value": "Klebsiella pneumoniae",
+      "n": 420
+    },
+    {
+      "value": "Klebsiella variicola",
+      "n": 55
+    },
+    {
+      "value": "Klebsiella quasipneumoniae",
+      "n": 11
+    },
+    {
+      "value": "Klebsiella quasivariicola",
+      "n": 1
+    }
+  ],
+  "bioprojects": 5
+}

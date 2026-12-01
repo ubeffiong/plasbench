@@ -35,6 +35,7 @@ from plasbench_common import (  # noqa: E402
     read_truth_split,
 )
 from matching import max_weight_matching  # noqa: E402
+import repeat_resolution  # noqa: E402
 
 
 def read_truth(path):
@@ -49,6 +50,43 @@ def read_bins(path):
 def merge(intervals):
     """Covered length of the union of [start, stop) intervals; empty or reversed ones count 0."""
     return union_length(intervals)
+
+
+def chromosome_bases(intervals):
+    """{bin: chromosome bases it covers} from {(bin, chromosome sequence): intervals}. The union is taken per sequence and then
+    summed: intervals on two chromosomes that happen to share coordinates are different bases."""
+    total = defaultdict(int)
+    for (bin_id, _), values in intervals.items():
+        total[bin_id] += merge(values)
+    return dict(total)
+
+
+def resolved_binning(resolution, membership, plasmid_intervals, chromosome_intervals, plasmids, chromosomes, all_bins):
+    """Length-weighted binning F1 with the predicted bases the registered filters leave out resolved (repeat_resolution.py):
+    (lower, upper, strict) F1, strict also charging bases with no placement at all."""
+    results = {}
+    for bound in ("lower", "upper"):
+        plasmid = {key: list(values) for key, values in plasmid_intervals.items()}
+        chromosome = {key: list(values) for key, values in chromosome_intervals.items()}
+        for record, added in resolution[bound].items():
+            if record not in membership:
+                continue
+            for target, start, end in added:
+                store = plasmid if target in plasmids else chromosome
+                store.setdefault((membership[record], target), []).append((start, end))
+        overlaps = {key: merge(values) for key, values in plasmid.items()}
+        mapped = defaultdict(int, chromosome_bases(chromosome))
+        for (bin_id, _), bp in overlaps.items():
+            mapped[bin_id] += bp
+        results[bound] = (length_weighted_binning(overlaps, plasmids, {b: mapped[b] for b in all_bins}, all_bins), sum(mapped.values()))
+    low, mapped_total = results["lower"]
+    strict = None
+    if low["recall"] is not None:
+        correct = sum(bp for _, _, bp in low["matched"])
+        denominator = mapped_total + resolution["counts"]["noalignment_pred_bp"]
+        precision = safe_div(correct, denominator)
+        strict = 2 * precision * low["recall"] / (precision + low["recall"]) if precision + low["recall"] else 0.0
+    return low["f1"], results["upper"][0]["f1"], strict
 
 
 def maximum_weight(edges, bins_list, plasmids_list):
@@ -75,8 +113,8 @@ def bin_ambiguity(path, membership, plasmids, chromosomes, min_length=1, min_ide
         start, stop = sorted((row["qstart"], row["qend"]))
         identity = paf_identity(row["matches"], row["block_length"])
         query_coverage = abs(stop - start) / qlen if qlen else 0.0
-        if (row["block_length"] < min_length or identity < min_identity or row["mapq"] < min_mapq
-                or query_coverage < min_query_coverage): continue
+        # No MAPQ filter here: a sequence placed on several molecules has MAPQ 0, and that is exactly what this measure reports.
+        if row["block_length"] < min_length or identity < min_identity or query_coverage < min_query_coverage: continue
         target = row["tname"]
         if target in plasmids: by_query[row["qname"]]["PLASMID"].append((start, stop))
         elif target in chromosomes: by_query[row["qname"]]["CHROMOSOME"].append((start, stop))
@@ -437,14 +475,14 @@ def main():
         if target in plasmids or target in chromosomes:
             query_aligned[qname].append((max(0, min(qstart, qend)), min(qlen, max(qstart, qend))))
         if target in plasmids: plasmid_intervals[(bin_id, target)].append((max(0, start), min(plasmids[target], stop)))
-        elif target in chromosomes: chromosome_intervals[bin_id].append((max(0, start), min(chromosomes[target], stop)))
+        elif target in chromosomes: chromosome_intervals[(bin_id, target)].append((max(0, start), min(chromosomes[target], stop)))
     if secondary_ignored:
         sys.stderr.write(f"[score_bins] ignored {secondary_ignored} secondary alignment row(s) (tp:A:S) "
                          f"in {args.paf}; scoring is primary-only.\n")
     overlaps = {key: merge(value) for key, value in plasmid_intervals.items()}
     plasmid_bp = defaultdict(int)
     for (bin_id, _), bp in overlaps.items(): plasmid_bp[bin_id] += bp
-    chromosome_bp = {bin_id: merge(value) for bin_id, value in chromosome_intervals.items()}
+    chromosome_bp = chromosome_bases(chromosome_intervals)
     all_bins = set(membership.values())
     ambiguity_bp = bin_ambiguity(args.ambiguity_paf, membership, plasmids, chromosomes,
                                  args.min_alignment_length, args.min_alignment_identity,
@@ -488,6 +526,20 @@ def main():
         p_s, r_s = strict["precision"], lw["recall"]
         if p_s is not None and r_s is not None:  # undefined when there is no true plasmid (r_s is None) or nothing was binned on such an isolate
             strict["f1"] = 2 * p_s * r_s / (p_s + r_s) if p_s + r_s else 0.0
+    resolved = (None, None, None)
+    if args.ambiguity_paf and args.pred_fasta and os.path.exists(args.pred_fasta):
+        lengths = {name: len(sequence) for name, _, sequence in iter_fasta(args.pred_fasta, set(membership))}
+        molecules = {**{name: ("PLASMID", length) for name, length in plasmids.items()},
+                     **{name: ("CHROMOSOME", length) for name, length in chromosomes.items()}}
+        covered_by_record = defaultdict(list)
+        for store in (plasmid_intervals, chromosome_intervals):
+            for (bin_id, target), values in store.items():
+                covered_by_record[target].extend((bin_id, start, end) for start, end in values)
+        resolution = repeat_resolution.resolve(args.paf, args.ambiguity_paf, molecules, lengths, covered_by_record,
+                                               args.min_alignment_length, args.min_alignment_identity,
+                                               args.min_alignment_mapq, args.min_alignment_query_coverage)
+        if resolution is not None:
+            resolved = resolved_binning(resolution, membership, plasmid_intervals, chromosome_intervals, plasmids, chromosomes, all_bins)
     ari = adjusted_rand(overlaps, plasmids, chromosome_bp)
     # Assembly-aware recall: the denominator is the plasmid length the assembly
     # actually covers, so a tool is not blamed for bases no contig contains.
@@ -527,7 +579,8 @@ def main():
                          "lw_bin_precision", "lw_bin_recall", "lw_bin_f1",
                          "cprr_plasmids", "cprr_correct", "cprr_correct_without_identity",
                          "bin_ari", "lw_bin_recall_assembly_aware", "lw_bin_f1_assembly_aware",
-                         "bin_unaligned_bp", "bin_unaligned_fraction", "lw_bin_precision_strict", "lw_bin_f1_strict"]
+                         "bin_unaligned_bp", "bin_unaligned_fraction", "lw_bin_precision_strict", "lw_bin_f1_strict",
+                         "lw_bin_f1_resolved_lower", "lw_bin_f1_resolved_upper", "lw_bin_f1_resolved_strict"]
                         + [f"outcome_{name}" for name in OUTCOMES]
                         + ["cprr_sweep_correct", "cprr_sweep_correct_without_identity"])
         writer.writerow([blank_none(precision), blank_none(recall), blank_none(f1), len(matched), len(all_bins - used_bins), len(set(plasmids) - used_plasmids), splits, merges, sum(chromosome_bp.get(bin_id, 0) > 0 for bin_id in all_bins), chromosome_total, sum(ambiguity_bp.values()), total_bp, f"{chromosome_total / total_bp if total_bp else 0.0:.4f}", f"{nmi:.4f}" if nmi is not None else "", f"{vi:.4f}" if vi is not None else "",
@@ -540,6 +593,7 @@ def main():
                          f"{safe_div(unaligned_bp, total_bp + unaligned_bp):.4f}" if unaligned_bp is not None else "",
                          f"{strict['precision']:.4f}" if strict["precision"] is not None else "",
                          f"{strict['f1']:.4f}" if strict["f1"] is not None else ""]
+                        + [f"{value:.4f}" if value is not None else "" for value in resolved]
                         + [outcome_counts[name] for name in OUTCOMES]
                         # Comma-separated counts, one per CPRR_SWEEP_THRESHOLDS value (0.80..0.99).
                         + [",".join(map(str, sweep_with)), ",".join(map(str, sweep_without))])

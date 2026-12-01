@@ -58,13 +58,17 @@ SCORE_COLUMN_GROUPS = {
         "cprr_plasmids", "cprr_correct", "cprr_correct_without_identity", "sv_prr_correct", "sv_prr_correct_without_identity", "sv_prr_plasmids", "cprr_sweep_correct", "cprr_sweep_correct_without_identity"],
     "Confusion and abstention": [
         "TN_bp", "mcc", "f2", "f0_5", "abstention_rate", "isolate_specificity", "chromosome_fp_bp", "fp_predicted_record_count",
-        "strict_precision", "redundant_pred_bp"],
+        "strict_precision", "redundant_pred_bp",
+        # Repeats and filtered predicted sequence resolved (repeat_resolution.py)
+        "multimap_chromosome_bp", "multimap_plasmid_bp", "multimap_mixed_bp", "noalignment_pred_bp", "precision_resolved_lower",
+        "recall_resolved_lower", "f1_resolved_lower", "f1_resolved_upper", "f1_resolved_strict"],
     "Bins": [
         "bin_precision", "bin_recall", "bin_f1", "matched_bins", "unmatched_bins", "missed_plasmids", "split_events", "merge_events",
         "contaminated_bins", "chromosome_aligned_bp", "repeat_ambiguity_bp", "bin_total_mapped_bp", "contamination_fraction",
         "nmi", "variation_of_information", "perfect_reference_recovery", "strict_reference_reconstruction",
         "lw_bin_precision", "lw_bin_recall", "lw_bin_f1", "bin_ari", "lw_bin_recall_assembly_aware", "lw_bin_f1_assembly_aware",
-        "bin_unaligned_bp", "bin_unaligned_fraction", "lw_bin_precision_strict", "lw_bin_f1_strict"],
+        "bin_unaligned_bp", "bin_unaligned_fraction", "lw_bin_precision_strict", "lw_bin_f1_strict",
+        "lw_bin_f1_resolved_lower", "lw_bin_f1_resolved_upper", "lw_bin_f1_resolved_strict"],
     "Contig layer": [
         "contig_min_length", "contigs_evaluable", "contigs_short", "contigs_ambiguous", "contigs_unplaced", "contigs_chimeric",
         "contigs_chimeric_bp", "contig_tp", "contig_fp", "contig_fn", "contig_tn", "contig_precision_count", "contig_recall_count",
@@ -87,7 +91,7 @@ LEADERBOARD_COLUMN_GROUPS = {
         "rank", "analysis_track", "task", "tool", "is_baseline", "beats_best_baseline", "ranking_metric", "ranking_score",
         "ranking_ci_low", "ranking_ci_high", "ranking_basis", "ranking_species_basis", "n_headline_species", "n_ranking_clusters",
         "significant_vs_runner_up", "n_independent_clusters", "n_ranking_samples", "primary_status", "population", "ci_method", "max_cluster_share", "dominant_study",
-        "n_shared_samples", "ranking_warning", "shared_set_shrunk_by"],
+        "n_shared_samples", "ranking_warning", "shared_set_shrunk_by", "strict_metric", "strict_score", "strict_rank", "leader_confirmed_strict"],
     "Predicted-sequence burden": [
         "total_predicted_bp", "total_unmapped_pred_bp", "total_off_truth_pred_bp", "total_ambiguous_pred_bp", "unmapped_fraction", "off_truth_fraction",
         "ambiguous_fraction", "precision_gap"],
@@ -308,6 +312,12 @@ def _file_entries():
           "Per task: does the leader or the order change when one study or species is removed, or every study weighs the same."),
         S("benchmark.study_sensitivity.tsv", ag, "Leave-one-study-out rankings", "ranking_stability.py", "learn-stability", "shown", "Table."),
         S("benchmark.species_sensitivity.tsv", ag, "Leave-one-species-out rankings", "ranking_stability.py", "learn-stability", "shown", "Table."),
+        S("benchmark.evidence_status.tsv", ag, "What the evidence supports", "evidence_status.py", "files", "partly", "One row per claim. Listed in the Run files panel."),
+        S("benchmark.evidence_status.md", ag, "What the evidence supports, as Markdown", "evidence_status.py", "files", "partly", "Readable summary. Listed in the Run files panel."),
+        S("benchmark.safeguard_ablation.tsv", ag, "Safeguard ablation", "safeguard_ablation.py", "files", "partly", "Ranking with each safeguard removed or added. Listed in the Run files panel."),
+        S("benchmark.hypothesis_outcomes.tsv", ag, "Research hypothesis outcomes", "safeguard_ablation.py", "files", "partly", "config/research_hypotheses.tsv judged on this run. Listed in the Run files panel."),
+        S("benchmark.contig_clustering.tsv", ag, "Contig clustering as published benchmarks compute it", "contig_clustering.py", "files", "partly", "Per tool, taxon group, scope and weighting. Listed in the Run files panel."),
+        S("benchmark.metric_family_agreement.tsv", ag, "Agreement between metric families", "contig_clustering.py", "files", "partly", "Leader and order under each metric family. Listed in the Run files panel."),
         S("benchmark.rank_robustness.tsv", ag, "Rank robustness", "rank_sensitivity.py", "rank-robustness", "shown", "Table."),
         S("benchmark.cprr_threshold_sweep.tsv", ag, "CPRR threshold sweep", "aggregate_results.py", "leaderboard", "partly",
           "Only the area under the sweep (cprr_auc) is shown, in the leaderboard; the per-threshold table is a downloadable file."),

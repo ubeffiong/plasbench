@@ -1226,3 +1226,23 @@ An unscorable metric is excluded with its reason, never scored as zero. A share 
 (deviation from the replicon mean), GC skew. **GC windows:** `window = max(200, length // 300)` bp; GC is the G+C fraction of each window and skew is
 (G-C)/(G+C), 0 for a window without G or C. Plasmids longer than `MAP_MAX_BP` (600,000 bp) are not drawn. The maps show the truth annotation and each tool's
 coverage of truth bases, not per-base wrong-replicon placement.
+
+## Repeats and filtered predicted sequence (added columns)
+
+The registered scores keep primary alignments that pass the length, identity, MAPQ and query-coverage filters. Predicted
+bases outside them are neither credited nor charged, including every repeat that occurs on more than one molecule
+(MAPQ 0), chimeric records below the coverage filter, and sequence that aligns nowhere. `python/repeat_resolution.py`
+classifies those bases from an all-placements alignment (`minimap2 -c --secondary=yes -N 50`):
+
+| Class | Column | Lower bound | Upper bound | Strict |
+|---|---|---|---|---|
+| All placements chromosomal | `multimap_chromosome_bp` | false positive | false positive | false positive |
+| All placements on plasmids | `multimap_plasmid_bp` | true positive | true positive | true positive |
+| Both | `multimap_mixed_bp` | charged to a chromosome | credited to a plasmid | charged to a chromosome |
+| No placement | `noalignment_pred_bp` | ignored | ignored | charged against precision |
+
+A predicted base claims one reference placement at most, preferring reference bases not yet covered. Results:
+`precision_resolved_lower`, `recall_resolved_lower`, `f1_resolved_lower`, `f1_resolved_upper`, `f1_resolved_strict` and
+`lw_bin_f1_resolved_lower`, `_upper`, `_strict`. They are blank when no all-placements alignment was made. The registered
+endpoints are unchanged; making a resolved value a headline is a protocol decision
+([registration](PROTOCOL_REGISTRATION.md)). `test/test_simulated_truth.py` checks both behaviours on simulated truth.

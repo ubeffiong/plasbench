@@ -212,9 +212,10 @@ rows, rather than taking a tool-written FASTA unchanged (unlike
 is a per-contig classifier with no grouping output, so `bins.tsv` is always
 header-only.
 
-RFPlasmid's species/genus model is chosen via `RFPLASMID_SPECIES`
-(`config/config.sh`); an unsupported species is RFPlasmid's own error, not
-something this adapter or `run_rfplasmid()` pre-validates. RFPlasmid is a
+RFPlasmid's species/genus model is chosen per isolate from the sample sheet's
+organism (`RFPLASMID_SPECIES=auto`, the default; `python/rfplasmid_species.py`;
+`Generic` when RFPlasmid has no model). Naming a model in `RFPLASMID_SPECIES`
+applies it to every isolate; an unsupported name is RFPlasmid's own error. RFPlasmid is a
 real bioconda package, but bundles CheckM as a transitive dependency, and
 CheckM always needs its own reference data directory configured once
 post-install (`checkm data setRoot`) regardless of how it was installed --

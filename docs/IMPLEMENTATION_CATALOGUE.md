@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 262 analysis modules, 28 registered tools and baselines (20 real tools), 227 registered
-outputs, 55 run switches, 552 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 272 analysis modules, 28 registered tools and baselines (20 real tools), 233 registered
+outputs, 56 run switches, 559 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -141,6 +141,15 @@ Failure is scored as zero and tools are ranked on the isolates all of them share
   `benchmark.ranking_stability.tsv`, `.study_sensitivity.tsv`, `.species_sensitivity.tsv`; report section *Ranking stability*; switch `RUN_RANKING_STABILITY`.
 - **Assembly (new, `assembler_sensitivity.py`).** Given the scores of two or more runs of the same cohort that differ only in the assembly, re-ranks the tools
   on the shared isolates and says whether the leader depends on the assembler. Switch: `ASSEMBLER_SENSITIVITY_RUNS`; optional standalone HTML.
+- **Evidence and safeguards (`evidence_status.py`, `safeguard_ablation.py`, `contig_clustering.py`; shared loader `run_inputs.py`).** States which claims a
+  run supports; removes or adds one safeguard at a time and judges the hypotheses of `config/research_hypotheses.tsv`; computes contig-level homogeneity,
+  completeness and NMI as published benchmarks do and compares metric families. Switches: `RUN_EVIDENCE_ANALYSES`, `CONTIG_CLUSTERING_BOOTSTRAP`.
+  Tests: `test_prior_work_analyses.py`. Descriptive only; tested on constructed runs, with no real multi-tool result yet. See `docs/RESEARCH_QUESTION.md`
+  and `docs/PRIOR_WORK_ADOPTION.md`.
+- **Filtered and repeated sequence (`repeat_resolution.py`).** Adds lower, upper and strict resolved values beside the registered scores; checked on
+  simulated truth (`test_simulated_truth.py`).
+- **Archive and rebuild (`archive_run.py`).** Checksummed copy of a run and re-scoring from it (`test_archive_run.py`); RFPlasmid model per organism
+  (`rfplasmid_species.py`). No outside party has rebuilt a run yet.
 - **Tests.** `test_rank_sensitivity.py`, `test_cprr_robustness.py`, `test_ranking_stability.py`, `test_assembler_sensitivity.py`.
 - **Limits.** The two new analyses have run on constructed cohorts only. All three are descriptive and never change the leaderboard.
 
@@ -375,7 +384,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-262 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+272 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -450,6 +459,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `call_structural_variants.py` | Call structural discordances between predicted records and truth replicons. |
 | `candidate_multiplicity.py` | Candidate multiplicity and redundancy: what happens when a tool reports several sequences for one plasmid. |
 | `contig_classification.py` | contig-level plasmid/chromosome classification |
+| `contig_clustering.py` | binning tools judged as published plasmid benchmarks judge them, beside PlasBench's own endpoints. |
 | `contig_crosscheck.py` | an independent second scorer for the contig layer. |
 | `copy_number.py` | Plasmid copy-number (PCN) concordance: tool-estimated vs truth, descriptive only. |
 | `derive_amr_truth.py` | Draft an AMR truth table from reference annotation output (opt-in, NOT curated). |
@@ -604,12 +614,14 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 | Module | What it does |
 |---|---|
+| `archive_run.py` | keep everything a finished run's scores rest on, and let someone else rebuild them. |
 | `audit_three_class_scoring.py` | One-off three-class scoring audit (Phase E, Part 14 of the sibling-repo |
 | `awake_clock.py` | Computer sleep (suspend) bookkeeping: find the time a computer was asleep during a run and take it out of every "how long did this take" figure. |
 | `benchmark_panels.py` | Validate and inventory versioned benchmark-panel releases. |
 | `benchmark_policy.py` | Read and check config/external_benchmark_policy.tsv: the decisions of docs/EXTERNAL_BENCHMARK_PROTOCOL.md that code depends on. |
 | `benchmark_submission.py` | Validate a versioned PlasBench benchmark submission bundle. |
 | `build_ai_kb.py` | Build the knowledge index of PlasBench's AI help (plasbench/data/ai_kb.json.gz). |
+| `build_literature_cohorts.py` | cohorts for published plasmid benchmarks that build_publication_cohorts.py cannot make. |
 | `build_publication_cohort_candidates.py` | Build CANDIDATE ledgers for three published plasmid-reconstruction cohorts. |
 | `build_publication_cohorts.py` | Build the publication cohorts: the isolates a published benchmark used, as runnable PlasBench cohorts. |
 | `build_published_outcomes.py` | Turn the supplementary data of published plasmid benchmarks into long-format "published outcome" tables. |
@@ -628,6 +640,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `download_progress.py` | How far a read download has got, for the run log. |
 | `download_scratch.py` | Where a read download is written and checked: a fast local scratch folder when the data folder is on a slow mount, then moved into place. |
 | `ena_download.py` | A resumable, chunked, parallel HTTP downloader for the big read files stage 1 fetches from ENA. |
+| `evidence_status.py` | which conclusions does THIS run support, and what is missing for the rest? |
 | `generate_install_audit.py` | Write docs/TOOL_INSTALL_AUDIT.md from the registries (config/tool_installers.tsv, config/metagenomic_tool_installers.tsv, config/source_tools.json). |
 | `hpc_env.py` | What this job or login session may actually use: CPUs, memory, scratch space, scheduler, file systems. |
 | `install_diagnosis.py` | Say WHY a package install failed when the cause is a read-only environment, in the style of assembler_diagnosis.py. |
@@ -658,19 +671,25 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `relabel_cohort_provenance.py` | Recompute a cohort sheet's truth_assembly_strategy and truth_polish_reads from the sheet's own assembly_method and assembly_sequencing_technology columns. |
 | `release_gate.py` | May a release be published? Each release-supported tool (decision release_supported_tools) needs: |
 | `release_rehearsal.py` | A repeatable, offline rehearsal of the external benchmark program, written as a record: pass, fail or not covered, never assumed. |
+| `repeat_resolution.py` | score the predicted sequence that the primary alignment filters leave out. |
+| `reproduce_teixeira_reconstruction.py` | run PlasBench's contig-clustering code on a published benchmark's own predictions. |
 | `require_pinned_real_tool_inputs.py` | Fail a release real-tool check when a required database lacks a SHA-256 pin. |
 | `resolve_contributed_cohort.py` | verify importer candidates against NCBI, run the |
 | `resource_adapt.py` | Resource adaptation: classify why a tool failed for lack of a resource, choose ONE safe response, remember what an isolate needs. |
+| `rfplasmid_species.py` | the RFPlasmid model for one isolate's organism. |
 | `run_consistency.py` | Do the run tables agree before anything is ranked? |
+| `run_inputs.py` | read a finished run the way the leaderboard reads it, for post-hoc analyses. |
 | `run_lock_host.py` | Is a run lock live or stale when the results folder may be shared between machines? |
 | `run_multiqc.py` | Optional MultiQC companion: run `multiqc` over the fastp (and QUAST) outputs of a run into results/multiqc/. Never fails the run. |
 | `run_profile.py` | `plasbench profile-run`: where did the time of a run go? |
 | `run_profiles.py` | Run profiles: fast, standard and thorough (config/run_profiles.tsv). |
 | `run_sentinel.py` | The run's sentinel: one small background process that lives exactly as long as the run. |
 | `run_status.py` | What is this run doing right now, and why might it look stuck? |
+| `safeguard_ablation.py` | do PlasBench's evaluation safeguards change what can be concluded? |
 | `setting_options.py` | The one registry of settings whose valid values are a finite known set (config/setting_options.tsv), and the checks built on it. |
 | `setting_ranges.py` | The one table of what each numeric Scoring-decision setting accepts (config/setting_ranges.tsv), and the checks built on it. |
 | `source_install.py` | Install the source-distributed tools PlasBench can run, pinned, isolated and verified. |
+| `strict_agreement.py` | does the leader still lead when unscored sequence is charged? |
 | `strict_json.py` | Strict JSON reading for benchmark contracts: no duplicate keys, no NaN or Infinity, no number that overflows to infinity. |
 | `submission_add.py` | For the curator: add a submission that did not arrive as a pull request (a Zenodo record, or a zip sent to you) to the submissions repository. |
 | `submission_bundle.py` | Make a submission bundle from a finished run, package it, and (only when asked) offer it as a GitHub pull request. |
@@ -687,7 +706,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-227 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+233 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -707,6 +726,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.cohort_qc_flags.tsv` | flag_cohort_outliers.py | cohort-qc | shown | Cohort QC flags: Table. |
 | `benchmark.composite.tsv` | composite_score.py | composite | shown | Five-dimension composite: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.composite_sensitivity.tsv` | composite_score.py | composite | shown | Composite weight sensitivity: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
+| `benchmark.contig_clustering.tsv` | contig_clustering.py | files | partly | Contig clustering as published benchmarks compute it: Per tool, taxon group, scope and weighting. Listed in the Run files panel. |
 | `benchmark.contig_crosscheck.tsv` | contig_crosscheck.py | contig-layer | shown | Contig cross-check: Marker on each 3D bar, per-tool rows in the detail panel (CSV export), full table collapsed under the view. |
 | `benchmark.copy_number.tsv` | copy_number.py | learn-copynumber | shown | Copy number: Table. |
 | `benchmark.cprr_threshold_sweep.tsv` | aggregate_results.py | leaderboard | partly | CPRR threshold sweep: Only the area under the sweep (cprr_auc) is shown, in the leaderboard; the per-threshold table is a downloadable file. |
@@ -714,8 +734,11 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.database_overlap.tsv` | flag_database_overlap.py | database-membership | shown | Truth plasmids present in tool databases: Table. |
 | `benchmark.database_provenance.tsv` | database_provenance.py | database-membership | shown | Tool and database provenance: Validation tier, database version, source, release date and checksum of each tool, in Truth plasmids in tool databases. |
 | `benchmark.dataset_features.tsv` | characterise_dataset.py | isolate-difficulty | shown | Dataset characteristics: One row per isolate; every column marked as knowable without a reference or not (Isolate difficulty tab). |
+| `benchmark.evidence_status.md` | evidence_status.py | files | partly | What the evidence supports, as Markdown: Readable summary. Listed in the Run files panel. |
+| `benchmark.evidence_status.tsv` | evidence_status.py | files | partly | What the evidence supports: One row per claim. Listed in the Run files panel. |
 | `benchmark.feature_preservation.tsv` | feature_preservation.py | feature-preservation | shown | Feature preservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.headline_design.tsv` | headline_design.py | headline-design | shown | Headline design (units of analysis): Table. |
+| `benchmark.hypothesis_outcomes.tsv` | safeguard_ablation.py | files | partly | Research hypothesis outcomes: config/research_hypotheses.tsv judged on this run. Listed in the Run files panel. |
 | `benchmark.input_consistency.tsv` | run_consistency.py | leaderboard | partly | Run tables that disagree: Empty when the tables agree; otherwise a banner above the ranking and this list. |
 | `benchmark.input_fingerprint.json` | aggregate_results.py | leaderboard | partly | Input fingerprint: Which score table and tool set the leaderboard was ranked from; the report refuses a leaderboard paired with different scores. |
 | `benchmark.label_scheme_summary.tsv` | label_schemes.py | label-schemes | shown | Labelling scheme summary: Table. |
@@ -725,6 +748,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.leave_taxon_out.tsv` | leave_taxon_out.py | taxon-transfer | shown | Leave-taxon-out transfer: Table. |
 | `benchmark.manifest.json` | write_manifest.py | method | partly | Benchmark manifest: Settings appear in the method section. |
 | `benchmark.metadata_completeness.tsv` | aggregate_results.py | metadata-completeness | shown | Metadata completeness: Table. |
+| `benchmark.metric_family_agreement.tsv` | contig_clustering.py | files | partly | Agreement between metric families: Leader and order under each metric family. Listed in the Run files panel. |
 | `benchmark.missing_regions.tsv` | alignment_accuracy.py | accuracy-dimension | shown | Missing regions: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.ngoc.tsv` | feature_preservation.py | feature-preservation | shown | Gene order conservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.outcome_states.tsv` | aggregate_results.py | outcome-states | shown | Run outcome states: Table. |
@@ -764,6 +788,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.repeat_content.tsv` | repeat_content.py | learn-truthqc | shown | Repeat content of the truth: Table. |
 | `benchmark.report.html` | build_html_report.py | None | shown | This report: The report itself. |
 | `benchmark.reproducibility_tools.tsv` | compare_runs.py | reproducibility | shown | Reproducibility across runs: Table. |
+| `benchmark.safeguard_ablation.tsv` | safeguard_ablation.py | files | partly | Safeguard ablation: Ranking with each safeguard removed or added. Listed in the Run files panel. |
 | `benchmark.scenario_performance.tsv` | scenario_tags.py | scenarios | shown | Performance by scenario: Table. |
 | `benchmark.scenarios.tsv` | scenario_tags.py | scenarios | partly | Scenario tags: Used to group the scenario table. |
 | `benchmark.scoring_spec.md` | report_scoring_spec.py | files | shown | Scoring specification (text): Linked from the Run files panel. |
@@ -968,6 +993,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_CANDIDATE_MULTIPLICITY` | `1` | see the comment block above it in config/config.sh |
 | `RUN_REFERENCE_EVIDENCE_AUDIT` | `1` | per-isolate reference evidence audit (python/reference_evidence_audit.py) |
 | `RUN_RANKING_STABILITY` | `1` | leave-one-study/species-out ranking stability (python/ranking_stability.py) |
+| `RUN_EVIDENCE_ANALYSES` | `1` | evidence status, safeguard ablation and contig-clustering views (descriptive; docs/RESEARCH_QUESTION.md) |
 | `RUN_PLASEVAL_GATE` | `auto` | see the comment block above it in config/config.sh |
 | `RUN_COPY_NUMBER` | `1` | see the comment block above it in config/config.sh |
 | `RUN_ASSEMBLY_ADEQUACY` | `1` | see the comment block above it in config/config.sh |

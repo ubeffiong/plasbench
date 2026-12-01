@@ -20,6 +20,8 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     shards = []
+    if not os.path.isdir(args.results_dir):
+        raise SystemExit(f"ERROR: results folder {args.results_dir} does not exist")
     for entry in sorted(os.scandir(args.results_dir), key=lambda e: e.name):
         if entry.is_dir():
             shards.extend(sorted(os.path.join(entry.path, f) for f in os.listdir(entry.path)

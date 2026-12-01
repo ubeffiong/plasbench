@@ -569,6 +569,12 @@ VALID_STAGES = frozenset(str(i) for i in range(8))
 ANALYSES = {
     "stratify-recovery": ("stratify_recovery.py", "Per-plasmid recovery by replicon, MOB, size band and AMR carriage"),
     "rank-sensitivity": ("rank_sensitivity.py", "How much the ranking depends on scoring choices"),
+    "archive-run": ("archive_run.py", "Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild)"),
+    "build-literature-cohorts": ("build_literature_cohorts.py", "Build the Connor 2025 and Teixeira 2025 self-built-truth cohorts from public metadata, with an audit"),
+    "reproduce-teixeira": ("reproduce_teixeira_reconstruction.py", "Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run)"),
+    "evidence-status": ("evidence_status.py", "Which conclusions a finished run supports, claim by claim, and what is missing for the others"),
+    "safeguard-ablation": ("safeguard_ablation.py", "Whether each safeguard (failure accounting, reference filter, clustering, strict scoring) changes the ranking"),
+    "contig-clustering": ("contig_clustering.py", "Contig-level homogeneity, completeness and NMI as published benchmarks compute them, and agreement between metric families"),
     "bin-agreement": ("bin_agreement.py", "PlasEval-style best-match scores and split/join dissimilarity between bin sets"),
     "plaseval-replication": ("plaseval_replication.py", "Score the PlasEval paper's published bins (53 E. coli isolates) with PlasBench and draw the error profile; optionally compare with the original program"),
     "build-published-outcomes": ("build_published_outcomes.py", "Rebuild the published-outcome tables (cohorts/published/) from the plsMD and Teixeira supplementary workbooks"),

@@ -13,6 +13,48 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Scoring: read this before comparing with earlier results
+
+- **Fixed:** `score_bins.py` merged chromosome alignments of one bin across different chromosome sequences, so with two or
+  more chromosomes overlapping coordinates were counted once. Chromosomal contamination was under-counted and
+  length-weighted precision and F1 could be too high. Results on references with one chromosome are unchanged.
+- **Added columns, registered endpoints unchanged:** `multimap_chromosome_bp`, `multimap_plasmid_bp`,
+  `multimap_mixed_bp`, `noalignment_pred_bp`, `precision_resolved_lower`, `recall_resolved_lower`, `f1_resolved_lower`,
+  `f1_resolved_upper`, `f1_resolved_strict` and `lw_bin_f1_resolved_lower`, `_upper`, `_strict`
+  (`python/repeat_resolution.py`), validated on simulated truth. The all-placements alignment now uses `-c -N 50`.
+- **Known, not changed:** `ambiguously_mapped_pred_bp` and `repeat_ambiguity_bp` apply the MAPQ filter to the
+  all-placements alignment, which removes the multi-mappers they are meant to show. Use the `multimap_*` columns.
+- `RFPLASMID_SPECIES` now defaults to `auto`: the model follows each isolate's organism.
+- **Fixed, affects the leakage screen:** the MOB-suite database was dated 2020-05-04 (record 3786915), but the pinned
+  MOB-suite 3.1.9 downloads record 10304948 (v3.1.8, 2023-12-08). Truth genomes released between those dates were
+  reported as released after the database. Re-run the database-overlap screen on results made with MOB-suite 3.1.x.
+
+### Cohorts from published benchmarks
+
+- `pub-connor2025` (487 isolates) and `pub-teixeira2025-selfbuild` (232 isolates), built by
+  `python/build_literature_cohorts.py` from public metadata, with a per-candidate audit. Not yet verified with
+  `validate-cohort --online` and no tool has been run on them.
+- `python/reproduce_teixeira_reconstruction.py`: PlasBench's clustering code on the published predictions of Teixeira et
+  al.; gplas2 ranks first in every variant, as published.
+
+### Reproducibility and governance
+
+- SHA-256 pins for the Platon, MOB-suite 3.1.8 and both PlaScope database archives.
+- `plasbench analysis archive-run create|verify|rebuild`; `docs/PROTOCOL_REGISTRATION.md`; `docs/FEATURE_FREEZE.md`.
+
+### Added: research question, evidence status and comparison with published benchmarks
+
+- `docs/RESEARCH_QUESTION.md` and `config/research_hypotheses.tsv`: a testable question, seven proposed hypotheses with
+  decision rules, and the claims that are and are not established.
+- Stage 6 (`RUN_EVIDENCE_ANALYSES`, on by default) writes `benchmark.evidence_status.tsv/.md`,
+  `benchmark.safeguard_ablation.tsv`, `benchmark.hypothesis_outcomes.tsv`, `benchmark.contig_clustering.tsv` and
+  `benchmark.metric_family_agreement.tsv`. Also available as `plasbench analysis evidence-status`,
+  `safeguard-ablation` and `contig-clustering` for finished runs. No score, rank or pre-registered value changes.
+- Contig-level homogeneity, completeness and NMI as Teixeira et al. compute them (and length-weighted), with perfect
+  plasmid counts and cluster-bootstrap intervals.
+- `config/tool_config_provenance.tsv`: who chose each tool's configuration and whether its authors reviewed it.
+- `docs/PRIOR_WORK_ADOPTION.md`: what was adopted from earlier benchmarks and which gaps remain.
+
 ### Fixed -- release review
 - Batches: `--cleanup` no longer breaks the consolidated report; `--submit-profile` is refused with batches; a batch with a few unscored isolates counts as finished and the report is built and labelled PARTIAL; scored results of a batch that ended with an error are kept.
 - Consolidation refuses to overwrite results it did not make.

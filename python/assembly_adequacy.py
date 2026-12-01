@@ -175,6 +175,8 @@ def cmd_sample(args):
 
 def cmd_merge(args):
     rows = []
+    if not os.path.isdir(args.data_dir):
+        raise SystemExit(f"ERROR: data folder {args.data_dir} does not exist")
     for name in sorted(os.listdir(args.data_dir)):
         d = os.path.join(args.data_dir, name)
         if not os.path.isdir(d):

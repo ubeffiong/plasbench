@@ -76,6 +76,11 @@ def number(value):
         return None
 
 
+# The version of the scoring rules, separate from the software version. Raise the major number when a change can alter a registered score or rank;
+# raise the minor number when columns are added. docs/SCORING_CHANGES.md records each step.
+SCORING_VERSION = "2.0"
+
+
 def sha256(path):
     """Hex SHA-256 of a file, read in 1 MiB blocks."""
     digest = hashlib.sha256()

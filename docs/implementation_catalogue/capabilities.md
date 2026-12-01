@@ -76,6 +76,15 @@ Failure is scored as zero and tools are ranked on the isolates all of them share
   `benchmark.ranking_stability.tsv`, `.study_sensitivity.tsv`, `.species_sensitivity.tsv`; report section *Ranking stability*; switch `RUN_RANKING_STABILITY`.
 - **Assembly (new, `assembler_sensitivity.py`).** Given the scores of two or more runs of the same cohort that differ only in the assembly, re-ranks the tools
   on the shared isolates and says whether the leader depends on the assembler. Switch: `ASSEMBLER_SENSITIVITY_RUNS`; optional standalone HTML.
+- **Evidence and safeguards (`evidence_status.py`, `safeguard_ablation.py`, `contig_clustering.py`; shared loader `run_inputs.py`).** States which claims a
+  run supports; removes or adds one safeguard at a time and judges the hypotheses of `config/research_hypotheses.tsv`; computes contig-level homogeneity,
+  completeness and NMI as published benchmarks do and compares metric families. Switches: `RUN_EVIDENCE_ANALYSES`, `CONTIG_CLUSTERING_BOOTSTRAP`.
+  Tests: `test_prior_work_analyses.py`. Descriptive only; tested on constructed runs, with no real multi-tool result yet. See `docs/RESEARCH_QUESTION.md`
+  and `docs/PRIOR_WORK_ADOPTION.md`.
+- **Filtered and repeated sequence (`repeat_resolution.py`).** Adds lower, upper and strict resolved values beside the registered scores; checked on
+  simulated truth (`test_simulated_truth.py`).
+- **Archive and rebuild (`archive_run.py`).** Checksummed copy of a run and re-scoring from it (`test_archive_run.py`); RFPlasmid model per organism
+  (`rfplasmid_species.py`). No outside party has rebuilt a run yet.
 - **Tests.** `test_rank_sensitivity.py`, `test_cprr_robustness.py`, `test_ranking_stability.py`, `test_assembler_sensitivity.py`.
 - **Limits.** The two new analyses have run on constructed cohorts only. All three are descriptive and never change the leaderboard.
 
