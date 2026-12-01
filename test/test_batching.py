@@ -257,13 +257,16 @@ with tempfile.TemporaryDirectory() as tmp:
     batching.run_selected(run4, [1], rerun_done=True)
     check("no cleanup after a failed batch", len(calls) == 1)
     os.environ["STUB_MODE"] = "ok"
-    del sys.modules["plasbench.cleanup"]
-    del plasbench.cleanup
+    sys.modules["plasbench.cleanup"] = None      # the module is "not installed": importing it raises ImportError, even though the real file now exists
+    if hasattr(plasbench, "cleanup"):
+        del plasbench.cleanup
     msgs = []
     run5 = make_run({"cleanup_after_batch": "reads"})
     run5.log = msgs.append
     batching.run_selected(run5, [1], rerun_done=True)
     check("without the cleanup module the batch still succeeds and says so", batching.State(run.dir).get("b0001")["state"] == "done" and any("not applied" in m for m in msgs), msgs)
+
+    sys.modules.pop("plasbench.cleanup", None)   # back to the real module for the rest of the file
 
     print("status text")
     text = batching.format_status(batching.status(run.dir))

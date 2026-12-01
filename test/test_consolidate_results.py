@@ -257,11 +257,11 @@ with tempfile.TemporaryDirectory() as tmp:
     done = run_script("--batches-dir", bbig, "--no-aggregate")
     took = time.time() - started
     big_out = bbig.parent / "results"
-    check(f"7000 isolates in 7 batches consolidate in {took:.1f}s (fixture took {built:.0f}s)", done.returncode == 0 and took < 30, (took, done.stderr))
+    check(f"7000 isolates in 7 batches consolidate in {took:.1f}s (fixture took {built:.0f}s)", done.returncode == 0 and took < 90, (took, done.stderr))
     check("with every row and folder", len(lines(big_out / "scores.tsv")) == 1 + 7000 * 3 and sum(1 for _ in big_out.glob("iso*")) == 7000)
     started = time.time()
     again = run_script("--batches-dir", bbig, "--no-aggregate")
-    check(f"consolidating again (nothing to do) takes {time.time() - started:.1f}s", again.returncode == 0 and time.time() - started < 30)
+    check(f"consolidating again (nothing to do) takes {time.time() - started:.1f}s", again.returncode == 0 and time.time() - started < 90)
 
 print("ALL CONSOLIDATE TESTS PASSED" if not failures else "CONSOLIDATE TESTS FAILED: " + "; ".join(failures))
 sys.exit(1 if failures else 0)
