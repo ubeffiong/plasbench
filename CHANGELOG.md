@@ -13,6 +13,15 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- running on an HPC cluster
+- **`plasbench hpc doctor [--compute]`:** scheduler, the CPUs and memory this job may use (cgroup v1/v2 hierarchy, SLURM, PBS, SGE, LSF, affinity), scratch, home quota, file system types, network, conda, containers, databases, other-node locks and, for a cohort or sheet, whether every input is staged. Exit 0 or 3 with a numbered fix list; `--json`.
+- **`plasbench hpc prestage`:** downloads inputs (stages 0 and 1), optionally tools and databases, on a node with internet; writes `<data-dir>/.prestaged.json` and prints the compute-node command.
+- **`plasbench hpc script --scheduler slurm|pbs|sge`:** batch job arrays over `plasbench run --batch K` with a dependent `batches consolidate` job, conda activation, modules, offline settings, node-local `WORK_DIR`, time-limit signal handling and optional requeue. Submits only with `--submit`.
+- **Apptainer / Singularity runtime:** `runtime use apptainer`, `runtime pull`, `runtime doctor`, `--runtime apptainer`; unprivileged, study folders bound at their own paths, secrets passed through the environment.
+- **Headless commands:** `plasbench results show`, `plasbench logs` / `tail [--follow]`, `plasbench status --exit-code` and `status --all`. `open-report` now exits 2 and prints the path when no browser can be opened (no display, or `PLASBENCH_NO_BROWSER=1`).
+- **`docs/HPC.md`**, `python/hpc_env.py`, `python/run_lock_host.py`. `WORK_DIR=auto` now treats Lustre, GPFS, BeeGFS, PanFS and similar as slow file systems and prefers the scheduler's node-local scratch.
+- Fixed: the batch documentation named a non-existent `--cleanup-after-batch` option; the option is `--cleanup`.
+
 ### Added -- choose isolates by metadata
 - **Metadata filters for `plasbench run` and `report`:** `--organism` (species, genus, `E. coli` abbreviation or `Kleb*` prefix), `--date-field`, `--date-from`, `--date-to` (YYYY, YYYY-MM, YYYY-MM-DD; partial dates mean the whole period; NCBI ranges and `missing` / `not collected` forms are read), `--region`, `--country`, `--source-category`, `--source-study`, `--technology`, `--where "COLUMN OP VALUE"` (`=` `!=` `>=` `<=` `>` `<` `~` `!~` `in` `not in`; numbers and dates compared as such) and `--include-missing`. Filters are ANDed, run before `--independent-truth-only` and `--max-isolates`, drop (and count) isolates with a missing value unless `--include-missing`, and stop with per-filter counts when nothing matches. The filtered copy keeps every kept line byte-for-byte, with a header comment and a `sheet_filter.json` record; the cohort file is never changed. Fields a sheet lacks (collection date, country, host, isolation source) are read from the cohort lock, so the filters work on `public-v4`. The engine (`plasbench/sheet_filter.py`: `load_sheet`, `filter_sheet`) is reusable.
 - **`plasbench cohort-summary [--cohort NAME | --samples FILE] [--json]`:** oldest and latest of every date-like field, missing counts, and the top organisms, regions, countries, sources, studies and technologies.

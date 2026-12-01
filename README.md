@@ -497,6 +497,21 @@ From short reads complete recovery is rare, so a reassembler's CPRR can sit near
 | Isolate-weighted CPRR | Mean of per-isolate rates, so an isolate with many plasmids cannot dominate | leaderboard `cprr_isolate_mean`, `cprr_isolates` |
 | Stratified CPRR | CPRR per plasmid size band, replicon, MOB type and AMR carriage, and per reference tier | `benchmark.recovery_by_replicon.tsv` (`cprr`, `n_cprr_assessed`); `benchmark.reference_tiers.tsv` (`cprr`) |
 
+## Running on an HPC cluster (no GUI)
+
+No window, root, Docker or compute-node internet is needed. On the login node, then submit:
+
+```bash
+plasbench hpc doctor --cohort public-v1                      # what this machine offers; exit 3 lists the fixes
+plasbench hpc prestage --cohort public-v1 --dbs              # download inputs and databases
+plasbench hpc script --scheduler slurm --cohort public-v1 --batch-size 5 --plan --out v1.sbatch   # never submits by itself
+jid=$(sbatch --parsable v1.sbatch); sbatch --dependency=afterok:"$jid" v1.consolidate.sbatch
+plasbench status --study public-v1 --exit-code               # 0 clean, 1 problems, 2 running, 3 stale or pending
+plasbench results show --study public-v1                     # leaderboard as text
+```
+
+PBS and SGE (`--scheduler pbs|sge`), Apptainer, scratch, quotas, requeue and troubleshooting: [docs/HPC.md](docs/HPC.md).
+
 ## Benchmark workflow
 
 The benchmark runs as numbered stages (`scripts/run_all.sh`; run selected stages with
@@ -2558,7 +2573,7 @@ balance on and is read in file order.
 consolidated leaderboard and report. [`docs/BATCHES.md`](docs/BATCHES.md) explains plan, resume and merging results from several computers:
 
 ```bash
-plasbench run --cohort public-v4 --batch-size 1000 --cleanup-after-batch reads --all-batches   # 8 batches, then one report
+plasbench run --cohort public-v4 --batch-size 1000 --cleanup reads --all-batches   # 8 batches, then one report
 plasbench batches status --study public-v4
 plasbench batches consolidate --study public-v4 --from /other/computer/batches
 ```

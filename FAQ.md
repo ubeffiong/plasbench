@@ -777,6 +777,22 @@ Yes: the **AI help** drawer (the top-bar button, or Alt+Shift+H; it takes the pl
 **Answer.** Run `plasbench disk-usage --study NAME` to see what takes space, then `plasbench clean --study NAME --policy reads` (a dry run) and, when the plan looks right, add `--apply`. Only isolates with complete results are touched; predictions, scores, truth, contigs and the reference are never deleted; reads you staged yourself are never deleted. A later run reuses the finished results and does not download the reads again unless you ask for something that needs them. See docs/CLEANUP.md.
 **Evidence.** `plasbench/cleanup.py`, `config/storage_catalogue.tsv`, `test/test_cleanup.py`.
 
+## N. HPC clusters (no GUI)
+
+**Can PlasBench run without a window, root or Docker?** Yes. Install with `bash install.sh --no-icon --tools`, or use Apptainer
+(`plasbench runtime use apptainer`, then `plasbench runtime pull` on a login node). Results are read with `plasbench results show`. See [docs/HPC.md](docs/HPC.md).
+
+**My compute nodes have no internet. What do I do?** Run `plasbench hpc prestage --cohort NAME --dbs` on the login node, then check inside a job with
+`plasbench hpc doctor --compute --cohort NAME`. Jobs run with `--local-inputs` and `PLASBENCH_OFFLINE=1`.
+
+**How do I submit a large cohort as a job array?** `plasbench hpc script --scheduler slurm|pbs|sge --cohort NAME --batch-size N --plan` writes the array and
+the consolidate job and prints the submit commands. Nothing is submitted unless you add `--submit`.
+
+**My job hit the time limit. Is the work lost?** No. Resubmit the task (or generate with `--requeue`); finished isolates are reused.
+
+**How can a script tell whether a run succeeded?** `plasbench status --study S --exit-code`: 0 finished clean, 1 failed or finished with warnings, 2 running,
+3 stale, pending or unknown. A run that completed with failed tool runs itself still exits 0.
+
 ## Part 2. The reviewer question bank, section by section
 
 A 500-question examination bank (31 sections, grouped into Parts I-XVII, plus five foundational questions

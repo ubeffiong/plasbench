@@ -244,7 +244,9 @@ _STOP = {"all": {"summary": "Stop every PlasBench window server of this user on 
 
 ARGS = {"stop": _STOP, "issue-report": _ISSUE_REPORT, "ui-state": _UI_STATE, "run": _RUN, "report": dict(_RUN), "demo": _DEMO, "reconstruct": _RECONSTRUCT, "intake": _INTAKE, "scan-isolates": _SCAN, "runtime": _RUNTIME}
 _RUNTIME_ARG = {"summary": "Where this run's tools run: conda (the plasbench environment on this computer) or docker (a container of the PlasBench image, started for this run with your folders mounted). Empty uses the setting from Set up this computer. The choice is recorded in the study and the run manifest.",
-                "choices": {"conda": "Tools from the plasbench conda environment on this computer.", "docker": "Tools from a container of the PlasBench image; needs Docker (Set up this computer, Environment)."},
+                "choices": {"conda": "Tools from the plasbench conda environment on this computer.", "docker": "Tools from a container of the PlasBench image; needs Docker (Set up this computer, Environment).",
+                            "apptainer": "Tools from the PlasBench image through Apptainer, without root (clusters); pull it first with `plasbench runtime pull` (docs/HPC.md).",
+                            "singularity": "The same as apptainer, for clusters that still call it Singularity."},
                 "when": "Leave empty unless this study should differ from the setting."}
 ARGS["run"]["runtime"] = _RUNTIME_ARG
 ARGS["report"]["runtime"] = _RUNTIME_ARG

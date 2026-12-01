@@ -8,7 +8,7 @@
   status --exit-code | --all           scheduler-friendly status (see status_command)
 
 Everything composes existing commands (`python -m plasbench ...` in a subprocess) and reads files; nothing here changes how a run works.
-Run options other agents add (--batch-size, --batch K, --all-batches, filters, consolidate) are only written into generated commands, never implemented here.
+Batches (plasbench/batching.py, docs/BATCHES.md) and sheet filters belong to `plasbench run`; this module only writes them into commands.
 Standard library only.
 """
 from __future__ import annotations
@@ -227,7 +227,7 @@ def doctor_checks(root, *, compute=False, cohort=None, samples=None, data_dir=No
         env_ok = (base / "envs" / conda_env).is_dir() or env.get("CONDA_DEFAULT_ENV") == conda_env or (env.get("CONDA_PREFIX", "").endswith(conda_env))
     add("conda", "conda / mamba", "ok" if conda else "warn", conda or "not found", "" if conda else "install without root: bash install.sh (or `plasbench install-conda`), or `module load` a conda module; or use a container (docs/HPC.md)")
     if conda:
-        add("conda_env", f"conda environment '{conda_env}'", "ok" if env_ok else "warn", "present" if env_ok else "not found", "" if env_ok else f"create it: bash install.sh (or conda env create -f env/environment.yml -n {conda_env})")
+        add("conda_env", f"conda environment '{conda_env}'", "ok" if env_ok else "warn", "present" if env_ok else "not found", "" if env_ok else f"create it: bash install.sh (docs/HPC.md, section 1)")
     from . import apptainer_runtime as ar
     ap = ar.detect(which)
     dk = which("docker")
@@ -268,7 +268,17 @@ def doctor_checks(root, *, compute=False, cohort=None, samples=None, data_dir=No
     stale_after = rl.stale_seconds(env)
     ws = Path(dirs["WORKSPACE"])
     results_dirs = [d / "results" for d in sorted(ws.iterdir()) if d.is_dir()] if ws.is_dir() else []
+    results_dirs += sorted(ws.glob("*/batches/b*/results")) if ws.is_dir() else []
     problems = []
+    for lk in (sorted(ws.glob("*/batches/b*/.lock")) if ws.is_dir() else []):
+        try:
+            owner = json.loads(lk.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            owner = {}
+        if owner.get("host") != me:
+            problems.append(f"{lk}: batch lock held by {owner.get('host', 'unknown host')} (pid {owner.get('pid')}): delete it if that job is gone")
+        elif not rl.pid_alive(owner.get("pid")):
+            problems.append(f"{lk}: stale batch lock (taken over on the next run)")
     for rd in results_dirs:
         lock, age = rl.read(str(rd))
         if lock is None:
@@ -323,7 +333,9 @@ def _plasbench(root):
 
 def compute_command(args, data_dir):
     sel = f"--cohort {shlex.quote(args.cohort)}" if args.cohort else (f"--samples {shlex.quote(str(args.samples))}" if args.samples else "")
-    return f"PLASBENCH_OFFLINE=1 KEEP_AWAKE=0 plasbench run --local-inputs {sel} --data-dir {shlex.quote(str(data_dir))} --no-report-prompt".replace("  ", " ")
+    extra = "".join(" " + shlex.quote(a) for a in (args.run_args or []) if a != "--")
+    study = f" --study {shlex.quote(args.study)}" if args.study else ""
+    return (f"PLASBENCH_OFFLINE=1 KEEP_AWAKE=0 plasbench run --local-inputs {sel} --data-dir {shlex.quote(str(data_dir))}{study} --no-report-prompt{extra}").replace("  ", " ")
 
 
 def prestage_plan(args, root, environ=None):
@@ -350,6 +362,8 @@ def prestage_plan(args, root, environ=None):
 
 def write_prestaged(root, args, data_dir, dirs, runner_host=None):
     rows = read_sheet(sheet_path(root, args.cohort, args.samples))
+    if [a for a in (args.run_args or []) if a != "--"]:      # filtered selection: record the isolates that have a data folder
+        rows = [r for r in rows if (Path(data_dir) / r["sample_id"]).is_dir()]
     total = 0
     for r in rows:
         for dp, _dn, fn in os.walk(Path(data_dir) / r["sample_id"]):
@@ -443,6 +457,9 @@ def derive_resources(root, rows_per_task, cpus=None, mem_gb=None, time_text=None
         why.append(f"mem {mem_gb} GB: {slots} parallel assembly slot(s) x {per_gb} GB (ASSEMBLY_SLOT_GB={slot:g} + 15% + 0.5 GB) inside 85% of the allocation")
     else:
         why.append(f"mem {mem_gb} GB: given")
+        slots = max(1, min(slots, int(mem_gb * 0.85 // per_gb)))
+    job_mem = max(2, int(mem_gb * 0.85 / slots))
+    why.append(f"the run is told --parallel-samples {slots} --threads {max(1, cpus // slots)} --memory-gb {job_mem}: its own detection reads the whole node's memory")
     if time_text:
         secs = parse_time(time_text)
         why.append(f"time {time_text}: given")
@@ -453,7 +470,7 @@ def derive_resources(root, rows_per_task, cpus=None, mem_gb=None, time_text=None
             hours = MAX_HOURS
         secs = hours * 3600
         why.append(f"time {hours} h: {rows_per_task} isolate(s) / {slots} slot(s) x {MINUTES_PER_ISOLATE} min planning figure x 1.25 + 30 min (stages 0-1 are prestaged, so no download time)")
-    return cpus, int(mem_gb), secs, why
+    return cpus, int(mem_gb), secs, why, {"slots": slots, "threads": max(1, cpus // slots), "memory_gb": job_mem}
 
 
 CONDA_BLOCK = '''# conda: batch jobs have no interactive shell setup, so load conda's shell functions first.
@@ -482,13 +499,14 @@ def build_script(opts):
     root, name = str(opts["root"]), opts["name"]
     array = opts["mode"] == "array"
     n = opts["n_tasks"] if array else 1
-    cpus, mem_gb, secs, why = opts["resources"]
+    cpus, mem_gb, secs, why, per = opts["resources"]
     walltime = fmt_time(secs, s)
     q = shlex.quote
     sel = f"--cohort {q(opts['cohort'])}" if opts.get("cohort") else (f"--samples {q(str(opts['samples']))}" if opts.get("samples") else "")
     scratch_default = {"slurm": "${SLURM_TMPDIR:-${TMPDIR:-/tmp}}", "pbs": "${PBS_TMPDIR:-${TMPDIR:-/tmp}}", "sge": "${TMPDIR:-/tmp}"}[s]
     scratch = opts.get("scratch") or scratch_default
     task_var = {"slurm": "SLURM_ARRAY_TASK_ID", "pbs": "${PBS_ARRAY_INDEX:-${PBS_ARRAYID:-1}}", "sge": "SGE_TASK_ID"}[s]
+    restart_var = {"slurm": "SLURM_RESTART_COUNT", "pbs": "PBS_RESTART_COUNT", "sge": "RESTARTED"}[s]
     jid_var = {"slurm": "${SLURM_JOB_ID:-}", "pbs": "${PBS_JOBID:-}", "sge": "${JOB_ID:-}"}[s]
     mods = _safe_words(opts.get("modules"), "--modules")
     hdr = []
@@ -511,7 +529,8 @@ def build_script(opts):
         elif s == "pbs":
             h += [f"#PBS -N {jn}", f"#PBS -l select=1:ncpus={res[0]}:mem={res[1]}gb", f"#PBS -l walltime={res[2]}", "#PBS -j oe"]
             if main and array:
-                h.append(f"#PBS -J 1-{n}")
+                if n > 1:      # PBS refuses a one-element array; the script then runs batch 1
+                    h.append(f"#PBS -J 1-{n}")
             if opts.get("account"):
                 h.append(f"#PBS -A {opts['account']}")
             if opts.get("partition"):
@@ -548,16 +567,19 @@ def build_script(opts):
     ] + [f"#   {w}" for w in why]
     if array:
         lines += [f"# Array of {n} task(s): {opts.get('rows_note', '')}",
-                  "# Each task runs ONE batch in its own study, so tasks never share a results folder or a run lock.",
-                  "# Task K (1-based) runs `plasbench run --batch-size B --batch K`; the batch flags are provided by the batching feature of `plasbench run`."]
+                  "# Task K (1-based) runs batch K of the study's batch plan, in <study>/batches/bK with its own results, logs and lock (docs/BATCHES.md).",
+                  "# The plan must exist before the tasks start (`plasbench batches plan`, the first submit command) so tasks do not race to create it."]
     lines += common + exports + [""]
     if array:
-        lines += [f"K=${{{task_var}}}" if s != "pbs" else f"K={task_var}", 'STUDY="' + name + '-b$(printf \'%04d\' "$K")"']
-        batch = f" --batch-size {int(opts['batch_size'])} --batch \"$K\""
+        lines += [f"K=${{{task_var}}}" if s != "pbs" else f"K={task_var}", f'STUDY="{name}"']
+        batch = f" --batch-size {int(opts['batch_size'])} --batch \"$K\" --no-consolidate"
+        lines += [f"BATCH_LOCK={q(str(opts['workspace_dir']))}/\"$STUDY\"/batches/\"$(printf 'b%04d' \"$K\")\"/.lock",
+                  "# A requeued task owns its batch: the lock its killed predecessor left (possibly on another node) is removed.",
+                  f'if [ "${{{restart_var}:-0}}" -gt 0 ] 2>/dev/null; then rm -f "$BATCH_LOCK"; fi']
     else:
         lines += [f'STUDY="{name}"']
         batch = ""
-    cmd = f'plasbench --project-root "$PLASBENCH_DIR" run --local-inputs {sel}{data} --study "$STUDY" --threads {cpus} --no-report-prompt{batch}' + (f" {run_args}" if run_args else "")
+    cmd = f'plasbench --project-root "$PLASBENCH_DIR" run --local-inputs {sel}{data} --study "$STUDY" --threads {per["threads"]} --parallel-samples {per["slots"]} --memory-gb {per["memory_gb"]} --no-report-prompt{batch}' + (f" {run_args}" if run_args else "")
     resubmit = {"slurm": 'scontrol requeue "$SLURM_JOB_ID"', "pbs": 'qrerun "$PBS_JOBID"', "sge": 'qresub "$JOB_ID"'}[s] if opts.get("requeue") else ""
     lines += [
         'echo "[$(date +%F\\ %T)] host=$(hostname) job=' + jid_var + ' study=$STUDY"',
@@ -567,31 +589,58 @@ def build_script(opts):
         "child=",
         "on_term() {",
         '    echo "[$(date +%F\\ %T)] TERM received: stopping the run (it resumes on the next start)" >&2',
-        '    [ -n "$child" ] && kill -TERM "$child" 2>/dev/null && wait "$child"',
+        '    [ -n "$child" ] && { kill -TERM -- "-$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null; wait "$child"; }',
     ]
+    if array:
+        lines += ['    rm -f "$BATCH_LOCK"    # this task held it; the next start of the same task must not find it']
     if resubmit:
         lines += [f'    {resubmit} && echo "requeued" >&2']
     else:
         lines += ['    echo "To continue: resubmit this script (or add --requeue when generating it)." >&2']
     lines += ["    exit 143", "}", "trap on_term TERM USR1 USR2", "",
-              cmd + " &", "child=$!", 'wait "$child"', "code=$?", 'echo "[$(date +%F\\ %T)] plasbench exit code $code"', "exit $code", ""]
+              "set -m    # the run gets its own process group, so TERM reaches the tools it started too", cmd + " &", "child=$!", 'wait "$child"', "code=$?", 'echo "[$(date +%F\\ %T)] plasbench exit code $code"', "exit $code", ""]
     main = "\n".join(lines)
     # consolidate job
-    c = ["#!/bin/bash"] + header(False, "-consolidate") + ["#", "# Runs after every array task succeeded (afterok). Merges the per-batch studies into one leaderboard."] + common + exports + [""]
-    c += [f'plasbench --project-root "$PLASBENCH_DIR" consolidate {sel} --study {q(name)}' + (f" {run_args}" if run_args else ""), 'exit $?', ""]
+    c = ["#!/bin/bash"] + header(False, "-consolidate") + ["#", "# Runs after every array task succeeded (afterok). Merges the batches of the study into one leaderboard and report.",
+         "# If a task failed this job does not start: run the same command by hand for a report labelled PARTIAL."] + common + exports + [""]
+    c += [f'plasbench --project-root "$PLASBENCH_DIR" batches consolidate --study {q(name)}{data} --no-report-prompt', 'exit $?', ""]
     return {"main": main, "consolidate": "\n".join(c), "n_tasks": n}
 
 
-def submit_commands(scheduler, main_file, cons_file, array):
+def submit_commands(scheduler, main_file, cons_file, array, plan=None):
     m, c = shlex.quote(str(main_file)), shlex.quote(str(cons_file))
     if scheduler == "slurm":
-        return [f"jid=$(sbatch --parsable {m})", f'sbatch --dependency=afterok:"$jid" {c}']
-    if scheduler == "pbs":
-        return [f"jid=$(qsub {m})", f'qsub -W depend=afterok:"$jid" {c}']
-    return [f"jid=$(qsub -terse {m} | cut -d. -f1)", f'qsub -hold_jid "$jid" {c}']
+        cmds = [f"jid=$(sbatch --parsable {m})", f'sbatch --dependency=afterok:"$jid" {c}']
+    elif scheduler == "pbs":
+        cmds = [f"jid=$(qsub {m})", f'qsub -W depend=afterok:"$jid" {c}']
+    else:
+        cmds = [f"jid=$(qsub -terse {m} | cut -d. -f1)", f'qsub -hold_jid "$jid" {c}']
+    if not array:
+        return cmds[:1]
+    return ([plan] if plan else []) + cmds
 
 
-def script_command(args, root, runner=None, environ=None):
+def plan_argv(root, args, name):
+    """`plasbench batches plan` with exactly the options the array tasks pass to `run`."""
+    out = _plasbench(root) + ["batches", "plan"]
+    if args.cohort:
+        out += ["--cohort", args.cohort]
+    elif args.samples:
+        out += ["--samples", str(args.samples)]
+    out += ["--batch-size", str(args.batch_size), "--study", name]
+    if args.data_dir:
+        out += ["--data-dir", str(args.data_dir)]
+    return out + [a for a in (args.run_args or []) if a != "--"]
+
+
+def read_plan(workspace_dir, name):
+    try:
+        return json.loads((Path(workspace_dir) / name / "batches" / "plan.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def script_command(args, root, runner=None, environ=None, planner=None):
     from . import studies
     if args.array and args.single:
         print("[plasbench] ERROR: --array and --single exclude each other.", file=sys.stderr)
@@ -605,14 +654,49 @@ def script_command(args, root, runner=None, environ=None):
     if not rows and not args.n_tasks:
         print(f"[plasbench] ERROR: {sheet} has no samples or cannot be read.", file=sys.stderr)
         return 2
-    n_tasks = args.n_tasks or (math.ceil(len(rows) / args.batch_size) if mode == "array" else 1)
-    per_task = min(len(rows), args.batch_size) if (mode == "array" and rows) else max(1, len(rows))
     name = args.study or studies.default_name(cohort=args.cohort, samples=args.samples)
+    run_args = [a for a in (args.run_args or []) if a != "--"]
+    ws = Path(args.workspace) if args.workspace else Path(effective_dirs(root, environ)["WORKSPACE"])
+    plan_cmd, note = None, ""
+    n_tasks, per_task = 1, max(1, len(rows))
+    if mode == "array":
+        argv = plan_argv(root, args, name)
+        plan = read_plan(ws, name)
+        if plan is None and args.plan:
+            plan_env = dict(os.environ if environ is None else environ, PLASBENCH_WORKSPACE=str(ws))
+            run = planner or (lambda cmd, env: subprocess.run(cmd, env=env, check=False).returncode)
+            code = run(argv, plan_env)
+            if code != 0:
+                print(f"[plasbench] ERROR: `batches plan` failed (exit {code}); no script was written.", file=sys.stderr)
+                return code
+            plan = read_plan(ws, name)
+        if plan is not None:
+            if plan.get("batch_size") != args.batch_size:
+                print(f"[plasbench] ERROR: study {name} already has a plan with batch size {plan.get('batch_size')}, not {args.batch_size}. Use that size, another --study, "
+                      "or re-plan with `plasbench batches plan ... --replan`.", file=sys.stderr)
+                return 2
+            n_tasks = int(plan["n_batches"])
+            per_task = min(args.batch_size, int(plan["source"]["rows"]))
+            note = f"from the batch plan of study {name}: {plan['source']['rows']} isolate(s) / batch size {args.batch_size}"
+        else:
+            n_tasks = args.n_tasks or math.ceil(len(rows) / args.batch_size)
+            per_task = min(len(rows), args.batch_size) or args.batch_size
+            note = f"{len(rows)} row(s) of {sheet.name} / batch size {args.batch_size}"
+            if run_args:
+                note += " (UNFILTERED sheet: run filters can make fewer batches; use --plan or --n-tasks)"
+                print("[plasbench] note: the task count ignores the run flags after `--`; add --plan (writes the batch plan and counts exactly) or --n-tasks N.")
+            plan_cmd = " ".join(shlex.quote(x) for x in ["plasbench"] + argv[3:])
+            if args.workspace:
+                plan_cmd = f"PLASBENCH_WORKSPACE={shlex.quote(str(ws))} " + plan_cmd
+        if args.n_tasks:
+            n_tasks, note = args.n_tasks, note + f"; task count set by --n-tasks {args.n_tasks}"
+        if n_tasks < 1:
+            print("[plasbench] ERROR: nothing to run.", file=sys.stderr)
+            return 2
     try:
         opts = dict(scheduler=args.scheduler, root=Path(root).resolve(), name=name, cohort=args.cohort, samples=args.samples, batch_size=args.batch_size, mode=mode, n_tasks=n_tasks,
                     run_args=args.run_args, account=args.account, partition=args.partition, modules=args.modules, conda_env=args.conda_env, scratch=args.scratch,
-                    requeue=args.requeue, workspace=args.workspace, data_dir=args.data_dir, sge_pe=args.sge_pe,
-                    rows_note=f"{len(rows)} sample row(s) in {sheet.name} / batch size {args.batch_size} (computed from the UNFILTERED sheet; pass --n-tasks N if run filters shrink it)",
+                    requeue=args.requeue, workspace=args.workspace, workspace_dir=ws.resolve(), data_dir=args.data_dir, sge_pe=args.sge_pe, rows_note=note,
                     resources=derive_resources(root, per_task, args.cpus, args.mem_gb, args.time, environ))
         out = build_script(opts)
     except ValueError as exc:
@@ -622,12 +706,10 @@ def script_command(args, root, runner=None, environ=None):
     cons_file = main_file.with_name(main_file.stem + ".consolidate" + main_file.suffix)
     main_file.write_text(out["main"], encoding="utf-8", newline="\n")
     print(f"[plasbench] wrote {main_file} ({out['n_tasks']} task(s))")
-    cmds = submit_commands(args.scheduler, main_file, cons_file, mode == "array")
+    cmds = submit_commands(args.scheduler, main_file, cons_file, mode == "array", plan_cmd)
     if mode == "array":
         cons_file.write_text(out["consolidate"], encoding="utf-8", newline="\n")
         print(f"[plasbench] wrote {cons_file} (runs after all tasks succeed)")
-    else:
-        cmds = cmds[:1]
     print("[plasbench] Submit with:")
     for c in cmds:
         print("  " + c)
@@ -737,7 +819,18 @@ def _event_line(line):
 
 def logs_command(root, args, out=print, sleep=time.sleep, max_polls=None):
     rd = resolve_results_dir(root, args.study, args.results_dir)
-    path = (rd / "run_events.jsonl") if args.events else (rd.parent / "logs" / "run.latest.log")
+    log_dir = rd.parent / "logs"
+    batches = rd.parent / "batches"
+    if args.batch:
+        rd = batches / f"b{args.batch:04d}" / "results"
+        log_dir = rd.parent / "logs"
+    elif (batches / "plan.json").is_file():       # batched study: the batch whose log changed last
+        logs = [p for p in batches.glob("b*/logs/run.latest.log") if p.exists()]
+        if logs:
+            newest = max(logs, key=lambda p: p.stat().st_mtime)
+            log_dir, rd = newest.parent, newest.parent.parent / "results"
+            out(f"[plasbench] batched study: showing {newest.parent.parent.name} (choose another with --batch K)")
+    path = (rd / "run_events.jsonl") if args.events else (log_dir / "run.latest.log")
     fmt = _event_line if args.events else (lambda s: s)
     lines = tail_lines(path, args.lines)
     if lines is None:
@@ -772,6 +865,29 @@ def logs_command(root, args, out=print, sleep=time.sleep, max_polls=None):
     return 0
 
 
+def batch_outcome(results_dir):
+    """(code, word, state) for a study that was run in batches (<study>/batches), or None for an ordinary one. Same exit codes as run_outcome."""
+    from . import batching
+    batches = Path(results_dir).parent / "batches"
+    if not (batches / "plan.json").is_file():
+        batches = Path(results_dir) / "batches"
+    info = batching.status(batches)
+    if not info.get("plan"):
+        return None
+    states = [b["state"] for b in info["batches"]]
+    count = ", ".join(f"{states.count(x)} {x}" for x in sorted(set(states)))
+    if "running" in states:
+        return 2, f"batches: {count}", "running"
+    if any(x in ("failed", "partial") for x in states):
+        return 1, f"batches: {count}", "finished with problems" if "pending" not in states else "stopped"
+    if all(x == "done" for x in states):
+        merged = (info.get("consolidated") or {})
+        if merged and not merged.get("partial"):
+            return 0, f"batches: {count}; consolidated", "finished"
+        return 3, f"batches: {count}; not consolidated yet (plasbench batches consolidate)", "unconsolidated"
+    return 3, f"batches: {count}", "interrupted" if "interrupted" in states else "pending"
+
+
 def run_outcome(root, results_dir, summary):
     """(exit code, word) for `status --exit-code`: 0 finished clean, 1 failed or finished with warnings, 2 running, 3 stale or unknown."""
     rs = _py(root, "run_status")
@@ -787,7 +903,8 @@ def run_outcome(root, results_dir, summary):
     status_rows = _tsv(Path(results_dir) / "tool_status.tsv") or []
     failed_tools = [r for r in status_rows if r.get("status") not in ("completed", "skipped")]
     if state == "finished":
-        if problems or failed_tools or (summary.get("assembly_failures") or {}).get("failed"):
+        marked = os.path.exists(os.path.join(str(results_dir), ".completed_with_warnings"))
+        if marked or problems or failed_tools or (summary.get("assembly_failures") or {}).get("failed"):
             return 1, "finished with warnings or failures"
         return 0, "finished"
     if "stage_stopped" in names or bad_exit:
@@ -803,9 +920,13 @@ def status_command(args, root, out=print):
         for s in studies.list_studies(root):
             rd = Path(s["path"]) / "results"
             summ = rs.summarize(str(rd), log_dir=str(Path(s["path"]) / "logs"))
-            code, word = run_outcome(root, rd, summ)
+            batched = batch_outcome(rd)
+            if batched:
+                code, word, state = batched
+            else:
+                (code, word), state = run_outcome(root, rd, summ), summ.get("state")
             codes.append(code)
-            rows.append({"study": s["name"], "state": summ.get("state"), "stage": summ.get("stage") or "", "outcome": word, "code": code})
+            rows.append({"study": s["name"], "state": state, "stage": summ.get("stage") or "", "outcome": word, "code": code})
         if getattr(args, "json", False):
             out(json.dumps(rows, indent=2))
         else:
@@ -815,12 +936,18 @@ def status_command(args, root, out=print):
         return 2 if 2 in codes else 1 if 1 in codes else 3 if 3 in codes else 0
     rd = resolve_results_dir(root, getattr(args, "study", None), getattr(args, "results_dir", None))
     summ = rs.summarize(str(rd), log_dir=str(rd.parent / "logs"))
-    code, word = run_outcome(root, rd, summ)
+    batched = batch_outcome(rd)
+    code, word = batched[:2] if batched else run_outcome(root, rd, summ)
     if getattr(args, "json", False):
         summ["exit_code"], summ["outcome"] = code, word
         out(json.dumps(summ, indent=2, default=str))
     else:
-        out(rs.render(summ, args.command == "diagnose"))
+        if not batched:
+            out(rs.render(summ, args.command == "diagnose"))
+        else:
+            from . import batching
+            batches = rd.parent / "batches" if (rd.parent / "batches" / "plan.json").is_file() else rd / "batches"
+            out(batching.format_status(batching.status(batches)))
         out(f"exit code {code}: {word}")
     return code
 
@@ -852,6 +979,7 @@ def register(sub):
     s.add_argument("--scheduler", required=True, choices=SCHEDULERS)
     _selection(s)
     s.add_argument("--batch-size", type=int, metavar="N", help="Isolates per array task (array mode).")
+    s.add_argument("--plan", action="store_true", help="Array mode: write the batch plan now (`plasbench batches plan`) and count tasks from it (exact with run filters).")
     s.add_argument("--n-tasks", type=int, help="Override the task count (when run filters change the number of rows).")
     s.add_argument("--array", action="store_true", help="One array task per batch (default when --batch-size is given).")
     s.add_argument("--single", action="store_true", help="One job for the whole selection.")
@@ -876,6 +1004,7 @@ def register(sub):
         l.add_argument("-n", "--lines", type=int, default=40)
         l.add_argument("--follow", "-f", action="store_true", help="Keep printing new lines (Ctrl+C to stop).")
         l.add_argument("--events", action="store_true", help="Show run_events.jsonl instead of the console log.")
+        l.add_argument("--batch", type=int, metavar="K", help="In a batched study, batch K (default: the batch whose log changed last).")
     g = r.add_mutually_exclusive_group()
     g.add_argument("--study"); g.add_argument("--results-dir", type=Path)
     r.add_argument("--tool-status", action="store_true", help="Also list per-tool run status.")

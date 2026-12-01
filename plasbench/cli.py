@@ -2165,7 +2165,7 @@ def main(argv=None):
     else:
         # Where the tools run is decided first: the study record and the run manifest say it (an explicit --runtime wins over PLASBENCH_RUNTIME).
         os.environ["PLASBENCH_RUNTIME_EFFECTIVE"] = chosen_runtime(args, root)
-        if os.environ["PLASBENCH_RUNTIME_EFFECTIVE"] == "docker" and args.write_script:
+        if os.environ["PLASBENCH_RUNTIME_EFFECTIVE"] in ("docker", "apptainer") and args.write_script:
             parser.error("--write-script writes a script for the conda environment on this computer; use it with --runtime conda (a Docker run is started by plasbench itself)")
         if args.cohort:
             from . import sheetcheck

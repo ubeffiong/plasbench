@@ -161,6 +161,21 @@ with tempfile.TemporaryDirectory() as tmp:
     r = subprocess.run([sys.executable, "-I", os.path.join(PY, "hpc_env.py"), "bogus"], capture_output=True, text=True)
     check("cli unknown word is exit 2", r.returncode == 2)
 
+# ---- python/work_dir.py knows cluster file systems and prefers the scheduler's node-local folder
+import work_dir  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    for kind in ("lustre", "gpfs", "beegfs", "panfs"):
+        check(f"work_dir: {kind} is slow", work_dir.is_slow(kind))
+    old = {k: os.environ.pop(k, None) for k in ("SLURM_TMPDIR", "PBS_TMPDIR", "PLASBENCH_FORCE_FS_TYPE")}
+    try:
+        os.environ["SLURM_TMPDIR"] = tmp
+        got = work_dir.resolve("auto", "/proj/data", "s1", home="/home/u", mounts=[("/", "ext4"), ("/proj", "lustre")])
+        check("work_dir auto on lustre uses SLURM_TMPDIR", got["scratch"] and got["dir"].startswith(tmp), got)
+    finally:
+        os.environ.pop("SLURM_TMPDIR", None)
+        os.environ.update({k: v for k, v in old.items() if v is not None})
+
 # ---- the lock decision matrix
 alive = lambda pid: pid == "100"  # noqa: E731
 me = "node1"
