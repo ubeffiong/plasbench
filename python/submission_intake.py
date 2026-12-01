@@ -134,8 +134,7 @@ def record_rejection(archive, source, reason):
     folder = Path(archive) / "rejected" / digest
     if not folder.exists():
         folder.mkdir(parents=True)
-        (folder / "record.json").write_text(json.dumps({"source_name": Path(source).name, "source_sha256": digest, "reason": reason[:4000]}, indent=2) + "\n",
-                                            encoding="utf-8", newline="\n")
+        (folder / "record.json").write_bytes((json.dumps({"source_name": Path(source).name, "source_sha256": digest, "reason": reason[:4000]}, indent=2) + "\n").encode("utf-8"))
         states.change(folder, "rejected", "intake", reason[:500] or "refused")
     return folder
 
@@ -245,8 +244,8 @@ def ingest(source, panel_path, archive, trust_history=False, actor="intake"):
                 raise BundleError("the bundle changed while it was being read; try again")
             now = datetime.now(timezone.utc).isoformat(timespec="seconds")
             (staging / "validation.json").write_bytes((json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-            (staging / "intake.json").write_text(json.dumps({"state": "ingested", "digest": digest, "ingested_at": now, "files": sorted(files),
-                                                             "output_digests": [d for _n, d in outputs]}, indent=2) + "\n", encoding="utf-8", newline="\n")
+            (staging / "intake.json").write_bytes((json.dumps({"state": "ingested", "digest": digest, "ingested_at": now, "files": sorted(files),
+                                                             "output_digests": [d for _n, d in outputs]}, indent=2) + "\n").encode("utf-8"))
             final = archive / relative
             final.parent.mkdir(parents=True, exist_ok=True)
             if final.exists():
@@ -326,8 +325,7 @@ def prepare(manifest_path, panel_path, out):
     cohort = (ROOT / panel["cohort_sheet"]).read_text(encoding="utf-8-sig").splitlines()
     lines = [line for line in cohort if line.strip() and not line.lstrip().startswith("#")]
     column = lines[0].split("\t").index("sample_id")
-    (results / "sheet.tsv").write_text("\n".join([lines[0]] + [line for line in lines[1:] if line.split("\t")[column] in runnable]) + "\n",
-                                   encoding="utf-8", newline="\n")
+    (results / "sheet.tsv").write_bytes(("\n".join([lines[0]] + [line for line in lines[1:] if line.split("\t")[column] in runnable]) + "\n").encode("utf-8"))
     # A tool the registry does not know is declared from the panel, so stage 5 scores its bins when the panel's task is binning.
     registry_path = ROOT / "config" / "tool_capabilities.tsv"
     text = registry_path.read_text(encoding="utf-8").rstrip("\n")

@@ -196,12 +196,12 @@ echo "SKIPPED CHECKS: $SKIPPED (each is a test that did not run in this environm
 # matches are not held against REQUIRE_NO_SKIPS=1, so CI can fail on every other skip (a missing node, browser, minimap2 or demo) without listing the rest.
 UNEXPECTED="$SKIPPED"
 if [ -n "${REQUIRE_NO_SKIPS_EXCEPT:-}" ]; then
-    UNEXPECTED="$(grep -E '^[[:space:]]*(SKIP|SKIPPED|skip)([: ]|$)' "$RUN_LOG" | grep -c -v -E "$REQUIRE_NO_SKIPS_EXCEPT" || true)"
+    UNEXPECTED="$(grep -E '^[[:space:]]*(SKIP|SKIPPED|skip)([: ]|$)' "$RUN_LOG" | grep -v '^SKIPPED CHECKS' | grep -c -v -E "$REQUIRE_NO_SKIPS_EXCEPT" || true)"
     echo "SKIPPED CHECKS not covered by REQUIRE_NO_SKIPS_EXCEPT: $UNEXPECTED"
 fi
 if [ "${REQUIRE_NO_SKIPS:-0}" = "1" ] && [ "$UNEXPECTED" != "0" ]; then
     echo "REQUIRE_NO_SKIPS=1 and $UNEXPECTED unexpected check(s) were skipped:"
-    grep -E '^[[:space:]]*(SKIP|SKIPPED|skip)([: ]|$)' "$RUN_LOG" | { if [ -n "${REQUIRE_NO_SKIPS_EXCEPT:-}" ]; then grep -v -E "$REQUIRE_NO_SKIPS_EXCEPT"; else cat; fi; } || true
+    grep -E '^[[:space:]]*(SKIP|SKIPPED|skip)([: ]|$)' "$RUN_LOG" | grep -v '^SKIPPED CHECKS' | { if [ -n "${REQUIRE_NO_SKIPS_EXCEPT:-}" ]; then grep -v -E "$REQUIRE_NO_SKIPS_EXCEPT"; else cat; fi; } || true
     exit 1
 fi
 echo "ALL PLASBENCH TESTS PASSED"

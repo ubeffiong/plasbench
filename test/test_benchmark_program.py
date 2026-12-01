@@ -435,11 +435,15 @@ with tempfile.TemporaryDirectory() as temporary:
             item.chmod(0o644)
 
 print("supported Python versions")
-import re as _re
-newer = _re.compile(r"\.write_text\([^\n]*\bnewline=|ignore_cleanup_errors=")
-offenders = [p.relative_to(ROOT).as_posix() for folder in ("python", "plasbench", "test") for p in (ROOT / folder).rglob("*.py")
-             if p.name != "test_benchmark_program.py" and any(newer.search(line.split("  # ")[0]) for line in p.read_text(encoding="utf-8", errors="replace").splitlines()
-                                                               if not line.lstrip().startswith(("#", '"""')) and "needs Python 3.10" not in line)]
+import ast as _ast
+offenders = []
+for folder in ("python", "plasbench", "test"):
+    for path in (ROOT / folder).rglob("*.py"):
+        for node in _ast.walk(_ast.parse(path.read_text(encoding="utf-8", errors="replace"))):
+            if isinstance(node, _ast.Call):
+                name, keywords = getattr(node.func, "attr", getattr(node.func, "id", "")), {k.arg for k in node.keywords}
+                if (name == "write_text" and "newline" in keywords) or "ignore_cleanup_errors" in keywords:
+                    offenders.append(f"{path.relative_to(ROOT).as_posix()}:{node.lineno}")
 check("no code uses arguments Python 3.9 lacks (write_text newline=, ignore_cleanup_errors)", not offenders, offenders)
 runner = (ROOT / "test" / "run_tests.sh").read_text(encoding="utf-8")
 python_list = next(line for line in runner.splitlines() if line.startswith("for test in "))
