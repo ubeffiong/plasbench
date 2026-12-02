@@ -1,0 +1,66 @@
+{
+  "adapter_exit": 0,
+  "adapter_outputs": {
+    "pred_mob_recon.bins.tsv": {
+      "bytes": 42,
+      "sha256": "203daf74b95eb1d3d0891f7852d9b91098b7515e241ee18e1cc170b1b6c6a934"
+    },
+    "pred_mob_recon.plasmid.fasta": {
+      "bytes": 4413,
+      "sha256": "2701a4481ded6b575cacc978f2cb8dd470b1b4aded95027b1bae05c4fde54205"
+    }
+  },
+  "database": {
+    "declared": "MOB-suite database (checksum-gated download)",
+    "mob_suite": {
+      "available": true,
+      "file_count": 44,
+      "identity_kind": "relative-path-size-mtime inventory; not content-hashed",
+      "identity_sha256": "f1a1062d4400e001148568dd1e598a21d60908734a98e7818942f608af5047be",
+      "path": "/home/runner/work/plasbench/plasbench/work/mob-db-store/mob_suite"
+    },
+    "platon": null,
+    "source_archive_evidence": {
+      "label": "MOB-suite database",
+      "observed_sha256": "531f2124269b13e6fe59d0b01936276b5a47c0c0eebbc787f710cd376f77d3cd",
+      "registered_verification": true,
+      "verified": true
+    }
+  },
+  "duration_seconds": "11",
+  "evidence_type": "real_tool_run",
+  "fixture": {
+    "assembly_path": "fixture.fasta",
+    "assembly_sha256": "2d6aed656794577332720ffaac5352c56ba5cf34e3a173869fbc1aa705b33aeb",
+    "reads_sha256": []
+  },
+  "measured": {
+    "expected_min_recovered": 0.9,
+    "expected_min_share": 0.9,
+    "plasmid_recovered": 1.0,
+    "plasmid_share": 1.0,
+    "standard": "accuracy"
+  },
+  "observed_at": "2026-12-02T23:37:59.216389+00:00",
+  "plasbench_revision": "473c9fd3f66c86a8036020e1d8310c795b8dbabd",
+  "problems": "",
+  "runtime": {
+    "container_digest": null,
+    "container_image": null,
+    "explicit_environment_lock_sha256": "0aa06e35191b1f1cacfc95f4ef709a0edb6b082ab29e2467c572fcdeea0eb743",
+    "platform": "linux",
+    "python": "3.10.14"
+  },
+  "schema_version": "1.0",
+  "status": "pass",
+  "tool_exit": 0,
+  "tool_id": "mob_recon",
+  "tool_version": "mob_recon 3.1.9",
+  "validation_checks": [
+    "real process exit",
+    "adapter output presence",
+    "output naming and bins structure",
+    "fixture recovery guard"
+  ],
+  "validation_tier": "real_tool_run_passed"
+}

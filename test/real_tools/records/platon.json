@@ -1,0 +1,67 @@
+{
+  "adapter_exit": 0,
+  "adapter_outputs": {
+    "pred_platon.bins.tsv": {
+      "bytes": 37,
+      "sha256": "be73dbf8005b1446e579b7e1ab37ad7aa65cc1bc5ef4bdd5838bd1140eb216d8"
+    },
+    "pred_platon.plasmid.fasta": {
+      "bytes": 4372,
+      "sha256": "cb037b63e8b8db8946fedfdf467812676420c12f8e33176240d0b73e69213ce9"
+    }
+  },
+  "database": {
+    "declared": "/home/runner/work/plasbench/plasbench/platon_db/db",
+    "mob_suite": null,
+    "platon": {
+      "available": true,
+      "file_count": 31,
+      "identity_kind": "relative-path-size-mtime inventory; not content-hashed",
+      "identity_sha256": "3d0463bddb1fe021188c8ba9e4056db52cce48c944d6089ab3300a9cdaa6b2b0",
+      "path": "/home/runner/work/plasbench/plasbench/platon_db/db"
+    },
+    "source_archive_evidence": {
+      "label": "Platon database",
+      "observed_sha256": "68e6875b4a75fe156aa694e6baf1634c91f6b254e7945a6b56906d021edfeb9f",
+      "registered_sha256": "68e6875b4a75fe156aa694e6baf1634c91f6b254e7945a6b56906d021edfeb9f",
+      "status": "pinned",
+      "verified": true
+    }
+  },
+  "duration_seconds": "25",
+  "evidence_type": "real_tool_run",
+  "fixture": {
+    "assembly_path": "fixture.fasta",
+    "assembly_sha256": "2d6aed656794577332720ffaac5352c56ba5cf34e3a173869fbc1aa705b33aeb",
+    "reads_sha256": []
+  },
+  "measured": {
+    "expected_min_recovered": 0.9,
+    "expected_min_share": 0.9,
+    "plasmid_recovered": 1.0,
+    "plasmid_share": 1.0,
+    "standard": "accuracy"
+  },
+  "observed_at": "2026-12-02T23:14:30.513327+00:00",
+  "plasbench_revision": "9475822b0e0ca0348f7d544a65fc3b1f0b8fa746",
+  "problems": "",
+  "runtime": {
+    "container_digest": null,
+    "container_image": null,
+    "explicit_environment_lock_sha256": "370518956c622fad43eb752b41d6dd00ba37d84dfee3e718d54e2497ac20a08e",
+    "platform": "linux",
+    "python": "3.10.22"
+  },
+  "schema_version": "1.0",
+  "status": "pass",
+  "tool_exit": 0,
+  "tool_id": "platon",
+  "tool_version": "platon 1.8",
+  "validation_checks": [
+    "real process exit",
+    "adapter output presence",
+    "output naming and bins structure",
+    "fixture recovery guard"
+  ],
+  "validation_tier": "real_tool_run_passed"
+}

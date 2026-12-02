@@ -65,6 +65,16 @@ jobs:
           curl -fsS "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=${ACCESSION}&rettype=fasta&retmode=text" -o work/fixture.fasta
           head -c 1 work/fixture.fasta | grep -q '>' || { echo "the fetched file is not FASTA"; exit 1; }
           grep -c '>' work/fixture.fasta
+      - name: Remove the database the conda package fetched itself
+        if: matrix.tool == 'mob_recon'
+        shell: micromamba-shell {0}
+        run: |
+          # The mob_suite conda package runs mob_init when it is installed and downloads its database from a mirror WITHOUT checking a digest. env/download_mobsuite_db.sh
+          # skips a database that is already present, so the pinned, verified download never ran and the record could not say the archive was verified (release 0.6.0-rc1).
+          # Emptying the folder makes the next step fetch the pinned archive, check its SHA-256 and write download_provenance.jsonl, which the record reads.
+          DBDIR="$(python -c 'import os, mob_suite; print(os.path.join(os.path.dirname(mob_suite.__file__), "databases"))')"
+          echo "emptying $DBDIR"
+          find "$DBDIR" -mindepth 1 -delete
       - name: MOB-suite database
         if: matrix.tool == 'mob_recon'
         shell: micromamba-shell {0}
