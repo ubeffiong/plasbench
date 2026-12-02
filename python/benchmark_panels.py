@@ -8,7 +8,6 @@ in this repository: use an access-controlled evaluation service instead.
 """
 import argparse
 import csv
-import hashlib
 import json
 import re
 import sys

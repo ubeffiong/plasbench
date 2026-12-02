@@ -77,6 +77,18 @@ def number(value):
         return None
 
 
+def finite_number(value):
+    """float(value), or None when it is missing, not numeric, NaN or infinite."""
+    result = number(value)
+    return result if result is not None and math.isfinite(result) else None
+
+
+def non_nan_number(value):
+    """float(value), or None when it is missing, not numeric or NaN (an infinity is kept)."""
+    result = number(value)
+    return result if result is not None and result == result else None
+
+
 # The version of the scoring rules, separate from the software version. Raise the major number when a change can alter a registered score or rank;
 # raise the minor number when columns are added. docs/SCORING_CHANGES.md records each step.
 SCORING_VERSION = "2.0"

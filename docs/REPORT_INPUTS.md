@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (146 files)
+## Per run (results folder top level) (151 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -262,6 +262,11 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.stats_validation.tsv` | simulate_validation.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `stats-validation` |
 | `benchmark.accuracy.masked.tsv` | mask_accuracy.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `accuracy-dimension` |
 | `benchmark.scoring_spec.md` | report_scoring_spec.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.published_comparison.html` | compare_published.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `learn-published` |
+| `benchmark.assembler_sensitivity.html` | assembler_sensitivity.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `learn-stability` |
+| `benchmark.candidate_features.tsv` | build_candidate_quality_dataset.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `isolate-difficulty` |
+| `benchmark.candidate_labels.tsv` | build_candidate_quality_dataset.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | none |
+| `benchmark.candidate_dataset.card.json` | build_candidate_quality_dataset.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | none |
 
 ## Figure sections from branches that are not merged yet
 

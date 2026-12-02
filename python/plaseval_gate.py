@@ -102,12 +102,7 @@ def original_bestmatch(src, python, pred, truth, timeout):
     return (overall, "ok") if overall else (None, "failed: no Overall lines")
 
 
-def number(value):
-    try:
-        x = float(value)
-    except (TypeError, ValueError):
-        return None
-    return x if x == x else None
+from plasbench_common import non_nan_number as number  # noqa: E402
 
 
 def compare_pair(src, python, pred, truth, ours, alpha, timeout, tolerance, max_calls=10000000):

@@ -34,7 +34,6 @@ same-isolate reference has none. This is a limit of the design, not an omission.
 Descriptive only. It never changes scores.tsv or any ranking. Standard library only.
 """
 import argparse
-import csv
 import os
 import re
 import sys
@@ -137,7 +136,6 @@ def analyse(truth, paf, min_length, min_identity, min_mapq, min_qcov):
     return summary, regions
 
 
-from plasbench_common import fmt_cell as fmt  # noqa: E402
 
 
 from plasbench_common import append_tsv_rows as append_rows  # noqa: E402

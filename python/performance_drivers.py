@@ -61,12 +61,7 @@ from plasbench_common import tsv_reader  # noqa: E402
 read_tsv = tsv_reader(missing=None)
 
 
-def fnum(value):
-    try:
-        out = float(value)
-    except (TypeError, ValueError):
-        return None
-    return out if math.isfinite(out) else None
+from plasbench_common import finite_number as fnum  # noqa: E402
 
 
 def solve(matrix, vector):

@@ -178,21 +178,22 @@ def configured_data_dir(root):
     CLI commands that manage input FASTQs (notably init-local) in the same
     storage location without evaluating arbitrary shell content in Python.
     """
-    configured = os.environ.get("DATA_DIR") or os.environ.get("PLASBENCH_DATA_DIR")
-    if configured:
-        return Path(configured).expanduser()
+    local = {}
     settings = root / "config" / "local.env"
     if settings.is_file():
         for line in settings.read_text(encoding="utf-8").splitlines():
-            if line.startswith("export PLASBENCH_DATA_DIR="):
-                value = line.split("=", 1)[1].strip()
+            match = re.match(r"^(?:export\s+)?(DATA_DIR|PLASBENCH_DATA_DIR)=(.*)$", line.strip())
+            if match and match.group(1) not in local:
                 try:
-                    values = shlex.split(value)
+                    values = shlex.split(match.group(2).strip())
                 except ValueError:
-                    break
+                    continue
                 if len(values) == 1:
                     # install.sh writes values such as "$HOME/plasbench-data" (shlex does not expand variables): expand them as the Bash configuration does
-                    return Path(_expand_vars(values[0])).expanduser()
+                    local[match.group(1)] = _expand_vars(values[0])
+    configured = roots.data_dir_value(os.environ, local)
+    if configured:
+        return Path(configured).expanduser()
     return root / "data"
 
 

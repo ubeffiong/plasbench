@@ -23,7 +23,6 @@ what this run will actually fetch.
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import os
 import sys

@@ -8,7 +8,6 @@ audit trail required before publishing a cohort release.
 """
 
 import argparse
-import csv
 import os
 import re
 import time

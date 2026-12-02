@@ -37,7 +37,6 @@ Standard library only; NCBI is called with NCBI_API_KEY / NCBI_EMAIL if set.
 
 import argparse
 import concurrent.futures
-import csv
 import json
 import os
 import sys
@@ -82,11 +81,7 @@ def grade(value, limits):
     return "pass"
 
 
-def number(text):
-    try:
-        return float(text)
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as number  # noqa: E402
 
 
 def run_estimates(run, genome_size):

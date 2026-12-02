@@ -1473,7 +1473,7 @@ def main():
     default_registry = Path(__file__).resolve().parent.parent / "config" / "tool_capabilities.tsv"
     design = hd.Design(args.sample_sheet, args.capabilities or (str(default_registry) if default_registry.is_file() else None), args.truth_provenance, args.clonal_groups,
                        args.headline_max_tier, args.min_species_clusters, args.headline_min_clusters,
-                       "independent,partially_independent,dependent,unknown" if args.headline_reference_independence == "any" else args.headline_independence)
+                       hd.independence_setting(args.headline_independence, args.headline_reference_independence))
     all_rows = rows
     selection = design.headline_selection(rows, allow_fallback=args.allow_primary_fallback)
     rows, reference_basis = selection.rows, selection.basis

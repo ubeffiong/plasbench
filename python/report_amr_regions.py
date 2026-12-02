@@ -23,7 +23,6 @@ channel: placement is a mark shape and is also written in each tooltip and in th
 
 Called from build_html_report.py: inject(page, results_dir, data_dir). Standard library only.
 """
-import csv
 import html
 import math
 import os

@@ -12,7 +12,6 @@ Exit status: 0 accepted, 3 rejected (2 is argparse's wrong-option status).
 """
 import argparse
 import csv
-import hashlib
 import json
 import re
 import sys

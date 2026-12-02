@@ -161,13 +161,7 @@ def column(cid, label, track="", task=""):
     return {"id": cid, "label": label, "track": track, "task": task}
 
 
-def num(value):
-    """float or None (a blank, a word or a non-finite number is not a value)."""
-    try:
-        x = float(value)
-    except (TypeError, ValueError):
-        return None
-    return x if math.isfinite(x) else None
+from plasbench_common import finite_number as num  # noqa: E402
 
 
 _NUM = re.compile(r"\s*[-+]?(\d[\d,]*\.?\d*|\.\d+)([eE][-+]?\d+)?\s*%?\s*$")

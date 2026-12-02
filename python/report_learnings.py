@@ -14,7 +14,6 @@ Sections (always present; a missing table says "Not run" and why, never silence)
 
 Called once from build_html_report.py: `inject(page, results_dir, scores_path)`. Standard library only.
 """
-import csv
 import html
 import os
 from collections import defaultdict

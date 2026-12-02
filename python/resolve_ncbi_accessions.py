@@ -32,7 +32,6 @@ Usage:
 """
 
 import argparse
-import csv
 import os
 import time
 from pathlib import Path

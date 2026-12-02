@@ -56,11 +56,7 @@ def species_of(organism):
     return species_name(organism, brackets=False)
 
 
-def number(text):
-    try:
-        return float(text)
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as number  # noqa: E402
 
 
 def sha256_file(path):

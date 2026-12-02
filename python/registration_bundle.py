@@ -24,8 +24,6 @@ Exit 0 when nothing blocks, 3 when something does (the bundle is still written w
 """
 
 import argparse
-import csv
-import hashlib
 import json
 import os
 import subprocess

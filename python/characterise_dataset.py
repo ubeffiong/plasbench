@@ -66,11 +66,7 @@ def read_rows(path):
         return []
 
 
-def number(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as number  # noqa: E402
 
 
 def worst(values):

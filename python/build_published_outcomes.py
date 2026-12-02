@@ -24,7 +24,6 @@ Needs openpyxl (only to read the workbooks; the comparison itself needs only the
 """
 import argparse
 import csv
-import hashlib
 import json
 import os
 import sys
@@ -58,11 +57,7 @@ def biosample_map(candidates_file):
     return {r["paper_identifier"]: r["biosample"] for r in read_tsv(os.path.join(CAND, candidates_file)) if r.get("biosample")}
 
 
-def fnum(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as fnum  # noqa: E402
 
 
 def fmt(value):

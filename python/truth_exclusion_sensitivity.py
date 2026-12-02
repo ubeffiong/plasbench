@@ -138,11 +138,7 @@ def build(rank_rows, overlap_rows, label_rows, primary_scheme="ncbi"):
     return rows
 
 
-def _num(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as _num  # noqa: E402
 
 
 def score_bins_once(results_dir, truth, sample, tool, settings):

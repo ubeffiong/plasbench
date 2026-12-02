@@ -175,7 +175,6 @@ def ngoc(features, blocks_by_seq, circular, min_cov):
     return len(pairs), conserved, sum(1 for p in projections.values() if p)
 
 
-from plasbench_common import fmt_cell as fmt  # noqa: E402
 
 
 from plasbench_common import append_tsv_rows as append_rows  # noqa: E402

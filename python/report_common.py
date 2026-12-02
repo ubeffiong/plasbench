@@ -12,7 +12,6 @@ report_common.py -- shared building blocks for the report modules added in the H
 
 Standard library only.
 """
-import csv
 import html
 import json
 import os
@@ -75,12 +74,7 @@ def read_json(path):
         return None
 
 
-def number(value):
-    """float or None for blank / non-numeric text (a blank is undefined, never zero)."""
-    try:
-        return float(value) if value not in (None, "") else None
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as number  # noqa: E402
 
 
 def mean(values):

@@ -32,7 +32,7 @@ FAILURES = []
 # Readers that still carry their own comment filter (they return a tuple, read .gz, or wrap other logic), and identical helper bodies of 5 or more lines
 # shared by two modules. Lower these when you fold one; raising one needs a reason in review.
 MAX_HAND_ROLLED_COMMENT_READERS = 50
-MAX_IDENTICAL_HELPERS_5_LINES = 19
+MAX_IDENTICAL_HELPERS_5_LINES = 15
 
 
 def check(label, good, detail=""):

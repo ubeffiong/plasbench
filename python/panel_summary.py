@@ -4,7 +4,6 @@
 Used by the report (python/build_html_report.py) and the baseline snapshots (python/panel_baseline.py), so both state the same numbers.
 Nothing here defines a metric: values are read from the run's scores.tsv. A sample without a value is counted, never filled in.
 """
-import csv
 from pathlib import Path
 
 # task -> (label, how the per-isolate value is read from a scores.tsv row)

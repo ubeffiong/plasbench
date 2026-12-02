@@ -35,7 +35,6 @@ standard", "Species balance") explains the rules; in short:
 Standard library only.
 """
 
-import csv
 import statistics
 from collections import defaultdict, namedtuple
 from pathlib import Path
@@ -110,6 +109,18 @@ EVALUATION_TASKS = tuple(TASKS)
 evaluation_task = registry_task
 PRIMARY_INDEPENDENCE = ("independent",)
 SENSITIVITY_INDEPENDENCE = ("independent", "partially_independent")
+
+
+def independence_setting(headline_independence=None, reference_independence=None):
+    """The one reading of HEADLINE_INDEPENDENCE and the older HEADLINE_REFERENCE_INDEPENDENCE as the comma list Design accepts.
+
+    'any' in the older two-valued setting accepts every independence class; otherwise the list (default: the primary class only) stands, and 'independent' there leaves it in force.
+    The leaderboard, the post-hoc analyses (run_inputs) and the reference evidence audit all read the setting through this, so they cannot disagree about which references count.
+    """
+    if (reference_independence or "").strip() == "any":
+        return ",".join(INDEPENDENCE)
+    return (headline_independence or "").strip() or ",".join(PRIMARY_INDEPENDENCE)
+
 PRIMARY_AVAILABLE = "available"
 PRIMARY_UNAVAILABLE = "unavailable"
 PRIMARY_FALLBACK = "fallback_allowed"

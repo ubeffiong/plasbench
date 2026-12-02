@@ -15,7 +15,6 @@ All three are descriptive. Colour is never the only channel: statuses are words,
 every mark has a tooltip. A section whose table is missing says it was not run and why, never stays silent. Called from
 build_html_report.py: `inject(page, results_dir)`. Standard library only.
 """
-import csv
 import html
 import math
 import os
@@ -88,12 +87,7 @@ from plasbench_common import tsv_reader  # noqa: E402
 read_tsv = tsv_reader(missing=None, empty_is_missing=True)
 
 
-def number(value):
-    try:
-        x = float(value)
-    except (TypeError, ValueError):
-        return None
-    return x if x == x else None
+from plasbench_common import non_nan_number as number  # noqa: E402
 
 
 def mean(values):

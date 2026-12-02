@@ -32,6 +32,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from . import __version__
 from . import server_state, windowlife
+from . import roots as _roots
 from . import ai_help, cohort_info, fsutil, ghops, ghsignin, jobrunner, jobs_labels, loadcache, netgate, runfolders, runprogress, ui_help, ui_schema
 from .gitops import GitError   # a refused git action is the user's error (400), not the server's
 from .terminal import Terminal, TerminalError
@@ -494,7 +495,7 @@ class Project:
     def path_setting(self, key: str, default_rel: str) -> Path:
         value = self.setting(key, "")
         if key == "DATA_DIR":
-            value = os.environ.get("DATA_DIR") or self.local_env().get("PLASBENCH_DATA_DIR") or self.local_env().get("DATA_DIR") or ""
+            value = _roots.data_dir_value(os.environ, self.local_env())
         return Path(value).expanduser() if value else self.root / default_rel
 
     # -- tools ------------------------------------------------------------------------------------------------
