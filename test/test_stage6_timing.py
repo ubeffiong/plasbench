@@ -51,6 +51,26 @@ with tempfile.TemporaryDirectory() as tmp:
     check("the failing call keeps its exit status and records it", "caught 3" in done.stdout and lines[2].split("\t")[2] == "3", (done.stdout, lines))
     check("arguments reach the real interpreter unchanged", (tmp / "args.log").read_text(encoding="utf-8").splitlines()[0] == "args: /x/python/alpha.py --flag a b", (tmp / "args.log").read_text())
     check("a background job's call is recorded too", lines[3].startswith("gamma.py\t"))
+
+    # a script whose listed input is absent is skipped, recorded and not started; with the input present it runs
+    table = tmp / "inputs.tsv"
+    table.write_text("# comment\nscript\trequires\twhy\nneeds_input.py\tin_a.tsv;in_b.tsv\tit reads them\n", encoding="utf-8")
+    (tmp / "args.log").write_text("", encoding="utf-8")
+    (tmp / "in_a.tsv").write_text("x\n", encoding="utf-8")
+    skip = tmp / "skip.sh"
+    skip.write_bytes(("RESULTS_DIR='%s'\nSTAGE6_INPUTS_FILE='%s'\n%s\n" % (tmp.as_posix(), table.as_posix(), block.group(0))
+                      + 'python3 /x/python/needs_input.py && echo "returned 0"\n'
+                      + ': > "$RESULTS_DIR/in_b.tsv"; python3 /x/python/needs_input.py\n'
+                      + 'echo x > "$RESULTS_DIR/in_b.tsv"; python3 /x/python/needs_input.py\n'
+                      + 'python3 /x/python/other.py\n').encode("utf-8"))
+    done = subprocess.run([BASH, str(skip)], capture_output=True, text=True,
+                          env=dict(os.environ, PATH=f"{(tmp / 'bin').as_posix()}{os.pathsep}{os.environ['PATH']}", ARGS_LOG=str(tmp / "args.log")))
+    rows = (tmp / "benchmark.stage6_timing.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    check("a script with a missing or empty input is skipped and returns 0", "returned 0" in done.stdout and rows[:2] == ["needs_input.py\t0\tskipped"] * 2, (done.stdout, rows))
+    check("the skip says which input and why", "skipped needs_input.py: needs in_b.tsv (it reads them)" in done.stderr, done.stderr)
+    check("with every input present it runs, and an unlisted script always runs", [r.split("\t")[0] + ":" + r.split("\t")[2] for r in rows[2:]] == ["needs_input.py:0", "other.py:0"], rows)
+    check("a skipped script was never started", (tmp / "args.log").read_text(encoding="utf-8").count("needs_input.py") == 1, (tmp / "args.log").read_text())
+
 check("the stage reports its slowest scripts and registers the file", "Slowest scripts of this stage" in stage and "benchmark.stage6_timing.tsv" in (ROOT / "config" / "report_inputs.tsv").read_text(encoding="utf-8"))
 
 if FAILURES:

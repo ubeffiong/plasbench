@@ -1,0 +1,5 @@
+# Stage 6 scripts that are skipped, with the reason recorded, when an input they need was not produced (scripts/stage6_timing.sh). Without this each one still starts Python (about
+# 3 s) only to find the input absent and fail or write nothing. A script is listed ONLY when it was checked to do nothing useful (or to fail with "missing or empty") without that input;
+# never list one that writes an empty table the report expects. Columns: script; requires (files in the results folder, separated by ;, every one non-empty); why.
+script	requires	why
+truth_exclusion_sensitivity.py	benchmark.rank_robustness.tsv	exits with "rank_robustness is missing or empty" when the rank-robustness table was not written
