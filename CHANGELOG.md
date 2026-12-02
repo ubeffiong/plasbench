@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- ISEScan is opt-in; stage 6 skips scripts with absent inputs
+- `ANNOTATE_WITH_ISESCAN` now defaults to `0` (it was 99% of reference annotation time and no score depends on it); `RUN_PROFILE=thorough` or `ANNOTATE_WITH_ISESCAN=1` turns it on. The other annotation callers are unchanged.
+- `config/stage6_inputs.tsv`: a stage-6 script whose required input is absent is skipped and recorded `skipped` in `benchmark.stage6_timing.tsv`.
+- The offline demo records stage timing, disk use and a run manifest; `config/manifest_contract.tsv` (append-only) is checked by `validate_outputs.py`; the report gains a performance-profile drawing; `test/golden/demo_leaderboard_core.tsv` pins the demo leaderboard.
+
 ### Added -- batches cannot repeat an isolate
 - `plasbench run --batch-size` / `batches plan` refuse a sheet that lists a `sample_id` twice or leaves one empty, and `batches status` (and its `--json`) checks the batch sheets on disk: every isolate in exactly one batch, no sheet missing or edited.
 
