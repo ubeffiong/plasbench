@@ -30,6 +30,9 @@ history is lost, only the numbering is cleaner. See
 - Fixed: a duplicated `profile` entry in `plasbench/ui_help.py`, a redefined import in `plasbench/cli.py` and `python/bin_agreement.py`.
 - New tests: scorer properties on 250 random isolates (renaming, order, splitting, strand, monotonicity), a 500-isolate scale guard, silent-handler ratchet, release supply chain, table contracts, registration bundle, stage timing, headline sweep, decision summary.
 - `CODE_OF_CONDUCT.md` and `codemeta.json` added.
+### Claims and CI fixes
+- README: each task is ranked on its own endpoint (classification: base F1; binning: length-weighted binning F1; reassembly: isolate-level CPRR); the "F1 ranks the tools" wording is gone. The title and package description no longer say "Reproducible, Evidence-Calibrated"; the protocol is described as self-frozen, not externally registered; tool counts say integrated, not evaluated. `test/test_review_documentation.py` guards these claims.
+- `test/test_platon_db_download.sh` supplies its own checksum registry (`PLASBENCH_DOWNLOAD_CHECKSUMS`) and also proves a wrong-checksum archive is refused; `test/test_docker_runtime_e2e.py` has a configurable engine time budget (`PLASBENCH_E2E_ENGINE_BUDGET`, 90 s in CI) and retries a failed build once.
 
 ### Output checks, release safety and documentation
 

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use PlasBench, please cite the software release and its benchmark cohort."
-title: "PlasBench: A Reproducible, Evidence-Calibrated Benchmarking Framework for Plasmid Reconstruction Tools"
+title: "PlasBench: A Benchmarking Framework for Plasmid Reconstruction Tools"
 authors:
   - family-names: "Effiong"
     given-names: "Ubokobong"
