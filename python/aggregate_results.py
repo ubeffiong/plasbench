@@ -43,7 +43,7 @@ import tool_configuration
 # Resampling primitives (resampling.py); re-exported because validate_recommendations.py
 # and the tests import bootstrap_ci / paired_permutation_pvalue from this module.
 from resampling import (  # noqa: E402,F401
-    bootstrap_ci, paired_permutation_pvalue, resampling_units, interval as resampling_interval, INTERVAL_METHOD, DOMINANT_STUDY_SHARE, exact_mean as fast_mean, permutation_method, permutation_floor, MIN_CLUSTERS_CI,
+    bootstrap_ci, paired_permutation_pvalue, resampling_units, interval as resampling_interval, INTERVAL_METHOD, DOMINANT_STUDY_SHARE, exact_mean as fast_mean, permutation_method, permutation_floor, MIN_CLUSTERS_CI, MIN_SPECIES_CLUSTERS,
 )
 
 # Depth-ladder ids are "<parent>__<depth>x"; used only when a sheet has lost its
@@ -1408,7 +1408,7 @@ def main():
                          "--headline-independence in force. HEADLINE_REFERENCE_INDEPENDENCE sets it.")
     ap.add_argument("--headline-min-clusters", type=int, default=int(os.environ.get("HEADLINE_MIN_CLUSTERS", MIN_CLUSTERS_CI)),
                     help="independent clusters the references in the headline tiers must come from for the primary analysis to be available (default 5, the interval minimum; HEADLINE_MIN_CLUSTERS).")
-    ap.add_argument("--min-species-clusters", type=int, default=20,
+    ap.add_argument("--min-species-clusters", type=int, default=MIN_SPECIES_CLUSTERS,
                     help="independent clusters a species needs to enter the species-balanced headline.")
     ap.add_argument("--resource-failures", choices=("score-zero", "exclude"), default="score-zero",
                     help="how a run killed by a timeout or out-of-memory (exit code 124/137) is ranked. "

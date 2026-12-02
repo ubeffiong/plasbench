@@ -106,10 +106,9 @@ def _tokens(text):
     return text.replace("_", " ") + " ; " + re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", text).replace("_", " ")
 
 
-def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return list(csv.DictReader(lines, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_rows = tsv_reader()
 
 
 def assembly_info(data_dir, sample):

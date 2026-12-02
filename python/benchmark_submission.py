@@ -55,12 +55,7 @@ class Issues(list):
         self.records.append({"code": code, "message": message, "fix": submission_help.fix_for(code)})
 
 
-def sha256(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+from plasbench_common import sha256 as sha256  # noqa: E402
 
 
 def _check_table(path, delimiter):

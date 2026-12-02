@@ -136,8 +136,7 @@ def row_value(row, metric, ranking=None):
     return (track, task, used, row["tool"]), value
 
 
-def fmt(value):
-    return "" if value is None else (f"{value:.6f}" if isinstance(value, float) else str(value))
+from plasbench_common import fmt_cell as fmt  # noqa: E402
 
 
 def main():

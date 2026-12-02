@@ -29,6 +29,7 @@ if HERE not in sys.path:
 import report_common as rc  # noqa: E402
 import report_fig_profile as prof  # noqa: E402
 import report_svg as sv  # noqa: E402
+from plasbench_common import FINE_SIZE_BAND_EDGES, SIZE_BAND_LAST, size_band as shared_size_band, species_name  # noqa: E402
 
 SECTION_ID = "fig-decision"
 TITLE = "Choosing a tool: differences, trade-offs, failures and evidence"
@@ -40,7 +41,8 @@ WIDTH = 640
 GOOD, BAD, NEUTRAL, GRID = "#0072B2", "#D55E00", "#8a8f98", "#d9ded9"
 MIN_CELL = 5
 # Four classes, so that "small" (under 20 kb, the class short-read tools and long-read references both lose) is the first two and the registered 10 kb and 50 kb cuts are kept.
-SIZE_BANDS = (("<10kb", 0, 10_000), ("10-20kb", 10_000, 20_000), ("20-50kb", 20_000, 50_000), (">50kb", 50_000, float("inf")))
+_LOWS = (0,) + tuple(upper for upper, _ in FINE_SIZE_BAND_EDGES)
+SIZE_BANDS = tuple((name, low, high) for (_, name), low, high in zip(FINE_SIZE_BAND_EDGES + ((float("inf"), SIZE_BAND_LAST),), _LOWS, _LOWS[1:] + (float("inf"),)))
 OUTCOMES = (("perfect", "perfect", "#009E73"), ("fragmented", "fragmented", "#E69F00"), ("merged", "merged", "#CC79A7"),
             ("fragmented_and_merged", "fragmented and merged", "#9A8700"), ("partial", "partial", "#56B4E9"), ("missed", "missed", "#D55E00"))
 EVIDENCE_FIELDS = ("assembly_technology", "circularity_evidence", "read_support", "replicon_evidence", "structural_integrity", "independent_validation")
@@ -51,8 +53,7 @@ def num(value):
 
 
 def species_of(organism):
-    words = (organism or "").replace("[", "").replace("]", "").split()
-    return " ".join(words[:2]) if len(words) >= 2 else (words[0] if words else "")
+    return species_name(organism)
 
 
 def shade(share):
@@ -186,10 +187,7 @@ def pareto_numbers(rows):
 # 3 -- where each tool fails ---------------------------------------------------------------------------------------------------------------
 
 def size_band(length):
-    for name, low, high in SIZE_BANDS:
-        if low <= length < high:
-            return name
-    return SIZE_BANDS[-1][0]
+    return shared_size_band(length, FINE_SIZE_BAND_EDGES)
 
 
 MIN_ISOLATES_FOR_INTERVAL = 5     # the same floor as a bootstrap interval of the leaderboard (resampling.MIN_CLUSTERS_CI)

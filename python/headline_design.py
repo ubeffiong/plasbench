@@ -49,7 +49,7 @@ from truth_provenance import independence as derive_independence, reference_grou
 from resampling import (  # noqa: E402,F401
     exact_mean, macro_mean, resampling_units, stratified_bootstrap, stratified_permutation, ratio_bootstrap,
 )
-from resampling import interval as resampling_interval, interval_method_used, dominant_share, INTERVAL_METHOD  # noqa: E402,F401
+from resampling import interval as resampling_interval, interval_method_used, dominant_share, INTERVAL_METHOD, MIN_SPECIES_CLUSTERS  # noqa: E402,F401
 
 TASK_CLASSIFICATION = "classification"
 TASK_BINNING = "binning_reconstruction"
@@ -89,19 +89,19 @@ def ranking_metric(track, task):
 
 
 def read_rows(path):
+    """Rows of a sheet or registry (comments skipped; [] when absent), with a user tool's registry rows merged in."""
     if not path or not Path(path).is_file():
         return []
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        rows = list(csv.DictReader(lines, delimiter="\t"))
-    from plasbench_common import with_user_tools
-    return with_user_tools(path, rows)   # user tools join the built-in capability registry
+    from plasbench_common import read_tsv_rows, with_user_tools
+    return with_user_tools(path, read_tsv_rows(path))
+
+
+from plasbench_common import species_name  # noqa: E402
 
 
 def normalise_species(organism):
     """'Salmonella enterica subsp. enterica serovar X' -> 'Salmonella enterica'."""
-    words = (organism or "").replace("[", "").replace("]", "").split()
-    return " ".join(words[:2]) if len(words) >= 2 else (words[0] if words else "")
+    return species_name(organism)
 
 
 # names the second-review branch used for the same concepts: the three tasks are tool_capabilities.EVALUATION_TASKS (binning_reconstruction, sequence_reassembly, classification)
@@ -120,7 +120,7 @@ class Design:
     """Everything the headline needs to know about samples and tools."""
 
     def __init__(self, sample_sheet=None, capabilities=None, provenance=None, clonal_groups=None,
-                 max_tier=2, min_species_clusters=20, min_primary_clusters=1, independence=PRIMARY_INDEPENDENCE, reference_independence=None):
+                 max_tier=2, min_species_clusters=MIN_SPECIES_CLUSTERS, min_primary_clusters=1, independence=PRIMARY_INDEPENDENCE, reference_independence=None):
         self.max_tier = int(max_tier)
         if reference_independence is not None:   # the older two-valued form: 'any' accepts every class, 'independent' the primary class
             if reference_independence not in ("independent", "any"):

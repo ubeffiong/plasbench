@@ -4,8 +4,9 @@ import argparse, csv
 from collections import Counter
 from pathlib import Path
 
-def rows(path):
-    with open(path, newline="", encoding="utf-8") as h: return list(csv.DictReader(h, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+rows = tsv_reader(comments=False)
 def write(path, data, fields):
     with open(path, "w", newline="", encoding="utf-8") as h:
         w=csv.DictWriter(h, fieldnames=fields, delimiter="\t", extrasaction="ignore"); w.writeheader(); w.writerows(data)

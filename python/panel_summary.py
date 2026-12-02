@@ -16,12 +16,9 @@ HEADLINES = {
 FAILURE_STATES = ("failed", "skipped", "not_applicable")
 
 
-def read_rows(path):
-    path = Path(path)
-    if not path.is_file() or not path.stat().st_size:
-        return []
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_rows = tsv_reader(missing=list, empty_is_missing=True)
 
 
 def value_of(row, task):

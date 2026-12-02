@@ -36,11 +36,9 @@ EVAL_FIELDS = ["warning", "n_evaluated", "n_fired", "n_failed", "n_fired_and_fai
 WARNING_FIELDS = ["sample", "warning", "fired", "validity_limit_applies"]
 
 
-def read_tsv(path):
-    if not path or not os.path.isfile(path):
-        return []
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(comments=False, missing=list)
 
 
 def warnings_from_cohort_qc(rows, samples):

@@ -101,11 +101,9 @@ REGRET_FIELDS = ["profile", "sample", "held_out_study", "organism", "recommended
 from plasbench_common import number  # noqa: E402,F401
 
 
-def read_tsv(path):
-    if not path or not os.path.isfile(path):
-        return []
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.lstrip().startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(missing=list)
 
 
 def ranks(means):
@@ -236,9 +234,11 @@ def distance(a, b, scale, missing_penalty=None):
     return math.sqrt(total / (len(shared) + one_sided))
 
 
+from plasbench_common import species_name  # noqa: E402
+
+
 def species_of(organism):
-    words = (organism or "").replace("[", "").replace("]", "").split()
-    return " ".join(words[:2]) if len(words) >= 2 and words[0] != "not_recorded" else ""
+    return species_name(organism, single_word=False, unrecorded=True)
 
 
 def taxonomy_levels(sample, train, organism, gram, taxonomy):

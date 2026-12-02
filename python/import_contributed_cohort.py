@@ -74,8 +74,11 @@ def read_tsv(path):
         return list(csv.DictReader(lines, delimiter="\t"))
 
 
+from plasbench_common import species_name  # noqa: E402
+
+
 def species_of(organism):
-    return " ".join((organism or "").split()[:2])
+    return species_name(organism, brackets=False)
 
 
 def slug(text):

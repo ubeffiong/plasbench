@@ -13,6 +13,7 @@ import csv
 import datetime as dt
 import gzip
 import hashlib
+import math
 import os
 import shutil
 import sys
@@ -104,6 +105,110 @@ def read_tsv(path):
         return []
     with open(path, newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
+
+
+RAISE = object()   # read_tsv_rows(missing=RAISE): a missing file is an error, not an empty table
+
+
+def tsv_data_lines(handle, comments=True):
+    """The lines of an open TSV without blank lines and, when comments, without lines whose first non-blank character is '#'."""
+    if comments:
+        return (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
+    return (line for line in handle if line.strip())
+
+
+def read_tsv_rows(path, comments=True, missing=RAISE, empty_is_missing=False, encoding="utf-8-sig"):
+    """Rows of a TSV as dicts. The one reader of comment-bearing config and sheet tables.
+
+    comments          skip blank lines and '#' comment lines (the rule every config table and cohort sheet follows).
+    missing           what to return when the path is empty or not a file: RAISE (default) lets open() raise; a callable (list) is called, anything else is returned as is.
+    empty_is_missing  a zero-byte file counts as missing too.
+    encoding          utf-8-sig, so a byte-order mark never becomes part of the first column name.
+    """
+    if missing is not RAISE and (not path or not os.path.isfile(path) or (empty_is_missing and os.path.getsize(path) == 0)):
+        return missing() if callable(missing) else missing
+    with open(path, newline="", encoding=encoding) as handle:
+        return list(csv.DictReader(tsv_data_lines(handle, comments), delimiter="\t"))
+
+
+def tsv_reader(**options):
+    """A one-argument reader bound to read_tsv_rows options: read_tsv = tsv_reader(missing=None)."""
+    def reader(path):
+        return read_tsv_rows(path, **options)
+    return reader
+
+
+# --- organism names ----------------------------------------------------------
+
+def species_name(organism, single_word=True, empty="", unrecorded=False, brackets=True):
+    """'[Clostridium] difficile 630' -> 'Clostridium difficile': the first two words with square brackets removed.
+
+    The one species normalisation of the repository (headline design, panel cards, study groups, decision figures, cohort builders).
+    single_word=False gives `empty` for a one-word name (a genus alone is not a species); a blank name gives `empty`, and so does 'not_recorded...' when unrecorded=True.
+    brackets=False keeps '[Genus]' as written: the cohort builders (import, resolve, balanced_order) use it so a panel rebuilt from a locked sheet selects the same rows as before.
+    """
+    text = organism or ""
+    words = (text.replace("[", "").replace("]", "") if brackets else text).split()
+    if not words or (unrecorded and words[0] == "not_recorded") or (not single_word and len(words) < 2):
+        return empty
+    return " ".join(words[:2])
+
+
+# --- size bands --------------------------------------------------------------
+# The registered plasmid size bands (upper bounds in bp; the rest is the last band). The stratified recovery table and the complementarity table use these;
+# the decision figures split the middle band at 20 kb (FINE_SIZE_BAND_EDGES) so "small" can mean under 20 kb without changing the registered table.
+SIZE_BAND_EDGES = ((10_000, "<10kb"), (50_000, "10-50kb"))
+SIZE_BAND_LAST = ">50kb"
+FINE_SIZE_BAND_EDGES = ((10_000, "<10kb"), (20_000, "10-20kb"), (50_000, "20-50kb"))
+
+
+def size_band(length, edges=SIZE_BAND_EDGES, last=SIZE_BAND_LAST):
+    """The band name of a length in bp: the first band whose upper bound it is below."""
+    for upper, name in edges:
+        if length < upper:
+            return name
+    return last
+
+
+# --- small numeric and table helpers -----------------------------------------
+
+def fmt_cell(value):
+    """A table cell: blank for None, six decimals for a float, str() otherwise."""
+    return "" if value is None else (f"{value:.6f}" if isinstance(value, float) else str(value))
+
+
+def append_tsv_rows(path, fields, rows, fmt=fmt_cell):
+    """Append dict rows to a TSV (LF line ends), writing the header first when the file is new or empty."""
+    new = not os.path.exists(path) or os.path.getsize(path) == 0
+    with open(path, "a", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n")
+        if new:
+            writer.writeheader()
+        for row in rows:
+            writer.writerow({k: fmt(row.get(k)) for k in fields})
+
+
+def linear_quantile(values, fraction):
+    """Linear-interpolated quantile of a non-empty list."""
+    ordered = sorted(values)
+    position = fraction * (len(ordered) - 1)
+    low = int(position)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+
+
+WILSON_Z = 1.959963984540054
+
+
+def wilson_interval(successes, n, z=WILSON_Z):
+    """The Wilson score interval [low, high] of a proportion, or None for n = 0."""
+    if not n:
+        return None
+    p = successes / n
+    d = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / d
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [max(0.0, centre - half), min(1.0, centre + half)]
 
 
 # --- intervals ---------------------------------------------------------------

@@ -31,7 +31,7 @@ def main():
         print("stratification")
         check("band edges: 29.9 -> <30x, 30 -> 30-59x, 99.9 -> 60-99x, 100 -> 100-199x, 200 -> >=200x, None -> not recorded",
               [ff.depth_band(x) for x in (29.9, 30, 99.9, 100, 200, None)] == ["<30x", "30-59x", "60-99x", "100-199x", ">=200x", ff.NOT_REC])
-        check("plasmid size bands: 9999 -> <10kb, 10000 and 50000 -> 10-50kb, 50001 -> >50kb", [ff.size_band(x) for x in (9999, 10000, 50000, 50001)] == ["<10kb", "10-50kb", "10-50kb", ">50kb"])
+        check("plasmid size bands are the registered ones (plasbench_common.size_band): 9999 -> <10kb, 10000 and 49999 -> 10-50kb, 50000 and 50001 -> >50kb", [ff.size_band(x) for x in (9999, 10000, 49999, 50000, 50001)] == ["<10kb", "10-50kb", "10-50kb", ">50kb", ">50kb"])
         check("plasmid count bands", [ff.count_band(x) for x in (1, 2, 3, 4)] == ["1", "2-3", "2-3", "4+"])
         sp = next(s for s in iso["strata"] if s["k"] == "species")
         check("species values are sorted", sp["vals"] == ["Escherichia coli", "Klebsiella pneumoniae"], sp["vals"])

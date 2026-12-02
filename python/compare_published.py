@@ -35,11 +35,9 @@ SUMMARY_COLUMNS = ["study", "metric", "tool", "published_tool", "stratum", "n_pa
                    "mean_difference", "mean_abs_difference", "correlation", "share_within_tolerance", "tolerance", "comparability", "verdict"]
 
 
-def read_tsv(path):
-    if not path or not os.path.isfile(path):
-        return None
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter=TAB))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(missing=None)
 
 
 def fnum(value):

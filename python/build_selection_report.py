@@ -49,8 +49,11 @@ def read_tsv(path):
         return list(csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
 
 
+from plasbench_common import species_name  # noqa: E402
+
+
 def species_of(organism):
-    return " ".join((organism or "").split()[:2])
+    return species_name(organism, brackets=False)
 
 
 def number(text):

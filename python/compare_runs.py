@@ -112,8 +112,7 @@ def summarise(pairs):
     return rows
 
 
-def fmt(value):
-    return "" if value is None else (f"{value:.6f}" if isinstance(value, float) else str(value))
+from plasbench_common import fmt_cell as fmt  # noqa: E402
 
 
 def write(path, fields, rows):

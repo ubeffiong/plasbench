@@ -30,12 +30,9 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
-def read_tsv(path):
-    """Rows of a tab-separated file, or None when it is absent (so callers can say 'Not run'), skipping # comments."""
-    if not path or not os.path.isfile(path):
-        return None
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(missing=None)
 
 
 CONTIG_NOT_COMPARABLE = ("Contig-level F1 counts the assembly's contigs (or their bases) that could be labelled plasmid or chromosome, and leaves out contigs that are ambiguous, "

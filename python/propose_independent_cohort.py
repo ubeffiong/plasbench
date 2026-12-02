@@ -23,9 +23,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+from plasbench_common import species_name  # noqa: E402
+from resampling import MIN_SPECIES_CLUSTERS  # noqa: E402
+
+
 def species_of(organism):
-    words = (organism or "").replace("[", "").replace("]", "").split()
-    return " ".join(words[:2])
+    return species_name(organism)
 
 
 def read_sheet(path):
@@ -42,7 +45,7 @@ def order_key(row):
     return hashlib.sha256((row.get("sample_id") or "").encode()).hexdigest()
 
 
-def propose(rows, per_study=2, min_studies=20):
+def propose(rows, per_study=2, min_studies=MIN_SPECIES_CLUSTERS):
     """(chosen rows, {species: studies}) : species with at least `min_studies` studies among the independent isolates, up to `per_study` per study."""
     pool = [r for r in rows if independent(r) and (r.get("bioproject") or "").strip()]
     studies = defaultdict(set)
@@ -64,7 +67,7 @@ def main(argv=None):
     parser.add_argument("--sheet", default=str(ROOT / "cohorts" / "public-v4.tsv"))
     parser.add_argument("--out", default=str(ROOT / "cohorts" / "proposed-independent-v1.tsv"))
     parser.add_argument("--per-study", type=int, default=2)
-    parser.add_argument("--min-studies", type=int, default=20)
+    parser.add_argument("--min-studies", type=int, default=MIN_SPECIES_CLUSTERS)
     args = parser.parse_args(argv)
     rows = read_sheet(args.sheet)
     chosen, species = propose(rows, args.per_study, args.min_studies)

@@ -27,13 +27,9 @@ REGISTRY = os.path.join(HERE, "..", "config", "tool_capabilities.tsv")
 Run = namedtuple("Run", "rows raw failed design selection sheet_rows results_dir")
 
 
-def read_table(path):
-    """Rows of a TSV as dicts; [] when the file is absent. Comment and blank lines are skipped."""
-    if not path or not os.path.isfile(path):
-        return []
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return list(csv.DictReader(lines, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_table = tsv_reader(missing=list)
 
 
 def write_table(path, fields, rows):
@@ -68,7 +64,7 @@ def add_arguments(parser):
     parser.add_argument("--headline-max-tier", type=int, default=int(os.environ.get("HEADLINE_MAX_REFERENCE_TIER", "2") or 2))
     parser.add_argument("--headline-independence", default=os.environ.get("HEADLINE_INDEPENDENCE", "independent"))
     parser.add_argument("--headline-min-clusters", type=int, default=int(os.environ.get("HEADLINE_MIN_CLUSTERS", "5") or 5))
-    parser.add_argument("--min-species-clusters", type=int, default=int(os.environ.get("MIN_SPECIES_CLUSTERS", "20") or 20))
+    parser.add_argument("--min-species-clusters", type=int, default=int(os.environ.get("MIN_SPECIES_CLUSTERS", "") or hd.MIN_SPECIES_CLUSTERS))
     parser.add_argument("--resource-failures", choices=("score-zero", "exclude"),
                         default=os.environ.get("RESOURCE_FAILURES", "score-zero") or "score-zero")
 

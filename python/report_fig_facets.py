@@ -40,6 +40,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import report_common as rc  # noqa: E402
+from plasbench_common import SIZE_BAND_EDGES, SIZE_BAND_LAST, size_band as shared_size_band  # noqa: E402
 
 SID = "fig-facets"
 TITLE = "Performance across conditions: tools by stratum"
@@ -51,7 +52,7 @@ SYNTHETIC_NOTE = "The bundled demo data are synthetic and tiny: the panels demon
 
 DEPTH_ORDER = ["<30x", "30-59x", "60-99x", "100-199x", ">=200x"]
 CONTENT_ORDER = ["<10 kb", "10-100 kb", ">100 kb"]
-SIZE_ORDER = ["<10kb", "10-50kb", ">50kb"]
+SIZE_ORDER = [name for _, name in SIZE_BAND_EDGES] + [SIZE_BAND_LAST]
 COUNT_ORDER = ["1", "2-3", "4+"]
 TIER_NAME = {"1": "Tier 1", "2": "Tier 2", "3": "Tier 3 (provisional)"}
 TIER_ORDER = ["Tier 1", "Tier 2", "Tier 3 (provisional)"]
@@ -75,14 +76,7 @@ UNIT_WORD = {"isolate": "isolate", "plasmid": "plasmid"}
 
 
 # ------------------------------------------------------------------------------------------------ small helpers
-def wilson(c, n):
-    if not n:
-        return None
-    p = c / n
-    d = 1 + Z * Z / n
-    centre = (p + Z * Z / (2 * n)) / d
-    half = Z * math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n)) / d
-    return [max(0.0, centre - half), min(1.0, centre + half)]
+from plasbench_common import wilson_interval as wilson  # noqa: E402
 
 
 def depth_band(x):
@@ -100,7 +94,7 @@ def content_band(bp):
 def size_band(bp):
     if bp is None:
         return NOT_REC
-    return SIZE_ORDER[0] if bp < 10000 else SIZE_ORDER[1] if bp <= 50000 else SIZE_ORDER[2]
+    return shared_size_band(bp)
 
 
 def count_band(n):

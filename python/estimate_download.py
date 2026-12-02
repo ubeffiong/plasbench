@@ -45,11 +45,9 @@ def human(num_bytes: float) -> str:
     return f"{num_bytes:.1f} TB"
 
 
-def read_rows(path: Path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        stream = (line for line in handle
-                  if line.strip() and not line.lstrip().startswith("#"))
-        return list(csv.DictReader(stream, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_rows = tsv_reader()
 
 
 def lock_bases(sheet: Path) -> dict:

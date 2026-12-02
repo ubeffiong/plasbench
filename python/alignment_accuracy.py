@@ -137,18 +137,10 @@ def analyse(truth, paf, min_length, min_identity, min_mapq, min_qcov):
     return summary, regions
 
 
-def fmt(value):
-    return "" if value is None else (f"{value:.6f}" if isinstance(value, float) else str(value))
+from plasbench_common import fmt_cell as fmt  # noqa: E402
 
 
-def append_rows(path, fields, rows):
-    new = not os.path.exists(path) or os.path.getsize(path) == 0
-    with open(path, "a", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n")
-        if new:
-            writer.writeheader()
-        for row in rows:
-            writer.writerow({k: fmt(row.get(k)) for k in fields})
+from plasbench_common import append_tsv_rows as append_rows  # noqa: E402
 
 
 def main():

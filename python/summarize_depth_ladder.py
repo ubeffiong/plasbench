@@ -13,9 +13,9 @@ METRICS = ("precision", "recall", "f1", "plasmid_recall")
 COLORS = ("#006d77", "#e76f51", "#457b9d", "#7b2cbf", "#588157", "#bc6c25")
 
 
-def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(comments=False)
 
 
 def number(value, label):

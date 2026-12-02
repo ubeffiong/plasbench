@@ -76,9 +76,9 @@ def fasta_stats(path):
     return lengths, (100.0 * gc / acgt if acgt else 0.0)
 
 
-def _read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+_read_tsv = tsv_reader(comments=False)
 
 
 def _int(value):

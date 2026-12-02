@@ -104,14 +104,7 @@ def jitter(items):
     return out
 
 
-def wilson(c, n):
-    if not n:
-        return None
-    p = c / n
-    d = 1 + Z * Z / n
-    centre = (p + Z * Z / (2 * n)) / d
-    half = Z * math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n)) / d
-    return [max(0.0, centre - half), min(1.0, centre + half)]
+from plasbench_common import wilson_interval as wilson  # noqa: E402
 
 
 def newcombe(c1, n1, c2, n2):

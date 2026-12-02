@@ -51,11 +51,9 @@ def classify(coverage, identity, known_coverage, known_identity, related_coverag
     return "novel"
 
 
-def read_tsv(path):
-    if not path or not os.path.isfile(path):
-        return None
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter=TAB))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(missing=None)
 
 
 def gather_queries(data_dir, samples, query_path):

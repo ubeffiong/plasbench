@@ -39,17 +39,10 @@ import run_inputs  # noqa: E402
 REGISTRY = os.path.join(HERE, "..", "config", "tool_capabilities.tsv")
 COMBINATION_MARGIN = 0.10
 MIN_PLASMIDS = 10
-SIZE_BANDS = ((10_000, "<10kb"), (50_000, "10-50kb"))
+from plasbench_common import size_band  # noqa: E402  (the registered size bands live in plasbench_common.SIZE_BAND_EDGES)
 PLASMID_FIELDS = ["analysis_track", "sample", "plasmid", "length", "size_band", "tools_scored", "tools_recovered", "recovered_by", "missed_by", "unique_to"]
 SUMMARY_FIELDS = ["scope", "analysis_track", "name", "other", "plasmids", "recovered", "recovered_share", "recovered_alone", "misses_fixed_by_others", "jaccard",
                   "recovers_what_other_misses", "best_single", "union", "per_isolate_best", "gap_union_vs_best", "verdict", "failed_runs_excluded"]
-
-
-def size_band(length):
-    for upper, name in SIZE_BANDS:
-        if length < upper:
-            return name
-    return ">50kb"
 
 
 def real_tools(registry=REGISTRY):

@@ -174,8 +174,7 @@ def analyse(plasmids, chromosomes, ref, mapped, bins, thresholds, mapped_on=None
             "homogeneity": hom, "completeness": comp, "v_measure": v}
 
 
-def fmt(value):
-    return "" if value is None else (f"{value:.6f}" if isinstance(value, float) else str(value))
+from plasbench_common import fmt_cell as fmt  # noqa: E402
 
 
 def main():

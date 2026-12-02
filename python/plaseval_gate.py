@@ -177,9 +177,9 @@ def summarise(rows, tolerance, alpha, src, mode, reason=""):
             "original_commit": checkout_commit(src) if src else "", "reason": reason}
 
 
-def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter=TAB))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader()
 
 
 def write_outputs(prefix, rows, summary):

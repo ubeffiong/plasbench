@@ -35,12 +35,7 @@ LOCAL_PATH = re.compile(r"(?:\b[A-Za-z]:\\|(?<![\w.:/-])/(?:home|Users|mnt|scrat
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 
 
-def sha256(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+from plasbench_common import sha256 as sha256  # noqa: E402
 
 
 def read_tsv(path):
