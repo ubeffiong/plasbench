@@ -533,9 +533,12 @@ export PLASGRAPH2_CPU_ONLY="${PLASGRAPH2_CPU_ONLY:-1}"
 # database this project downloads for you.
 export RUN_RFPLASMID="${RUN_RFPLASMID:-0}"
 export RFPLASMID_THREADS="${RFPLASMID_THREADS:-$THREADS}"
-# auto (default): the model is chosen per isolate from its organism (python/rfplasmid_species.py; "Generic" when RFPlasmid has no model).
-# A model name applies to every isolate.
+# auto (default): the model is chosen per isolate from its organism (python/rfplasmid_species.py). A model name applies to every isolate.
 export RFPLASMID_SPECIES="${RFPLASMID_SPECIES:-auto}"
+# What auto does for an organism RFPlasmid has no model for: skip (default) records the isolate as skipped with the reason, as PlaScope does, so a model
+# built for other bacteria is never scored as if it were fitted to this one; generic runs the Generic model and records that model in the status reason
+# and the leaderboard note. Has no effect when RFPLASMID_SPECIES names a model.
+export RFPLASMID_UNSUPPORTED="${RFPLASMID_UNSUPPORTED:-skip}"
 # --jelly (Jellyfish-based kmer counting) is RFPlasmid's own recommended,
 # faster path and is bundled by the bioconda package -- on by default here.
 export RFPLASMID_JELLY="${RFPLASMID_JELLY:-1}"

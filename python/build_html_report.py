@@ -19,6 +19,7 @@ import report_compare_apply  # noqa: E402  (comparison tables that keep each pla
 import report_compare_table  # noqa: E402
 import data_nature  # noqa: E402
 import run_consistency  # noqa: E402
+import strict_agreement  # noqa: E402  (leader_confirmed_strict: a leader is named best only when strict scoring agrees)
 from resampling import MIN_CLUSTERS_CI  # noqa: E402
 
 
@@ -766,6 +767,20 @@ def guided_findings(leaderboard, cards, scores, status_counts):
                      "treat the rank as provisional, not a settled result.",
         }.get(sig_raw, " Too few samples are shared with the runner-up for a paired "
                        "significance test yet, so this lead is not statistically assessed.")
+        unconfirmed = strict_agreement.confirmation_text(best) if len(leaderboard) > 1 else ""
+        if unconfirmed:
+            # Leading on the registered endpoint is not leading: the lead is described, not claimed (strict_agreement.py).
+            if sig_raw == "true":
+                sig_clause = (" On the registered endpoint this lead is statistically significant (paired sign-flip permutation test, "
+                              "Holm-adjusted), but the leader is not confirmed as the best tool: " + esc(unconfirmed) + ".")
+            else:
+                sig_clause += " The leader is also not confirmed as the best tool: " + esc(unconfirmed) + "."
+            findings.append({
+                "tone": "caution", "label": "Leader not confirmed under strict scoring",
+                "text": f"{esc(best['tool'])} ranks first on the registered endpoint, but {esc(unconfirmed)}. Do not name a best tool for this group "
+                        f"(leader_confirmed_strict: {esc(strict_agreement.confirmation_state(best))}; strict note: {esc(best.get('strict_note') or 'none')}).",
+                "target": "#leaderboard", "action": "See the ranking",
+            })
         if best.get("ranking_warning"):
             findings.append({
                 "tone": "caution", "label": "Small or empty shared sample set",
@@ -781,9 +796,9 @@ def guided_findings(leaderboard, cards, scores, status_counts):
                 "target": "#headline-design", "action": "See the reference standard",
             })
         findings.append({
-            "tone": "good" if sig_raw == "true" and status == "available" else "caution",
-            "label": ("Provisional: " if status != "available" else "") + f"Highest {headline_label(best)}",
-            "text": f"{esc(best['tool'])} leads on {esc(headline_label(best))} at {best_f1:.3f}{margin}."
+            "tone": "good" if sig_raw == "true" and status == "available" and not unconfirmed else "caution",
+            "label": ("Provisional: " if status != "available" else "") + f"Highest {headline_label(best)}" + (" (leader unconfirmed)" if unconfirmed else ""),
+            "text": f"{esc(best['tool'])} {'ranks first on' if unconfirmed else 'leads on'} {esc(headline_label(best))} at {best_f1:.3f}{margin}."
                     f"{spread + '.' if spread else ''}{sig_clause}",
             "target": "#statistics", "action": "See the paired evidence",
         })
@@ -845,6 +860,9 @@ def recommendation_note(recommendations, headline):
     f1 = optional_number(primary.get("mean_f1"))
     other_f1 = optional_number(other.get("mean_f1")) if other else None
     tie = (f" Their mean F1 is {f1:.3f} and {other_f1:.3f}." if f1 is not None and other_f1 is not None else "")
+    unconfirmed = strict_agreement.confirmation_text(headline)
+    if unconfirmed:
+        tie += f" The leaderboard leader is not confirmed as the best tool: {esc(unconfirmed)}."
     return ("<p class='lead'><strong>Why this is not always the headline leader.</strong> The method recommended overall is "
             f"{esc(primary.get('tool'))}, chosen by the decision score{both}, which puts accuracy first and then counts failure "
             "rate, structural diagnostics, runtime and memory; the leaderboard leader "
@@ -1410,7 +1428,14 @@ def interpretation(leaderboard, status_counts):
         # A large mean-F1 gap can still be statistically unsupported with few
         # shared samples, and a small gap can still be real with many.
         sig_raw = (winner.get("significant_vs_runner_up") or "").strip().lower()
-        if sig_raw in ("true", "1"):
+        unconfirmed = strict_agreement.confirmation_text(winner)
+        if unconfirmed and sig_raw in ("true", "1"):
+            notes.append(
+                f"{winner['tool']} ranks above {runner['tool']} by {gap:.3f} {headline_label(winner)} "
+                f"({winner_f1:.3f} versus {runner_f1:.3f}) on the registered endpoint, and that margin is statistically significant there, "
+                f"but {winner['tool']} is not confirmed as the best tool: {unconfirmed}."
+            )
+        elif sig_raw in ("true", "1"):
             notes.append(
                 f"{winner['tool']} leads {runner['tool']} by {gap:.3f} {headline_label(winner)} "
                 f"({winner_f1:.3f} versus {runner_f1:.3f}), and this margin is statistically "
@@ -1431,6 +1456,8 @@ def interpretation(leaderboard, status_counts):
                 "between them for the paired significance test to run, so this margin "
                 "is not yet statistically assessed either way."
             )
+        if unconfirmed and sig_raw not in ("true", "1"):
+            notes.append(f"{winner['tool']} is not confirmed as the leader: {unconfirmed}.")
 
     for row in leaderboard:
         precision, recall = number(row["mean_precision"]), number(row["mean_recall"])
@@ -1447,6 +1474,8 @@ def interpretation(leaderboard, status_counts):
     else:
         notes.append("All recorded tool-sample executions completed or were reused; the coverage columns still show the number of scored samples per tool.")
         tone = "positive"
+    if len(leaderboard) > 1 and strict_agreement.confirmation_text(winner):
+        tone = "caution"   # an unconfirmed leader is never reported as a settled, positive result
     return notes, tone
 
 

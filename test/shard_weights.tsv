@@ -556,6 +556,7 @@ test_archive_run.py	4.0
 test_database_record_consistency.py	1.0
 test_hyasp_adapter.py	2.0
 test_prior_work_analyses.py	7.0
+test_strict_gaps.py	12.0
 test_simulated_truth.py	8.0
 test_tool_config_provenance.py	1.0
 test_literature_cohorts.py	1.0

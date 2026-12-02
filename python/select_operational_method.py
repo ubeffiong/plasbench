@@ -270,8 +270,37 @@ def reconstruction_tools(registry_path, tools):
     return allowed or None
 
 
+UNCONFIRMED_STATES = ("no", "weak_strict", "unconfirmed (tie)")
+
+
+def leader_confirmations(leaderboard_path):
+    """{tool: leader_confirmed_strict} for every tool that leads a (track, task) group of benchmark.leaderboard.tsv; None when there is no leaderboard.
+
+    The decision score is a different ranking from the registered endpoint. Strict confirmation (strict_agreement.py) is computed for the registered leader only,
+    so a primary tool that is not a group's leader has no strict confirmation at all and is reported as unconfirmed, never as confirmed."""
+    if not leaderboard_path or not Path(leaderboard_path).is_file():
+        return None
+    states = {}
+    for row in read_tsv(leaderboard_path):
+        state = (row.get("leader_confirmed_strict") or "").strip()
+        if state:
+            previous = states.get(row.get("tool"))
+            if previous is None or previous == "yes":
+                states[row.get("tool")] = state
+    return states
+
+
+def strict_confirmation_of(tool, states):
+    if states is None:
+        return "not assessed (no leaderboard)"
+    state = states.get(tool)
+    if state is None:
+        return "unconfirmed (not the registered leader of its group; the decision score has no strict check)"
+    return {"yes": "yes", "not_assessed": "not assessed"}.get(state, "unconfirmed (" + state + ")" if not state.startswith("unconfirmed") else state)
+
+
 def write_recommendations(rows, statuses, total_samples, out_path, min_samples, min_coverage, validation_ready=True,
-                          model=None, decision_profile=DEFAULT_DECISION_PROFILE, min_expected_score=0.0, task=""):
+                          model=None, decision_profile=DEFAULT_DECISION_PROFILE, min_expected_score=0.0, task="", leader_states=None):
     """Write benchmark.recommendations.tsv: one primary tool per scope, or none.
 
     min_expected_score (decision D11, RECOMMENDATION_MIN_EXPECTED_SCORE): when the
@@ -289,7 +318,7 @@ def write_recommendations(rows, statuses, total_samples, out_path, min_samples, 
         scopes.extend((field, value, group) for value, group in sorted(groups.items()))
     columns = ["scope", "group", "tool", "eligible", "applicability", "recommendation", "reason", "n_scored", "coverage",
                "mean_f1", "mean_precision", "mean_recall", "mean_plasmid_recall", "mean_bin_f1", "mean_amr_gene_recall", "decision_profile_effective", "failure_rate",
-               "median_runtime_seconds", "median_peak_rss_kb", "decision_score", "task"]
+               "median_runtime_seconds", "median_peak_rss_kb", "decision_score", "task", "strict_confirmation"]
     recommendations, written = {}, []
     for scope, group, group_rows in scopes:
         summaries = tool_quality(group_rows, statuses, total_samples if scope == "overall" else len({row["sample"] for row in group_rows}),
@@ -313,7 +342,11 @@ def write_recommendations(rows, statuses, total_samples, out_path, min_samples, 
             item.update({"task": task, "scope": scope, "group": group, "eligible": str(eligible(item, min_samples, min_coverage)).lower(),
                          "applicability": applicability_tier(item, min_samples, min_coverage) if validation_ready else "unsupported",
                          "recommendation": "primary" if winner and item["tool"] == winner["tool"] else "none",
-                         "reason": reason})
+                         "reason": reason, "strict_confirmation": ""})
+            if item["recommendation"] == "primary":
+                item["strict_confirmation"] = strict_confirmation_of(item["tool"], leader_states)
+                if item["strict_confirmation"] not in ("yes",):
+                    item["reason"] += "; not confirmed under strict scoring: " + item["strict_confirmation"]
             written.append(item)
     with open(out_path, "w", newline="", encoding="utf-8") as handle:
         # extrasaction='ignore': tool_quality()'s summary dict also carries an
@@ -469,6 +502,7 @@ def main():
     parser.add_argument("--tool-status")
     parser.add_argument("--recommendation-validation", help="Optional leave-one-study-out validation TSV; gates public operational recommendations.")
     parser.add_argument("--recommendation-model", help="Optional fitted recommendation-model JSON (fit_recommendation_model.py). Used only when model_ready is true; otherwise behaves exactly as if omitted.")
+    parser.add_argument("--leaderboard", help="benchmark.leaderboard.tsv, read for leader_confirmed_strict; default <out-prefix>.leaderboard.tsv when it exists")
     parser.add_argument("--min-samples", type=int, default=5)
     parser.add_argument("--min-coverage", type=float, default=0.80)
     parser.add_argument("--min-expected-score", type=float,
@@ -526,9 +560,10 @@ def main():
         model = model if model_ready else None
     out_prefix = Path(args.out_prefix)
     recommendations_path = out_prefix.with_name(out_prefix.name + ".recommendations.tsv")
+    leader_states = leader_confirmations(args.leaderboard or out_prefix.with_name(out_prefix.name + ".leaderboard.tsv"))
     recommendations, recommendation_rows = write_recommendations(
         rows, statuses, len(metadata), recommendations_path, args.min_samples, args.min_coverage, validation_ready,
-        model=model, decision_profile=args.decision_profile, min_expected_score=args.min_expected_score, task=task_label)
+        model=model, decision_profile=args.decision_profile, min_expected_score=args.min_expected_score, task=task_label, leader_states=leader_states)
     stratified_path = out_prefix.with_name(out_prefix.name + ".stratified.tsv")
     with open(stratified_path, "w", newline="", encoding="utf-8") as handle:
         columns = ["scope", "group", "tool", "eligible", "applicability", "recommendation", "reason", "n_scored", "coverage",
@@ -555,6 +590,7 @@ def main():
             "schema_version": "1.0", "sample_id": sample, "analysis_track": args.analysis_track,
             "selection_type": purpose, "selected_tool": selected_tool,
             "operational_recommendation": operational_tool,
+            "operational_recommendation_strict_confirmation": strict_confirmation_of(operational_tool, leader_states) if operational_tool else "",
             "operational_recommendation_validation": "assessed" if validation_ready else "candidate_only: independent-study validation unavailable",
             "ensemble": {"requested": args.allow_experimental_ensemble, "generated": False,
                          "reason": "PlasBench does not fabricate a consensus reconstruction without validated structural rules."},
