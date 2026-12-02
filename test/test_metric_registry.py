@@ -29,6 +29,16 @@ def main():
         print(f"  {'PASS' if condition else 'FAIL'}: {label}" + (f"  {detail}" if detail and not condition else ""))
 
     rows = mr.load()
+    import headline_design as hd
+    import table_contracts as tcm
+    endpoints = hd.load_task_endpoints()
+    by_id = {r["id"]: r for r in rows}
+    check("config/task_endpoints.tsv names a rankable metric of the registry for every task", all(mid in by_id and by_id[mid]["rankable"] == "yes" for mid, _c, _l in endpoints.values()), endpoints)
+    check("and the metric applies to that task", all(mr.applies_to(by_id[mid], task) for task, (mid, _c, _l) in endpoints.items()), endpoints)
+    import validate_outputs as vo
+    check("each endpoint's score column is range-checked by the output validator (a value outside 0 to 1 is an error)", all(column in vo.RATIOS or column == "sample_cprr" for _m, column, _l in endpoints.values()), endpoints)
+    check("headline_design reads its task metrics from that file", hd.TASK_METRIC == {t: c for t, (_m, c, _l) in endpoints.items()} and hd.METRIC_LABEL["f1"] == "base-level classification F1")
+    check("the report's registry-driven radar and the endpoints agree on the three rankable metrics", sorted(r["id"] for r in rows if r["rankable"] == "yes") == sorted(m for m, _c, _l in endpoints.values()))
     ids = [r["id"] for r in rows]
     check("the shipped registry loads with unique ids", len(rows) >= 35 and len(ids) == len(set(ids)), len(rows))
     check("every registry term is a glossary term (no second definition)", all(r["term"] in report.GLOSSARY for r in rows if r["term"]), [r["term"] for r in rows if r["term"] and r["term"] not in report.GLOSSARY])

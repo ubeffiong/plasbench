@@ -1,0 +1,7 @@
+# The pre-registered primary endpoint of each evaluation task (config/prereg.tsv: primary_endpoint, primary_endpoint_reassembly). python/headline_design.py reads this file for
+# TASK_METRIC and METRIC_LABEL, python/decision_summary.py for its endpoint label, and test/test_metric_registry.py checks that every row names a rankable metric of
+# config/metrics.tsv and a column of scores.tsv (config/table_contracts.tsv). Change a row only with a change to the pre-registration.
+task	metric_id	score_column	label
+binning_reconstruction	lw_bin_f1	lw_bin_f1	length-weighted binning F1
+sequence_reassembly	cprr	sample_cprr	isolate-level CPRR
+classification	base_f1	f1	base-level classification F1

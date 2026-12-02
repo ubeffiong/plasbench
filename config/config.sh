@@ -1025,6 +1025,7 @@ export RUN_REFERENCE_EVIDENCE_AUDIT="${RUN_REFERENCE_EVIDENCE_AUDIT:-1}"   # per
 export ASSEMBLER_SENSITIVITY_RUNS="${ASSEMBLER_SENSITIVITY_RUNS:-}"
 export RUN_RANKING_STABILITY="${RUN_RANKING_STABILITY:-1}"   # leave-one-study/species-out ranking stability (python/ranking_stability.py)
 export PLASBENCH_FAIL_ON_INVALID_OUTPUT="${PLASBENCH_FAIL_ON_INVALID_OUTPUT:-1}"   # 1 (default): stage 6 stops when python/validate_outputs.py finds an impossible value; 0 lets it continue, and the report then carries a banner naming the invalid files
+export RECORD_DISK_USAGE="${RECORD_DISK_USAGE:-1}"   # 1: record the disk the results, data and temporary folders hold at the start and end of each stage (results/disk_usage.tsv); 0 skips it
 export RUN_COMPOSITE_VIEW="${RUN_COMPOSITE_VIEW:-0}"   # 1: also write the weighted five-dimension composite (benchmark.composite*.tsv). Off by default: its weights are a proposal, not a standard
 export RUN_EVIDENCE_ANALYSES="${RUN_EVIDENCE_ANALYSES:-1}"   # evidence status, safeguard ablation and contig-clustering views (descriptive; docs/RESEARCH_QUESTION.md)
 export CONTIG_CLUSTERING_BOOTSTRAP="${CONTIG_CLUSTERING_BOOTSTRAP:-1000}"   # cluster-bootstrap iterations of the contig-clustering view (0 writes no intervals)

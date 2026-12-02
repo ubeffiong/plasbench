@@ -1548,6 +1548,11 @@ def main():
         notes.append(note)
         print(f"{chr(10)}[aggregate] WARNING: STRICT SCORING, {note}{chr(10)}")
     write_tsv(summary, args.out_prefix + ".leaderboard.tsv")
+    try:
+        import leaderboard_split
+        leaderboard_split.write(args.out_prefix + ".leaderboard.tsv", args.out_prefix)    # the same rows as a short core table and detail tables by column group
+    except OSError as exc:
+        print(f"[aggregate] the split leaderboard tables were not written ({exc}); benchmark.leaderboard.tsv is complete", file=sys.stderr)
     with open(args.out_prefix + ".input_fingerprint.json", "w", encoding="utf-8") as handle:
         json.dump(run_consistency.fingerprint(args.scores), handle, indent=1)
         handle.write("\n")

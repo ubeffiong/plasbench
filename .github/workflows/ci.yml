@@ -43,7 +43,7 @@ jobs:
       - name: type check (scoring and ranking modules)
         run: |
           python3 -m pip install --quiet mypy==1.11.2
-          python3 -m mypy --ignore-missing-imports --follow-imports=silent --python-version 3.9             python/matching.py python/resampling.py python/score_plasmids.py python/score_bins.py python/plasbench_common.py python/repeat_resolution.py             python/headline_design.py python/run_inputs.py python/decision_summary.py python/validate_outputs.py python/truth_provenance.py python/rank_sensitivity.py
+          python3 -m mypy --ignore-missing-imports --follow-imports=silent --python-version 3.9 python/matching.py python/resampling.py python/score_plasmids.py python/score_bins.py python/plasbench_common.py python/repeat_resolution.py python/headline_design.py python/run_inputs.py python/decision_summary.py python/validate_outputs.py python/truth_provenance.py python/rank_sensitivity.py python/tool_complementarity.py python/table_contracts.py python/leaderboard_split.py python/disk_usage_record.py python/panel_cards.py python/registration_bundle.py python/make_sbom.py python/report_fig_decision.py
       # shellcheck from the runner's package manager: ludeeus/action-shellcheck's
       # release download returns a non-archive on the current runner image, so
       # the job failed before any check ran.

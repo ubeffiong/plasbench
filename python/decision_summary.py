@@ -242,7 +242,7 @@ def markdown(run, rows, profiles, notes):
         tied = [r["tool"] for r in group if r["leader_status"] == "not established: tie group"]
         verdict = (f"**Leader established: {established[0]}.**" if established else
                    "**No leader is established.** " + (f"Not separated from the first-ranked tool: {', '.join(tied)}." if tied else "No ranking is available."))
-        lines += [f"## {key[0]} / {key[1]}", "", verdict, "", f"Endpoint: `{group[0]['endpoint']}`. A failed run counts as zero.", ""]
+        lines += [f"## {key[0]} / {key[1]}", "", verdict, "", f"Endpoint: {hd.metric_label(key[1], group[0]['endpoint'])} (`{group[0]['endpoint']}`). A failed run counts as zero.", ""]
         lines += table(["Tool", "Rank", "Score (95% interval)", "Clusters", "Strict", "Failed", "Median (lowest 10%)", "Runtime s", "Memory MB",
                         "Not beaten", "Configuration", "Developer link / author review"],
                        [[r["tool"] + (" (baseline)" if r["is_baseline"] == "yes" else ""), r["rank"],

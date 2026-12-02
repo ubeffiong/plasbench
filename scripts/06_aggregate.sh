@@ -502,6 +502,7 @@ if [[ "${RUN_EVIDENCE_ANALYSES:-1}" == "1" ]]; then
     python3 "$HERE/../python/safeguard_ablation.py" "${EVIDENCE_ARGS[@]}" --out-prefix "$RESULTS_DIR/benchmark"         || warn "safeguard ablation failed; the leaderboard is unaffected"
     python3 "$HERE/../python/contig_clustering.py" "${EVIDENCE_ARGS[@]}" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark"         --bootstrap "${CONTIG_CLUSTERING_BOOTSTRAP:-1000}"         || warn "contig clustering view failed; the leaderboard is unaffected"
     # The first page of the results: endpoint with interval, failures and their causes, spread, strict value, leader status, trade-offs, size classes, configuration, references.
+    python3 "$HERE/../python/tool_complementarity.py" --results-dir "$RESULTS_DIR" --out-prefix "$RESULTS_DIR/benchmark" || warn "the tool complementarity analysis failed; the other results are unaffected"
     python3 "$HERE/../python/decision_summary.py" "${EVIDENCE_ARGS[@]}" --out-prefix "$RESULTS_DIR/benchmark" || warn "the decision summary was not written; the other results are unaffected"
 fi
 

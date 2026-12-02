@@ -79,6 +79,17 @@ history is lost, only the numbering is cleaner. See
 - VALUE-CHANGING: `RFPLASMID_UNSUPPORTED=skip|generic` (default `skip`): organisms without an RFPlasmid model are skipped with a recorded reason instead of running the Generic model; `generic` restores the old behaviour and records the model in the status reason and the leaderboard note.
 - Tests: `test/test_strict_gaps.py` (the repeat-diagnostics MAPQ fix fails when the filter is restored).
 
+### Reporting, complementarity, panel cards and disk records
+
+- New report section `fig-decision` ("Choosing a tool"): paired differences with intervals, endpoint against runtime with failure rate, recovery by plasmid size and species, plasmid outcomes per tool, and the evidence profile of the references; each repeated as numbers.
+- `tool_complementarity.py` (stage 6): which tools recover which plasmids, which only one tool does, pair overlaps and the upper bounds of combining tools.
+- `config/task_endpoints.tsv` is the one list of task endpoints; `headline_design.py` reads it and a test checks it against the metric registry.
+- `docs/panel_cards/`: a generated dataset card per released panel (`python/panel_cards.py`).
+- `results/disk_usage.tsv`: disk held at the start and end of each stage (`RECORD_DISK_USAGE=0` skips it).
+- `benchmark.leaderboard.core.tsv` and `benchmark.leaderboard.detail.<group>.tsv` beside the unchanged full leaderboard (`config/leaderboard_groups.tsv`).
+- The leaderboard table fold keeps nine supplementary metrics behind one switch.
+- Tests: duplicate readers (ratchet), decision figures, complementarity, panel cards, disk usage, leaderboard split.
+
 ### Output checks, release safety and documentation
 
 - Stage 6 checks that result values are possible (`benchmark.output_validation.tsv`, `plasbench analysis validate-outputs`).
