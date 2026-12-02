@@ -84,7 +84,7 @@ printf '[tool]\nname = ut_graph\ntask = reconstruction\nanalysis_track = short_r
 run_stage() {
     rm -rf "$TMP/logs"
     env DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/results" LOG_DIR="$TMP/logs" SAMPLE_SHEET="$TMP/config/accessions.tsv" \
-        PLASBENCH_TOOLS_PATH="$TMP/tools" REQUIRE_CURATED_METADATA=0 RUN_MOB_RECON=0 RUN_PLATON=0 RUN_PLASMIDSPADES=0 \
+        PLASBENCH_TOOLS_PATH="$TMP/tools" USER_TOOLS_ACCEPT_CHANGED="${CONSENT:-1}" REQUIRE_CURATED_METADATA=0 RUN_MOB_RECON=0 RUN_PLATON=0 RUN_PLASMIDSPADES=0 \
         RUN_BASELINE_COVERAGE=0 RUN_BASELINE_REFERENCE=0 RUN_BASELINE_REPLICON=0 RUN_PLSMD=0 TOOL_RETRIES=0 "$@" \
         bash "$ROOT/scripts/04_run_tools.sh" > "$TMP/stage.log" 2>&1
 }
@@ -125,6 +125,21 @@ echo "an output from another assembly is a skip, not a failure -> PASS"
 if run_stage USER_TOOLS=ut_nosuch; then fail "an unknown tool name must stop stage 4"; fi
 grep -q "unknown user tool" "$TMP/stage.log" || fail "the reason must name the unknown tool"
 echo "an unknown USER_TOOLS name stops the stage with the reason -> PASS"
+
+# Consent: a new or changed user tool needs an explicit accept; an accepted one is not asked about again.
+rm -f "$TMP/results/user_tools_accepted.json"
+if CONSENT=0 run_stage USER_TOOLS=ut_binner; then fail "a tool that was never accepted must stop a non-interactive run"; fi
+grep -q "new or changed and was not accepted" "$TMP/stage.log" || fail "the refusal must say why"
+grep -q "has not been accepted yet" "$TMP/stage.log" || fail "the refusal must name the tool"
+run_stage USER_TOOLS=ut_binner || fail "USER_TOOLS_ACCEPT_CHANGED=1 must accept and run"
+grep -q '"ut_binner"' "$TMP/results/user_tools_accepted.json" || fail "the accepted record is stored"
+grep -q '"manifest_sha256"' "$TMP/results/user_tools_accepted.json" && grep -q '"command"' "$TMP/results/user_tools_accepted.json" || fail "the record holds checksum and command"
+CONSENT=0 run_stage USER_TOOLS=ut_binner || fail "an accepted, unchanged tool must not be asked about again"
+printf '\n# edited\n' >> "$TMP/tools/ut_binner/plasbench-tool.ini"
+if CONSENT=0 run_stage USER_TOOLS=ut_binner; then fail "a changed manifest must need consent again"; fi
+grep -q "has changed since you last accepted it" "$TMP/stage.log" || fail "the refusal must say the tool changed"
+run_stage USER_TOOLS=ut_binner || fail "accepting the change must run it"
+echo "a new or changed user tool needs consent, once -> PASS"
 
 run_stage || fail "stage 4 must finish"
 ! grep -q "ut_" "$STATUS" || fail "no user-tool rows without USER_TOOLS"

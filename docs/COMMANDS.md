@@ -2414,6 +2414,7 @@ plasbench report --cohort public-v1 -o results
 | `--plascope` | Enable or disable optional PlaScope Centrifuge classification (E. coli/Klebsiella only). Choices: on, off. |
 | `--plasmidec` | Enable or disable optional PlasmidEC majority-vote ensemble classification (eight species only). Choices: on, off. |
 | `--tool` | Also benchmark a user-added tool (see `plasbench tools list`); repeat for several, or give 'all'. Sets USER_TOOLS. |
+| `--accept-tool-changes` | Accept user tools that are new or whose manifest or command changed since you last accepted them (sets USER_TOOLS_ACCEPT_CHANGED=1). |
 | `--force-rerun-tools` | Discard completed tool results and execute them again. |
 | `--install-missing-tools` | Install any enabled tool that is not installed before the run starts (each from its pinned release or commit, in its own environment; needs the internet). Without it a run with a missing enabled tool stops at the first check, before any sample work, naming every missing tool and the command that installs it. Sets INSTALL_MISSING_TOOLS=1. |
 | `--set` | One-off setting for this run only, checked like `plasbench settings set` and not saved (repeatable). `plasbench settings describe KEY` explains a setting. |
@@ -2716,6 +2717,7 @@ plasbench run 5 6 --study mine
 | `--plascope` | Enable or disable optional PlaScope Centrifuge classification (E. coli/Klebsiella only). Choices: on, off. |
 | `--plasmidec` | Enable or disable optional PlasmidEC majority-vote ensemble classification (eight species only). Choices: on, off. |
 | `--tool` | Also benchmark a user-added tool (see `plasbench tools list`); repeat for several, or give 'all'. Sets USER_TOOLS. |
+| `--accept-tool-changes` | Accept user tools that are new or whose manifest or command changed since you last accepted them (sets USER_TOOLS_ACCEPT_CHANGED=1). |
 | `--force-rerun-tools` | Discard completed tool results and execute them again. |
 | `--install-missing-tools` | Install any enabled tool that is not installed before the run starts (each from its pinned release or commit, in its own environment; needs the internet). Without it a run with a missing enabled tool stops at the first check, before any sample work, naming every missing tool and the command that installs it. Sets INSTALL_MISSING_TOOLS=1. |
 | `--set` | One-off setting for this run only, checked like `plasbench settings set` and not saved (repeatable). `plasbench settings describe KEY` explains a setting. |

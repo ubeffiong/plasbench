@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- user tools need consent when new or changed (external review gap)
+- Stage 4 stops before running a user tool whose manifest checksum or command is new or differs from the last one accepted for it (kept in
+  `results/user_tools_accepted.json`: tool name, manifest sha256, command). `USER_TOOLS_ACCEPT_CHANGED=1` (`plasbench run --accept-tool-changes`) accepts and records
+  it, so each version is asked about once. Non-interactive runs fail with the reason instead of running unreviewed code.
+
 ### Changed -- release gate and workflows (external review gaps)
 - The gate requires `database.source_archive_evidence.verified`, a `plasbench_revision` equal to or an ancestor of the released commit (within 150 commits), and measured
   values at or above their floors. `plasmidspades` is marked smoke only (its 0.05 floor is not an accuracy standard); the gate output and docs say so.

@@ -312,3 +312,7 @@ When the runtime is Docker (`plasbench runtime use docker`) a tool installed wit
 the persistent folder (`~/.plasbench/docker/<version>/extras`, or `PLASBENCH_DOCKER_EXTRA`), which is mounted into every container and put on PATH. A `local` source folder must be mounted: it is mounted at the same
 path only when it lies inside a folder PlasBench already shares; otherwise copy it into the tool folder. A script that needs host-only software (a program installed only on this computer) cannot work in the container: use
 Conda for that tool, or build a derived image (`FROM` the PlasBench image) that contains it and set `PLASBENCH_DOCKER_IMAGE`.
+
+## Consent for new and changed tools
+
+Stage 4 runs a user tool only after you have accepted its current manifest checksum and command. A tool that is new, or whose manifest, files or command changed since you accepted it, stops the run with the reason; review it (`plasbench tools show NAME`) and re-run with `plasbench run --accept-tool-changes` (or `USER_TOOLS_ACCEPT_CHANGED=1`). The accepted version is recorded in `results/user_tools_accepted.json`, so you are asked once per version.

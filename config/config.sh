@@ -1047,6 +1047,7 @@ export PLASBIN_FLOW_OUTPUTS_DIR="${PLASBIN_FLOW_OUTPUTS_DIR:-}"
 # $PLASBENCH_TOOLS_PATH, ~/.plasbench/tools or tools.d/. USER_TOOLS selects which run: a comma-separated list of
 # names, or "all". `plasbench run --tool NAME` sets it. USER_TOOL_THREADS is the default {threads} for each.
 export USER_TOOLS="${USER_TOOLS:-}"
+export USER_TOOLS_ACCEPT_CHANGED="${USER_TOOLS_ACCEPT_CHANGED:-0}"   # 1: accept a new or changed user tool (manifest checksum or command) and record it; 0: stage 4 stops until you do
 export USER_TOOL_THREADS="${USER_TOOL_THREADS:-${THREADS:-4}}"
 # Optional extra label evidence for the truth (all off unless set; a missing one is "not evaluated", never absent):
 #   ANNOTATION_REPLICON_DB may list several Abricate databases, comma or space separated (default plasmidfinder).

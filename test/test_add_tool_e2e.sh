@@ -127,7 +127,7 @@ stage() {   # stage SCRIPT [VAR=value ...]: a real stage on the cohort; the log 
     local script="$1"; shift
     rm -rf "$TMP/logs"
     env PATH="$TMP/bin:$PATH" DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/results" LOG_DIR="$TMP/logs" TMP_DIR="$TMP/tmp" SAMPLE_SHEET="$TMP/config/accessions.tsv" \
-        PLASBENCH_TOOLS_PATH="$TMP/tools" REQUIRE_CURATED_METADATA=0 RUN_MOB_RECON=0 RUN_PLATON=0 RUN_PLASMIDSPADES=0 RUN_PROTEIN_ANNOTATION=0 \
+        PLASBENCH_TOOLS_PATH="$TMP/tools" USER_TOOLS_ACCEPT_CHANGED=1 REQUIRE_CURATED_METADATA=0 RUN_MOB_RECON=0 RUN_PLATON=0 RUN_PLASMIDSPADES=0 RUN_PROTEIN_ANNOTATION=0 \
         RUN_BASELINE_COVERAGE=0 RUN_BASELINE_REFERENCE=0 RUN_BASELINE_REPLICON=0 RUN_PLSMD=0 TOOL_RETRIES=0 "$@" \
         bash "$ROOT/scripts/$script" > "$TMP/$script.log" 2>&1
 }
