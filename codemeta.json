@@ -3,7 +3,7 @@
   "@type": "SoftwareSourceCode",
   "name": "PlasBench",
   "description": "A reproducible, evidence-calibrated framework for benchmarking plasmid reconstruction from sequence to biological function.",
-  "version": "0.5.8",
+  "version": "0.6.0",
   "license": "https://spdx.org/licenses/GPL-3.0-only",
   "codeRepository": "https://github.com/ubeffiong/plasbench",
   "issueTracker": "https://github.com/ubeffiong/plasbench/issues",
