@@ -49,7 +49,7 @@ EOF
 fi
 
 ENVS=(DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/results" LOG_DIR="$TMP/logs" TMP_DIR="$TMP/tmp"
-      SAMPLE_SHEET="$TMP/sheet.tsv" REQUIRE_CURATED_METADATA=0 RUN_PROTEIN_ANNOTATION=0)
+      SAMPLE_SHEET="$TMP/sheet.tsv" REQUIRE_CURATED_METADATA=0 RUN_PROTEIN_ANNOTATION=0 RUN_COMPOSITE_VIEW=1)
 env PATH="$TMP/bin:$PATH" "${ENVS[@]}" bash "$ROOT/scripts/05_score.sh" > "$TMP/stage5.log" 2>&1 \
     || { echo "FAIL: stage 5" >&2; cat "$TMP/stage5.log" >&2; exit 1; }
 

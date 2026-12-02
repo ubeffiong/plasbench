@@ -280,6 +280,7 @@ def _file_entries():
         S("resource_profile.tsv", ag, "Resources each isolate needed (learned)", "03_assemble.sh / resource_adapt.py", "health", "partly", "Memory and threads used, the memory a tool said it needed, attempts and assembly mode; also listed in the run metadata."),
         S("download_status.tsv", ag, "How each download ended", "01_download.sh", "health", "partly", "Failures are counted in the health summary."),
         S("quast_diagnostics.tsv", ag, "QUAST diagnostics, merged", "run_quast_diagnostics.py", "quast-diagnostics", "shown", "Table."),
+        S("disk_usage.tsv", ag, "Disk held at each stage boundary", "disk_usage_record.py", "method", "partly", "Recorded while the stages ran; the decision summary reads it for the disk each tool keeps."),
         S("run_manifest.json", ag, "Run manifest (versions, settings)", "write_manifest.py", "method", "shown", "Method and reproducibility section.", expected=True),
         S("benchmark.panel_summary.tsv", ag, "Panel results by stratum", "panel_report.py", "method", "shown", "Table in the method section, with denominators; only for a declared public panel."),
         S("benchmark.panel_bundle.json", ag, "Panel run card, metric inventory and download digests", "panel_report.py", "method", "partly", "Summarised in the method section and linked for download."),

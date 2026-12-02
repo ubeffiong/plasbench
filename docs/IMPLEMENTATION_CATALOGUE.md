@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 287 analysis modules, 28 registered tools and baselines (20 real tools), 260 registered
-outputs, 57 run switches, 586 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 289 analysis modules, 28 registered tools and baselines (20 real tools), 261 registered
+outputs, 57 run switches, 589 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -384,7 +384,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-287 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+289 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -568,7 +568,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `report_dimensions.py` | HTML sections for the further benchmark dimensions, built from stage-6 tables. |
 | `report_fig_binerrors.py` | Binning error profile: why a binner scores as it does, not only how much. |
 | `report_fig_complexity.py` | FIGURE 'Does isolate complexity explain performance?' (section fig-complexity). |
-| `report_fig_decision.py` | FIGURES 'Choosing a tool' (section fig-decision): five drawings that answer the questions a reader brings to a finished run. |
+| `report_fig_decision.py` | FIGURES 'Choosing a tool' (section fig-decision): six drawings that answer the questions a reader brings to a finished run. |
 | `report_fig_facets.py` | stratified small-multiples heatmaps: tools across, strata down, one panel per metric, one shared 0-1 colour bar. |
 | `report_fig_fingerprint.py` | FIGURE 'Fingerprint of each tool' (section fig-radar), compact small-multiples version. |
 | `report_fig_heatmap.py` | FIGURE 'Performance of every tool across every metric' (section fig-heatmap). |
@@ -576,6 +576,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `report_fig_landscape.py` | the 3D landscape figure: accuracy, completeness and structural fidelity (section id fig-landscape). |
 | `report_fig_pr.py` | the interactive precision-recall figure (section `fig-pr`). |
 | `report_fig_presence.py` | a clustered presence/absence matrix of the truth plasmids and their features, with prevalence bars and a tool overlay. |
+| `report_fig_profile.py` | the PERFORMANCE PROFILE drawing of the report section 'Choosing a tool' (report_fig_decision.py). |
 | `report_fig_radar.py` | FIGURE 'Fingerprint of each tool' (section fig-radar): a radar chart per analysis track, one polygon per tool. |
 | `report_fig_stats.py` | two statistical figures of the report: CPRR distributions and a forest plot of CPRR differences. |
 | `report_fig_synteny.py` | the redesigned synteny view (section learn-synteny): one comparison at a time, truth plasmid on top, one tool's records below. |
@@ -658,6 +659,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `make_sbom.py` | a software bill of materials (CycloneDX 1.5, JSON) for a PlasBench release. |
 | `make_submissions_repo.py` | Write a ready-to-push submissions repository from docs/submissions-repo-template, pinned to one PlasBench commit and one curator. |
 | `make_workflow_crate.py` | Build the Workflow RO-Crate that WorkflowHub registers: dist/plasbench-score.crate.zip. |
+| `manifest_contract.py` | the contract of run_manifest.json (config/manifest_contract.tsv): which keys a run's manifest must have. Append only. |
 | `metric_audit.py` | Validate and summarize the independent review status of binning metrics. |
 | `metric_cards.py` | Metric cards of the audited binning metrics (config/metric_cards.tsv), checked against the audit registry and written to docs/METRIC_CARDS.md. |
 | `multiqc_note.py` | The one plain-language note on MultiQC versus PlasBench's own QC panel, shared by every place that shows it. |
@@ -721,7 +723,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-260 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+261 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -851,6 +853,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.warnings.tsv` | evaluate_warnings.py | recommender-eval | partly | Warnings issued per isolate: Counted in the warning evaluation. |
 | `benchmark.{track}.leaderboard.md` | aggregate_results.py | files | shown | Per-track leaderboard as Markdown: Linked from the Run files panel. |
 | `benchmark.{track}.leaderboard.tsv` | aggregate_results.py | leaderboard | shown | Per-track leaderboard: One table per track. |
+| `disk_usage.tsv` | disk_usage_record.py | method | partly | Disk held at each stage boundary: Recorded while the stages ran; the decision summary reads it for the disk each tool keeps. |
 | `download_status.tsv` | 01_download.sh | health | partly | How each download ended: Failures are counted in the health summary. |
 | `multiqc/multiqc_data/{any}` | run_multiqc.py | learn-readqc | partly | MultiQC data folder: MultiQC's own parsed data, kept beside its report and listed in the Artifact explorer. |
 | `multiqc/multiqc_report.html` | run_multiqc.py | learn-readqc | shown | MultiQC report (optional companion): Linked from the QC panel as the Full MultiQC report (never embedded); written only when multiqc is installed and MULTIQC_REPORT is not off. |

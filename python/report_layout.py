@@ -62,7 +62,7 @@ VIEWS = [
      'metric-framework interpretation-limits keys scoring-spec'),
     ('scorecard', 'Scorecard (exploratory)', 'Scorecard (exploratory)', 'list',
      'An exploratory view of every tool against every metric, by scenario, with the definitions behind them. It is not the ranking: the leaderboard is.', False,
-     'scorecard scorecard-definitions'),
+     'scorecard scorecard-definitions composite'),
     ('appendix', 'Appendix', 'Appendix', 'folder',
      'Reference tables and every file the run produced.', True,
      'appendix-reference extended data-inventory files'),

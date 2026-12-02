@@ -15,7 +15,8 @@ def main():
         assert "id='rank-robustness'" in html and "No ranking-robustness table" in html
         assert "id='truth-label-audit'" in html and "no audit table was available" in html
         assert "No stratified table" in html and "No orthogonal evidence was supplied" in html
-        assert "href='#rank-robustness'" in html and "href='#truth-label-audit'" in html
+        # the ranking-robustness section is folded into the merged "Ranking confidence" section (report_merge.py), so its link points at the merged id
+        assert ("href='#rank-robustness'" in html or "href='#robustness'" in html) and "href='#truth-label-audit'" in html
 
         robust = os.path.join(d, "r.tsv")
         with open(robust, "w") as fh:
