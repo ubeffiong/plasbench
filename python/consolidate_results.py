@@ -400,6 +400,35 @@ def build_sheet(sources, owner, out: Path, plan_note: str):
 
 
 # ----------------------------------------------------------------------------- manifests and warnings
+UNRECORDED = "unrecorded"
+
+
+def scoring_version_of(manifest: dict) -> str:
+    """The scoring version a source's manifest records; a manifest without one was written before scoring versions existed (1.x); no manifest at all is unrecorded."""
+    if not manifest:
+        return UNRECORDED
+    return str(manifest.get("scoring_version") or "1.x")
+
+
+def scoring_major(version: str) -> str:
+    return str(version).split(".")[0]
+
+
+def check_scoring_versions(sources, facts, allow_mixed: bool):
+    """(scoring version of each source, mixed). Sources whose scoring MAJOR version differs are not comparable (docs/SCORING_CHANGES.md): refuse unless
+    --allow-mixed-scoring-versions, which the merged run then carries as `scoring_version: mixed` and a PARTIAL label. A minor difference or an
+    unrecorded source is a warning only."""
+    versions = {s.label(): facts[s.label()]["scoring_version"] for s in sources}
+    majors = {scoring_major(v) for v in versions.values() if v != UNRECORDED}
+    mixed = len(majors) > 1
+    if mixed and not allow_mixed:
+        detail = "; ".join(f"{label}: {version}" for label, version in versions.items())
+        raise Refuse(f"the sources were scored with different scoring versions ({detail}). Scores of different major versions are not comparable "
+                     "(docs/SCORING_CHANGES.md): re-score the older batches, or pass --allow-mixed-scoring-versions to merge anyway (the result is then "
+                     "labelled PARTIAL: mixed scoring versions)")
+    return versions, mixed
+
+
 def manifest_facts(src: Source) -> dict:
     manifest = read_json(Path(src.results) / "run_manifest.json")
     tools = manifest.get("tools") or {}
@@ -416,6 +445,7 @@ def manifest_facts(src: Source) -> dict:
                     if len(parts) > t:
                         names.add(parts[t].decode("utf-8", "replace"))
     return {"plasbench_version": manifest.get("tool_version"), "generated_at": manifest.get("generated_at"),
+            "scoring_version": scoring_version_of(manifest),
             "tool_versions": versions, "tool_set": sorted(names)}
 
 
@@ -440,7 +470,26 @@ def compare_facts(sources, facts):
     return sorted(set(warnings), key=warnings.index)
 
 
-def write_manifest(out: Path, sources, facts, summary: dict):
+def merged_run_id(out: Path, manifest: dict, sources, scoring_version: str) -> str:
+    """The merged run's own content-derived id (write_manifest.run_identifier over the merged score table, sample sheet and the union of the truth
+    tables); never a source's id."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import write_manifest as wm
+
+    def sha(path):
+        return {"sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest() if Path(path).is_file() else None}
+    truth = {}
+    for src in sources:
+        for sample, record in ((read_json(Path(src.results) / "run_manifest.json").get("input_checksums") or {}).get("truth_tables") or {}).items():
+            truth.setdefault(sample, record)
+    core = dict(manifest)
+    core["scoring_version"] = scoring_version
+    core["score_tables"] = {"scores.tsv": sha(out / "scores.tsv")}
+    core["input_checksums"] = {"sample_sheet": sha(out / "samples.tsv"), "truth_tables": truth}
+    return wm.run_identifier(core)
+
+
+def write_manifest(out: Path, sources, facts, summary: dict, mixed: bool = False):
     latest = None
     for src in reversed(sources):
         path = Path(src.results) / "run_manifest.json"
@@ -448,6 +497,13 @@ def write_manifest(out: Path, sources, facts, summary: dict):
             latest = read_json(path)
             break
     manifest = dict(latest or {})
+    parents = [read_json(Path(s.results) / "run_manifest.json").get("run_id") for s in sources]
+    versions = sorted({facts[s.label()]["scoring_version"] for s in sources})
+    scoring = "mixed" if mixed else next((v for v in versions if v != UNRECORDED), versions[0] if versions else UNRECORDED)
+    manifest["scoring_version"] = scoring
+    manifest["scoring_versions"] = versions
+    manifest["parent_run_ids"] = [p for p in parents if p]
+    manifest["run_id"] = merged_run_id(out, manifest, sources, scoring)   # the merged run's own id, never copied from a source
     manifest["consolidation"] = summary
     manifest["consolidated_sources"] = [{"source": s.label(), **facts[s.label()]} for s in sources]
     atomic_write(out / "run_manifest.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
@@ -477,7 +533,10 @@ def put_banner(out: Path, summary: dict) -> bool:
     text = re.sub(re.escape(BANNER_MARK) + r".*?" + re.escape(BANNER_MARK), "", text, flags=re.S)
     if summary.get("partial"):
         label, colour = summary["label"], "#b45309"
-        detail = "The report covers only the batches that finished; missing: " + ", ".join(m["id"] for m in summary.get("batches_missing", [])) + "."
+        detail = ("The report covers only the batches that finished; missing: " + ", ".join(m["id"] for m in summary.get("batches_missing", [])) + "."
+                  if summary.get("batches_missing") else "")
+        if summary.get("mixed_scoring_versions"):
+            detail += " Sources were scored with different scoring versions and are not comparable."
     else:
         label, colour = f"Consolidated from {len(summary['batches_included'])} source(s)", "#0f766e"
         detail = f"{summary['n_samples']} isolates."
@@ -545,6 +604,12 @@ def consolidate(args) -> dict:
     previous = set(read_json(out / "consolidation.json").get("samples", []))
     facts = {s.label(): manifest_facts(s) for s in sources}
     warnings = compare_facts(sources, facts)
+    scoring_versions, mixed = check_scoring_versions(sources, facts, args.allow_mixed_scoring_versions)
+    if mixed:
+        warnings.append("scoring versions differ between sources (" + ", ".join(f"{k}: {v}" for k, v in scoring_versions.items()) +
+                        "): the merged result is labelled PARTIAL and its scoring_version is `mixed`")
+    elif len(set(scoring_versions.values())) > 1:
+        warnings.append("scoring versions differ in their minor number or are unrecorded (" + ", ".join(f"{k}: {v}" for k, v in scoring_versions.items()) + ")")
     table_report = merge_tables(sources, owner, out)
     dirs, counts = link_samples(sources, owner, out, previous, args.copy)
     print("[consolidate] per-sample folders: " + ", ".join(f"{counts.get(k, 0)} {k}" for k in ("linked", "copied", "kept")), flush=True)
@@ -552,7 +617,7 @@ def consolidate(args) -> dict:
     n_sheet = build_sheet(sources, owner, out, plan_note)
     not_merged = sorted({n for s in sources for n in s.not_merged})
     incomplete = [s.label() for s in sources if s.state == "partial"]
-    partial = bool(missing) or bool(incomplete)
+    partial = bool(missing) or bool(incomplete) or mixed
     n_rows_total = sum(int(e.get("rows") or 0) for e in planned) if planned else None
     label = None
     if incomplete and not missing:
@@ -560,8 +625,14 @@ def consolidate(args) -> dict:
     if missing:
         done_rows = sum(int(e.get("rows") or 0) for e in planned if e["id"] not in {m["id"] for m in missing})
         label = f"PARTIAL: {len(planned) - len(missing)} of {len(planned)} batches ({done_rows} of {n_rows_total} isolates)"
+    if mixed and not label:
+        label = "PARTIAL: mixed scoring versions (" + ", ".join(sorted(set(scoring_versions.values()))) + ")"
+    elif mixed:
+        label += "; mixed scoring versions (" + ", ".join(sorted(set(scoring_versions.values()))) + ")"
     summary = {
         "schema": 1,
+        "mixed_scoring_versions": mixed,
+        "scoring_versions": scoring_versions,
         "partial": partial,
         "label": label,
         "batches_planned": len(planned) or None,
@@ -583,7 +654,8 @@ def consolidate(args) -> dict:
     summary["derived_outputs_stale"] = bool(stale) and args.no_aggregate
     atomic_write(out / "consolidation.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     marker.unlink(missing_ok=True)
-    write_manifest(out, sources, facts, {k: summary[k] for k in ("partial", "label", "batches_planned", "batches_included", "batches_missing", "n_samples")})
+    write_manifest(out, sources, facts, {k: summary[k] for k in ("partial", "label", "batches_planned", "batches_included", "batches_missing", "n_samples",
+                                                                  "mixed_scoring_versions", "scoring_versions")}, mixed)
     return {"out": out, "summary": summary}
 
 
@@ -596,6 +668,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", help="where the union goes (default: the plan's consolidated folder, <study>/results)")
     ap.add_argument("--no-aggregate", action="store_true", help="only merge; do not run stage 6 and the report")
     ap.add_argument("--prefer", choices=("latest", "first"), help="which copy of a sample found in more than one source wins; needed when their scores differ")
+    ap.add_argument("--allow-mixed-scoring-versions", action="store_true",
+                    help="merge sources whose scoring major versions differ (not comparable); the result is labelled PARTIAL: mixed scoring versions")
     ap.add_argument("--copy", action="store_true", help="copy per-sample files instead of hard-linking them")
     ap.add_argument("--data-dir", help="DATA_DIR for stage 6 (the shared downloads folder)")
     ap.add_argument("--log-dir", help="LOG_DIR for stage 6")

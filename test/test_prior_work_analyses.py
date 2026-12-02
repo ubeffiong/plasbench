@@ -121,7 +121,7 @@ def test_perfect():
 
 
 SCORE_FIELDS = ["sample", "tool", "analysis_track", "precision", "recall", "f1", "strict_precision", "lw_bin_f1",
-                "lw_bin_f1_strict", "bin_f1", "bin_dissimilarity", "true_plasmid_count"]
+                "lw_bin_f1_strict", "lw_bin_f1_resolved_strict", "bin_f1", "bin_dissimilarity", "true_plasmid_count"]
 SHEET_FIELDS = ["sample_id", "organism", "bioproject", "sample_origin"]
 PROV_FIELDS = ["sample", "reference_tier", "evaluation_independence", "base_level_metrics_valid"]
 
@@ -235,7 +235,7 @@ def test_strict_agreement():
         results, _ = make_run(Path(tmp))
         rows = read(results / "scores.tsv")
         for row in rows:       # the registered endpoint favours plasbin_flow on independent isolates; strict scoring reverses it
-            row["lw_bin_f1_strict"] = "0.9" if row["tool"] == "mob_recon" else "0.1"
+            row["lw_bin_f1_strict"] = row["lw_bin_f1_resolved_strict"] = "0.9" if row["tool"] == "mob_recon" else "0.1"
         table(results / "scores.tsv", SCORE_FIELDS, rows)
         run("aggregate_results.py", "--scores", results / "scores.tsv", "--tool-status", results / "tool_status.tsv", "--sample-sheet",
             results / "samples.tsv", "--truth-provenance", results / "benchmark.truth_provenance.tsv", "--out-prefix", results / "benchmark")
@@ -243,7 +243,7 @@ def test_strict_agreement():
         leader = min(board.values(), key=lambda r: int(r["rank"]))
         other = next(r for r in board.values() if r is not leader)
         check("the strict metric is named and both tools have a strict rank",
-              leader["strict_metric"] == "lw_bin_f1_strict" and {leader["strict_rank"], other["strict_rank"]} == {"1", "2"}, board)
+              leader["strict_metric"] == "lw_bin_f1_resolved_strict" and {leader["strict_rank"], other["strict_rank"]} == {"1", "2"}, board)
         expected = "yes" if leader["tool"] == "mob_recon" else "no"
         check("the leader is confirmed only when it also leads strictly", leader["leader_confirmed_strict"] == expected and other["leader_confirmed_strict"] == "", board)
         note = "Do not name a best tool" in (results / "benchmark.leaderboard.md").read_text(encoding="utf-8")

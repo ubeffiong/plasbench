@@ -282,6 +282,28 @@ def _read_scores(path):
     return rows
 
 
+def generic_model_note(path):
+    """A leaderboard note when RFPlasmid ran with its Generic model on isolates that have no organism-specific model (RFPLASMID_UNSUPPORTED=generic), else ''.
+    The model is recorded in the reason column of tool_status.tsv by stage 4."""
+    if not path or not os.path.isfile(path):
+        return ""
+    generic = set()
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        header = fh.readline().rstrip("\r\n").split("\t")
+        idx = {name: i for i, name in enumerate(header)}
+        if not {"sample", "tool", "status", "reason"}.issubset(idx):
+            return ""
+        for line in fh:
+            f = line.rstrip("\r\n").split("\t")
+            if (len(f) > max(idx.values()) and f[idx["tool"]] == "rfplasmid" and f[idx["status"]] in ("completed", "reused")
+                    and "model: Generic (no organism-specific model" in f[idx["reason"]]):
+                generic.add(f[idx["sample"]])
+    if not generic:
+        return ""
+    return (f"rfplasmid ran with its Generic model on {len(generic)} isolate(s) that have no organism-specific model (RFPLASMID_UNSUPPORTED=generic); "
+            "its scores on them are not those of a model fitted to the organism.")
+
+
 def read_status(path):
     counts = defaultdict(lambda: {"completed": 0, "reused": 0, "failed": 0, "skipped": 0})
     if not path:
@@ -1096,6 +1118,7 @@ def write_tsv(summary, path):
                 "yes" if (s.get("max_cluster_share") or 0) > DOMINANT_STUDY_SHARE else ("no" if s.get("max_cluster_share") is not None else ""),
                 s.get("n_shared_samples", ""), s.get("ranking_warning", ""), s.get("shared_set_shrunk_by", ""),
                 s.get("strict_metric") or "", fmt4(s.get("strict_score")), s.get("strict_rank") or "", s.get("leader_confirmed_strict") or "",
+                "" if s.get("strict_significant_vs_runner_up") is None else s["strict_significant_vs_runner_up"], s.get("strict_note") or "",
             ]
             # The values are positional: a column added to `cols` without its value (or
             # the reverse) would shift every later column silently. Refuse instead.
@@ -1515,7 +1538,12 @@ def main():
         database_recovery(summary, args.database_containment, os.path.dirname(os.path.abspath(args.out_prefix)))
     comparisons = [row for *_, track_comparisons in per_track for row in track_comparisons]
     # Does each group's leader still lead when sequence the endpoint ignores is charged (strict_agreement.py)? Added columns only.
-    unconfirmed = strict_agreement.annotate(per_track, args.scores, failed, design, {r["sample"] for r in all_rows if r["f1"] is not None})
+    unconfirmed = strict_agreement.annotate(per_track, args.scores, failed, design, {r["sample"] for r in all_rows if r["f1"] is not None},
+                                            compare=compute_comparisons, clusters=clusters)
+    generic_note = generic_model_note(args.tool_status)
+    if generic_note:
+        notes.append(generic_note)
+        print(f"{chr(10)}[aggregate] NOTE: {generic_note}{chr(10)}")
     for note in unconfirmed:
         notes.append(note)
         print(f"{chr(10)}[aggregate] WARNING: STRICT SCORING, {note}{chr(10)}")
@@ -1549,6 +1577,11 @@ def main():
             track, task, group_rows, metric, design, failed,
             known_tools={row["tool"] for row in track_summary},
             eligible_samples={r["sample"] for r in rows if r["f1"] is not None}))
+        # The species table names no leader, but a reader will take its means as a ranking: say whether the group's leader is confirmed (strict_agreement.py).
+        group_leaders = [r for r in track_summary if r.get("leader_confirmed_strict")]
+        for row in species_rows:
+            if "group_leader_confirmed_strict" not in row and (row["analysis_track"], row["task"]) == (track, task):
+                row["group_leader_confirmed_strict"] = group_leaders[0]["leader_confirmed_strict"] if group_leaders else strict_agreement.NOT_ASSESSED
         all_group = [r for r in all_rows if r["analysis_track"] == track and design.task(r["tool"], all_rows) == task]
         tier_rows.extend(hd.tier_table(track, task, all_group, metric, design))
         independence_rows.extend(hd.independence_table(track, task, all_group, metric, design))
@@ -1561,7 +1594,7 @@ def main():
                             "min_species_clusters": design.min_species_clusters})
     write_rows(species_rows, args.out_prefix + ".species.tsv",
                ["analysis_track", "task", "tool", "species", "n_samples", "n_clusters", "metric", "mean_metric",
-                "in_headline"])
+                "in_headline", "group_leader_confirmed_strict"])
     write_rows(independence_rows, args.out_prefix + ".reference_independence.tsv",
                ["analysis_track", "task", "tool", "evaluation_independence", "n_samples", "n_clusters", "metric", "mean_metric", "rank_in_group", "difference_vs_independent",
                 "rank_change_vs_independent"])

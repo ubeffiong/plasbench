@@ -424,13 +424,46 @@ def performance_record(data_dir, samples):
     return record
 
 
+# The settings that can change a score, a rank or which tools ran: the only settings run_identifier() hashes. Resource and placement settings
+# (THREADS, MEMORY_GB, TOOL_TIMEOUT_SECONDS, ...), paths, databases' locations and report/visualisation options are deliberately absent, so the same
+# inputs scored the same way keep the same id on any machine.
+SCORING_SETTINGS = (
+    "ISESCAN_SCOPE", "ASSEMBLER", "MIN_READ_LEN", "MINIMAP2_PRESET", "PLASMID_RECOVERY_THRESHOLD", "AMR_GENE_RECOVERY_THRESHOLD",
+    "MIN_ALIGNMENT_LENGTH", "MIN_ALIGNMENT_IDENTITY", "MIN_ALIGNMENT_MAPQ", "MIN_ALIGNMENT_QUERY_COVERAGE", "REPORT_MAPPING_AMBIGUITY",
+    "ANALYSIS_TRACK", "ANALYSIS_TRACK_FILTER", "DECISION_PROFILE", "RECOMMENDATION_MIN_SAMPLES", "RECOMMENDATION_MIN_COVERAGE",
+    "RECOMMENDATION_MIN_EXPECTED_SCORE", "RECOMMENDATION_FAILURE_REGRET", "CPRR_MIN_COVERAGE", "CPRR_MIN_SHARE", "CPRR_MIN_IDENTITY",
+    "HEADLINE_MAX_REFERENCE_TIER", "HEADLINE_INDEPENDENCE", "HEADLINE_REFERENCE_INDEPENDENCE", "PLASBENCH_CI_METHOD",
+    "PLASBENCH_CI_METHOD_STRATIFIED", "PLASBENCH_DOMINANT_SHARE", "PLASBENCH_DOMINANT_FALLBACK", "HEADLINE_MIN_CLUSTERS",
+    "ALLOW_PRIMARY_FALLBACK", "MIN_SPECIES_CLUSTERS", "CLONAL_MASH_DISTANCE", "SMALLEST_DIFFERENCE", "TRUTH_LABEL_SCHEME",
+    "COLLAPSE_DIMERS", "DIMER_MIN_IDENTITY", "DIMER_MIN_HALF_COVERAGE", "PERFECT_THRESHOLD", "FRAGMENT_SHARE", "MISSED_RECALL",
+    "EXCLUDE_DATABASE_OVERLAP", "LEAKAGE_CUTOFF_POLICY", "LEAKAGE_CUTOFF_DATE", "LEAKAGE_DATE_BASIS",
+    "ASSEMBLY_SELECTION_MODE", "ASSEMBLY_SELECTION_POLICY", "ASSEMBLY_ALSO", "READ_DEPTH_CAP_X", "RFPLASMID_UNSUPPORTED",
+    "PLASME_PROBABILITY", "CONTIG_MIN_LENGTH", "CONTIG_MIN_IDENTITY", "CONTIG_MIN_COVERAGE")
+
+
+def tool_identity(record):
+    """What identifies a tool's version, without where it is installed or when: availability, reported version and the pinned source revision."""
+    record = record if isinstance(record, dict) else {}
+    return {"available": record.get("available"), "version": record.get("version"),
+            "commit": (record.get("install_provenance") or {}).get("commit")}
+
+
 def run_identifier(manifest):
-    """A content-derived identifier: the same inputs, settings, tool versions and outputs give the same id; the time and paths do not count."""
-    core = {key: manifest.get(key) for key in ("tool_version", "scoring_version", "input_checksums", "tools", "database_registry", "preregistration")}
-    core["settings"] = {k: v for k, v in (manifest.get("settings") or {}).items()
-                        if v is not None and not re.search(r"(_DIR|_PATH|_SHEET|_FILE|_HOME|_ROOT)$", k)}
-    core["outputs"] = {name: (record or {}).get("sha256") for name, record in (manifest.get("outputs") or {}).items()}
-    core["preregistration"] = (core["preregistration"] or {}).get("sha256")
+    """A content-derived identifier: the same scored inputs give the same id on any computer, and a changed score gives another.
+
+    Hashed: the PlasBench and scoring versions, the checksums of the score tables, of the sample sheet and of every truth table, each tool's version,
+    the database registry, the pre-registration checksum and the SCORING_SETTINGS. Not hashed: the benchmark* files found on disk (they are derived from
+    the score tables and change with every report), THREADS, MEMORY_GB, paths, timestamps and the host."""
+    inputs = manifest.get("input_checksums") or {}
+    sheet = (inputs.get("sample_sheet") or {}).get("sha256")
+    truth = {name: (record or {}).get("sha256") for name, record in sorted((inputs.get("truth_tables") or {}).items())}
+    core = {"tool_version": manifest.get("tool_version"), "scoring_version": manifest.get("scoring_version"),
+            "score_tables": {name: (record or {}).get("sha256") for name, record in sorted((manifest.get("score_tables") or {}).items())},
+            "sample_sheet": sheet, "truth_tables": truth,
+            "tools": {name: tool_identity(record) for name, record in sorted((manifest.get("tools") or {}).items())},
+            "database_registry": manifest.get("database_registry"),
+            "preregistration": (manifest.get("preregistration") or {}).get("sha256"),
+            "settings": {k: v for k, v in sorted((manifest.get("settings") or {}).items()) if k in SCORING_SETTINGS and v is not None}}
     blob = json.dumps(core, sort_keys=True, default=str).encode("utf-8")
     return "pb-" + hashlib.sha256(blob).hexdigest()[:20]
 
@@ -516,6 +549,11 @@ def main():
     for path in Path(args.results_dir).glob("benchmark*"):
         if path.is_file():
             outputs[path.name] = checksum_record(path, manifest_warnings, "output")
+    score_tables = {}
+    for name in ("scores.tsv",):
+        path = Path(args.results_dir) / name
+        if path.is_file():
+            score_tables[name] = checksum_record(path, manifest_warnings, "score table")
     selected_candidates = collect_selected_candidates(Path(args.results_dir), manifest_warnings)
     user_records, user_versions = user_tool_records(args.results_dir)
     panel_record = benchmark_panel_record(sample_sheet, samples, manifest_warnings, args.results_dir)
@@ -567,9 +605,22 @@ def main():
         "submissions": made_submissions(args.results_dir),
         # The container engine as last verified by `plasbench install-tools docker` / `plasbench check` (version and context; empty when never checked). Read, never probed here.
         "container_engine": container_engine_record(),
+        "score_tables": score_tables,   # content checksums the run_id is derived from
         "outputs": outputs, "selected_candidates": selected_candidates,
         "warnings": manifest_warnings,
     }
+    # A consolidated folder (python/consolidate_results.py) keeps what describes the merge; its scoring version stays `mixed` when the sources were.
+    try:
+        with open(args.out, encoding="utf-8") as handle:
+            previous = json.load(handle)
+    except (OSError, ValueError):
+        previous = {}
+    if isinstance(previous, dict) and previous.get("consolidation"):
+        for key in ("consolidation", "consolidated_sources", "scoring_versions", "parent_run_ids"):
+            if key in previous:
+                manifest[key] = previous[key]
+        if previous.get("scoring_version") == "mixed":
+            manifest["scoring_version"] = "mixed"
     manifest["run_id"] = run_identifier(manifest)
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2, sort_keys=True)

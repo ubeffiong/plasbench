@@ -815,16 +815,19 @@ run_rfplasmid() {
         local STAGE="$RDIR/rfplasmid_input"
         # The model is chosen per isolate from its organism (RFPLASMID_SPECIES=auto, the default); an explicit value applies to every isolate. Exported under the tool's
         # prefix so the reuse fingerprint sees it: a changed model re-runs the tool.
-        local RF_ORGANISM="" ; export RFPLASMID_MODEL="${RFPLASMID_SPECIES:-auto}"
+        local RF_ORGANISM="" RF_NOTE="" ; export RFPLASMID_MODEL="${RFPLASMID_SPECIES:-auto}"
         if [[ "$RFPLASMID_MODEL" == "auto" ]]; then
             RF_ORGANISM="$(sample_column "$SAMPLE_SHEET" "$SAMPLE" organism)"
-            RFPLASMID_MODEL="$(python3 -I "$HERE/../python/rfplasmid_species.py" "$RF_ORGANISM")"
+            RFPLASMID_MODEL="$(python3 -I "$HERE/../python/rfplasmid_species.py" "$RF_ORGANISM" "${RFPLASMID_UNSUPPORTED:-skip}")"
             if [[ -z "$RFPLASMID_MODEL" ]]; then
-                warn "  rfplasmid: no model could be chosen for $SAMPLE; skipped"; record_status "$SAMPLE" "$TOOL" "skipped" "" "no RFPlasmid model could be chosen"; return 0
+                warn "  rfplasmid has no model for organism '${RF_ORGANISM:-not_recorded}'; skipped for $SAMPLE (RFPLASMID_UNSUPPORTED=skip)"
+                record_status "$SAMPLE" "$TOOL" "skipped" "" "no RFPlasmid model for organism ${RF_ORGANISM:-not_recorded} (RFPLASMID_UNSUPPORTED=skip)"; return 0
             fi
+            if [[ "$RFPLASMID_MODEL" == "Generic" ]]; then RF_NOTE="model: Generic (no organism-specific model for ${RF_ORGANISM:-not_recorded}; RFPLASMID_UNSUPPORTED=generic)"; fi
         fi
+        [[ -n "$RF_NOTE" ]] || RF_NOTE="model: $RFPLASMID_MODEL"
         if is_complete "$DONE" "$PRED"; then
-            log "  rfplasmid: reusing completed result"; record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "completed result reused"
+            log "  rfplasmid: reusing completed result"; record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "completed result reused; $RF_NOTE"
         else
             # RFPlasmid takes a DIRECTORY of *.fasta files as --input (not a
             # single file, unlike geNomad/PLASMe), and auto-appends a
@@ -840,7 +843,7 @@ run_rfplasmid() {
             if profile_exec rfplasmid --species "$RFPLASMID_MODEL" --input "$STAGE" --out "$OUT" \
                     --threads "$RFPLASMID_THREADS" ${jelly_flag[@]+"${jelly_flag[@]}"} > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 run_adapter adapt_rfplasmid.sh "$OUT" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log" && tool_local_finish; then
-                mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "" "$(profile_elapsed "$START")"
+                mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "$RF_NOTE" "$(profile_elapsed "$START")"
             else
                 tool_local_finish || true; rm -f "$PRED" "$DONE"; warn "rfplasmid failed for $SAMPLE; excluded from scoring"; record_status "$SAMPLE" "$TOOL" "failed" "" "see $LOG_DIR/${SAMPLE}.${TOOL}.log" "$(profile_elapsed "$START")"
             fi
