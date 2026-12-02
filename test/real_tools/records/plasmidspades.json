@@ -1,0 +1,61 @@
+{
+  "adapter_exit": 0,
+  "adapter_outputs": {
+    "pred_plasmidspades.bins.tsv": {
+      "bytes": 727,
+      "sha256": "904056b18f7c2d58a8e6716c6d5ba7a8e46d5168c45b52f1d698b3e640e666fc"
+    },
+    "pred_plasmidspades.plasmid.fasta": {
+      "bytes": 31453,
+      "sha256": "bad9a9f42257cd938834357f55de4ead378eef0b8f09133d5e08f06b8a03fe1c"
+    }
+  },
+  "database": {
+    "declared": "none required",
+    "mob_suite": null,
+    "platon": null,
+    "source_archive_evidence": {
+      "reason": "source archive digest evidence was not captured",
+      "verified": false
+    }
+  },
+  "duration_seconds": "550",
+  "evidence_type": "real_tool_run",
+  "fixture": {
+    "assembly_path": "fixture.fasta",
+    "assembly_sha256": "ef0a3b789df03ccfb7dd16380634fb38b820e8a38c305b6206e4f86f504b0e03",
+    "reads_sha256": [
+      "126940a109fbafcc128f521476090b23547952aa058eebab83dfd6a4ca7b7b52",
+      "fc9d4e292e78f219d5088480bb316fa73337cd841cbfd60914238134e7b75b27"
+    ]
+  },
+  "measured": {
+    "expected_min_recovered": 0.05,
+    "expected_min_share": 1.0,
+    "plasmid_recovered": 1.0,
+    "plasmid_share": 4.2743,
+    "standard": "smoke_only"
+  },
+  "observed_at": "2026-12-02T23:09:21.205822+00:00",
+  "plasbench_revision": "9475822b0e0ca0348f7d544a65fc3b1f0b8fa746",
+  "problems": "",
+  "runtime": {
+    "container_digest": null,
+    "container_image": null,
+    "explicit_environment_lock_sha256": "370518956c622fad43eb752b41d6dd00ba37d84dfee3e718d54e2497ac20a08e",
+    "platform": "linux",
+    "python": "3.10.22"
+  },
+  "schema_version": "1.0",
+  "status": "pass",
+  "tool_exit": 0,
+  "tool_id": "plasmidspades",
+  "tool_version": "SPAdes genome assembler v4.3.0 [plasmidSPAdes mode]",
+  "validation_checks": [
+    "real process exit",
+    "adapter output presence",
+    "output naming and bins structure",
+    "fixture recovery guard"
+  ],
+  "validation_tier": "real_tool_run_passed"
+}
