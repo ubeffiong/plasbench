@@ -869,10 +869,17 @@ def recommendation_note(recommendations, headline):
             f"({esc(leader)}) is ranked by {esc(headline_label(headline))} alone.{tie}</p>")
 
 
+def composites_enabled():
+    """True when REPORT_COMPOSITES=1: the letter grade of the summary and the weighted scorecard are shown. Off by default: their weights are proposals, not standards, and a single
+    grade or score invites a ranking the evidence may not support. The components they combine are always shown."""
+    return os.environ.get("REPORT_COMPOSITES", "0") == "1"
+
+
 def grade_rows_html(cards):
-    """The report-card table rows (tool, grade, Base F1, plasmid recall, contamination, runs completed) for `cards` from report_cards()."""
+    """The report-card table rows (tool, [grade,] Base F1, plasmid recall, contamination, runs completed) for `cards` from report_cards(); the grade only with REPORT_COMPOSITES=1."""
+    graded = composites_enabled()
     return "".join(
-        "<tr><td>{tool}</td><td><span class='grade grade-{low}'>{grade}</span></td>"
+        "<tr><td>{tool}</td>" + ("<td><span class='grade grade-{low}'>{grade}</span></td>" if graded else "") +
         "<td>{f1}</td><td>{recall}</td><td>{contam}</td><td>{done}</td></tr>".format(
             tool=esc(c["tool"]), low=c["grade"].lower(), grade=c["grade"],
             f1=("-" if c["parts"]["mean_f1"] is None else f"{c['parts']['mean_f1']:.3f}"),
@@ -928,7 +935,7 @@ def summary_section(leaderboard, cards, findings, scores, status_counts, metadat
         f"<div class='sum-stats'>{stat_html}</div>"
         "<h3>Start here</h3>"
         f"<ul class='findings'>{find_html}</ul>"
-        "<h3>Report card <span class='pb-scope' data-iso-scope>All isolates</span></h3>"
+        + ("<h3>Report card <span class='pb-scope' data-iso-scope>All isolates</span></h3>"
         "<p class='lead'>A reading aid, not an acceptance threshold. The grade is a weighted "
         "composite of Base F1 (40%), plasmid recall (25%), freedom from chromosomal "
         "contamination (20%) and completed runs (15%); A &ge;0.90, B &ge;0.80, C &ge;0.65, "
@@ -939,7 +946,16 @@ def summary_section(leaderboard, cards, findings, scores, status_counts, metadat
         "<div class='panel'><table class='sortable'><thead><tr><th>Tool</th><th>Grade</th>"
         "<th>Base F1</th><th>Plasmid recall</th><th>Chromosomal contamination</th>"
         f"<th>Runs completed</th></tr></thead><tbody data-iso-slot='summary-card'>{grade_html}</tbody></table></div>"
-        "<!--pb-after-report-card-->"
+        if composites_enabled() else
+        "<h3>Side by side <span class='pb-scope' data-iso-scope>All isolates</span></h3>"
+        "<p class='lead'>The four components a letter grade would combine, without the grade: its weights are a proposal, not a standard, and one letter hides which component "
+        "is weak (REPORT_COMPOSITES=1 shows the grade and the weighted scorecard). Chromosomal contamination is FP bp / (TP bp + FP bp), averaged over isolates. "
+        "Runs completed is completed / (completed + failed + skipped). The first page of the results, with intervals, failures and trade-offs, is "
+        "<code>benchmark.decision.md</code>.</p>"
+        "<div class='panel'><table class='sortable'><thead><tr><th>Tool</th>"
+        "<th>Base F1</th><th>Plasmid recall</th><th>Chromosomal contamination</th>"
+        f"<th>Runs completed</th></tr></thead><tbody data-iso-slot='summary-card'>{grade_html}</tbody></table></div>")
+        + "<!--pb-after-report-card-->"
         "</section>")
 
 
@@ -2775,13 +2791,15 @@ def main():
     def leaderboard_row_html(row):
         t = leaderboard_texts(row)
         return (
-            "<tr><td>{rank}</td><td>{tool}</td><td>{scored}</td><td>{completed}</td>"
+            "<tr><td>{rank}</td><td>{tool}{config}</td><td>{scored}</td><td>{completed}</td>"
             "<td>{failed}</td><td>{skipped}</td><td class='rpt-supp'>{precision}</td><td class='rpt-supp'>{recall}</td><td class='rpt-supp'>{plasmid_recall}</td><td class='rpt-supp'>{perfect}</td><td class='rpt-supp'>{strict}</td><td class='rpt-supp'>{bin_f1}</td><td class='rpt-supp'>{nmi}</td><td class='rpt-supp'>{vi}</td><td class='rpt-supp'>{pr_auc}</td>"
             "<td><strong class='score {band}'>{score}</strong><span class='f1-bar {band}'><i style='width:{f1_width}%'></i></span>{ranked_on}</td>"
             "<td>{ci}</td><td>{cprr}</td><td>{f1}</td>"
             "<td><span class='sig-badge {sig_class}'>{sig_text}</span></td></tr>".format(
                 **{k: esc(v) for k, v in t.items() if k not in ("sig_class",)},
                 f1_width=max(0, min(100, round((headline_value(row) or 0) * 100))),
+                config=(f"<small class='muted' title='The configuration that produced these results: tool version, executable, adapter, database record and settings (stage 4 fingerprint)'> config {esc(row['configuration_id'])}</small>"
+                        if row.get("configuration_id") and row["configuration_id"] != "not recorded" else ""),
                 band=score_band(headline_value(row) or 0),
                 ranked_on=(f"<small class='muted'> on {esc(row['n_ranking_samples'])} shared"
                            + (f" · {esc(row['ranking_species_basis'])}" if row.get("ranking_species_basis") else "")
@@ -3537,8 +3555,9 @@ document.querySelectorAll('table.sortable th').forEach((head,index)=>head.addEve
     import report_scorecard
     import report_surfaces
     page = report_common.add_style(page)
-    page = report_scorecard.inject(page, str(results_dir), args.scores,
-                                   samples_path=args.sample_sheet, report_path=str(out))
+    if composites_enabled():
+        page = report_scorecard.inject(page, str(results_dir), args.scores,
+                                       samples_path=args.sample_sheet, report_path=str(out))
     import report_isolates   # the isolate filter and the plasmid-by-tool matrix (python/report_isolates.py)
     page = report_isolates.inject(page, str(results_dir), args.data_dir, args.scores, report_cards=report_cards,
                                   grade_rows_html=grade_rows_html, label=display_tool_name)

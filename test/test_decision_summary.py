@@ -60,6 +60,16 @@ def test_notes():
         check("a manifest without hardware gives no sentence", ds.hardware_note(Path(tmp) / "none") == "")
         table(Path(tmp) / "p.tsv", ["tool", "developer_relationship", "author_review"], [{"tool": "a", "developer_relationship": "none", "author_review": "yes: x"}, {"tool": "b", "developer_relationship": "", "author_review": ""}])
         got = ds.declarations(str(Path(tmp) / "p.tsv"))
+        sample = Path(tmp) / "s1"
+        (sample / "mob_recon").mkdir(parents=True)
+        (sample / "mob_recon" / "x.bin").write_bytes(b"x" * 200_000)
+        (sample / "pred_mob_recon.plasmid.fasta").write_bytes(b"y" * 100_000)
+        (sample / ".mob_recon.complete").write_text("tool=mob_recon", encoding="utf-8")
+        (sample / "platon.out").write_bytes(b"z" * 500_000)
+        (sample / "mob_reconX.txt").write_bytes(b"w" * 900_000)
+        kept = ds.retained_kb(sample, "mob_recon")
+        check("the disk a tool keeps counts its folder, its prediction and its marker, not another tool's files or a similar name", 290 <= kept <= 340, kept)
+        check("an isolate with nothing of the tool keeps zero, and a missing folder does not stop the run", ds.retained_kb(sample, "gplas2") == 0 and ds.retained_kb(Path(tmp) / "none", "mob_recon") == 0)
         check("declarations are read, and a blank one is not_declared", got["a"] == ("none", "yes: x") and got["b"] == ("not_declared", "no"), got)
 
 

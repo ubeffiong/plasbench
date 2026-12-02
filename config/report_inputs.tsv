@@ -140,7 +140,17 @@ benchmark.leaderboard.detail.outcomes.tsv	aggregate	leaderboard_split.py	6	bench
 benchmark.leaderboard.detail.plasmid_free_isolates.tsv	aggregate	leaderboard_split.py	6	benchmark.leaderboard.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.leaderboard.detail.plasmid_recovery.tsv	aggregate	leaderboard_split.py	6	benchmark.leaderboard.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.leaderboard.detail.unaligned_sequence.tsv	aggregate	leaderboard_split.py	6	benchmark.leaderboard.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.scores.core.tsv	aggregate	leaderboard_split.py	6	scores.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.scores.detail.alignment_filters.tsv	aggregate	leaderboard_split.py	6	scores.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.scores.detail.bestmatch_dissimilarity.tsv	aggregate	leaderboard_split.py	6	scores.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.scores.detail.binning.tsv	aggregate	leaderboard_split.py	6	scores.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.scores.detail.calibration.tsv	aggregate	leaderboard_split.py	6	scores.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.scores.detail.contig_layer.tsv	aggregate	leaderboard_split.py	6	scores.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.scores.detail.outcomes.tsv	aggregate	leaderboard_split.py	6	scores.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.scores.detail.plasmid_recovery.tsv	aggregate	leaderboard_split.py	6	scores.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.scores.detail.unaligned_sequence.tsv	aggregate	leaderboard_split.py	6	scores.tsv	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.tool_complementarity.tsv	aggregate	tool_complementarity.py	6	the per-plasmid tables of each tool	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.copy_number_recall.tsv	aggregate	copy_number_recall.py	6	the per-plasmid tables and the truth depth tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.complementarity_summary.tsv	aggregate	tool_complementarity.py	6	the per-plasmid tables of each tool	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.decision.md	aggregate	decision_summary.py	6	benchmark.leaderboard.tsv and the evidence tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.decision.tsv	aggregate	decision_summary.py	6	benchmark.leaderboard.tsv and the evidence tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files

@@ -969,7 +969,7 @@ def build_parser():
     benchmark_parser.add_argument("task", nargs="?", choices=sorted(BENCHMARK_TASKS), help="Which part to run.")
     benchmark_parser.add_argument("benchmark_args", nargs=argparse.REMAINDER, help="Options passed to that part.")
     metric_audit_parser = sub.add_parser("metric-audit", help="Show the independent review state of binning metric definitions.")
-    metric_audit_parser.add_argument("action", nargs="?", choices=("list", "validate"), default="list",
+    metric_audit_parser.add_argument("action", nargs="?", choices=("list", "validate", "brief"), default="list",
                                      help="list: show each metric's review state; validate: check the registry file (default: list).")
     metric_audit_parser.add_argument("--registry", type=Path, help="Audit registry TSV (default: config/metric_audit.tsv).")
     orthogonal_parser = sub.add_parser("validate-orthogonal-evidence", help="Validate optional laboratory or independent-technology evidence without changing computational scores.")

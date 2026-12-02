@@ -28,6 +28,18 @@ def read_tsv(path):
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
+def sequence_writers():
+    """The tools that write plasmid SEQUENCE (evaluation task sequence_reassembly). Identity, mismatch and indel rates describe sequence a tool wrote; a tool that selects contigs
+    of the assembly shared by every tool scores near the ceiling on them whatever it does, so they say nothing about it. Tools the registry does not know (user tools) are kept."""
+    import tool_capabilities
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "tool_capabilities.tsv")
+    try:
+        with open(path, newline="", encoding="utf-8") as handle:
+            return {r["tool"]: tool_capabilities.evaluation_task(r) == "sequence_reassembly" for r in csv.DictReader((l for l in handle if not l.startswith("#")), delimiter=chr(9))}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 def pct(value, digits=1):
     return "-" if value is None else f"{100 * value:.{digits}f}%"
 
@@ -97,16 +109,20 @@ def render(prefix, esc, link, scores_path=None, samples_path=None):
     # 1. Accuracy and missing regions ---------------------------------------------------------
     rows = []
     miss = group(data["missing_regions"], "analysis_track", "tool")
+    writes_sequence = sequence_writers()
+    sequence_rows = [r for r in data["accuracy"] if writes_sequence.get(r.get("tool"), True)]
     for (track, tool), items in group(data["accuracy"], "analysis_track", "tool").items():
+        applicable = writes_sequence.get(tool, True)
         assessable = [i for i in items if i.get("identity")]
         not_assessable = len([i for i in items if i.get("accuracy_status", "").startswith("not_assessable")])
         cols = total(assessable, "aligned_columns")
         m = miss.get((track, tool), [])
         plasmids = len(m)
-        rows.append([track, tool, len(items), pct(ratio(total([{"v": (num(i["identity"]) or 0) * (num(i["aligned_columns"]) or 0)}
-                                                                for i in assessable], "v"), cols), 2),
-                     pct(ratio(total(assessable, "mismatch_bp"), cols), 2), pct(ratio(total(assessable, "inserted_bp"), cols), 2),
-                     pct(ratio(total(assessable, "deleted_bp"), cols), 2), not_assessable,
+        rows.append([track, tool, len(items)] + (
+                     [pct(ratio(total([{"v": (num(i["identity"]) or 0) * (num(i["aligned_columns"]) or 0)}
+                                       for i in assessable], "v"), cols), 2),
+                      pct(ratio(total(assessable, "mismatch_bp"), cols), 2), pct(ratio(total(assessable, "inserted_bp"), cols), 2),
+                      pct(ratio(total(assessable, "deleted_bp"), cols), 2)] if applicable else ["not applicable"] * 4) + [not_assessable,
                      int(total(items, "n_blocks_without_cigar") or 0),
                      plasmids, flt(ratio(total(m, "missing_regions"), plasmids), 2),
                      int(total(m, "missing_bp") or 0), int(max([num(x["longest_missing_bp"]) or 0 for x in m] or [0]))])
@@ -117,12 +133,13 @@ def render(prefix, esc, link, scores_path=None, samples_path=None):
         "the truth would carry the reads' own errors), the same rule the CPRR identity criterion uses. Blocks without a CIGAR cannot be decoded and are counted, never guessed. Missing regions "
         "are reference stretches no retained alignment covers (a circular plasmid's gap across the origin counts as two). "
         "<strong>Descriptive only: it never changes the leaderboard.</strong> SNP concordance is not computed: it needs "
-        "known variant positions, which a single same-isolate reference does not have.",
+        "known variant positions, which a single same-isolate reference does not have. Identity, mismatch and indel rates are shown only for tools that write sequence "
+        "(re-assemblers): a tool that picks contigs of the shared assembly scores near the ceiling on them whatever it does, so for those tools the cells say <em>not applicable</em>.",
         apply.from_table("accuracy", "Sequence accuracy", rows, 1, [
-            ("Alignment accuracy", 3, "identity", "Identity", dict(source="accuracy", column="identity", unit="% of aligned columns", iso=per_isolate(data["accuracy"], "identity", 100))),
-            ("Alignment accuracy", 4, "mismatch", "Mismatch", dict(source="accuracy", column="mismatch_rate", unit="% of aligned columns", iso=per_isolate(data["accuracy"], "mismatch_rate", 100))),
-            ("Alignment accuracy", 5, "insertion", "Insertion", dict(dir="lower", unit="% of aligned columns", definition="Share of aligned columns that are insertions. A component of indel accuracy (A3 = 1 - insertions - deletions), so lower is better.", source="accuracy", column="insertion_rate", iso=per_isolate(data["accuracy"], "insertion_rate", 100))),
-            ("Alignment accuracy", 6, "deletion", "Deletion", dict(dir="lower", unit="% of aligned columns", definition="Share of aligned columns that are deletions. A component of indel accuracy (A3 = 1 - insertions - deletions), so lower is better.", source="accuracy", column="deletion_rate", iso=per_isolate(data["accuracy"], "deletion_rate", 100))),
+            ("Alignment accuracy", 3, "identity", "Identity", dict(source="accuracy", column="identity", unit="% of aligned columns", iso=per_isolate(sequence_rows, "identity", 100))),
+            ("Alignment accuracy", 4, "mismatch", "Mismatch", dict(source="accuracy", column="mismatch_rate", unit="% of aligned columns", iso=per_isolate(sequence_rows, "mismatch_rate", 100))),
+            ("Alignment accuracy", 5, "insertion", "Insertion", dict(dir="lower", unit="% of aligned columns", definition="Share of aligned columns that are insertions. A component of indel accuracy (A3 = 1 - insertions - deletions), so lower is better.", source="accuracy", column="insertion_rate", iso=per_isolate(sequence_rows, "insertion_rate", 100))),
+            ("Alignment accuracy", 6, "deletion", "Deletion", dict(dir="lower", unit="% of aligned columns", definition="Share of aligned columns that are deletions. A component of indel accuracy (A3 = 1 - insertions - deletions), so lower is better.", source="accuracy", column="deletion_rate", iso=per_isolate(sequence_rows, "deletion_rate", 100))),
             ("Missing regions", 10, "missing_per", "Missing regions per plasmid", dict(dir=None, definition="Reference stretches no retained alignment covers, per plasmid. No direction is defined in the metric registry, so it is not shaded.")),
             ("Missing regions", 11, "missing_bp", "Missing bp", dict(dir=None, unit="bp", definition="Reference bases in missing regions. No direction is defined in the metric registry, so it is not shaded.")),
             ("Missing regions", 12, "longest_gap", "Longest gap (bp)", dict(dir=None, unit="bp", definition="The longest missing region. No direction is defined in the metric registry, so it is not shaded.")),

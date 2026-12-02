@@ -15,6 +15,7 @@ svg_count>=1, sortable, consistency.
 import csv
 import html as _html
 import os
+os.environ.setdefault("REPORT_COMPOSITES", "1")   # these checks cover the letter grade and the weighted scorecard, which are opt-in (REPORT_COMPOSITES=1)
 import re
 import shutil
 import subprocess

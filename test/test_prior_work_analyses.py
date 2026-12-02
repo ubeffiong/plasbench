@@ -214,6 +214,8 @@ def test_evidence_status():
         check("a ranking with 24 clusters is supported", claims[("ranking_with_uncertainty", scope)]["supported"] == "yes", claims)
         check("an unseparated leader is not claimed", claims[("leader_separated", scope)]["supported"] == "no")
         check("24 clusters support a species statement", claims[("species_statement", "Escherichia coli")]["supported"] == "yes")
+        check("24 independent clusters support a statement for the independent reference group, 24 dependent ones for the other", claims[("reference_group_statement", "tier1_independent")]["supported"] == "yes"
+              and ("reference_group_statement", "tier3") in claims, [k for k in claims if k[0] == "reference_group_statement"])
         check("no negative control, no false-positive claim", claims[("false_positive_behaviour", "run")]["supported"] == "no")
         check("missing manifest is not assessable", claims[("protocol_frozen", "run")]["supported"] == "not_assessable")
         check("missing predictions block rebuilding", claims[("independently_rebuildable", "run")]["supported"] == "no")

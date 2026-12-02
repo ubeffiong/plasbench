@@ -8,6 +8,7 @@ build_visualization_data -> build_html_report path directly.
 import csv
 import re
 import os
+os.environ.setdefault("REPORT_COMPOSITES", "1")   # these checks cover the letter grade and the weighted scorecard, which are opt-in (REPORT_COMPOSITES=1)
 import subprocess
 import sys
 import tempfile

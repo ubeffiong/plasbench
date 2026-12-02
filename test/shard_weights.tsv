@@ -579,3 +579,8 @@ test_panel_cards.py	2.0
 test_disk_usage_record.py	1.0
 test_leaderboard_split.py	6.0
 test_duplicate_readers.py	2.0
+test_tool_configuration.py	3.0
+test_metric_review_brief.py	1.0
+test_accuracy_applicability.py	1.0
+test_report_composites.py	90.0
+test_copy_number_recall.py	1.0

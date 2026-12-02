@@ -41,6 +41,7 @@ sys.path.insert(0, HERE)
 import data_nature  # noqa: E402
 import headline_design as hd  # noqa: E402
 import run_inputs  # noqa: E402
+from tool_configuration import configuration_id  # noqa: E402,F401
 
 MARGINS = (0.0, 0.01, 0.05, 0.10, 0.20)
 # The fingerprint lines that describe an isolate's inputs rather than the tool's configuration (scripts/04_run_tools.sh tool_fingerprint).
@@ -49,7 +50,7 @@ SIZE_ORDER = ("<10kb", "10-50kb", ">50kb")
 FIELDS = ["analysis_track", "evaluation_task", "tool", "is_baseline", "rank", "endpoint", "score", "ci_low", "ci_high", "clusters",
           "strict_score", "completed", "failed", "failure_rate", "failure_causes", "isolates_valued", "median", "q1", "q3",
           "lowest_decile", "median_runtime_s", "median_peak_rss_mb", "pareto", "leader_status", "configuration_id",
-          "recovered_lt10kb", "recovered_10_50kb", "recovered_gt50kb", "developer_relationship", "author_review"]
+          "recovered_lt10kb", "recovered_10_50kb", "recovered_gt50kb", "developer_relationship", "author_review", "retained_kb_per_isolate"]
 PROFILE_FIELDS = ["analysis_track", "evaluation_task", "endpoint", "tool", "margin_below_best", "share_of_isolates", "isolates"]
 
 
@@ -62,25 +63,30 @@ def quantile(values, fraction):
     return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
 
 
-def configuration_id(results, tool, samples):
-    """A short digest of what configured `tool` (version, executable, adapter, database record, parameters), from the stage-4 fingerprints.
+def retained_kb(sample_dir, tool):
+    """Allocated kilobytes the folder of one isolate keeps for `tool`: files named <tool>.*, pred_<tool>.*, .<tool>.* and the folder <tool>/ (what stays on disk after the run).
 
-    Isolate inputs are left out, so one configuration used on every isolate gives one id. "mixed (n)" means the isolates were not all run
-    with the same configuration; "not recorded" means no fingerprint was kept.
-    """
-    seen = set()
-    for sample in samples:
-        marker = Path(results) / sample / f".{tool}.complete"
+    It is what is RETAINED, not the peak the tool used while running. A tool that cleans up its scratch space looks smaller than it was."""
+    import disk_usage_record
+    total = 0
+    try:
+        entries = list(os.scandir(sample_dir))
+    except OSError:
+        return 0
+    for entry in entries:
+        name = entry.name
+        if not (name == tool or name.startswith((f"{tool}.", f"pred_{tool}.", f".{tool}."))):
+            continue
         try:
-            lines = marker.read_text(encoding="utf-8", errors="replace").splitlines()
+            if entry.is_dir(follow_symlinks=False):
+                total += disk_usage_record.tree_kb(entry.path)
+            elif not entry.is_symlink():
+                info = entry.stat(follow_symlinks=False)
+                allocated = info.st_blocks * 512 if hasattr(info, "st_blocks") else info.st_size
+                total += (allocated + 1023) // 1024
         except OSError:
             continue
-        kept = [line for line in lines if line.strip() and not line.startswith(INPUT_LINES)]
-        if kept:
-            seen.add(hashlib.sha256("\n".join(kept).encode()).hexdigest()[:10])
-    if not seen:
-        return "not recorded"
-    return seen.pop() if len(seen) == 1 else f"mixed ({len(seen)})"
+    return total
 
 
 def pareto(entries):
@@ -197,6 +203,8 @@ def build(run):
                    "configuration_id": configuration_id(results, tool, sorted({s for s, t in latest if t == tool})),
                    "developer_relationship": "" if design.is_baseline(tool) else declared.get(tool, ("not_declared", "no"))[0],
                    "author_review": "" if design.is_baseline(tool) else declared.get(tool, ("not_declared", "no"))[1]}
+            kept = [retained_kb(results / s, tool) for s in sorted({s for s, t in latest if t == tool})]
+            row["retained_kb_per_isolate"] = f"{statistics.median(kept):.0f}" if kept and any(kept) else ""
             for band, column in zip(SIZE_ORDER, ("recovered_lt10kb", "recovered_10_50kb", "recovered_gt50kb")):
                 found = next((r for r in strata if r.get("analysis_track") == track and r.get("tool") == tool and r.get("label") == band), None)
                 row[column] = "" if not found else (f"{found.get('recovered_fraction')} of {found.get('n_plasmids')}"
@@ -244,12 +252,12 @@ def markdown(run, rows, profiles, notes):
                    "**No leader is established.** " + (f"Not separated from the first-ranked tool: {', '.join(tied)}." if tied else "No ranking is available."))
         lines += [f"## {key[0]} / {key[1]}", "", verdict, "", f"Endpoint: {hd.metric_label(key[1], group[0]['endpoint'])} (`{group[0]['endpoint']}`). A failed run counts as zero.", ""]
         lines += table(["Tool", "Rank", "Score (95% interval)", "Clusters", "Strict", "Failed", "Median (lowest 10%)", "Runtime s", "Memory MB",
-                        "Not beaten", "Configuration", "Developer link / author review"],
+                        "Not beaten", "Configuration", "Developer link / author review", "Kept on disk (KB per isolate)"],
                        [[r["tool"] + (" (baseline)" if r["is_baseline"] == "yes" else ""), r["rank"],
                          f"{r['score']} ({r['ci_low']} to {r['ci_high']})" if r["ci_low"] else r["score"], r["clusters"], r["strict_score"],
                          f"{r['failed']} of {r['completed'] + r['failed']}" + (f" ({r['failure_causes']})" if r["failure_causes"] else ""),
                          f"{r['median']} ({r['lowest_decile']})" if r["median"] else "", r["median_runtime_s"], r["median_peak_rss_mb"],
-                         r["pareto"], r["configuration_id"], f"{r['developer_relationship']} / {r['author_review']}" if r["developer_relationship"] else ""] for r in group])
+                         r["pareto"], r["configuration_id"], f"{r['developer_relationship']} / {r['author_review']}" if r["developer_relationship"] else "", r["retained_kb_per_isolate"]] for r in group])
         if any(r[c] for r in group for c in ("recovered_lt10kb", "recovered_10_50kb", "recovered_gt50kb")):
             lines += ["", "### Plasmids recovered, by size (share of the plasmids in each class)", ""]
             lines += table(["Tool", "Under 10 kb", "10 to 50 kb", "Over 50 kb"],

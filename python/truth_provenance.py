@@ -250,7 +250,51 @@ def evidence_record(row, data_dir, tech_text=""):
     return values, sources, adverse
 
 
-QUALITY_FIELDS = ("base_qv", "reference_read_depth_x", "reference_validated_by", "reference_quality_sources")
+QUALITY_FIELDS = ("base_qv", "reference_read_depth_x", "reference_validated_by", "reference_quality_sources", "circularity_by_replicon", "circularity_recorded")
+
+
+def read_ids(path):
+    """sequence ids of a one-column or sequence_id-headed TSV; [] when absent."""
+    if not path or not os.path.isfile(path):
+        return []
+    with open(path, newline="", encoding="utf-8") as handle:
+        rows = [line.rstrip(chr(13) + chr(10)).split(chr(9)) for line in handle if line.strip()]
+    if not rows:
+        return []
+    index = rows[0].index("sequence_id") if "sequence_id" in rows[0] else 0
+    return [r[index] for r in rows[1:] if len(r) > index and r[index]]
+
+
+def circularity_record(sample, data_dir):
+    """Circularity evidence PER PLASMID, from the truth folder: (text 'p1:independent;p2:reported', 'n of m plasmids').
+
+    <sample>/truth_circularity.tsv (sequence_id, evidence with the vocabulary of truth_circularity_evidence) says it plasmid by plasmid; without it a plasmid listed in the
+    curated <sample>/truth_circular.tsv is 'reported'. A plasmid in neither is 'unknown': circularity is never assumed, and unknown never demotes a reference.
+    """
+    folder = os.path.join(data_dir, sample) if data_dir else ""
+    if not folder or not os.path.isdir(folder):
+        return "", ""
+    plasmids = []
+    truth = os.path.join(folder, "truth.tsv")
+    if os.path.isfile(truth):
+        with open(truth, newline="", encoding="utf-8") as handle:
+            plasmids = [r["sequence_id"] for r in csv.DictReader(handle, delimiter=chr(9)) if (r.get("molecule_type") or "").upper() == "PLASMID" and r.get("sequence_id")]
+    evidence = {}
+    detail = os.path.join(folder, "truth_circularity.tsv")
+    if os.path.isfile(detail):
+        with open(detail, newline="", encoding="utf-8") as handle:
+            for r in csv.DictReader(handle, delimiter=chr(9)):
+                value = (r.get("evidence") or "").strip()
+                if value not in CIRCULARITY:
+                    raise ValueError(f"{sample}: truth_circularity.tsv evidence must be one of {CIRCULARITY} (got {value!r} for {r.get('sequence_id')})")
+                evidence[r.get("sequence_id")] = value
+    for seq in read_ids(os.path.join(folder, "truth_circular.tsv")):
+        evidence.setdefault(seq, "reported")
+    if not plasmids and not evidence:
+        return "", ""
+    names = plasmids or sorted(evidence)
+    known = [p for p in names if evidence.get(p, "unknown") != "unknown"]
+    return ";".join(f"{p}:{evidence.get(p, 'unknown')}" for p in names), f"{len(known)} of {len(names)} plasmids"
 
 
 def _positive_number(row, column):
@@ -286,9 +330,11 @@ def quality_record(row, data_dir):
         if values and all(v is not None and 0 <= v < float("inf") for v in values):
             depth, depth_source = f"{statistics.median(values):.1f}", "inferred"
     validator = " ".join((row.get("truth_validated_by") or "").split())
+    by_replicon, recorded = circularity_record(sample, data_dir)
     return {"base_qv": qv, "reference_read_depth_x": depth, "reference_validated_by": validator,
             "reference_quality_sources": f"base_qv: {'declared' if qv else 'unknown'}; reference_read_depth_x: {depth_source}; "
-                                         f"reference_validated_by: {'declared' if validator else 'unknown'}"}
+                                         f"reference_validated_by: {'declared' if validator else 'unknown'}",
+            "circularity_by_replicon": by_replicon, "circularity_recorded": recorded}
 
 
 def tier(strategy, polish, quality, labels_evaluated, adverse=()):

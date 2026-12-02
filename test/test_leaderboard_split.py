@@ -60,6 +60,19 @@ with tempfile.TemporaryDirectory() as tmp:
     done = subprocess.run([sys.executable, str(ROOT / "python" / "leaderboard_split.py"), "--leaderboard", str(path), "--out-prefix", str(tmp / "cli")], capture_output=True, text=True)
     check("the command writes the tables", done.returncode == 0 and (tmp / "cli.leaderboard.core.tsv").is_file(), done.stderr[-200:])
 
+print("scores.tsv in pieces")
+sgroups = ls.load_groups(ls.TABLES["scores"][0])
+header = open(ROOT / "results_real_cohort1" / "scores.tsv", encoding="utf-8").readline().rstrip("\n").split("\t")
+check("every column of a real scores.tsv (132 columns) is in a group", [c for c in header if c not in sgroups] == [], [c for c in header if c not in sgroups])
+check("the core group is short and holds the counts and the endpoints", len(ls.split(header, sgroups)["core"]) <= 30 and {"sample", "tool", "f1", "lw_bin_f1"} <= set(ls.split(header, sgroups)["core"]))
+check("no 'other' group is needed for the real columns", "other" not in ls.split(header, sgroups))
+with tempfile.TemporaryDirectory() as tmp:
+    out = ls.write(str(ROOT / "results_real_cohort1" / "scores.tsv"), str(Path(tmp) / "benchmark"), table="scores")
+    rows_of = {g: read(p) for g, p in out.items()}
+    original = read(ROOT / "results_real_cohort1" / "scores.tsv")[1]
+    check("the pieces rebuild every cell of scores.tsv", all({**{k: v for g in rows_of for k, v in rows_of[g][1][i].items()}} == original[i] for i in range(len(original))))
+    check("file names follow the table", Path(out["core"]).name == "benchmark.scores.core.tsv" and all(Path(p).name.startswith("benchmark.scores.") for p in out.values()), out)
+    check("a detail table starts with the key columns", read(out["binning"])[0][:3] == ["sample", "tool", "analysis_track"])
 import test_prior_work_analyses as fixture  # noqa: E402
 with tempfile.TemporaryDirectory() as tmp:
     results, _ = fixture.make_run(Path(tmp))

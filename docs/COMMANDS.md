@@ -1532,7 +1532,7 @@ plasbench metric-audit list
 
 | Option | Meaning |
 |---|---|
-| `action` | list: show each metric's review state; validate: check the registry file (default: list). Choices: list, validate. |
+| `action` | list: show each metric's review state; validate: check the registry file (default: list). Choices: list, validate, brief. |
 | `--registry` | Audit registry TSV (default: config/metric_audit.tsv). |
 
 - **Exit codes:** 0 done; 1 failed (the message says why); 2 wrong usage

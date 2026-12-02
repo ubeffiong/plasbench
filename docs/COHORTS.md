@@ -386,6 +386,8 @@ them blank to let PlasBench derive them; set them to override a derived value.
 | `truth_validated_by` | free text | Who checked the reference (a role or initials is enough). Recorded, never changes a tier. |
 | `clonal_group` | free text, e.g. an ST or cgMLST cluster | Isolates sharing a value count as one independent unit in confidence intervals and in each species' minimum. Derived from whole-genome Mash distance when blank. |
 
+Circularity is also recorded plasmid by plasmid (provenance columns `circularity_by_replicon` and `circularity_recorded`): `<sample>/truth_circularity.tsv` (columns `sequence_id`, `evidence` with the values of `truth_circularity_evidence`) says it for each plasmid; without it a plasmid in the curated `truth_circular.tsv` is `reported`, and any other plasmid is `unknown`. Unknown never demotes a reference.
+
 `validate_cohort.py` rejects values outside these vocabularies and prints advisory
 `COHORT COMPOSITION WARNING` lines when a cohort has fewer than five species, a
 species above 30% of isolates, or species below the species-balanced headline's

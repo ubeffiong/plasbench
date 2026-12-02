@@ -18,6 +18,7 @@ Standard library only.
 import glob
 import math
 import os
+import random
 import sys
 from collections import defaultdict
 
@@ -38,7 +39,8 @@ LEAD = ("Six drawings of what a reader needs before choosing a tool: whether one
 WIDTH = 640
 GOOD, BAD, NEUTRAL, GRID = "#0072B2", "#D55E00", "#8a8f98", "#d9ded9"
 MIN_CELL = 5
-SIZE_BANDS = (("<10kb", 0, 10_000), ("10-50kb", 10_000, 50_000), (">50kb", 50_000, float("inf")))
+# Four classes, so that "small" (under 20 kb, the class short-read tools and long-read references both lose) is the first two and the registered 10 kb and 50 kb cuts are kept.
+SIZE_BANDS = (("<10kb", 0, 10_000), ("10-20kb", 10_000, 20_000), ("20-50kb", 20_000, 50_000), (">50kb", 50_000, float("inf")))
 OUTCOMES = (("perfect", "perfect", "#009E73"), ("fragmented", "fragmented", "#E69F00"), ("merged", "merged", "#CC79A7"),
             ("fragmented_and_merged", "fragmented and merged", "#9A8700"), ("partial", "partial", "#56B4E9"), ("missed", "missed", "#D55E00"))
 EVIDENCE_FIELDS = ("assembly_technology", "circularity_evidence", "read_support", "replicon_evidence", "structural_integrity", "independent_validation")
@@ -190,6 +192,44 @@ def size_band(length):
     return SIZE_BANDS[-1][0]
 
 
+MIN_ISOLATES_FOR_INTERVAL = 5     # the same floor as a bootstrap interval of the leaderboard (resampling.MIN_CLUSTERS_CI)
+BOOTSTRAP_DRAWS = 1000
+BOOTSTRAP_SEED = 20261202
+
+
+def isolate_interval(per_isolate, draws=BOOTSTRAP_DRAWS, seed=BOOTSTRAP_SEED):
+    """95 percent interval (low, high) of a recovered share, by resampling WHOLE ISOLATES: the plasmids of one isolate are not independent of each other, so the isolate is the unit.
+
+    per_isolate: {sample: (recovered, total)}. None with fewer than MIN_ISOLATES_FOR_INTERVAL isolates: an interval from fewer would only look precise. Seeded, so the same data
+    give the same interval.
+    """
+    items = [v for v in per_isolate.values() if v[1] > 0]
+    if len(items) < MIN_ISOLATES_FOR_INTERVAL:
+        return None
+    rng = random.Random(seed)
+    shares = []
+    for _ in range(draws):
+        pick = [items[rng.randrange(len(items))] for _ in items]
+        total = sum(t for _, t in pick)
+        shares.append(sum(r for r, _ in pick) / total)
+    shares.sort()
+    return shares[int(0.025 * (draws - 1))], shares[int(round(0.975 * (draws - 1)))]
+
+
+def failure_members(per_plasmid_rows, species_by_sample):
+    """{tool: {(species, band): {sample: (recovered, total)}}}: the same cells as failure_cells, kept by isolate so an interval can resample isolates."""
+    members = defaultdict(lambda: defaultdict(dict))
+    for r in per_plasmid_rows:
+        length, recovered = num(r.get("length")), num(r.get("recovered"))
+        if length is None or recovered is None or not r.get("tool"):
+            continue
+        species = species_by_sample.get(r.get("sample"), "") or "not recorded"
+        cell = members[r["tool"]][(species, size_band(length))]
+        old = cell.get(r.get("sample"), (0, 0))
+        cell[r.get("sample")] = (old[0] + int(recovered >= 1), old[1] + 1)
+    return members
+
+
 def failure_cells(per_plasmid_rows, species_by_sample, max_species=8):
     """({tool: {(species, band): (recovered, total)}}, species order) from per-plasmid rows. A plasmid counts once; a missing species is 'not recorded'."""
     cells = defaultdict(lambda: defaultdict(lambda: [0, 0]))
@@ -212,7 +252,7 @@ def heatmap(tool_cells, order, tools):
     tools = [t for t in tools if t in tool_cells]
     if not tools or not order:
         return ""
-    cell_w, cell_h, left, top, gap = 52, 22, 118, 40, 18
+    cell_w, cell_h, left, top, gap = 44, 22, 110, 40, 18
     panel_w = left + cell_w * len(SIZE_BANDS)
     per_row = max(1, WIDTH // (panel_w + gap))
     rows_of_panels = math.ceil(len(tools) / per_row)
@@ -244,15 +284,21 @@ def heatmap(tool_cells, order, tools):
     return "".join(out)
 
 
-def failure_numbers(tool_cells, order):
+def failure_numbers(tool_cells, order, members=None):
+    """The grid as a table. With `members` (failure_members) each share carries an isolate-clustered 95 percent interval, or says why it has none."""
     rows = []
     for tool in sorted(tool_cells):
         for species in order:
             for band, _, _ in SIZE_BANDS:
                 got = tool_cells[tool].get((species, band))
-                if got:
-                    rows.append([tool, species, band, got[1], got[0], f"{got[0] / got[1]:.3f}", "few" if got[1] < MIN_CELL else ""])
-    return table(["Tool", "Species", "Size class", "Plasmids", "Recovered", "Share", "Note"], rows)
+                if not got:
+                    continue
+                interval = ""
+                if members is not None:
+                    span = isolate_interval(members.get(tool, {}).get((species, band), {}))
+                    interval = f"{span[0]:.3f} to {span[1]:.3f}" if span else f"none: fewer than {MIN_ISOLATES_FOR_INTERVAL} isolates"
+                rows.append([tool, species, band, got[1], got[0], f"{got[0] / got[1]:.3f}"] + ([interval] if members is not None else []) + ["few" if got[1] < MIN_CELL else ""])
+    return table(["Tool", "Species", "Size class", "Plasmids", "Recovered", "Share"] + (["95% interval (isolates resampled)"] if members is not None else []) + ["Note"], rows)
 
 
 # 4 -- outcomes ----------------------------------------------------------------------------------------------------------------------------
@@ -399,7 +445,8 @@ def build(results_dir):
     cells, order = failure_cells(plasmid_rows, sheet)
     tools = sorted(cells)
     svg = heatmap(cells, order, tools)
-    parts.append(figure(svg, "Where each tool fails.", "Share of truth plasmids recovered, by plasmid size and species; a hatched cell has fewer than five plasmids.", failure_numbers(cells, order))
+    parts.append(figure(svg, "Where each tool fails.", "Share of truth plasmids recovered, by plasmid size and species; a hatched cell has fewer than five plasmids. The table gives each share an interval "
+                        "that resamples whole isolates (the plasmids of one isolate are not independent), shown only from five isolates.", failure_numbers(cells, order, failure_members(plasmid_rows, sheet)))
                  if svg else rc.not_run("No per-plasmid results (<sample>/<tool>.per_plasmid.tsv) in this run."))
     items = outcome_shares(leaderboard)
     svg = outcome_bars(items)

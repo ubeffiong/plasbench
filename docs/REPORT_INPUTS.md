@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (136 files)
+## Per run (results folder top level) (146 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -162,7 +162,17 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.leaderboard.detail.plasmid_free_isolates.tsv` | leaderboard_split.py | 6 aggregation | benchmark.leaderboard.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
 | `benchmark.leaderboard.detail.plasmid_recovery.tsv` | leaderboard_split.py | 6 aggregation | benchmark.leaderboard.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
 | `benchmark.leaderboard.detail.unaligned_sequence.tsv` | leaderboard_split.py | 6 aggregation | benchmark.leaderboard.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.scores.core.tsv` | leaderboard_split.py | 6 aggregation | scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.scores.detail.alignment_filters.tsv` | leaderboard_split.py | 6 aggregation | scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.scores.detail.bestmatch_dissimilarity.tsv` | leaderboard_split.py | 6 aggregation | scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.scores.detail.binning.tsv` | leaderboard_split.py | 6 aggregation | scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.scores.detail.calibration.tsv` | leaderboard_split.py | 6 aggregation | scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.scores.detail.contig_layer.tsv` | leaderboard_split.py | 6 aggregation | scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.scores.detail.outcomes.tsv` | leaderboard_split.py | 6 aggregation | scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.scores.detail.plasmid_recovery.tsv` | leaderboard_split.py | 6 aggregation | scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.scores.detail.unaligned_sequence.tsv` | leaderboard_split.py | 6 aggregation | scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
 | `benchmark.tool_complementarity.tsv` | tool_complementarity.py | 6 aggregation | the per-plasmid tables of each tool | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.copy_number_recall.tsv` | copy_number_recall.py | 6 aggregation | the per-plasmid tables and the truth depth tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
 | `benchmark.complementarity_summary.tsv` | tool_complementarity.py | 6 aggregation | the per-plasmid tables of each tool | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
 | `benchmark.decision.md` | decision_summary.py | 6 aggregation | benchmark.leaderboard.tsv and the evidence tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
 | `benchmark.decision.tsv` | decision_summary.py | 6 aggregation | benchmark.leaderboard.tsv and the evidence tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |

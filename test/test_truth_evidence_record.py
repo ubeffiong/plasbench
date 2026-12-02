@@ -106,6 +106,27 @@ def main():
         check("they never change the tier or the evidence count", full["reference_tier"] == plain["reference_tier"] and full["evidence_recorded"] == plain["evidence_recorded"])
         labels(data, "s1", [chrom, plasmid])
         check("a replicon without a depth means no inferred depth", tp.derive(base, data)["reference_read_depth_x"] == "")
+    print("circularity per plasmid")
+    with tempfile.TemporaryDirectory() as data:
+        folder = Path(data) / "s1"
+        folder.mkdir()
+        (folder / "truth.tsv").write_text("sequence_id\tmolecule_type\tlength\nchr\tCHROMOSOME\t900\np1\tPLASMID\t100\np2\tPLASMID\t80\np3\tPLASMID\t60\n", encoding="utf-8")
+        check("with no circularity files nothing is assumed", tp.circularity_record("s1", data) == ("p1:unknown;p2:unknown;p3:unknown", "0 of 3 plasmids"), tp.circularity_record("s1", data))
+        (folder / "truth_circular.tsv").write_text("sequence_id\np1\n", encoding="utf-8")
+        check("a plasmid in the curated circular list is 'reported'", tp.circularity_record("s1", data) == ("p1:reported;p2:unknown;p3:unknown", "1 of 3 plasmids"))
+        (folder / "truth_circularity.tsv").write_text("sequence_id\tevidence\np1\tindependent\np2\tuncertain\n", encoding="utf-8")
+        got = tp.circularity_record("s1", data)
+        check("a per-plasmid file wins over the list and says it plasmid by plasmid", got == ("p1:independent;p2:uncertain;p3:unknown", "2 of 3 plasmids"), got)
+        (folder / "truth_circularity.tsv").write_text("sequence_id\tevidence\np1\tvibes\n", encoding="utf-8")
+        try:
+            tp.circularity_record("s1", data)
+            named = False
+        except ValueError as error:
+            named = "truth_circularity.tsv" in str(error) and "p1" in str(error)
+        check("an unknown value is an error that names the file and the plasmid", named)
+        (folder / "truth_circularity.tsv").unlink()
+        record = tp.derive({**base, "truth_quality_tier": "A"}, data)
+        check("the record carries the columns and the tier is untouched by them", record["circularity_recorded"] == "1 of 3 plasmids" and record["reference_tier"] == tp.derive({**base, "truth_quality_tier": "A"}, None)["reference_tier"], record["circularity_recorded"])
     for column in ("truth_base_qv", "truth_long_read_depth_x"):
         for bad in ("high", "-3", "0", "nan", "inf"):
             try:
