@@ -9,6 +9,9 @@ export PLASBENCH_DB_PRESERVE=0
 PLASBENCH_STATE_DIR="$(mktemp -d)"; export PLASBENCH_STATE_DIR
 # Tests never need the real internet: the connection check (plasbench/netcheck.py) assumes it is there. The network tests set their own environment.
 export PLASBENCH_ASSUME_ONLINE=1
+# Many tests build small synthetic result tables that are not complete result tables; stage 6 stops on invalid tables by default (PLASBENCH_FAIL_ON_INVALID_OUTPUT=1).
+# test_validate_outputs.py and the demo test exercise that default themselves, so the suite runs the rest with the stop off.
+export PLASBENCH_FAIL_ON_INVALID_OUTPUT=0
 RUN_LOG="$(mktemp)"
 SHARD_FILE="$(mktemp)"
 trap 'rm -rf "$PLASBENCH_DB_DIR" "$PLASBENCH_STATE_DIR" "$RUN_LOG" "$SHARD_FILE"' EXIT

@@ -72,6 +72,16 @@ for folder in ("results_real_cohort1", "results_audit"):
         found = [f for f in vo.check_scores(vo.run_inputs.read_table(str(ROOT / folder / "scores.tsv"))) if f["severity"] == "error"]
         check(f"the shipped {folder} scores are internally possible", not found, found[:3])
 
+# the suite runs with the stage-6 stop switched off (many tests use small synthetic tables), so the default is exercised here on real pipeline output:
+# the offline demo (built by test/run_demo.sh, which the shards run before a test that names results_demo) must pass the strict validation.
+demo = ROOT / "results_demo"
+if (demo / "scores.tsv").is_file():
+    import subprocess
+    done = subprocess.run([sys.executable, str(ROOT / "python" / "validate_outputs.py"), "--results-dir", str(demo), "--out-prefix", str(Path(tempfile.mkdtemp()) / "benchmark")], capture_output=True, text=True)
+    check("the offline demo results pass the strict output validation", done.returncode == 0, (done.stdout + done.stderr)[-400:])
+else:
+    print("  n/a   results_demo is not built here")
+
 if FAILURES:
     print("OUTPUT VALIDATION TESTS FAILED")
     sys.exit(1)

@@ -771,7 +771,7 @@ def guided_findings(leaderboard, cards, scores, status_counts):
         if unconfirmed:
             # Leading on the registered endpoint is not leading: the lead is described, not claimed (strict_agreement.py).
             if sig_raw == "true":
-                sig_clause = (" On the registered endpoint this lead is statistically significant (paired sign-flip permutation test, "
+                sig_clause = (" On the registered endpoint this lead is statistically significant against its closest competitor (paired sign-flip permutation test, "
                               "Holm-adjusted), but the leader is not confirmed as the best tool: " + esc(unconfirmed) + ".")
             else:
                 sig_clause += " The leader is also not confirmed as the best tool: " + esc(unconfirmed) + "."
