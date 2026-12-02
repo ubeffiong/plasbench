@@ -318,7 +318,7 @@ def write_recommendations(rows, statuses, total_samples, out_path, min_samples, 
         scopes.extend((field, value, group) for value, group in sorted(groups.items()))
     columns = ["scope", "group", "tool", "eligible", "applicability", "recommendation", "reason", "n_scored", "coverage",
                "mean_f1", "mean_precision", "mean_recall", "mean_plasmid_recall", "mean_bin_f1", "mean_amr_gene_recall", "decision_profile_effective", "failure_rate",
-               "median_runtime_seconds", "median_peak_rss_kb", "decision_score", "task", "strict_confirmation"]
+               "median_runtime_seconds", "median_peak_rss_kb", "decision_score", "strict_confirmation", "task"]
     recommendations, written = {}, []
     for scope, group, group_rows in scopes:
         summaries = tool_quality(group_rows, statuses, total_samples if scope == "overall" else len({row["sample"] for row in group_rows}),
