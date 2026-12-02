@@ -1,12 +1,12 @@
 # Testable hypotheses of the PlasBench research question (docs/RESEARCH_QUESTION.md). Evaluated by python/safeguard_ablation.py.
-# registration_status: "proposed" until the project owner (and any panel) confirms and registers them BEFORE looking at the data
-# that tests them. A hypothesis read after seeing a run is exploratory for that run. These are separate from config/prereg.tsv,
+# registration_status: "proposed" -> "confirmed" (the owner confirmed wording and thresholds, 2026-12-02) -> "registered" (deposited with a date and a registry link). Not yet registered.
+# They are confirmatory only for data first examined AFTER registration. A hypothesis read after seeing a run is exploratory for that run. These are separate from config/prereg.tsv,
 # whose frozen lock this file does not change.
 id	variant	criterion	threshold	statement	registration_status
-H1	without_failure_accounting	order_changes	0.8	Scoring failed runs as zero changes the leader, or moves the order (Kendall tau below 0.8), compared with dropping them.	proposed
-H2	without_reference_filter	order_changes	0.8	Restricting to independent, headline-tier references changes the leader or the order compared with using every reference.	proposed
-H3	without_species_balance	order_changes	0.8	Balancing species changes the leader or the order compared with pooling isolates.	proposed
-H4	without_clustering	intervals_wider_with_safeguard	0.1	Resampling by study or clonal group widens paired-difference intervals by at least 10 percent compared with resampling isolates.	proposed
-H5	without_clustering	fewer_separated_pairs_with_safeguard		Resampling by study or clonal group leaves fewer tool pairs separated than resampling isolates.	proposed
-H6	with_strict_scoring	order_changes	0.8	Charging unaligned predicted sequence changes the leader or the order compared with the permissive endpoint.	proposed
-H7	with_repeats_resolved	order_changes	0.8	Resolving repeats and other filtered predicted sequence (lower bound) changes the leader or the order compared with the registered endpoint.	proposed
+H1	without_failure_accounting	order_changes	0.8	Scoring failed runs as zero changes the leader, or moves the order (Kendall tau below 0.8), compared with dropping them.	confirmed
+H2	without_reference_filter	order_changes	0.8	Restricting to independent, headline-tier references changes the leader or the order compared with using every reference.	confirmed
+H3	without_species_balance	order_changes	0.8	Balancing species changes the leader or the order compared with pooling isolates.	confirmed
+H4	without_clustering	intervals_wider_with_safeguard	0.1	Resampling by study or clonal group widens paired-difference intervals by at least 10 percent compared with resampling isolates.	confirmed
+H5	without_clustering	fewer_separated_pairs_with_safeguard		Resampling by study or clonal group leaves fewer tool pairs separated than resampling isolates.	confirmed
+H6	with_strict_scoring	order_changes	0.8	Charging unaligned predicted sequence changes the leader or the order compared with the permissive endpoint.	confirmed
+H7	with_repeats_resolved	order_changes	0.8	Resolving repeats and other filtered predicted sequence (lower bound) changes the leader or the order compared with the registered endpoint.	confirmed

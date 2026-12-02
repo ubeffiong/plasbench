@@ -184,7 +184,7 @@ def test_ablation():
         check("H1 and H2 are supported on this fixture",
               judged[("H1", "binning_reconstruction")]["outcome"] == "supported"
               and judged[("H2", "binning_reconstruction")]["outcome"] == "supported", judged)
-        check("outcomes carry the registration status", judged[("H1", "binning_reconstruction")]["registration_status"] == "proposed")
+        check("outcomes carry the registration status", judged[("H1", "binning_reconstruction")]["registration_status"] == "confirmed")
     with tempfile.TemporaryDirectory() as tmp:
         results, _ = make_run(Path(tmp), n_independent=10, n_dependent=0)
         run("safeguard_ablation.py", "--results-dir", results)

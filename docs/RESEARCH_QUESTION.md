@@ -63,7 +63,7 @@ Rules that keep this honest:
 
 * A hypothesis is judged only where the full protocol has at least 20 independent clusters and two tools. Otherwise the
   outcome is `not_assessable`, which is not evidence against it.
-* All seven are **proposed**. They count as confirmatory only for data first examined **after** the project owner (and any
+* All seven are **confirmed** by the project owner (2 December 2026) and **not yet registered**. They count as confirmatory only for data first examined **after** the project owner (and any
   panel) confirms them and registers them publicly with a date. For data already examined they are exploratory. Change
   `registration_status` only when that has happened.
 * The thresholds (0.8, 10%, 20 clusters) are proposals and need the same confirmation.

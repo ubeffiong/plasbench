@@ -1,0 +1,97 @@
+sample_id	biosample	isolation_source	host	host_disease	env_broad_scale	sample_type	source_type	proposed_category	rule
+escherichia_coli_samd00855527	SAMD00855527	feces	Homo sapiens	diarrhea/bloody diarrhea				Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samd00855728	SAMD00855728	feces	Homo sapiens	diarrhea				Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samd01706134	SAMD01706134	clinical	Homo sapiens	enterohenorrhagic Echerichia coli infection				Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samea6471236	SAMEA6471236	Wild boar	Wild boar					Animal	keyword in isolation_source and related fields
+escherichia_coli_samea6471229	SAMEA6471229	Bird of prey	Bird of prey					Animal	keyword in isolation_source and related fields
+escherichia_coli_samea118770135	SAMEA118770135	rectal swab	Homo sapiens					Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samn41168789	SAMN41168789	laboratory control strain					missing	Unclassified	no rule matched
+escherichia_coli_samn41071119	SAMN41071119	all-purpose wheat flour					food	Food	keyword in isolation_source and related fields
+escherichia_coli_samn54198427	SAMN54198427	feces	Homo sapiens	not specified				Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samn54198424	SAMN54198424	feces	Homo sapiens	not specified				Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samn56542579	SAMN56542579	feces	Homo sapiens			Feces		Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samn59192668	SAMN59192668		donkey			organism		Unclassified	no rule matched
+escherichia_coli_samn04482320	SAMN04482320	missing	missing	missing			human	Unclassified	no rule matched
+escherichia_coli_samn04393397	SAMN04393397	abdominal	Homo sapiens	missing				Unclassified	no rule matched
+escherichia_coli_samn04014858	SAMN04014858	missing	missing	missing				Unclassified	no rule matched
+escherichia_coli_samn04014852	SAMN04014852	missing	missing	missing				Unclassified	no rule matched
+escherichia_coli_samn04014955	SAMN04014955	missing	missing	missing				Unclassified	no rule matched
+escherichia_coli_samn04015003	SAMN04015003	missing	missing	missing				Unclassified	no rule matched
+escherichia_coli_samn04014930	SAMN04014930	missing	missing	missing				Unclassified	no rule matched
+escherichia_coli_samn04014902	SAMN04014902	missing	missing	missing				Unclassified	no rule matched
+escherichia_coli_samn12261986	SAMN12261986	feces	Homo sapiens					Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samn04448503	SAMN04448503	Rectal swab	Homo sapiens	missing				Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samn11230749	SAMN11230749	tracheal wash	missing	missing			animal	Animal	keyword in isolation_source and related fields
+escherichia_coli_samn07162922	SAMN07162922	vaginal swab	Homo sapiens; 55 year old					Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samn03455998	SAMN03455998				waste water			Environmental	keyword in isolation_source and related fields
+escherichia_coli_samn11787763	SAMN11787763	missing	Homo sapiens	missing			human	Unclassified	no rule matched
+escherichia_coli_samn11786966	SAMN11786966	missing	Homo sapiens	missing			human	Unclassified	no rule matched
+escherichia_coli_samn13613895	SAMN13613895		Turkey			fecal		Animal	keyword in isolation_source and related fields
+escherichia_coli_samn22896043	SAMN22896043	island	Chroicocephalus novaehollandiae			cell culture		Unclassified	no rule matched
+escherichia_coli_samn16327593	SAMN16327593	Bovine Faeces						Animal	keyword in isolation_source and related fields
+escherichia_coli_samn16327584	SAMN16327584	Bovine Faeces						Animal	keyword in isolation_source and related fields
+escherichia_coli_samn18446037	SAMN18446037				meat_11			Unclassified	no rule matched
+escherichia_coli_samn18446034	SAMN18446034				meat_8			Unclassified	no rule matched
+escherichia_coli_samn19101808	SAMN19101808	human	Homo sapiens	missing				Unclassified	no rule matched
+escherichia_coli_samn19101750	SAMN19101750	missing	Homo sapiens	missing				Unclassified	no rule matched
+escherichia_coli_samn19645613	SAMN19645613	bovine feces						Animal	keyword in isolation_source and related fields
+escherichia_coli_samn19645617	SAMN19645617	bovine feces						Animal	keyword in isolation_source and related fields
+escherichia_coli_samn21841563	SAMN21841563	pork				Microbe organism		Food	keyword in isolation_source and related fields
+escherichia_coli_samn20934287	SAMN20934287	CSF	Homo sapiens	Meningitis				Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samn21154453	SAMN21154453		Homo sapiens			culture		Unclassified	no rule matched
+escherichia_coli_samn40323367	SAMN40323367	feces	Sus scrofa domesticus		Conventional swine barn			Animal	keyword in isolation_source and related fields
+escherichia_coli_samn40323366	SAMN40323366	feces	Sus scrofa domesticus		Conventional swine barn			Animal	keyword in isolation_source and related fields
+escherichia_coli_samn27988043	SAMN27988043	feces	Homo sapiens	HUS				Human clinical	keyword in isolation_source and related fields
+escherichia_coli_samn31023065	SAMN31023065		Spinacia oleracea		Spinach production			Unclassified	no rule matched
+escherichia_coli_samn31023064	SAMN31023064		Bos taurus		Dairy Cattle production			Animal	keyword in isolation_source and related fields
+escherichia_coli_samn33425318	SAMN33425318	feces	Bos taurus			bacterial culture		Animal	keyword in isolation_source and related fields
+escherichia_coli_samn33425303	SAMN33425303	feces	Bos taurus			bacterial culture		Animal	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samea117996173	SAMEA117996173							Unclassified	no rule matched
+klebsiella_pneumoniae_samn38194382	SAMN38194382	not collected	Homo sapiens	not collected				Unclassified	no rule matched
+klebsiella_pneumoniae_samn46778009	SAMN46778009	respiratory	Homo sapiens	missing				Human clinical	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn46778011	SAMN46778011	rectal swab	Homo sapiens	missing				Human clinical	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn42440391	SAMN42440391	secretion	Homo sapiens	infection				Human clinical	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn42440385	SAMN42440385	secretion	Homo sapiens	infection				Human clinical	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn53681261	SAMN53681261	missing	missing	missing				Unclassified	no rule matched
+klebsiella_pneumoniae_samn53681262	SAMN53681262	missing	missing	missing				Unclassified	no rule matched
+klebsiella_pneumoniae_samn02141981	SAMN02141981							Unclassified	no rule matched
+klebsiella_pneumoniae_samn02141972	SAMN02141972							Unclassified	no rule matched
+klebsiella_pneumoniae_samn02141993	SAMN02141993							Unclassified	no rule matched
+klebsiella_pneumoniae_samn03455930	SAMN03455930				human-associated habitat			Unclassified	no rule matched
+klebsiella_pneumoniae_samn03455989	SAMN03455989	missing	missing	missing				Unclassified	no rule matched
+klebsiella_pneumoniae_samn04014954	SAMN04014954	missing	missing	missing				Unclassified	no rule matched
+klebsiella_pneumoniae_samn04014981	SAMN04014981	missing	missing	missing				Unclassified	no rule matched
+klebsiella_pneumoniae_samn04014887	SAMN04014887	missing	missing	missing				Unclassified	no rule matched
+klebsiella_pneumoniae_samn04014920	SAMN04014920	missing	missing	missing				Unclassified	no rule matched
+klebsiella_pneumoniae_samn04448241	SAMN04448241	tracheal aspirate	Homo sapiens	not applicable				Human clinical	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn04448505	SAMN04448505	Rectal swab	Homo sapiens	missing				Human clinical	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn06437491	SAMN06437491	respiratory	Homo sapiens	Klebsiella Infections				Human clinical	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn06438459	SAMN06438459	respiratory	Homo sapiens	Klebsiella Infections				Human clinical	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn07503096	SAMN07503096	Sacral swab	Homo sapiens	Infection				Human clinical	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn03455990	SAMN03455990	missing	missing	missing				Unclassified	no rule matched
+klebsiella_pneumoniae_samn11618737	SAMN11618737				human-associated			Unclassified	no rule matched
+klebsiella_pneumoniae_samn13324146	SAMN13324146		Homo sapiens			urine		Human clinical	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn13874936	SAMN13874936		Homo sapiens			cell culture		Unclassified	no rule matched
+klebsiella_pneumoniae_samn18487814	SAMN18487814		swine			genomic assembly		Animal	keyword in isolation_source and related fields
+klebsiella_pneumoniae_samn18913844	SAMN18913844	Surveillance	Homo sapiens	not collected				Unclassified	no rule matched
+klebsiella_pneumoniae_samn21399028	SAMN21399028	secretion	Homo sapiens			pure culture		Human clinical	keyword in isolation_source and related fields
+salmonella_enterica_samn56333551	SAMN56333551	Eggshell					food	Food	keyword in isolation_source and related fields
+salmonella_enterica_samn56333549	SAMN56333549	Eggshell					food	Food	keyword in isolation_source and related fields
+salmonella_enterica_samn02568587	SAMN02568587	tuna		missing			food	Food	keyword in isolation_source and related fields
+salmonella_enterica_samn02261218	SAMN02261218	peanut butter					food	Food	keyword in isolation_source and related fields
+salmonella_enterica_samn04961988	SAMN04961988	pond	missing	missing			environmental	Environmental	keyword in isolation_source and related fields
+salmonella_enterica_samn03702839	SAMN03702839	egg raw whole		missing			food	Food	keyword in isolation_source and related fields
+salmonella_enterica_samn03702837	SAMN03702837	product egg raw white		missing				Food	keyword in isolation_source and related fields
+salmonella_enterica_samn04014872	SAMN04014872	missing	missing	missing				Unclassified	no rule matched
+salmonella_enterica_samn04014968	SAMN04014968	missing	missing	missing				Unclassified	no rule matched
+salmonella_enterica_samn01041085	SAMN01041085	poultry					animal	Animal	keyword in isolation_source and related fields
+salmonella_enterica_samn08125531	SAMN08125531	missing						Unclassified	no rule matched
+salmonella_enterica_samn08125525	SAMN08125525	missing						Unclassified	no rule matched
+salmonella_enterica_samn08868674	SAMN08868674	missing	cattle					Animal	keyword in isolation_source and related fields
+salmonella_enterica_samn08868685	SAMN08868685	missing	cattle					Animal	keyword in isolation_source and related fields
+salmonella_enterica_samn26567210	SAMN26567210	not collected	Homo sapiens	not collected				Unclassified	no rule matched
+salmonella_enterica_samn09943626	SAMN09943626	not provided					not provided	Unclassified	no rule matched
+salmonella_enterica_samn14504894	SAMN14504894	bovine						Animal	keyword in isolation_source and related fields
+salmonella_enterica_samn01805332	SAMN01805332	Fecal Sample from Dairy Farm	Bos taurus	missing				Animal	keyword in isolation_source and related fields
+salmonella_enterica_samn51025005	SAMN51025005	missing						Unclassified	no rule matched
+salmonella_enterica_samn51025228	SAMN51025228	Pork						Food	keyword in isolation_source and related fields

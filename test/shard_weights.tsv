@@ -584,3 +584,5 @@ test_metric_review_brief.py	1.0
 test_accuracy_applicability.py	1.0
 test_report_composites.py	90.0
 test_copy_number_recall.py	1.0
+test_biosample_source_lookup.py	1.0
+test_propose_independent_cohort.py	1.0
