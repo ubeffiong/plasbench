@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- gplasCC (optional)
+- `tools.d/available/gplascc`: manifest, model chooser (`species.py`) and adapter for gplasCC (plasmidCC classification plus gplas binning, pip package `gplas` 1.0.1, in its own environment). Off by default and not on the search path: `plasbench tools add tools.d/available/gplascc`. It is labelled a pipeline, runs beside `gplas2_mob` and `gplas2_external` (unchanged), and uses the General model, recorded in the log, for organisms without their own. Tested with stand-ins only; never run by PlasBench.
+
 ### Changed -- user tools need consent when new or changed (external review gap)
 - Stage 4 stops before running a user tool whose manifest checksum or command is new or differs from the last one accepted for it (kept in
   `results/user_tools_accepted.json`: tool name, manifest sha256, command). `USER_TOOLS_ACCEPT_CHANGED=1` (`plasbench run --accept-tool-changes`) accepts and records

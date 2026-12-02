@@ -572,3 +572,4 @@ test_scale_aggregation.py	8.0
 test_stage6_timing.py	1.0
 test_registration_bundle.py	2.0
 test_silent_handlers.py	2.0
+test_gplascc_adapter.py	2.0

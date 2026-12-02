@@ -29,6 +29,7 @@ paper in part); PlasEval and plsMD were seen only through search summaries and t
 | Published outcomes beside a run | `plasbench compare-published` (plsMD, Teixeira) | Implemented earlier |
 | Neutrality: who configured each tool | `config/tool_config_provenance.tsv` | Table implemented. **Open:** every developer relationship is `not_declared`; no tool author has reviewed a configuration |
 | HyAsP | `tools.d/available/hyasp` | Manifest and adapter tested with a stand-in. **Open:** never installed or run |
+| gplasCC (classifier plus binner in one step; the successor of the plasmidEC then gplas2 workflow) | `tools.d/available/gplascc` | Manifest, model choice and adapter tested with stand-ins. Kept beside gplas2, never instead of it; labelled a pipeline. **Open:** never installed or run; the database build dates and the exact `--speciesopts` names are unverified; authors have not reviewed the configuration |
 | gplas2 seeded by a classifier ensemble | `gplas2_external` accepts supplied labels | **Open:** the published seeding was not verified and no converter from plasmidEC output exists |
 | 250-isolate breadth | `pub-teixeira2025` (5, deposited truth) and `pub-teixeira2025-selfbuild` (232 of the other 245, verified read pairs) | Cohorts built. **Open:** truths not yet assembled, no tool run |
 | 568 *Klebsiella* isolates | `pub-connor2025`: 487 of 579 table isolates passed every check | Cohort built. **Open:** no tool run; which 568 the preprint used is not listed; no per-sample results to compare |
