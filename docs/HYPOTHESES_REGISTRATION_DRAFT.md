@@ -1,7 +1,7 @@
 # Draft registration text for hypotheses H1 to H7
 
-**Status: draft, not frozen.** The seven hypotheses in `config/research_hypotheses.tsv` stay `proposed` until the project owner confirms the wording below and a date is
-recorded. This page is the text to confirm. Freezing means: set `registration_status` to `registered`, record the date and the commit, and deposit the table with the
+**Status: confirmed by the project owner on 2 December 2026 (wording, thresholds and claim boundary as below); not yet registered.** The seven hypotheses in
+`config/research_hypotheses.tsv` are `confirmed`; they become `registered` when a date and a registry link are recorded. This page is the text to confirm. Freezing means: set `registration_status` to `registered`, record the date and the commit, and deposit the table with the
 protocol (steps in [PROTOCOL_REGISTRATION.md](PROTOCOL_REGISTRATION.md)).
 
 ## What the owner is asked to confirm

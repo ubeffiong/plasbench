@@ -570,6 +570,8 @@ ANALYSES = {
     "rank-sensitivity": ("rank_sensitivity.py", "How much the ranking depends on scoring choices"),
     "archive-run": ("archive_run.py", "Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild)"),
     "build-literature-cohorts": ("build_literature_cohorts.py", "Build the Connor 2025 and Teixeira 2025 self-built-truth cohorts from public metadata, with an audit"),
+    "propose-independent-cohort": ("propose_independent_cohort.py", "Propose a cohort of isolates whose truth was assembled from long reads alone and not polished with reads, with enough studies per species"),
+    "biosample-source-lookup": ("biosample_source_lookup.py", "Read the isolation source and host of a cohort's unclassified isolates from their NCBI BioSample records and propose categories"),
     "reproduce-teixeira": ("reproduce_teixeira_reconstruction.py", "Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run)"),
     "validate-outputs": ("validate_outputs.py", "Check that a run's result tables hold only possible values (ranges, arithmetic identities, plausibility)"),
     "build-reference-docs": ("build_reference_docs.py", "Regenerate docs/SETTINGS.md and docs/COMPATIBILITY.md from the registries (--check tests that they are current)"),
