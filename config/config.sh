@@ -796,12 +796,12 @@ export REPORT_MAPPING_AMBIGUITY="${REPORT_MAPPING_AMBIGUITY:-1}"
 # derive replicon, MOB, AMR, and IS features instead of hand-curated tables.
 # Absent callers are recorded as "not evaluated", never as absent features.
 export RUN_REFERENCE_ANNOTATION="${RUN_REFERENCE_ANNOTATION:-1}"
-# One switch per annotation caller (each default 1 = on; 0 = off). A caller switched off is not run and is recorded as "not evaluated (switched off)", never as "no such feature".
+# One switch per annotation caller (each default 1 = on; 0 = off), except ISEScan, which is OPT-IN (default 0): it was 99% of reference annotation time (measured 2026-11-22), and no score depends on it. A caller switched off is not run and is recorded as "not evaluated (switched off)", never as "no such feature".
 # They only matter while RUN_REFERENCE_ANNOTATION=1. Install a caller from the window (Tools, or the Workflow card) or with: plasbench install-tools reference-annotation
 export ANNOTATE_WITH_MOB_TYPER="${ANNOTATE_WITH_MOB_TYPER:-1}"   # replicon and relaxase typing (MOB-typer)
 export ANNOTATE_WITH_ABRICATE="${ANNOTATE_WITH_ABRICATE:-1}"     # AMR genes and replicons by BLAST (abricate)
 export ANNOTATE_WITH_AMRFINDER="${ANNOTATE_WITH_AMRFINDER:-1}"   # AMR genes (AMRFinderPlus; needs its database)
-export ANNOTATE_WITH_ISESCAN="${ANNOTATE_WITH_ISESCAN:-1}"       # insertion sequences (ISEScan; the slowest caller)
+export ANNOTATE_WITH_ISESCAN="${ANNOTATE_WITH_ISESCAN:-0}"       # insertion sequences (ISEScan; the slowest caller; opt-in: set 1, or RUN_PROFILE=thorough)
 # ISESCAN_SCOPE: plasmids (default) = ISEScan searches only the replicons the truth table labels PLASMID; the chromosome is NOT searched and is recorded as "not evaluated
 # (chromosome not searched)", never as "no insertion sequences". all = every sequence of the reference (the earlier behaviour; the annotation cache never mixes the two).
 # Every table and figure that uses insertion sequences is about the truth plasmids, so the plasmid results are the same; on a 5-7 Mbp isolate the chromosome is 90% of the search.

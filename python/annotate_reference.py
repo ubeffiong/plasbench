@@ -143,14 +143,18 @@ def typical_seconds(name, total_bp):
 
 
 # One switch per caller (config/config.sh, shown in the window's Workflow and Settings): a caller switched off is not run and is recorded as not evaluated with the reason, never as
-# "no such feature found". All default to on.
+# "no such feature found". All default to on except ISEScan (opt-in: the slowest caller, no score depends on it).
 CALLER_SWITCHES = {"mob_typer": "ANNOTATE_WITH_MOB_TYPER", "abricate": "ANNOTATE_WITH_ABRICATE", "amrfinder": "ANNOTATE_WITH_AMRFINDER",
                    "isescan": "ANNOTATE_WITH_ISESCAN", "barrnap": "ANNOTATE_WITH_BARRNAP"}
 
 
+OPT_IN_CALLERS = ("isescan",)   # off unless switched on (ANNOTATE_WITH_ISESCAN=1 or RUN_PROFILE=thorough)
+
+
 def callers_switched_off(environ=None):
     environ = os.environ if environ is None else environ
-    return sorted(name for name, key in CALLER_SWITCHES.items() if str(environ.get(key, "1")).strip().lower() in ("0", "no", "off", "false"))
+    return sorted(name for name, key in CALLER_SWITCHES.items()
+                  if str(environ.get(key, "0" if name in OPT_IN_CALLERS else "1")).strip().lower() in ("0", "no", "off", "false", ""))
 
 
 def annotation_timeouts(total_bp, environ=None):
@@ -602,7 +606,7 @@ def main():
     def gated(name, call):
         base = "abricate" if name.startswith("abricate") else name
         if base in off:
-            return lambda: ([], {"status": "not_evaluated", "reason": "switched off (%s=0)" % CALLER_SWITCHES[base]})
+            return lambda: ([], {"status": "not_evaluated", "reason": ("not switched on (%s=1 turns it on)" if base in OPT_IN_CALLERS else "switched off (%s=0)") % CALLER_SWITCHES[base]})
         return call
 
     def gated_calls(items):
