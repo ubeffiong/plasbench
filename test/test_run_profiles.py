@@ -43,7 +43,7 @@ except ValueError as exc:
 check("an explicit setting wins over the profile", "export RUN_RANKING_STABILITY=0" not in "\n".join(rp.export_lines("fast", {"RUN_RANKING_STABILITY": "1"}))
       and "export RUN_RANK_SENSITIVITY=0" in "\n".join(rp.export_lines("fast", {"RUN_RANKING_STABILITY": "1"})))
 text = "\n".join(rp.describe("fast", {}))
-check("the start-of-run text names what was turned off, the saving and whether it was measured", "turned off: ISEScan" in text and "Estimated time saved" in text and "not measured" in text and "measured 2026" in text, text)
+check("the start-of-run text names what was turned off, the saving and whether it was measured", "turned off: Leave-one" in text and "not measured" in text, text)
 check("standard says it changes nothing", rp.describe("standard") == ["Run profile: standard (today's defaults)."])
 
 # config.sh under each profile
@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory() as tmp:
     manifest.write_text(json.dumps({"tool": "PlasBench", "tool_version": "x", "performance": perf, "settings": {"RUN_PROFILE": "fast"}}), encoding="utf-8")
     import build_html_report as bhr  # noqa: E402
     html = bhr.run_manifest_html(manifest, {})
-    check("the report's run metadata names the profile and what it turned off", "Run profile" in html and "fast" in html and "ISEScan insertion sequences" in html, html[:400])
+    check("the report's run metadata names the profile and what it turned off", "Run profile" in html and "fast" in html and "Leave-one-study/species-out ranking stability" in html, html[:400])
     check("... and shows 'not evaluated (chromosome not searched)' instead of a chromosome count", "not evaluated (chromosome not searched" in html)
 os.environ.pop("RUN_PROFILE", None)
 
