@@ -395,17 +395,34 @@ with tempfile.TemporaryDirectory() as temporary:
     def record(tool, age=1, **change):
         data = {"schema_version": "1.0", "evidence_type": "real_tool_run", "validation_tier": "real_tool_run_passed", "status": "pass", "tool_exit": 0, "adapter_exit": 0,
                 "tool_id": tool, "tool_version": "1.0", "observed_at": (now - timedelta(days=age)).isoformat(), "fixture": {"assembly_sha256": "a" * 64},
-                "runtime": {"explicit_environment_lock_sha256": "b" * 64}, "adapter_outputs": {"x": {}}}
+                "runtime": {"explicit_environment_lock_sha256": "b" * 64}, "adapter_outputs": {"x": {}}, "plasbench_revision": "e" * 40,
+                "database": {"source_archive_evidence": {"verified": True}},
+                "measured": {"plasmid_share": 1.0, "expected_min_share": 0.9, "plasmid_recovered": 0.95, "expected_min_recovered": 0.9, "standard": "accuracy"}}
         data.update(change)
         (records / f"{tool}-{age}.json").write_text(json.dumps(data), encoding="utf-8")
 
     sums = t / "sums.tsv"
     sums.write_text("label\turl\tsha256\tbytes\tstatus\nMOB-suite database\thttps://x\t" + "c" * 64 + "\t10\tpinned\nPlaton database\thttps://y\t" + "d" * 64 + "\t10\tpinned\n", encoding="utf-8")
-    gate = lambda **kw: release_gate.evaluate(records=records, checksums=sums, now=now, waivers=kw.get("waivers", t / "nowaivers.tsv"))
+    ancestry = [True, ""]
+    gate = lambda **kw: release_gate.evaluate(records=records, checksums=sums, now=now, waivers=kw.get("waivers", t / "nowaivers.tsv"), ancestry=lambda rev: tuple(ancestry))
     check("no records blocks every release-supported tool", not gate()["passed"] and len(gate()["blockers"]) == 3)
     for tool in ("mob_recon", "platon", "plasmidspades"):
         record(tool)
     check("current passing records and pins pass", gate()["passed"], gate()["blockers"])
+    for label, change in (("an unverified database archive", {"database": {"source_archive_evidence": {"verified": False}}}),
+                          ("a missing revision", {"plasbench_revision": ""}), ("a measured value under its floor", {"measured": {"plasmid_share": 1.0, "expected_min_share": 0.9, "plasmid_recovered": 0.1, "expected_min_recovered": 0.9}}),
+                          ("no measured values", {"measured": {}})):
+        record("platon", age=0, **change)
+        check(f"a record with {label} blocks", not gate()["passed"] and any("platon" in b for b in gate()["blockers"]), gate()["blockers"])
+        (records / "platon-0.json").unlink()
+    ancestry[:] = [False, "revision eeeeeeeeeeee is not the released commit or one of its ancestors"]
+    check("a revision that is not the release or an ancestor blocks", any("ancestors" in b for b in gate()["blockers"]))
+    ancestry[:] = [True, ""]
+    record("plasmidspades", age=0, measured={"plasmid_share": 1.0, "expected_min_share": 1.0, "plasmid_recovered": 0.099, "expected_min_recovered": 0.05, "standard": "smoke_only"})
+    check("a smoke-only tool is labelled so in the gate output", "SMOKE ONLY" in release_gate.render(gate()))
+    (records / "plasmidspades-0.json").unlink()
+    check("git_ancestry accepts HEAD and refuses an unknown revision", release_gate.git_ancestry(release_gate.subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip())[0]
+          and not release_gate.git_ancestry("f" * 40)[0])
     record("platon", age=0, status="fail", validation_tier="real_tool_run_failed", tool_exit=1)
     check("a newer failure is not covered by an older pass", not gate()["passed"])
     (records / "platon-0.json").unlink()
@@ -417,12 +434,24 @@ with tempfile.TemporaryDirectory() as temporary:
     waivers.write_text(head + "platon\treal_run\trunner outage\tMaintainer\t2026-12-20\n", encoding="utf-8")
     passed = gate(waivers=waivers)
     check("an unexpired waiver passes and is shown", passed["passed"] and passed["waived"] == ["platon/real_run"] and "WAIVED" in release_gate.render(passed))
+    notes = release_gate.release_notes(passed)
+    check("a waiver in force is written into the release notes", "platon" in notes and "runner outage" in notes and "Maintainer" in notes, notes)
     for line, words in (("platon\treal_run\told\tMaintainer\t2026-11-01\n", "expired"), ("platon\treal_run\tx\tMaintainer\t2027-12-01\n", "too long"),
                         ("platon\treal_run\tx\t\t2026-12-20\n", "unapproved")):
         waivers.write_text(head + line, encoding="utf-8")
         check(f"an {words} waiver does not pass", not gate(waivers=waivers)["passed"])
     release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     check("publishing needs the gate job, which runs the gate and the rehearsal", "needs: [gate, tests]" in release and "python/release_gate.py" in release and "python/release_rehearsal.py" in release)
+    check("pre-release tags are published as pre-releases and never as :latest", "prerelease:" in release and "-alpha" in release and "-rc" in release and "steps.channel" in release)
+    check("the release body comes from the gate output", "--release-notes" in release and "make_sbom.py" in release)
+    zenodo = (ROOT / ".github" / "workflows" / "zenodo-upload.yml").read_text(encoding="utf-8")
+    check("the Zenodo upload re-runs the gate", "python/release_gate.py" in zenodo)
+    check("the Zenodo upload job needs the gate", "needs: [gate]" in zenodo)
+    import make_sbom
+    sbom = make_sbom.build()
+    check("the SBOM is CycloneDX, lists the locked conda packages and is valid", sbom["bomFormat"] == "CycloneDX" and any(c["purl"].startswith("pkg:conda") for c in sbom["components"])
+          and not make_sbom.problems(sbom))
+    check("the release attests the build provenance of the archive and the SBOM", "attest-build-provenance" in release)
     check("publishing also needs the whole CI suite on the tagged commit", "uses: ./.github/workflows/ci.yml" in release)
 
     print("rehearsal")

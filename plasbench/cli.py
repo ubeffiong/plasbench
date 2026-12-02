@@ -1435,6 +1435,8 @@ def build_parser():
         tools.add_argument("--tool", dest="user_tools", action="append", metavar="NAME",
                            help="Also benchmark a user-added tool (see `plasbench tools list`); repeat for several, "
                                 "or give 'all'. Sets USER_TOOLS.")
+        tools.add_argument("--accept-tool-changes", action="store_true",
+                           help="Accept user tools that are new or whose manifest or command changed since you last accepted them (sets USER_TOOLS_ACCEPT_CHANGED=1).")
         tools.add_argument("--force-rerun-tools", action="store_true",
                            help="Discard completed tool results and execute them again.")
         tools.add_argument("--install-missing-tools", action="store_true",
@@ -2418,6 +2420,8 @@ def main(argv=None):
                 env[variable] = "1" if value == "on" else "0"
         if getattr(args, "user_tools", None):
             env["USER_TOOLS"] = ",".join(name.strip() for value in args.user_tools for name in value.split(",") if name.strip())
+        if getattr(args, "accept_tool_changes", False):
+            env["USER_TOOLS_ACCEPT_CHANGED"] = "1"
         if args.force_rerun_tools:
             env["FORCE_RERUN_TOOLS"] = "1"
         if getattr(args, "install_missing_tools", False):

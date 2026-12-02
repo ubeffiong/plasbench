@@ -13,6 +13,39 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- user tools need consent when new or changed (external review gap)
+- Stage 4 stops before running a user tool whose manifest checksum or command is new or differs from the last one accepted for it (kept in
+  `results/user_tools_accepted.json`: tool name, manifest sha256, command). `USER_TOOLS_ACCEPT_CHANGED=1` (`plasbench run --accept-tool-changes`) accepts and records
+  it, so each version is asked about once. Non-interactive runs fail with the reason instead of running unreviewed code.
+
+### Changed -- release gate and workflows (external review gaps)
+- The gate requires `database.source_archive_evidence.verified`, a `plasbench_revision` equal to or an ancestor of the released commit (within 150 commits), and measured
+  values at or above their floors. `plasmidspades` is marked smoke only (its 0.05 floor is not an accuracy standard); the gate output and docs say so.
+- Tags with `-alpha`, `-beta` or `-rc` publish pre-releases and never `:latest`; the release body carries the gate result and every waiver in force; each release ships a
+  CycloneDX-style SBOM from `python/make_sbom.py`; `zenodo-upload.yml` re-runs the gate. Build provenance attestation remains open (docs/RELEASES.md).
+
+### Fixed -- run archive (external review gaps)
+- `archive_run.py create` records the alignment filters the scores were made with in the archive manifest (from the run manifest, else the candidate set that
+  reproduces the scores) plus the environment lock hash, tool and database identities as recorded, and the container digest. `rebuild` uses them: the shipped
+  offline demo now rebuilds as reproduced=all (it was reproduced=19, different=10 with filters it never used).
+- `rebuild` compares every column the scorers produce (numerically, not 13 columns as text), lists the columns written by other scorers that it cannot recompute,
+  and re-runs the aggregation to compare `benchmark.leaderboard.tsv`, `benchmark.paired_comparisons.tsv` and `benchmark.species.tsv`.
+- `verify` fails on files not listed in the manifest, removed manifest entries, and a manifest whose SHA-256 differs from `--manifest-sha256` or from the
+  `<archive>.manifest.sha256` written by `create`; it reports `anchored` (digest given and matching) or `self-consistent only`. A rebuild fails when the score rows
+  no longer match the runs the archive was made from.
+
+### Fixed -- output validation and database pins (external review gaps)
+- `validate_outputs.py` now checks recall = TP/(TP+FN), precision = TP/(TP+FP), F1 as the harmonic mean, non-negative integer counts, every column named
+  `*recall*`, `*precision*`, `*f1*`, `*share*` or `*fraction*` in [0, 1] and MCC in [-1, 1]; a blank required count is an error.
+- `PLASBENCH_FAIL_ON_INVALID_OUTPUT` now defaults to `1`: stage 6 stops on an impossible value. `0` continues, and the report then opens with a banner listing the
+  invalid files (`report_surfaces.invalid_output_banner`; `build_html_report.py` is unchanged, the banner is added by `report_surfaces.inject`).
+- `download_pin` matches a pin by Zenodo record id and file name (`?download=1`, `/record/` and `/records/`, `/api/records/ID/files/NAME/content` all match).
+- `env/download_plascope_db.sh` downloads the pinned URL itself and verifies the checksum (it only printed instructions before); a user URL is checked by record id and file name.
+- `env/download_mobsuite_db.sh` uses the pinned record when the installed mob_suite names another mirror (for example the 2020 record 3786915), and the `mob_init` fallback
+  fails under `PLASBENCH_REQUIRE_CHECKSUMS=1` and otherwise warns that the archive is unverified.
+- The Dockerfile's `GPLAS2_SHA256` defaults to the registry's gplas2 pin; the README's manual Platon download shows the `sha256sum -c` command.
+- config/download_checksums.tsv and docs/RELEASES.md list the databases that stay unpinned and why (PLSDB, geNomad, PLASMe, Plassembler, Bakta, Plasmer, AMRFinderPlus); no hash was invented.
+
 ### Changed -- repository rule
 - No AI assistant is listed as an author or co-author of a commit: the `commit-msg` hook removes such lines, CI checks pull requests, and CONTRIBUTING.md, AGENTS.md and CLAUDE.md state the rule.
 

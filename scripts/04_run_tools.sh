@@ -1072,6 +1072,14 @@ for ut in ${USER_TOOL_LIST[@]+"${USER_TOOL_LIST[@]}"}; do
     done < <(python3 "$PROJECT_ROOT/python/user_tools.py" task-ids "$ut" 2>/dev/null || printf '%s\n' "$ut")
 done
 [[ ${#USER_TOOL_LIST[@]} -gt 0 ]] && log "User tools: ${USER_TOOL_LIST[*]}"
+# A new or changed user tool (its manifest checksum or command differs from the one accepted before, kept in the study state) runs only with consent:
+# USER_TOOLS_ACCEPT_CHANGED=1 (plasbench run --accept-tool-changes). Without it a non-interactive run stops here, before anything runs.
+if [[ ${#USER_TOOL_LIST[@]} -gt 0 ]]; then
+    CONSENT_ARGS=(--state "${USER_TOOLS_STATE:-$RESULTS_DIR/user_tools_accepted.json}")
+    [[ "${USER_TOOLS_ACCEPT_CHANGED:-0}" == "1" ]] && CONSENT_ARGS+=(--accept)
+    python3 "$PROJECT_ROOT/python/user_tools.py" consent "${USER_TOOL_LIST[@]}" "${CONSENT_ARGS[@]}" \
+        || die "a user tool is new or changed and was not accepted: nothing was run. Review it (plasbench tools show NAME), then re-run with USER_TOOLS_ACCEPT_CHANGED=1 (plasbench run --accept-tool-changes)"
+fi
 
 # The conda-family solver that installed a user tool's environment, to run the command inside it.
 user_tool_runner() {

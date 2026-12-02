@@ -1228,13 +1228,30 @@ require_internet() {
 }
 
 # download_pin LABEL URL: print the SHA-256 that config/download_checksums.tsv (override: PLASBENCH_DOWNLOAD_CHECKSUMS) pins for LABEL, or nothing.
-# A registry row applies to its own URL only (a custom URL gets no pin); a row with an empty url applies to any URL. Rows with status other than
-# "pinned", or a sha256 that is not 64 hex characters, give no pin (AU-026).
+# A registry row applies to its own file only. A Zenodo URL is identified by record id + file name, so ?download=1, the /record/ and /records/ forms, the
+# /api/records/ID/files/NAME/content form and a trailing slash all match; any other URL must match after its query string is dropped. A custom URL for
+# another file gets no pin. A row with an empty url applies to any URL. Rows with status other than "pinned", or a sha256 that is not 64 hex
+# characters, give no pin (AU-026).
 download_pin() {
     local label="$1" url="${2:-}" registry="${PLASBENCH_DOWNLOAD_CHECKSUMS:-${PROJECT_ROOT:-.}/config/download_checksums.tsv}"
     [[ -f "$registry" ]] || return 0
     awk -F'\t' -v label="$label" -v url="$url" '
-        NR > 1 && $1 == label && $5 == "pinned" && length($3) == 64 && $3 ~ /^[0-9A-Fa-f]+$/ && ($2 == "" || $2 == url) { print tolower($3); exit }' "$registry"
+        function norm(u,   m) {
+            sub(/[?#].*$/, "", u); sub(/\/+$/, "", u); sub(/\/content$/, "", u)
+            if (u ~ /^https?:\/\/(www\.)?zenodo\.org\/(api\/)?records?\/[0-9]+\/files\/[^\/]+$/) {
+                m = u; sub(/^.*\/records?\//, "", m); sub(/\/files\//, "/", m)
+                return "zenodo:" m
+            }
+            return u
+        }
+        NR > 1 && $1 == label && $5 == "pinned" && length($3) == 64 && $3 ~ /^[0-9A-Fa-f]+$/ && ($2 == "" || norm($2) == norm(url)) { print tolower($3); exit }' "$registry"
+}
+
+# download_pin_url LABEL: print the URL config/download_checksums.tsv pins for LABEL (the file download_pin will verify), or nothing.
+download_pin_url() {
+    local label="$1" registry="${PLASBENCH_DOWNLOAD_CHECKSUMS:-${PROJECT_ROOT:-.}/config/download_checksums.tsv}"
+    [[ -f "$registry" ]] || return 0
+    awk -F'\t' -v label="$label" 'NR > 1 && $1 == label && $5 == "pinned" && length($3) == 64 && $2 != "" { print $2; exit }' "$registry"
 }
 
 # verify_or_record_download FILE URL LABEL [EXPECTED_SHA256] [PROVENANCE_FILE]

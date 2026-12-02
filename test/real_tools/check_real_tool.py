@@ -148,6 +148,15 @@ def expected_recovered(tool, path=EXPECTED):
     return 0.0
 
 
+def expected_standard(tool, path=EXPECTED):
+    """'accuracy' (the floors are a quality standard) or 'smoke_only' (they only prove the tool ran and returned part of the input)."""
+    with open(path, newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="	"):
+            if row["tool"] == tool:
+                return (row.get("standard") or "accuracy").strip()
+    return "accuracy"
+
+
 def expected_floor(tool, path=EXPECTED):
     with open(path, newline="", encoding="utf-8") as handle:
         for row in csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"):
@@ -237,6 +246,14 @@ def write_real_record(path, tool, row, assembly, reads, workdir, environment_loc
         if candidate.is_file():
             outputs[candidate.name] = {"sha256": file_sha256(candidate), "bytes": candidate.stat().st_size}
     record["adapter_outputs"] = outputs
+    def number(text):
+        try:
+            return float(text)
+        except (TypeError, ValueError):
+            return None
+    record["measured"] = {"plasmid_share": number(row.get("plasmid_share")), "expected_min_share": number(row.get("expected_min_share")),
+                          "plasmid_recovered": number(row.get("plasmid_recovered")), "expected_min_recovered": number(row.get("expected_min_recovered")),
+                          "standard": expected_standard(tool)}
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")

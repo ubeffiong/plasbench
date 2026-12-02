@@ -106,3 +106,22 @@ procedure.
 5. Never modify a released source archive or silently move a release tag. Issue
    a patch release for source changes.
 
+## Databases the release gate does not pin
+
+The gate checks pins only for the databases of the release-supported tools (MOB-suite, Platon; plasmidSPAdes has none). These databases stay
+**unpinned** on purpose, because no verified hash exists for them and none is invented (config/download_checksums.tsv, status `unpinned`): PLSDB
+(no trusted default URL), geNomad, PLASMe, Plassembler, Bakta, Plasmer (no pinned source) and AMRFinderPlus (updated in place by `amrfinder -u`).
+Results from those tools do not record which bytes the database held; `PLASBENCH_REQUIRE_CHECKSUMS=1` refuses them.
+
+## Release gate details
+
+- A real-run record must carry `database.source_archive_evidence.verified = true` (MOB-suite, Platon), a `plasbench_revision` that is the commit being
+  released or an ancestor of it at most 150 commits earlier (`MAX_COMMITS_BEHIND` in `python/release_gate.py`), and measured values at or above their floors.
+- `plasmidspades` is **smoke only** (`standard` column of `test/real_tools/expected.tsv`): on the CI fixture it recovered 0.099 of the plasmid, so its 0.05
+  floor shows that the tool ran and returned part of the input, not that it is accurate. The gate prints it as such.
+- A tag ending in `-alpha`, `-beta` or `-rc` (optionally followed by digits) publishes a GitHub pre-release and an image tagged with the version only, never `:latest`.
+- Every waiver in `config/release_waivers.tsv` that is in force is written into the release body from the gate output (`release_gate.py --release-notes`).
+- `zenodo-upload.yml` runs the gate on the released commit and its upload job needs it.
+- Each release carries `plasbench-<version>.sbom.cdx.json` (CycloneDX 1.5, `python/make_sbom.py`) from the conda lock, and the release attests the build provenance of the archive and the SBOM
+  (`gh attestation verify <file> --repo ubeffiong/plasbench`).
+

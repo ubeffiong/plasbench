@@ -483,9 +483,9 @@ python3 "$HERE/../python/panel_report.py" --results-dir "$RESULTS_DIR" \
     || warn "the panel summary was not written; the report says the panel results are unavailable"
 
 # Are the numbers internally possible (python/validate_outputs.py)? An error is a defect in a scorer, an adapter or an edited table: it is shown, and
-# stops the run only with PLASBENCH_FAIL_ON_INVALID_OUTPUT=1.
+# stops the run unless PLASBENCH_FAIL_ON_INVALID_OUTPUT=0 (then the report carries a banner naming the invalid files).
 if ! python3 "$HERE/../python/validate_outputs.py" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark"; then
-    [[ "${PLASBENCH_FAIL_ON_INVALID_OUTPUT:-0}" == "1" ]] && die "the result tables hold impossible values: see $RESULTS_DIR/benchmark.output_validation.tsv"
+    [[ "${PLASBENCH_FAIL_ON_INVALID_OUTPUT:-1}" != "0" ]] && die "the result tables hold impossible values: see $RESULTS_DIR/benchmark.output_validation.tsv"
     warn "the result tables hold impossible values: see $RESULTS_DIR/benchmark.output_validation.tsv before using any number"
 fi
 

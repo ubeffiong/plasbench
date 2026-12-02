@@ -42,6 +42,31 @@ check("a score for a failed run is refused", vo.check_status(status, [GOOD]))
 check("an unknown status is refused", vo.check_status([{"sample": "s1", "tool": "t", "status": "ok?"}], []))
 board = [{"rank": "1", "analysis_track": "a", "task": "b", "tool": "x"}, {"rank": "1", "analysis_track": "a", "task": "b", "tool": "y"}]
 check("duplicate ranks are refused", vo.check_leaderboard(board))
+for label, change in (("recall not TP/(TP+FN)", {"recall": "0.5", "f1": "0.6154"}), ("F1 not the harmonic mean", {"precision": "0.9", "recall": "0.8", "TP_bp": "800", "FP_bp": "88.889", "f1": "0.86"}),
+                      ("a fraction column above 1", {"contamination_fraction": "1.4"}), ("an unlisted *_share column above 1", {"plasmid_share": "2"}),
+                      ("an unlisted *_recall column below 0", {"cluster_recall": "-0.2"}), ("MCC above 1", {"mcc": "1.3"}),
+                      ("a blank required count", {"FP_bp": ""}), ("a fractional count", {"TP_bp": "800.5"})):
+    check(f"refused: {label}", errors([dict(GOOD, **change)]))
+check("MCC of -1 is allowed", errors([dict(GOOD, mcc="-0.5")]) == [])
+
+import tempfile  # noqa: E402
+import report_surfaces  # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    check("no banner without a validation file", report_surfaces.invalid_output_banner(tmp) == "")
+    vo.run_inputs.write_table(str(Path(tmp) / "benchmark.output_validation.tsv"), vo.FIELDS,
+                              [{"severity": "warning", "table": "w.tsv", "check": "x", "detail": "d"},
+                               {"severity": "error", "table": "scores.tsv", "sample": "s1", "tool": "t", "check": "range", "detail": "<b>f1</b> bad"}])
+    banner = report_surfaces.invalid_output_banner(tmp)
+    check("the banner names the invalid file and escapes details", "scores.tsv" in banner and "w.tsv" not in banner and "<b>" not in banner, banner)
+    page = report_surfaces.inject("<html><body><h1>x</h1></body></html>", tmp)
+    check("inject puts the banner first in the body", page.index("invalid-output-banner") < page.index("<h1>"), page)
+    vo.run_inputs.write_table(str(Path(tmp) / "benchmark.output_validation.tsv"), vo.FIELDS, [])
+    check("no banner when there are no errors", report_surfaces.invalid_output_banner(tmp) == "")
+config = (ROOT / "config" / "config.sh").read_text(encoding="utf-8")
+check("stage 6 fails on invalid output by default", 'PLASBENCH_FAIL_ON_INVALID_OUTPUT:-1}"' in config)
+agg = (ROOT / "scripts" / "06_aggregate.sh").read_text(encoding="utf-8")
+check("06_aggregate.sh defaults to stopping and honours the 0 override", '${PLASBENCH_FAIL_ON_INVALID_OUTPUT:-1}" != "0"' in agg)
+
 for folder in ("results_real_cohort1", "results_audit"):
     if (ROOT / folder / "scores.tsv").is_file():
         found = [f for f in vo.check_scores(vo.run_inputs.read_table(str(ROOT / folder / "scores.tsv"))) if f["severity"] == "error"]

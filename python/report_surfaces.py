@@ -27,6 +27,7 @@ the Artifact explorer) and the file itself is not tabulated. `not_surfaced` mean
 
 Standard library only.
 """
+import csv
 import os
 import re
 
@@ -650,6 +651,40 @@ def describe_files(page, known_section_ids=None):
     return out
 
 
+def invalid_output_banner(results_dir):
+    """A banner naming the result tables that hold impossible values (benchmark.output_validation.tsv), or "" when there are none.
+
+    Stage 6 stops on such a table by default (PLASBENCH_FAIL_ON_INVALID_OUTPUT=1); the banner is what a reader sees when that override let the run continue.
+    """
+    path = os.path.join(results_dir or "", "benchmark.output_validation.tsv")
+    if not results_dir or not os.path.isfile(path):
+        return ""
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as handle:
+            rows = list(csv.DictReader(handle, delimiter="	"))
+    except (OSError, csv.Error, UnicodeDecodeError):
+        return ""
+    errors = [r for r in rows if (r.get("severity") or "").strip() == "error"]
+    if not errors:
+        return ""
+    tables = {}
+    for r in errors:
+        tables.setdefault((r.get("table") or "unknown table").strip(), []).append(r)
+    items = "".join(f"<li><code>{rc.esc(t)}</code>: {len(v)} impossible value(s), for example {rc.esc((v[0].get('check') or '') + ': ' + (v[0].get('detail') or ''))}</li>"
+                    for t, v in sorted(tables.items()))
+    return ("<div class='insight caution' id='invalid-output-banner' role='alert' style='border:2px solid #b3261e;padding:8px 12px;margin:8px 0'>"
+            f"<p><strong>Do not use the numbers in this report: {len(tables)} result file(s) hold values that cannot be right.</strong> "
+            "Stage 6 was allowed to continue (PLASBENCH_FAIL_ON_INVALID_OUTPUT=0). See <code>benchmark.output_validation.tsv</code>.</p>"
+            f"<ul>{items}</ul></div>")
+
+
 def inject(page, results_dir, data_dir=None, known_section_ids=None):
-    """Describe the files of the Artifact explorer. The separate "Data in this report" appendix section is no longer added (inventory_section still builds it)."""
-    return describe_files(page, known_section_ids)
+    """Describe the files of the Artifact explorer, and put the invalid-output banner at the top when the validator found errors.
+    The separate "Data in this report" appendix section is no longer added (inventory_section still builds it)."""
+    out = describe_files(page, known_section_ids)
+    banner = invalid_output_banner(results_dir)
+    if banner and "id='invalid-output-banner'" not in out:
+        m = re.search(r"<body[^>]*>", out)
+        if m:
+            out = out[:m.end()] + banner + out[m.end():]
+    return out

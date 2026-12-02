@@ -125,6 +125,15 @@ ARCHIVE="$STAGE/data.tar.gz"
 if [[ -n "$MOB_PY" && -x "$MOB_PY" ]]; then
     MIRROR="$("$MOB_PY" -c 'import json, os, mob_suite.mob_init as m; print(m.config["db_mirrors"][0])' 2>/dev/null || true)"
     MIRROR="${MIRROR:-https://zenodo.org/records/10304948/files/data.tar.gz?download=1}"
+    # An older mob_suite names an older record (3786915, 2020) in its own config. That file is not the one pinned in config/download_checksums.tsv, so it could not be
+    # verified and its contents are not the database this benchmark records. Use the pinned record unless a SHA-256 was given for the configured mirror.
+    if [[ -z "${MOBSUITE_DB_SHA256:-}" && -z "$(download_pin "MOB-suite database" "$MIRROR")" ]]; then
+        PINNED_MIRROR="$(download_pin_url "MOB-suite database")"
+        if [[ -n "$PINNED_MIRROR" ]]; then
+            warn "the installed mob_suite names $MIRROR as its database mirror; that file is not the pinned MOB-suite database, so $PINNED_MIRROR is used instead"
+            MIRROR="$PINNED_MIRROR"
+        fi
+    fi
     if url_needs_internet "$MIRROR"; then
         require_internet --action "Downloading the MOB-suite database" --hint "Download data.tar.gz by hand on another computer, or set MIRROR to a file on disk." zenodo
     fi
@@ -147,7 +156,10 @@ sys.exit(m.main())
     rm -f "$ARCHIVE"
 else
     # MOB-suite's environment could not be located: fall back to mob_init's own (non-resumable) download.
-    warn "could not locate MOB-suite's Python; using mob_init's own download, which cannot resume"
+    if [[ "${PLASBENCH_REQUIRE_CHECKSUMS:-0}" == "1" ]]; then
+        die "could not locate MOB-suite's Python, so the database archive cannot be checksum-verified, and PLASBENCH_REQUIRE_CHECKSUMS=1; install MOB-suite (plasbench install-tools core) and run this again"
+    fi
+    warn "could not locate MOB-suite's Python; using mob_init's own download, which cannot resume and whose archive is NOT checksum-verified (set PLASBENCH_REQUIRE_CHECKSUMS=1 to refuse this)"
     INIT_ARGS=(); [[ "$USE_STORE" -eq 1 ]] && INIT_ARGS=(-d "$DB_DIR")
     run_with_heartbeat "MOB-suite database download/index build" mob_init ${INIT_ARGS[@]+"${INIT_ARGS[@]}"} || die "mob_init failed; check network access and see its output above.
 If your connection keeps dropping, a prebuilt database directory can be copied
