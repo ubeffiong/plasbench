@@ -328,7 +328,7 @@ def render(prefix, esc, link, scores_path=None, samples_path=None):
                      r.get("gates_failed") or "-", flt(num(s.get("mean_rank")), 2),
                      f"{s.get('best_rank', '-')}-{s.get('worst_rank', '-')}" if s else "-",
                      pct(num(s.get("share_first")), 0) if s else "-", r.get("dimensions_dropped") or "-"])
-    add("composite", "Five-dimension view (optional composite)",
+    add("composite", "Five-dimension composite",
         "Accuracy, completeness, structure, biology and performance, each scored 0-100, and a weighted composite "
         "(initial weights 30, 20, 25, 15 and 10; a proposal, not a standard, in <code>config/composite_weights.tsv</code>). "
         "<strong>This is not the benchmark ranking</strong> (that is the headline score and CPRR in the leaderboard) and it "

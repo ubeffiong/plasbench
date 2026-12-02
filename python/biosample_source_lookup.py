@@ -20,6 +20,10 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plasbench_common import net_require  # noqa: E402
 
 BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 KEEP = ("isolation_source", "host", "host_disease", "env_broad_scale", "sample_type", "source_type")
@@ -89,6 +93,7 @@ def main(argv=None):
     parser.add_argument("--sheet", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
+    net_require(["ncbi"], action="Reading BioSample records at NCBI")
     with open(args.sheet, newline="", encoding="utf-8-sig") as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
     todo = [r for r in rows if r.get("isolation_source_category") == "Unclassified" and r.get("biosample")]

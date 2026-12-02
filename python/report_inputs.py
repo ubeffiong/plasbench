@@ -38,7 +38,7 @@ COLUMNS = ["pattern", "level", "written_by", "stage", "needs", "regenerable_from
 LEVELS = ("per_sample", "per_tool", "aggregate")
 ROLES = ("required", "enriches")
 REGEN_KEYS = ("truth", "truth-features", "paf", "alignments", "qc", "keep")
-STAGES = {"1": "1 download", "2": "2 truth", "3": "3 assembly", "4": "4 tools", "5": "5 scoring", "6": "6 aggregation"}
+STAGES = {"0": "0 setup", "1": "1 download", "2": "2 truth", "3": "3 assembly", "4": "4 tools", "5": "5 scoring", "6": "6 aggregation"}
 
 
 def load(path=TABLE):

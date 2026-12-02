@@ -114,13 +114,14 @@ def main():
         isolates = sorted(set(re.findall(r"<template data-iso-for='([^']+)' data-iso-slot=", text)))
         check("one template per isolate and slot (6 isolates x 4 slots)", len(isolates) == 6 and text.count("<template data-iso-for=") == 24,
               (len(isolates), text.count("<template data-iso-for=")))
-        matrix = text[text.index("id='summary-plasmids'"):text.index("<h3>Report card")]
+        matrix = text[text.index("id='summary-plasmids'"):min(i for i in (text.find("<h3>Report card"), text.find("<h3>Side by side")) if i >= 0)]   # the grade is opt-in (REPORT_COMPOSITES), so the matrix may sit above the side-by-side table
         coverage_only = re.sub(r"<details class='pb-outcome-view'[^>]*>.*?</details>", "", matrix, flags=re.S)   # the outcome view repeats the rows
         check("the cohort matrix has one row per truth plasmid (11)", len(re.findall(r"<td><strong>p[A-Z]</strong>", coverage_only)) == 11)
         check("and its outcome view has the same 11 rows", len(re.findall(r"<tr class='pb-orow'><td>", matrix)) == 11, len(re.findall(r"<tr class='pb-orow'><td>", matrix)))
         check("a per-isolate template does not carry window markers that would hide rows",
               "rpt-wh" not in "".join(re.findall(r"<template data-iso-for.*?</template>", text, re.S)))
-        check("the scope label sits on the four views", text.count("data-iso-scope>All isolates") >= 4)
+        check("the scope label sits on every view that follows the filter (four with the opt-in scorecard, two without it)",
+              text.count("data-iso-scope>All isolates") >= (4 if "id='summary-scorecard'" in text else 2))
         check("the control payload lists every isolate", len(re.findall(r'"id": "[a-z_]+"', text[text.index("id='pb-iso-data'"):][:600])) == 6)
         check("the top bar has the slot the control mounts into", "id='rpt-isolate-slot'" in text)
         check("the run line is not repeated under the title", "<p class='rpt-runline'>" not in text)

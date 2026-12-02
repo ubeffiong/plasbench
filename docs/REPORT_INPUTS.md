@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (151 files)
+## Per run (results folder top level) (152 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -126,6 +126,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `resource_profile.tsv` | 03_assemble.sh / resource_adapt.py | 3 assembly | the memory, threads and attempts of each tool run (AUTO_RESOURCES) | re-run stage 3 (scripts/03_assemble.sh); optional | none | enriches | `health` |
 | `download_status.tsv` | 01_download.sh | 1 download | network access (ENA/NCBI) and the sample sheet | re-download with stage 1 (scripts/01_download.sh) | none | enriches | `health` |
 | `quast_diagnostics.tsv` | run_quast_diagnostics.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `quast-diagnostics` |
+| `disk_usage.tsv` | disk_usage_record.py | 0 setup | the results, data and temporary folders at each stage boundary | it cannot be rebuilt: it is recorded while the stages run | none | enriches | `method` |
 | `run_manifest.json` | write_manifest.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `method` |
 | `benchmark.panel_summary.tsv` | panel_report.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `method` |
 | `benchmark.panel_bundle.json` | panel_report.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `method` |

@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # scripts/stage6_timing.sh -- sourced by scripts/06_aggregate.sh and test/run_demo.sh, so the demo records the same timing table a real stage 6 does.
 # Needs RESULTS_DIR (the folder the table goes in). Defines a python3 function that times every call that runs a *.py file; it changes neither the
 # arguments nor the exit status. One line per call, appended by whichever job made it: <results>/benchmark.stage6_timing.tsv (script, seconds, exit_code).

@@ -159,3 +159,20 @@ redefinitions fixed; release candidates and a withdrawal procedure in `RELEASING
 | Hypotheses H1 to H7 | Confirmed by the owner on 2 December 2026 (wording, thresholds, claim boundary); `registration_status` is `confirmed`, not `registered` | Date and registry link |
 | Proposed cohort | `cohorts/proposed-independent-v1.tsv`: 140 isolates, 82 studies, three species with 20 or more studies each, truth long-read-only and unpolished; `docs/PROPOSED_INDEPENDENT_COHORT.md`. Of its 96 unclassified isolation sources, a BioSample lookup classified 53 and left 43 | Owner confirmation, then the run |
 | Database release dates | Not filled: the blank rows are for tools that are not installed or whose database depends on the version a user installs, and a guessed date would skew the screen | Fill each date after installing that tool and its database |
+
+
+### Audit of unwired, siloed and duplicate code (2 December 2026)
+
+| Item | Status | What exists | What is still needed |
+|---|---|---|---|
+| Species normalisation (ten copies, three rules) | Done | `plasbench_common.species_name`; cohort builders keep their bracket handling (`brackets=False`) so a rebuilt panel selects the same rows | Owner: whether the cohort builders should also strip brackets (would change which isolates a rebuild picks) |
+| Size bands (figure facets put 50,000 bp in 10-50kb, the registered table in >50kb) | Done | `plasbench_common.size_band`, `SIZE_BAND_EDGES`, `FINE_SIZE_BAND_EDGES`; the decision figures derive their four classes from them | |
+| The 20-cluster rule written as a literal in five places | Done | `resampling.MIN_SPECIES_CLUSTERS`, checked equal to `config/prereg.tsv` by `test_shared_definitions.py` | |
+| Comment-skipping TSV readers (more than 30 copies, two comment rules) | Partly | `read_tsv_rows`, `tsv_reader`; 30 modules converted; ratchet at 50 remaining readers | The remaining 50 return tuples, read `.gz`, or wrap other logic |
+| Numeric and hash helpers copied between modules | Partly | `number`, `finite_number`, `non_nan_number`, `sha256`, `fmt_cell`, `append_tsv_rows`, `linear_quantile`, `wilson_interval`; ratchet on copied helper bodies (15 left) | `build_html_report.number` (blank is 0.0, MA-017) is a different rule with 77 call sites |
+| Unused imports and variables not gated | Partly | `test_lint_ratchet.py` keeps both counts from growing (89, 25) | Removing them |
+| Tests never run; outputs no registry lists | Done | `test_demo_golden.py`, `test_report_fig_profile.py`, `test_manifest_contract.py` registered; five stage-6 outputs registered; `test_registration_complete.py` guards both, and that every module is reached | |
+| Unwired python modules | None found | Every module of `python/` is imported or run by a stage, the CLI, an adapter or another module (the maintainer scripts are listed in `test_script_wiring.py`) | |
+| MA-016, MA-025, MA-048, MA-049 of the November audit register | Done | `test_audit_gap_fixes.py` fails on the earlier code | |
+| MA-027 (CPRR threshold sweep ranks binners and reassemblers together) | Open | | Changing the sweep's grouping adds a task column to a registered table: owner decision |
+| MA-017, MA-018, MA-026, MA-028 and the web window items (MA-041, MA-042, MA-044, MA-051, MA-052) | Open, not re-verified | | Each needs reading against current code; the window items are handled under `SECURITY.md` |
