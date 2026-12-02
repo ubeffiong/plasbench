@@ -185,7 +185,7 @@ def _write_local_env(root, key, value):
 def _update_default(root, key, value):
     path = Path(root) / "config" / "config.sh"
     text = path.read_text(encoding="utf-8")
-    new, n = re.subn(rf'(export\s+{re.escape(key)}="\$\{{{re.escape(key)}:-)([^}}]*)(\}}")', lambda m: m.group(1) + value + m.group(3), text)
+    new, n = re.subn(rf'(export\s+{re.escape(key)}="\$\{{{re.escape(key)}:?-)([^}}]*)(\}}")', lambda m: m.group(1) + value + m.group(3), text)
     if not n:
         raise ValueError(f"could not find the default of {key} in config/config.sh")
     with open(path, "w", encoding="utf-8", newline="") as _fh:

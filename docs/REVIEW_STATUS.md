@@ -146,3 +146,13 @@ redefinitions fixed; release candidates and a withdrawal procedure in `RELEASING
 | Peak disk per tool | Partly | The decision summary gives the disk each tool KEEPS per isolate; stages record the disk held at their boundaries | The peak while a tool runs is not measured |
 | Copy-number-aware recall | Done (code) | `copy_number_recall.py` writes `benchmark.copy_number_recall.tsv`: recall weighted by each truth plasmid's copy number (depth over the chromosome median), beside the plain recall over the same plasmids, with the known share | Real runs with long-read depth tables; a decision on whether the headline reports it (it is descriptive and changes no rank) |
 | Still open (needs data or people) | Open | | Hypotheses, author review, wall-time and leakage defaults (owner), real cohort runs, PlasEval rerun, outsider rebuild |
+
+### Decisions and checks of 2 December 2026
+
+| Item | Result |
+|---|---|
+| Original PlasEval rerun (criterion validity) | Done. The original program (github.com/acme92/PlasEval, commit 8238356, its pinned requirements, networkx 3.3, pandas 3.1) was run on the 53 E. coli isolates and four tools of the PlasEval paper's own published bins (212 isolate-tool pairs). It finished 211; one pair timed out at 120 s and has no original value. Over the 211, PlasBench's normalised dissimilarity and the original's differ by at most 0.0030 (median 0.0000, one pair above 0.001, none above 0.01), correlation 0.9999993. This is one dataset and one scorer family; it supports the dissimilarity implementation, not the other metrics |
+| Wall-time budget | Owner decision: default 172800 s (two days) per tool per isolate, empty value means no limit (`config/prereg_decisions.tsv`). The lock must be refreshed |
+| Database-leakage screen | Owner decision: `EXCLUDE_DATABASE_OVERLAP` is on by default; only a pair marked `possible_overlap` is dropped, an `unknown` pair (no database date filled in) is kept and flagged. The dates in `config/tool_database_releases.tsv` still need to be filled for each installed database, or the screen judges nothing |
+| Hypotheses H1 to H7 | Draft registration text in `HYPOTHESES_REGISTRATION_DRAFT.md`; still `proposed` until the owner confirms the wording and the date |
+| Real cohort runs | Preparation only; the owner runs them on suitable hardware |

@@ -1460,9 +1460,10 @@ def main():
         print(f"[aggregate] CIs and permutation tests resample by {cluster_column} "
               f"cluster ({len(set(clusters.values()))} cluster(s) in the sample sheet).")
     overlap = read_database_overlap(args.database_overlap)
-    if args.exclude_database_overlap:
-        if not overlap:
-            raise SystemExit("ERROR: --exclude-database-overlap needs a non-empty --database-overlap file")
+    if args.exclude_database_overlap and not overlap:
+        # the exclusion is on by default, so a screen with nothing to judge (no database-using tool, or no file) must not stop the run
+        print("[aggregate] WARNING: the database-overlap exclusion is on but the screen judged no pair; nothing was excluded.")
+    elif args.exclude_database_overlap:
         before = len(rows)
         rows = [r for r in rows if overlap.get((r["sample"], r["tool"])) != "possible_overlap"]
         print(f"[aggregate] excluded {before - len(rows)} sample x tool row(s) flagged possible_overlap "

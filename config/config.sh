@@ -142,8 +142,8 @@ export FRAGMENT_SHARE="${FRAGMENT_SHARE:-0.20}"
 export MISSED_RECALL="${MISSED_RECALL:-0.50}"
 # Outcome states (stage 4): a failed run is retried TOOL_RETRIES times; an
 # infrastructure failure (exit 125/126/127, out of disk) is never scored.
-# TOOL_TIMEOUT_SECONDS is the same wall-time budget for every tool, per tool per isolate. Blank = no limit, the confirmed default (a limit scores a slow tool
-# zero, and large isolates or many tools make runs of many hours normal). Set one only to stop a truly stuck run, and make it generous (172800 = two days);
+# TOOL_TIMEOUT_SECONDS is the same wall-time budget for every tool, per tool per isolate. Default 172800 s (two days), decided by the owner on 2026-12-02 (config/prereg_decisions.tsv); set it to an EMPTY value (TOOL_TIMEOUT_SECONDS=) for no limit. A limit scores a slow
+# tool zero, and large isolates or many tools make runs of many hours normal, so keep it far above a normal run;
 # a run that exceeds it fails with exit 124 (resource failure).
 export TOOL_RETRIES="${TOOL_RETRIES:-1}"
 # Opt-in preset (AU-010): PLASBENCH_TOOL_TIMEOUT_PRESET=generous sets TOOL_TIMEOUT_SECONDS=172800 (two days per tool per isolate) when it is not set explicitly. It is
@@ -153,7 +153,7 @@ case "${PLASBENCH_TOOL_TIMEOUT_PRESET:-}" in
     generous) : "${TOOL_TIMEOUT_SECONDS:=172800}" ;;
     *) echo "ERROR: PLASBENCH_TOOL_TIMEOUT_PRESET='${PLASBENCH_TOOL_TIMEOUT_PRESET}' is not a preset (known: generous = 172800 s)" >&2; return 1 2>/dev/null || exit 1 ;;
 esac
-export TOOL_TIMEOUT_SECONDS="${TOOL_TIMEOUT_SECONDS:-}"
+export TOOL_TIMEOUT_SECONDS="${TOOL_TIMEOUT_SECONDS-172800}"
 # Recommender evaluation (python/evaluate_recommender.py, stage 6).
 export RUN_RECOMMENDER_EVAL="${RUN_RECOMMENDER_EVAL:-1}"
 export NEAR_OPTIMAL_MARGIN="${NEAR_OPTIMAL_MARGIN:-0.05}"
@@ -776,8 +776,10 @@ export MIN_ALIGNMENT_QUERY_COVERAGE="${MIN_ALIGNMENT_QUERY_COVERAGE:-0.20}"
 # Reference-database overlap (python/flag_database_overlap.py, stage 6): flag
 # sample x tool pairs whose truth assembly was public before the tool's own
 # database (dates in config/tool_database_releases.tsv -- fill them in). 0 =
-# report only (mean_f1_after_database); 1 = drop flagged rows before ranking.
-export EXCLUDE_DATABASE_OVERLAP="${EXCLUDE_DATABASE_OVERLAP:-0}"
+# report only (mean_f1_after_database); 1 = drop flagged rows before ranking (the default since 2026-12-02, an owner decision: the headline no longer
+# counts a tool on a genome that may already be in its own database). Only a pair the screen marks possible_overlap is dropped; an "unknown" pair
+# (no database date filled in) is kept and flagged. Set 0 to keep every row.
+export EXCLUDE_DATABASE_OVERLAP="${EXCLUDE_DATABASE_OVERLAP:-1}"
 
 # Recall-ceiling diagnostic (python/scorable_truth.py): tile each truth plasmid
 # into windows and map them back with the scoring preset and filters, to find

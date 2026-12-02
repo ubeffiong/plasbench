@@ -749,7 +749,7 @@ release_run_lock() {
     return 0
 }
 
-# tool_timeout_notice: said once at the start of stage 4. No tool time limit is the confirmed default (a limit can score a slow tool zero), so a wedged tool can hold
+# tool_timeout_notice: said once at the start of stage 4 when the owner-decided default limit (172800 s) has been turned off with an empty TOOL_TIMEOUT_SECONDS (a limit can score a slow tool zero), so a wedged tool can hold
 # a run for ever; this tells the user, and names the opt-in (AU-010). Silent when a limit is set.
 tool_timeout_notice() {
     [[ -n "${TOOL_TIMEOUT_SECONDS:-}" ]] && return 0
