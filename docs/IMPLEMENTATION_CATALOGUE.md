@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 284 analysis modules, 28 registered tools and baselines (20 real tools), 259 registered
-outputs, 57 run switches, 583 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 285 analysis modules, 28 registered tools and baselines (20 real tools), 260 registered
+outputs, 57 run switches, 584 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -384,7 +384,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-284 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+285 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -462,6 +462,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `contig_clustering.py` | binning tools judged as published plasmid benchmarks judge them, beside PlasBench's own endpoints. |
 | `contig_crosscheck.py` | an independent second scorer for the contig layer. |
 | `copy_number.py` | Plasmid copy-number (PCN) concordance: tool-estimated vs truth, descriptive only. |
+| `copy_number_recall.py` | recall counted by plasmid copy number, beside the usual count of plasmids. |
 | `derive_amr_truth.py` | Draft an AMR truth table from reference annotation output (opt-in, NOT curated). |
 | `feature_preservation.py` | Biological feature preservation and gene-order conservation (NGOC) for one (sample, tool). |
 | `import_mobilome_evidence.py` | Import MAP-style mobilome annotations as non-scoring PlasBench evidence. |
@@ -718,7 +719,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-259 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+260 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -742,6 +743,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.contig_clustering.tsv` | contig_clustering.py | files | partly | Contig clustering as published benchmarks compute it: Per tool, taxon group, scope and weighting. Listed in the Run files panel. |
 | `benchmark.contig_crosscheck.tsv` | contig_crosscheck.py | contig-layer | shown | Contig cross-check: Marker on each 3D bar, per-tool rows in the detail panel (CSV export), full table collapsed under the view. |
 | `benchmark.copy_number.tsv` | copy_number.py | learn-copynumber | shown | Copy number: Table. |
+| `benchmark.copy_number_recall.tsv` | copy_number_recall.py | files | partly | Recall counted by copy number: Recall weighted by each truth plasmid's copy number, beside the plain recall over the same plasmids. Listed in the Run files panel. |
 | `benchmark.cprr_threshold_sweep.tsv` | aggregate_results.py | leaderboard | partly | CPRR threshold sweep: Only the area under the sweep (cprr_auc) is shown, in the leaderboard; the per-threshold table is a downloadable file. |
 | `benchmark.database_containment.tsv` | database_containment.py | database-membership | shown | Recovery inside and outside tool databases: Table. |
 | `benchmark.database_overlap.tsv` | flag_database_overlap.py | database-membership | shown | Truth plasmids present in tool databases: Table. |

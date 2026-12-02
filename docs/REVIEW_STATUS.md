@@ -144,5 +144,5 @@ redefinitions fixed; release candidates and a withdrawal procedure in `RELEASING
 | Small plasmids under 20 kb | Done in the decision figures | Size classes under 10 kb, 10 to 20 kb, 20 to 50 kb and over 50 kb, so "small" is the first two | The registered stratified table keeps its three bands |
 | 20 independent clusters per reported stratum | Done for reference groups | `reference_group_statement` claims in the evidence status, beside the species rule | Other strata a person adds |
 | Peak disk per tool | Partly | The decision summary gives the disk each tool KEEPS per isolate; stages record the disk held at their boundaries | The peak while a tool runs is not measured |
-| Copy-number-aware recall | Not done | The copy-number table exists | A defined estimator and a decision to report it |
+| Copy-number-aware recall | Done (code) | `copy_number_recall.py` writes `benchmark.copy_number_recall.tsv`: recall weighted by each truth plasmid's copy number (depth over the chromosome median), beside the plain recall over the same plasmids, with the known share | Real runs with long-read depth tables; a decision on whether the headline reports it (it is descriptive and changes no rank) |
 | Still open (needs data or people) | Open | | Hypotheses, author review, wall-time and leakage defaults (owner), real cohort runs, PlasEval rerun, outsider rebuild |

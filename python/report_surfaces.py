@@ -337,6 +337,7 @@ def _file_entries():
         S("benchmark.scores.detail.plasmid_recovery.tsv", ag, "Scores detail: plasmid recovery", "leaderboard_split.py", "files", "partly", "The scores.tsv columns of this group, with the key columns. Listed in the Run files panel."),
         S("benchmark.scores.detail.unaligned_sequence.tsv", ag, "Scores detail: unaligned sequence", "leaderboard_split.py", "files", "partly", "The scores.tsv columns of this group, with the key columns. Listed in the Run files panel."),
         S("benchmark.tool_complementarity.tsv", ag, "Tool complementarity, per plasmid", "tool_complementarity.py", "files", "partly", "Which tools recovered each plasmid. Listed in the Run files panel."),
+        S("benchmark.copy_number_recall.tsv", ag, "Recall counted by copy number", "copy_number_recall.py", "files", "partly", "Recall weighted by each truth plasmid's copy number, beside the plain recall over the same plasmids. Listed in the Run files panel."),
         S("benchmark.complementarity_summary.tsv", ag, "Tool complementarity, summary", "tool_complementarity.py", "files", "partly", "Per tool, per pair and the upper bounds of a combination. Listed in the Run files panel."),
         S("benchmark.decision.md", ag, "Decision summary", "decision_summary.py", "files", "partly", "The first page of the results, as Markdown. Listed in the Run files panel."),
         S("benchmark.decision.tsv", ag, "Decision summary, one row per tool", "decision_summary.py", "files", "partly", "Listed in the Run files panel."),
