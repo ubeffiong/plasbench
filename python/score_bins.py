@@ -35,6 +35,7 @@ from plasbench_common import (  # noqa: E402
     read_truth_split,
 )
 from matching import max_weight_matching  # noqa: E402
+import repeat_resolution  # noqa: E402
 
 
 def read_truth(path):
@@ -49,6 +50,43 @@ def read_bins(path):
 def merge(intervals):
     """Covered length of the union of [start, stop) intervals; empty or reversed ones count 0."""
     return union_length(intervals)
+
+
+def chromosome_bases(intervals):
+    """{bin: chromosome bases it covers} from {(bin, chromosome sequence): intervals}. The union is taken per sequence and then
+    summed: intervals on two chromosomes that happen to share coordinates are different bases."""
+    total = defaultdict(int)
+    for (bin_id, _), values in intervals.items():
+        total[bin_id] += merge(values)
+    return dict(total)
+
+
+def resolved_binning(resolution, membership, plasmid_intervals, chromosome_intervals, plasmids, chromosomes, all_bins):
+    """Length-weighted binning F1 with the predicted bases the registered filters leave out resolved (repeat_resolution.py):
+    (lower, upper, strict) F1, strict also charging bases with no placement at all."""
+    results = {}
+    for bound in ("lower", "upper"):
+        plasmid = {key: list(values) for key, values in plasmid_intervals.items()}
+        chromosome = {key: list(values) for key, values in chromosome_intervals.items()}
+        for record, added in resolution[bound].items():
+            if record not in membership:
+                continue
+            for target, start, end in added:
+                store = plasmid if target in plasmids else chromosome
+                store.setdefault((membership[record], target), []).append((start, end))
+        overlaps = {key: merge(values) for key, values in plasmid.items()}
+        mapped = defaultdict(int, chromosome_bases(chromosome))
+        for (bin_id, _), bp in overlaps.items():
+            mapped[bin_id] += bp
+        results[bound] = (length_weighted_binning(overlaps, plasmids, {b: mapped[b] for b in all_bins}, all_bins), sum(mapped.values()))
+    low, mapped_total = results["lower"]
+    strict = None
+    if low["recall"] is not None:
+        correct = sum(bp for _, _, bp in low["matched"])
+        denominator = mapped_total + resolution["counts"]["noalignment_pred_bp"]
+        precision = safe_div(correct, denominator)
+        strict = 2 * precision * low["recall"] / (precision + low["recall"]) if precision + low["recall"] else 0.0
+    return low["f1"], results["upper"][0]["f1"], strict
 
 
 def maximum_weight(edges, bins_list, plasmids_list):
@@ -75,8 +113,8 @@ def bin_ambiguity(path, membership, plasmids, chromosomes, min_length=1, min_ide
         start, stop = sorted((row["qstart"], row["qend"]))
         identity = paf_identity(row["matches"], row["block_length"])
         query_coverage = abs(stop - start) / qlen if qlen else 0.0
-        if (row["block_length"] < min_length or identity < min_identity or row["mapq"] < min_mapq
-                or query_coverage < min_query_coverage): continue
+        # No MAPQ filter here: a sequence placed on several molecules has MAPQ 0, and that is exactly what this measure reports.
+        if row["block_length"] < min_length or identity < min_identity or query_coverage < min_query_coverage: continue
         target = row["tname"]
         if target in plasmids: by_query[row["qname"]]["PLASMID"].append((start, stop))
         elif target in chromosomes: by_query[row["qname"]]["CHROMOSOME"].append((start, stop))
@@ -359,6 +397,67 @@ def cprr_sweep(rows, thresholds=CPRR_SWEEP_THRESHOLDS):
     return with_identity, without_identity
 
 
+def collect_bin_intervals(path, membership, plasmids, chromosomes, min_length=1, min_identity=0.0, min_mapq=0, min_query_coverage=0.0):
+    """The alignments the binning scores are built from, under one set of filters.
+
+    Returns (plasmid intervals, chromosome intervals, identity counts, retained query intervals, secondary rows ignored). The scorer and the
+    filter sweeps (rank_sensitivity.py) both use this function, so a sweep at the configured filters reproduces the recorded score.
+    """
+    plasmid_intervals, chromosome_intervals = defaultdict(list), defaultdict(list)
+    identity_counts = defaultdict(lambda: [0, 0])  # (bin, plasmid) -> [matches, block length]
+    query_aligned = defaultdict(list)  # predicted record -> retained query intervals on a truth sequence
+    # Applies the same alignment-quality gate as score_plasmids.py (base-level
+    # scoring), so a short, low-identity, or low-MAPQ placement that the base
+    # score discards cannot still count toward bin completeness/purity.
+    # Shared reader: a malformed row is dropped, counted and warned about once (AU-021).
+    secondary_ignored = 0
+    for paf_row in iter_paf(path, label="bin PAF"):
+        if paf_row["qname"] not in membership: continue
+        # Primary-only, as score_plasmids.py: a user-supplied PAF may hold secondary rows
+        # (tp:A:S), which would let a repeat claim bases on several replicons (AU-048).
+        if "tp:A:S" in paf_row["tags"]:
+            secondary_ignored += 1
+            continue
+        qname, target = paf_row["qname"], paf_row["tname"]
+        qlen, qstart, qend = paf_row["qlen"], paf_row["qstart"], paf_row["qend"]
+        start, stop = paf_row["tstart"], paf_row["tend"]
+        matches, block_length, mapq = paf_row["matches"], paf_row["block_length"], paf_row["mapq"]
+        identity = paf_identity(matches, block_length)
+        query_coverage = abs(qend - qstart) / qlen if qlen else 0.0
+        if (block_length < min_length or identity < min_identity
+                or mapq < min_mapq or query_coverage < min_query_coverage):
+            continue
+        bin_id = membership[qname]
+        # Same rule as score_plasmids.py: a target length that disagrees with the truth means
+        # the PAF was made against a different reference, so refuse rather than score it (AU-048).
+        truth_length = plasmids.get(target, chromosomes.get(target))
+        if truth_length is not None and paf_row["tlen"] != truth_length:
+            raise ValueError(f"PAF target length for '{target}' ({paf_row['tlen']}) disagrees with truth "
+                             f"({truth_length})")
+        if target in plasmids:
+            identity_counts[(bin_id, target)][0] += matches
+            identity_counts[(bin_id, target)][1] += block_length
+        if target in plasmids or target in chromosomes:
+            query_aligned[qname].append((max(0, min(qstart, qend)), min(qlen, max(qstart, qend))))
+        if target in plasmids: plasmid_intervals[(bin_id, target)].append((max(0, start), min(plasmids[target], stop)))
+        elif target in chromosomes: chromosome_intervals[(bin_id, target)].append((max(0, start), min(chromosomes[target], stop)))
+    return plasmid_intervals, chromosome_intervals, identity_counts, query_aligned, secondary_ignored
+
+
+def headline_binning_f1(paf, truth_path, bins_path, **filters):
+    """lw_bin_f1 (the binning headline) re-matched under `filters`, or None when it is undefined (no true plasmid)."""
+    plasmids, chromosomes = read_truth(truth_path)
+    membership = read_bins(bins_path)
+    plasmid_intervals, chromosome_intervals, *_ = collect_bin_intervals(paf, membership, plasmids, chromosomes, **filters)
+    overlaps = {key: merge(value) for key, value in plasmid_intervals.items()}
+    chromosome_bp = chromosome_bases(chromosome_intervals)
+    mapped = defaultdict(int, chromosome_bp)
+    for (bin_id, _), bp in overlaps.items():
+        mapped[bin_id] += bp
+    all_bins = set(membership.values())
+    return length_weighted_binning(overlaps, plasmids, {b: mapped[b] for b in all_bins}, all_bins)["f1"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("truth", "paf", "bins", "out", "summary"):
@@ -400,51 +499,16 @@ def main():
                           "identity/query coverage in [0, 1], and MAPQ >= 0")
     plasmids, chromosomes = read_truth(args.truth)
     membership = read_bins(args.bins)
-    plasmid_intervals, chromosome_intervals = defaultdict(list), defaultdict(list)
-    identity_counts = defaultdict(lambda: [0, 0])  # (bin, plasmid) -> [matches, block length]
-    query_aligned = defaultdict(list)  # predicted record -> retained query intervals on a truth sequence
-    # Applies the same alignment-quality gate as score_plasmids.py (base-level
-    # scoring), so a short, low-identity, or low-MAPQ placement that the base
-    # score discards cannot still count toward bin completeness/purity.
-    # Shared reader: a malformed row is dropped, counted and warned about once (AU-021).
-    secondary_ignored = 0
-    for paf_row in iter_paf(args.paf, label="bin PAF"):
-        if paf_row["qname"] not in membership: continue
-        # Primary-only, as score_plasmids.py: a user-supplied PAF may hold secondary rows
-        # (tp:A:S), which would let a repeat claim bases on several replicons (AU-048).
-        if "tp:A:S" in paf_row["tags"]:
-            secondary_ignored += 1
-            continue
-        qname, target = paf_row["qname"], paf_row["tname"]
-        qlen, qstart, qend = paf_row["qlen"], paf_row["qstart"], paf_row["qend"]
-        start, stop = paf_row["tstart"], paf_row["tend"]
-        matches, block_length, mapq = paf_row["matches"], paf_row["block_length"], paf_row["mapq"]
-        identity = paf_identity(matches, block_length)
-        query_coverage = abs(qend - qstart) / qlen if qlen else 0.0
-        if (block_length < args.min_alignment_length or identity < args.min_alignment_identity
-                or mapq < args.min_alignment_mapq or query_coverage < args.min_alignment_query_coverage):
-            continue
-        bin_id = membership[qname]
-        # Same rule as score_plasmids.py: a target length that disagrees with the truth means
-        # the PAF was made against a different reference, so refuse rather than score it (AU-048).
-        truth_length = plasmids.get(target, chromosomes.get(target))
-        if truth_length is not None and paf_row["tlen"] != truth_length:
-            raise ValueError(f"PAF target length for '{target}' ({paf_row['tlen']}) disagrees with truth "
-                             f"({truth_length})")
-        if target in plasmids:
-            identity_counts[(bin_id, target)][0] += matches
-            identity_counts[(bin_id, target)][1] += block_length
-        if target in plasmids or target in chromosomes:
-            query_aligned[qname].append((max(0, min(qstart, qend)), min(qlen, max(qstart, qend))))
-        if target in plasmids: plasmid_intervals[(bin_id, target)].append((max(0, start), min(plasmids[target], stop)))
-        elif target in chromosomes: chromosome_intervals[bin_id].append((max(0, start), min(chromosomes[target], stop)))
+    plasmid_intervals, chromosome_intervals, identity_counts, query_aligned, secondary_ignored = collect_bin_intervals(
+        args.paf, membership, plasmids, chromosomes, args.min_alignment_length, args.min_alignment_identity,
+        args.min_alignment_mapq, args.min_alignment_query_coverage)
     if secondary_ignored:
         sys.stderr.write(f"[score_bins] ignored {secondary_ignored} secondary alignment row(s) (tp:A:S) "
                          f"in {args.paf}; scoring is primary-only.\n")
     overlaps = {key: merge(value) for key, value in plasmid_intervals.items()}
     plasmid_bp = defaultdict(int)
     for (bin_id, _), bp in overlaps.items(): plasmid_bp[bin_id] += bp
-    chromosome_bp = {bin_id: merge(value) for bin_id, value in chromosome_intervals.items()}
+    chromosome_bp = chromosome_bases(chromosome_intervals)
     all_bins = set(membership.values())
     ambiguity_bp = bin_ambiguity(args.ambiguity_paf, membership, plasmids, chromosomes,
                                  args.min_alignment_length, args.min_alignment_identity,
@@ -488,6 +552,20 @@ def main():
         p_s, r_s = strict["precision"], lw["recall"]
         if p_s is not None and r_s is not None:  # undefined when there is no true plasmid (r_s is None) or nothing was binned on such an isolate
             strict["f1"] = 2 * p_s * r_s / (p_s + r_s) if p_s + r_s else 0.0
+    resolved = (None, None, None)
+    if args.ambiguity_paf and args.pred_fasta and os.path.exists(args.pred_fasta):
+        lengths = {name: len(sequence) for name, _, sequence in iter_fasta(args.pred_fasta, set(membership))}
+        molecules = {**{name: ("PLASMID", length) for name, length in plasmids.items()},
+                     **{name: ("CHROMOSOME", length) for name, length in chromosomes.items()}}
+        covered_by_record = defaultdict(list)
+        for store in (plasmid_intervals, chromosome_intervals):
+            for (bin_id, target), values in store.items():
+                covered_by_record[target].extend((bin_id, start, end) for start, end in values)
+        resolution = repeat_resolution.resolve(args.paf, args.ambiguity_paf, molecules, lengths, covered_by_record,
+                                               args.min_alignment_length, args.min_alignment_identity,
+                                               args.min_alignment_mapq, args.min_alignment_query_coverage)
+        if resolution is not None:
+            resolved = resolved_binning(resolution, membership, plasmid_intervals, chromosome_intervals, plasmids, chromosomes, all_bins)
     ari = adjusted_rand(overlaps, plasmids, chromosome_bp)
     # Assembly-aware recall: the denominator is the plasmid length the assembly
     # actually covers, so a tool is not blamed for bases no contig contains.
@@ -527,7 +605,8 @@ def main():
                          "lw_bin_precision", "lw_bin_recall", "lw_bin_f1",
                          "cprr_plasmids", "cprr_correct", "cprr_correct_without_identity",
                          "bin_ari", "lw_bin_recall_assembly_aware", "lw_bin_f1_assembly_aware",
-                         "bin_unaligned_bp", "bin_unaligned_fraction", "lw_bin_precision_strict", "lw_bin_f1_strict"]
+                         "bin_unaligned_bp", "bin_unaligned_fraction", "lw_bin_precision_strict", "lw_bin_f1_strict",
+                         "lw_bin_f1_resolved_lower", "lw_bin_f1_resolved_upper", "lw_bin_f1_resolved_strict"]
                         + [f"outcome_{name}" for name in OUTCOMES]
                         + ["cprr_sweep_correct", "cprr_sweep_correct_without_identity"])
         writer.writerow([blank_none(precision), blank_none(recall), blank_none(f1), len(matched), len(all_bins - used_bins), len(set(plasmids) - used_plasmids), splits, merges, sum(chromosome_bp.get(bin_id, 0) > 0 for bin_id in all_bins), chromosome_total, sum(ambiguity_bp.values()), total_bp, f"{chromosome_total / total_bp if total_bp else 0.0:.4f}", f"{nmi:.4f}" if nmi is not None else "", f"{vi:.4f}" if vi is not None else "",
@@ -540,6 +619,7 @@ def main():
                          f"{safe_div(unaligned_bp, total_bp + unaligned_bp):.4f}" if unaligned_bp is not None else "",
                          f"{strict['precision']:.4f}" if strict["precision"] is not None else "",
                          f"{strict['f1']:.4f}" if strict["f1"] is not None else ""]
+                        + [f"{value:.4f}" if value is not None else "" for value in resolved]
                         + [outcome_counts[name] for name in OUTCOMES]
                         # Comma-separated counts, one per CPRR_SWEEP_THRESHOLDS value (0.80..0.99).
                         + [",".join(map(str, sweep_with)), ",".join(map(str, sweep_without))])

@@ -231,6 +231,10 @@ def decide(sdir, run, requested):
     info = (prov or {}).get("read_depth_cap") or {}
     if not prov:
         return "keep", ""
+    if prov.get("complete") is False:      # the download wrote its record, then stopped before finishing (a crash or kill between the two file moves)
+        return "refetch", f"{run}: an earlier download stopped before it finished (its provenance is marked incomplete); fetching the reads again"
+    if info.get("applied") and not all(os.path.isfile(os.path.join(sdir, f"{run}_{m}.fastq.gz")) for m in (1, 2)):
+        return "refetch", f"{run}: the capped reads on disk are incomplete (a mate file is missing); fetching them again"
     if not info.get("applied"):
         if cap:
             return "keep", f"{run}: the reads on disk are whole files; READ_DEPTH_CAP_X={cap:g} is not applied to files already downloaded (delete them to download a capped set); stage 3 uses the full reads"

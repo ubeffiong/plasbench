@@ -28,9 +28,9 @@ TAB, NL = chr(9), chr(10)
 UA = {"User-Agent": "PlasBench QC pilot (range requests, small prefixes)"}
 
 
-def read_rows(path):
-    with open(path, encoding="utf-8", newline="") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter=TAB))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_rows = tsv_reader()
 
 
 def filereport(run):

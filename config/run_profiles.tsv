@@ -5,7 +5,7 @@
 # saving (what fast saves) and basis (measured on the owner's laptop on a date, or "not measured": a switch with no measurement is listed honestly, never given an invented time).
 # Measured: 2026-11-22, WSL2 on a 6-CPU laptop, public-v4 5 isolates, data folder on a Windows drive: ISEScan was 99% of reference annotation (about 1 h 56 min of 1 h 57 min over 4 isolates).
 key	fast	thorough	affects_headline	label	saving	basis
-ANNOTATE_WITH_ISESCAN	0		no	ISEScan insertion sequences	about 30 min per isolate on a 5 Mbp genome (measured, whole genome); about 3 min with the plasmid-only scope	measured 2026-11-22 on the owner's laptop; insertion sequences only feed the repeat_rich scenario tag, never a score
+ANNOTATE_WITH_ISESCAN		1	no	ISEScan insertion sequences (opt-in: off in standard and fast; thorough turns it on)	about 30 min per isolate on a 5 Mbp genome (measured, whole genome); about 3 min with the plasmid-only scope	measured 2026-11-22 on the owner's laptop; insertion sequences only feed the repeat_rich scenario tag, never a score
 ISESCAN_SCOPE		all	no	ISEScan search scope (plasmids only, or every sequence)	plasmid-only scope is already the standard	measured 2026-11-22; the chromosome is searched only in thorough
 RUN_RANKING_STABILITY	0		no	Leave-one-study/species-out ranking stability	seconds to minutes on 5 isolates; grows with the cohort	not measured on a real run (descriptive only, never ranked)
 RUN_RANK_SENSITIVITY	0		no	Rank sensitivity sweeps	seconds to minutes on 5 isolates; grows with the cohort	not measured on a real run (advisory)

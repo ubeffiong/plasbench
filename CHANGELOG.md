@@ -13,6 +13,241 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- one definition for species, size bands, the cluster rule, TSV reading and numbers (audit of unwired, siloed and duplicate code)
+- `plasbench_common.py` now holds the one `species_name`, `size_band` (registered bands, plus the 20 kb split of the decision figures), `read_tsv_rows` / `tsv_reader` (comment and byte-order-mark handling), `sha256`, `number`, `finite_number`, `non_nan_number`, `fmt_cell`, `append_tsv_rows`, `linear_quantile` and `wilson_interval`; about 70 modules call them instead of their own copies. `resampling.MIN_SPECIES_CLUSTERS` (20, equal to `config/prereg.tsv`) is the default everywhere the 20-cluster rule was a literal. Scores and registered endpoints are unchanged.
+- Behaviour that moved: the figure facets put a plasmid of exactly 50,000 bp in `>50kb` like the registered recovery table (it was `10-50kb`); every reader now also skips indented `#` lines and a leading byte-order mark. Cohort builders keep their bracket handling.
+- Audit register gaps closed: MA-016 (a recall of 0 now raises "High F1, missed plasmids"), MA-025 (the reference evidence audit and `run_inputs` read `HEADLINE_INDEPENDENCE` / `HEADLINE_REFERENCE_INDEPENDENCE` through `headline_design.independence_setting`, like the leaderboard), MA-048 (the command line, the window and `config.sh` share one data-folder order, `roots.data_dir_value`), MA-049 (a commit in a runs repository no longer adds the program safety block).
+- Registered five outputs stage 6 writes that no registry listed (`benchmark.candidate_features.tsv`, `.candidate_labels.tsv`, `.candidate_dataset.card.json`, and the two stand-alone HTML pages), and three tests that were never run (`test_demo_golden.py`, `test_report_fig_profile.py`, `test_manifest_contract.py`).
+- New guard tests: `test_shared_definitions.py` (shared definitions agree; copied readers and helpers can only go down), `test_registration_complete.py` (every test registered and weighted, every named `benchmark.*` output classified, every module reached), `test_lint_ratchet.py` (unused imports and variables cannot grow), `test_audit_gap_fixes.py`.
+
+### Changed -- ISEScan is opt-in; stage 6 skips scripts with absent inputs
+- `ANNOTATE_WITH_ISESCAN` now defaults to `0` (it was 99% of reference annotation time and no score depends on it); `RUN_PROFILE=thorough` or `ANNOTATE_WITH_ISESCAN=1` turns it on. The other annotation callers are unchanged.
+- `config/stage6_inputs.tsv`: a stage-6 script whose required input is absent is skipped and recorded `skipped` in `benchmark.stage6_timing.tsv`.
+- The offline demo records stage timing, disk use and a run manifest; `config/manifest_contract.tsv` (append-only) is checked by `validate_outputs.py`; the report gains a performance-profile drawing; `test/golden/demo_leaderboard_core.tsv` pins the demo leaderboard.
+
+### Added -- batches cannot repeat an isolate
+- `plasbench run --batch-size` / `batches plan` refuse a sheet that lists a `sample_id` twice or leaves one empty, and `batches status` (and its `--json`) checks the batch sheets on disk: every isolate in exactly one batch, no sheet missing or edited.
+
+### Added -- gplasCC (optional)
+- `tools.d/available/gplascc`: manifest, model chooser (`species.py`) and adapter for gplasCC (plasmidCC classification plus gplas binning, pip package `gplas` 1.0.1, in its own environment). Off by default and not on the search path: `plasbench tools add tools.d/available/gplascc`. It is labelled a pipeline, runs beside `gplas2_mob` and `gplas2_external` (unchanged), and uses the General model, recorded in the log, for organisms without their own. Tested with stand-ins only; never run by PlasBench.
+
+### Changed -- user tools need consent when new or changed (external review gap)
+- Stage 4 stops before running a user tool whose manifest checksum or command is new or differs from the last one accepted for it (kept in
+  `results/user_tools_accepted.json`: tool name, manifest sha256, command). `USER_TOOLS_ACCEPT_CHANGED=1` (`plasbench run --accept-tool-changes`) accepts and records
+  it, so each version is asked about once. Non-interactive runs fail with the reason instead of running unreviewed code.
+
+### Changed -- release gate and workflows (external review gaps)
+- The gate requires `database.source_archive_evidence.verified`, a `plasbench_revision` equal to or an ancestor of the released commit (within 150 commits), and measured
+  values at or above their floors. `plasmidspades` is marked smoke only (its 0.05 floor is not an accuracy standard); the gate output and docs say so.
+- Tags with `-alpha`, `-beta` or `-rc` publish pre-releases and never `:latest`; the release body carries the gate result and every waiver in force; each release ships a
+  CycloneDX-style SBOM from `python/make_sbom.py`; `zenodo-upload.yml` re-runs the gate. Build provenance attestation remains open (docs/RELEASES.md).
+
+### Fixed -- run archive (external review gaps)
+- `archive_run.py create` records the alignment filters the scores were made with in the archive manifest (from the run manifest, else the candidate set that
+  reproduces the scores) plus the environment lock hash, tool and database identities as recorded, and the container digest. `rebuild` uses them: the shipped
+  offline demo now rebuilds as reproduced=all (it was reproduced=19, different=10 with filters it never used).
+- `rebuild` compares every column the scorers produce (numerically, not 13 columns as text), lists the columns written by other scorers that it cannot recompute,
+  and re-runs the aggregation to compare `benchmark.leaderboard.tsv`, `benchmark.paired_comparisons.tsv` and `benchmark.species.tsv`.
+- `verify` fails on files not listed in the manifest, removed manifest entries, and a manifest whose SHA-256 differs from `--manifest-sha256` or from the
+  `<archive>.manifest.sha256` written by `create`; it reports `anchored` (digest given and matching) or `self-consistent only`. A rebuild fails when the score rows
+  no longer match the runs the archive was made from.
+
+### Fixed -- output validation and database pins (external review gaps)
+- `validate_outputs.py` now checks recall = TP/(TP+FN), precision = TP/(TP+FP), F1 as the harmonic mean, non-negative integer counts, every column named
+  `*recall*`, `*precision*`, `*f1*`, `*share*` or `*fraction*` in [0, 1] and MCC in [-1, 1]; a blank required count is an error.
+- `PLASBENCH_FAIL_ON_INVALID_OUTPUT` now defaults to `1`: stage 6 stops on an impossible value. `0` continues, and the report then opens with a banner listing the
+  invalid files (`report_surfaces.invalid_output_banner`; `build_html_report.py` is unchanged, the banner is added by `report_surfaces.inject`).
+- `download_pin` matches a pin by Zenodo record id and file name (`?download=1`, `/record/` and `/records/`, `/api/records/ID/files/NAME/content` all match).
+- `env/download_plascope_db.sh` downloads the pinned URL itself and verifies the checksum (it only printed instructions before); a user URL is checked by record id and file name.
+- `env/download_mobsuite_db.sh` uses the pinned record when the installed mob_suite names another mirror (for example the 2020 record 3786915), and the `mob_init` fallback
+  fails under `PLASBENCH_REQUIRE_CHECKSUMS=1` and otherwise warns that the archive is unverified.
+- The Dockerfile's `GPLAS2_SHA256` defaults to the registry's gplas2 pin; the README's manual Platon download shows the `sha256sum -c` command.
+- config/download_checksums.tsv and docs/RELEASES.md list the databases that stay unpinned and why (PLSDB, geNomad, PLASMe, Plassembler, Bakta, Plasmer, AMRFinderPlus); no hash was invented.
+
+### Changed -- repository rule
+- No AI assistant is listed as an author or co-author of a commit: the `commit-msg` hook removes such lines, CI checks pull requests, and CONTRIBUTING.md, AGENTS.md and CLAUDE.md state the rule.
+
+### Framework review of 1 December 2026: what changed
+
+- `decision_summary.py` (stage 6, `plasbench analysis decision-summary`) writes `benchmark.decision.md/.tsv` and `benchmark.performance_profile.tsv`: per task, the endpoint with interval, failures and their causes, spread over isolates (median, quartiles, lowest decile), the strict value, whether a leader is established or which tools tie, tools not beaten on endpoint, failures and runtime, recovery by plasmid size, the configuration that produced each result, developer-relationship declarations and the hardware.
+- The alignment-filter sweeps now re-match the bins, so the length-weighted binning headline has its own `headline:<setting>` rows in `benchmark.rank_robustness.tsv`.
+- Truth provenance gains `base_qv`, `reference_read_depth_x` and `reference_validated_by` (sheet columns `truth_base_qv`, `truth_long_read_depth_x`, `truth_validated_by`); they are recorded and never change a tier.
+- Column contracts for five result tables (`config/table_contracts.tsv`, `python/table_contracts.py`): append only for new code, name-based and tolerant for older runs; checked by `validate_outputs.py`.
+- Releases carry a CycloneDX bill of materials (`python/make_sbom.py`) and a signed build-provenance attestation; `docs/RELEASING.md` gains release candidates and how to withdraw a release.
+- `python/registration_bundle.py` collects the registration documents into one reproducible zip and lists what still blocks registration (it submits nothing and decides nothing).
+- Stage 6 records how long each Python script took (`benchmark.stage6_timing.tsv`); the manifest records the CPUs and memory the run could use.
+- The weighted five-dimension composite is now opt-in (`RUN_COMPOSITE_VIEW=1`).
+- CI: the Platon download test no longer fails against the pinned checksum (it now also proves the pin refuses another archive); the real-container tests run on one Python version, and retry once when the Docker engine times out; the lint gate also fails on repeated dictionary keys and redefinitions, and a type check covers the scoring and ranking modules.
+- Fixed: a duplicated `profile` entry in `plasbench/ui_help.py`, a redefined import in `plasbench/cli.py` and `python/bin_agreement.py`.
+- New tests: scorer properties on 250 random isolates (renaming, order, splitting, strand, monotonicity), a 500-isolate scale guard, silent-handler ratchet, release supply chain, table contracts, registration bundle, stage timing, headline sweep, decision summary.
+- `CODE_OF_CONDUCT.md` and `codemeta.json` added.
+### Claims and CI fixes
+- README: each task is ranked on its own endpoint (classification: base F1; binning: length-weighted binning F1; reassembly: isolate-level CPRR); the "F1 ranks the tools" wording is gone. The title and package description no longer say "Reproducible, Evidence-Calibrated"; the protocol is described as self-frozen, not externally registered; tool counts say integrated, not evaluated. `test/test_review_documentation.py` guards these claims.
+- `test/test_platon_db_download.sh` supplies its own checksum registry (`PLASBENCH_DOWNLOAD_CHECKSUMS`) and also proves a wrong-checksum archive is refused; `test/test_docker_runtime_e2e.py` has a configurable engine time budget (`PLASBENCH_E2E_ENGINE_BUDGET`, 90 s in CI) and retries a failed build once.
+### Strict confirmation, run identity and RFPlasmid (gap fixes)
+
+- A leader is named best only when strict scoring confirms it, everywhere: the report sentence and green tone, the stage-6 warning in the report, the recommendation note, `benchmark.recommendations.tsv` (new `strict_confirmation`), the per-species table (new `group_leader_confirmed_strict`) and the composite (`leader_strict_confirmation`: not assessed).
+- `leader_confirmed_strict` has new values: `weak_strict` (only the weak strict form exists; the resolved strict metric is required, no silent fallback) and `unconfirmed (tie)`. New leaderboard columns `strict_significant_vs_runner_up` (the paired test on the strict endpoint) and `strict_note` (reassembly/CPRR: not assessable, with the reason). No registered score, rank or interval changes.
+- VALUE-CHANGING: a leader that was `yes` on the weaker strict form is now `weak_strict`; a tie that was resolved alphabetically is now `unconfirmed (tie)`; `evidence_status.py` `leader_separated` therefore turns from yes to no for such groups.
+- VALUE-CHANGING: `run_id` is derived from the score-table checksum, sample sheet and truth checksums, tool versions, database registry, pre-registration and a documented allow-list of scoring settings (`SCORING_SETTINGS`); not from `benchmark*` files on disk, THREADS, MEMORY_GB, paths or times. Earlier ids differ.
+- `consolidate_results.py` refuses sources with different scoring major versions unless `--allow-mixed-scoring-versions` (then labelled PARTIAL, `scoring_version: mixed`), and computes the merged run's own `run_id` instead of copying a source's.
+- VALUE-CHANGING: `RFPLASMID_UNSUPPORTED=skip|generic` (default `skip`): organisms without an RFPlasmid model are skipped with a recorded reason instead of running the Generic model; `generic` restores the old behaviour and records the model in the status reason and the leaderboard note.
+- Tests: `test/test_strict_gaps.py` (the repeat-diagnostics MAPQ fix fails when the filter is restored).
+
+### Owner decisions of 2 December 2026
+
+- Copy-number-aware recall: `python/copy_number_recall.py` writes `benchmark.copy_number_recall.tsv` in stage 6.
+- The default wall-time budget is 172800 s per tool per isolate (set `TOOL_TIMEOUT_SECONDS=` empty for no limit).
+- The database-overlap exclusion is on by default; an empty screen no longer stops a run.
+- `docs/HYPOTHESES_REGISTRATION_DRAFT.md` holds the text of H1 to H7 for the owner to confirm.
+
+### Design and metrics follow-up
+
+- The leaderboard has a `configuration_id` column (core table), printed beside the tool in the markdown leaderboard and the report's table (`python/tool_configuration.py`).
+- Isolate-clustered intervals on the size and species grid; four size classes (under 10, 10 to 20, 20 to 50, over 50 kb).
+- Truth provenance records circularity per plasmid (`circularity_by_replicon`, `circularity_recorded`).
+- `config/metric_audit.tsv` records what the repository already checks for each metric; `docs/METRIC_REVIEW_BRIEF.md` is a reviewer's starting page. No metric is marked reviewed.
+- Identity, mismatch and indel rates are shown only for tools that write sequence.
+- The report's letter grade and weighted scorecard are opt-in (`REPORT_COMPOSITES=1`); the summary shows the components side by side.
+- `scores.tsv` is also written as a core table and detail tables (`benchmark.scores.*`).
+- The decision summary gives the disk each tool keeps per isolate; the evidence status applies the 20-cluster rule to reference groups.
+- A table whose columns differ from its contract is a warning in a finished run (a hand-built or older table), and an error only in the test of what the code writes.
+
+### Reporting, complementarity, panel cards and disk records
+
+- New report section `fig-decision` ("Choosing a tool"): paired differences with intervals, endpoint against runtime with failure rate, recovery by plasmid size and species, plasmid outcomes per tool, and the evidence profile of the references; each repeated as numbers.
+- `tool_complementarity.py` (stage 6): which tools recover which plasmids, which only one tool does, pair overlaps and the upper bounds of combining tools.
+- `config/task_endpoints.tsv` is the one list of task endpoints; `headline_design.py` reads it and a test checks it against the metric registry.
+- `docs/panel_cards/`: a generated dataset card per released panel (`python/panel_cards.py`).
+- `results/disk_usage.tsv`: disk held at the start and end of each stage (`RECORD_DISK_USAGE=0` skips it).
+- `benchmark.leaderboard.core.tsv` and `benchmark.leaderboard.detail.<group>.tsv` beside the unchanged full leaderboard (`config/leaderboard_groups.tsv`).
+- The leaderboard table fold keeps nine supplementary metrics behind one switch.
+- Tests: duplicate readers (ratchet), decision figures, complementarity, panel cards, disk usage, leaderboard split.
+
+### Output checks, release safety and documentation
+
+- Stage 6 checks that result values are possible (`benchmark.output_validation.tsv`, `plasbench analysis validate-outputs`).
+- Releases run the whole CI suite as well as the release gate; actions are pinned by commit; CI fails on undefined Python names.
+- Real-tool checks now have accuracy floors. User-tool commands and manifest checksums are printed before they run.
+- New pages: quick start, architecture, settings tiers, compatibility, scoring changes, maintenance, external pilot, AMR curation, review status.
+
+### Scoring: read this before comparing with earlier results
+
+- **Fixed:** `score_bins.py` merged chromosome alignments of one bin across different chromosome sequences, so with two or
+  more chromosomes overlapping coordinates were counted once. Chromosomal contamination was under-counted and
+  length-weighted precision and F1 could be too high. Results on references with one chromosome are unchanged.
+- **Added columns, registered endpoints unchanged:** `multimap_chromosome_bp`, `multimap_plasmid_bp`,
+  `multimap_mixed_bp`, `noalignment_pred_bp`, `precision_resolved_lower`, `recall_resolved_lower`, `f1_resolved_lower`,
+  `f1_resolved_upper`, `f1_resolved_strict` and `lw_bin_f1_resolved_lower`, `_upper`, `_strict`
+  (`python/repeat_resolution.py`), validated on simulated truth. The all-placements alignment now uses `-c -N 50`.
+- **Fixed:** `ambiguously_mapped_pred_bp` and `repeat_ambiguity_bp` applied the MAPQ filter to the all-placements
+  alignment, which removed the multi-mappers they report. Values can now be non-zero, and the strict reference
+  reconstruction label, which requires them to be zero, can change from yes to no.
+- Leaderboard columns `strict_metric`, `strict_score`, `strict_rank`, `leader_confirmed_strict`; a separated leader is
+  claimed only when strict scoring confirms it. Manifest fields `scoring_version` (2.0) and `run_id`.
+- Leaderboard files are written as UTF-8 (on Windows they used the system code page).
+- `RFPLASMID_SPECIES` now defaults to `auto`: the model follows each isolate's organism.
+- **Fixed, affects the leakage screen:** the MOB-suite database was dated 2020-05-04 (record 3786915), but the pinned
+  MOB-suite 3.1.9 downloads record 10304948 (v3.1.8, 2023-12-08). Truth genomes released between those dates were
+  reported as released after the database. Re-run the database-overlap screen on results made with MOB-suite 3.1.x.
+
+### Cohorts from published benchmarks
+
+- `pub-connor2025` (487 isolates) and `pub-teixeira2025-selfbuild` (232 isolates), built by
+  `python/build_literature_cohorts.py` from public metadata, with a per-candidate audit. Not yet verified with
+  `validate-cohort --online` and no tool has been run on them.
+- `python/reproduce_teixeira_reconstruction.py`: PlasBench's clustering code on the published predictions of Teixeira et
+  al.; gplas2 ranks first in every variant, as published.
+
+### Reproducibility and governance
+
+- SHA-256 pins for the Platon, MOB-suite 3.1.8 and both PlaScope database archives.
+- `plasbench analysis archive-run create|verify|rebuild`; `docs/PROTOCOL_REGISTRATION.md`; `docs/FEATURE_FREEZE.md`.
+
+### Added: research question, evidence status and comparison with published benchmarks
+
+- `docs/RESEARCH_QUESTION.md` and `config/research_hypotheses.tsv`: a testable question, seven proposed hypotheses with
+  decision rules, and the claims that are and are not established.
+- Stage 6 (`RUN_EVIDENCE_ANALYSES`, on by default) writes `benchmark.evidence_status.tsv/.md`,
+  `benchmark.safeguard_ablation.tsv`, `benchmark.hypothesis_outcomes.tsv`, `benchmark.contig_clustering.tsv` and
+  `benchmark.metric_family_agreement.tsv`. Also available as `plasbench analysis evidence-status`,
+  `safeguard-ablation` and `contig-clustering` for finished runs. No score, rank or pre-registered value changes.
+- Contig-level homogeneity, completeness and NMI as Teixeira et al. compute them (and length-weighted), with perfect
+  plasmid counts and cluster-bootstrap intervals.
+- `config/tool_config_provenance.tsv`: who chose each tool's configuration and whether its authors reviewed it.
+- `docs/PRIOR_WORK_ADOPTION.md`: what was adopted from earlier benchmarks and which gaps remain.
+
+### Fixed -- release review
+- Batches: `--cleanup` no longer breaks the consolidated report; `--submit-profile` is refused with batches; a batch with a few unscored isolates counts as finished and the report is built and labelled PARTIAL; scored results of a batch that ended with an error are kept.
+- Consolidation refuses to overwrite results it did not make.
+- Cleanup: finished long-read and plasmidSPAdes results survive when their reads were removed; a newly enabled tool downloads the reads again; long reads you staged are never deleted; another run using the same data folder keeps its isolates.
+- `run 4 5` keeps the long-read rows of the tool status table.
+- Generated job scripts use absolute paths; `--set` with `--write-script` keeps its settings file; `hpc script` and the command dictionary work on Python 3.9.
+
+### Changed -- the AI help and the new features
+- It can guide setup, settings, sample-sheet preparation, filters, batches, storage and cluster use, open the Storage page and fill the filter and batch fields of New benchmark; everything that deletes or installs asks again.
+- **Security:** a proposed command may no longer change settings (`--set`, `settings set`/`unset`), pass `--api-key`, use `--local-env`, abbreviate an option, follow a log, or publish a submission.
+
+### Added -- command dictionary, recipes and cluster hooks
+- **`plasbench commands [NAME] [--search TEXT]`** and `docs/COMMANDS.md`: every command with options, examples, exit codes, what to do when it fails and the matching troubleshooting steps; generated from the command line, so it cannot drift.
+- **`docs/CLI_RECIPES.md`**: shell recipes on the result tables (failed runs, retry sheets, comparing runs, resubmitting batches), run by `test/test_cli_recipes.py`.
+- Troubleshooting rows for cluster and headless failures (job arrays, compute nodes without internet, locks held by another node, batch consolidation, cleaned reads).
+- Window: the Tools page lists the support tools, companions and databases.
+- Run lock and in-progress marker record the computer and job; another node's run is judged by its heartbeat. Core and memory detection respect scheduler and cgroup limits. `PLASBENCH_FAIL_ON_WARNINGS=1` makes a run with failed tool runs exit 1.
+- Fixed: `--local-inputs` runs stopped at stage 1 with "no sample downloaded successfully".
+
+### Added
+
+- Command-line twins of the window for headless and cluster use: `plasbench settings`, `setup` (alias `doctor`), `databases`, `study`, `workspace`, `runs`, `cohorts`, `computer`, `explain`, `troubleshoot`, and `plasbench run --set KEY=VALUE`. `docs/CLI_PARITY.md` maps every window page and action to a command; `docs/TROUBLESHOOTING.md` and `config/troubleshooting.tsv` (also in the AI help index) give symptom, diagnosis and fix. Settings are now saved atomically.
+### Added -- running on an HPC cluster
+- **`plasbench hpc doctor [--compute]`:** scheduler, the CPUs and memory this job may use (cgroup v1/v2 hierarchy, SLURM, PBS, SGE, LSF, affinity), scratch, home quota, file system types, network, conda, containers, databases, other-node locks and, for a cohort or sheet, whether every input is staged. Exit 0 or 3 with a numbered fix list; `--json`.
+- **`plasbench hpc prestage`:** downloads inputs (stages 0 and 1), optionally tools and databases, on a node with internet; writes `<data-dir>/.prestaged.json` and prints the compute-node command.
+- **`plasbench hpc script --scheduler slurm|pbs|sge`:** batch job arrays over `plasbench run --batch K` with a dependent `batches consolidate` job, conda activation, modules, offline settings, node-local `WORK_DIR`, time-limit signal handling and optional requeue. Submits only with `--submit`.
+- **Apptainer / Singularity runtime:** `runtime use apptainer`, `runtime pull`, `runtime doctor`, `--runtime apptainer`; unprivileged, study folders bound at their own paths, secrets passed through the environment.
+- **Headless commands:** `plasbench results show`, `plasbench logs` / `tail [--follow]`, `plasbench status --exit-code` and `status --all`. `open-report` now exits 2 and prints the path when no browser can be opened (no display, or `PLASBENCH_NO_BROWSER=1`).
+- **`docs/HPC.md`**, `python/hpc_env.py`, `python/run_lock_host.py`. `WORK_DIR=auto` now treats Lustre, GPFS, BeeGFS, PanFS and similar as slow file systems and prefers the scheduler's node-local scratch.
+- Fixed: the batch documentation named a non-existent `--cleanup-after-batch` option; the option is `--cleanup`.
+
+### Added -- choose isolates by metadata
+- **Metadata filters for `plasbench run` and `report`:** `--organism` (species, genus, `E. coli` abbreviation or `Kleb*` prefix), `--date-field`, `--date-from`, `--date-to` (YYYY, YYYY-MM, YYYY-MM-DD; partial dates mean the whole period; NCBI ranges and `missing` / `not collected` forms are read), `--region`, `--country`, `--source-category`, `--source-study`, `--technology`, `--where "COLUMN OP VALUE"` (`=` `!=` `>=` `<=` `>` `<` `~` `!~` `in` `not in`; numbers and dates compared as such) and `--include-missing`. Filters are ANDed, run before `--independent-truth-only` and `--max-isolates`, drop (and count) isolates with a missing value unless `--include-missing`, and stop with per-filter counts when nothing matches. The filtered copy keeps every kept line byte-for-byte, with a header comment and a `sheet_filter.json` record; the cohort file is never changed. Fields a sheet lacks (collection date, country, host, isolation source) are read from the cohort lock, so the filters work on `public-v4`. The engine (`plasbench/sheet_filter.py`: `load_sheet`, `filter_sheet`) is reusable.
+- **`plasbench cohort-summary [--cohort NAME | --samples FILE] [--json]`:** oldest and latest of every date-like field, missing counts, and the top organisms, regions, countries, sources, studies and technologies.
+- **`plasbench enrich-sheet --samples FILE [--out FILE] [--cache DIR]`:** adds assembly release date, BioSample collection date, country, host, isolation source and the SRA first-public date to a sheet that has none, through the shared NCBI client, with a resumable disk cache; offline-safe, refused cleanly when NCBI is unreachable, never changes its input. Declared in `config/network_services.tsv`.
+- **Window:** a *Filter isolates* card in New benchmark (date range with the cohort's oldest and latest, organism / region / country / source lists with counts, condition rows, a live "N of M isolates match" from `GET/POST /api/sheet/preview`).
+- Guide: `docs/FILTERS.md`; tests `test_sheet_filter.py`, `test_enrich_sheet.py`, `test_sheet_filter_ui.py`.
+### Added -- batched runs
+- **`--batch-size N`** (with `--batch K`, `--batches 2-4,7`, `--all-batches`, `--keep-going`, `--no-consolidate`, `--replan`) runs a large cohort in batches with a stable plan, atomic per-batch state, locks and crash recovery; **`plasbench batches plan|status|consolidate`** and `python/consolidate_results.py` merge the batches (and results from other computers with `--from`) into one results folder, leaderboard and report, labelled PARTIAL when batches are missing. Window: batch size field and a Batches panel. See `docs/BATCHES.md`.
+### Added -- free disk space safely: `plasbench disk-usage`, `plasbench clean`, `run --cleanup`
+- **`plasbench disk-usage`** (read-only) and **`plasbench clean`** (dry run by default; `--apply`, `--yes`, `--policy minimal|reads|aggressive` or `--what CATEGORIES`, `--samples`, `--batch`, `--even-if-incomplete`) delete files a finished isolate will not need again: downloaded and trimmed reads, assembler and tool work folders, download leftovers, old logs. The catalogue is `config/storage_catalogue.tsv`. Predictions, scores, truth, contigs, the reference, markers and reads you staged yourself are never deleted; incomplete isolates, links, junctions, other drives and wrong-looking roots are refused. Deletion is atomic per isolate (rename, tombstone `.plasbench_cleaned.json`, remove), resumable, tolerant of locked files, logged to `cleanup_log.tsv`, and exits non-zero on any error.
+- **`run --cleanup POLICY`** cleans after the whole run succeeds; `plasbench.cleanup.run(root, data_dir, results_dir, policy, apply, samples)` is the function batches call. The window has a **Storage** page (typed byte-total confirmation) and "Free disk space after the run" in the run wizard.
+- `python/cleanup_state.py` lets the pipeline tell removed reads from a failed download (hooks in `docs/dev/CLEANUP_SCRIPT_HOOKS.md`). Guide: `docs/CLEANUP.md`.
+### Added -- support tools, companions and databases are visible
+- **`config/support_tools.tsv`** is the one registry of the programs and databases PlasBench uses besides the scored tools (44 rows: NCBI Datasets, SRA Toolkit, fastp, SPAdes, minimap2, Mash, abricate, AMRFinderPlus, ISEScan, MultiQC, QUAST, runtimes, databases): purpose, stages, the setting that needs it, install route, verify command and what happens without it. **`python/support_tools.py`** and **`plasbench support-tools [list|status|show NAME|needs] [--json] [--kind K] [--stage N] [--missing]`** report what is installed here (version, where it lives, working or missing) without installing or using the network.
+- **`plasbench install-tools list/plan`** now also lists the support tools that have an automatic installer; `multiqc` is a known profile. `plasbench check` mentions missing optional tools and databases that your settings use, without failing.
+- **`run_manifest.json`** records `support_tools` (state and version), and the report's Run metadata lists the support tools used or missing and a "MultiQC companion" line (built, not installed or off).
+- **Docs.** `docs/SUPPORT_TOOLS.md` and a README section "Support tools and companions", generated from the registry by `python/build_support_tools_doc.py --write` (a test fails when they drift); INSTALL.md and FAQ Q33a point to them; the AI help indexes the page and the registry rows.
+
+### Fixed -- review findings in the scorers and adapters
+- **Adapters fail on a missing required column.** `adapt_rfplasmid.sh`, `adapt_plasmidhunter.sh` and `adapt_plasgraph2.sh` used to skip every row when the header lacked a required column and exit 0 with an empty prediction (scored F1 = 0); they now exit non-zero (a failed run, not a skipped one). `adapt_genomad.sh` and `adapt_plasme.sh` (the column only feeds the optional scores) warn loudly instead. `adapt_plsmd.sh` accepts IUPAC letters.
+- **gplas.** The per-bin `*_bin_*.fasta` files are used, and the combined `*plasmid*.fasta` only when there is no bin file (it no longer adds records a bin file already has). A run that wrote its result tables but no plasmid sequence is an empty prediction (F1 = 0 on a plasmid-bearing isolate); a run that wrote no result file at all is failed (`require_tool_output`).
+- **`make_truth.py`** reads a single-line JSON array, a `{"reports": [...]}` wrapper and pretty-printed JSON (it used to fail or label everything REVIEW).
+- **`bin_quality.py`** contamination is now query-side (the bin's bases aligning to the best plasmid over the bin's bases aligning to any truth sequence, clamped to 0-1), as documented; a repeat that aligns twice no longer counts as contamination. Target ranges are clipped to the truth length and a PAF target length that disagrees with the truth is an error (also in `alignment_accuracy.py`).
+- **`compare_scoring_methods.py`** uses the scorer's F1 rule (a tool that claimed nothing while plasmid exists is F1 0, not blank). **`copy_number.py`** no longer takes log2 of a zero predicted copy number and looks contigs up through an index. **`score_plasmids.py`** applies `--min-contig-length` to the candidates PAF of the PR sweep too.
+- **Contig layer and bin agreement.** `bin_agreement.py` now excludes the same four label categories as `contig_classification.py` (SHORT, AMBIGUOUS, CHIMERIC, UNPLACED; it used to leave out only AMBIGUOUS and CHIMERIC, so its `bestmatch_contigs_excluded` and the bins it scores can change for assemblies with UNPLACED or SHORT contigs). A prediction counts as assembly contigs only when more than half of its ids match an assembly contig (one stray matching id used to be enough). `merge` of both keys on (sample, tool, analysis track) when the shard was written with the new `--analysis-track`.
+- **One interval union.** `contig_classification.py`, `bin_quality.py` and `baseline_predictors.py` use `plasbench_common.union_length`.
+- **Composite score ties** share a rank (competition ranking) instead of being ordered by tool name. **`matching.py`** rejects NaN or infinite weights.
+- **`adapters/SCORES.md`** documents `brier_score`, `expected_calibration_error` and `calibration_records` in `pr_summary.tsv`.
+
+### Fixed -- names and feature fields from the data are escaped wherever the report writes HTML
+- The evidence explorer (track and dot-plot selectors, tool and plasmid labels, bin flow, context features, protein table, alignment-block details) and the standalone explorer and enterprise views interpolated sample, tool, plasmid, record and feature fields into `innerHTML` unescaped; a name such as `<img onerror=...>` would have run in the report. Every such value now goes through `pbEsc`. `test/test_report_html_escaping.py` runs the explorer scripts in node against hostile names and checks the templates.
+
+### Changed -- CI
+- The test shards run with `REQUIRE_NO_SKIPS=1`, so a missing node, browser, minimap2 or demo fails the run instead of skipping silently. `REQUIRE_NO_SKIPS_EXCEPT` (a regex) names the skips that are expected on every machine (PlasEval cross-check, opt-in browser checks, WSL-only checks). The shell lint also covers `install.sh`, `update.sh`, `config/`, `recipes/` and `tools.d/`.
+- `.gitignore` no longer re-includes `__pycache__/` under `test/`, `demo/`, `docs/` and the other directories it un-ignores.
+- New tests for `report_post`, `long_read_support`, `review_candidate_cohort`, `validate_structural_evidence`, `write_operational_override_report` and `discover_design_cohort` (`test/test_small_modules.py`).
+
+### Docs
+- FAQ Q47-Q50 name the release that fixed each problem (v0.5.1) instead of "after v0.5.0 (next release)".
+
 ## [0.5.8] - 2026-11-27
 
 Console colours by information type with a Colours menu; the AI help in its own drawer with a calmer pane; both right-hand drawers the same width; dropdowns for every setting with a known set of values; compact fingerprint, feature matrix and 3D landscape without overlap, and a sample report that matches a real run. Details are in the entries below.

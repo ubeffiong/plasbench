@@ -9,8 +9,11 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../config/config.sh"
 source "$HERE/../scripts/lib.sh"
 
+# Each database is downloaded here, from the URL pinned in config/download_checksums.tsv, and checked against the pinned SHA-256 before it is unpacked.
+# ${url_var} may name another copy (a mirror, a newer file); it is then checked by Zenodo record id + file name against the same pin, so a different
+# file gets no pin: the download is accepted only without PLASBENCH_REQUIRE_CHECKSUMS=1 and only with a notice (or with ${sha_var} set).
 fetch_one() {
-    local label="$1" prefix="$2" url_var="$3" sha_var="$4" archive_name="$5" doi="$6"
+    local label="$1" prefix="$2" url_var="$3" sha_var="$4" archive_name="$5" doi="$6" pin_label="$7"
     local dest_parent; dest_parent="$(dirname "$prefix")"
     mkdir -p "$dest_parent"
 
@@ -19,37 +22,25 @@ fetch_one() {
         return 0
     fi
 
-    echo "[plascope_db] PlaScope's $label database is hosted on Zenodo (DOI $doi)."
-    echo
-    echo "Option A (recommended) — download + unpack manually, then point config to it:"
-    echo "    cd $dest_parent"
-    echo "    wget -O $archive_name https://zenodo.org/record/${doi##*.}/files/$archive_name"
-    echo "    tar -xzf $archive_name        # extracts the .1.cf/.2.cf/.3.cf index files here"
-    echo "    # ensure the result is at: ${prefix}.1.cf (etc.)"
-    echo
-    echo "Option B — if you know the URL, set it here and re-run this script:"
-    echo "    ${url_var}=<url> bash env/download_plascope_db.sh"
-    echo "    # Recommended: also pin ${sha_var}=<sha256 of $archive_name> so a"
-    echo "    # truncated download, a stale mirror, or a tampered transfer is"
-    echo "    # detected instead of silently becoming ground truth."
-
     local url="${!url_var:-}" sha="${!sha_var:-}"
-    if [[ -n "$url" ]]; then
-        if url_needs_internet "$url"; then
-            require_internet --action "Downloading the PlaScope $label database" --hint "Download the archive on a computer with internet and unpack it at $prefix." zenodo
-        fi
-        echo "[plascope_db] downloading $label from provided ${url_var} ..."
-        (cd "$dest_parent" && wget -O "$archive_name" "$url")
-        verify_or_record_download "$dest_parent/$archive_name" "$url" "PlaScope $label database" "$sha" "$dest_parent/download_provenance.jsonl" || {
-            rm -f "$dest_parent/$archive_name"
-            die "downloaded $archive_name did not match ${sha_var}; refusing to use it"
-        }
-        (cd "$dest_parent" && tar -xzf "$archive_name" && rm -f "$archive_name")
-        echo "[plascope_db] done. $label DB should be at $prefix"
+    [[ -n "$url" ]] || url="$(download_pin_url "$pin_label")"
+    [[ -n "$url" ]] || url="https://zenodo.org/records/${doi##*.}/files/$archive_name"
+    echo "[plascope_db] PlaScope's $label database is hosted on Zenodo (DOI $doi)."
+    if url_needs_internet "$url"; then
+        require_internet --action "Downloading the PlaScope $label database" --hint "Download $archive_name on a computer with internet and unpack it at $prefix." zenodo
     fi
+    echo "[plascope_db] downloading $label from $url ..."
+    resumable_download "$url" "$dest_parent/$archive_name" \
+        || die "the PlaScope $label download did not finish; run 'bash env/download_plascope_db.sh' again to continue it"
+    verify_or_record_download "$dest_parent/$archive_name" "$url" "$pin_label" "$sha" "$dest_parent/download_provenance.jsonl" || {
+        rm -f "$dest_parent/$archive_name"
+        die "downloaded $archive_name did not match its SHA-256 pin (config/download_checksums.tsv or ${sha_var}); it was deleted and not used"
+    }
+    (cd "$dest_parent" && tar -xzf "$archive_name" && rm -f "$archive_name")
+    echo "[plascope_db] done. $label DB should be at $prefix"
 }
 
 fetch_one "E. coli" "$PLASCOPE_ECOLI_DB" PLASCOPE_ECOLI_DB_URL PLASCOPE_ECOLI_DB_SHA256 \
-    chromosome_plasmid_db.tar.gz 10.5281/zenodo.1311641
+    chromosome_plasmid_db.tar.gz 10.5281/zenodo.1311641 "PlaScope E. coli database"
 fetch_one "Klebsiella" "$PLASCOPE_KLEBSIELLA_DB" PLASCOPE_KLEBSIELLA_DB_URL PLASCOPE_KLEBSIELLA_DB_SHA256 \
-    Klebsiella_PlaScope.tar.gz 10.5281/zenodo.1311647
+    Klebsiella_PlaScope.tar.gz 10.5281/zenodo.1311647 "PlaScope Klebsiella database"

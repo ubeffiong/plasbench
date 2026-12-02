@@ -47,6 +47,34 @@ def main():
             row = next(csv.DictReader(handle, delimiter="\t"))
         assert row["contig_bin_f1_bp"] == "" and row["contig_f1_bp"] != ""
         print("  PASS: without --bins the binning columns are blank, classification still scored")
+        # one stray predicted id that matches a contig, among reassembled records, is not an assembly prediction (majority rule)
+        (tmp / "stray.fasta").write_text(">c1\nA\n>novel_1\nA\n>novel_2\nA\n")
+        subprocess.run([sys.executable, str(SCRIPT), "score", "--labels", str(tmp / "labels.tsv"),
+                        "--pred-fasta", str(tmp / "stray.fasta"), "--out", str(tmp / "stray.tsv")], check=True)
+        with open(tmp / "stray.tsv", newline="") as handle:
+            row = next(csv.DictReader(handle, delimiter="\t"))
+        assert row["contig_classification_status"].startswith("not_applicable"), row
+        (tmp / "major.fasta").write_text(">c1\nA\n>c2\nA\n>novel_1\nA\n")
+        subprocess.run([sys.executable, str(SCRIPT), "score", "--labels", str(tmp / "labels.tsv"),
+                        "--pred-fasta", str(tmp / "major.fasta"), "--out", str(tmp / "major.tsv")], check=True)
+        with open(tmp / "major.tsv", newline="") as handle:
+            row = next(csv.DictReader(handle, delimiter="\t"))
+        assert row["contig_classification_status"] == "scored", row
+        print("  PASS: a majority of predicted ids must be assembly contigs for the contig layer to apply")
+
+        # merge keys on (sample, tool, analysis track): a shard written for one track is not joined to the other track's row
+        res = tmp / "res"; (res / "s1").mkdir(parents=True)
+        subprocess.run([sys.executable, str(SCRIPT), "score", "--labels", str(tmp / "labels.tsv"),
+                        "--pred-fasta", str(tmp / "pred.fasta"), "--analysis-track", "short_read",
+                        "--out", str(res / "s1" / "T.contig_classification.tsv")], check=True)
+        scores = tmp / "scores.tsv"
+        scores.write_text("sample\ttool\tanalysis_track\tf1\ns1\tT\tshort_read\t0.5\ns1\tT\tlong_read\t0.4\n")
+        subprocess.run([sys.executable, str(SCRIPT), "merge", "--scores", str(scores), "--results-dir", str(res)], check=True)
+        with open(scores, newline="") as handle:
+            merged = {r["analysis_track"]: r for r in csv.DictReader(handle, delimiter="\t")}
+        assert merged["short_read"]["contig_classification_status"] == "scored", merged
+        assert merged["long_read"]["contig_classification_status"] == "", merged
+        print("  PASS: merge does not join a tool's contig metrics across analysis tracks")
     print("ALL CONTIG SCORING TESTS PASSED")
 
 

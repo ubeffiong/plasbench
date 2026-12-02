@@ -67,7 +67,7 @@ Each row says what the decision means, the value that was decided, and whether y
 | **What a tool scores when it crashes or gives no output** (`failed_tool_score`) | A tool that crashes or produces nothing on an isolate scores zero for that isolate and is still ranked. A tool cannot move up by failing on hard isolates. | `0` | no (written into the program) |
 | **What happens when the computer, not the tool, fails** (`infrastructure_failure_scored`) | If the run was killed by the computer (out of memory, a timeout, a lost disk) it is re-run and not scored against the tool. | `no` | no (written into the program) |
 | **How many times a failed run is retried automatically** (`tool_retries`) | A tool that fails is run once more before it is counted as failed. | `1` | yes, in the window or with `plasbench analysis prereg set` |
-| **How long one tool may run on one isolate** (`tool_timeout_seconds`) | By default there is no limit. If you set one, a tool that runs longer on one isolate is stopped and counted as failed, and a failure scores zero for that tool. The limit is per tool per isolate, the same for every tool, not for the whole pipeline. | `unset` | yes, in the window or with `plasbench analysis prereg set` |
+| **How long one tool may run on one isolate** (`tool_timeout_seconds`) | By default the limit is two days (172800 seconds), far above a normal run, so only a stuck run is stopped; set it empty for no limit. A tool that runs longer on one isolate is stopped and counted as failed, and a failure scores zero for that tool. The limit is per tool per isolate, the same for every tool, not for the whole pipeline. | `172800` | yes, in the window or with `plasbench analysis prereg set` |
 
 ### Alignment filters
 

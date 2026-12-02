@@ -52,13 +52,15 @@ from a binner. A user tool states `task = binning_reconstruction`, `sequence_rea
 
 | Tier | Meaning |
 |---|---|
-| `real_binary_checked` | `.github/workflows/real-tools.yml` ran the real tool on a known input and its output validated; the evidence is a record under `test/real_tools/records/` |
+| `real_binary_checked` | A real binary ran on a known input, its output passed validation, and a reviewed JSON record is committed under `test/real_tools/records/`. A CI artifact alone does not promote this tier. |
 | `adapter_tested` | the adapter is tested against recorded or stand-in output; the real binary is not checked |
 | `untested` | an adapter or recipe exists with no test |
 | `not_applicable` | not a third-party tool (PlasBench's own baselines, the synthetic demo methods) |
 
 A new tool starts at `untested`. `test/test_tool_validation_tiers.py` fails when a tool is added at that tier without being listed as acknowledged, so write
 the adapter test first: an adapter is not supported until its output can be shown to be read correctly.
+
+The real-tool workflow checks the binaries for `mob_recon`, `platon`, and `plasmidspades` weekly, on request, and on version tags. On a tag it fails while the MOB-suite or Platon database lacks a verified SHA-256 pin; the release workflow's gate requires its reviewed, committed records before publishing. The rest of the supported integrations are not yet covered by that real-binary matrix. Details and artifact-review steps are in [`test/real_tools/records/README.md`](../test/real_tools/records/README.md).
 
 The interface a tool must meet to be scored and shown: write `pred_<tool>.plasmid.fasta` (an empty file is a valid prediction) and, for a bins table, `pred_<tool>.bins.tsv`
 with the header `bin_id<TAB>sequence_id` (see [BINS.md](BINS.md)); for tools that score contigs, [SCORES.md](SCORES.md). A tool whose output is a subset of the input assembly must keep
@@ -210,9 +212,10 @@ rows, rather than taking a tool-written FASTA unchanged (unlike
 is a per-contig classifier with no grouping output, so `bins.tsv` is always
 header-only.
 
-RFPlasmid's species/genus model is chosen via `RFPLASMID_SPECIES`
-(`config/config.sh`); an unsupported species is RFPlasmid's own error, not
-something this adapter or `run_rfplasmid()` pre-validates. RFPlasmid is a
+RFPlasmid's species/genus model is chosen per isolate from the sample sheet's
+organism (`RFPLASMID_SPECIES=auto`, the default; `python/rfplasmid_species.py`;
+`Generic` when RFPlasmid has no model). Naming a model in `RFPLASMID_SPECIES`
+applies it to every isolate; an unsupported name is RFPlasmid's own error. RFPlasmid is a
 real bioconda package, but bundles CheckM as a transitive dependency, and
 CheckM always needs its own reference data directory configured once
 post-install (`checkm data setRoot`) regardless of how it was installed --

@@ -1,0 +1,91 @@
+{
+  "label": "Teixeira et al. 2025, rebuilt truth",
+  "citation": "Teixeira et al. 2025, Briefings in Bioinformatics, doi 10.1093/bib/bbaf589",
+  "candidates": 245,
+  "published_outcomes": "teixeira2025",
+  "checks": [
+    "Illumina paired-end run on the declared BioSample (ENA)",
+    "Nanopore or PacBio run on the same BioSample",
+    "both runs in one BioProject"
+  ],
+  "schema_version": 1,
+  "cohort": "pub-teixeira2025-selfbuild",
+  "generated": "2026-12-01",
+  "isolates": 232,
+  "note": "truth_source=self_assembled_hybrid: PlasBench builds each reference from the isolate's own long and short reads, and rejects it unless it closes. The truth depends on the benchmarked reads (never independent) and may differ from the publication's hybrid assemblies. Sensitivity analysis only. A cohort row does not mean a truth was built: isolates whose assembly does not close drop out at stage 2. Compare with the paper: plasbench compare-published --results-dir <results> --samples cohorts/pub-teixeira2025-selfbuild.tsv",
+  "compare_command": "plasbench compare-published --results-dir <results> --samples cohorts/pub-teixeira2025-selfbuild.tsv",
+  "funnel": [
+    {
+      "stage": "Isolates in the study table or list",
+      "n": 245
+    },
+    {
+      "stage": "Passed every metadata check",
+      "n": 232
+    }
+  ],
+  "truth_match": [
+    {
+      "value": "rebuilt_not_compared",
+      "n": 232
+    }
+  ],
+  "verification": "public metadata checks by build_literature_cohorts.py; no validate-cohort --online lock yet",
+  "left_out": [
+    {
+      "reason": "short and long reads are in different BioProjects",
+      "n": 13
+    }
+  ],
+  "species": [
+    {
+      "value": "Enterococcus faecalis",
+      "n": 71
+    },
+    {
+      "value": "Klebsiella pneumoniae",
+      "n": 21
+    },
+    {
+      "value": "Enterococcus pernyi",
+      "n": 20
+    },
+    {
+      "value": "Enterobacter hormaechei",
+      "n": 15
+    },
+    {
+      "value": "Enterococcus casseliflavus",
+      "n": 13
+    },
+    {
+      "value": "Escherichia coli",
+      "n": 13
+    },
+    {
+      "value": "Enterococcus faecium",
+      "n": 11
+    },
+    {
+      "value": "Enterococcus hirae",
+      "n": 11
+    },
+    {
+      "value": "Citrobacter freundii",
+      "n": 7
+    },
+    {
+      "value": "Enterococcus flavescens",
+      "n": 7
+    },
+    {
+      "value": "Enterococcus lactis",
+      "n": 7
+    },
+    {
+      "value": "Serratia marcescens",
+      "n": 5
+    }
+  ],
+  "bioprojects": 3
+}

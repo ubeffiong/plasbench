@@ -1,4 +1,5 @@
 # Known-output expectations for the real-binary check (test/real_tools/check_real_tool.py, .github/workflows/real-tools.yml).
+# Floors set 2026-12-01 a little below the shares of the 2026-11-17 run (recorded in each note); change them only in a reviewed commit.
 # min_plasmid_share: the least share of the input (a plasmid) that the tool must call plasmid. 0 means the floor is not set yet (any share above zero passes; a share of zero fails):
 # no real run had been reviewed when this file was written, so a floor would be a guess. After the first scheduled run, read its summary artifact
 # and set the floor from the observed value (a little below it), in a reviewed commit. A tool that rewrites contig names or breaks its output
@@ -7,7 +8,8 @@
 # plasmid itself came back. Set from the real-tool run of 2026-11-17 (a little below what each tool showed): mob_recon and platon return contigs of the input, so 1.0;
 # plasmidSPAdes, on 600,000 pairs of the real reads SRR11905452, recovered only 0.099 of the 7,154 bp plasmid NZ_CP054231.1 while calling 50 kb (share 7.0): a finding about
 # the tool on this fixture, recorded as a regression guard, not as a standard of good performance.
-tool	min_plasmid_share	min_recovered	note
-mob_recon	0	0.9	observed share 1.00, recovered 1.00 (2026-11-17)
-platon	0	0.9	observed share 1.00, recovered 1.00 (2026-11-17)
-plasmidspades	0	0.05	observed share 7.01, recovered 0.099 (2026-11-17); real reads of E. coli EcPF14
+# standard: accuracy = the floors are a quality bar; smoke_only = the floors only show the tool ran and returned part of the input. The release gate prints smoke_only tools as such.
+tool	min_plasmid_share	min_recovered	standard	note
+mob_recon	0.9	0.9	accuracy	observed share 1.00, recovered 1.00 (2026-11-17)
+platon	0.9	0.9	accuracy	observed share 1.00, recovered 1.00 (2026-11-17)
+plasmidspades	1.0	0.05	smoke_only	SMOKE ONLY, not an accuracy standard: the tool recovered 0.099 of the plasmid on this fixture (share 7.01, 2026-11-17, real reads of E. coli EcPF14); 0.05 only proves it returned some of it; the fixture does not support a higher floor

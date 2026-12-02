@@ -39,6 +39,8 @@ GUARDS = ("require_internet", "net_require", "net_explain", "netcheck", "PLASBEN
 # file -> why a network-looking word there is not an unguarded network call.
 ALLOWED = {
     "install.sh": "delegates every download to guarded scripts (env/bootstrap_conda.sh, env/setup_conda.sh, plasbench install-tools); its pip install is a local --no-deps install of this checkout",
+    "python/make_submissions_repo.py": "prints the `gh repo create` command for the curator to run; it makes no request",
+    "plasbench/roots.py": "builds the local `pip install --no-deps <this folder>` command (cli.py's upgrade repair runs it) and prints it as advice; no download",
     "plasbench/webui.py": "a loopback health check on 127.0.0.1 and tool-name lists; not the internet",
     "plasbench/cli.py": "the upgrade repair runs a local `pip install --no-deps <this folder>` after update.sh (which is guarded and declared); the other matches are advice text",
     "plasbench/server_state.py": "a loopback health check of the replacement window server on 127.0.0.1; not the internet",
@@ -54,6 +56,7 @@ ALLOWED = {
     "plasbench/ghops.py": "builds and runs `gh` commands only for the window's routes, which call netgate.require('github') (netcheck) first; the injectable runner keeps its tests offline",
     "plasbench/ghsignin.py": "starts `gh auth login` only from the window's sign-in route, which calls netgate.require('github') (netcheck) first; `git push` here is a docstring",
     "python/regenerate_visuals.py": "a message that tells the user to conda install minimap2 when it is missing; it makes no request (the rebuild works from files in the results folder)",
+    "python/ncbi_client.py": "the shared retry/pacing helper imported by the NCBI and ENA clients; it opens no connection until one of them calls it, and each of those is declared in used_by and guarded with net_require",
     "python/build_published_outcomes.py": "a message that tells the user to pip install openpyxl; no request",
 }
 

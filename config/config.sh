@@ -47,7 +47,24 @@ plasbench_db_path() {
 }
 export RESULTS_DIR="${RESULTS_DIR:-$PROJECT_ROOT/results}" # all outputs
 export LOG_DIR="${LOG_DIR:-$PROJECT_ROOT/logs}"
+# On a scheduler node with its own scratch folder, temporary files go there instead of the shared file system.
+export TMP_DIR="${TMP_DIR:-${SLURM_TMPDIR:+$SLURM_TMPDIR/plasbench-tmp}}"
 export TMP_DIR="${TMP_DIR:-$PROJECT_ROOT/tmp}"
+# 1 = a run that finished with failed tool runs exits 1 instead of 0, so a scheduler dependency (afterok) does not treat it as clean.
+export PLASBENCH_FAIL_ON_WARNINGS="${PLASBENCH_FAIL_ON_WARNINGS:-0}"
+# The four folders are absolute from here on: a stage that changes directory (a tool run in its own folder, a `cd "$sdir" && ...`) must not re-read a relative
+# DATA_DIR=data or RESULTS_DIR=out against a different working directory. A relative setting is taken relative to where the command was started.
+_pb_absolute_dir() {
+    case "$1" in
+        /*|[A-Za-z]:/*|[A-Za-z]:\\*) printf '%s' "$1" ;;
+        .) printf '%s' "$PWD" ;;
+        ./*) printf '%s/%s' "$PWD" "${1#./}" ;;
+        *) printf '%s/%s' "$PWD" "$1" ;;
+    esac
+}
+DATA_DIR="$(_pb_absolute_dir "$DATA_DIR")"; RESULTS_DIR="$(_pb_absolute_dir "$RESULTS_DIR")"
+LOG_DIR="$(_pb_absolute_dir "$LOG_DIR")"; TMP_DIR="$(_pb_absolute_dir "$TMP_DIR")"
+export DATA_DIR RESULTS_DIR LOG_DIR TMP_DIR
 
 # --- Sample sheet ------------------------------------------------------------
 # TSV with header: sample_id  assembly_accession  sra_run
@@ -125,8 +142,8 @@ export FRAGMENT_SHARE="${FRAGMENT_SHARE:-0.20}"
 export MISSED_RECALL="${MISSED_RECALL:-0.50}"
 # Outcome states (stage 4): a failed run is retried TOOL_RETRIES times; an
 # infrastructure failure (exit 125/126/127, out of disk) is never scored.
-# TOOL_TIMEOUT_SECONDS is the same wall-time budget for every tool, per tool per isolate. Blank = no limit, the confirmed default (a limit scores a slow tool
-# zero, and large isolates or many tools make runs of many hours normal). Set one only to stop a truly stuck run, and make it generous (172800 = two days);
+# TOOL_TIMEOUT_SECONDS is the same wall-time budget for every tool, per tool per isolate. Default 172800 s (two days), decided by the owner on 2026-12-02 (config/prereg_decisions.tsv); set it to an EMPTY value (TOOL_TIMEOUT_SECONDS=) for no limit. A limit scores a slow
+# tool zero, and large isolates or many tools make runs of many hours normal, so keep it far above a normal run;
 # a run that exceeds it fails with exit 124 (resource failure).
 export TOOL_RETRIES="${TOOL_RETRIES:-1}"
 # Opt-in preset (AU-010): PLASBENCH_TOOL_TIMEOUT_PRESET=generous sets TOOL_TIMEOUT_SECONDS=172800 (two days per tool per isolate) when it is not set explicitly. It is
@@ -136,7 +153,7 @@ case "${PLASBENCH_TOOL_TIMEOUT_PRESET:-}" in
     generous) : "${TOOL_TIMEOUT_SECONDS:=172800}" ;;
     *) echo "ERROR: PLASBENCH_TOOL_TIMEOUT_PRESET='${PLASBENCH_TOOL_TIMEOUT_PRESET}' is not a preset (known: generous = 172800 s)" >&2; return 1 2>/dev/null || exit 1 ;;
 esac
-export TOOL_TIMEOUT_SECONDS="${TOOL_TIMEOUT_SECONDS:-}"
+export TOOL_TIMEOUT_SECONDS="${TOOL_TIMEOUT_SECONDS-172800}"
 # Recommender evaluation (python/evaluate_recommender.py, stage 6).
 export RUN_RECOMMENDER_EVAL="${RUN_RECOMMENDER_EVAL:-1}"
 export NEAR_OPTIMAL_MARGIN="${NEAR_OPTIMAL_MARGIN:-0.05}"
@@ -291,6 +308,9 @@ export HEARTBEAT_INTERVAL_SECONDS="${HEARTBEAT_INTERVAL_SECONDS:-60}"
 # quarters of a 64GB box unused. Detection is advisory -- an explicit THREADS or
 # MEMORY_GB (or --threads/--memory-gb) always wins, with no upper limit imposed.
 plasbench_detect_cores() {
+    # a scheduler allocation or cgroup limit, when there is one (python/hpc_env.py), else what the computer has
+    local _pb_c; _pb_c="$(python3 -I "$PROJECT_ROOT/python/hpc_env.py" cores 2>/dev/null < /dev/null || true)"
+    [[ "$_pb_c" =~ ^[0-9]+$ && "$_pb_c" -ge 1 ]] && { echo "$_pb_c"; return; }
     if command -v nproc >/dev/null 2>&1; then nproc
     elif [[ -r /proc/cpuinfo ]]; then grep -c '^processor' /proc/cpuinfo
     elif command -v sysctl >/dev/null 2>&1; then sysctl -n hw.ncpu 2>/dev/null || echo 4
@@ -333,6 +353,8 @@ plasbench_detect_memory_mb() {
         local room=$(( (limit - used) / 1048576 ))
         [[ "$room" -ge 0 && "$room" -lt "$mb" ]] && mb="$room"
     fi
+    local _pb_cap; _pb_cap="$(python3 -I "$PROJECT_ROOT/python/hpc_env.py" mem-mb 2>/dev/null < /dev/null || true)"
+    [[ "$_pb_cap" =~ ^[0-9]+$ && "$_pb_cap" -gt 0 && "$mb" =~ ^[0-9]+$ && "$_pb_cap" -lt "$mb" ]] && mb="$_pb_cap"
     echo "$mb"
 }
 
@@ -511,7 +533,12 @@ export PLASGRAPH2_CPU_ONLY="${PLASGRAPH2_CPU_ONLY:-1}"
 # database this project downloads for you.
 export RUN_RFPLASMID="${RUN_RFPLASMID:-0}"
 export RFPLASMID_THREADS="${RFPLASMID_THREADS:-$THREADS}"
-export RFPLASMID_SPECIES="${RFPLASMID_SPECIES:-Enterobacteriaceae}"
+# auto (default): the model is chosen per isolate from its organism (python/rfplasmid_species.py). A model name applies to every isolate.
+export RFPLASMID_SPECIES="${RFPLASMID_SPECIES:-auto}"
+# What auto does for an organism RFPlasmid has no model for: skip (default) records the isolate as skipped with the reason, as PlaScope does, so a model
+# built for other bacteria is never scored as if it were fitted to this one; generic runs the Generic model and records that model in the status reason
+# and the leaderboard note. Has no effect when RFPLASMID_SPECIES names a model.
+export RFPLASMID_UNSUPPORTED="${RFPLASMID_UNSUPPORTED:-skip}"
 # --jelly (Jellyfish-based kmer counting) is RFPlasmid's own recommended,
 # faster path and is bundled by the bioconda package -- on by default here.
 export RFPLASMID_JELLY="${RFPLASMID_JELLY:-1}"
@@ -749,8 +776,10 @@ export MIN_ALIGNMENT_QUERY_COVERAGE="${MIN_ALIGNMENT_QUERY_COVERAGE:-0.20}"
 # Reference-database overlap (python/flag_database_overlap.py, stage 6): flag
 # sample x tool pairs whose truth assembly was public before the tool's own
 # database (dates in config/tool_database_releases.tsv -- fill them in). 0 =
-# report only (mean_f1_after_database); 1 = drop flagged rows before ranking.
-export EXCLUDE_DATABASE_OVERLAP="${EXCLUDE_DATABASE_OVERLAP:-0}"
+# report only (mean_f1_after_database); 1 = drop flagged rows before ranking (the default since 2026-12-02, an owner decision: the headline no longer
+# counts a tool on a genome that may already be in its own database). Only a pair the screen marks possible_overlap is dropped; an "unknown" pair
+# (no database date filled in) is kept and flagged. Set 0 to keep every row.
+export EXCLUDE_DATABASE_OVERLAP="${EXCLUDE_DATABASE_OVERLAP:-1}"
 
 # Recall-ceiling diagnostic (python/scorable_truth.py): tile each truth plasmid
 # into windows and map them back with the scoring preset and filters, to find
@@ -769,12 +798,12 @@ export REPORT_MAPPING_AMBIGUITY="${REPORT_MAPPING_AMBIGUITY:-1}"
 # derive replicon, MOB, AMR, and IS features instead of hand-curated tables.
 # Absent callers are recorded as "not evaluated", never as absent features.
 export RUN_REFERENCE_ANNOTATION="${RUN_REFERENCE_ANNOTATION:-1}"
-# One switch per annotation caller (each default 1 = on; 0 = off). A caller switched off is not run and is recorded as "not evaluated (switched off)", never as "no such feature".
+# One switch per annotation caller (each default 1 = on; 0 = off), except ISEScan, which is OPT-IN (default 0): it was 99% of reference annotation time (measured 2026-11-22), and no score depends on it. A caller switched off is not run and is recorded as "not evaluated (switched off)", never as "no such feature".
 # They only matter while RUN_REFERENCE_ANNOTATION=1. Install a caller from the window (Tools, or the Workflow card) or with: plasbench install-tools reference-annotation
 export ANNOTATE_WITH_MOB_TYPER="${ANNOTATE_WITH_MOB_TYPER:-1}"   # replicon and relaxase typing (MOB-typer)
 export ANNOTATE_WITH_ABRICATE="${ANNOTATE_WITH_ABRICATE:-1}"     # AMR genes and replicons by BLAST (abricate)
 export ANNOTATE_WITH_AMRFINDER="${ANNOTATE_WITH_AMRFINDER:-1}"   # AMR genes (AMRFinderPlus; needs its database)
-export ANNOTATE_WITH_ISESCAN="${ANNOTATE_WITH_ISESCAN:-1}"       # insertion sequences (ISEScan; the slowest caller)
+export ANNOTATE_WITH_ISESCAN="${ANNOTATE_WITH_ISESCAN:-0}"       # insertion sequences (ISEScan; the slowest caller; opt-in: set 1, or RUN_PROFILE=thorough)
 # ISESCAN_SCOPE: plasmids (default) = ISEScan searches only the replicons the truth table labels PLASMID; the chromosome is NOT searched and is recorded as "not evaluated
 # (chromosome not searched)", never as "no insertion sequences". all = every sequence of the reference (the earlier behaviour; the annotation cache never mixes the two).
 # Every table and figure that uses insertion sequences is about the truth plasmids, so the plasmid results are the same; on a 5-7 Mbp isolate the chromosome is 90% of the search.
@@ -997,6 +1026,12 @@ export RUN_REFERENCE_EVIDENCE_AUDIT="${RUN_REFERENCE_EVIDENCE_AUDIT:-1}"   # per
 #                                benchmark.assembler_sensitivity.tsv/.html (python/assembler_sensitivity.py). Unset: skipped.
 export ASSEMBLER_SENSITIVITY_RUNS="${ASSEMBLER_SENSITIVITY_RUNS:-}"
 export RUN_RANKING_STABILITY="${RUN_RANKING_STABILITY:-1}"   # leave-one-study/species-out ranking stability (python/ranking_stability.py)
+export PLASBENCH_FAIL_ON_INVALID_OUTPUT="${PLASBENCH_FAIL_ON_INVALID_OUTPUT:-1}"   # 1 (default): stage 6 stops when python/validate_outputs.py finds an impossible value; 0 lets it continue, and the report then carries a banner naming the invalid files
+export REPORT_COMPOSITES="${REPORT_COMPOSITES:-0}"   # 1: the report also shows the letter grade of its summary and the weighted scorecard (proposed weights, not a standard); off by default
+export RECORD_DISK_USAGE="${RECORD_DISK_USAGE:-1}"   # 1: record the disk the results, data and temporary folders hold at the start and end of each stage (results/disk_usage.tsv); 0 skips it
+export RUN_COMPOSITE_VIEW="${RUN_COMPOSITE_VIEW:-0}"   # 1: also write the weighted five-dimension composite (benchmark.composite*.tsv). Off by default: its weights are a proposal, not a standard
+export RUN_EVIDENCE_ANALYSES="${RUN_EVIDENCE_ANALYSES:-1}"   # evidence status, safeguard ablation and contig-clustering views (descriptive; docs/RESEARCH_QUESTION.md)
+export CONTIG_CLUSTERING_BOOTSTRAP="${CONTIG_CLUSTERING_BOOTSTRAP:-1000}"   # cluster-bootstrap iterations of the contig-clustering view (0 writes no intervals)
 export RUN_PLASEVAL_GATE="${RUN_PLASEVAL_GATE:-auto}"
 export PLASEVAL_SRC="${PLASEVAL_SRC:-}"
 export PLASEVAL_PYTHON="${PLASEVAL_PYTHON:-python3}"
@@ -1020,6 +1055,7 @@ export PLASBIN_FLOW_OUTPUTS_DIR="${PLASBIN_FLOW_OUTPUTS_DIR:-}"
 # $PLASBENCH_TOOLS_PATH, ~/.plasbench/tools or tools.d/. USER_TOOLS selects which run: a comma-separated list of
 # names, or "all". `plasbench run --tool NAME` sets it. USER_TOOL_THREADS is the default {threads} for each.
 export USER_TOOLS="${USER_TOOLS:-}"
+export USER_TOOLS_ACCEPT_CHANGED="${USER_TOOLS_ACCEPT_CHANGED:-0}"   # 1: accept a new or changed user tool (manifest checksum or command) and record it; 0: stage 4 stops until you do
 export USER_TOOL_THREADS="${USER_TOOL_THREADS:-${THREADS:-4}}"
 # Optional extra label evidence for the truth (all off unless set; a missing one is "not evaluated", never absent):
 #   ANNOTATION_REPLICON_DB may list several Abricate databases, comma or space separated (default plasmidfinder).

@@ -9,13 +9,66 @@ permissions:
   packages: write
 
 jobs:
-  publish:
+  # Blocks publication unless every release-supported tool has current real-run evidence and pinned databases (or a visible, unexpired waiver).
+  gate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.11'
+      - name: Real-tool and database release gate
+        run: python python/release_gate.py --release-notes gate-notes.md
+        env:
+          RELEASE_COMMIT: ${{ github.sha }}
+      - name: Release rehearsal (contract, metric and migration checks)
+        run: python python/release_rehearsal.py --out rehearsal.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        if: always()
+        with:
+          name: release-rehearsal
+          path: |
+            rehearsal.json
+            gate-notes.md
+          if-no-files-found: warn
+  # The complete test suite on the tagged commit: a tag cannot publish untested code.
+  tests:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: [gate, tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+      id-token: write       # to sign the build provenance attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release-rehearsal
+          path: gate-output
+      # A tag with a -alpha, -beta or -rc suffix is a pre-release: a GitHub pre-release, and never the :latest image.
+      - id: channel
+        name: Release channel
+        shell: bash
+        run: |
+          IMAGE="ghcr.io/${{ github.repository_owner }}/plasbench"
+          if [[ "$GITHUB_REF_NAME" =~ -(alpha|beta|rc)([.0-9]*)$ ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "tags=$IMAGE:$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "tags=$IMAGE:$GITHUB_REF_NAME,$IMAGE:latest" >> "$GITHUB_OUTPUT"
+          fi
       - id: version
         name: Validate release version and build install archive
         shell: bash
@@ -36,6 +89,20 @@ jobs:
           bash scripts/make_release.sh
           (cd dist && sha256sum -c "plasbench-${VERSION}.tar.gz.sha256")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      # What the release pins, as a CycloneDX bill of materials (python/make_sbom.py); the build fails if a locked package has no checksum.
+      - name: Software bill of materials
+        run: python python/make_sbom.py --out "dist/plasbench-${{ steps.version.outputs.version }}.sbom.cdx.json"
+      # A signed statement that these files were built from this commit by this workflow (verify with `gh attestation verify <file> --repo ubeffiong/plasbench`).
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: |
+            dist/plasbench-${{ steps.version.outputs.version }}.tar.gz
+            dist/plasbench-${{ steps.version.outputs.version }}.sbom.cdx.json
+      - name: Release body (template plus the gate result and every waiver)
+        run: |
+          cp docs/RELEASE_TEMPLATE.md release-body.md
+          printf '\n' >> release-body.md
+          cat gate-output/gate-notes.md >> release-body.md
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
           registry: ghcr.io
@@ -49,7 +116,7 @@ jobs:
             VCS_REF=${{ github.sha }}
             BUILD_DATE=${{ github.event.repository.updated_at }}
             IMAGE_NAME=ghcr.io/${{ github.repository_owner }}/plasbench:${{ github.ref_name }}
-          tags: ghcr.io/${{ github.repository_owner }}/plasbench:${{ github.ref_name }},ghcr.io/${{ github.repository_owner }}/plasbench:latest
+          tags: ${{ steps.channel.outputs.tags }}
       # Quay publishing is optional. Add QUAY_USERNAME and QUAY_ROBOT_TOKEN
       # repository secrets, then add a quay.io login and a second image tag here.
       # A published GitHub Release (not just a pushed tag) is what Zenodo's
@@ -58,8 +125,11 @@ jobs:
       - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3
         with:
           generate_release_notes: true
-          body_path: docs/RELEASE_TEMPLATE.md
+          prerelease: ${{ steps.channel.outputs.prerelease }}
+          make_latest: ${{ steps.channel.outputs.prerelease == 'false' }}
+          body_path: release-body.md
           files: |
             dist/plasbench-${{ steps.version.outputs.version }}.tar.gz
             dist/plasbench-${{ steps.version.outputs.version }}.tar.gz.sha256
+            dist/plasbench-${{ steps.version.outputs.version }}.sbom.cdx.json
           fail_on_unmatched_files: true

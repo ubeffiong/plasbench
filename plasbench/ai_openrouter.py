@@ -248,7 +248,21 @@ def require_online(base: str, action: str = "ask the AI help") -> None:
         netgate.require("openrouter", action)
 
 
-def _headers(key: str = "") -> dict:
+def key_allowed(base: str) -> bool:
+    """May the stored key be sent to `base`? Only over https, or over http to this computer (a local stub): a plain-http address anywhere else would put the key on the wire in the clear,
+    and AI_OPENROUTER_BASE is an environment/settings value that something other than the user could have set."""
+    try:
+        parts = urllib.parse.urlsplit(base or "")
+    except ValueError:
+        return False
+    if parts.scheme == "https":
+        return bool(parts.hostname)
+    return parts.scheme == "http" and (parts.hostname or "").lower() in ("127.0.0.1", "localhost", "::1")
+
+
+def _headers(key: str = "", base: str = "") -> dict:
+    if key and base and not key_allowed(base):
+        raise AiError("insecure_base", "The AI service address is not https (and not on this computer), so your key was not sent. Use an https:// address in AI_OPENROUTER_BASE, or remove it.")
     h = {"Content-Type": "application/json", "Accept": "application/json", "HTTP-Referer": REFERER, "X-Title": APP_TITLE, "User-Agent": "PlasBench-AI-help"}
     if key:
         h["Authorization"] = "Bearer " + key
@@ -522,7 +536,7 @@ def stream_chat(base: str, key: str, model: str, messages: list, max_tokens: int
         body.update(extra_body)
     if no_reasoning:        # only for a model whose list entry offers effort "none": the answer budget is not spent on hidden reasoning
         body["reasoning"] = {"effort": "none"}
-    req = urllib.request.Request(base + "/chat/completions", data=json.dumps(body).encode("utf-8"), headers=dict(_headers(key), Accept="text/event-stream"), method="POST")
+    req = urllib.request.Request(base + "/chat/completions", data=json.dumps(body).encode("utf-8"), headers=dict(_headers(key, base), Accept="text/event-stream"), method="POST")
     try:
         resp = opener(req, READ_TIMEOUT)
     except urllib.error.HTTPError as exc:
@@ -598,7 +612,7 @@ def stream_chat(base: str, key: str, model: str, messages: list, max_tokens: int
 
 def key_info(base: str, key: str, opener=_open) -> dict:
     """{"used", "limit", "remaining"} of the free-model daily requests from GET {base}/key (documented: free_model_daily_requests), or {} when not available."""
-    req = urllib.request.Request(base + "/key", headers=_headers(key), method="GET")
+    req = urllib.request.Request(base + "/key", headers=_headers(key, base), method="GET")
     try:
         with opener(req, CONNECT_TIMEOUT) as resp:
             data = json.loads(resp.read(65536).decode("utf-8", "replace"))

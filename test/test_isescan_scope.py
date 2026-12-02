@@ -110,6 +110,7 @@ with tempfile.TemporaryDirectory() as tmp:
         setattr(ar, name, lambda *a, **k: ([], {"status": "ok", "features": 0}))
     sys.argv = ["annotate_reference.py", "--reference", str(ref), "--out", str(out), "--provenance", str(prov), "--truth", str(truth), "--threads", "4", "--cache-dir", ""]
     os.environ.pop("ISESCAN_SCOPE", None)
+    os.environ["ANNOTATE_WITH_ISESCAN"] = "1"   # ISEScan is opt-in (config.sh); this test is about where it searches once it is on
     ar.main()
     record = json.loads(prov.read_text(encoding="utf-8"))
     nes = record.get("not_evaluated_sequences", {}).get("insertion_sequence", {})

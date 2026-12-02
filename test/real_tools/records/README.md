@@ -1,7 +1,7 @@
 # Real-tool check records
 
-`.github/workflows/real-tools.yml` writes one record file per tool here when it runs the real binary on a known input and the output validates
-(`python/database_provenance.py` and `adapters/REGISTRY.md` refer to these records as the evidence for `real_binary_checked`).
+`.github/workflows/real-tools.yml` writes a machine-readable record to the workflow artifact at `work/records/<tool>.json` when it runs the real binary. The record distinguishes a real tool run from an adapter fixture and includes tool version, PlasBench revision, fixture hashes, result checks, and the explicit environment package-list digest. Database inventory identity is labelled as metadata-derived unless the source archive itself was SHA-256 verified.
 
-**No record has been committed yet.** Until a record exists for a tool, that tool is not `real_binary_checked`, whatever the registry says about its adapter:
-13 tools are exercised only against stand-ins. (Audit finding AU-046, 17 November 2026.)
+The workflow runs weekly and manually for drift detection. It also runs on version tags for the three matrix tools (`mob_recon`, `platon`, and `plasmidspades`). `release.yml` does not run this workflow. Its release gate (`python/release_gate.py`) blocks publication until a current passing record of each release-supported tool is reviewed and committed here, or a named, time-bounded waiver covers it. The tag run requires database checksums to be marked `pinned` and validates downloaded archive bytes against the registry. The Platon and MOB-suite rows were pinned on 2026-12-01 (`config/download_checksums.tsv`); what still blocks a release is the missing committed records.
+
+Workflow artifacts are not committed evidence. Review a successful artifact, confirm its fixture and database identity, then commit the JSON record here before changing `config/tool_capabilities.tsv` to `real_binary_checked`. A missing committed record means the tool remains `adapter_tested` or `untested`, even if a recent workflow artifact passed. The current matrix covers only three tools; other integrations still have adapter-level evidence only. See [the validation-tier definitions](../../../adapters/REGISTRY.md#validation-tiers-and-the-interface-a-tool-must-meet) and [the external benchmark implementation plan](../../../docs/ROBUST_EXTERNAL_BENCHMARK_PLAN.md).

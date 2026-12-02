@@ -16,6 +16,9 @@ if [[ "${PLASBENCH_SKIP_DOCKER_CHECK:-0}" != "1" ]]; then
         exit 1
     fi
 fi
+# Git Bash (MSYS) rewrites an argument that looks like a POSIX path (-v ...:/work/config, -e DATA_DIR=/work/data) into a Windows path before docker sees it;
+# the container paths here are meant literally.
+export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
 IMAGE="${PLASBENCH_IMAGE:-plasbench:local}"
 digest="$(docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}' 2>/dev/null || true)"
 [[ -n "$digest" && "$digest" != "<no value>" ]] || digest="$(docker image inspect "$IMAGE" --format '{{.Id}}')"

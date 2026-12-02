@@ -93,12 +93,7 @@ def max_bytes(configured=""):
 
 
 # -- checksums -------------------------------------------------------------------------------------------------------
-def file_sha256(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from plasbench_common import sha256 as file_sha256  # noqa: E402
 
 
 def tree_files(folder):
@@ -162,13 +157,28 @@ def _require_online(url):
         raise SourceError(exc.message) from exc
 
 
+class _HttpsOnlyRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse a redirect to anything but https BEFORE the request is sent (the check on the final URL alone came after the plain-http request had gone out)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlparse(newurl).scheme.lower() != "https":
+            raise SourceError(f"{req.full_url} redirected to {newurl}, which is not https; refused before connecting")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _https_only_open(request, timeout=None):
+    return urllib.request.build_opener(_HttpsOnlyRedirect).open(request, timeout=timeout)
+
+
 def http_fetch(url, dest, limit, timeout=DEFAULT_TIMEOUT, attempts=3, opener=urllib.request.urlopen):
     """Download `url` to `dest` (resuming `dest.part` after an interrupted connection). Returns {"final_url", "size"}.
-    Refuses a response over `limit` bytes and a redirect that leaves https."""
+    Refuses a response over `limit` bytes and a redirect that leaves https (before the redirected request is sent). A server answer of HTTP 416 to a resume
+    (the kept bytes are no longer a prefix of the file) throws the kept bytes away and starts again from zero."""
     dest = Path(dest)
     part = Path(str(dest) + ".part")
     if opener is urllib.request.urlopen:
         _require_online(url)
+        opener = _https_only_open
     dest.parent.mkdir(parents=True, exist_ok=True)
     last = None
     for attempt in range(1, attempts + 1):
@@ -207,6 +217,9 @@ def http_fetch(url, dest, limit, timeout=DEFAULT_TIMEOUT, attempts=3, opener=url
             last = exc
             if isinstance(exc, urllib.error.HTTPError) and exc.code in (403, 404, 410):
                 raise SourceError(f"{url}: HTTP {exc.code} ({exc.reason}); check the url") from exc
+            if isinstance(exc, urllib.error.HTTPError) and exc.code == 416:
+                part.unlink(missing_ok=True)       # the kept bytes do not fit the file now served: resume is impossible, so the next attempt starts from zero
+                continue
             time.sleep(min(2 * attempt, 5) if attempt < attempts else 0)
     raise SourceError(f"download of {url} failed after {attempts} attempts: {last}")
 
@@ -236,10 +249,16 @@ def _link_ok(root, member_path, link_target):
     return _inside(root, os.path.join(os.path.dirname(member_path), link_target))
 
 
+def _norm(name):
+    """An archive member name with backslashes turned into '/' and any literal leading './' removed (a tar made with `tar -C dir .` names every member './x').
+    Only the literal prefix goes: str.lstrip("./") would also eat the leading dots of '.github/' or '..hidden'."""
+    return re.sub(r"^(?:\./+)+", "", name.replace("\\", "/"))
+
+
 def _top_level(names):
-    """The single top-level folder every member lives in (stripped on extraction), or ''."""
-    tops = {n.replace("\\", "/").lstrip("./").split("/")[0] for n in names if n.replace("\\", "/").strip("/")}
-    full = [n.replace("\\", "/").strip("/") for n in names]
+    """The single top-level folder every member lives in (stripped on extraction), or ''. Names are normalised (_norm) before the top folder is looked for."""
+    full = [n for n in (_norm(n).strip("/") for n in names) if n]
+    tops = {n.split("/")[0] for n in full}
     if len(tops) == 1 and all("/" in n or n == next(iter(tops)) for n in full):
         top = next(iter(tops))
         if any(n != top for n in full):
@@ -275,7 +294,7 @@ def safe_extract(archive, dest, limit):
                 reason = _bad_member(info.filename)
                 if reason:
                     raise SourceError(f"{archive.name}: member '{info.filename}' is {reason}; refusing to extract")
-                rel = info.filename.replace("\\", "/")
+                rel = _norm(info.filename)
                 rel = rel[len(top) + 1:] if top and rel.startswith(top + "/") else ("" if rel.strip("/") == top else rel)
                 if not rel.strip("/"):
                     continue
@@ -318,9 +337,8 @@ def safe_extract(archive, dest, limit):
                 raise SourceError(f"{archive.name}: member '{member.name}' is {reason}; refusing to extract")
             if member.isdev() or member.isfifo():
                 raise SourceError(f"{archive.name}: '{member.name}' is a device or FIFO; refusing")
-            rel = member.name.replace("\\", "/")
+            rel = _norm(member.name)
             rel = rel[len(top) + 1:] if top and rel.startswith(top + "/") else ("" if rel.strip("/") == top else rel)
-            rel = rel.lstrip("./") if rel.startswith("./") else rel
             if not rel.strip("/"):
                 continue
             target = dest / rel
@@ -330,7 +348,7 @@ def safe_extract(archive, dest, limit):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 _symlink(member.linkname, target)
             elif member.islnk():
-                source = member.linkname.replace("\\", "/")
+                source = _norm(member.linkname)
                 if top and source.startswith(top + "/"):
                     source = source[len(top) + 1:]
                 if _bad_member(member.linkname) or not _inside(dest, dest / source) or not (dest / source).is_file():
@@ -407,12 +425,21 @@ def install_url(spec, folder, fetch=http_fetch, run=subprocess.run, log=print):
         _install_git(spec, url, folder, entry, run, log)
     else:
         work = folder / ".download"
-        if work.exists():
-            shutil.rmtree(work)
-        work.mkdir(parents=True)
         name = file_name_from_url(url)
         target = work / name
-        # A half-finished earlier attempt (the .part file) is kept inside the work folder and resumed.
+        # A half-finished earlier attempt (the .part file) is kept and resumed, but only when it was started for THIS url: the url is recorded in .download/source.
+        # Anything else in the work folder (an earlier finished or unrelated download) is removed first.
+        marker = work / "source"
+        resumable = work.is_dir() and marker.is_file() and marker.read_text(encoding="utf-8").strip() == url and (work / (name + ".part")).is_file()
+        if work.exists():
+            if resumable:
+                for child in work.iterdir():
+                    if child.name not in (name + ".part", "source"):
+                        shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink(missing_ok=True)
+            else:
+                shutil.rmtree(work)
+        work.mkdir(parents=True, exist_ok=True)
+        marker.write_text(url, encoding="utf-8")
         info = fetch(url, target, limit, timeout)
         got = file_sha256(target)
         entry.update(final_url=info.get("final_url", url), size=target.stat().st_size, sha256=got)

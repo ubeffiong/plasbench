@@ -73,7 +73,7 @@ def main():
         var = r["config_variable"]
         if not var:
             continue
-        m = re.search(rf'export\s+{var}="\$\{{{var}:-([^}}]*)\}}"', text)
+        m = re.search(rf'export\s+{var}="\$\{{{var}:?-([^}}]*)\}}"', text)
         if not m or not admin.freeze_prereg_equal(r["value"], m.group(1)):
             drift.append((r["parameter"], r["value"], m.group(1) if m else "no default"))
     check("every decision that is a setting has the decided value as the program's default", not drift, drift)
@@ -85,9 +85,10 @@ def main():
           admin.validate_value(nolimit, "none") == "unset" and admin.validate_value(nolimit, "") == "unset" and admin.validate_value(nolimit, "172800") == "172800"
           and admin.program_value("unset") == "" and admin.freeze_prereg_equal("unset", "")
           and refuses(lambda: admin.validate_value(nolimit, "soon"), "or none for no limit") and refuses(lambda: admin.validate_value(nolimit, "0"), "or none for no limit"))
-    check("the record shows the time limit was confirmed at 7200 and then changed to no limit, with the reason",
-          [e["action"] for e in admin.history(ROOT, "tool_timeout_seconds")] == ["confirmed", "changed"] and admin.history(ROOT, "tool_timeout_seconds")[-1]["new_value"] == "unset"
-          and "not realistic" in admin.history(ROOT, "tool_timeout_seconds")[-1]["reason"])
+    check("the record shows the time limit confirmed at 7200, changed to no limit with the reason, then set to 172800 by the owner",
+          [e["action"] for e in admin.history(ROOT, "tool_timeout_seconds")][:2] == ["confirmed", "changed"] and admin.history(ROOT, "tool_timeout_seconds")[1]["new_value"] == "unset"
+          and "not realistic" in admin.history(ROOT, "tool_timeout_seconds")[1]["reason"]
+          and admin.history(ROOT, "tool_timeout_seconds")[-1]["new_value"] == "172800")
     kinds = {k: sum(1 for r in rows if r["where"] == k) for k in ("setting", "file", "built-in")}
     check("each decision says whether it can be changed (setting), is a scorecard table (file) or is in the code (built-in)", sum(kinds.values()) == len(rows) and kinds["setting"] >= 30 and kinds["file"] >= 10, kinds)
     doc = admin.markdown(ROOT)

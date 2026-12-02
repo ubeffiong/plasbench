@@ -30,7 +30,7 @@ rows = rp.read_table()
 check("the table validates (keys exist in config.sh, values legal, nothing equals the standard value)", rp.validate() == [], rp.validate())
 check("standard overrides nothing", rp.settings_for("standard") == {})
 fast, thorough = rp.settings_for("fast"), rp.settings_for("thorough")
-check("fast switches off ISEScan and the advisory sweeps", fast.get("ANNOTATE_WITH_ISESCAN") == "0" and fast.get("RUN_RANKING_STABILITY") == "0" and fast.get("RUN_RANK_SENSITIVITY") == "0", fast)
+check("fast switches off the advisory sweeps (ISEScan is opt-in already)", "ANNOTATE_WITH_ISESCAN" not in fast and fast.get("RUN_RANKING_STABILITY") == "0" and fast.get("RUN_RANK_SENSITIVITY") == "0", fast)
 check("fast keeps what scoring and the truth labels rest on",
       not {"RUN_TRUTH_LABEL_EVIDENCE", "RUN_DIMER_DETECTION", "RUN_ASSEMBLY_QC_GATE", "RUN_MOB_RECON", "RUN_PLATON", "RUN_PLASMIDSPADES", "ANNOTATE_WITH_MOB_TYPER", "ANNOTATE_WITH_ABRICATE",
             "ANNOTATE_WITH_BARRNAP", "ANNOTATE_WITH_AMRFINDER", "RUN_DATABASE_CONTAINMENT", "RUN_REFERENCE_ANNOTATION"} & set(fast), fast)
@@ -43,7 +43,7 @@ except ValueError as exc:
 check("an explicit setting wins over the profile", "export RUN_RANKING_STABILITY=0" not in "\n".join(rp.export_lines("fast", {"RUN_RANKING_STABILITY": "1"}))
       and "export RUN_RANK_SENSITIVITY=0" in "\n".join(rp.export_lines("fast", {"RUN_RANKING_STABILITY": "1"})))
 text = "\n".join(rp.describe("fast", {}))
-check("the start-of-run text names what was turned off, the saving and whether it was measured", "turned off: ISEScan" in text and "Estimated time saved" in text and "not measured" in text and "measured 2026" in text, text)
+check("the start-of-run text names what was turned off, the saving and whether it was measured", "turned off: Leave-one" in text and "not measured" in text, text)
 check("standard says it changes nothing", rp.describe("standard") == ["Run profile: standard (today's defaults)."])
 
 # config.sh under each profile
@@ -57,7 +57,7 @@ if shutil.which("bash") and os.name != "nt":
         out = subprocess.run(["bash", "-c", f'source "{ROOT}/config/config.sh" >/dev/null 2>&1; echo "$ANNOTATE_WITH_ISESCAN $RUN_RANKING_STABILITY $ISESCAN_SCOPE $RUN_QUAST_DIAGNOSTICS $RUN_PROFILE"'],
                              capture_output=True, text=True, env=env, timeout=120)
         return out.stdout.strip()
-    check("config.sh: standard keeps today's defaults", sourced("standard") == "1 1 plasmids 0 standard", sourced("standard"))
+    check("config.sh: standard keeps today's defaults", sourced("standard") == "0 1 plasmids 0 standard", sourced("standard"))
     check("config.sh: fast switches ISEScan and the sweeps off", sourced("fast") == "0 0 plasmids 0 fast", sourced("fast"))
     check("config.sh: thorough turns the extras on", sourced("thorough") == "1 1 all 1 thorough", sourced("thorough"))
     check("config.sh: an explicit RUN_RANKING_STABILITY=1 survives the fast profile", sourced("fast", {"RUN_RANKING_STABILITY": "1"}) == "0 1 plasmids 0 fast", sourced("fast", {"RUN_RANKING_STABILITY": "1"}))
@@ -70,13 +70,13 @@ with tempfile.TemporaryDirectory() as tmp:
     sample.mkdir()
     (sample / "annotation_provenance.json").write_text(json.dumps({"callers": {"isescan": {"status": "ok", "scope": "plasmids", "chromosome_searched": False}}}), encoding="utf-8")
     perf = wm.performance_record(tmp, [{"sample_id": "s1"}])
-    check("the manifest's performance section carries the profile and its overrides", perf["profile"] == "fast" and any(o["key"] == "ANNOTATE_WITH_ISESCAN" for o in perf["overrides"]), perf)
+    check("the manifest's performance section carries the profile and its overrides", perf["profile"] == "fast" and any(o["key"] == "RUN_RANKING_STABILITY" for o in perf["overrides"]), perf)
     check("... and that the chromosome was not searched", perf["chromosome_insertion_sequences"].startswith("not evaluated"), perf)
     manifest = Path(tmp) / "run_manifest.json"
     manifest.write_text(json.dumps({"tool": "PlasBench", "tool_version": "x", "performance": perf, "settings": {"RUN_PROFILE": "fast"}}), encoding="utf-8")
     import build_html_report as bhr  # noqa: E402
     html = bhr.run_manifest_html(manifest, {})
-    check("the report's run metadata names the profile and what it turned off", "Run profile" in html and "fast" in html and "ISEScan insertion sequences" in html, html[:400])
+    check("the report's run metadata names the profile and what it turned off", "Run profile" in html and "fast" in html and "Leave-one-study/species-out ranking stability" in html, html[:400])
     check("... and shows 'not evaluated (chromosome not searched)' instead of a chromosome count", "not evaluated (chromosome not searched" in html)
 os.environ.pop("RUN_PROFILE", None)
 
@@ -112,5 +112,9 @@ if (demo / "scores.tsv").exists() and (demo / "tool_status.tsv").exists() and (d
 else:
     print("  note  results_demo is not built here: the byte-identical demo headline check was skipped (the structural checks above still ran)")
 
+print("\nthe profiles replace a long settings list with a few switches")
+for name in ("fast", "thorough"):
+    count = len(rp.settings_for(name))
+    check(f"{name} sets fewer than 20 settings (it sets {count}) and standard sets none", 0 < count < 20 and rp.settings_for("standard") == {}, count)
 print("\nall run-profile checks passed" if ok else "\nFAILED")
 sys.exit(0 if ok else 1)

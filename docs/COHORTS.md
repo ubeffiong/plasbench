@@ -381,7 +381,12 @@ them blank to let PlasBench derive them; set them to override a derived value.
 | `truth_read_support` | `supported`, `partial`, `none`, `unknown` | Whether long reads support each truth plasmid. Blank: inferred from the long-read depth in `truth_labels.tsv` when present. `none` caps a reference at Tier 2. |
 | `truth_structural_integrity` | `resolved`, `unresolved_repeats`, `unknown` | Whether repeats are resolved in the truth. `unresolved_repeats` caps a reference at Tier 2. |
 | `truth_independent_validation` | `none`, `long_read_reassembly`, `pcr`, `hic`, `other`, `unknown` | Independent evidence beyond the assembly. Recorded, never demotes. |
+| `truth_base_qv` | number above 0 | Phred-scaled base quality of the truth assembly, with the tool that estimated it noted in your records. Recorded, never changes a tier. |
+| `truth_long_read_depth_x` | number above 0 | Long-read depth of the truth assembly. Blank: the median of the per-replicon depths in `truth_labels.tsv`, when every replicon has one. |
+| `truth_validated_by` | free text | Who checked the reference (a role or initials is enough). Recorded, never changes a tier. |
 | `clonal_group` | free text, e.g. an ST or cgMLST cluster | Isolates sharing a value count as one independent unit in confidence intervals and in each species' minimum. Derived from whole-genome Mash distance when blank. |
+
+Circularity is also recorded plasmid by plasmid (provenance columns `circularity_by_replicon` and `circularity_recorded`): `<sample>/truth_circularity.tsv` (columns `sequence_id`, `evidence` with the values of `truth_circularity_evidence`) says it for each plasmid; without it a plasmid in the curated `truth_circular.tsv` is `reported`, and any other plasmid is `unknown`. Unknown never demotes a reference.
 
 `validate_cohort.py` rejects values outside these vocabularies and prints advisory
 `COHORT COMPOSITION WARNING` lines when a cohort has fewer than five species, a

@@ -79,6 +79,21 @@ def main():
         # No bins at all: yields 0, shape metrics blank (not evaluated).
         r = run(tmp, "nobins", [], [])
         check("no bins: yield 0 and homogeneity blank", float(r["high_quality_yield"]) == 0.0 and r["homogeneity"] == "")
+        # Contamination is query-side: two contigs of one bin both aligning to the same P1 region are 2000 query bases ON P1
+        # out of 2000 mapped (contamination 0), not 1000 reference bases over 2000 (0.5).
+        r = run(tmp, "repeat", [("a", 1000, "P1", 0, 1000), ("a2", 1000, "P1", 0, 1000), ("b", 1000, "P2", 0, 1000)],
+                [("a", "b1"), ("a2", "b1"), ("b", "b2")])
+        check("repeat contigs on one plasmid region do not count as contamination (2 high bins)", r["n_high"] == "2")
+
+        # A PAF target length that disagrees with the truth table is an error, like score_plasmids.py.
+        truth, paf, binf, out = (os.path.join(tmp, f"len.{x}") for x in ("truth", "paf", "bins", "out"))
+        open(truth, "w").write(TRUTH)
+        open(paf, "w").write("a\t1000\t0\t1000\t+\tP1\t999\t0\t1000\t1000\t1000\t60\n")
+        open(binf, "w").write("sequence_id\tbin_id\na\tb1\n")
+        done = subprocess.run([sys.executable, SCRIPT, "--truth", truth, "--paf", paf, "--bins", binf, "--sample", "s",
+                               "--tool", "t", "--out", out, "--min-alignment-length", "1", "--min-alignment-identity", "0",
+                               "--min-alignment-mapq", "0", "--min-alignment-query-coverage", "0"], capture_output=True, text=True)
+        check("a PAF target length that disagrees with the truth fails", done.returncode != 0 and "disagrees with truth" in done.stderr)
     print("ALL BIN QUALITY TESTS PASSED" if ok else "BIN QUALITY TESTS FAILED")
     return 0 if ok else 1
 

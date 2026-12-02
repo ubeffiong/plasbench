@@ -43,12 +43,7 @@ TOOL_COLOURS = [OKABE_ITO["blue"], OKABE_ITO["vermillion"], OKABE_ITO["green"], 
 MAX_HEATMAP_ROWS = 120
 
 
-def number(value):
-    try:
-        x = float(value)
-    except (TypeError, ValueError):
-        return None
-    return x if x == x else None
+from plasbench_common import non_nan_number as number  # noqa: E402
 
 
 def mean(values):

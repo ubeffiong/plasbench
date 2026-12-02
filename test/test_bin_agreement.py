@@ -84,7 +84,7 @@ def main():
               and near(r["f1_count"], 2 * 0.6 * 0.75 / 1.35))
         check("toy bp", near(r["precision_bp"], 700 / 1500) and near(r["recall_bp"], 0.7)
               and near(r["f1_bp"], 0.56))
-        check("excluded counted", r["excluded"] == 2)
+        check("excluded counted (SHORT, AMBIGUOUS, CHIMERIC)", r["excluded"] == 3)
 
         # non one-to-one
         lab2 = {c: {"length": l, "label": "PLASMID", "plasmids": ["T"]} for c, l in (("a", 100), ("b", 200))}
@@ -109,10 +109,25 @@ def main():
         check("not assembly", r["status"] == "not_applicable_not_assembly_contigs"
               and r["precision_bp"] is None)
         # a mix: ids that are not assembly contigs are ignored, the matching ones are scored (contig_classification rule)
-        mixed = ba.eval_bestmatch({"P": ["a", "novel_seq"]}, labels)
-        only = ba.eval_bestmatch({"P": ["a"]}, labels)
+        mixed = ba.eval_bestmatch({"P": ["a", "b", "novel_seq"]}, labels)
+        only = ba.eval_bestmatch({"P": ["a", "b"]}, labels)
         check("a record that is not an assembly contig is ignored when others match",
               mixed["status"] == only["status"] == "ok" and mixed["f1_bp"] == only["f1_bp"])
+        # a single stray id that happens to match a contig does not make reassembled sequences contigs (majority rule)
+        stray = ba.eval_bestmatch({"P": ["a", "novel_1", "novel_2"]}, labels)
+        check("one matching id among reassembled records is not applicable", stray["status"] == "not_applicable_not_assembly_contigs")
+        # merge keys on (sample, tool, analysis track)
+        res = tmp / "mres"; (res / "S").mkdir(parents=True)
+        write_bins(tmp / "mbins.tsv", {"P1": ["a", "b"]})
+        check("eval with track rc", ba.main(["eval", "--labels", str(lab), "--bins", str(tmp / "mbins.tsv"),
+                                              "--sample", "S", "--tool", "T", "--out", str(res / "S" / "T.bestmatch.tsv"),
+                                              "--analysis-track", "short_read"]) == 0)
+        sc = tmp / "mscores.tsv"
+        sc.write_text("sample\ttool\tanalysis_track\nS\tT\tshort_read\nS\tT\tlong_read\n")
+        check("merge rc", ba.main(["merge", "--scores", str(sc), "--results-dir", str(res)]) == 0)
+        merged = {r["analysis_track"]: r for r in read_tsv(sc)}
+        check("merge joins only the matching track",
+              merged["short_read"]["bestmatch_status"] != "" and merged["long_read"]["bestmatch_status"] == "")
         # fallback to best_plasmid when plasmids column absent
         lab3 = tmp / "labels_noplasmids.tsv"
         write_labels(lab3, [("a", 100, "PLASMID", "T1")], with_plasmids=False)
@@ -187,7 +202,7 @@ def main():
         row = read_tsv(out)[0]
         check("eval cols", list(row)[:3] == ["sample", "tool", "bestmatch_status"] and len(row) == 10)
         check("eval values", row["bestmatch_status"] == "ok" and row["bestmatch_precision_count"] == "0.600000"
-              and row["bestmatch_f1_bp"] == "0.560000" and row["bestmatch_contigs_excluded"] == "2")
+              and row["bestmatch_f1_bp"] == "0.560000" and row["bestmatch_contigs_excluded"] == "3")
         check("per-bin rows", len(read_tsv(pb)) == 4)
         dout, pre = tmp / "dis.tsv", str(tmp / "exp")
         check("dissim rc", ba.main(["dissim", "--labels", str(lab), "--bins", str(bp), "--sample", "S",

@@ -35,7 +35,6 @@ standard", "Species balance") explains the rules; in short:
 Standard library only.
 """
 
-import csv
 import statistics
 from collections import defaultdict, namedtuple
 from pathlib import Path
@@ -49,7 +48,7 @@ from truth_provenance import independence as derive_independence, reference_grou
 from resampling import (  # noqa: E402,F401
     exact_mean, macro_mean, resampling_units, stratified_bootstrap, stratified_permutation, ratio_bootstrap,
 )
-from resampling import interval as resampling_interval, interval_method_used, dominant_share, INTERVAL_METHOD  # noqa: E402,F401
+from resampling import interval as resampling_interval, interval_method_used, dominant_share, INTERVAL_METHOD, MIN_SPECIES_CLUSTERS  # noqa: E402,F401
 
 TASK_CLASSIFICATION = "classification"
 TASK_BINNING = "binning_reconstruction"
@@ -57,10 +56,23 @@ TASK_REASSEMBLY = "sequence_reassembly"
 TASKS = (TASK_BINNING, TASK_REASSEMBLY, TASK_CLASSIFICATION)   # the order the report lists them in
 # The pre-registered primary endpoint of each task (config/prereg.tsv: primary_endpoint, primary_endpoint_reassembly). It depends on the task alone: a reassembler
 # is judged on whether it produced the plasmid on every input track, a binner on whether it grouped the contigs.
-TASK_METRIC = {TASK_BINNING: "lw_bin_f1", TASK_REASSEMBLY: "sample_cprr", TASK_CLASSIFICATION: "f1"}
-TRACK_TASK_METRIC = {}   # no track-specific exception any more (it used to send long-read and hybrid reconstruction to CPRR)
-METRIC_LABEL = {"lw_bin_f1": "length-weighted binning F1", "f1": "base-level classification F1",
-                "sample_cprr": "isolate-level CPRR"}
+def load_task_endpoints(path=None):
+    """{task: (registry metric id, scores.tsv column, label)} from config/task_endpoints.tsv, the one list of the endpoints (checked against config/metrics.tsv by test_metric_registry)."""
+    import csv as _csv
+    path = path or Path(__file__).resolve().parent.parent / "config" / "task_endpoints.tsv"
+    with open(path, newline="", encoding="utf-8") as handle:
+        rows = list(_csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+    found = {r["task"]: (r["metric_id"], r["score_column"], r["label"]) for r in rows}
+    missing = [t for t in (TASK_BINNING, TASK_REASSEMBLY, TASK_CLASSIFICATION) if t not in found]
+    if missing:
+        raise ValueError(f"{path} has no endpoint for: {', '.join(missing)}")
+    return found
+
+
+TASK_ENDPOINTS = load_task_endpoints()
+TASK_METRIC = {task: column for task, (_id, column, _label) in TASK_ENDPOINTS.items()}
+TRACK_TASK_METRIC: dict = {}   # no track-specific exception any more (it used to send long-read and hybrid reconstruction to CPRR)
+METRIC_LABEL = {column: label for _id, column, label in TASK_ENDPOINTS.values()}
 # A reassembler's base-level F1 measures recovered plasmid sequence, not contig labels.
 TASK_METRIC_LABEL = {(TASK_REASSEMBLY, "f1"): "base-level sequence-recovery F1"}
 
@@ -76,19 +88,19 @@ def ranking_metric(track, task):
 
 
 def read_rows(path):
+    """Rows of a sheet or registry (comments skipped; [] when absent), with a user tool's registry rows merged in."""
     if not path or not Path(path).is_file():
         return []
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        rows = list(csv.DictReader(lines, delimiter="\t"))
-    from plasbench_common import with_user_tools
-    return with_user_tools(path, rows)   # user tools join the built-in capability registry
+    from plasbench_common import read_tsv_rows, with_user_tools
+    return with_user_tools(path, read_tsv_rows(path))
+
+
+from plasbench_common import species_name  # noqa: E402
 
 
 def normalise_species(organism):
     """'Salmonella enterica subsp. enterica serovar X' -> 'Salmonella enterica'."""
-    words = (organism or "").replace("[", "").replace("]", "").split()
-    return " ".join(words[:2]) if len(words) >= 2 else (words[0] if words else "")
+    return species_name(organism)
 
 
 # names the second-review branch used for the same concepts: the three tasks are tool_capabilities.EVALUATION_TASKS (binning_reconstruction, sequence_reassembly, classification)
@@ -97,6 +109,18 @@ EVALUATION_TASKS = tuple(TASKS)
 evaluation_task = registry_task
 PRIMARY_INDEPENDENCE = ("independent",)
 SENSITIVITY_INDEPENDENCE = ("independent", "partially_independent")
+
+
+def independence_setting(headline_independence=None, reference_independence=None):
+    """The one reading of HEADLINE_INDEPENDENCE and the older HEADLINE_REFERENCE_INDEPENDENCE as the comma list Design accepts.
+
+    'any' in the older two-valued setting accepts every independence class; otherwise the list (default: the primary class only) stands, and 'independent' there leaves it in force.
+    The leaderboard, the post-hoc analyses (run_inputs) and the reference evidence audit all read the setting through this, so they cannot disagree about which references count.
+    """
+    if (reference_independence or "").strip() == "any":
+        return ",".join(INDEPENDENCE)
+    return (headline_independence or "").strip() or ",".join(PRIMARY_INDEPENDENCE)
+
 PRIMARY_AVAILABLE = "available"
 PRIMARY_UNAVAILABLE = "unavailable"
 PRIMARY_FALLBACK = "fallback_allowed"
@@ -107,7 +131,7 @@ class Design:
     """Everything the headline needs to know about samples and tools."""
 
     def __init__(self, sample_sheet=None, capabilities=None, provenance=None, clonal_groups=None,
-                 max_tier=2, min_species_clusters=20, min_primary_clusters=1, independence=PRIMARY_INDEPENDENCE, reference_independence=None):
+                 max_tier=2, min_species_clusters=MIN_SPECIES_CLUSTERS, min_primary_clusters=1, independence=PRIMARY_INDEPENDENCE, reference_independence=None):
         self.max_tier = int(max_tier)
         if reference_independence is not None:   # the older two-valued form: 'any' accepts every class, 'independent' the primary class
             if reference_independence not in ("independent", "any"):

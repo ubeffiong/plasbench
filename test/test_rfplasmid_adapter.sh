@@ -51,7 +51,7 @@ if bash "$ROOT/adapters/adapt_rfplasmid.sh" "$TMP/out2" "$base_asm" "$TMP/pred_n
 fi
 grep -q "no output from rfplasmid" "$TMP/none.err" || { echo "FAIL: the failure must say 'no output from rfplasmid'" >&2; exit 1; }
 echo "no output from rfplasmid at all is a failed run, with the reason -> PASS"
-printf 'contigID\tprediction\n' > "$TMP/out2/prediction.csv"   # ran, found nothing
+printf '"","prediction","votes chromosomal","votes plasmid","contigID"\n' > "$TMP/out2/prediction.csv"   # ran, found nothing
 bash "$ROOT/adapters/adapt_rfplasmid.sh" "$TMP/out2" "$base_asm" "$TMP/pred2.plasmid.fasta"
 [[ ! -s "$TMP/pred2.plasmid.fasta" ]] || { echo "FAIL: expected an empty prediction when no prediction.csv exists" >&2; exit 1; }
 echo "no prediction.csv is scored as 'no plasmids', not a failure -> PASS"

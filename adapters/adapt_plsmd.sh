@@ -80,7 +80,7 @@ if ! awk -v bins="$TMP_BINS" '
     /^[ \t]*$/ { next }
     {
         if (n == 0) fail(FILENAME ":" FNR ": sequence before any header")
-        if ($0 ~ /[^ACGTNacgtn]/) fail(FILENAME ":" FNR ": non-ACGTN character in record \"" id "\"")
+        if ($0 ~ /[^ACGTNRYSWKMBDHVacgtnryswkmbdhv]/) fail(FILENAME ":" FNR ": non-nucleotide (IUPAC) character in record \"" id "\"")
     }
     END { if (!bad) print n + 0 > "/dev/stderr" }
 ' "${fastas[@]}" 2> "$TMP_BINS.err"; then

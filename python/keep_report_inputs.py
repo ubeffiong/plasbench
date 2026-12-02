@@ -46,12 +46,7 @@ def enabled(environ=None):
     return str((environ if environ is not None else os.environ).get("KEEP_REPORT_INPUTS", "1")).strip() not in ("0", "false", "no", "off", "")
 
 
-def sha256_file(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from plasbench_common import sha256 as sha256_file  # noqa: E402
 
 
 def summary_rows(fasta_path):

@@ -32,34 +32,26 @@ Usage:
 """
 
 import argparse
-import csv
 import os
 import time
 from pathlib import Path
 
 from discover_ncbi_cohort import long_read_runs_for_biosample, runinfo_for_biosample
+import cohort_schema
 from validate_cohort import assembly_metadata, ncbi_json, request_interval
 
 ESEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 ESUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
 
 
-def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(
-            (line for line in handle if line.strip() and not line.lstrip().startswith("#")),
-            delimiter="\t",
-        ))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_rows = tsv_reader()
 
 
 def write_rows(path, rows, fields):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        # lineterminator="\n": csv's excel dialect otherwise writes "\r\n"
-        # regardless of file-open mode, corrupting the LAST column's value
-        # for any awk-based exact-match lookup (scripts/lib.sh: sample_column()).
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", extrasaction="ignore", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    # LF endings (csv's excel dialect would corrupt the LAST column for scripts/lib.sh: sample_column()); a non-empty field the header lacks is reported, not dropped silently.
+    cohort_schema.write_tsv(path, rows, fields, on_drop="warn", label=str(path))
 
 
 def assembly_candidates_for_biosample(biosample, email, api_key):
@@ -103,7 +95,7 @@ def resolve_one(candidate, email, api_key):
     if not paired:
         return None, f"assembly {accession} found, but no paired Illumina run matches its BioProject"
     paired.sort(key=lambda run: int(run.get("bases") or 0), reverse=True)
-    selected, alternates = paired[0], ",".join(run["Run"] for run in paired[1:])
+    selected, alternates = paired[0], cohort_schema.format_runs(run["Run"] for run in paired[1:])
     return {
         "assembly_accession": accession, "sra_run": selected["Run"],
         "bioproject": selected["BioProject"], "alternate_paired_runs": alternates,
@@ -148,7 +140,7 @@ def resolve_self_build_fallback(candidate, email, api_key):
         "sra_run": selected_short["Run"], "long_read_sra_run": selected_long["Run"],
         "bioproject": selected_short["BioProject"],
         "alternate_long_read_runs": ",".join(run["Run"] for run in long_runs_sorted[1:]),
-        "alternate_paired_runs": ",".join(run["Run"] for run in pool[1:]),
+        "alternate_paired_runs": cohort_schema.format_runs(run["Run"] for run in pool[1:]),
     }, f"self-build candidate: long read {selected_long['Run']} + short read {selected_short['Run']}"
 
 

@@ -1,0 +1,39 @@
+# Feature freeze
+
+**In force from the merge of this page** until every exit condition below is met.
+
+## Why
+
+The software is far ahead of its evidence. New features move the target that testers, the external evaluation and any
+registration depend on.
+
+## Allowed
+
+* Fixes for wrong, misleading or unreproducible results, each with a test that fails without the fix.
+* Fixes for installation, crashes, data loss and security.
+* Real-run records, database checksums, environment locks, cohorts and archived results.
+* Tests and corrections to documentation.
+
+## Not allowed
+
+New analyses, report sections, interface or assistant features, tool integrations, cloud, web or desktop work, and new
+metrics. Record ideas as issues.
+
+## Scoring changes
+
+A change that can alter a number in `scores.tsv` or a rank needs: a changelog entry that says so, a test, a statement of
+which earlier results it affects, and, once registered, a dated protocol amendment. Do not change the software of a running
+evaluation.
+
+## Exit conditions
+
+- [ ] The headline treatment of repeats and filtered sequence is decided and recorded
+- [ ] The release gate passes for the core tools without a waiver
+- [ ] Every environment used for the core tools is locked and database checksums are pinned
+- [ ] The protocol is registered externally
+- [ ] An independent-truth cohort is run and archived with a DOI
+- [ ] Someone outside the project has rebuilt it
+
+## Exceptions
+
+Add a dated line here naming who approved it and why.

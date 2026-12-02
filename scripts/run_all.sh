@@ -49,7 +49,9 @@ RUN_MARK="$RESULTS_DIR/.run_in_progress"
 # The marker names the pid that wrote it: a marker whose process is still alive is a run in progress, not one that was cut off (AU-001).
 if [[ -s "$RUN_MARK" ]]; then
     marker_pid="$(sed -n '1s/.*pid \([0-9][0-9]*\).*/\1/p' "$RUN_MARK")"
-    if [[ -n "$marker_pid" && "$marker_pid" != "$$" ]] && _pid_alive "$marker_pid"; then
+    # a marker from another computer is left to the run lock, which judges it by its heartbeat
+    marker_host="$(sed -n '1s/.*, host \([^ ]*\).*/\1/p' "$RUN_MARK")"
+    if [[ -n "$marker_pid" && "$marker_pid" != "$$" ]] && { [[ -z "$marker_host" ]] || [[ "$marker_host" == "$(pb_hostname)" ]]; } && _pid_alive "$marker_pid"; then
         die "another PlasBench run is in progress in $RESULTS_DIR ($(head -1 "$RUN_MARK")). Wait for it, stop it, or give this run its own results folder."
     fi
 fi
@@ -91,7 +93,7 @@ for s in "${STAGES[@]}"; do
     scr="${SCRIPT[$s]:-}"
     [[ -z "$scr" ]] && die "unknown stage '$s'"
     log ">>>>> STAGE $s : $scr"
-    printf 'started %s, stage %s (%s), pid %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$s" "$scr" "$$" > "$RUN_MARK"
+    printf 'started %s, stage %s (%s), pid %s, host %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$s" "$scr" "$$" "$(pb_hostname)" > "$RUN_MARK"
     rc=0
     if [[ "$s" == "1" && "$_pb_overlap_wanted" == "1" ]]; then
         rm -rf "$_PB_OVERLAP_WORK"; mkdir -p "$_PB_OVERLAP_WORK"
@@ -136,5 +138,10 @@ _time_spent="$(python3 -I "$HERE/../python/run_profile.py" --results-dir "$RESUL
 if [[ -n "$_time_spent" ]]; then log "Time spent (awake time; 'plasbench profile-run' has the table and suggestions):"; while IFS= read -r _l; do log "  $_l"; done <<< "$_time_spent"; fi
 if [[ -f "$RESULTS_DIR/benchmark.leaderboard.md" ]]; then
     echo; echo "Leaderboard:"; cat "$RESULTS_DIR/benchmark.leaderboard.md"
+fi
+# opt-in for schedulers: a dependency such as afterok must not treat a run with failed tool runs as clean (docs/HPC.md)
+if [[ "${PLASBENCH_FAIL_ON_WARNINGS:-0}" == "1" && -f "$RESULTS_DIR/.completed_with_warnings" ]]; then
+    warn "PLASBENCH_FAIL_ON_WARNINGS=1: exiting 1 because the run completed with warnings"
+    exit 1
 fi
 exit 0

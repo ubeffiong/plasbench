@@ -23,6 +23,9 @@ mkdir -p "$DEMO"
 find "$DEMO" -mindepth 1 -delete 2>/dev/null || true
 
 PY="$ROOT/python"
+# Time every Python call as a real stage 6 does (benchmark.stage6_timing.tsv), and record the run the same way: disk use and the run manifest.
+RESULTS_DIR="$DEMO"
+source "$ROOT/scripts/stage6_timing.sh"
 SCORES="$DEMO/scores.tsv"; rm -f "$SCORES"
 STATUS="$DEMO/tool_status.tsv"
 SAMPLES="$DEMO/samples.tsv"
@@ -186,6 +189,7 @@ python3 "$PY/scenario_tags.py" --scores "$SCORES" --data-dir "$DEMO" --sample-sh
     --out "$DIM.scenarios.tsv" --performance-out "$DIM.scenario_performance.tsv"
 # Calibration of the intervals and tests by simulation (smoke mode: seconds); same script and arguments as stage 6 with RUN_STATS_VALIDATION=1.
 python3 "$PY/simulate_validation.py" --mode smoke --out "$DIM.stats_validation.tsv" --by-studies-out "$DIM.stats_validation_by_studies.tsv" --workers 4
+# The composite is opt-in in stage 6 (RUN_COMPOSITE_VIEW=1); the demo still exercises it.
 python3 "$PY/composite_score.py" --scores "$SCORES" --accuracy "$DIM.accuracy.tsv" \
     --feature-preservation "$DIM.feature_preservation.tsv" --ngoc "$DIM.ngoc.tsv" \
     --bin-quality "$DIM.bin_quality.tsv" --performance "$DIM.performance.tsv" \
@@ -207,6 +211,14 @@ python3 "$PY/merge_tables.py" --results-dir "$DEMO" --suffix .multiplicity_candi
 python3 "$PY/merge_tables.py" --results-dir "$DEMO" --suffix .multiplicity_intervals.tsv --out "$DEMO/benchmark.candidate_intervals.tsv"
 python3 "$PY/ranking_stability.py" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark" || true
 python3 "$PY/reference_evidence_audit.py" --results-dir "$DEMO" --out "$DEMO/benchmark.reference_evidence_audit.tsv" || true
+python3 "$PY/disk_usage_record.py" --stage demo --point end --results-dir "$DEMO" --data-dir "$DEMO" --tmp-dir "$DEMO" > /dev/null 2>&1 || true
+python3 "$PY/write_manifest.py" --project-root "$ROOT" --sample-sheet "$SAMPLES" --data-dir "$DEMO" --results-dir "$DEMO" --out "$DEMO/run_manifest.json" --keep-existing
+python3 "$PY/validate_outputs.py" --results-dir "$DEMO" --out-prefix "$DEMO/benchmark"
+# Evidence analyses, as stage 6 runs them (synthetic data supports no claim, and the output says so). A failure here fails the demo.
+python3 "$PY/evidence_status.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
+python3 "$PY/safeguard_ablation.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
+python3 "$PY/tool_complementarity.py" --results-dir "$DEMO" --out-prefix "$DEMO/benchmark"
+python3 "$PY/decision_summary.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
 # Scoring specification layers, same scripts as stage 6.
 python3 "$PY/label_schemes.py" collect --data-dir "$DEMO" --out "$DEMO/benchmark.label_schemes.tsv" \
     --summary-out "$DEMO/benchmark.label_scheme_summary.tsv"
@@ -244,6 +256,7 @@ python3 "$PY/build_html_report.py" \
     --truth-label-audit "$DEMO/benchmark.truth_label_audit.tsv" \
     --truth-marker-overlap "$DEMO/benchmark.truth_marker_overlap.tsv" \
     --truth-exclusion-sensitivity "$DEMO/benchmark.truth_exclusion_sensitivity.tsv" \
+    --truth-exclusion-reconstruction "$DEMO/benchmark.truth_exclusion_sensitivity_reconstruction.tsv" \
     --dataset-features "$DEMO/benchmark.dataset_features.tsv" \
     --dimensions-prefix "$DEMO/benchmark" \
     --comparisons "$DEMO/benchmark.paired_comparisons.tsv" \

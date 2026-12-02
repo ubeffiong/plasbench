@@ -53,7 +53,9 @@ def main():
         check("every leaderboard and scores column named in the registry exists in the demo output", not missing, missing)
         page = report.read_text(encoding="utf-8")
         absent = sorted({r["shown_in"] for r in rows if f"id='{r['shown_in']}'" not in page and f'id="{r["shown_in"]}"' not in page})
-        check("every section named in shown_in is on the report page", not absent, absent)
+        if "REPORT_COMPOSITES=1" in page:   # the weighted scorecard is opt-in: a report made without it says so and has no scorecard section
+            absent = [section for section in absent if section != "scorecard"]
+        check("every section named in shown_in is on the report page (the opt-in scorecard only when the report was made with it)", not absent, absent)
         glossary = page[re.search(r"<table class='sortable glossary[^']*'", page).start():]
         glossary = glossary[:glossary.index("</table>")]
         text = html.unescape(re.sub(r"<[^>]+>", "|", glossary))

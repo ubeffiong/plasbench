@@ -53,11 +53,9 @@ RECON_METRICS = ("lw_bin_f1", "cprr")
 SHARED_RANK = {"yes": 3, "possible": 2, "no": 1, "unknown": 0}
 
 
-def read_tsv(path):
-    if not path or not os.path.isfile(path) or os.path.getsize(path) == 0:
-        return []
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(missing=list, empty_is_missing=True)
 
 
 def tool_sharing(overlap_rows):
@@ -140,11 +138,7 @@ def build(rank_rows, overlap_rows, label_rows, primary_scheme="ncbi"):
     return rows
 
 
-def _num(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as _num  # noqa: E402
 
 
 def score_bins_once(results_dir, truth, sample, tool, settings):

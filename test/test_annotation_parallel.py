@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
 import annotate_reference as ar  # noqa: E402
+import os  # noqa: E402
+os.environ["ANNOTATE_WITH_ISESCAN"] = "1"   # ISEScan is opt-in; these tests exercise it
 
 FAILED = []
 
@@ -64,13 +66,13 @@ def main():
         ar.main()
     finally:
         os.environ.pop("ANNOTATE_WITH_ABRICATE", None)
-        os.environ.pop("ANNOTATE_WITH_ISESCAN", None)
+        os.environ["ANNOTATE_WITH_ISESCAN"] = "1"
     prov = json.loads((tmp / "p2.json").read_text(encoding="utf-8"))["callers"]
     check("a caller switched off is not run", "call_abricate" not in ran and "call_isescan" not in ran and "call_amrfinder" in ran and "call_barrnap" in ran, ran)
     check("... and is recorded as not evaluated, with the switch named (never as 'no feature found')",
           prov["abricate_amr"]["status"] == "not_evaluated" and "ANNOTATE_WITH_ABRICATE=0" in prov["abricate_amr"]["reason"]
           and prov["isescan"]["status"] == "not_evaluated" and prov["amrfinder"]["status"] == "ok", prov)
-    check("callers_switched_off reads 0, no, off and false and ignores everything else", ar.callers_switched_off({"ANNOTATE_WITH_BARRNAP": "No", "ANNOTATE_WITH_MOB_TYPER": "1", "ANNOTATE_WITH_AMRFINDER": "false", "ANNOTATE_WITH_ABRICATE": "maybe"}) == ["amrfinder", "barrnap"])
+    check("callers_switched_off reads 0, no, off and false and ignores everything else", ar.callers_switched_off({"ANNOTATE_WITH_BARRNAP": "No", "ANNOTATE_WITH_MOB_TYPER": "1", "ANNOTATE_WITH_AMRFINDER": "false", "ANNOTATE_WITH_ABRICATE": "maybe"}) == ["amrfinder", "barrnap", "isescan"])
     print(f"\n{'FAILED: ' + ', '.join(FAILED) if FAILED else 'all parallel-annotation checks passed'}")
     return 1 if FAILED else 0
 

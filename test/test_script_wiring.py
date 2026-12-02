@@ -21,12 +21,17 @@ ONE_OFF = {
     "compare_scoring_methods",     # BLASTN-vs-minimap2 cross-check, "never wired into any stage script"
     "audit_three_class_scoring",   # imported by compare_scoring_methods; METHODS.md documents it
     "parse_teixeira2025_supplement",  # one-time cohort migration, docs/FINDING_DATA.md
+    "build_support_tools_doc",     # regenerates docs/SUPPORT_TOOLS.md and the README table; test_support_tools.py checks them
     "build_guide_toc",             # regenerates the table of contents of docs/SCIENTIFIC_GUIDE.md; test_guide_docs.py runs it
     "build_publication_cohort_candidates",  # rebuilds the publication candidate cohorts from their supplements; test_publication_cohort_candidates.py runs it
     "build_implementation_catalogue",  # regenerates docs/IMPLEMENTATION_CATALOGUE.md; test_implementation_catalogue.py runs it
     "qc_pilot",                    # a maintainer tool that measures a short real-read pilot to freeze the QC thresholds; test_threshold_freeze.py runs it with the ENA stubbed
     "relabel_cohort_provenance",   # a maintainer tool that recomputes a cohort sheet's strategy and polish labels after classify_method changes; test_truth_provenance_tokens.py checks the shipped sheets against the same function
     "tool_install_proof",          # run by .github/workflows/tool-install-proof.yml (outside the scanned folders); test_tool_install_proof.py covers it
+    "require_pinned_real_tool_inputs",  # run by .github/workflows/real-tools.yml on a tag (outside the scanned folders); test_benchmark_contracts.py covers it
+    "check_submission_pr",         # run by the workflow of docs/submissions-repo-template (a separate repository); test_benchmark_program.py covers it
+    "make_submissions_repo",       # a curator's one-time step (plasbench benchmark submissions-repo); test_benchmark_program.py covers it
+    "sync_submissions",            # run by .github/workflows/sync-submissions.yml (outside the scanned folders); test_benchmark_program.py covers it
     "refresh_sample_report",       # called at the end of test/run_demo.sh (the demo is not a pipeline stage); test_refresh_sample_report.py covers it
     "make_workflow_crate",         # builds the WorkflowHub package (dist/plasbench-score.crate.zip) on a maintainer's request; test_publishing.py runs it with --check
     "sync_publishing_versions",    # run in the version-bump commit of a release (docs/RELEASING.md); test_publishing.py checks what it rewrites

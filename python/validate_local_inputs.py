@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cleanup_state  # noqa: E402
 from read_pairing import pair_fastq_files  # noqa: E402
 
 GZIP_MAGIC = b"\x1f\x8b"
@@ -92,7 +93,7 @@ def fasta_ids(path: Path):
     return ids, duplicates, empty
 
 
-def check_sample(row, data_dir: Path, problems, warnings):
+def check_sample(row, data_dir: Path, problems, warnings, results_dir=None):
     sample = (row.get("sample_id") or "").strip()
     sra = (row.get("sra_run") or "").strip()
     accession = (row.get("assembly_accession") or "").strip()
@@ -108,7 +109,9 @@ def check_sample(row, data_dir: Path, problems, warnings):
 
     # --- reads -------------------------------------------------------------
     r1, r2 = sdir / f"{sra}_1.fastq.gz", sdir / f"{sra}_2.fastq.gz"
-    if not (r1.is_file() and r2.is_file()):
+    # reads removed on purpose by `plasbench clean`, results complete: nothing to check (docs/CLEANUP.md)
+    cleaned = bool(results_dir) and not r1.is_file() and not r2.is_file() and not cleanup_state.needs_reads(str(sdir), str(results_dir))[0]
+    if not cleaned and not (r1.is_file() and r2.is_file()):
         # Other common pair names (_R1/_R2, _R1_001/_R2_001, .fq.gz). The run
         # stages locate reads as <sra_run>_1/_2.fastq.gz, so a pair found under
         # another name is checked in full but still reported as a naming problem.
@@ -123,7 +126,7 @@ def check_sample(row, data_dir: Path, problems, warnings):
                 f"      plasbench init-local --sample {sample} --reads-dir {sdir} "
                 f"--prefix {sra} --data-dir {data_dir}")
             r1, r2 = alt1, alt2
-    for path, side in ((r1, "forward"), (r2, "reverse")):
+    for path, side in (() if cleaned else ((r1, "forward"), (r2, "reverse"))):
         if not path.is_file():
             found = sorted(p.name for p in sdir.glob("*.fastq.gz"))
             hint = (f"      The directory has: {', '.join(found)}\n"
@@ -228,6 +231,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--samples", required=True)
     ap.add_argument("--data-dir", required=True)
+    ap.add_argument("--results-dir", help="accept isolates whose reads `plasbench clean` removed and whose results here are complete")
     args = ap.parse_args()
 
     rows = read_sheet(Path(args.samples))
@@ -238,7 +242,7 @@ def main() -> int:
     problems, warnings = [], []
     for row in rows:
         if (row.get("sample_id") or "").strip():
-            check_sample(row, Path(args.data_dir), problems, warnings)
+            check_sample(row, Path(args.data_dir), problems, warnings, args.results_dir)
 
     for warning in warnings:
         print(f"  WARNING: {warning}", file=sys.stderr)

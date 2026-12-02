@@ -29,6 +29,7 @@ Progress is bytes actually received. The live detail is written every 2 seconds 
 import argparse
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -40,6 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ena_download  # noqa: E402
 import download_scratch  # noqa: E402
 import depth_cap  # noqa: E402
+import ncbi_client  # noqa: E402
 from plasbench_common import net_explain, net_require  # noqa: E402
 
 RETRY_DELAY_SECONDS = float(os.environ.get("ENA_RETRY_DELAY_SECONDS", "15") or 15)   # wait before attempt n+1 is n times this (15 s, 30 s, ...); tests set 0
@@ -50,14 +52,39 @@ PORTAL = os.environ.get("ENA_PORTAL_URL") or "https://www.ebi.ac.uk/ena/portal/a
 FIELDS = "run_accession,fastq_ftp,fastq_md5,fastq_bytes,library_layout,read_count,base_count,instrument_platform"
 
 
-def file_report(run, timeout=60):
+RUN_RE = re.compile(r"^[SED]RR[0-9A-Za-z]+$")      # the run becomes part of file names and a URL query: letters and digits only (real runs are SRR/ERR/DRR + digits; the tests use SRRC, SRRBIG, ...)
+EXIT_NO_PAIRED = 4       # ENA answered and has no paired FASTQ (or no record) for the run: the SRA Toolkit is the way
+EXIT_UNREACHABLE = 5     # ENA could not be asked or kept failing (429/5xx/connection) after the lookup's retries: a transient failure, not a fact about the run
+
+
+class NoRecord(ValueError):
+    """ENA answered, and has no read_run record for the run."""
+
+
+def file_report(run, timeout=60, retries=None):
+    """The ENA portal file report for `run`, with bounded retry/backoff (honouring Retry-After). Raises NoRecord (a fact), ncbi_client.PermanentError (HTTP 4xx) or ncbi_client.TransientError."""
+    if not RUN_RE.match(run or ""):
+        raise ncbi_client.PermanentError(f"{run!r} is not a run accession (SRR/ERR/DRR followed by letters or digits only)")
     query = urllib.parse.urlencode({"accession": run, "result": "read_run", "fields": FIELDS, "format": "tsv"})
-    with urllib.request.urlopen(f"{PORTAL}?{query}", timeout=timeout) as response:
-        lines = response.read().decode("utf-8").strip().splitlines()
+    retries = retries if retries is not None else max(1, int(os.environ.get("ENA_LOOKUP_RETRIES", "4") or 4))
+    sleep = (lambda _s: None) if RETRY_DELAY_SECONDS == 0 else time.sleep
+    text = ncbi_client.fetch(urllib.request.Request(f"{PORTAL}?{query}", headers={"User-Agent": "PlasBench ENA lookup"}), timeout, retries, "ENA file report",
+                             parse=lambda b: b.decode("utf-8"), sleep=sleep)
+    lines = text.strip().splitlines()
     if len(lines) < 2:
-        raise ValueError(f"ENA has no read_run record for {run}")
+        raise NoRecord(f"ENA has no read_run record for {run}")
     header, values = lines[0].split("\t"), lines[1].split("\t")
     return dict(zip(header, values))
+
+
+def write_json_atomic(path, data):
+    """JSON to `path` through a temp file in the same folder and os.replace, so a crash never leaves a truncated file under the final name."""
+    tmp = f"{path}.{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=2)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp, path)
 
 
 def download(url, path, expected_md5, expected_bytes=None, budget=None, progress=None, scratch_dir=None, retries=5):
@@ -114,6 +141,8 @@ def main():
     ap.add_argument("--study", default=os.environ.get("PLASBENCH_STUDY", ""), help="the study's name (the scratch folder is ~/.plasbench/downloads/<study>)")
     ap.add_argument("--sample", default="", help="the sample the run belongs to (shown in the progress file)")
     args = ap.parse_args()
+    if not RUN_RE.match(args.run):
+        ap.error(f"--run {args.run!r} is not a run accession (SRR/ERR/DRR followed by letters or digits only)")
     lookup = args.size_only or args.plan
     if not lookup and not args.out_dir:
         ap.error("--out-dir is required unless --size-only is given")
@@ -127,7 +156,11 @@ def main():
         if lookup:
             sys.stderr.write(f"[fetch_ena_reads] size lookup failed for {args.run}: {net_explain(exc, 'ena', 'The ENA size lookup')}" + chr(10))
             raise SystemExit(3)
-        raise SystemExit(f"ERROR: ENA lookup failed for {args.run}: {net_explain(exc, 'ena', 'The ENA lookup')}")
+        if isinstance(exc, (NoRecord, ncbi_client.PermanentError)):      # a fact about the run, not a network problem
+            sys.stderr.write(f"ERROR: ENA has no usable record for {args.run}: {exc}" + chr(10))
+            raise SystemExit(EXIT_NO_PAIRED)
+        sys.stderr.write(f"ERROR: ENA lookup failed for {args.run} (transient, after retries): {net_explain(exc, 'ena', 'The ENA lookup')}" + chr(10))
+        raise SystemExit(EXIT_UNREACHABLE)
     if lookup:
         sizes = [x for x in (report.get("fastq_bytes") or "").split(";") if x.strip()]
         if not sizes or not all(x.strip().isdigit() for x in sizes):
@@ -151,7 +184,7 @@ def main():
              if u.endswith("_1.fastq.gz") or u.endswith("_2.fastq.gz")]
     if report.get("library_layout") != "PAIRED" or len(pairs) != 2:
         sys.stderr.write(f"ERROR: {args.run} is not a paired run with _1/_2 FASTQ in ENA (layout {report.get('library_layout')}, files {len(urls)})" + chr(10))
-        raise SystemExit(4)    # 4 = ENA has no usable paired FASTQ for this run (stage 1 then uses the SRA Toolkit)
+        raise SystemExit(EXIT_NO_PAIRED)    # 4 = ENA has no usable paired FASTQ for this run (stage 1 then uses the SRA Toolkit); 5 = ENA could not be asked
     os.makedirs(args.out_dir, exist_ok=True)
     pairs = sorted(pairs)
     dplan = make_plan(args, report, pairs)
@@ -166,7 +199,10 @@ def main():
 
     budget = ena_download.Budget(memo_path=os.environ.get("ENA_BUDGET_FILE") or None)
     if os.environ.get("ENA_BUDGET_SHARE"):          # this process is one of several parallel downloads: it gets its share of the total budget
-        budget.limit = max(1, min(budget.limit, int(os.environ["ENA_BUDGET_SHARE"])))
+        try:
+            budget.limit = max(1, min(budget.limit, int(os.environ["ENA_BUDGET_SHARE"])))
+        except ValueError:
+            ena_download.log(f"ENA_BUDGET_SHARE={os.environ['ENA_BUDGET_SHARE']!r} is not a whole number: ignored, using the full budget of {budget.limit}")
     progress = ena_download.Progress(args.run)
     ena_download.log(f"{args.run}: {len(pairs)} files, {ena_download.human_bytes(total_bytes)}, at most {budget.limit} connections in total"
                      + (f" ({ena_download.settings()['per_file']} per file)" if ena_download.settings()["per_file"] else ""))
@@ -228,8 +264,15 @@ def main():
         ena_download.log(f"{name}: kept the first {info['records']} read pairs ({ena_download.human_bytes(os.path.getsize(cap_tmp))} compressed) from a {ena_download.human_bytes(length)} prefix")
         return info
 
+    prov_path = os.path.join(args.out_dir, f"{args.run}.ena_provenance.json")
+
     def finish_capped(infos):
         depth_cap.check_pair(infos[0], infos[1], dplan["target_pairs"])
+        files = [{"url": i["url"], "remote_md5": i["remote_md5"], "remote_bytes": i["remote_bytes"], "bytes_fetched": i["prefix_bytes"], "records": i["records"],
+                  "first_read": i["first_name"], "last_read": i["last_name"], "path": i["name"], "prefix": True} for i in infos]
+        # The provenance goes down FIRST (atomically, marked incomplete): a crash between the two moves leaves a record that says "capped, not finished", which
+        # depth_cap.decide() answers with a refetch, instead of one reads file with no record that the other is a truncated prefix.
+        write_json_atomic(prov_path, {"run": args.run, "source": "ENA", "complete": False, "files": files, "read_depth_cap": capped_record(dplan, files)})
         for info in infos:
             progress.set_state(info["name"], "moving")
             download_scratch.move_into_place(info["cap_tmp"], os.path.join(args.out_dir, info["name"]))
@@ -239,8 +282,7 @@ def main():
                 except OSError:
                     pass
             progress.set_state(info["name"], "done")
-        return [{"url": i["url"], "remote_md5": i["remote_md5"], "remote_bytes": i["remote_bytes"], "bytes_fetched": i["prefix_bytes"], "records": i["records"],
-                 "first_read": i["first_name"], "last_read": i["last_name"], "path": i["name"], "prefix": True} for i in infos]
+        return files
 
     # Both files go at once and share the budget; the first failure is raised after the other transfer finishes or fails.
     ok = False
@@ -264,8 +306,8 @@ def main():
                               "peak_connections": budget.peak, "connection_budget": budget.limit}
     sys.stderr.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {args.run}: done, {ena_download.human_bytes(progress.received)} received in {ena_download.human_duration(seconds)} "
                      f"({progress.received / max(seconds, 1e-6) / 1e6:.1f} MB/s), {progress.retries} chunk retries, {ena_download.human_bytes(progress.resumed_bytes)} resumed from an earlier attempt" + chr(10))
-    with open(os.path.join(args.out_dir, f"{args.run}.ena_provenance.json"), "w", encoding="utf-8") as handle:
-        json.dump(provenance, handle, indent=2)
+    provenance["complete"] = True
+    write_json_atomic(prov_path, provenance)
 
 
 if __name__ == "__main__":

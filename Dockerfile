@@ -35,6 +35,8 @@ RUN micromamba create -y -n mobsuite -c conda-forge -c bioconda \
       "blast>=2.9.0,<2.16.0" "mash>=2.0" \
     && micromamba clean --all --yes
 USER root
+# GNU time (/usr/bin/time) measures each tool's peak memory (scripts/04_run_tools.sh); the micromamba base image may not ship it.
+RUN if [ ! -x /usr/bin/time ]; then apt-get update && apt-get install -y --no-install-recommends time && rm -rf /var/lib/apt/lists/*; fi
 RUN mkdir -p /opt/plasbench-bin \
  && for cmd in mob_recon mob_typer mob_cluster mob_init; do \
       { echo '#!/bin/sh'; echo 'PATH=/opt/conda/envs/mobsuite/bin:$PATH'; echo 'export PATH'; echo "exec /opt/conda/envs/mobsuite/bin/$cmd \"\$@\""; } > "/opt/plasbench-bin/$cmd"; \
@@ -58,13 +60,13 @@ USER $MAMBA_USER
 # its snakefiles is commented out, so it runs entirely inside this environment
 # and creates none at run time. The commit is pinned so the image is reproducible.
 ARG GPLAS2_COMMIT=00cf37bec5e44b05ee30c8a4c99e987abbbb4c4f
-# Optional: --build-arg GPLAS2_SHA256=<sha256 of the archive> makes the build fail on a different archive (config/download_checksums.tsv records that none is verified offline yet).
-ARG GPLAS2_SHA256=
+# The archive's SHA-256 (the gplas2 row of config/download_checksums.tsv); the build fails on a different archive. test/test_download_checksum_registry.py keeps the two equal.
+ARG GPLAS2_SHA256=9654948c7e338f9ad22ec749c7d4f7761712404f142104535ad52101cde6c0f1
 USER root
 RUN /opt/conda/envs/plasbench/bin/curl -sSL --retry 8 --retry-all-errors --retry-delay 5 \
       -o /tmp/gplas2.tar.gz \
       "https://gitlab.com/mmb-umcu/gplas2/-/archive/$GPLAS2_COMMIT/gplas2-$GPLAS2_COMMIT.tar.gz" \
- && if [ -n "$GPLAS2_SHA256" ]; then echo "$GPLAS2_SHA256  /tmp/gplas2.tar.gz" | sha256sum -c -; fi \
+ && test -n "$GPLAS2_SHA256" && echo "$GPLAS2_SHA256  /tmp/gplas2.tar.gz" | sha256sum -c - \
  && mkdir -p /opt/gplas2 \
  && tar -xzf /tmp/gplas2.tar.gz -C /opt/gplas2 --strip-components=1 \
  && rm -f /tmp/gplas2.tar.gz \

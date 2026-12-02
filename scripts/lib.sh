@@ -218,31 +218,85 @@ slow_step_note() {   # slow_step_note DESCRIPTION ELAPSED TYPICAL
     run_event slow_step "what=$what" "elapsed=$elapsed" "typical=$typical" "factor=${STEP_SLOW_FACTOR:-3}"
 }
 
+# ---- portable file helpers (GNU coreutils, BSD/macOS and busybox differ) ------------------------------------------------------------
+# pb_file_size FILE: size in bytes (0 when unreadable). pb_file_mtime FILE: modification time, epoch seconds (empty when unknown).
+pb_file_size() { stat -c %s "$1" 2>/dev/null || stat -f %z "$1" 2>/dev/null || wc -c < "$1" 2>/dev/null | tr -d '[:space:]' || echo 0; }
+pb_file_mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || true; }
+# pb_file_sig FILE: "size:mtime", the cheap identity used by the reuse fingerprints ("unknown" when neither stat flavour works).
+pb_file_sig() {
+    local sig
+    sig="$(stat -c '%s:%Y' "$1" 2>/dev/null || stat -f '%z:%m' "$1" 2>/dev/null)" || sig=""
+    printf '%s' "${sig:-unknown}"
+}
+# pb_realpath PATH: the resolved path (readlink -f is GNU only: macOS lacks it), else the path itself.
+pb_realpath() {
+    local p="$1" r
+    r="$(readlink -f "$p" 2>/dev/null)" && [[ -n "$r" ]] && { printf '%s' "$r"; return; }
+    r="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$p" 2>/dev/null)" && [[ -n "$r" ]] && { printf '%s' "$r"; return; }
+    printf '%s' "$p"
+}
+# pb_sha256 FILE: the SHA-256 hex digest (sha256sum, else python3); empty with a non-zero status when none exists.
+pb_sha256() {
+    if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
+    else python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$1"
+    fi
+}
+
+# ---- database folders: a finished download is marked, a half-written one is not ----------------------------------------------------
+# The database installers (env/download_*_db.sh) fetch into <dir>.partial (or a *.partial folder beside it), move it into place only when the download finished and
+# then write this marker. db_dir_complete is true for a marked folder, and for a folder with content but no marker (a database installed by an earlier release or by
+# hand), so existing installs keep working; an empty folder is never complete.
+PB_DB_MARKER=".plasbench_db_complete"
+db_dir_complete() { [[ -d "$1" ]] && { [[ -e "$1/$PB_DB_MARKER" ]] || [[ -n "$(ls -A "$1" 2>/dev/null)" ]]; }; }
+db_mark_complete() { date -u +%Y-%m-%dT%H:%M:%SZ > "$1/$PB_DB_MARKER"; }
+
+# The one list of built-in tools, in the order stage 4 writes tool_status.tsv. Stage 4 (missing-tool notice, no-contigs skip, status merge, "tools wanted" check) and
+# stage 8 loop over this instead of keeping their own copies. A tool's run flag is RUN_<TOOL upper-case>.
+# shellcheck disable=SC2034  # read by the stage scripts that source this file
+PLASBENCH_TOOLS=(mob_recon gplas2_mob platon plasmidspades gplas2_external genomad plasme rfplasmid plasmidhunter plasmer plascope plasmidec plasgraph2 baseline_coverage baseline_reference plsmd baseline_replicon plasbin_flow)
+# The long-read and hybrid tools of stage 7.
+# shellcheck disable=SC2034
+PLASBENCH_LONG_TOOLS=(flye_mob_recon plassembler hybracter_long hybracter_hybrid trycycler_mob_recon)
+# The tools an operational (reads-only) reconstruction may name: real reconstruction tools, not baselines, and not those that need a reference or an external output.
+# shellcheck disable=SC2034
+PLASBENCH_OPERATIONAL_TOOLS=(mob_recon platon plasmidspades gplas2_mob gplas2_external genomad plasme plasgraph2 rfplasmid plasmidhunter plasmer plascope plasmidec)
+
 # awake_timeout SECONDS COMMAND...: like `timeout`, but the limit counts time the computer was awake (exit 124 at the limit). A wall-clock `timeout` kills a tool for the time the
 # computer slept (TOOL_TIMEOUT_SECONDS would score a tool as failed because the lid was closed). The command's own exit code is passed through.
 awake_timeout() {
     local limit="$1"; shift
-    local pid rc=0 started now prev asleep=0 gsize gsize_seen="" min_gap="${SUSPEND_MIN_SECONDS:-60}"
+    local pid rc=0 started now prev asleep=0 gsize gsize_seen="" min_gap="${SUSPEND_MIN_SECONDS:-60}" grace="${AWAKE_TIMEOUT_KILL_GRACE:-10}" pgid_mode=0
     started="$(_pb_now)"; prev="$started"
-    "$@" & pid=$!
+    # The command runs in its OWN process group (setsid), so the limit reaches everything it started (a tool's workers, a container client, `bash -c` wrappers), not
+    # only its direct children, and a stuck grandchild cannot keep the wait open. Where setsid is missing (or the command is a shell function) the command runs as before and only its tree is signalled.
+    if command -v setsid >/dev/null 2>&1 && [[ "$(type -t "$1" 2>/dev/null)" == "file" ]]; then pgid_mode=1; setsid "$@" & pid=$!; else "$@" & pid=$!; fi
     while kill -0 "$pid" 2>/dev/null; do
         sleep 1
         now="$(_pb_now)"
         if [[ "$min_gap" =~ ^[0-9]+$ && $(( now - prev )) -gt $(( min_gap + 1 )) ]]; then _pb_note_suspend "$(( prev + 1 ))" "$now"; fi
         prev="$now"
-        gsize="$(stat -c %s "${RESULTS_DIR:-/nonexistent}/.suspend_gaps" 2>/dev/null || stat -f %z "${RESULTS_DIR:-/nonexistent}/.suspend_gaps" 2>/dev/null || echo 0)"
+        gsize="$(pb_file_size "${RESULTS_DIR:-/nonexistent}/.suspend_gaps" 2>/dev/null || echo 0)"
         if [[ "$gsize" != "$gsize_seen" ]]; then asleep="$(_pb_suspended_between "$started" "$now")"; gsize_seen="$gsize"; fi
         if (( now - started - asleep >= limit )); then
             asleep="$(_pb_suspended_between "$started" "$now")"      # look once more before killing anything: the sentinel may have just recorded a sleep
             (( now - started - asleep >= limit )) || continue
-            pkill -TERM -P "$pid" 2>/dev/null || true
-            kill -TERM "$pid" 2>/dev/null || true
+            _pb_signal_tree "$pid" "$pgid_mode" TERM
+            local waited=0
+            while kill -0 "$pid" 2>/dev/null && (( waited < grace )); do sleep 1; waited=$(( waited + 1 )); done
+            if kill -0 "$pid" 2>/dev/null; then _pb_signal_tree "$pid" "$pgid_mode" KILL; fi
             wait "$pid" 2>/dev/null || true
             return 124
         fi
     done
     wait "$pid" || rc=$?
     return "$rc"
+}
+# _pb_signal_tree PID GROUP_MODE SIGNAL: signal the whole process group (setsid made PID its leader) or, without one, PID and its direct children.
+_pb_signal_tree() {
+    local pid="$1" group="$2" sig="$3"
+    if [[ "$group" == "1" ]]; then kill "-$sig" -- "-$pid" 2>/dev/null || true; fi
+    pkill "-$sig" -P "$pid" 2>/dev/null || true
+    kill "-$sig" "$pid" 2>/dev/null || true
 }
 
 # ---- computer sleep (suspend): time the computer was asleep is not time the step took -------------------------------------------------
@@ -630,8 +684,11 @@ _lock_guard_leave() {
     return 0
 }
 
+# pb_hostname: this computer's name, the same one python/run_lock_host.py reads with gethostname() (empty when it cannot be read, which keeps the
+# same-computer rules). uname, not $HOSTNAME: a scheduler can export the submitting computer's HOSTNAME into a job.
+pb_hostname() { [[ -n "${_PB_HOSTNAME+x}" ]] || _PB_HOSTNAME="$(uname -n 2>/dev/null || true)"; printf '%s' "$_PB_HOSTNAME"; }
 acquire_run_lock() {
-    local what="$1" lock="${RESULTS_DIR:?}/.run.lock" holder_pid holder_pgid holder_start holder_what my_pgid hb_age stale_after
+    local what="$1" lock="${RESULTS_DIR:?}/.run.lock" holder_pid holder_pgid holder_start holder_what my_pgid hb_age stale_after holder_host my_host verdict vrc
     mkdir -p "$RESULTS_DIR"
     if [[ -n "${PLASBENCH_LOCK_PID:-}" && -f "$lock" ]] && grep -qx "pid=$PLASBENCH_LOCK_PID" "$lock" && _pid_alive "$PLASBENCH_LOCK_PID"; then
         return 0
@@ -646,22 +703,37 @@ acquire_run_lock() {
         hb_age="$(_lock_file_age "$lock.heartbeat")"
         stale_after="${PLASBENCH_LOCK_STALE_SECONDS:-60}"
         [[ "$stale_after" =~ ^[0-9]+$ ]] || stale_after=60
-        if [[ "$holder_pid" != "$$" ]] && _pid_alive "$holder_pid" && [[ -n "$hb_age" ]] && (( hb_age > stale_after )); then
-            warn "the run lock in $RESULTS_DIR names pid $holder_pid, which is alive, but its heartbeat is ${hb_age} s old (limit ${stale_after} s): treating the lock as stale (the pid was probably reused by another program, or that run has been stopped)."
-        elif [[ "$holder_pid" != "$$" ]] && _pid_alive "$holder_pid"; then
-            _lock_guard_leave
-            die "another PlasBench run is already using $RESULTS_DIR (pid $holder_pid, ${holder_what:-unknown stage}, started ${holder_start:-unknown}). Wait for it, stop it, or give this run its own results folder (--results-dir or --study)."
+        holder_host="$(sed -n 's/^host=//p' "$lock" | head -1)"
+        my_host="$(pb_hostname)"
+        if [[ -n "$holder_host" && -n "$my_host" && "$holder_host" != "$my_host" ]]; then
+            # another computer: its pid means nothing here, only the heartbeat decides (limit PLASBENCH_LOCK_STALE_SECONDS, default 600)
+            vrc=0
+            verdict="$(python3 -I "${PROJECT_ROOT:?}/python/run_lock_host.py" "$RESULTS_DIR")" || vrc=$?
+            if [[ "$vrc" -ne 1 && "$vrc" -ne 3 ]]; then
+                _lock_guard_leave
+                die "another PlasBench run holds $RESULTS_DIR from another computer: $(printf '%s' "$verdict" | cut -f2). Wait for it, or give this run its own results folder."
+            fi
+            warn "removing a stale run lock in $RESULTS_DIR: $(printf '%s' "$verdict" | cut -f2)"
+            rm -f "$lock" "$lock.heartbeat"
+        else
+            if [[ "$holder_pid" != "$$" ]] && _pid_alive "$holder_pid" && [[ -n "$hb_age" ]] && (( hb_age > stale_after )); then
+                warn "the run lock in $RESULTS_DIR names pid $holder_pid, which is alive, but its heartbeat is ${hb_age} s old (limit ${stale_after} s): treating the lock as stale (the pid was probably reused by another program, or that run has been stopped)."
+            elif [[ "$holder_pid" != "$$" ]] && _pid_alive "$holder_pid"; then
+                _lock_guard_leave
+                die "another PlasBench run is already using $RESULTS_DIR (pid $holder_pid, ${holder_what:-unknown stage}, started ${holder_start:-unknown}). Wait for it, stop it, or give this run its own results folder (--results-dir or --study)."
+            fi
+            if _pgroup_alive "$holder_pgid" "$$"; then
+                _lock_guard_leave
+                die "a previous run in $RESULTS_DIR (pid ${holder_pid:-?}) is gone, but processes of its process group $holder_pgid are still running (a killed run leaves its tools behind). Stop them first (kill -- -$holder_pgid), then start again."
+            fi
+            warn "removing a stale run lock in $RESULTS_DIR (pid ${holder_pid:-unknown}, ${holder_what:-unknown stage}, started ${holder_start:-unknown}): that run is no longer alive."
+            rm -f "$lock" "$lock.heartbeat"
         fi
-        if _pgroup_alive "$holder_pgid" "$$"; then
-            _lock_guard_leave
-            die "a previous run in $RESULTS_DIR (pid ${holder_pid:-?}) is gone, but processes of its process group $holder_pgid are still running (a killed run leaves its tools behind). Stop them first (kill -- -$holder_pgid), then start again."
-        fi
-        warn "removing a stale run lock in $RESULTS_DIR (pid ${holder_pid:-unknown}, ${holder_what:-unknown stage}, started ${holder_start:-unknown}): that run is no longer alive."
-        rm -f "$lock" "$lock.heartbeat"
     fi
     my_pgid="$(ps -o pgid= -p "$$" 2>/dev/null | tr -d ' ' || true)"
     [[ "$my_pgid" == "$$" || ( -n "$my_pgid" && "${PLASBENCH_JOB_GROUP:-}" == "1" ) ]] || my_pgid=""
-    if ! ( set -o noclobber; printf 'pid=%s\npgid=%s\nstarted=%s\nwhat=%s\n' "$$" "$my_pgid" "$(date '+%Y-%m-%d %H:%M:%S')" "$what" > "$lock" ) 2>/dev/null; then
+    if ! ( set -o noclobber; printf 'pid=%s\npgid=%s\nstarted=%s\nwhat=%s\nhost=%s\njob=%s\n' "$$" "$my_pgid" "$(date '+%Y-%m-%d %H:%M:%S')" "$what" \
+            "$(pb_hostname)" "${SLURM_JOB_ID:-${PBS_JOBID:-${JOB_ID:-}}}${SLURM_ARRAY_TASK_ID:+_$SLURM_ARRAY_TASK_ID}" > "$lock" ) 2>/dev/null; then
         _lock_guard_leave
         die "another PlasBench run took the lock on $RESULTS_DIR at the same moment ($(sed -n 's/^pid=//p' "$lock" 2>/dev/null | head -1)); start again when it has finished."
     fi
@@ -677,7 +749,7 @@ release_run_lock() {
     return 0
 }
 
-# tool_timeout_notice: said once at the start of stage 4. No tool time limit is the confirmed default (a limit can score a slow tool zero), so a wedged tool can hold
+# tool_timeout_notice: said once at the start of stage 4 when the owner-decided default limit (172800 s) has been turned off with an empty TOOL_TIMEOUT_SECONDS (a limit can score a slow tool zero), so a wedged tool can hold
 # a run for ever; this tells the user, and names the opt-in (AU-010). Silent when a limit is set.
 tool_timeout_notice() {
     [[ -n "${TOOL_TIMEOUT_SECONDS:-}" ]] && return 0
@@ -686,14 +758,24 @@ tool_timeout_notice() {
 
 # stage_timing_begin STAGE: record how long this stage script ran into RESULTS_DIR/stage_timing.tsv when it ends (one row per stage, the latest run
 # replaces the earlier one), including a stage that failed (audit AU-033).
+# disk_usage_note POINT: one row of results/disk_usage.tsv (python/disk_usage_record.py): the allocated size of the results, data and temporary folders at the start or
+# end of this stage. Never stops a run; RECORD_DISK_USAGE=0 turns it off.
+disk_usage_note() {
+    [[ "${RECORD_DISK_USAGE:-1}" == "1" && -n "${_STAGE_TIMING_ID:-}" && -d "${RESULTS_DIR:-/nonexistent}" ]] || return 0
+    python3 -I "${PROJECT_ROOT:-.}/python/disk_usage_record.py" --stage "$_STAGE_TIMING_ID" --point "$1" --results-dir "$RESULTS_DIR" \
+        --data-dir "${DATA_DIR:-}" --tmp-dir "${TMP_DIR:-}" < /dev/null 2>/dev/null || true
+}
+
 stage_timing_begin() {
     _STAGE_TIMING_ID="$1"; _STAGE_TIMING_START="$(date +%s)"
+    disk_usage_note start
     on_exit_add record_stage_timing
     run_event stage_start "${SAMPLE_SHEET:+sheet=$(basename "$SAMPLE_SHEET")}" "$(sys_stats "${RESULTS_DIR:-.}" | sed 's/^/system=/')"
 }
 
 record_stage_timing() {
     [[ -n "${_STAGE_TIMING_ID:-}" && -d "${RESULTS_DIR:-/nonexistent}" ]] || return 0
+    disk_usage_note end
     local _asleep; _asleep="$(_pb_suspended_between "$_STAGE_TIMING_START" "$(date +%s)")"
     run_event stage_end "seconds=$(( $(date +%s) - _STAGE_TIMING_START ))" "awake_seconds=$(( $(date +%s) - _STAGE_TIMING_START - _asleep ))" "suspended_seconds=$_asleep" "exit=${_PLASBENCH_EXIT_RC:-}"
     local file="$RESULTS_DIR/stage_timing.tsv" tmp end
@@ -812,6 +894,7 @@ read_samples() {
     local sheet="$1"
     # skip header (first non-comment line), comments, blanks
     awk -F'\t' '
+        { sub(/\r$/, "") }      # a sheet saved on Windows ends its lines with CR: it must not become part of the last field
         /^[[:space:]]*#/ {next}
         /^[[:space:]]*$/ {next}
         {
@@ -829,12 +912,14 @@ validate_sample_sheet() {
     local sheet="$1"
     [[ -f "$sheet" ]] || die "sample sheet not found: $sheet"
     awk -F'\t' '
+        { sub(/\r$/, "") }      # CR from a Windows-saved sheet (read_samples strips it too)
         /^[[:space:]]*#/ {next}
         /^[[:space:]]*$/ {next}
         !seen_header {seen_header=1; next}
         {data_rows++}
-        NF < 3 || $1 == "" || $2 == "" || $3 == "" {
-            print "ERROR: invalid sample-sheet row " NR "; expected sample_id, assembly_accession, sra_run" > "/dev/stderr"
+        # The assembly accession may be empty: a reads-only ("operational") row has none, and read_samples turns it into NA.
+        NF < 3 || $1 == "" || $3 == "" {
+            print "ERROR: invalid sample-sheet row " NR "; expected sample_id, assembly_accession (may be empty for a reads-only row), sra_run" > "/dev/stderr"
             bad=1; next
         }
         $1 !~ /^[A-Za-z0-9][A-Za-z0-9._-]*$/ {
@@ -1153,13 +1238,30 @@ require_internet() {
 }
 
 # download_pin LABEL URL: print the SHA-256 that config/download_checksums.tsv (override: PLASBENCH_DOWNLOAD_CHECKSUMS) pins for LABEL, or nothing.
-# A registry row applies to its own URL only (a custom URL gets no pin); a row with an empty url applies to any URL. Rows with status other than
-# "pinned", or a sha256 that is not 64 hex characters, give no pin (AU-026).
+# A registry row applies to its own file only. A Zenodo URL is identified by record id + file name, so ?download=1, the /record/ and /records/ forms, the
+# /api/records/ID/files/NAME/content form and a trailing slash all match; any other URL must match after its query string is dropped. A custom URL for
+# another file gets no pin. A row with an empty url applies to any URL. Rows with status other than "pinned", or a sha256 that is not 64 hex
+# characters, give no pin (AU-026).
 download_pin() {
     local label="$1" url="${2:-}" registry="${PLASBENCH_DOWNLOAD_CHECKSUMS:-${PROJECT_ROOT:-.}/config/download_checksums.tsv}"
     [[ -f "$registry" ]] || return 0
     awk -F'\t' -v label="$label" -v url="$url" '
-        NR > 1 && $1 == label && $5 == "pinned" && length($3) == 64 && $3 ~ /^[0-9A-Fa-f]+$/ && ($2 == "" || $2 == url) { print tolower($3); exit }' "$registry"
+        function norm(u,   m) {
+            sub(/[?#].*$/, "", u); sub(/\/+$/, "", u); sub(/\/content$/, "", u)
+            if (u ~ /^https?:\/\/(www\.)?zenodo\.org\/(api\/)?records?\/[0-9]+\/files\/[^\/]+$/) {
+                m = u; sub(/^.*\/records?\//, "", m); sub(/\/files\//, "/", m)
+                return "zenodo:" m
+            }
+            return u
+        }
+        NR > 1 && $1 == label && $5 == "pinned" && length($3) == 64 && $3 ~ /^[0-9A-Fa-f]+$/ && ($2 == "" || norm($2) == norm(url)) { print tolower($3); exit }' "$registry"
+}
+
+# download_pin_url LABEL: print the URL config/download_checksums.tsv pins for LABEL (the file download_pin will verify), or nothing.
+download_pin_url() {
+    local label="$1" registry="${PLASBENCH_DOWNLOAD_CHECKSUMS:-${PROJECT_ROOT:-.}/config/download_checksums.tsv}"
+    [[ -f "$registry" ]] || return 0
+    awk -F'\t' -v label="$label" 'NR > 1 && $1 == label && $5 == "pinned" && length($3) == 64 && $2 != "" { print $2; exit }' "$registry"
 }
 
 # verify_or_record_download FILE URL LABEL [EXPECTED_SHA256] [PROVENANCE_FILE]
@@ -1209,12 +1311,12 @@ resumable_download() {
         want="$(curl -sSIL --max-time 30 "$url" 2>/dev/null | tr -d '\r' \
                 | awk 'tolower($1)=="content-length:"{n=$2} END{print n}')" || want=""
     fi
-    if [[ -s "$dest" ]] && { [[ -z "$want" ]] || [[ "$(stat -c %s "$dest")" == "$want" ]]; }; then
+    if [[ -s "$dest" ]] && { [[ -z "$want" ]] || [[ "$(pb_file_size "$dest")" == "$want" ]]; }; then
         log "  already downloaded: $dest"; return 0
     fi
     for (( attempt = 1; attempt <= max; attempt++ )); do
         wait_online "$host" || { warn "still offline after ${PLASBENCH_OFFLINE_MAX_MINUTES:-120} min; the partial file is kept: $part"; return 1; }
-        got="$( [[ -f "$part" ]] && stat -c %s "$part" || echo 0)"
+        got="$( [[ -f "$part" ]] && pb_file_size "$part" || echo 0)"
         if [[ -n "$want" && "$got" -gt "$want" ]]; then
             warn "  partial file is larger than the source ($got > $want bytes); starting it again"
             rm -f "$part"; got=0
@@ -1226,7 +1328,7 @@ resumable_download() {
         fi
         if curl -fL -C - --connect-timeout 30 --speed-limit 1024 --speed-time 120 \
                -o "$part" "$url"; then
-            got="$(stat -c %s "$part")"
+            got="$(pb_file_size "$part")"
             if [[ -z "$want" || "$got" == "$want" ]]; then
                 mv -f "$part" "$dest"
                 log "  download complete: $dest ($(( got / 1048576 )) MB)"
@@ -1238,7 +1340,7 @@ resumable_download() {
             # 33 = the server refused the range (a stale partial file): start over once.
             [[ "$rc" -eq 33 ]] && { warn "  server could not resume this file; starting it again"; rm -f "$part"; }
             local wait=$(( attempt * 15 )); (( wait > 300 )) && wait=300
-            warn "  download interrupted (curl exit $rc); keeping $(( $( [[ -f "$part" ]] && stat -c %s "$part" || echo 0) / 1048576 )) MB, retrying in ${wait}s"
+            warn "  download interrupted (curl exit $rc); keeping $(( $( [[ -f "$part" ]] && pb_file_size "$part" || echo 0) / 1048576 )) MB, retrying in ${wait}s"
             sleep "${PLASBENCH_RETRY_SLEEP:-$wait}"
         fi
     done

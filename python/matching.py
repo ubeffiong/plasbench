@@ -22,6 +22,8 @@ ids, so results are reproducible run to run.
 Standard library only.
 """
 
+import math
+
 INF = float("inf")
 
 
@@ -73,9 +75,15 @@ def max_weight_matching(weights, rows, cols):
 
     weights: {(row_id, col_id): weight}; missing pairs weigh 0.
     rows, cols: the candidate ids, in the order that decides ties.
+    Raises ValueError for a NaN or infinite weight.
     Returns [(row_id, col_id, weight)] for matched pairs with weight > 0, in column
     order (the order the square solver produced them, which callers write out).
     """
+    # A NaN weight compares false with everything (it would silently drop the edge), and an infinite one turns the cost
+    # matrix into NaN: both are caller bugs, so refuse them instead of returning a wrong matching.
+    for edge, w in weights.items():
+        if not math.isfinite(w):
+            raise ValueError(f"matching weight for {edge!r} is not finite ({w!r})")
     # Rows and columns with a positive edge, found in one pass over the edges (hash sets,
     # O(edges)) rather than by probing every row x column pair (O(rows x columns)).
     # Order is kept from `rows` / `cols`, so ties resolve exactly as before.

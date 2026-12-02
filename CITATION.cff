@@ -1,10 +1,12 @@
 cff-version: 1.2.0
 message: "If you use PlasBench, please cite the software release and its benchmark cohort."
-title: "PlasBench: A Reproducible, Evidence-Calibrated Benchmarking Framework for Plasmid Reconstruction Tools"
+title: "PlasBench: A Benchmarking Framework for Plasmid Reconstruction Tools"
 authors:
   - family-names: "Effiong"
     given-names: "Ubokobong"
 license: "GPL-3.0-only"
 repository-code: "https://github.com/ubeffiong/plasbench"
+# The Zenodo concept DOI always resolves to the latest archived release; each release also has its own version DOI on that record.
+doi: "10.5281/zenodo.22549345"
 version: "0.5.8"
 date-released: "2026-11-27"

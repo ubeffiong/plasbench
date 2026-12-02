@@ -75,6 +75,8 @@ def docker(exe, args, timeout=900):
 def main():
     if not sys.platform.startswith("linux"):
         na("not Linux (nothing is started on other systems)")
+    if os.environ.get("PLASBENCH_E2E_DOCKER") == "0":
+        na("PLASBENCH_E2E_DOCKER=0 (CI runs it on one Python version)")
     if not (os.environ.get("CI") or os.environ.get("PLASBENCH_E2E_DOCKER") == "1"):
         na("neither CI nor PLASBENCH_E2E_DOCKER=1 is set")
     exe = shutil.which("docker")

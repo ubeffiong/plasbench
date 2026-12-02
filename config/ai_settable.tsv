@@ -46,6 +46,7 @@ RUN_PLSMD	flag	0|1	plsMD	low
 RUN_BIN_AGREEMENT	flag	0|1	Evaluation additions learned from PlasEval, plsMD and GAEMR	low
 RUN_CANDIDATE_MULTIPLICITY	flag	0|1	RUN_CANDIDATE_MULTIPLICITY  account for EVERY predicted record: per tr	low
 RUN_REFERENCE_EVIDENCE_AUDIT	flag	0|1	per-isolate reference evidence audit	low
+RUN_EVIDENCE_ANALYSES	flag	0|1	evidence status, safeguard ablation and contig-clustering views	low
 RUN_RANKING_STABILITY	flag	0|1	leave-one-study/species-out ranking stability	low
 RUN_PLASEVAL_GATE	flag	0|1	run plaseval gate	low
 RUN_COPY_NUMBER	flag	0|1	run copy number	low
@@ -96,3 +97,4 @@ ISESCAN_SCOPE	choice	plasmids|all	ISEScan searches only the plasmids (default) o
 AUTO_PARALLEL	flag	0|1	Size isolates-at-a-time to this computer (threads divided; assembly only when memory allows)	medium
 ASSEMBLY_SLOT_GB	int	2..512	Memory one assembly is assumed to need when AUTO_PARALLEL decides how many run at once	medium
 PIPELINE_OVERLAP	flag	0|1	Start stage 2 for an isolate while stage 1 downloads the others (opt-in)	medium
+PLASBENCH_FAIL_ON_WARNINGS	flag	0|1	Exit 1 when a run finishes with failed tool runs	low

@@ -99,6 +99,19 @@ def main():
         assert baseline_text == without_text, "supplying --pred-scores without --pr-curve-out must not change scores.tsv's row at all"
         print("omitting --pred-scores (and passing it without --pr-curve-out/--pr-summary-out) reproduces the exact baseline row -> PASS")
 
+        # --- --min-contig-length reaches the candidates PAF too: every 50 bp candidate is below 60, so none of them aligns
+        # (the sweep used to ignore the option and still credit them with q1..q3's coverage).
+        summary2 = os.path.join(tmp, "summary_min.tsv")
+        subprocess.run([sys.executable, SCRIPT, "--truth", truth, "--paf", paf, "--pred-fasta", pred_fasta,
+                        "--sample", "s1", "--tool", "mltool", "--out", os.path.join(tmp, "o2.tsv"),
+                        "--pred-scores", pred_scores, "--pred-candidates-fasta", candidates_fasta,
+                        "--pred-candidates-paf", candidates_paf, "--min-contig-length", "60",
+                        "--pr-curve-out", os.path.join(tmp, "c2.tsv"), "--pr-summary-out", summary2], check=True)
+        with open(summary2, newline="", encoding="utf-8") as handle:
+            row = next(csv.DictReader(handle, delimiter="\t"))
+        assert row["pr_auc"] == "" or abs(float(row["pr_auc"]) - 19 / 24) > 1e-3, row
+        print("--min-contig-length is applied to the candidates PAF as well -> PASS")
+
     print("ALL PR CURVE SCORING TESTS PASSED")
 
 

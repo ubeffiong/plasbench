@@ -107,8 +107,9 @@ def main():
         ids = top_ids(html)
         check("top-level section ids are unique", len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1])
         check("far fewer top-level sections than the 73 the page had", len(ids) < 45, len(ids))
-        check("the containers are present", all(c in ids for c in ("leaderboard", "robustness", "scorecard", "bin-diagnostics", "cohort-qc", "health", "recommendations", "recommender-eval", "scores", "appendix-reference")))
-        check("every absorbed id is still an element id on the page", all(f"id='{o}'" in html or f'id="{o}"' in html for o in report_aliases.LEGACY_IDS))
+        composites = "id='scorecard'" in html   # the weighted scorecard is opt-in (REPORT_COMPOSITES=1); without it its container and the sections merged into it are absent
+        check("the containers are present", all(c in ids for c in ("leaderboard", "robustness") + (("scorecard",) if composites else ()) + ("bin-diagnostics", "cohort-qc", "health", "recommendations", "recommender-eval", "scores", "appendix-reference")))
+        check("every absorbed id is still an element id on the page", all(f"id='{o}'" in html or f'id="{o}"' in html for o, (container, _tab) in report_aliases.LEGACY_IDS.items() if composites or container != "scorecard"))
         check("no nested sections in the real page", html.count("<section") == html.count("</section>"))
 
     print()

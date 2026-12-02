@@ -32,12 +32,33 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from . import __version__
 from . import server_state, windowlife
+from . import roots as _roots
 from . import ai_help, cohort_info, fsutil, ghops, ghsignin, jobrunner, jobs_labels, loadcache, netgate, runfolders, runprogress, ui_help, ui_schema
 from .gitops import GitError   # a refused git action is the user's error (400), not the server's
 from .terminal import Terminal, TerminalError
 from .sessionlog import SessionLog, describe as describe_event
 
 TOKEN = secrets.token_urlsafe(24)
+NONCES: dict = {}                 # single-use, short-lived opening links: nonce -> expiry (the browser command line carries one of these, never TOKEN)
+NONCE_SECONDS = 60.0
+NONCE_LOCK = threading.Lock()
+
+
+def mint_nonce() -> str:
+    """A one-time key good for NONCE_SECONDS, for the address handed to a browser. Visiting `/?n=<nonce>` swaps it for the cookie and redirects to the page; it works once."""
+    now = time.time()
+    with NONCE_LOCK:
+        for k in [k for k, t in NONCES.items() if t < now]:
+            NONCES.pop(k, None)
+        n = secrets.token_urlsafe(18)
+        NONCES[n] = now + NONCE_SECONDS
+        return n
+
+
+def consume_nonce(n: str) -> bool:
+    with NONCE_LOCK:
+        t = NONCES.pop(n, None)
+    return bool(t) and t >= time.time()
 PAGE_FILE = Path(__file__).resolve().parent / "data" / "ui.html"
 WINDOWS = windowlife.Registry()   # window stability: the windows that pinged recently
 REOPEN_LIMIT = windowlife.RateLimit()   # /api/reopen helps at most once per 10 s
@@ -385,12 +406,14 @@ class Project:
             if key not in done and value is not None:
                 kept.append(f"export {key}={shlex.quote(str(value))}")
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="\n") as _fh:
+        tmp = path.with_name(path.name + f".{os.getpid()}.tmp")      # written whole, then renamed over the file: a crash never leaves a half-written settings file
+        with open(tmp, "w", encoding="utf-8", newline="\n") as _fh:
             _fh.write("\n".join(kept) + "\n")
         try:
-            os.chmod(path, 0o600)     # holds the NCBI key: owner only (a no-op on Windows, where the profile folder's ACL applies)
+            os.chmod(tmp, 0o600)     # holds the NCBI key: owner only (a no-op on Windows, where the profile folder's ACL applies)
         except OSError:
             pass
+        os.replace(tmp, path)
         return self.local_env()
 
     # -- your own isolates: sheet template, folder scan, staging, quick check (python/intake.py) -------------------------
@@ -472,7 +495,7 @@ class Project:
     def path_setting(self, key: str, default_rel: str) -> Path:
         value = self.setting(key, "")
         if key == "DATA_DIR":
-            value = os.environ.get("DATA_DIR") or self.local_env().get("PLASBENCH_DATA_DIR") or self.local_env().get("DATA_DIR") or ""
+            value = _roots.data_dir_value(os.environ, self.local_env())
         return Path(value).expanduser() if value else self.root / default_rel
 
     # -- tools ------------------------------------------------------------------------------------------------
@@ -597,79 +620,8 @@ class Project:
 
     # -- environment ------------------------------------------------------------------------------------------
     def env_checks(self) -> list[dict]:
-        from .cli import bash_command
-        checks = []
-
-        def add(id_, label, ok, detail, fix="", group="System", optional=False):
-            checks.append({"id": id_, "label": label, "ok": bool(ok), "detail": detail, "fix": fix, "group": group,
-                           "optional": optional})
-
-        add("python", "Python 3.9 or newer", sys.version_info >= (3, 9), sys.version.split()[0])
-        try:
-            bash = bash_command()
-            add("bash", "Bash (runs the pipeline stages)", bool(bash and loadcache.which_path(bash) or Path(str(bash)).exists()), str(bash),
-                "" if os.name != "nt" else "install-git")
-        except Exception as exc:
-            add("bash", "Bash (runs the pipeline stages)", False, str(exc), "install-git" if os.name == "nt" else "")
-        from . import platform_info
-        solver, solver_exe = platform_info.conda_solver()
-        add("conda", "Conda, mamba or micromamba (installs the tools)", solver, solver_exe or "not found",
-            "" if solver else "install-conda")
-        prefix = platform_info.env_prefix()
-        add("plasbench_env", "The plasbench conda environment (holds the tools)", prefix, str(prefix) if prefix else "not created yet",
-            "" if prefix else "install-tools core")
-        from .terminal import git_path_dirs
-        git = loadcache.which_path("git") or shutil.which("git", path=os.pathsep.join(git_path_dirs()))
-        add("git", "Git for Windows with Git Bash (version control of your runs, terminal)" if os.name == "nt"
-            else "Git (version control of your runs, upgrades)", git, git or "not found", "install-git", optional=True)
-        core = [("datasets", "NCBI datasets"), ("prefetch", "SRA toolkit: prefetch"), ("fasterq-dump", "SRA toolkit: fasterq-dump"),
-                ("fastp", "fastp (read trimming)"), ("minimap2", "minimap2 (scoring alignments)")]
-        for exe, label in core:
-            path = loadcache.which_path(exe)
-            add(exe, label, path, path or "not on PATH", "" if path else "install-tools core", group="Core tools")
-        for exe, label, profile in (("spades.py", "SPAdes (short-read assembly)", "assembly"), ("mash", "Mash (clonal groups)", "utilities")):
-            path = loadcache.which_path(exe)
-            add(exe, label, path, path or "not on PATH", "" if path else f"install-tools {profile}", group="Core tools",
-                optional=exe == "mash")
-        # The default reference-annotation stage (RUN_REFERENCE_ANNOTATION) calls these. Optional (an absent caller is recorded as not evaluated, never as "none found"), but listed
-        # here so they can be installed from the window like any other tool: the profile also fetches AMRFinderPlus's database and pins the fastcluster ISEScan needs.
-        for exe, label, profile in (("abricate", "abricate (AMR and replicon genes)", "reference-annotation"),
-                                    ("amrfinder", "AMRFinderPlus (AMR genes; needs its database)", "reference-annotation"),
-                                    ("isescan.py", "ISEScan (insertion sequences)", "reference-annotation"),
-                                    ("barrnap", "barrnap (rRNA genes)", "utilities"),
-                                    ("mob_typer", "MOB-typer (replicon typing)", "mobsuite"),
-                                    ("samtools", "samtools (alignment files)", "utilities")):
-            path = loadcache.which_path(exe)
-            detail, ok = path or "not on PATH", bool(path)
-            if path and exe == "amrfinder":
-                ready = self.amrfinder_ready()
-                if not ready[0]:
-                    ok, detail = False, f"{path}: installed, but {ready[1]}"
-            add(exe, label, ok, detail, "" if ok else f"install-tools {profile}", group="Annotation tools", optional=True)
-        # Tools of features that are off until you switch them on (RUN_QUAST_DIAGNOSTICS, MULTIQC_REPORT, the annotators, RUN_DIFFICULTY_FEATURES): listed so they can be installed ahead of time.
-        for exe, label, profile in (("quast.py", "QUAST (assembly diagnostics, optional)", "quast"), ("multiqc", "MultiQC (extra QC report, optional)", "multiqc"),
-                                    ("bakta", "Bakta (genome annotation, optional)", "annotation"), ("prokka", "Prokka (genome annotation, optional)", "annotation-prokka")):
-            path = loadcache.which_path(exe)
-            add(exe, label, path, path or "not on PATH", "" if path else f"install-tools {profile}", group="Optional tools", optional=True)
-        path = loadcache.which_path("deadends")
-        add("deadends", "deadends (assembly-graph dead ends, optional)", path, path or "not on PATH",
-            "" if path else "No package exists: INSTALL.md describes the manual binary install.", group="Optional tools", optional=True)
-        db = Path(os.environ.get("PLASBENCH_DB_DIR") or self.local_env().get("PLASBENCH_DB_DIR") or Path.home() / ".plasbench" / "databases")
-        present = sorted(p.name for p in db.iterdir() if p.is_dir()) if db.is_dir() else []
-        add("databases", "Tool databases", bool(present), f"{db}: " + (", ".join(present) if present else "none yet"),
-            "" if present else "check", group="Databases", optional=not present)
-        local = self.local_env()
-        email = os.environ.get("NCBI_EMAIL") or local.get("NCBI_EMAIL")
-        key = os.environ.get("NCBI_API_KEY") or local.get("NCBI_API_KEY")
-        add("ncbi_email", "NCBI contact email", email, email or "not set", "settings:NCBI_EMAIL", group="NCBI access", optional=True)
-        add("ncbi_key", "NCBI API key (faster downloads)", key, "set" if key else "not set", "settings:NCBI_API_KEY",
-            group="NCBI access", optional=True)
-        data = self.path_setting("DATA_DIR", "data")
-        probe = data if data.exists() else self.root
-        free = shutil.disk_usage(probe).free
-        add("disk", "Free disk space for data", free > 50 * 2**30, f"{free / 2**30:,.0f} GB free at {probe}",
-            "A full cohort needs hundreds of GB; free space or set DATA_DIR on a larger drive.", group="System", optional=True)
-        return checks
+        from . import envcheck
+        return envcheck.checks(self)
 
     # Run-form fields that name a tool database, with the config variable that overrides
     # it and its path under the machine-wide store (config/config.sh, plasbench_db_path).
@@ -889,6 +841,16 @@ def _is_own_process(pid) -> bool:
     if pid == os.getpid():
         return True
     return hasattr(os, "getpgrp") and pid == os.getpgrp()
+
+
+JOB_ID_RE = re.compile(r"\d{8}-\d{6}-[0-9a-f]{6}")   # what Jobs._launch makes; anything else in a URL is never a job (it would become part of a file path)
+
+
+def valid_job_id(job_id) -> str:
+    """The job id when it has the exact shape Jobs._launch gives, otherwise KeyError (a URL segment containing dots and slashes must never reach a file path)."""
+    if not isinstance(job_id, str) or not JOB_ID_RE.fullmatch(job_id):
+        raise KeyError(job_id)
+    return job_id
 
 
 class Jobs:
@@ -1199,6 +1161,10 @@ class Jobs:
                 pass
             if save:
                 self._save()
+        try:
+            os.unlink(self._paths(job_id)["input"])   # typed answers (some are secrets) are not kept once the run has ended
+        except OSError:
+            pass
         if code not in (0, None):
             # Never end silently: the console's last line says how and why the command stopped.
             from .exitcodes import explain, is_informational
@@ -1268,7 +1234,7 @@ class Jobs:
         state = jobrunner.run_state(str(self.dir), job_id)
         if state["runner_alive"] or not state["group_alive"]:
             return
-        stopped = jobrunner.kill_group(state["pgid"])
+        stopped = jobrunner.kill_group(state["pgid"], start=state.get("pgid_start"))
         self._append_log(job_id, "\n[PlasBench] The runner was killed but its command was still running: " +
                          ("its processes were stopped.\n" if stopped else f"some processes of group {state['pgid']} could not be stopped; Resume stays unavailable until they are gone.\n"))
         session_log().event("job_orphans_stopped", job=job_id, group=state["pgid"], stopped=stopped)
@@ -1396,7 +1362,7 @@ class Jobs:
                     for st in studies.list_studies(root):
                         if st.get("name") == argv[i + 1]:
                             return str(Path(st["results"]))
-                except Exception:
+                except Exception:  # noqa: BLE001 - an unreadable study list means no folder is named; the caller then uses its default
                     pass
                 return ""
         return str(root / "results_demo") if argv[0] == "demo" else str(root / "results")
@@ -1407,6 +1373,7 @@ class Jobs:
             raise ValueError("one line at a time")
         if len(text) > 4096:
             raise ValueError("answer too long")
+        valid_job_id(job_id)
         job = self.jobs.get(job_id)
         if not job or job["state"] != "running" or not self._alive(job):
             raise ValueError("this job is not running")
@@ -1426,9 +1393,14 @@ class Jobs:
         threading.Thread(target=jobrunner.stop_job_container, args=(str(self.dir), job_id), daemon=True).start()   # a Docker run: stop its container too
         if not pid or _is_own_process(pid):
             return   # never signal this very process (or its group): a stale or foreign record that names our own pid must not make a window kill itself
+        if not jobrunner.same_process(pid, info.get("runner_start")):
+            # the runner is gone (or its number was handed to an unrelated program): never signal it. The command may still be going, though: its recorded group is stopped below.
+            if info.get("pgid") and os.name != "nt":
+                threading.Thread(target=jobrunner.kill_group, args=(info["pgid"],), kwargs={"start": info.get("child_start")}, daemon=True).start()
+            return
         if info.get("pgid") and os.name != "nt":
             # the command is in its own process group: stop it (and everything it started) even if the runner is already gone
-            threading.Thread(target=jobrunner.kill_group, args=(info["pgid"],), daemon=True).start()
+            threading.Thread(target=jobrunner.kill_group, args=(info["pgid"],), kwargs={"start": info.get("child_start")}, daemon=True).start()
         if os.name == "nt":
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True)
         else:
@@ -1441,6 +1413,7 @@ class Jobs:
                     pass
 
     def cancel(self, job_id: str) -> dict:
+        valid_job_id(job_id)
         with self.lock:
             job = self.jobs.get(job_id)
             if not job or job["state"] not in ("running", "cancelling"):
@@ -1455,6 +1428,7 @@ class Jobs:
     def resume(self, job_id: str) -> dict:
         """Start the same command again for a run that failed, was interrupted or was cancelled. Finished work is reused (docs/SCIENTIFIC_GUIDE.md: an interrupted run resumes), so this
         picks up where it stopped. The new job is linked to the old one both ways."""
+        valid_job_id(job_id)
         job = self.jobs.get(job_id)
         if not job:
             raise KeyError(job_id)
@@ -1484,6 +1458,7 @@ class Jobs:
 
     # -- reading -----------------------------------------------------------------------------------------------
     def get(self, job_id: str, offset: int = 0) -> dict:
+        valid_job_id(job_id)
         job = self.jobs.get(job_id)
         if not job:
             raise KeyError(job_id)
@@ -1646,6 +1621,9 @@ class Jobs:
         return out
 
     def delete(self, job_id: str):
+        valid_job_id(job_id)
+        if job_id not in self.jobs and not os.path.exists(self._meta_path(job_id)):
+            raise KeyError(job_id)
         with self.lock:
             job = self.jobs.get(job_id)
             if job and job["state"] in ("running", "cancelling"):
@@ -1840,11 +1818,15 @@ def runtime_state(project) -> dict:
     until it has answered the state says pending. Conda's side is the cached platform probe."""
     from . import docker_helper, docker_runtime as dr
     root = project.root
-    try:
-        chosen = dr.runtime_setting(root)
-        problem = ""
-    except ValueError as exc:
-        chosen, problem = "conda", str(exc)
+    from . import apptainer_runtime
+    if apptainer_runtime.canonical(dr.setting(root, "PLASBENCH_RUNTIME", "")):   # chosen on the command line (docs/HPC.md)
+        chosen, problem = "apptainer", ""
+    else:
+        try:
+            chosen = dr.runtime_setting(root)
+            problem = ""
+        except ValueError as exc:
+            chosen, problem = "conda", str(exc)
     inside = docker_helper.in_docker()
     plat, plat_ready = loadcache.swr("platform", PLATFORM_TTL, _platform_probe, block=False)
     info = (plat or {}).get("info") or {}
@@ -2054,7 +2036,7 @@ class UIServer(ThreadingHTTPServer):
             return   # the other end went away
         try:
             session_log().event("server_error", error=f"{type(exc).__name__}: {exc}"[:300])
-        except Exception:
+        except Exception:  # noqa: BLE001 - logging a server error must not raise another one inside the error handler
             pass
 
 
@@ -2234,8 +2216,9 @@ def make_handler(project: Project, jobs: Jobs):
             if not REOPEN_LIMIT.allow():
                 return {"ok": False, "opened": False, "message": "PlasBench was just asked to open a window. Wait a few seconds."}
             from . import appwindow
-            url = f"http://127.0.0.1:{self.server.server_address[1]}/?t={quote(TOKEN)}"
-            threading.Thread(target=lambda: appwindow.open_app_window(url, UI_HOME / "app-window", False, seen=lambda since: PAGE_SEEN["t"] > since), daemon=True).start()
+            port = self.server.server_address[1]
+            threading.Thread(target=lambda: appwindow.open_app_window(lambda: f"http://127.0.0.1:{port}/?n={mint_nonce()}", UI_HOME / "app-window", False, seen=lambda since: PAGE_SEEN["t"] > since,
+                                                                     manual_url=f"http://127.0.0.1:{port}/"), daemon=True).start()
             return {"ok": True, "opened": True, "message": "Opening the current PlasBench window. Close this old one."}
 
         def same_origin(self):
@@ -2264,6 +2247,17 @@ def make_handler(project: Project, jobs: Jobs):
                 return self.send(200, loadcache.memo(("png", path), __version__, lambda: desktop.png_bytes(64) if path == "/favicon.ico" else desktop.png_bytes(192)), "image/png", extra={"static": True})
             if path in ai_help.CALLBACK_PATHS:   # AI help sign-in: the provider sends the pop-up here; no key can be present (a cross-site redirect), so a one-time `state` is the guard (plasbench/ai_help.py)
                 return self.send(200, ai_help.handle_callback(ai_help.FLOWS, ai_help.Settings(project), q, path), "text/html; charset=utf-8")
+            if path == "/" and "n" in q:   # an opening link made by mint_nonce: single use; the key goes to the cookie, never into the address bar or the browser's command line
+                if consume_nonce(q["n"]):
+                    self.send_response(302)
+                    self.send_header("Location", "/")
+                    self.send_header("Set-Cookie", f"{self.cookie_name()}={TOKEN}; Path=/; SameSite=Strict; HttpOnly; Max-Age=2592000")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Referrer-Policy", "no-referrer")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                return self.send(403, KEY_PAGE.encode("utf-8"), "text/html; charset=utf-8")
             if not self.token_ok():
                 return self.send(403, KEY_PAGE.encode("utf-8"), "text/html; charset=utf-8")
             if path == "/":
@@ -2321,6 +2315,8 @@ def make_handler(project: Project, jobs: Jobs):
             if route == "docker/offer":      # "run in Docker instead": the docker probe runs in the background (loadcache.swr), never on the page-load path
                 return self.jsend(200, docker_offer_state(project.root))
             # ---- end native folder window ----
+            if route == "open-link":   # a single-use address for a browser to open (so the key is not put on its command line); see mint_nonce
+                return self.jsend(200, {"n": mint_nonce()})
             if route == "info":
                 info = project.info()
                 info["token_header"] = "X-PlasBench-Token"
@@ -2354,7 +2350,7 @@ def make_handler(project: Project, jobs: Jobs):
                 out["commands"] = {k: (v if v is not None else None) for k, v in netgate.NET_COMMANDS.items()}
                 out["subcommands"] = netgate.SUBCOMMAND_NET
                 out["forced_offline"] = netgate.forced_offline()
-                out["offline_install"] = netgate.offline_install_profiles()
+                out["offline_install"] = netgate.offline_install_profiles(project.root)
                 return self.jsend(200, out)
             if route == "github/account":
                 return self.jsend(200, ghsignin.account(github_cmd()))
@@ -2402,9 +2398,33 @@ def make_handler(project: Project, jobs: Jobs):
                 return self.jsend(200, {"settings": project.settings_resolved(), "local_env": str(project.local_env_path())})
             if route == "cohorts":
                 return self.jsend(200, {"cohorts": project.cohorts()})
+            if route.startswith("submission/"):   # Submit results page (plasbench/submission_api.py)
+                from . import submission_api
+                return self.jsend(200, submission_api.get(project.root, route, q))
+            if route == "support-tools":   # the Tools page's list of support tools, companions and databases (the same data as `plasbench support-tools status --json`)
+                from . import roots
+                roots.ensure_python_on_path(project.root)
+                import support_tools
+                return self.jsend(200, loadcache.swr("support_tools", 60.0, lambda: support_tools.status(str(project.root)), block=True)[0])
+            if route == "batches":     # the Batches panel: `plasbench batches status` for one study (read-only; the name is validated and resolved by studies.study_path)
+                from . import batching, studies
+                try:
+                    folder = studies.study_path(project.root, q.get("study", ""))
+                except ValueError as exc:
+                    return self.jsend(400, {"error": str(exc)})
+                if not folder.is_dir():
+                    return self.jsend(200, {"plan": None, "batches": [], "dir": "", "study": folder.name})
+                return self.jsend(200, dict(batching.status(folder / "batches"), study=folder.name))
             if route == "cohorts/info":
                 from . import cohort_info
                 return self.jsend(200, cohort_info.info(project.root, q.get("name", "")))
+            if route == "sheet/preview":      # the Filter isolates step: what a cohort / sheet holds (summary=1) and, with filters=<json>, how many isolates they keep
+                from . import sheet_preview
+                try:
+                    filters = json.loads(q.get("filters") or "{}")
+                except ValueError:
+                    raise ValueError("filters must be JSON")
+                return self.jsend(200, sheet_preview.preview(project.root, {"cohort": q.get("cohort", ""), "samples": q.get("samples", ""), "filters": filters, "summary": q.get("summary") == "1"}))
             if route == "runs":
                 return self.jsend(200, {"runs": project.runs(state.get("runs", []))})
             if route == "files/read":
@@ -2523,6 +2543,12 @@ def make_handler(project: Project, jobs: Jobs):
                     except (OSError, ValueError):
                         pass
                 return self.jsend(200, run_status_json(project.root, real, log_dir, data_dir))
+            if route == "storage/usage":            # read-only: what a study's folders hold and what `plasbench clean` could free (plasbench/cleanup.py)
+                from . import cleanup
+                try:
+                    return self.jsend(200, cleanup.web_usage(project.root, q.get("study", ""), q.get("policy") or None, q.get("what") or None, q.get("even_if_incomplete") == "1"))
+                except cleanup.CleanupError as exc:
+                    return self.jsend(400, {"error": str(exc)})
             if route == "studies/facts":           # what a delete or archive would involve, shown before the user confirms
                 from . import study_manage
                 return self.jsend(200, study_manage.facts(project.root, q.get("name", "")))
@@ -2650,12 +2676,21 @@ def make_handler(project: Project, jobs: Jobs):
         def api_post(self, route, data):
             if ai_help.is_ai_route(route):   # AI help (plasbench/ai_help.py)
                 return ai_help.serve(self, "POST", route, data, {}, project)
+            if route == "sheet/preview":      # same engine as `plasbench run --organism ...`; reads a bundled cohort or a .tsv sheet, returns counts only
+                from . import sheet_preview
+                return self.jsend(200, sheet_preview.preview(project.root, data if isinstance(data, dict) else {}))
             if route == "jobs":
                 argv = data.get("argv")
                 if not isinstance(argv, list) or not argv or not all(isinstance(a, str) for a in argv):
                     raise ValueError("argv must be a non-empty list of strings")
                 netgate.require_job(argv, data.get("env") or {}, "start this command", reads_present=lambda: reads_present(argv, data.get("env") or {}))
                 return self.jsend(200, jobs.start(argv, data.get("label", ""), data.get("env") or None))
+            if route == "storage/clean":            # dry run unless apply=true; applying needs the exact byte total typed back (plasbench/cleanup.py)
+                from . import cleanup
+                try:
+                    return self.jsend(200, cleanup.web_clean(project.root, data))
+                except cleanup.CleanupError as exc:
+                    return self.jsend(400, {"error": str(exc)})
             if route == "github/signin/start":
                 cmd = github_cmd()
                 if not cmd:
@@ -2701,6 +2736,9 @@ def make_handler(project: Project, jobs: Jobs):
             if route.startswith("jobs/") and route.endswith("/delete"):
                 jobs.delete(route[len("jobs/"):-len("/delete")])
                 return self.jsend(200, {"ok": True})
+            if route.startswith("submission/"):   # Submit results page: writes only a new bundle folder or archive; publishing is a confirmed job
+                from . import submission_api
+                return self.jsend(200, submission_api.post(project.root, route, data))
             if route == "validate":
                 ok, message = ui_schema.validate_argv(data.get("argv") or [])
                 return self.jsend(200, {"ok": ok, "message": message})
@@ -3581,7 +3619,11 @@ def serve(root: Path, host: str = "127.0.0.1", port: int = 8770, open_browser: b
         print(f"PlasBench is already running: {existing}", flush=True)
         if open_browser:
             port = int(urlparse(existing).port or 0)
-            print(reuse_window(existing, lambda: appwindow.open_app_window(existing, UI_HOME / "app-window", tab, seen=lambda since: _page_seen_of(port)[2] > since)), flush=True)   # window stability
+            def link():
+                got = _call_old_server(existing, "open-link")   # the running server makes a single-use link; an older one has none, so its own address is used
+                base = existing.split("?", 1)[0]
+                return f"{base}?n={got['n']}" if isinstance(got, dict) and got.get("n") else existing
+            print(reuse_window(existing, lambda: appwindow.open_app_window(link, UI_HOME / "app-window", tab, seen=lambda since: _page_seen_of(port)[2] > since, manual_url=existing)), flush=True)   # window stability
         return
     # Every check and command started from the window finds the plasbench environment's tools, however the window was
     # started (a desktop icon does not run `conda activate`).
@@ -3591,6 +3633,8 @@ def serve(root: Path, host: str = "127.0.0.1", port: int = 8770, open_browser: b
             signal.signal(signal.SIGHUP, signal.SIG_IGN)
         except (ValueError, OSError):
             pass
+    from . import roots as _roots
+    _roots.set_active(root)
     project = Project(root)
     jobs = Jobs(project)
     handler = make_handler(project, jobs)
@@ -3620,8 +3664,9 @@ def serve(root: Path, host: str = "127.0.0.1", port: int = 8770, open_browser: b
     print(f"PlasBench {__version__} window: {url}", flush=True)
     print("Keep this running while you use the window; close it with Quit in the window, or Ctrl+C here.", flush=True)
     if open_browser:
-        threading.Timer(0.6, lambda: print("Opened: " + appwindow.open_app_window(url, UI_HOME / "app-window", tab, seen=lambda since: PAGE_SEEN["t"] > since),
-                                           flush=True)).start()
+        port = server.server_address[1]
+        threading.Timer(0.6, lambda: print("Opened: " + appwindow.open_app_window(lambda: f"http://127.0.0.1:{port}/?n={mint_nonce()}", UI_HOME / "app-window", tab,
+                                                                                  seen=lambda since: PAGE_SEEN["t"] > since, manual_url=url), flush=True)).start()
     try:
         failures = 0
         while True:   # an unexpected error in the accept loop must not take the window down with it

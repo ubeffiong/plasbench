@@ -1,0 +1,7 @@
+# What the main output of each output unit must hold, checked by `plasbench submission validate`. A unit not listed here (a tool you added) gets the
+# format checks only. A table may carry more columns than these.
+output_unit	formats	table_columns	ids_must_be_in_fasta
+plasmid_bins	tsv	bin_id,sequence_id	yes
+contig_labels	fasta,tsv	sequence_id,label	no
+plasmid_records	fasta		no
+enriched_contigs	fasta		no

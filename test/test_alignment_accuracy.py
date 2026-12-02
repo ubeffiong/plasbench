@@ -29,6 +29,17 @@ def paf(q, qlen, tname, tstart, tend, matches, block, mapq=60, tags=""):
     return f"{q}\t{qlen}\t0\t{qlen}\t+\t{tname}\t{9000 if tname == 'chr' else 3000}\t{tstart}\t{tend}\t{matches}\t{block}\t{mapq}{tags}"
 
 
+def tlen_mismatch_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        truth, p = os.path.join(tmp, "t.tsv"), os.path.join(tmp, "x.paf")
+        open(truth, "w").write("sequence_id\tmolecule_type\tlength\nchr\tCHROMOSOME\t9000\np1\tPLASMID\t3000\n")
+        open(p, "w").write("q\t1000\t0\t1000\t+\tp1\t2999\t0\t1000\t1000\t1000\t60\n")
+        done = subprocess.run([sys.executable, SCRIPT, "--truth", truth, "--paf", p, "--sample", "s", "--tool", "t",
+                               "--out", os.path.join(tmp, "o.tsv"), "--regions-out", os.path.join(tmp, "r.tsv")],
+                              capture_output=True, text=True)
+        return done.returncode != 0 and "disagrees with truth" in done.stderr
+
+
 def close(value, want):
     return value != "" and abs(float(value) - want) < 1e-6
 
@@ -80,6 +91,7 @@ def main():
         # Nothing aligned: one gap spanning the whole plasmid.
         s, r = run(tmp, [], "empty")
         check("empty PAF: one missing region of 3000 bp", r["missing_regions"] == "1" and r["missing_bp"] == "3000")
+    check("a PAF target length that disagrees with the truth fails", tlen_mismatch_fails())
     print("ALL ALIGNMENT ACCURACY TESTS PASSED" if ok else "ALIGNMENT ACCURACY TESTS FAILED")
     return 0 if ok else 1
 

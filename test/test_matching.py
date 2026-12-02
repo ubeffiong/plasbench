@@ -109,6 +109,13 @@ def main():
     max_weight_matching(edges, bins, plasmids)
     elapsed = time.perf_counter() - start
     assert elapsed < 2.0, f"400 x 20 matching took {elapsed:.2f}s"
+    for bad in (float("nan"), float("inf"), float("-inf")):
+        try:
+            max_weight_matching({("a", "x"): 1, ("a", "y"): bad}, ["a"], ["x", "y"])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"a {bad} weight must be rejected")
     print(f"test_matching: {unique_checked} unique-optimum instances identical; "
           f"{ties} tied instances with equal weight; 400x20 in {elapsed:.3f}s")
 

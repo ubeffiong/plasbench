@@ -195,15 +195,19 @@ def explain(text: str, fix: str = "") -> dict:
 # --------------------------------------------------------------------------------------------- file readers
 def open_text(path: Path):
     """Text handle for a plain or gzipped file."""
-    with open(path, "rb") as handle:
-        gz = handle.read(2) == b"\x1f\x8b"
+    gz = is_gzip(path)
     return gzip.open(path, "rt", errors="replace") if gz else open(path, "r", encoding="utf-8", errors="replace")
+
+
+def _looks_gzip(head: bytes) -> bool:
+    """A gzip member header: magic 1f 8b, method 8 (deflate), no reserved flag bits. Stronger than the 2-byte magic alone (which any text starting with those bytes would pass)."""
+    return len(head) >= 4 and head[:2] == b"\x1f\x8b" and head[2] == 8 and (head[3] & 0xE0) == 0
 
 
 def is_gzip(path: Path) -> bool:
     try:
         with open(path, "rb") as handle:
-            return handle.read(2) == b"\x1f\x8b"
+            return _looks_gzip(handle.read(4))
     except OSError:
         return False
 
@@ -564,23 +568,35 @@ def _rel_parts(path, root) -> list:
 # --------------------------------------------------------------------------------------------- stage
 def _gzip_to(path: Path, directory: Path) -> Path:
     target = directory / (path.name + ".gz")
-    with open(path, "rb") as src, gzip.open(target, "wb") as dst:
-        while True:
-            chunk = src.read(1 << 20)
-            if not chunk:
-                break
-            dst.write(chunk)
+    tmp = directory / (path.name + ".gz.tmp")      # written under a temp name and renamed: an interrupted copy never leaves a short .gz under the final name
+    try:
+        with open(path, "rb") as src, gzip.open(tmp, "wb") as dst:
+            while True:
+                chunk = src.read(1 << 20)
+                if not chunk:
+                    break
+                dst.write(chunk)
+        os.replace(tmp, target)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
     return target
 
 
 def _gunzip_to(path: Path, directory: Path) -> Path:
     target = directory / re.sub(r"\.gz$", "", path.name, flags=re.IGNORECASE)
-    with gzip.open(path, "rb") as src, open(target, "wb") as dst:
-        while True:
-            chunk = src.read(1 << 20)
-            if not chunk:
-                break
-            dst.write(chunk)
+    tmp = directory / (target.name + ".tmp")
+    try:
+        with gzip.open(path, "rb") as src, open(tmp, "wb") as dst:
+            while True:
+                chunk = src.read(1 << 20)
+                if not chunk:
+                    break
+                dst.write(chunk)
+        os.replace(tmp, target)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
     return target
 
 
@@ -849,11 +865,16 @@ def repair_sample(row: dict, data_dir: Path, sheet: Path) -> list:
             with open(path, "rb") as handle:
                 head = handle.read(1)
             if head == b"@":
-                plain = path.with_name(path.name + ".plain")
-                path.replace(plain)
-                with open(plain, "rb") as src, gzip.open(path, "wb") as dst:
-                    shutil_copy(src, dst)
-                plain.unlink()
+                # Compress to a temp file and replace: the plain original stays under its name until the .gz is complete (it used to be moved aside and the
+                # .gz written in place, so a crash left a truncated gzip under the final name).
+                tmp = path.with_name(path.name + ".tmp")
+                try:
+                    with open(path, "rb") as src, gzip.open(tmp, "wb") as dst:
+                        shutil_copy(src, dst)
+                    os.replace(tmp, path)
+                finally:
+                    if tmp.exists():
+                        tmp.unlink()
                 done.append(f"compressed {path.name} (it had a .gz name but held plain text)")
 
     # 2. a read pair that is there under other names: make correctly named copies
@@ -868,7 +889,7 @@ def repair_sample(row: dict, data_dir: Path, sheet: Path) -> list:
                     shutil_copyfile(source, target)
                 else:
                     gz = _gzip_to(source, sdir)
-                    gz.replace(target)
+                    os.replace(gz, target)
             done.append(f"made {r1.name} and {r2.name} from {a.name} and {b.name} (the originals are kept)")
 
     # 3. truth table

@@ -218,7 +218,7 @@ console.log(JSON.stringify({{served: serverTooOld(real), old: serverTooOld("__AP
     real_open, real_front = None, windowlife.bring_to_front
     from plasbench import appwindow
     real_open = appwindow.open_app_window
-    appwindow.open_app_window = lambda url, *a, **k: opened.append(url) or "fake window"
+    appwindow.open_app_window = lambda url, *a, **k: opened.append(url() if callable(url) else url) or "fake window"
     windowlife.bring_to_front = lambda *a, **k: fronted.append(1) or True
     try:
         webui.REOPEN_LIMIT.last = None
@@ -233,7 +233,7 @@ console.log(JSON.stringify({{served: serverTooOld(real), old: serverTooOld("__AP
         status, body, _ = raw("POST", "/api/reopen", stale_h, {})
         info = json.loads(body)
         time.sleep(0.4)
-        check("with no live window it opens THIS server's own address, once", info["opened"] is True and len(opened) == 1 and opened[0].startswith(f"http://127.0.0.1:{port}/?t="), (info, opened))
+        check("with no live window it opens THIS server's own address with a single-use link (never the key), once", info["opened"] is True and len(opened) == 1 and opened[0].startswith(f"http://127.0.0.1:{port}/?n=") and token not in opened[0], (info, opened))
         info2 = json.loads(raw("POST", "/api/reopen", stale_h, {})[1])
         time.sleep(0.3)
         check("a second ask within 10 s opens nothing (rate limit)", info2["opened"] is False and info2["ok"] is False and len(opened) == 1, (info2, opened))

@@ -47,7 +47,7 @@ run_stage() {   # run_stage DIR VAR=VALUE...
 }
 peak() { awk '$1 == "START" { n++; if (n > m) m = n } $1 == "END" { n-- } END { print m + 0 }' "$TMP/align_events.log"; }
 tables() {   # every results file except logs, events and stage_timing.tsv (wall-clock times), as "path sha256"
-    (cd "$1/results" && find . -type f ! -name 'run_events.jsonl' ! -name 'stage_timing.tsv' ! -name '*.log' ! -name '.*' ! -path './.*' -print0 | sort -z | xargs -0 sha256sum)
+    (cd "$1/results" && find . -type f ! -name 'run_events.jsonl' ! -name 'stage_timing.tsv' ! -name 'disk_usage.tsv' ! -name '*.log' ! -name '.*' ! -path './.*' -print0 | sort -z | xargs -0 sha256sum)
 }
 
 # 1

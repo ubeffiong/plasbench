@@ -780,6 +780,7 @@ __PB_FONTS__
         //  rather than substituting a zero.
 
         const PB = __PB_EXPLORER__;
+        const pbEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
         // Current selection. The report drives these through postMessage.
         const sel = {
@@ -1591,15 +1592,15 @@ __PB_FONTS__
         function showContigDetails(c) {
             detailTitle.textContent = c.id;
             const show = (v, suffix) => (v === null || v === undefined)
-                ? '<span class="unmeasured">not measured</span>' : v + (suffix || '');
+                ? '<span class="unmeasured">not measured</span>' : pbEsc(v) + (suffix || '');
             detailContent.innerHTML = `
-                <div class="detail-row"><span class="label">Method</span><span class="value">${c.tool || '—'} ${c.version || ''}</span></div>
+                <div class="detail-row"><span class="label">Method</span><span class="value">${pbEsc(c.tool || '—')} ${pbEsc(c.version || '')}</span></div>
                 <div class="detail-row"><span class="label">Reference span</span><span class="value">${c.start.toLocaleString()} – ${c.end.toLocaleString()}</span></div>
                 <div class="detail-row"><span class="label">Aligned length</span><span class="value">${(c.end - c.start).toLocaleString()} bp</span></div>
                 <div class="detail-row"><span class="label">Identity</span><span class="value">${show(c.identity, '%')}</span></div>
                 <div class="detail-row"><span class="label">Alignment blocks</span><span class="value">${show(c.blocks)}</span></div>
                 <div class="detail-row"><span class="label">Mismatch columns</span><span class="value">${show(c.mismatches)}</span></div>
-                <div class="detail-row"><span class="label">Status</span><span class="value">${c.status}</span></div>
+                <div class="detail-row"><span class="label">Status</span><span class="value">${pbEsc(c.status)}</span></div>
             `;
             detailInterpretation.textContent = c.status === 'good'
                 ? 'Predicted record aligning forward to this plasmid, with no cross-target evidence.'
@@ -1660,15 +1661,15 @@ __PB_FONTS__
             // A value that was never measured is reported as such. Rendering it
             // as 0 would state a measurement the run never made.
             const show = (v, suffix) => (v === null || v === undefined)
-                ? '<span class="unmeasured">not measured</span>' : v + (suffix || '');
+                ? '<span class="unmeasured">not measured</span>' : pbEsc(v) + (suffix || '');
             const tool = seg._tool;
             detailContent.innerHTML = `
-                <div class="detail-row"><span class="label">Type</span><span class="value">${seg.type}</span></div>
-                <div class="detail-row"><span class="label">Predicted record</span><span class="value">${seg.record || '—'}</span></div>
+                <div class="detail-row"><span class="label">Type</span><span class="value">${pbEsc(seg.type)}</span></div>
+                <div class="detail-row"><span class="label">Predicted record</span><span class="value">${pbEsc(seg.record || '—')}</span></div>
                 <div class="detail-row"><span class="label">Identity</span><span class="value">${show(seg.identity, '%')}</span></div>
                 <div class="detail-row"><span class="label">Mapping quality</span><span class="value">${show(tool.mapQ)} <small>(method mean)</small></span></div>
                 <div class="detail-row"><span class="label">Read coverage</span><span class="value">${show(seg.coverage)}</span></div>
-                <div class="detail-row"><span class="label">Method</span><span class="value">${tool.label} ${tool.version}</span></div>
+                <div class="detail-row"><span class="label">Method</span><span class="value">${pbEsc(tool.label)} ${pbEsc(tool.version)}</span></div>
                 <div class="detail-row"><span class="label">Reference span</span><span class="value">${seg.start.toLocaleString()} – ${seg.end.toLocaleString()} (${(seg.end - seg.start).toLocaleString()} bp)</span></div>
                 <div class="detail-row"><span class="label">Method identity</span><span class="value">${show(tool.identity, '%')} <small>(this plasmid)</small></span></div>
             `;
@@ -1709,12 +1710,12 @@ __PB_FONTS__
             detailsOverlay.classList.add('visible');
             detailTitle.textContent = p.name;
             detailContent.innerHTML = `
-                <div class="detail-row"><span class="label">Product</span><span class="value">${p.product}</span></div>
-                <div class="detail-row"><span class="label">Category</span><span class="value">${p.category}</span></div>
-                <div class="detail-row"><span class="label">Coordinates</span><span class="value">${p.start} – ${p.end}</span></div>
-                <div class="detail-row"><span class="label">Strand</span><span class="value">${p.strand}</span></div>
-                <div class="detail-row"><span class="label">Status</span><span class="value">${p.status}</span></div>
-                <div class="detail-row"><span class="label">Length</span><span class="value">${p.length} bp</span></div>
+                <div class="detail-row"><span class="label">Product</span><span class="value">${pbEsc(p.product)}</span></div>
+                <div class="detail-row"><span class="label">Category</span><span class="value">${pbEsc(p.category)}</span></div>
+                <div class="detail-row"><span class="label">Coordinates</span><span class="value">${pbEsc(p.start)} – ${pbEsc(p.end)}</span></div>
+                <div class="detail-row"><span class="label">Strand</span><span class="value">${pbEsc(p.strand)}</span></div>
+                <div class="detail-row"><span class="label">Status</span><span class="value">${pbEsc(p.status)}</span></div>
+                <div class="detail-row"><span class="label">Length</span><span class="value">${pbEsc(p.length)} bp</span></div>
             `;
             // Coordinate recovery, per method, since a feature can be complete
             // for one reconstruction and missing from another.
@@ -1773,11 +1774,11 @@ __PB_FONTS__
             readout.classList.add('on');
             readout.innerHTML =
                 '<b>' + NAME[type] + ' ' + (idx + 1) + ' of ' + events.length + '</b> in <b>' +
-                (event.tool || 'this method') + '</b> at ' + Math.round(pos).toLocaleString() +
+                pbEsc(event.tool || 'this method') + '</b> at ' + Math.round(pos).toLocaleString() +
                 ' bp (' + width + ').' +
                 '<span class="where">' + MEANING[type] + '</span>' +
                 '<span class="where">Outlined on the <b>' + (event.tool || 'method') +
-                '</b> row below. ' + (event.desc || '') +
+                '</b> row below. ' + pbEsc(event.desc || '') +
                 (event.validated ? '' : ' Alignment-derived; not validated against a closed genome.') +
                 '</span>';
         }
@@ -2232,7 +2233,7 @@ __PB_FONTS__
                 : NM);
             const ctxLabel = document.getElementById('viewContext');
             if (ctxLabel) ctxLabel.innerHTML = '<i class="fas fa-map-pin"></i> <span class="highlight">' +
-                pl.id + '</span> · ' + s.id;
+                pbEsc(pl.id) + '</span> · ' + pbEsc(s.id);
         }
 
         // Selection changes arrive from the report's own sample/plasmid controls.
@@ -2287,7 +2288,7 @@ __PB_FONTS__
             if (toolSelect) {
                 const ids = allToolTracks().map(t => t.id);
                 toolSelect.innerHTML = '<option value="">All methods (' + ids.length + ')</option>' +
-                    ids.map(id => '<option value="' + id + '">' + id + '</option>').join('');
+                    ids.map(id => '<option value="' + pbEsc(id) + '">' + pbEsc(id) + '</option>').join('');
                 toolSelect.value = sel.tool || '';
             }
             if (overlaySelect) {
@@ -2297,13 +2298,13 @@ __PB_FONTS__
                     + 'strip between them marking every interval where the two disagree. '
                     + 'Picking one here selects a first method if none is chosen yet.';
                 overlaySelect.innerHTML = '<option value="">No overlay</option>' +
-                    others.map(id => '<option value="' + id + '">vs ' + id + '</option>').join('');
+                    others.map(id => '<option value="' + pbEsc(id) + '">vs ' + pbEsc(id) + '</option>').join('');
                 overlaySelect.value = sel.overlay || '';
             }
             if (recordSelect) {
                 const ids = recordsForFocus();
                 recordSelect.innerHTML = '<option value="">All records (' + ids.length + ')</option>' +
-                    ids.map(id => '<option value="' + id + '">' + id + '</option>').join('');
+                    ids.map(id => '<option value="' + pbEsc(id) + '">' + pbEsc(id) + '</option>').join('');
                 recordSelect.value = sel.record || '';
             }
         }
@@ -2320,14 +2321,14 @@ __PB_FONTS__
 
         const sampleSelect = document.getElementById('explorerSample');
         if (sampleSelect) {
-            sampleSelect.innerHTML = PB.samples.map(s => '<option value="' + s.id + '">' + s.id + '</option>').join('');
+            sampleSelect.innerHTML = PB.samples.map(s => '<option value="' + pbEsc(s.id) + '">' + pbEsc(s.id) + '</option>').join('');
             sampleSelect.value = sel.sample;
             sampleSelect.addEventListener('change', () => applySelection({ sample: sampleSelect.value }));
         }
         const plasmidSelect = document.getElementById('explorerPlasmid');
         function fillPlasmids() {
             if (!plasmidSelect) return;
-            plasmidSelect.innerHTML = plasmidList().map(p => '<option value="' + p.id + '">' + p.id + '</option>').join('');
+            plasmidSelect.innerHTML = plasmidList().map(p => '<option value="' + pbEsc(p.id) + '">' + pbEsc(p.id) + '</option>').join('');
             const cur = currentPlasmid();
             if (cur) plasmidSelect.value = cur.id;
         }

@@ -19,6 +19,7 @@ import report_compare_apply  # noqa: E402  (comparison tables that keep each pla
 import report_compare_table  # noqa: E402
 import data_nature  # noqa: E402
 import run_consistency  # noqa: E402
+import strict_agreement  # noqa: E402  (leader_confirmed_strict: a leader is named best only when strict scoring agrees)
 from resampling import MIN_CLUSTERS_CI  # noqa: E402
 
 
@@ -766,6 +767,20 @@ def guided_findings(leaderboard, cards, scores, status_counts):
                      "treat the rank as provisional, not a settled result.",
         }.get(sig_raw, " Too few samples are shared with the runner-up for a paired "
                        "significance test yet, so this lead is not statistically assessed.")
+        unconfirmed = strict_agreement.confirmation_text(best) if len(leaderboard) > 1 else ""
+        if unconfirmed:
+            # Leading on the registered endpoint is not leading: the lead is described, not claimed (strict_agreement.py).
+            if sig_raw == "true":
+                sig_clause = (" On the registered endpoint this lead is statistically significant against its closest competitor (paired sign-flip permutation test, "
+                              "Holm-adjusted), but the leader is not confirmed as the best tool: " + esc(unconfirmed) + ".")
+            else:
+                sig_clause += " The leader is also not confirmed as the best tool: " + esc(unconfirmed) + "."
+            findings.append({
+                "tone": "caution", "label": "Leader not confirmed under strict scoring",
+                "text": f"{esc(best['tool'])} ranks first on the registered endpoint, but {esc(unconfirmed)}. Do not name a best tool for this group "
+                        f"(leader_confirmed_strict: {esc(strict_agreement.confirmation_state(best))}; strict note: {esc(best.get('strict_note') or 'none')}).",
+                "target": "#leaderboard", "action": "See the ranking",
+            })
         if best.get("ranking_warning"):
             findings.append({
                 "tone": "caution", "label": "Small or empty shared sample set",
@@ -781,9 +796,9 @@ def guided_findings(leaderboard, cards, scores, status_counts):
                 "target": "#headline-design", "action": "See the reference standard",
             })
         findings.append({
-            "tone": "good" if sig_raw == "true" and status == "available" else "caution",
-            "label": ("Provisional: " if status != "available" else "") + f"Highest {headline_label(best)}",
-            "text": f"{esc(best['tool'])} leads on {esc(headline_label(best))} at {best_f1:.3f}{margin}."
+            "tone": "good" if sig_raw == "true" and status == "available" and not unconfirmed else "caution",
+            "label": ("Provisional: " if status != "available" else "") + f"Highest {headline_label(best)}" + (" (leader unconfirmed)" if unconfirmed else ""),
+            "text": f"{esc(best['tool'])} {'ranks first on' if unconfirmed else 'leads on'} {esc(headline_label(best))} at {best_f1:.3f}{margin}."
                     f"{spread + '.' if spread else ''}{sig_clause}",
             "target": "#statistics", "action": "See the paired evidence",
         })
@@ -800,8 +815,9 @@ def guided_findings(leaderboard, cards, scores, status_counts):
             "target": "#scores", "action": "Open the score table",
         })
 
+    # a recall of exactly 0 is the worst case of this finding, not a missing value (an earlier `or 1` read 0.0 as 1.0 and hid it, audit MA-016)
     missed = [row for row in leaderboard
-              if (optional_number(row.get("mean_plasmid_recall")) or 1) < 0.9
+              if optional_number(row.get("mean_plasmid_recall")) is not None and optional_number(row.get("mean_plasmid_recall")) < 0.9
               and (optional_number(row.get("mean_f1")) or 0) > 0.8]
     if missed:
         row = missed[0]
@@ -845,16 +861,26 @@ def recommendation_note(recommendations, headline):
     f1 = optional_number(primary.get("mean_f1"))
     other_f1 = optional_number(other.get("mean_f1")) if other else None
     tie = (f" Their mean F1 is {f1:.3f} and {other_f1:.3f}." if f1 is not None and other_f1 is not None else "")
+    unconfirmed = strict_agreement.confirmation_text(headline)
+    if unconfirmed:
+        tie += f" The leaderboard leader is not confirmed as the best tool: {esc(unconfirmed)}."
     return ("<p class='lead'><strong>Why this is not always the headline leader.</strong> The method recommended overall is "
             f"{esc(primary.get('tool'))}, chosen by the decision score{both}, which puts accuracy first and then counts failure "
             "rate, structural diagnostics, runtime and memory; the leaderboard leader "
             f"({esc(leader)}) is ranked by {esc(headline_label(headline))} alone.{tie}</p>")
 
 
+def composites_enabled():
+    """True when REPORT_COMPOSITES=1: the letter grade of the summary and the weighted scorecard are shown. Off by default: their weights are proposals, not standards, and a single
+    grade or score invites a ranking the evidence may not support. The components they combine are always shown."""
+    return os.environ.get("REPORT_COMPOSITES", "0") == "1"
+
+
 def grade_rows_html(cards):
-    """The report-card table rows (tool, grade, Base F1, plasmid recall, contamination, runs completed) for `cards` from report_cards()."""
+    """The report-card table rows (tool, [grade,] Base F1, plasmid recall, contamination, runs completed) for `cards` from report_cards(); the grade only with REPORT_COMPOSITES=1."""
+    graded = composites_enabled()
     return "".join(
-        "<tr><td>{tool}</td><td><span class='grade grade-{low}'>{grade}</span></td>"
+        "<tr><td>{tool}</td>" + ("<td><span class='grade grade-{low}'>{grade}</span></td>" if graded else "") +
         "<td>{f1}</td><td>{recall}</td><td>{contam}</td><td>{done}</td></tr>".format(
             tool=esc(c["tool"]), low=c["grade"].lower(), grade=c["grade"],
             f1=("-" if c["parts"]["mean_f1"] is None else f"{c['parts']['mean_f1']:.3f}"),
@@ -910,7 +936,7 @@ def summary_section(leaderboard, cards, findings, scores, status_counts, metadat
         f"<div class='sum-stats'>{stat_html}</div>"
         "<h3>Start here</h3>"
         f"<ul class='findings'>{find_html}</ul>"
-        "<h3>Report card <span class='pb-scope' data-iso-scope>All isolates</span></h3>"
+        + ("<h3>Report card <span class='pb-scope' data-iso-scope>All isolates</span></h3>"
         "<p class='lead'>A reading aid, not an acceptance threshold. The grade is a weighted "
         "composite of Base F1 (40%), plasmid recall (25%), freedom from chromosomal "
         "contamination (20%) and completed runs (15%); A &ge;0.90, B &ge;0.80, C &ge;0.65, "
@@ -921,7 +947,16 @@ def summary_section(leaderboard, cards, findings, scores, status_counts, metadat
         "<div class='panel'><table class='sortable'><thead><tr><th>Tool</th><th>Grade</th>"
         "<th>Base F1</th><th>Plasmid recall</th><th>Chromosomal contamination</th>"
         f"<th>Runs completed</th></tr></thead><tbody data-iso-slot='summary-card'>{grade_html}</tbody></table></div>"
-        "<!--pb-after-report-card-->"
+        if composites_enabled() else
+        "<h3>Side by side <span class='pb-scope' data-iso-scope>All isolates</span></h3>"
+        "<p class='lead'>The four components a letter grade would combine, without the grade: its weights are a proposal, not a standard, and one letter hides which component "
+        "is weak (REPORT_COMPOSITES=1 shows the grade and the weighted scorecard). Chromosomal contamination is FP bp / (TP bp + FP bp), averaged over isolates. "
+        "Runs completed is completed / (completed + failed + skipped). The first page of the results, with intervals, failures and trade-offs, is "
+        "<code>benchmark.decision.md</code>.</p>"
+        "<div class='panel'><table class='sortable'><thead><tr><th>Tool</th>"
+        "<th>Base F1</th><th>Plasmid recall</th><th>Chromosomal contamination</th>"
+        f"<th>Runs completed</th></tr></thead><tbody data-iso-slot='summary-card'>{grade_html}</tbody></table></div>")
+        + "<!--pb-after-report-card-->"
         "</section>")
 
 
@@ -1023,6 +1058,41 @@ KEY_SETTINGS = ("RUN_PROFILE", "ANALYSIS_TRACK", "ASSEMBLER", "CONTIG_MIN_LENGTH
                 "PLASMID_RECOVERY_THRESHOLD", "CPRR_MIN_COVERAGE", "CPRR_MIN_IDENTITY", "HEADLINE_MAX_REFERENCE_TIER", "MIN_SPECIES_CLUSTERS", "RESOURCE_FAILURES")
 
 
+def panel_results_html(results_dir):
+    """The panel's results by stratum with every denominator (benchmark.panel_bundle.json and benchmark.panel_summary.tsv, python/panel_report.py).
+    Withheld and unavailable are said as such; adapter checks are never presented as real-tool validation."""
+    def box(body):
+        return "<div class='panel-strata' id='panel-results'><small>Panel results</small>" + body + "</div>"
+    try:
+        bundle = json.loads((results_dir / "benchmark.panel_bundle.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return box("not available (no benchmark.panel_bundle.json; re-run stage 6)")
+    if bundle.get("state") != "shown":
+        return box("withheld: " + esc(bundle.get("reason") or "no reason recorded"))
+    rows = read_tsv(results_dir / "benchmark.panel_summary.tsv") if (results_dir / "benchmark.panel_summary.tsv").is_file() else []
+    out = [f"<p>{esc(bundle.get('headline'))}. A mean over fewer than {esc(bundle.get('minimum_group'))} isolates is withheld. Public regression data: not a blind or "
+           "independent result. Strata are shown, never combined into another ranking.</p><ul>"]
+    for tool in bundle.get("tools", []):
+        cell = tool.get("overall") or {}
+        mean = "withheld" if cell.get("state") == "withheld_small_group" else "no value" if cell.get("mean") is None else f"{cell['mean']:.4f}"
+        out.append(f"<li><b>{esc(tool.get('tool'))}</b>: {esc(mean)} ({esc(cell.get('scored'))} of {esc(cell.get('expected'))} isolates scored). Evidence: {esc(tool.get('validation_evidence'))}</li>")
+    out.append("</ul><details><summary>By stratum</summary><table><thead><tr><th>Tool</th><th>Stratum</th><th>Value</th><th>Scored / expected</th><th>Mean</th></tr></thead><tbody>")
+    for row in rows:
+        if row.get("stratum") == "(all)":
+            continue
+        shown = row.get("mean") or ("withheld (small group)" if row.get("state") == "withheld_small_group" else "no value")
+        out.append("<tr>" + "".join(f"<td>{esc(v)}</td>" for v in (row.get("tool"), row.get("stratum"), row.get("value"), f"{row.get('scored')} / {row.get('expected')}", shown)) + "</tr>")
+    out.append("</tbody></table></details>")
+    evidence = bundle.get("source_evidence") or []
+    if evidence:
+        out.append("<p><small>Source-reported evidence (separate definitions, not merged): " + "; ".join(
+            f"{esc(e.get('path'))} ({esc(e.get('kind'))}, population {esc(e.get('population'))}, {esc(e.get('state'))})" for e in evidence) + "</small></p>")
+    links = [f"<a href='{esc(item['file'])}' download>{esc(item['file'])}</a>" for item in bundle.get("downloads", [])]
+    links.append("<a href='benchmark.panel_bundle.json' download>benchmark.panel_bundle.json</a>")
+    out.append("<p><small>Downloads: " + ", ".join(links) + "</small></p>")
+    return box("".join(out))
+
+
 def run_manifest_html(manifest_path, tool_versions):
     """The Run metadata items taken from run_manifest.json: PlasBench version, container, databases (path, files, checksum), versions of the tools that ran, key settings and the
     manifest's own warnings. Home folders are redacted. Without a manifest one item says so."""
@@ -1038,6 +1108,38 @@ def run_manifest_html(manifest_path, tool_versions):
         items.append(f"<div><small>{esc(label)}</small>{esc(redact_paths(value))}</div>")
     version = manifest.get("tool_version")
     item("PlasBench version", f"{manifest.get('tool') or 'PlasBench'} {version}" if version else "not recorded")
+    panel = manifest.get("benchmark_panel") if isinstance(manifest.get("benchmark_panel"), dict) else {}
+    if panel.get("status") == "not_declared":
+        item("Benchmark panel", "not declared as a versioned panel release")
+    elif panel:
+        identity = f"{panel.get('panel_id') or 'unknown panel'} {panel.get('release') or 'unknown release'}"
+        item("Benchmark panel", f"{identity}; {panel.get('visibility') or 'status unknown'}; "
+             f"{panel.get('run_sample_count', '?')} run sample(s) / {panel.get('evaluated_population', '?')} evaluable panel sample(s); "
+             f"lock {str(panel.get('lock_sha256') or 'missing')[:12]}; {panel.get('claim_scope') or 'claim scope not recorded'}")
+        if panel.get("valid") is False:
+            item("Panel validation", "invalid: " + "; ".join(str(x) for x in panel.get("errors", [])[:3]))
+        if panel.get("selection_rule"):
+            item("Panel sample selection", panel["selection_rule"])
+        strata = panel.get("strata_counts") if isinstance(panel.get("strata_counts"), dict) else {}
+        if strata:
+            table = ["<details><summary>Panel stratum counts (run subset denominators; top 20 levels per stratum)</summary>",
+                     "<table><thead><tr><th>Stratum</th><th>Value</th><th>Samples</th><th>Denominator</th></tr></thead><tbody>"]
+            for field, summary in sorted(strata.items()):
+                if not isinstance(summary, dict):
+                    continue
+                denominator = summary.get("sample_count", "?")
+                levels = summary.get("levels") if isinstance(summary.get("levels"), list) else []
+                for level in levels:
+                    if isinstance(level, dict):
+                        table.append("<tr><td>" + esc(field) + "</td><td>" + esc(level.get("value", "")) + "</td><td>" + esc(level.get("count", "")) + "</td><td>" + esc(denominator) + "</td></tr>")
+                other = summary.get("suppressed_sample_count", 0)
+                omitted = summary.get("suppressed_level_count", 0)
+                if omitted:
+                    table.append("<tr><td>" + esc(field) + "</td><td>Other (" + esc(omitted) + " levels)</td><td>" + esc(other) + "</td><td>" + esc(denominator) + "</td></tr>")
+            table.append("</tbody></table></details>")
+            items.append("<div class='panel-strata'><small>Panel composition</small>" + "".join(table) + "</div>")
+    if panel and panel.get("status") == "declared":
+        items.append(panel_results_html(Path(manifest_path).parent))
     container = manifest.get("container") if isinstance(manifest.get("container"), dict) else {}
     item("Container", " ".join(str(v) for v in (container.get("image"), container.get("image_digest")) if v) or "no container image recorded (run on the host)")
     rt = manifest.get("runtime") if isinstance(manifest.get("runtime"), dict) else {}
@@ -1061,10 +1163,50 @@ def run_manifest_html(manifest_path, tool_versions):
         item("Databases", "; ".join(parts))
     if tool_versions:
         item("Tool versions (tools that ran)", "; ".join(f"{label}: {value}" for label, value in sorted(tool_versions.items())))
+    support = (manifest.get("support_tools") or {}).get("tools") if isinstance(manifest.get("support_tools"), dict) else None
+    if isinstance(support, dict) and support:
+        used = [f"{t.get('name', k)}{' ' + t['version'] if t.get('version') else ''}" for k, t in sorted(support.items()) if isinstance(t, dict) and t.get("kind") != "database"
+                and t.get("state") == "ok" and t.get("used_by_settings") in ("required", "needed", "when_present")]
+        skipped = [f"{t.get('name', k)} ({'needed by your settings' if t.get('used_by_settings') in ('required', 'needed') else 'optional'})" for k, t in sorted(support.items())
+                   if isinstance(t, dict) and t.get("kind") != "database" and t.get("state") in ("missing", "broken") and t.get("used_by_settings") in ("required", "needed", "when_present")]
+        if used:
+            item("Support tools used", "; ".join(used) + ". Support tools are not scored; python/support_tools.py and docs/SUPPORT_TOOLS.md describe each.")
+        if skipped:
+            item("Support tools not installed", "; ".join(skipped) + ". What is missing is recorded as not evaluated, never as a result; plasbench support-tools status says how to install each.")
+    mq_setting = str((manifest.get("settings") or {}).get("MULTIQC_REPORT") or "auto").lower() if isinstance(manifest.get("settings"), dict) else "auto"
+    try:
+        import report_readqc_panel
+        mq_dir = Path(manifest_path).resolve().parent
+        mq = report_readqc_panel.multiqc_status(str(mq_dir))
+        href = report_readqc_panel.multiqc_link(str(mq_dir), str(mq_dir))
+        if mq_setting == "off" and mq.get("state") != "ok":
+            mq_text = "off (MULTIQC_REPORT=off)"
+        elif mq.get("state") == "ok":
+            mq_text = (f"built: <a href='{esc(href)}'>multiqc/multiqc_report.html</a>" if href else "built: multiqc/multiqc_report.html") + (f" (MultiQC {esc(mq['version'])})" if mq.get("version") else "")
+        elif mq.get("state") in ("failed", "no_inputs"):
+            mq_text = f"tried, not built ({esc(mq.get('note') or mq.get('state'))})"
+        elif isinstance(support, dict) and (support.get("multiqc") or {}).get("state") == "ok":
+            mq_text = "installed, but no MultiQC report was built for this run (run stage 6 again)"
+        else:
+            mq_text = "not installed (optional companion; install with plasbench install-tools multiqc)"
+        items.append(f"<div><small>MultiQC companion</small>{mq_text}</div>")
+    except Exception:  # noqa: BLE001 - an extra line must never lose the Run metadata
+        pass
     settings = manifest.get("settings") if isinstance(manifest.get("settings"), dict) else {}
     shown = [f"{key}={settings[key]}" for key in KEY_SETTINGS if key in settings]
     if shown:
         item("Key settings", "; ".join(shown) + f" ({len(settings)} settings are recorded in run_manifest.json)")
+    try:
+        import metric_audit
+        audit_path = Path(__file__).resolve().parents[1] / "config" / "metric_audit.tsv"
+        audit = metric_audit.summary(audit_path)
+        provisional = audit.get("provisional_primary") or []
+        message = f"{audit['pending_count']} binning metric(s) have independent review pending"
+        if provisional:
+            message += "; current primary use pending review: " + ", ".join(provisional)
+        item("Binning metric review", message + ". See the metric audit registry and guide before interpreting bin diagnostics.")
+    except (ImportError, OSError, ValueError, TypeError):
+        item("Binning metric review", "audit registry could not be read; review status is unavailable")
     capped = {k: v["read_depth_cap"] for k, v in (manifest.get("read_downloads") or {}).items() if isinstance(v, dict) and (v.get("read_depth_cap") or {}).get("applied")}
     if capped:
         shown_caps = "; ".join(f"{k}: first {c['target_pairs']:,} pairs of {c['read_pairs_available']:,} (about {c.get('estimated_depth')}x of {c.get('depth_available')}x)"
@@ -1303,7 +1445,14 @@ def interpretation(leaderboard, status_counts):
         # A large mean-F1 gap can still be statistically unsupported with few
         # shared samples, and a small gap can still be real with many.
         sig_raw = (winner.get("significant_vs_runner_up") or "").strip().lower()
-        if sig_raw in ("true", "1"):
+        unconfirmed = strict_agreement.confirmation_text(winner)
+        if unconfirmed and sig_raw in ("true", "1"):
+            notes.append(
+                f"{winner['tool']} ranks above {runner['tool']} by {gap:.3f} {headline_label(winner)} "
+                f"({winner_f1:.3f} versus {runner_f1:.3f}) on the registered endpoint, and that margin is statistically significant there, "
+                f"but {winner['tool']} is not confirmed as the best tool: {unconfirmed}."
+            )
+        elif sig_raw in ("true", "1"):
             notes.append(
                 f"{winner['tool']} leads {runner['tool']} by {gap:.3f} {headline_label(winner)} "
                 f"({winner_f1:.3f} versus {runner_f1:.3f}), and this margin is statistically "
@@ -1324,6 +1473,8 @@ def interpretation(leaderboard, status_counts):
                 "between them for the paired significance test to run, so this margin "
                 "is not yet statistically assessed either way."
             )
+        if unconfirmed and sig_raw not in ("true", "1"):
+            notes.append(f"{winner['tool']} is not confirmed as the leader: {unconfirmed}.")
 
     for row in leaderboard:
         precision, recall = number(row["mean_precision"]), number(row["mean_recall"])
@@ -1340,6 +1491,8 @@ def interpretation(leaderboard, status_counts):
     else:
         notes.append("All recorded tool-sample executions completed or were reused; the coverage columns still show the number of scored samples per tool.")
         tone = "positive"
+    if len(leaderboard) > 1 and strict_agreement.confirmation_text(winner):
+        tone = "caution"   # an unconfirmed leader is never reported as a settled, positive result
     return notes, tone
 
 
@@ -2021,9 +2174,9 @@ them is a raw nucleotide alignment or an independent structural-validation claim
 
 <script id='vq-data' type='application/json'>__PAYLOAD__</script><script>
 (()=>{const d=JSON.parse(document.getElementById('vq-data').textContent),m=d.matrix,v=d.visualizations,$=id=>document.getElementById(id),samples=[...new Set(m.map(x=>x.sample))].sort(),tools=[...new Set(m.map(x=>x.tool))].sort();let range=null;
-const select=(e,items)=>e.innerHTML=items.map(x=>`<option value="${x}">${x}</option>`).join('');
+const select=(e,items)=>e.innerHTML=items.map(x=>`<option value="${pbEsc(x)}">${pbEsc(x)}</option>`).join('');
 function setTools(){select($('vq-tool'),tools.filter(t=>m.some(r=>r.sample===$('vq-sample').value&&r.tool===t)))}function setPlasmids(){let a=v[$('vq-sample').value];select($('vq-plasmid'),a?Object.keys(a.truth_plasmids).sort():[])}
-function draw(){let s=$('vq-sample').value,t=$('vq-tool').value,p=$('vq-plasmid').value,a=v[s];if(!a||!p){$('vq-tracks').textContent='No visualization data. Re-run stage 5 after retaining PAF scoring alignments.';return}let len=a.truth_plasmids[p].length,[lo,hi]=range||[0,len];lo=Math.max(0,Math.min(lo,len-1));hi=Math.max(lo+1,Math.min(hi,len));range=[lo,hi];$('vq-start').value=Math.floor(lo);$('vq-end').value=Math.ceil(hi);$('vq-download').href=s+'/visualization/alignment_blocks.json';let names=Object.keys(a.tools),scale=x=>180+(x-lo)/(hi-lo)*880,svg=`<svg viewBox="0 0 1100 ${55+names.length*38}"><text x="180" y="15" font-size="12">${pbEsc(p)}: ${Math.floor(lo).toLocaleString()}–${Math.ceil(hi).toLocaleString()} / ${len.toLocaleString()} bp</text>`;names.forEach((name,i)=>{let y=40+i*38,z=a.tools[name],rec=z.plasmid_recovery[p]||{},bs=z.blocks.filter(b=>b.target===p&&b.target_end>lo&&b.target_start<hi);svg+=`<text x="4" y="${y+7}" font-size="12">${name}</text><text x="105" y="${y+7}" font-size="11">${((rec.completeness||0)*100).toFixed(1)}%</text><rect x="180" y="${y-8}" width="880" height="16" fill="#f7f8f5" stroke="#d6ddd5"/>`;bs.forEach((b,i)=>{let x=Math.max(180,scale(b.target_start)),r=Math.min(1060,scale(b.target_end));svg+=`<rect class="vq-block" data-n="${name}" data-i="${i}" x="${x}" y="${y-8}" width="${Math.max(1,r-x)}" height="16" fill="${b.strand==='-'?'#7f5aa2':'#16805a'}"><title>${pbEsc(b.record_id)}</title></rect>`})});a.amr_features.filter(f=>f.sequence_id===p&&f.start>=lo&&f.start<=hi).forEach(f=>{let x=scale(f.start);svg+=`<path d="M${x} 25 l5 -9 l5 9z" fill="#2275ad"><title>${pbEsc(f.label)}</title></path>`});svg+='</svg>';$('vq-tracks').innerHTML=svg+'<p class="muted">Displayed primary blocks; '+names.map(n=>n+': '+a.tools[n].blocks_omitted+' omitted').join(' · ')+'</p>';document.querySelectorAll('.vq-block').forEach(e=>e.onclick=()=>{let b=a.tools[e.dataset.n].blocks.filter(x=>x.target===p&&x.target_end>lo&&x.target_start<hi)[e.dataset.i];$('vq-detail').textContent=`${e.dataset.n} | ${b.record_id} | query ${b.query_start}-${b.query_end}/${b.query_length} | reference ${b.target_start}-${b.target_end} | ${b.strand} strand | identity ${(100*b.matches/Math.max(1,b.block_length)).toFixed(2)}% | MAPQ ${b.mapq}`})}
+function draw(){let s=$('vq-sample').value,t=$('vq-tool').value,p=$('vq-plasmid').value,a=v[s];if(!a||!p){$('vq-tracks').textContent='No visualization data. Re-run stage 5 after retaining PAF scoring alignments.';return}let len=a.truth_plasmids[p].length,[lo,hi]=range||[0,len];lo=Math.max(0,Math.min(lo,len-1));hi=Math.max(lo+1,Math.min(hi,len));range=[lo,hi];$('vq-start').value=Math.floor(lo);$('vq-end').value=Math.ceil(hi);$('vq-download').href=s+'/visualization/alignment_blocks.json';let names=Object.keys(a.tools),scale=x=>180+(x-lo)/(hi-lo)*880,svg=`<svg viewBox="0 0 1100 ${55+names.length*38}"><text x="180" y="15" font-size="12">${pbEsc(p)}: ${Math.floor(lo).toLocaleString()}–${Math.ceil(hi).toLocaleString()} / ${len.toLocaleString()} bp</text>`;names.forEach((name,i)=>{let y=40+i*38,z=a.tools[name],rec=z.plasmid_recovery[p]||{},bs=z.blocks.filter(b=>b.target===p&&b.target_end>lo&&b.target_start<hi);svg+=`<text x="4" y="${y+7}" font-size="12">${pbEsc(name)}</text><text x="105" y="${y+7}" font-size="11">${((rec.completeness||0)*100).toFixed(1)}%</text><rect x="180" y="${y-8}" width="880" height="16" fill="#f7f8f5" stroke="#d6ddd5"/>`;bs.forEach((b,i)=>{let x=Math.max(180,scale(b.target_start)),r=Math.min(1060,scale(b.target_end));svg+=`<rect class="vq-block" data-n="${pbEsc(name)}" data-i="${i}" x="${x}" y="${y-8}" width="${Math.max(1,r-x)}" height="16" fill="${b.strand==='-'?'#7f5aa2':'#16805a'}"><title>${pbEsc(b.record_id)}</title></rect>`})});a.amr_features.filter(f=>f.sequence_id===p&&f.start>=lo&&f.start<=hi).forEach(f=>{let x=scale(f.start);svg+=`<path d="M${x} 25 l5 -9 l5 9z" fill="#2275ad"><title>${pbEsc(f.label)}</title></path>`});svg+='</svg>';$('vq-tracks').innerHTML=svg+'<p class="muted">Displayed primary blocks; '+names.map(n=>n+': '+a.tools[n].blocks_omitted+' omitted').join(' · ')+'</p>';document.querySelectorAll('.vq-block').forEach(e=>e.onclick=()=>{let b=a.tools[e.dataset.n].blocks.filter(x=>x.target===p&&x.target_end>lo&&x.target_start<hi)[e.dataset.i];$('vq-detail').textContent=`${e.dataset.n} | ${b.record_id} | query ${b.query_start}-${b.query_end}/${b.query_length} | reference ${b.target_start}-${b.target_end} | ${b.strand} strand | identity ${(100*b.matches/Math.max(1,b.block_length)).toFixed(2)}% | MAPQ ${b.mapq}`})}
 $('vq-sample').onchange=()=>{range=null;setTools();setPlasmids();draw()};$('vq-tool').onchange=draw;$('vq-plasmid').onchange=()=>{range=null;draw()};$('vq-start').onchange=()=>{range=[+$('vq-start').value,+$('vq-end').value];draw()};$('vq-end').onchange=()=>{range=[+$('vq-start').value,+$('vq-end').value];draw()};$('vq-fit').onclick=()=>{range=null;draw()};$('vq-in').onclick=()=>{if(range){let c=(range[0]+range[1])/2,z=(range[1]-range[0])/2;range=[c-z/2,c+z/2];draw()}};$('vq-out').onclick=()=>{if(range){let c=(range[0]+range[1])/2,z=(range[1]-range[0])*2;range=[c-z/2,c+z/2];draw()}};$('vq-tracks').addEventListener('wheel',e=>{if(!range)return;e.preventDefault();let c=(range[0]+range[1])/2,z=(range[1]-range[0])*(e.deltaY<0?.7:1.4);range=[c-z/2,c+z/2];draw()},{passive:false});select($('vq-sample'),samples);setTools();setPlasmids();draw()})();
 </script></div>""".replace("__PAYLOAD__", payload)
 
@@ -2034,7 +2187,7 @@ def advanced_visual_script():
 (()=>{const $=id=>document.getElementById(id),data=JSON.parse($('vq-data').textContent),tracks=$('vq-tracks'),detail=$('vq-detail');
 const dot=document.createElement('div'),flow=document.createElement('div'),actions=document.createElement('span');dot.id='vq-dotplot';flow.id='vq-flow';tracks.after(dot,flow);actions.innerHTML='<button id="vq-svg" type="button">Download track SVG</button><button id="vq-png" type="button">Download track PNG</button>';$('vq-download').after(actions);
 function current(){let a=data.visualizations[$('vq-sample').value],p=$('vq-plasmid').value,t=$('vq-tool').value;if(!a||!p||!a.tools[t])return null;let lo=Number($('vq-start').value)||0,hi=Number($('vq-end').value)||a.truth_plasmids[p].length;return {a,p,t,lo,hi,blocks:a.tools[t].blocks.filter(b=>b.target===p&&b.target_end>lo&&b.target_start<hi)}}
-function renderFlow(){let x=current();if(!x){flow.innerHTML='';return}let f=x.a.tools[x.t].bin_assignment_flows||[];flow.innerHTML=f.length?'<h3>Bin-to-truth assignment flow</h3><p class="muted">Only scored bin assignments are shown; unobserved alternative links are not fabricated.</p><ul>'+f.map(r=>`<li>${r.bin_id||'no bin'} → ${r.true_plasmid||r.status}: ${r.aligned_bp.toLocaleString()} bp (${r.status})</li>`).join('')+'</ul>':''}
+function renderFlow(){let x=current();if(!x){flow.innerHTML='';return}let f=x.a.tools[x.t].bin_assignment_flows||[];flow.innerHTML=f.length?'<h3>Bin-to-truth assignment flow</h3><p class="muted">Only scored bin assignments are shown; unobserved alternative links are not fabricated.</p><ul>'+f.map(r=>`<li>${pbEsc(r.bin_id||'no bin')} → ${pbEsc(r.true_plasmid||r.status)}: ${Number(r.aligned_bp).toLocaleString()} bp (${pbEsc(r.status)})</li>`).join('')+'</ul>':''}
 function local(e){let x=current();if(!x)return;let b=x.blocks[Number(e.target.dataset.i)];if(!b)return;const n=v=>Number(v).toLocaleString();
 // Every block carries measured alignment evidence. Only the nucleotide view
 // needs a CIGAR, so a block without one still has something to report.
@@ -2046,10 +2199,10 @@ let rows=[['Predicted record',b.record_id],
  ['Orientation',b.strand==='-'?'reverse (−)':'forward (+)'],
  ['Identity',pct.toFixed(1)+'%  ('+n(b.matches)+'/'+n(b.block_length)+' matching bases)'],
  ['Mapping quality',String(b.mapq)]];
-let html='<strong>Selected alignment block</strong><table class="vq-kv">'+rows.map(r=>'<tr><th>'+r[0]+'</th><td>'+pbEsc(r[1])+'</td></tr>').join('')+'</table>';
+let html='<strong>Selected alignment block</strong><table class="vq-kv">'+rows.map(r=>'<tr><th>'+pbEsc(r[0])+'</th><td>'+pbEsc(r[1])+'</td></tr>').join('')+'</table>';
 let a=b.local_alignment;
 if(a){let marks=[...a.reference].map((c,i)=>c===a.prediction[i]?' ':'^').join('');
- html+='<strong>Local nucleotide alignment</strong><code>Reference  '+a.reference+'<br>           '+marks+'<br>Prediction '+a.prediction+'</code><p class="muted">'+a.meaning+'</p>'}
+ html+='<strong>Local nucleotide alignment</strong><code>Reference  '+pbEsc(a.reference)+'<br>           '+marks+'<br>Prediction '+pbEsc(a.prediction)+'</code><p class="muted">'+pbEsc(a.meaning)+'</p>'}
 else{html+='<p class="muted">No nucleotide view for this block: it carries no <code>cg:Z:</code> CIGAR tag, or it is longer than the display cap. The evidence above is measured from the alignment record itself.</p>'}
 detail.innerHTML=html}
 document.addEventListener('click',e=>{if(e.target.classList.contains('vq-block'))setTimeout(()=>local(e),0)});['vq-sample','vq-tool','vq-plasmid','vq-start','vq-end','vq-fit','vq-in','vq-out'].forEach(id=>$(id).addEventListener('change',()=>setTimeout(renderFlow,0)));$('vq-fit').addEventListener('click',()=>setTimeout(renderFlow,0));$('vq-in').addEventListener('click',()=>setTimeout(renderFlow,0));$('vq-out').addEventListener('click',()=>setTimeout(renderFlow,0));
@@ -2387,7 +2540,7 @@ async function load(sample){
   if(mine===token){note.className='';note.textContent=`Loaded ${sample}. Detail for other samples loads on selection.`}
   return payload}
  catch(err){if(mine===token){note.className='';
-   note.innerHTML='Could not load <code>'+url+'</code>. A report opened directly from the file system cannot read sibling files. Serve the report directory instead, for example <code>python -m http.server</code> in the results folder, then reload over http://localhost:8000.'}
+   note.innerHTML='Could not load <code>'+pbEsc(url)+'</code>. A report opened directly from the file system cannot read sibling files. Serve the report directory instead, for example <code>python -m http.server</code> in the results folder, then reload over http://localhost:8000.'}
   return null}}
 // Re-dispatch the selection once data has arrived so the existing views redraw.
 async function ensure(){const s=$('vq-sample').value;if(!s||d.visualizations[s])return;
@@ -2411,7 +2564,7 @@ def context_visual_script():
     """Render supplied contextual annotations and a truth-scoped circular map."""
     return """<script>
 (()=>{const $=id=>document.getElementById(id),d=JSON.parse($('vq-data').textContent),host=document.createElement('div');host.id='vq-context';$('vq-dotplot').after(host);
-function render(){let a=d.visualizations[$('vq-sample').value],p=$('vq-plasmid').value,t=$('vq-tool').value;if(!a||!p||!a.tools[t]){host.innerHTML='';return}let features=(a.context_features||[]).filter(f=>f.sequence_id===p),types={};features.forEach(f=>(types[f.feature_type]??=[]).push(f));let html='<h3>Context and circular-truth view</h3>';if(a.circular_truth_plasmids?.includes(p)){let len=a.truth_plasmids[p].length,intervals=a.tools[t].plasmid_recovery[p]?.covered_intervals||[],arc=(s,e)=>{let A=s/len*2*Math.PI-Math.PI/2,B=e/len*2*Math.PI-Math.PI/2,x1=120+80*Math.cos(A),y1=100+80*Math.sin(A),x2=120+80*Math.cos(B),y2=100+80*Math.sin(B),large=B-A>Math.PI?1:0;return `<path d="M${x1} ${y1} A80 80 0 ${large} 1 ${x2} ${y2}" fill="none" stroke="#16805a" stroke-width="14"/>`};html+='<p class="muted">Circular truth plasmid only. Green arcs are recovered reference intervals; this does not claim the predicted output is circular or closed.</p><svg viewBox="0 0 240 200" width="240"><circle cx="120" cy="100" r="80" fill="none" stroke="#e2e8e2" stroke-width="14"/>'+intervals.map(x=>arc(x[0],x[1])).join('')+'<text x="75" y="104" font-size="11">truth circular</text></svg>'}if(features.length){html+='<p><strong>Curated contextual features</strong></p><ul>'+Object.entries(types).map(([k,v])=>`<li>${k}: ${v.map(f=>`${pbEsc(f.label)} (${f.start}-${f.end}; ${pbEsc(f.source)} ${pbEsc(f.version)})`).join(', ')}</li>`).join('')+'</ul>'}else html+='<p class="muted">No versioned replicon, MOB, insertion-sequence, or AMR-context feature table was supplied.</p>';host.innerHTML=html}['vq-sample','vq-tool','vq-plasmid'].forEach(id=>$(id).addEventListener('change',()=>setTimeout(render,0)));render()})();
+function render(){let a=d.visualizations[$('vq-sample').value],p=$('vq-plasmid').value,t=$('vq-tool').value;if(!a||!p||!a.tools[t]){host.innerHTML='';return}let features=(a.context_features||[]).filter(f=>f.sequence_id===p),types={};features.forEach(f=>(types[f.feature_type]??=[]).push(f));let html='<h3>Context and circular-truth view</h3>';if(a.circular_truth_plasmids?.includes(p)){let len=a.truth_plasmids[p].length,intervals=a.tools[t].plasmid_recovery[p]?.covered_intervals||[],arc=(s,e)=>{let A=s/len*2*Math.PI-Math.PI/2,B=e/len*2*Math.PI-Math.PI/2,x1=120+80*Math.cos(A),y1=100+80*Math.sin(A),x2=120+80*Math.cos(B),y2=100+80*Math.sin(B),large=B-A>Math.PI?1:0;return `<path d="M${x1} ${y1} A80 80 0 ${large} 1 ${x2} ${y2}" fill="none" stroke="#16805a" stroke-width="14"/>`};html+='<p class="muted">Circular truth plasmid only. Green arcs are recovered reference intervals; this does not claim the predicted output is circular or closed.</p><svg viewBox="0 0 240 200" width="240"><circle cx="120" cy="100" r="80" fill="none" stroke="#e2e8e2" stroke-width="14"/>'+intervals.map(x=>arc(x[0],x[1])).join('')+'<text x="75" y="104" font-size="11">truth circular</text></svg>'}if(features.length){html+='<p><strong>Curated contextual features</strong></p><ul>'+Object.entries(types).map(([k,v])=>`<li>${pbEsc(k)}: ${v.map(f=>`${pbEsc(f.label)} (${pbEsc(f.start)}-${pbEsc(f.end)}; ${pbEsc(f.source)} ${pbEsc(f.version)})`).join(', ')}</li>`).join('')+'</ul>'}else html+='<p class="muted">No versioned replicon, MOB, insertion-sequence, or AMR-context feature table was supplied.</p>';host.innerHTML=html}['vq-sample','vq-tool','vq-plasmid'].forEach(id=>$(id).addEventListener('change',()=>setTimeout(render,0)));render()})();
 </script>"""
 
 
@@ -2453,8 +2606,8 @@ function status(f,pred){const n=Math.max(0,...pred.filter(x=>x.sequence_id===f.s
 function overlay(){const x=state(),svg=$('vq-tracks').querySelector('svg');if(!x||!svg)return;svg.querySelectorAll('[data-protein-feature]').forEach(n=>n.remove());const width=Math.max(1,x.hi-x.lo),scale=v=>180+(v-x.lo)/width*880,truth=(x.a.protein_features||[]).filter(f=>f.sequence_id===x.p&&f.end>x.lo&&f.start<x.hi),pred=(x.a.tools[x.t].protein_features||[]).filter(f=>f.sequence_id===x.p&&f.end>x.lo&&f.start<x.hi),names=Object.keys(x.a.tools),row=names.indexOf(x.t);
  function arrow(f,y,opacity){const left=Math.max(180,scale(f.start)),right=Math.min(1060,scale(f.end)),tip=Math.min(7,Math.max(2,right-left));const forward=f.strand!=='-';const points=forward?`${left},${y} ${right-tip},${y} ${right},${y+4} ${right-tip},${y+8} ${left},${y+8}`:`${right},${y} ${left+tip},${y} ${left},${y+4} ${left+tip},${y+8} ${right},${y+8}`;const n=document.createElementNS('http://www.w3.org/2000/svg','polygon');n.setAttribute('data-protein-feature','1');n.setAttribute('points',points);n.setAttribute('fill',colors[f.category]||colors.other);n.setAttribute('fill-opacity',opacity);const title=document.createElementNS('http://www.w3.org/2000/svg','title');title.textContent=`${label(f)} | ${f.product||'unlabelled CDS'} | ${f.category||'other'} | ${f.source} ${f.version}`;n.append(title);svg.append(n);if(high.has(f.category)&&right-left>28){const text=document.createElementNS('http://www.w3.org/2000/svg','text');text.setAttribute('data-protein-feature','1');text.setAttribute('x',left);text.setAttribute('y',y-2);text.setAttribute('font-size','9');text.textContent=label(f);svg.append(text)}}
  truth.forEach(f=>arrow(f,26,.9));pred.forEach(f=>arrow(f,40+row*38+10,.72));}
- function render(){const x=state();if(!x)return;const truth=(x.a.protein_features||[]).filter(f=>f.sequence_id===x.p),pred=x.a.tools[x.t].protein_features||[];const categories=[...new Set(truth.map(f=>f.category||'other'))].sort();host.innerHTML='<h3>Protein annotations and coordinate recovery</h3><p class="muted">Names are standardized annotation products. Recovery is projected through nucleotide alignments and is not amino-acid identity, orthology, frameshift, or closure evidence.</p><div class="vq-protein-controls"><label>Category <select id="vq-protein-category"><option value="">All</option>'+categories.map(c=>`<option value="${c}">${c}</option>`).join('')+'</select></label><label>Search <input id="vq-protein-search" type="search" placeholder="gene or product"></label><span>Truth CDS: '+truth.length+' · mapped predicted CDS: '+pred.length+'</span></div><div class="panel"><table><thead><tr><th>Protein</th><th>Product</th><th>Category</th><th>Truth coordinates</th><th>Projected recovery</th><th>Annotation provenance</th></tr></thead><tbody id="vq-protein-body"></tbody></table></div>';
- const refresh=()=>{const q=($('vq-protein-search').value||'').toLowerCase(),c=$('vq-protein-category').value,shown=truth.filter(f=>(!c||f.category===c)&&(!q||(`${label(f)} ${f.product||''} ${f.dbxref||''}`).toLowerCase().includes(q)));$('vq-protein-body').innerHTML=shown.map(f=>{const s=status(f,pred);return `<tr><td>${pbEsc(label(f))}</td><td>${pbEsc(f.product||'hypothetical protein')}</td><td>${f.category||'other'}</td><td>${f.start}-${f.end} (${f.strand})</td><td><span class="vq-protein-status ${s}">${s==='complete'?'coordinate-complete':s==='partial'?'coordinate-partial':'not projected'}</span></td><td>${f.source} ${f.version} · ${f.confidence}</td></tr>`}).join('')||'<tr><td colspan="6">No protein annotations match this filter. Enable standardized annotation to populate this view.</td></tr>'};$('vq-protein-category').addEventListener('change',refresh);$('vq-protein-search').addEventListener('input',refresh);refresh();overlay()}
+ function render(){const x=state();if(!x)return;const truth=(x.a.protein_features||[]).filter(f=>f.sequence_id===x.p),pred=x.a.tools[x.t].protein_features||[];const categories=[...new Set(truth.map(f=>f.category||'other'))].sort();host.innerHTML='<h3>Protein annotations and coordinate recovery</h3><p class="muted">Names are standardized annotation products. Recovery is projected through nucleotide alignments and is not amino-acid identity, orthology, frameshift, or closure evidence.</p><div class="vq-protein-controls"><label>Category <select id="vq-protein-category"><option value="">All</option>'+categories.map(c=>`<option value="${pbEsc(c)}">${pbEsc(c)}</option>`).join('')+'</select></label><label>Search <input id="vq-protein-search" type="search" placeholder="gene or product"></label><span>Truth CDS: '+truth.length+' · mapped predicted CDS: '+pred.length+'</span></div><div class="panel"><table><thead><tr><th>Protein</th><th>Product</th><th>Category</th><th>Truth coordinates</th><th>Projected recovery</th><th>Annotation provenance</th></tr></thead><tbody id="vq-protein-body"></tbody></table></div>';
+ const refresh=()=>{const q=($('vq-protein-search').value||'').toLowerCase(),c=$('vq-protein-category').value,shown=truth.filter(f=>(!c||f.category===c)&&(!q||(`${label(f)} ${f.product||''} ${f.dbxref||''}`).toLowerCase().includes(q)));$('vq-protein-body').innerHTML=shown.map(f=>{const s=status(f,pred);return `<tr><td>${pbEsc(label(f))}</td><td>${pbEsc(f.product||'hypothetical protein')}</td><td>${pbEsc(f.category||'other')}</td><td>${pbEsc(f.start)}-${pbEsc(f.end)} (${pbEsc(f.strand)})</td><td><span class="vq-protein-status ${s}">${s==='complete'?'coordinate-complete':s==='partial'?'coordinate-partial':'not projected'}</span></td><td>${pbEsc(f.source)} ${pbEsc(f.version)} · ${pbEsc(f.confidence)}</td></tr>`}).join('')||'<tr><td colspan="6">No protein annotations match this filter. Enable standardized annotation to populate this view.</td></tr>'};$('vq-protein-category').addEventListener('change',refresh);$('vq-protein-search').addEventListener('input',refresh);refresh();overlay()}
  ['vq-sample','vq-tool','vq-plasmid','vq-start','vq-end'].forEach(id=>$(id).addEventListener('change',()=>setTimeout(render,0)));['vq-fit','vq-in','vq-out'].forEach(id=>$(id).addEventListener('click',()=>setTimeout(render,0)));render()})();
 </script>"""
 
@@ -2501,6 +2654,7 @@ def main():
     ap.add_argument("--dataset-features", help="Optional benchmark.dataset_features.tsv (characterise_dataset.py): per-isolate characteristics, each marked truth-free or truth-derived.")
     ap.add_argument("--truth-marker-overlap", help="Optional benchmark.truth_marker_overlap.tsv (truth_marker_overlap.py): which tools share a database with the truth evidence.")
     ap.add_argument("--truth-exclusion-sensitivity", help="Optional benchmark.truth_exclusion_sensitivity.tsv (truth_exclusion_sensitivity.py): the headline F1 with and without the evidence-based truth exclusion.")
+    ap.add_argument("--truth-exclusion-reconstruction", help="Optional benchmark.truth_exclusion_sensitivity_reconstruction.tsv: paired reconstruction re-scores under both truth label schemes.")
     ap.add_argument("--stratified", help="Optional evidence-gated stratified performance TSV (select_operational_method.py).")
     ap.add_argument("--orthogonal-summary", help="Optional orthogonal-validation summary JSON (validate_orthogonal_evidence.py).")
     ap.add_argument("--embed-dashboard", action="store_true", default=os.environ.get("REPORT_EMBED_DASHBOARD", "0") == "1",
@@ -2638,13 +2792,15 @@ def main():
     def leaderboard_row_html(row):
         t = leaderboard_texts(row)
         return (
-            "<tr><td>{rank}</td><td>{tool}</td><td>{scored}</td><td>{completed}</td>"
-            "<td>{failed}</td><td>{skipped}</td><td>{precision}</td><td>{recall}</td><td>{plasmid_recall}</td><td>{perfect}</td><td>{strict}</td><td>{bin_f1}</td><td>{nmi}</td><td>{vi}</td><td>{pr_auc}</td>"
+            "<tr><td>{rank}</td><td>{tool}{config}</td><td>{scored}</td><td>{completed}</td>"
+            "<td>{failed}</td><td>{skipped}</td><td class='rpt-supp'>{precision}</td><td class='rpt-supp'>{recall}</td><td class='rpt-supp'>{plasmid_recall}</td><td class='rpt-supp'>{perfect}</td><td class='rpt-supp'>{strict}</td><td class='rpt-supp'>{bin_f1}</td><td class='rpt-supp'>{nmi}</td><td class='rpt-supp'>{vi}</td><td class='rpt-supp'>{pr_auc}</td>"
             "<td><strong class='score {band}'>{score}</strong><span class='f1-bar {band}'><i style='width:{f1_width}%'></i></span>{ranked_on}</td>"
             "<td>{ci}</td><td>{cprr}</td><td>{f1}</td>"
             "<td><span class='sig-badge {sig_class}'>{sig_text}</span></td></tr>".format(
                 **{k: esc(v) for k, v in t.items() if k not in ("sig_class",)},
                 f1_width=max(0, min(100, round((headline_value(row) or 0) * 100))),
+                config=(f"<small class='muted' title='The configuration that produced these results: tool version, executable, adapter, database record and settings (stage 4 fingerprint)'> config {esc(row['configuration_id'])}</small>"
+                        if row.get("configuration_id") and row["configuration_id"] != "not recorded" else ""),
                 band=score_band(headline_value(row) or 0),
                 ranked_on=(f"<small class='muted'> on {esc(row['n_ranking_samples'])} shared"
                            + (f" · {esc(row['ranking_species_basis'])}" if row.get("ranking_species_basis") else "")
@@ -2665,12 +2821,15 @@ def main():
 
     def single_table(rows):
         body = "".join(leaderboard_row_html(row) for row in rows) or "<tr><td colspan='20'>No scored tools yet.</td></tr>"
-        table_html = ("<div class='panel'><table class='sortable'><thead><tr><th>Rank</th><th>Tool</th><th>Scored</th>"
-                "<th>Completed</th><th>Failed</th><th>Skipped</th><th>Mean precision</th><th>Mean base recall</th>"
-                "<th>Mean plasmid recall</th><th>Perfect reference recovery</th><th>Strict reconstruction</th><th>Mean bin F1 (count-based)</th>"
-                "<th>Mean NMI</th><th>Mean VI</th><th>Mean PR-AUC</th><th>Ranking score</th><th>95% CI</th><th>CPRR</th>"
+        # The headline columns are always shown; the nine supplementary metrics (class rpt-supp) sit behind one switch when scripts run, and are all shown without scripts.
+        table_html = ("<label class='rpt-supptoggle'><input type='checkbox' onchange=\"this.closest('.panel-wrap').classList.toggle('show-supp',this.checked)\"> "
+                "Show the supplementary metrics (precision, base recall, plasmid recall, perfect and strict reconstruction, bin F1, NMI, VI, PR-AUC)</label>"
+                "<div class='panel-wrap'><div class='panel'><table class='sortable'><thead><tr><th>Rank</th><th>Tool</th><th>Scored</th>"
+                "<th>Completed</th><th>Failed</th><th>Skipped</th><th class='rpt-supp'>Mean precision</th><th class='rpt-supp'>Mean base recall</th>"
+                "<th class='rpt-supp'>Mean plasmid recall</th><th class='rpt-supp'>Perfect reference recovery</th><th class='rpt-supp'>Strict reconstruction</th><th class='rpt-supp'>Mean bin F1 (count-based)</th>"
+                "<th class='rpt-supp'>Mean NMI</th><th class='rpt-supp'>Mean VI</th><th class='rpt-supp'>Mean PR-AUC</th><th>Ranking score</th><th>95% CI</th><th>CPRR</th>"
                 "<th>Mean base F1</th><th>Significant vs runner-up</th></tr></thead>"
-                f"<tbody>{body}</tbody></table></div>")
+                f"<tbody>{body}</tbody></table></div></div>")
         return report_compare_apply.leaderboard(rows, leaderboard_texts, scores, table_html, display_tool_name)
 
     def leaderboard_table(rows):
@@ -2981,6 +3140,29 @@ def main():
            if exclusion_tool_rows else
            "<div class='panel'><p>Not run: no with/without-exclusion table was available (stage 6 writes it with python/truth_exclusion_sensitivity.py when the truth evidence callers ran).</p></div>")
         + ((" <p><a href='{}' download>Download the full table</a>.</p>".format(relative_link(Path(args.truth_exclusion_sensitivity), out))) if exclusion_rows else ""))
+    reconstruction_path = getattr(args, "truth_exclusion_reconstruction", None)
+    reconstruction_rows = read_tsv(reconstruction_path) if reconstruction_path and Path(reconstruction_path).is_file() else []
+    reconstruction_tool_rows = [r for r in reconstruction_rows if r.get("row_kind") == "tool"]
+    reconstruction_group_rows = [r for r in reconstruction_rows if r.get("row_kind") == "group"]
+    reconstruction_metric = {"lw_bin_f1": "Length-weighted binning F1", "cprr": "CPRR"}
+    reconstruction_html = (
+        "<h3>Reconstruction headlines under both truth schemes</h3>"
+        "<p class='muted'>These are paired re-scores from the retained stage-5 PAF and bin files, not a new pipeline run. The same samples and settings are used on both sides, but assembly-aware recall and the ambiguity PAF are not applied, so absolute values can differ slightly from the main score tables. Only tools with bin files and samples with both truth tables are included. This sensitivity view does not replace the pre-registered primary result.</p>"
+        + ("<div class='panel'><table class='sortable'><thead><tr><th>Track</th><th>Metric</th><th>Tool</th><th>Shares a truth database</th><th>Without exclusion</th><th>With exclusion</th><th>Change</th><th>Paired samples</th><th>Rank without</th><th>Rank with</th></tr></thead><tbody>"
+           + "".join("<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>".format(
+               esc(r.get("analysis_track", "-")), esc(reconstruction_metric.get(r.get("metric"), r.get("metric", "-"))),
+               esc(display_tool_name(r.get("tool", "-"))), esc(r.get("shares_truth_database", "-")), esc(r.get("mean_without_exclusion", "-")),
+               esc(r.get("mean_with_exclusion", "-")), esc(r.get("delta_with_minus_without", "-")), esc(r.get("n_samples", "-")),
+               esc(r.get("rank_without_exclusion", "-")), esc(r.get("rank_with_exclusion", "-"))) for r in reconstruction_tool_rows)
+           + "".join("<tr><td>{}</td><td>{}</td><td colspan='2'><em>{}</em></td><td colspan='2'></td><td>{}</td><td>{}</td><td colspan='2'></td></tr>".format(
+               esc(r.get("analysis_track", "-")), esc(reconstruction_metric.get(r.get("metric"), r.get("metric", "-"))), esc(r.get("tool", "-")),
+               esc(r.get("delta_with_minus_without") or "n/a"), esc(r.get("n_samples", "-"))) for r in reconstruction_group_rows)
+           + "</tbody></table></div>"
+           if reconstruction_rows else
+           "<div class='panel'><p>Not available in this run: reconstruction sensitivity needs retained PAF and bin files plus both truth tables for at least one tool and sample.</p></div>")
+        + ((" <p><a href='{}' download>Download the full reconstruction sensitivity table</a>.</p>".format(
+            relative_link(Path(reconstruction_path), out))) if reconstruction_rows else ""))
+    exclusion_html += reconstruction_html
     truth_label_audit_download = ""
     if args.truth_label_audit and Path(args.truth_label_audit).is_file():
         truth_label_audit_download = " <a href='{}' download>Download the full audit</a>.".format(
@@ -3374,8 +3556,9 @@ document.querySelectorAll('table.sortable th').forEach((head,index)=>head.addEve
     import report_scorecard
     import report_surfaces
     page = report_common.add_style(page)
-    page = report_scorecard.inject(page, str(results_dir), args.scores,
-                                   samples_path=args.sample_sheet, report_path=str(out))
+    if composites_enabled():
+        page = report_scorecard.inject(page, str(results_dir), args.scores,
+                                       samples_path=args.sample_sheet, report_path=str(out))
     import report_isolates   # the isolate filter and the plasmid-by-tool matrix (python/report_isolates.py)
     page = report_isolates.inject(page, str(results_dir), args.data_dir, args.scores, report_cards=report_cards,
                                   grade_rows_html=grade_rows_html, label=display_tool_name)

@@ -9,7 +9,7 @@ behind with nothing watching it. The server now starts each job through this run
 The runner is detached (its own session or process group, no console of its own), so it survives the server. It starts the command, writes the command's output to JOBDIR/JOB_ID.log,
 and keeps three small files beside the log so ANY server, including a new one started later, can find the run again:
 
-    JOB_ID.pid     {"runner": pid, "child": pid, "started": t}      written once the command has started
+    JOB_ID.pid     {"runner": pid, "runner_start": t, "child": pid, "child_start": t, "pgid": pid}   runner part written first, command part as soon as it has a pid (starts are process creation times)
     JOB_ID.alive   touched every few seconds                      a fresh file means the run is still going (a stale one cannot be confused with a reused pid)
     JOB_ID.exit    {"code": n, "ended": t}                       written, atomically, when the command ends however it ends (not when the runner itself is killed)
     JOB_ID.activity                                              touched when the command prints something other than a "still working" notice: how long ago says whether it is stalled
@@ -116,7 +116,65 @@ def pid_alive(pid):
         return True
 
 
-def group_alive(pgid):
+def proc_start(pid):
+    """When the process with this id started, as epoch seconds (POSIX: /proc/<pid>/stat starttime; Windows: the creation time), or None when it cannot be read. Recorded with a pid
+    so a later kill can tell the same process from an unrelated one that was given the number after it ended."""
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return None
+    if pid <= 0:
+        return None
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            k32 = ctypes.windll.kernel32
+            k32.OpenProcess.restype = wintypes.HANDLE
+            handle = k32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
+            if not handle:
+                return None
+            try:
+                created, a, b, c = (wintypes.FILETIME() for _ in range(4))
+                if not k32.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(a), ctypes.byref(b), ctypes.byref(c)):
+                    return None
+                ticks = (created.dwHighDateTime << 32) | created.dwLowDateTime   # 100 ns units since 1601-01-01
+                return ticks / 1e7 - 11644473600.0
+            finally:
+                k32.CloseHandle(handle)
+        except Exception:   # noqa: BLE001
+            return None
+    try:
+        with open(f"/proc/{pid}/stat", "rb") as handle:
+            fields = handle.read().rsplit(b")", 1)[1].split()
+        ticks = int(fields[19])
+        boot = 0.0
+        with open("/proc/stat", "rb") as handle:
+            for line in handle:
+                if line.startswith(b"btime "):
+                    boot = float(line.split()[1])
+                    break
+        return (boot + ticks / float(os.sysconf("SC_CLK_TCK"))) if boot else None
+    except (OSError, IndexError, ValueError, AttributeError):
+        return None
+
+
+START_TOLERANCE = 300.0   # seconds a recorded start may differ from the live one (a clock jump moves the boot-relative figure; a reused pid is far from that)
+
+
+def same_process(pid, start=None):
+    """True when `pid` is alive AND, when a start time was recorded and can be read now, it is the process that was recorded (not a reuse of the number). Uses the same start
+    comparison as `plasbench stop` (stopall.start_agrees)."""
+    if not pid_alive(pid):
+        return False
+    if start in (None, ""):
+        return True
+    from .stopall import start_agrees
+    return start_agrees(start, proc_start(pid), START_TOLERANCE)
+
+
+def group_alive(pgid, start=None):
+
     """True while any process of this process group is alive (POSIX; on Windows the leader's own pid is the only member that can be checked)."""
     try:
         pgid = int(pgid)
@@ -125,7 +183,9 @@ def group_alive(pgid):
     if pgid <= 0:
         return False
     if os.name == "nt":
-        return pid_alive(pgid)
+        return same_process(pgid, start)
+    if start not in (None, "") and pid_alive(pgid) and not same_process(pgid, start):
+        return False   # the number now belongs to an unrelated process that is not the recorded leader
     try:
         os.killpg(pgid, 0)
     except ProcessLookupError:
@@ -151,7 +211,7 @@ def _group_member_alive(pid, pgid):
         return False
 
 
-def kill_group(pgid, grace=KILL_GRACE_SECONDS):
+def kill_group(pgid, grace=KILL_GRACE_SECONDS, start=None):
     """Stop every member of the process group: SIGTERM, then SIGKILL after `grace` seconds. Returns True when none is left. On Windows the tree is stopped with taskkill."""
     try:
         pgid = int(pgid)
@@ -162,19 +222,23 @@ def kill_group(pgid, grace=KILL_GRACE_SECONDS):
     if pgid == os.getpid() or (hasattr(os, "getpgrp") and pgid == os.getpgrp()):
         return True   # this process's own group: never signal it (a recycled or wrong pgid must not terminate the caller)
     if os.name == "nt":
+        if not same_process(pgid, start):
+            return True   # gone, or the number was reused by another program: never kill it
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(pgid)], capture_output=True)
         return not pid_alive(pgid)
     for sig, wait in ((signal.SIGTERM, grace), (signal.SIGKILL, 3)):
+        if start not in (None, "") and pid_alive(pgid) and not same_process(pgid, start):
+            return True   # reused number: not the recorded group
         try:
             os.killpg(pgid, sig)
         except (ProcessLookupError, PermissionError):
             break
         end = time.time() + wait
-        while time.time() < end and group_alive(pgid):
+        while time.time() < end and group_alive(pgid, start):
             time.sleep(0.1)
-        if not group_alive(pgid):
+        if not group_alive(pgid, start):
             return True
-    return not group_alive(pgid)
+    return not group_alive(pgid, start)
 
 
 def stop_job_container(job_dir, job_id):
@@ -190,9 +254,9 @@ def stop_job_container(job_dir, job_id):
 def run_state(job_dir, job_id):
     """What is left of a run: whether its runner and any member of its process group are alive (read from JOB_ID.pid)."""
     info = read_json(paths(job_dir, job_id)["pid"]) or {}
-    runner_alive = pid_alive(info.get("runner")) if info.get("runner") else False
-    return {"runner": info.get("runner"), "pgid": info.get("pgid"), "runner_alive": runner_alive,
-            "group_alive": group_alive(info.get("pgid")) if info.get("pgid") else False}
+    runner_alive = same_process(info.get("runner"), info.get("runner_start")) if info.get("runner") else False
+    return {"runner": info.get("runner"), "pgid": info.get("pgid"), "runner_start": info.get("runner_start"), "pgid_start": info.get("child_start"),
+            "runner_alive": runner_alive, "group_alive": group_alive(info.get("pgid"), info.get("child_start")) if info.get("pgid") else False}
 
 
 def idle_seconds(job_dir, job_id, now=None):
@@ -289,6 +353,18 @@ def heartbeat_stale(results_dir, now=None):
     return age > limit
 
 
+def _blank_consumed(path, offset, length):
+    """Overwrite the bytes the runner has already forwarded (line breaks kept) so a typed secret does not stay in JOB_ID.in. Best effort; the file is removed when the run ends."""
+    try:
+        with open(path, "r+b") as handle:
+            handle.seek(offset)
+            chunk = handle.read(length)
+            handle.seek(offset)
+            handle.write(bytes(b if b in (10, 13) else 32 for b in chunk))
+    except OSError:
+        pass
+
+
 def run(job_dir, job_id, cwd, command):
     p = paths(job_dir, job_id)
     _touch(p["alive"])
@@ -307,20 +383,20 @@ def run(job_dir, job_id, cwd, command):
     if os.name == "nt":
         # a hidden console that the command and everything it starts share: a console program started from a detached process would otherwise open a window of its own
         kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | 0x08000000   # CREATE_NO_WINDOW
-    try:
-        proc = subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **kwargs)
-    except OSError as exc:
-        write_log(f"\n[PlasBench] ERROR: could not start the command: {exc}\n".encode())
-        log.close()
-        _write_json(p["exit"], {"code": 127, "ended": time.time()})
-        return 127
-    _write_json(p["pid"], {"runner": os.getpid(), "child": proc.pid, "pgid": proc.pid, "started": time.time()})
-    _touch(p["activity"])
-    done = threading.Event()
+    # Cancel can arrive at any moment, including before the command exists: the pid file naming this runner is written first and the signal handlers are installed BEFORE the
+    # command is started. A signal that comes early is remembered and applied the instant the command has a pid, so it can never be left running with nobody to stop it.
+    state = {"proc": None, "stop": False}
+    state_lock = threading.Lock()
+    my_start = proc_start(os.getpid())
+    _write_json(p["pid"], {"runner": os.getpid(), "runner_start": my_start, "started": time.time()})
 
     def stop_group(signum=None, frame=None):
         """SIGTERM/SIGINT/SIGHUP to the runner stops the command's whole group, then the run ends normally (its exit file says it was signalled)."""
-        threading.Thread(target=kill_group, args=(proc.pid,), daemon=True).start()
+        with state_lock:
+            state["stop"] = True
+            proc = state["proc"]
+        if proc is not None:
+            threading.Thread(target=kill_group, args=(proc.pid,), kwargs={"start": state.get("child_start")}, daemon=True).start()
         threading.Thread(target=stop_job_container, args=(job_dir, job_id), daemon=True).start()
     if os.name != "nt" and threading.current_thread() is threading.main_thread():
         for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
@@ -328,6 +404,22 @@ def run(job_dir, job_id, cwd, command):
                 signal.signal(sig, stop_group)
             except (ValueError, OSError):
                 pass
+    try:
+        proc = subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **kwargs)
+    except OSError as exc:
+        write_log(f"\n[PlasBench] ERROR: could not start the command: {exc}\n".encode())
+        log.close()
+        _write_json(p["exit"], {"code": 127, "ended": time.time()})
+        return 127
+    child_start = proc_start(proc.pid)
+    _write_json(p["pid"], {"runner": os.getpid(), "runner_start": my_start, "child": proc.pid, "child_start": child_start, "pgid": proc.pid, "started": time.time()})
+    _touch(p["activity"])
+    done = threading.Event()
+    with state_lock:
+        state["proc"], state["child_start"] = proc, child_start
+        early = state["stop"]
+    if early:
+        stop_group()
 
     def copy_output():
         while True:
@@ -370,6 +462,7 @@ def run(job_dir, job_id, cwd, command):
                         except (OSError, ValueError):
                             pass
                         write_log(f"\n[you] {shown}\n".encode("utf-8"))
+                    _blank_consumed(p["input"], offset, end + 1)   # a secret answer must not stay on disk once the command has it
                     offset += end + 1
             done.wait(POLL_SECONDS)
 
@@ -384,6 +477,10 @@ def run(job_dir, job_id, cwd, command):
     except (OSError, ValueError):
         pass
     log.close()
+    try:
+        os.unlink(p["input"])   # the answers (some are secrets) are no longer needed
+    except OSError:
+        pass
     _write_json(p["exit"], {"code": code, "ended": time.time()})
     return code
 

@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 import truth_provenance as tp  # noqa: E402
+import validate_cohort as vc  # noqa: E402
 
 ORIGINAL = ["sample", "truth_assembly_strategy", "truth_polish_reads", "provenance_source", "base_level_metrics_valid", "labels_evidence_checked", "reference_tier",
             "tier_reason", "provenance_reason", "ambiguous_plasmids", "marker_free_plasmids", "truth_quality_grade", "grade_reason"]
@@ -89,8 +90,52 @@ def main():
         except ValueError as error:
             named = column in str(error)
         check(f"{column}: an unknown value is an error that names the column", named)
-    check("the original provenance columns keep their order; the evidence columns are appended", tp.FIELDS[:len(ORIGINAL)] == ORIGINAL and tp.FIELDS[-12:-6] == list(tp.EVIDENCE_FIELDS)
-          and tp.FIELDS[-6:-4] == ["evidence_recorded", "evidence_sources"] and tp.FIELDS[-4:] == ["reference_quality", "evaluation_independence", "independence_reason", "reference_group"], tp.FIELDS)
+    start = len(ORIGINAL)
+    check("the original provenance columns keep their order; later columns are only ever appended", tp.FIELDS[:start] == ORIGINAL and tp.FIELDS[start:start + 6] == list(tp.EVIDENCE_FIELDS)
+          and tp.FIELDS[start + 6:] == ["evidence_recorded", "evidence_sources", "reference_quality", "evaluation_independence", "independence_reason", "reference_group", *tp.QUALITY_FIELDS], tp.FIELDS)
+
+    print("base quality, depth and validator")
+    with tempfile.TemporaryDirectory() as data:
+        labels(data, "s1", [{**chrom, "long_read_depth": "40.0"}, plasmid])
+        plain = tp.derive(base, data)
+        check("blank sheet columns stay blank; the depth is inferred as the median of the replicons", plain["base_qv"] == "" and plain["reference_validated_by"] == ""
+              and plain["reference_read_depth_x"] == "35.0" and "reference_read_depth_x: inferred" in plain["reference_quality_sources"], plain)
+        full = tp.derive({**base, "truth_base_qv": "52.4", "truth_long_read_depth_x": "80", "truth_validated_by": "  second   curator "}, data)
+        check("declared values are carried and named as declared", full["base_qv"] == "52.4" and full["reference_read_depth_x"] == "80"
+              and full["reference_validated_by"] == "second curator" and "base_qv: declared" in full["reference_quality_sources"], full)
+        check("they never change the tier or the evidence count", full["reference_tier"] == plain["reference_tier"] and full["evidence_recorded"] == plain["evidence_recorded"])
+        labels(data, "s1", [chrom, plasmid])
+        check("a replicon without a depth means no inferred depth", tp.derive(base, data)["reference_read_depth_x"] == "")
+    print("circularity per plasmid")
+    with tempfile.TemporaryDirectory() as data:
+        folder = Path(data) / "s1"
+        folder.mkdir()
+        (folder / "truth.tsv").write_text("sequence_id\tmolecule_type\tlength\nchr\tCHROMOSOME\t900\np1\tPLASMID\t100\np2\tPLASMID\t80\np3\tPLASMID\t60\n", encoding="utf-8")
+        check("with no circularity files nothing is assumed", tp.circularity_record("s1", data) == ("p1:unknown;p2:unknown;p3:unknown", "0 of 3 plasmids"), tp.circularity_record("s1", data))
+        (folder / "truth_circular.tsv").write_text("sequence_id\np1\n", encoding="utf-8")
+        check("a plasmid in the curated circular list is 'reported'", tp.circularity_record("s1", data) == ("p1:reported;p2:unknown;p3:unknown", "1 of 3 plasmids"))
+        (folder / "truth_circularity.tsv").write_text("sequence_id\tevidence\np1\tindependent\np2\tuncertain\n", encoding="utf-8")
+        got = tp.circularity_record("s1", data)
+        check("a per-plasmid file wins over the list and says it plasmid by plasmid", got == ("p1:independent;p2:uncertain;p3:unknown", "2 of 3 plasmids"), got)
+        (folder / "truth_circularity.tsv").write_text("sequence_id\tevidence\np1\tvibes\n", encoding="utf-8")
+        try:
+            tp.circularity_record("s1", data)
+            named = False
+        except ValueError as error:
+            named = "truth_circularity.tsv" in str(error) and "p1" in str(error)
+        check("an unknown value is an error that names the file and the plasmid", named)
+        (folder / "truth_circularity.tsv").unlink()
+        record = tp.derive({**base, "truth_quality_tier": "A"}, data)
+        check("the record carries the columns and the tier is untouched by them", record["circularity_recorded"] == "1 of 3 plasmids" and record["reference_tier"] == tp.derive({**base, "truth_quality_tier": "A"}, None)["reference_tier"], record["circularity_recorded"])
+    for column in ("truth_base_qv", "truth_long_read_depth_x"):
+        for bad in ("high", "-3", "0", "nan", "inf"):
+            try:
+                tp.derive({**base, column: bad}, None)
+                named = False
+            except ValueError as error:
+                named = column in str(error)
+            check(f"{column}={bad!r} is an error that names the column", named)
+        check(f"{column}: cohort validation refuses it too", any(column in e for e in vc.provenance_errors([{column: "high"}])) and not vc.provenance_errors([{column: "41.5"}]))
 
     print("the command, the report and the demo")
     with tempfile.TemporaryDirectory() as tmp:

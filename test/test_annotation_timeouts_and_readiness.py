@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 import annotate_reference as ar  # noqa: E402
+os.environ["ANNOTATE_WITH_ISESCAN"] = "1"   # ISEScan is opt-in; these tests exercise it
 import tool_readiness as tr  # noqa: E402
 
 ok = True

@@ -1,6 +1,6 @@
 {
-  "sha256": "c4602a7577841e21415895ec8b40d2f4c48c21422f7b5c9a332f3033af641937",
-  "frozen_at": "2026-11-17T11:42:48+00:00",
+  "sha256": "489033dc776beb83da36ca202ae4c77d158728311bd910eb49ce6b5a3bc1786b",
+  "frozen_at": "2026-12-02T11:02:12+00:00",
   "prereg_file": "config/prereg.tsv",
   "parameters": 70,
   "to_fix": [],

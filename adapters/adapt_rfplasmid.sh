@@ -76,6 +76,12 @@ awk -F',' -v scores_out="$SCORES" -v candidates_out="$CANDIDATES" -v plasmid_out
     }
     keep_candidate { print > candidates_out }
     keep_plasmid { print >> plasmid_out }
+    END {
+        if (!(pred_col && score_col && id_col)) {
+            print "[adapt_rfplasmid] required column(s) not found in the header of prediction.csv (prediction, votes plasmid, contigID): this is a failed run (or a changed output format), not a run that found no plasmids" > "/dev/stderr"
+            exit 3
+        }
+    }
 ' "$PREDICTION_CSV" "$BASE_ASM"
 
 echo "[adapt_rfplasmid] wrote $OUT_FASTA ($(grep -c '^>' "$OUT_FASTA" 2>/dev/null || echo 0) record(s)), $SCORES and $CANDIDATES ($(tail -n +2 "$SCORES" | wc -l | tr -d ' ') scored record(s))" >&2

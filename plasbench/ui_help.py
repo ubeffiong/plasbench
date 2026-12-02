@@ -72,6 +72,11 @@ _RUN = {
                        "when": "Leave empty for the default (150x). Use off to download the whole files. Reads already on disk are kept when you switch the cap on; reads that were capped are fetched again when you switch it off. The study remembers the choice."},
     "independent_truth_only": {"summary": "Run only isolates whose truth is independent of the benchmark's reads (long-read-only or long-read-first, polished with no reads or independent reads). The cohort file is not changed; a copy is written next to the results.",
                                "when": "Switch on to avoid truth that shares reads with the benchmark; combine with max isolates for a balanced N of them."},
+    "cleanup": {"summary": "After the run finishes successfully, delete files you will not need again for the isolates whose results are complete (raw reads, intermediates). Results, predictions, reports and truth are never deleted. See docs/CLEANUP.md.",
+                "choices": {"minimal": "Only download leftovers and each tool's intermediate folders. Always safe; you can still re-score or re-run tools.",
+                            "reads": "Minimal, plus the downloaded and trimmed reads (the biggest files). Choose this when the study is finished and only the results matter.",
+                            "aggressive": "Reads, plus the assembler's working folder and old logs. Choose this only when disk space is the limit and you will not re-assemble."},
+                "when": "Leave empty to keep everything. `plasbench clean --policy ...` previews the same deletion first (dry run) at any time."},
     "isolate_order": {"summary": "With max isolates: which N isolates are chosen.",
                       "choices": {"balanced": "Spread the N isolates across species, studies and recent / older genomes (the default).",
                                   "file": "Take the first N rows exactly as they appear in the sheet."},
@@ -109,11 +114,6 @@ _RUN = {
                                      "amr_surveillance": "Weighs plasmid recovery most (0.35) and penalises failed runs more (-0.08); an approximation of surveillance priorities from what is measured.",
                                      "rapid_screening": "Lower F1 weight (0.35) and a resource penalty five times larger (scale 5.0), so cheaper tools rank higher."},
                          "when": "Leave unset for accuracy_first.", "setting": "DECISION_PROFILE"},
-    "profile": {"summary": "How much optional analysis a run does. The leaderboard, the scoring and the truth-label evidence are the same in every profile; the manifest and the report name the profile used.",
-                "choices": {"standard": "Today's behaviour (the default).",
-                            "fast": "Switches off optional analyses that never change the leaderboard (ISEScan, ranking-stability and rank-sensitivity sweeps, performance drivers, MultiQC, ...) and prints what it saved.",
-                            "thorough": "Turns optional extras on (ISEScan over the chromosome too, difficulty descriptors, QUAST, depth anomalies, the replicon baseline)."},
-                "when": "Use fast for a quick look, thorough for a full write-up, standard otherwise.", "setting": "RUN_PROFILE"},
     "profile": {"summary": "How much optional analysis a run does. The leaderboard, the scoring and the truth-label evidence are the same in every profile; the manifest and the report name the profile used.",
                 "choices": {"standard": "Today's behaviour (the default).",
                             "fast": "Switches off optional analyses that never change the leaderboard (ISEScan, ranking-stability and rank-sensitivity sweeps, performance drivers, MultiQC, ...) and prints what it saved.",
@@ -239,7 +239,9 @@ _STOP = {"all": {"summary": "Stop every PlasBench window server of this user on 
 
 ARGS = {"stop": _STOP, "issue-report": _ISSUE_REPORT, "ui-state": _UI_STATE, "run": _RUN, "report": dict(_RUN), "demo": _DEMO, "reconstruct": _RECONSTRUCT, "intake": _INTAKE, "scan-isolates": _SCAN, "runtime": _RUNTIME}
 _RUNTIME_ARG = {"summary": "Where this run's tools run: conda (the plasbench environment on this computer) or docker (a container of the PlasBench image, started for this run with your folders mounted). Empty uses the setting from Set up this computer. The choice is recorded in the study and the run manifest.",
-                "choices": {"conda": "Tools from the plasbench conda environment on this computer.", "docker": "Tools from a container of the PlasBench image; needs Docker (Set up this computer, Environment)."},
+                "choices": {"conda": "Tools from the plasbench conda environment on this computer.", "docker": "Tools from a container of the PlasBench image; needs Docker (Set up this computer, Environment).",
+                            "apptainer": "Tools from the PlasBench image through Apptainer, without root (clusters); pull it first with `plasbench runtime pull` (docs/HPC.md).",
+                            "singularity": "The same as apptainer, for clusters that still call it Singularity."},
                 "when": "Leave empty unless this study should differ from the setting."}
 ARGS["run"]["runtime"] = _RUNTIME_ARG
 ARGS["report"]["runtime"] = _RUNTIME_ARG
@@ -350,11 +352,8 @@ SETTINGS = {
 # MultiQC versus the built-in QC panel: ONE text (python/multiqc_note.py), shown in the report's QC panel and PDF, here as the help of the MULTIQC_REPORT setting and
 # as REPORT_NOTES["qc"] for the window's Report-view / QC area.
 def _multiqc_text():
-    import sys
-    from pathlib import Path
-    folder = str(Path(__file__).resolve().parent.parent / "python")
-    if folder not in sys.path:
-        sys.path.insert(0, folder)
+    from . import roots
+    roots.ensure_python_on_path()
     try:
         import multiqc_note
         return multiqc_note.TITLE, multiqc_note.text()
@@ -521,6 +520,13 @@ NATIVE_PICKER = {
 # Rule: text that explains what a control means or how it works is a tooltip (this dict); text that reports a state, a problem or a decision the person must
 # make stays visible. Entries: title (bold first line), summary, bullets (a short list), when (a closing line). test_ui_cleanup keeps the pages inside a word budget.
 PAGE = {
+    "p_submit": {"title": "Submit results", "summary": "Check a tool's predictions against a versioned benchmark panel, package them, and optionally open a pull request on a public submissions repository.",
+                 "bullets": ["The check covers panel samples, file checksums, formats and provenance. It does not score or rank.", "Nothing leaves this computer unless you preview the publication and confirm it."],
+                 "when": "After a run, or to check a bundle someone sent you."},
+    "sb_data_help": {"title": "Data folder", "summary": "Where each panel sample's reference.fna and truth.tsv are, for scoring on this computer.",
+                     "bullets": ["Make them once with: plasbench run 1 2 --cohort <panel cohort>.", "Samples without them are listed as not scored."]},
+    "sb_source_help": {"title": "Tool source", "summary": "Where the exact tool you ran comes from, in a form that cannot change later.",
+                       "bullets": ["commit:<hex hash of at least 7 characters>", "release:<version tag with a digit>", "container:<image>@sha256:<digest>"]},
     "ai_privacy": {"title": "AI help: free models and what is sent", "summary": "The assistant answers from PlasBench's own guides. Your question and a few guide excerpts go to the provider you chose; nothing is sent before you sign in, accept the notice and ask.",
                    "bullets": ["Free models are limited by the provider (OpenRouter: 20 requests a minute, 50 a day; 1000 a day once 10 credits were ever bought).", "A provider of a free model may keep or train on prompts under its own policy; read the model's page before sending anything sensitive.", "Commands it suggests never run by themselves: you press Run, then confirm the exact command."],
                    "when": "A model running on this computer (Ollama, LM Studio) sends nothing anywhere."},

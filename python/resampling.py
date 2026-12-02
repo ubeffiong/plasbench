@@ -46,6 +46,7 @@ from collections import defaultdict
 
 MIN_CLUSTERS_CI = 5
 MIN_CLUSTERS_TEST = 6
+MIN_SPECIES_CLUSTERS = 20   # independent clusters a species needs to enter the species-balanced headline; config/prereg.tsv (min_species_clusters) registers the same value, test_resampling_constants checks it
 EXACT_MAX_UNITS = 12
 PERMUTATION_ITERATIONS = 10000
 

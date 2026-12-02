@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "teixeira2025-detection",
+  "release": "1.0.1",
+  "title": "Teixeira et al. 2025 plasmid detection panel (PlasBench-evaluable subset)",
+  "status": "public_regression",
+  "evaluation_task": "classification",
+  "analysis_track": "short_read",
+  "cohort_sheet": "cohorts/pub-teixeira2025.tsv",
+  "source_population": 250,
+  "intended_use": "Public regression and paper-comparison evidence only. The source study's full published population and PlasBench-evaluable subset are distinct; do not describe this five-row cohort as the full paper benchmark or as an independent blind evaluation.",
+  "released_at": "2026-11-30",
+  "citation": {
+    "title": "Circling in on plasmids: benchmarking plasmid detection and reconstruction tools",
+    "url": "https://academic.oup.com/bib/article/26/6/bbaf589/8320154",
+    "doi": "10.1093/bib/bbaf589"
+  },
+  "limitations": [
+    "The linked paper reports 250 isolates across 31 species; the PlasBench cohort sheet currently contains five isolates with resolved deposited complete assemblies.",
+    "The evaluated subset is availability-selected and must not be treated as representative of the paper's full population.",
+    "This dataset is public and its results, sample identities, and source study are available to tool developers and reference-database curators.",
+    "The panel is intended for public regression and paper comparison, not a blind independent-performance claim.",
+    "Source-reported outcomes and PlasBench-recomputed scores use separate definitions and must remain separate unless a metric mapping is reviewed."
+  ],
+  "strata": [
+    "organism",
+    "bioproject",
+    "truth_assembly_strategy",
+    "truth_quality_tier"
+  ],
+  "independence_claim": "none",
+  "source_files": [
+    "cohorts/pub-teixeira2025.lock.json",
+    "cohorts/published/teixeira2025.published.tsv",
+    "cohorts/published/teixeira2025.meta.json",
+    "cohorts/candidates/teixeira2025_repo_ground_truth_summary.tsv"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "PlasBench",
+  "description": "A reproducible, evidence-calibrated framework for benchmarking plasmid reconstruction from sequence to biological function.",
+  "version": "0.5.8",
+  "license": "https://spdx.org/licenses/GPL-3.0-only",
+  "codeRepository": "https://github.com/ubeffiong/plasbench",
+  "issueTracker": "https://github.com/ubeffiong/plasbench/issues",
+  "identifier": "https://doi.org/10.5281/zenodo.22549345",
+  "programmingLanguage": ["Python", "Bash"],
+  "runtimePlatform": "Linux, Windows Subsystem for Linux, Docker",
+  "applicationCategory": "Bioinformatics",
+  "keywords": ["bioinformatics", "plasmid", "benchmarking", "genomics", "antimicrobial resistance", "reproducibility"],
+  "author": [{"@type": "Person", "givenName": "Ubokobong", "familyName": "Effiong"}],
+  "dateModified": "2026-11-27",
+  "readme": "https://github.com/ubeffiong/plasbench/blob/main/README.md",
+  "developmentStatus": "https://www.repostatus.org/#wip"
+}

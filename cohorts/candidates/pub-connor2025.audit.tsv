@@ -1,0 +1,580 @@
+isolate	biosample	outcome	reason
+2018-01-2353	SAMEA8399304	included	all checks passed
+2018-01-2734	SAMEA8399335	included	all checks passed
+2018-01-2782	SAMEA8399337	left out	the assembly declares no plasmid replicon
+2018-01-3723	SAMEA8399398	included	all checks passed
+2018-01-389	SAMEA8399414	left out	the assembly declares no plasmid replicon
+2018-01-4203	SAMEA8399433	left out	the assembly declares no plasmid replicon
+2018-01-4639	SAMEA8399445	included	all checks passed
+2018-01-710	SAMEA8399471	included	all checks passed
+2018-01-711	SAMEA8399472	included	all checks passed
+2018-01-714	SAMEA8399473	included	all checks passed
+KGVET-2018-04-44577	SAMEA115162996	included	all checks passed
+KGVET-2020-01-2318-1	SAMN32676066	included	all checks passed
+KGVET-2020-01-2846-1	SAMN32676088	left out	the assembly declares no plasmid replicon
+KGVET-2020-01-3513-1	SAMN32676116	left out	the assembly declares no plasmid replicon
+KGVET-2020-01-3514	SAMN32676117	left out	the assembly declares no plasmid replicon
+KGVET-2020-01-3515	SAMN32676118	included	all checks passed
+KGVET-2020-01-4188-1	SAMN32676136	left out	the assembly declares no plasmid replicon
+KGVET-2020-01-4327	SAMN32676144	left out	the assembly declares no plasmid replicon
+KGVET-2020-01-468-1	SAMN32676150	included	all checks passed
+KGMAR-2016-319	SAMN13382562	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGMAR-2020-314	SAMN17766502	included	all checks passed
+KGVET-2018-01-3794	SAMEA115162995	left out	the assembly declares no plasmid replicon
+KGVET-2019-01-2264	SAMEA114492489	left out	the assembly declares no plasmid replicon
+KGVET-2019-01-3472-4	SAMEA115162997	included	all checks passed
+KGVET-2019-01-3619	SAMEA115374738	included	all checks passed
+KGVET-2020-01-1661	SAMEA115162999	included	all checks passed
+KGVETS-2019-01-4848	SAMEA115163001	included	all checks passed
+KP_NORM_BLD_1032	SAMEA8948184	included	all checks passed
+KP_NORM_BLD_110772	SAMEA8948730	included	all checks passed
+KP_NORM_BLD_111588	SAMEA8948740	included	all checks passed
+KP_NORM_BLD_112590	SAMEA8948756	included	all checks passed
+KP_NORM_BLD_112596	SAMEA8948757	included	all checks passed
+KP_NORM_BLD_112603	SAMEA8948759	included	all checks passed
+KP_NORM_BLD_112904	SAMEA8948761	included	all checks passed
+KP_NORM_BLD_112908	SAMEA8948762	included	all checks passed
+KP_NORM_BLD_112916	SAMEA8948765	included	all checks passed
+KP_NORM_BLD_112922	SAMEA8948767	included	all checks passed
+KP_NORM_BLD_112925	SAMEA8948768	included	all checks passed
+KP_NORM_BLD_113315	SAMEA8948777	included	all checks passed
+KP_NORM_BLD_113321	SAMEA8948778	included	all checks passed
+KP_NORM_BLD_113888	SAMEA8948794	included	all checks passed
+KP_NORM_BLD_114458	SAMEA8948830	included	all checks passed
+KP_NORM_BLD_114487	SAMEA8948839	included	all checks passed
+KP_NORM_BLD_114603	SAMEA8948842	included	all checks passed
+KP_NORM_BLD_115332	SAMEA8948851	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_115351	SAMEA8948855	included	all checks passed
+KP_NORM_BLD_115369	SAMEA8948859	included	all checks passed
+KP_NORM_BLD_115796	SAMEA8948884	included	all checks passed
+KP_NORM_BLD_116239	SAMEA8948902	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_116241	SAMEA8948903	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_116378	SAMEA8948920	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_116392	SAMEA8948923	included	all checks passed
+KP_NORM_BLD_116566	SAMEA8948937	included	all checks passed
+KP_NORM_BLD_116570	SAMEA8948938	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_116585	SAMEA8948941	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KP_NORM_BLD_117477	SAMEA8948948	included	all checks passed
+KP_NORM_BLD_12850	SAMEA8948284	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_13123	SAMEA8948308	included	all checks passed
+KP_NORM_BLD_13129	SAMEA8948313	included	all checks passed
+KP_NORM_BLD_13372	SAMEA8948321	included	all checks passed
+KP_NORM_BLD_13375	SAMEA8948324	included	all checks passed
+KP_NORM_BLD_13379	SAMEA8948328	included	all checks passed
+KP_NORM_BLD_13380	SAMEA8948329	included	all checks passed
+KP_NORM_BLD_13382	SAMEA8948331	included	all checks passed
+KP_NORM_BLD_13383	SAMEA8948332	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_1347	SAMEA8948203	included	all checks passed
+KP_NORM_BLD_13534	SAMEA8948337	included	all checks passed
+KP_NORM_BLD_13738	SAMEA8948345	included	all checks passed
+KP_NORM_BLD_13748	SAMEA8948351	included	all checks passed
+KP_NORM_BLD_13880	SAMEA8948358	included	all checks passed
+KP_NORM_BLD_13889	SAMEA8948364	included	all checks passed
+KP_NORM_BLD_14177	SAMEA8948389	included	all checks passed
+KP_NORM_BLD_14179	SAMEA8948391	included	all checks passed
+KP_NORM_BLD_14222	SAMEA8948393	included	all checks passed
+KP_NORM_BLD_1692	SAMEA8948219	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_1883	SAMEA8948228	included	all checks passed
+KP_NORM_BLD_2005_1167	SAMEA8948196	included	all checks passed
+KP_NORM_BLD_2006_36504	SAMEA8948395	included	all checks passed
+KP_NORM_BLD_2006_37102	SAMEA8948396	included	all checks passed
+KP_NORM_BLD_2007_46696	SAMEA8948397	included	all checks passed
+KP_NORM_BLD_2007_48102	SAMEA115163002	included	all checks passed
+KP_NORM_BLD_2007_48114	SAMEA115163003	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_2008_54367	SAMEA8948402	included	all checks passed
+KP_NORM_BLD_2008_54823	SAMEA115163004	included	all checks passed
+KP_NORM_BLD_2008_54824	SAMEA115374654	included	all checks passed
+KP_NORM_BLD_2008_55014	SAMEA8948403	included	all checks passed
+KP_NORM_BLD_2008_55153	SAMEA8948404	included	all checks passed
+KP_NORM_BLD_2009_61298	SAMEA8948470	included	all checks passed
+KP_NORM_BLD_2009_61895	SAMEA5063293	included	all checks passed
+KP_NORM_BLD_2009_62172	SAMEA8948510	included	all checks passed
+KP_NORM_BLD_2009_62777	SAMEA8948556	included	all checks passed
+KP_NORM_BLD_2009_63475	SAMEA8948585	included	all checks passed
+KP_NORM_BLD_2009_63807	SAMEA8948592	included	all checks passed
+KP_NORM_BLD_2010_70236	SAMEA8948610	included	all checks passed
+KP_NORM_BLD_2010_70364	SAMEA8948611	included	all checks passed
+KP_NORM_BLD_2010_71621	SAMEA8602826	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KP_NORM_BLD_2011_74838	SAMEA8948626	included	all checks passed
+KP_NORM_BLD_2011_75117	SAMEA8948630	included	all checks passed
+KP_NORM_BLD_2011_75461	SAMEA8948633	included	all checks passed
+KP_NORM_BLD_2012_85054	SAMEA4724625	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KP_NORM_BLD_2012_85408	SAMEA9972033	included	all checks passed
+KP_NORM_BLD_2012_86925	SAMEA8948655	included	all checks passed
+KP_NORM_BLD_2012_86962	SAMEA8948657	included	all checks passed
+KP_NORM_BLD_2013_88977	SAMEA9972036	included	all checks passed
+KP_NORM_BLD_2013_90851	SAMEA8948660	included	all checks passed
+KP_NORM_BLD_2013_91198	SAMEA8948662	included	all checks passed
+KP_NORM_BLD_2013_91444	SAMEA8948664	included	all checks passed
+KP_NORM_BLD_2013_92320	SAMEA8948666	included	all checks passed
+KP_NORM_BLD_2013_92328	SAMEA8948669	included	all checks passed
+KP_NORM_BLD_2014_100833	SAMEA8948698	included	all checks passed
+KP_NORM_BLD_2014_100848	SAMEA4724627	included	all checks passed
+KP_NORM_BLD_2014_101320	SAMEA4724630	included	all checks passed
+KP_NORM_BLD_2014_101821	SAMEA8948701	included	all checks passed
+KP_NORM_BLD_2014_102946	SAMEA5063297	included	all checks passed
+KP_NORM_BLD_2014_103381	SAMEA4724634	included	all checks passed
+KP_NORM_BLD_2014_104014	SAMEA5063299	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KP_NORM_BLD_2014_104302	SAMEA8948707	included	all checks passed
+KP_NORM_BLD_2014_96855	SAMEA8602828	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KP_NORM_BLD_2015_108843	SAMEA9972038	included	all checks passed
+KP_NORM_BLD_2015_111587	SAMEA8948739	included	all checks passed
+KP_NORM_BLD_2015_112126	SAMEA5063300	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KP_NORM_BLD_2015_115359	SAMEA8602827	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KP_NORM_BLD_2247	SAMEA8948234	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_225	SAMEA8948154	included	all checks passed
+KP_NORM_BLD_2254	SAMEA8948238	included	all checks passed
+KP_NORM_BLD_228	SAMEA8948156	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_231	SAMEA8948158	included	all checks passed
+KP_NORM_BLD_2395	SAMEA8948241	included	all checks passed
+KP_NORM_BLD_2497	SAMEA8948250	included	all checks passed
+KP_NORM_BLD_2508	SAMEA8948256	included	all checks passed
+KP_NORM_BLD_2799	SAMEA8948264	included	all checks passed
+KP_NORM_BLD_3074	SAMEA8948270	included	all checks passed
+KP_NORM_BLD_60429	SAMEA8948414	included	all checks passed
+KP_NORM_BLD_60723	SAMEA8948430	included	all checks passed
+KP_NORM_BLD_60874	SAMEA8948439	included	all checks passed
+KP_NORM_BLD_61295	SAMEA8948468	included	all checks passed
+KP_NORM_BLD_61439	SAMEA8948474	included	all checks passed
+KP_NORM_BLD_61459	SAMEA8948481	included	all checks passed
+KP_NORM_BLD_61894	SAMEA8948500	included	all checks passed
+KP_NORM_BLD_62164	SAMEA8948506	included	all checks passed
+KP_NORM_BLD_62202	SAMEA8948518	included	all checks passed
+KP_NORM_BLD_62504	SAMEA8948538	included	all checks passed
+KP_NORM_BLD_62638	SAMEA8948543	included	all checks passed
+KP_NORM_BLD_62649	SAMEA8948546	included	all checks passed
+KP_NORM_BLD_62912	SAMEA8948557	included	all checks passed
+KP_NORM_BLD_62914	SAMEA8948558	included	all checks passed
+KP_NORM_BLD_62920	SAMEA8948561	included	all checks passed
+KP_NORM_BLD_62922	SAMEA8948562	included	all checks passed
+KP_NORM_BLD_62926	SAMEA8948564	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_62934	SAMEA8948568	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_63395	SAMEA8948584	included	all checks passed
+KP_NORM_BLD_63801	SAMEA8948589	included	all checks passed
+KP_NORM_BLD_63815	SAMEA8948595	included	all checks passed
+KP_NORM_BLD_63832	SAMEA8948601	included	all checks passed
+KP_NORM_BLD_63839	SAMEA8948604	included	all checks passed
+KP_NORM_BLD_63842	SAMEA8948605	included	all checks passed
+KP_NORM_BLD_70	SAMEA8948152	included	all checks passed
+KP_NORM_URN_106847	SAMEA114492509	included	all checks passed
+KP_NORM_URN_107976	SAMEA115163005	included	all checks passed
+KP_NORM_URN_113027	SAMEA114492575	included	all checks passed
+KP_NORM_URN_114421	SAMEA114492582	included	all checks passed
+KP_NORM_URN_2009_57401	SAMEA8948408	included	all checks passed
+KP_NORM_URN_2012_81416	SAMEA8948642	included	all checks passed
+KP_NORM_URN_2012_81428	SAMEA4724642	included	all checks passed
+KP_NORM_URN_2013_95439	SAMEA8948675	included	all checks passed
+KP_NORM_URN_2013_95788	SAMEA8948679	included	all checks passed
+KP_NORM_URN_2013_95819	SAMEA8948680	included	all checks passed
+KP_NORM_URN_2013_95951	SAMEA8948682	included	all checks passed
+KP_NORM_URN_2013_96200	SAMEA4745130	included	all checks passed
+KP_NORM_URN_2014_101205	SAMEA8948699	included	all checks passed
+KP_NORM_URN_2014_96612	SAMEA8948685	included	all checks passed
+KP_NORM_URN_2014_97392	SAMEA8948687	included	all checks passed
+KP_NORM_URN_2014_97411	SAMEA8948688	included	all checks passed
+KP_NORM_URN_2014_97671	SAMEA8948689	included	all checks passed
+KP_NORM_URN_2014_97677	SAMEA8948690	included	all checks passed
+KP_NORM_URN_2014_99206	SAMEA8948693	included	all checks passed
+KP_NORM_URN_2015_107836	SAMEA8948712	included	all checks passed
+KP_NORM_URN_2015_107962	SAMEA8948713	included	all checks passed
+KP_NORM_URN_2015_109056	SAMEA8948722	included	all checks passed
+KP_NORM_URN_2015_109238	SAMEA8948724	included	all checks passed
+KP_NORM_URN_2015_109358	SAMEA8948725	included	all checks passed
+KP_NORM_URN_2015_109604	SAMEA4724651	included	all checks passed
+KP_NORM_URN_56534	SAMEA115163006	included	all checks passed
+KP_NORM_URN_56668	SAMEA115163007	included	all checks passed
+KP_NORM_URN_57002	SAMEA115163008	included	all checks passed
+KP_NORM_URN_57042	SAMEA115163010	included	all checks passed
+KP_NORM_URN_57225	SAMEA115163011	included	all checks passed
+KP_NORM_URN_57409	SAMEA115163012	included	all checks passed
+KP_NORM_URN_57695	SAMEA115163015	included	all checks passed
+KP_NORM_URN_57979	SAMEA115163016	left out	the assembly declares no plasmid replicon
+KP_NORM_URN_58233	SAMEA115163018	included	all checks passed
+KP_NORM_URN_58251	SAMEA115163019	included	all checks passed
+KP_NORM_URN_58261	SAMEA115163020	included	all checks passed
+KP_NORM_URN_58288	SAMEA115163023	included	all checks passed
+KP_NORM_URN_58342	SAMEA115163021	included	all checks passed
+KP_NORM_URN_58394	SAMEA115163022	included	all checks passed
+NK_H1_001	SAMEA113604969	included	all checks passed
+NK_H1_002	SAMEA113604970	included	all checks passed
+NK_H1_011	SAMEA113604977	included	all checks passed
+NK_H1_012	SAMEA113604978	left out	the assembly declares no plasmid replicon
+NK_H1_037	SAMEA113604995	included	all checks passed
+NK_H1_040	SAMEA113604997	included	all checks passed
+NK_H1_041	SAMEA113604998	included	all checks passed
+NK_H1_050	SAMEA113605006	left out	the assembly declares no plasmid replicon
+NK_H1_074	SAMEA113605027	included	all checks passed
+NK_H1_084	SAMEA113605036	included	all checks passed
+NK_H1_091	SAMEA113605042	included	all checks passed
+NK_H1_098	SAMEA113605049	included	all checks passed
+NK_H1_109	SAMEA113605055	included	all checks passed
+NK_H1_111	SAMEA113605057	included	all checks passed
+NK_H10_003	SAMEA113605348	included	all checks passed
+NK_H11_006	SAMEA113605358	included	all checks passed
+NK_H11_013	SAMEA113605363	included	all checks passed
+NK_H12_018	SAMEA113605380	included	all checks passed
+NK_H12_023	SAMEA113605732	included	all checks passed
+NK_H12_028	SAMEA113605386	included	all checks passed
+NK_H12_034	SAMEA113605391	included	all checks passed
+NK_H12_035	SAMEA113605392	included	all checks passed
+NK_H12_038	SAMEA113605743	included	all checks passed
+NK_H12_041	SAMEA113605398	included	all checks passed
+NK_H12_048	SAMEA113605405	included	all checks passed
+NK_H12_053	SAMEA113605410	included	all checks passed
+NK_H12_062	SAMEA113605417	included	all checks passed
+NK_H12_063	SAMEA113605418	left out	the assembly declares no plasmid replicon
+NK_H12_086	SAMEA113605435	included	all checks passed
+NK_H14_001	SAMEA111533192	included	all checks passed
+NK_H14_010	SAMEA113605482	included	all checks passed
+NK_H14_036	SAMEA113605506	included	all checks passed
+NK_H14_037	SAMEA113605507	included	all checks passed
+NK_H14_050	SAMEA113605519	included	all checks passed
+NK_H14_057	SAMEA113605525	left out	the assembly declares no plasmid replicon
+NK_H14_063	SAMEA113605530	included	all checks passed
+NK_H15_002	SAMEA113605555	included	all checks passed
+NK_H15_021	SAMEA113605573	included	all checks passed
+NK_H15_022	SAMEA113605574	included	all checks passed
+NK_H15_032	SAMEA113605583	included	all checks passed
+NK_H15_042	SAMEA113605590	included	all checks passed
+NK_H15_047	SAMEA113605594	included	all checks passed
+NK_H15_048	SAMEA113605595	included	all checks passed
+NK_H15_056	SAMEA113605602	included	all checks passed
+NK_H15_060	SAMEA113605606	included	all checks passed
+NK_H16_005	SAMEA113605622	included	all checks passed
+NK_H16_012	SAMEA113605629	included	all checks passed
+NK_H16_016	SAMEA113605633	included	all checks passed
+NK_H16_021	SAMEA113605638	included	all checks passed
+NK_H17_017	SAMEA113605655	included	all checks passed
+NK_H17_018	SAMEA113605656	included	all checks passed
+NK_H17_023	SAMEA113605661	included	all checks passed
+NK_H17_034	SAMEA113605670	included	all checks passed
+NK_H17_042	SAMEA113605677	included	all checks passed
+NK_H18_003	SAMEA113605681	included	all checks passed
+NK_H18_005	SAMEA113605683	left out	the assembly declares no plasmid replicon
+NK_H18_019	SAMEA113605696	included	all checks passed
+NK_H18_026	SAMEA113605703	included	all checks passed
+NK_H18_038	SAMEA113605713	included	all checks passed
+NK_H18_050	SAMEA113605724	left out	the assembly declares no plasmid replicon
+NK_H18_054	SAMEA113605728	left out	the assembly declares no plasmid replicon
+NK_H18_072	SAMEA113605745	left out	the assembly declares no plasmid replicon
+NK_H18_073	SAMEA113605746	included	all checks passed
+NK_H18_074	SAMEA113605747	included	all checks passed
+NK_H19_011	SAMEA113605759	included	all checks passed
+NK_H19_015	SAMEA113605762	included	all checks passed
+NK_H2_007	SAMEA113605072	included	all checks passed
+NK_H2_020	SAMEA113605085	included	all checks passed
+NK_H2_021	SAMEA113605086	included	all checks passed
+NK_H20_007	SAMEA113605777	included	all checks passed
+NK_H20_010	SAMEA113605780	included	all checks passed
+NK_H20_015	SAMEA113605785	included	all checks passed
+NK_H21_005	SAMEA113605794	included	all checks passed
+NK_H21_010	SAMEA113605798	included	all checks passed
+NK_H21_011	SAMEA113605799	included	all checks passed
+NK_H21_014	SAMEA113605802	included	all checks passed
+NK_H21_015	SAMEA113605031	included	all checks passed
+NK_H21_023	SAMEA113605810	included	all checks passed
+NK_H21_029	SAMEA113605816	included	all checks passed
+NK_H21_036	SAMEA113605823	included	all checks passed
+NK_H21_037	SAMEA113605824	included	all checks passed
+NK_H21_076	SAMEA113605855	included	all checks passed
+NK_H21_078	SAMEA113605857	included	all checks passed
+NK_H22_013	SAMEA114492473	included	all checks passed
+NK_H22_015	SAMEA114492475	included	all checks passed
+NK_H22_027	SAMEA113605861	included	all checks passed
+NK_H22_045	SAMEA113605878	included	all checks passed
+NK_H22_053	SAMEA113605884	included	all checks passed
+NK_H22_060	SAMEA113605890	included	all checks passed
+NK_H22_070	SAMEA113605899	left out	the assembly declares no plasmid replicon
+NK_H22_075	SAMEA113605904	included	all checks passed
+NK_H22_076	SAMEA113605905	included	all checks passed
+NK_H23_002	SAMEA113605925	included	all checks passed
+NK_H23_005	SAMEA113605928	included	all checks passed
+NK_H23_006	SAMEA113605929	included	all checks passed
+NK_H23_007	SAMEA113605930	included	all checks passed
+NK_H23_014	SAMEA113605937	included	all checks passed
+NK_H23_015	SAMEA113605938	included	all checks passed
+NK_H23_019	SAMEA113605942	included	all checks passed
+NK_H23_027	SAMEA113605949	included	all checks passed
+NK_H23_041	SAMEA113605963	included	all checks passed
+NK_H23_045	SAMEA113605967	included	all checks passed
+NK_H23_049	SAMEA113605970	included	all checks passed
+NK_H24_006	SAMEA113605977	included	all checks passed
+NK_H24_010	SAMEA113605981	included	all checks passed
+NK_H24_016	SAMEA113605987	included	all checks passed
+NK_H24_028	SAMEA113605997	included	all checks passed
+NK_H24_044	SAMEA113606012	left out	the assembly declares no plasmid replicon
+NK_H24_054	SAMEA113606021	included	all checks passed
+NK_H25_002	SAMEA113606025	included	all checks passed
+NK_H25_013	SAMEA113606035	included	all checks passed
+NK_H26_006	SAMEA113605196	included	all checks passed
+NK_H28_005	SAMEA113605458	included	all checks passed
+NK_H3_001	SAMEA113605100	included	all checks passed
+NK_H3_002	SAMEA113605101	included	all checks passed
+NK_H3_007	SAMEA111533203	included	all checks passed
+NK_H3_009	SAMEA113605106	included	all checks passed
+NK_H3_015	SAMEA113605112	included	all checks passed
+NK_H3_019	SAMEA113605116	included	all checks passed
+NK_H3_025	SAMEA113605121	included	all checks passed
+NK_H4_002	SAMEA113605123	included	all checks passed
+NK_H4_026	SAMEA113605144	included	all checks passed
+NK_H5_007	SAMEA113605157	included	all checks passed
+NK_H5_010	SAMEA113605160	included	all checks passed
+NK_H5_014	SAMEA113605164	included	all checks passed
+NK_H5_016	SAMEA113605166	included	all checks passed
+NK_H5_031	SAMEA113605180	included	all checks passed
+NK_H7_005	SAMEA113605213	included	all checks passed
+NK_H7_010	SAMEA113605218	included	all checks passed
+NK_H8_002	SAMEA113605223	included	all checks passed
+NK_H8_008	SAMEA113605229	included	all checks passed
+NK_H8_011	SAMEA113605232	included	all checks passed
+NK_H8_022	SAMEA113605243	included	all checks passed
+NK_H8_044	SAMEA113605263	left out	the assembly declares no plasmid replicon
+NK_H8_052	SAMEA113605271	left out	the assembly declares no plasmid replicon
+NK_H8_057	SAMEA113605275	included	all checks passed
+NK_H8_060	SAMEA113605278	included	all checks passed
+NK_H8_070	SAMEA113605287	included	all checks passed
+NK_H8_077	SAMEA113605294	included	all checks passed
+NK_H8_083	SAMEA113605300	included	all checks passed
+NK_H8_100	SAMEA113605314	included	all checks passed
+NK_H8_111	SAMEA113605325	included	all checks passed
+NK_H8_114	SAMEA113605328	included	all checks passed
+NK_H8_118	SAMEA111533205	included	all checks passed
+NK_H8_121	SAMEA113605334	included	all checks passed
+NK_H9_001	SAMEA113605336	included	all checks passed
+NK_H9_003	SAMEA113605338	included	all checks passed
+NK_H9_006	SAMEA113605341	included	all checks passed
+T7-007	SAMEA7773558	included	all checks passed
+T7-010	SAMEA7773561	included	all checks passed
+T7-011	SAMEA7773562	included	all checks passed
+T7-012	SAMEA7773563	included	all checks passed
+T7-013	SAMEA7773564	included	all checks passed
+T7-019	SAMEA7773569	included	all checks passed
+T7-020	SAMEA7773570	included	all checks passed
+T7-034	SAMEA7773584	included	all checks passed
+T7-036	SAMEA7773586	left out	the assembly declares no plasmid replicon
+T7-051	SAMEA7773601	included	all checks passed
+T7-078	SAMEA7773628	included	all checks passed
+T7-085	SAMEA7773635	included	all checks passed
+T7-096	SAMEA7773646	included	all checks passed
+T7-097	SAMEA7773647	included	all checks passed
+T7-103	SAMEA7773653	included	all checks passed
+T7-115	SAMEA7773665	included	all checks passed
+T7-125	SAMEA7773675	included	all checks passed
+T7-129	SAMEA7773679	included	all checks passed
+T7-141	SAMEA7773690	included	all checks passed
+T7-146	SAMEA7773695	included	all checks passed
+T7-153	SAMEA7773702	included	all checks passed
+T7-158	SAMEA7773707	included	all checks passed
+T7-180	SAMEA7773729	included	all checks passed
+T7-181	SAMEA7773730	included	all checks passed
+T7-185	SAMEA7773734	included	all checks passed
+T7-189	SAMEA7773738	included	all checks passed
+T7-200	SAMEA7773749	included	all checks passed
+T7-209	SAMEA7773758	included	all checks passed
+T7-211	SAMEA7773760	included	all checks passed
+T7-213	SAMEA7773762	included	all checks passed
+T7-225	SAMEA7773774	included	all checks passed
+T7-234	SAMEA7773783	included	all checks passed
+T7-240	SAMEA7773789	included	all checks passed
+T7-242	SAMEA7773791	included	all checks passed
+T7-259	SAMEA7773808	included	all checks passed
+T7-264	SAMEA7773813	left out	the assembly declares no plasmid replicon
+T7-273	SAMEA7773822	included	all checks passed
+T7-289	SAMEA7773837	included	all checks passed
+T7-290	SAMEA7773838	included	all checks passed
+T7-292	SAMEA7773840	included	all checks passed
+T7-296	SAMEA7773844	included	all checks passed
+T7-326	SAMEA7773874	included	all checks passed
+T7-333	SAMEA7773881	left out	the assembly declares no plasmid replicon
+T7-349	SAMEA7773896	included	all checks passed
+T7-365	SAMEA7773911	included	all checks passed
+T7-378	SAMEA7773924	included	all checks passed
+T7-393	SAMEA7773938	included	all checks passed
+T7-394	SAMEA7773939	included	all checks passed
+T7-398	SAMEA7773943	included	all checks passed
+T7-410	SAMEA7773954	included	all checks passed
+T7-414	SAMEA7773958	included	all checks passed
+T7-439	SAMEA7773982	included	all checks passed
+T7-442	SAMEA7773985	included	all checks passed
+T7-445	SAMEA7773988	included	all checks passed
+T7-457	SAMEA7774000	included	all checks passed
+T7-460	SAMEA7774003	included	all checks passed
+T7-475	SAMEA7774018	included	all checks passed
+T7-488	SAMEA7774031	included	all checks passed
+KGMAR-2016-1076	SAMN13382579	included	all checks passed
+KGMAR-2016-1178	SAMN13382581	included	all checks passed
+KGMAR-2016-1198	SAMN13382582	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGMAR-2016-1200	SAMN13382583	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGMAR-2016-1396	SAMN13382596	included	all checks passed
+KGMAR-2016-1397	SAMN13382597	included	all checks passed
+KGMAR-2016-1400	SAMEA7293484	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGMAR-2016-563	SAMN13382564	included	all checks passed
+KGMAR-2016-733	SAMN13382572	included	all checks passed
+KGMAR-2019-1417-2	SAMN17766468	included	all checks passed
+KGMAR-2019-1459	SAMN17766472	included	all checks passed
+KGMAR-2019-1497	SAMN17766475	included	all checks passed
+KGMAR-2019-1764	SAMN17766478	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGMAR-2019-1792	SAMN17766482	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGMAR-2019-2186	SAMN17766494	left out	the assembly declares no plasmid replicon
+KGMAR-2020-428	SAMN17766507	included	all checks passed
+KGMAR-2020-440	SAMN17766508	included	all checks passed
+KGVETS-2019-01-1336	SAMN28106918	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-1378	SAMN28626224	included	all checks passed
+KGVETS-2019-01-1382	SAMN28626228	included	all checks passed
+KGVETS-2019-01-1759	SAMN28106919	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-1760	SAMN28626241	included	all checks passed
+KGVETS-2019-01-1761	SAMN28626242	included	all checks passed
+KGVETS-2019-01-1806	SAMN28106920	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-1844	SAMN28626246	included	all checks passed
+KGVETS-2019-01-1961	SAMN28106921	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-2201	SAMN28626263	left out	the assembly declares no plasmid replicon
+KGVETS-2019-01-2870	SAMN28626275	included	all checks passed
+KGVETS-2019-01-2871	SAMN28626276	included	all checks passed
+KGVETS-2019-01-3127	SAMN28626287	included	all checks passed
+KGVETS-2019-01-3162	SAMN28106922	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-3185	SAMN28106923	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-3187	SAMN28626296	included	all checks passed
+KGVETS-2019-01-326	SAMN28106924	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-376	SAMN28626299	included	all checks passed
+KGVETS-2019-01-3793	SAMN28626300	included	all checks passed
+KGVETS-2019-01-4118	SAMN28626304	included	all checks passed
+KGVETS-2019-01-4380	SAMN28106925	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-4407	SAMN28626316	included	all checks passed
+KGVETS-2019-01-4548	SAMN28626318	included	all checks passed
+KGVETS-2019-01-4637	SAMN28106926	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-4639	SAMN28626323	included	all checks passed
+KGVETS-2019-01-476	SAMN28626329	included	all checks passed
+KGVETS-2019-01-4908	SAMN28626331	included	all checks passed
+KGVETS-2019-01-4937	SAMN28106927	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-5108	SAMN28626334	included	all checks passed
+KGVETS-2019-01-587	SAMN28626335	included	all checks passed
+KGVETS-2019-01-604	SAMN28626339	included	all checks passed
+KGVETS-2019-01-897	SAMN28106928	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVETS-2019-01-901	SAMN28626347	included	all checks passed
+KGVETS-2019-01-902	SAMN28106929	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGMAR-2019-1766	SAMN17766480	included	all checks passed
+KGMAR-2019-400-2	SAMN17766463	included	all checks passed
+KGMAR-2019-604	SAMN17766464	included	all checks passed
+2018-01-1001	SAMEA8399237	included	all checks passed
+2018-01-1024	SAMEA8399241	included	all checks passed
+2018-01-1097	SAMEA8399243	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+2018-01-1439	SAMEA8399260	included	all checks passed
+2018-01-1584	SAMEA8399265	included	all checks passed
+2018-01-2085	SAMEA8399289	included	all checks passed
+2018-01-2485	SAMEA8399314	included	all checks passed
+2018-01-2640	SAMEA8399324	included	all checks passed
+2018-01-2730	SAMEA8399332	included	all checks passed
+2018-01-2860	SAMEA8399341	included	all checks passed
+2018-01-3030	SAMEA8399352	included	all checks passed
+2018-01-3094	SAMEA8399355	included	all checks passed
+2018-01-3218	SAMEA8399363	left out	the assembly declares no plasmid replicon
+2018-01-3465	SAMEA8399380	included	all checks passed
+2018-01-4107	SAMEA8399427	included	all checks passed
+2018-01-4735	SAMEA8399450	included	all checks passed
+2018-01-707	SAMEA8399469	included	all checks passed
+2018-01-778	SAMEA8399476	included	all checks passed
+2018-01-880	SAMEA8399486	included	all checks passed
+KGVET-2018-01-4546	SAMN32747447	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVET-2020-01-126	SAMN32676047	left out	the assembly declares no plasmid replicon
+KGVET-2020-01-202-1	SAMN32676060	included	all checks passed
+KGVET-2020-01-2067-1	SAMN32676061	included	all checks passed
+KGVET-2020-01-2158-1	SAMN32676062	left out	no complete GenBank assembly under the study's BioProjects for this BioSample or strain
+KGVET-2020-01-2209-1	SAMN32676063	included	all checks passed
+KGVET-2020-01-236-2	SAMN32676069	included	all checks passed
+KGVET-2020-01-2496-3	SAMN32676075	included	all checks passed
+KGVET-2020-01-2661	SAMN32676082	included	all checks passed
+KGVET-2020-01-2677-1	SAMN32676084	included	all checks passed
+KGVET-2020-01-2800-1	SAMN32676085	left out	the assembly declares no plasmid replicon
+KGVET-2020-01-2959-1	SAMN32676095	included	all checks passed
+KGVET-2020-01-3043-2	SAMN32676100	left out	the assembly declares no plasmid replicon
+KGVET-2020-01-3421-1	SAMN32676111	included	all checks passed
+KGVET-2020-01-3721-3	SAMN32676123	included	all checks passed
+KGVET-2020-01-3775-3	SAMN32676124	included	all checks passed
+KGVET-2020-01-4249-1	SAMN32676138	included	all checks passed
+KGVET-2020-04-18146	SAMEA115163000	included	all checks passed
+KP_NORM_BLD_114473	SAMEA8948834	included	all checks passed
+KP_NORM_BLD_60803	SAMEA8948436	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_61273	SAMEA8948460	included	all checks passed
+NK_H13_003	SAMEA113605461	included	all checks passed
+T7-072	SAMEA7773622	left out	the assembly declares no plasmid replicon
+T7-089	SAMEA7773639	left out	the assembly declares no plasmid replicon
+T7-262	SAMEA7773811	included	all checks passed
+KP_NORM_BLD_13377	SAMEA8948326	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_13757	SAMEA8948355	included	all checks passed
+KP_NORM_BLD_14164	SAMEA8948377	included	all checks passed
+NK_H12_057	SAMEA113605414	left out	the assembly declares no plasmid replicon
+NK_H14_015	SAMEA113605487	included	all checks passed
+NK_H14_058	SAMEA113605526	included	all checks passed
+NK_H21_049	SAMEA113605832	included	all checks passed
+T7-266	SAMEA7773815	included	all checks passed
+KGVETS-2019-01-2303	SAMN28626267	included	all checks passed
+KGMAR-2019-1434	SAMN17766469	included	all checks passed
+KGVET-2020-01-2328-1	SAMN32676067	left out	the assembly declares no plasmid replicon
+KGVET-2019-01-792	SAMEA115162998	included	all checks passed
+KP_NORM_BLD_111598	SAMEA8948743	included	all checks passed
+KP_NORM_BLD_112911	SAMEA8948763	included	all checks passed
+KP_NORM_BLD_113768	SAMEA8948784	included	all checks passed
+KP_NORM_BLD_114309	SAMEA8948813	included	all checks passed
+KP_NORM_BLD_114453	SAMEA8948829	included	all checks passed
+KP_NORM_BLD_114482	SAMEA8948837	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_115706	SAMEA8948874	included	all checks passed
+KP_NORM_BLD_12934	SAMEA8948295	included	all checks passed
+KP_NORM_BLD_13127	SAMEA8948311	included	all checks passed
+KP_NORM_BLD_1339	SAMEA8948198	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_1348	SAMEA8948204	included	all checks passed
+KP_NORM_BLD_13886	SAMEA8948361	included	all checks passed
+KP_NORM_BLD_60562	SAMEA8948424	included	all checks passed
+KP_NORM_BLD_60778	SAMEA8948433	included	all checks passed
+KP_NORM_BLD_61444	SAMEA8948476	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_61886	SAMEA8948497	left out	the assembly declares no plasmid replicon
+KP_NORM_BLD_62486	SAMEA8948532	included	all checks passed
+KP_NORM_BLD_62512	SAMEA8948541	included	all checks passed
+KP_NORM_URN_106487	SAMEA114492505	included	all checks passed
+KP_NORM_URN_109342	SAMEA114492542	included	all checks passed
+KP_NORM_URN_56847	SAMEA115374676	included	all checks passed
+KP_NORM_URN_57023	SAMEA115163009	included	all checks passed
+KP_NORM_URN_57447	SAMEA115163013	included	all checks passed
+KP_NORM_URN_57455	SAMEA115163014	left out	the assembly declares no plasmid replicon
+KP_NORM_URN_58012	SAMEA115163017	included	all checks passed
+NK_H1_044	SAMEA113605000	left out	the assembly declares no plasmid replicon
+NK_H1_059	SAMEA113605013	included	all checks passed
+NK_H12_068	SAMEA113605421	included	all checks passed
+NK_H12_100	SAMEA113605447	included	all checks passed
+NK_H14_033	SAMEA113605504	included	all checks passed
+NK_H14_042	SAMEA113605512	included	all checks passed
+NK_H15_001	SAMEA113605554	included	all checks passed
+NK_H15_014	SAMEA113605566	left out	the assembly declares no plasmid replicon
+NK_H15_025	SAMEA113605577	included	all checks passed
+NK_H16_023	SAMEA113605640	included	all checks passed
+NK_H17_002	SAMEA113605642	included	all checks passed
+NK_H2_019	SAMEA113605084	included	all checks passed
+NK_H21_050	SAMEA113605833	included	all checks passed
+NK_H21_056A	SAMEA113605370	included	all checks passed
+NK_H21_067	SAMEA113605847	included	all checks passed
+NK_H21_080	SAMEA113605346	left out	the assembly declares no plasmid replicon
+NK_H22_009	SAMEA114492469	left out	the assembly declares no plasmid replicon
+NK_H22_018	SAMEA114492477	included	all checks passed
+NK_H29_003	SAMEA113605471	included	all checks passed
+NK_H4_006	SAMEA113605127	included	all checks passed
+NK_H8_045	SAMEA113605264	included	all checks passed
+T7-032	SAMEA7773582	included	all checks passed
+T7-050	SAMEA7773600	left out	the assembly declares no plasmid replicon
+T7-105	SAMEA7773655	included	all checks passed
+T7-133	SAMEA7773683	included	all checks passed
+T7-160	SAMEA7773709	included	all checks passed
+T7-165	SAMEA7773714	included	all checks passed
+T7-179	SAMEA7773728	included	all checks passed
+T7-220	SAMEA7773769	included	all checks passed
+T7-267	SAMEA7773816	included	all checks passed
+T7-286	SAMEA7773835	left out	the assembly declares no plasmid replicon
+T7-311	SAMEA7773859	included	all checks passed
+T7-335	SAMEA7773883	included	all checks passed
+T7-402	SAMEA7773946	included	all checks passed
+T7-424	SAMEA7773968	included	all checks passed
+T7-425	SAMEA7773969	included	all checks passed
+T7-472	SAMEA7774015	left out	the assembly declares no plasmid replicon
+T7-482	SAMEA7774025	included	all checks passed
+T7-493	SAMEA7774035	included	all checks passed
+KGVETS-2019-01-1380	SAMN28626226	included	all checks passed
+KGVETS-2019-01-2116	SAMN28626258	included	all checks passed
+KGVETS-2019-01-3158	SAMN28626290	left out	the assembly declares no plasmid replicon

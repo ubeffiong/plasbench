@@ -21,6 +21,21 @@ TOOLS = ("datasets", "prefetch", "fasterq-dump", "fastp", "spades.py", "unicycle
 
 
 from plasbench_common import sha256  # noqa: E402,F401
+from plasbench_common import SCORING_VERSION  # noqa: E402
+
+
+def hardware_record():
+    """The CPUs and memory this run was allowed to use (python/hpc_env.py: the smallest of the host, the cgroup and the scheduler's allocation), with where each came from.
+
+    Recorded because runtimes and memory peaks only compare between runs on comparable hardware (docs/PERFORMANCE_AUDIT.md). Blank values mean the figure could not be read."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import hpc_env
+        got = hpc_env.allocation()
+        return {"cpus": got.get("cpus"), "cpus_source": got.get("cpus_source"), "memory_mb": got.get("mem_mb"), "memory_source": got.get("mem_source"),
+                "host_memory_mb": (got.get("host") or {}).get("total_mb"), "scheduler": (got.get("scheduler") or {}).get("name") or ""}
+    except Exception as exc:        # a manifest must never fail because the hardware could not be read
+        return {"error": f"{type(exc).__name__}: {exc}"}
 
 
 def tool_version():
@@ -136,6 +151,96 @@ def sample_rows(path):
     return rows
 
 
+def previous_panel_declaration(sample_sheet, results_dir):
+    """(manifest path, selection rule) an earlier run of this results folder declared for the same sample sheet, else None.
+
+    `plasbench report` and a resumed run rewrite run_manifest.json without repeating --panel-manifest; the declaration must
+    survive that, but must not pass to a different set of samples.
+    """
+    try:
+        previous = json.loads((Path(results_dir) / "run_manifest.json").read_text(encoding="utf-8"))["benchmark_panel"]
+        if previous.get("status") != "declared" or previous.get("run_sample_sheet_sha256") != sha256(sample_sheet):
+            return None
+        return previous["manifest_path"], previous.get("selection_rule", "not recorded")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def made_submissions(results_dir):
+    try:
+        found = json.loads((Path(results_dir) / "submissions.json").read_text(encoding="utf-8"))
+        return found if isinstance(found, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def benchmark_panel_record(sample_sheet, samples, warnings, results_dir=None):
+    """Record the validated panel release and exact run subset, when declared."""
+    manifest_value = os.environ.get("PLASBENCH_PANEL_MANIFEST", "").strip()
+    selection_rule = os.environ.get("PLASBENCH_PANEL_SELECTION_RULE", "not recorded")
+    carried = False
+    if not manifest_value and results_dir:
+        previous = previous_panel_declaration(sample_sheet, results_dir)
+        if previous:
+            manifest_value, selection_rule = previous
+            carried = True
+    if not manifest_value:
+        return {"status": "not_declared"}
+    root = Path(__file__).resolve().parents[1]
+    panel_path = Path(manifest_value)
+    panel_path = (panel_path if panel_path.is_absolute() else root / panel_path).resolve()
+    try:
+        portable_panel_path = panel_path.relative_to(root).as_posix()
+    except ValueError:
+        portable_panel_path = str(panel_path)
+    record = {"status": "declared", "manifest_path": portable_panel_path, "carried_forward": carried}
+    try:
+        import benchmark_panels
+        report = benchmark_panels.validate(panel_path)
+        panel_path, panel = benchmark_panels.load_manifest(panel_path)
+        record.update({"schema_version": panel.get("schema_version"), "panel_id": panel.get("panel_id"),
+                       "release": panel.get("release"), "visibility": panel.get("status"),
+                       "evaluation_task": panel.get("evaluation_task"), "analysis_track": panel.get("analysis_track"),
+                       "source_population": panel.get("source_population"), "evaluated_population": report.get("evaluated_sample_count"),
+                       "manifest_sha256": sha256(panel_path), "valid": report.get("valid", False),
+                       "warnings": report.get("warnings", []), "errors": report.get("errors", [])})
+        lock_path = panel_path.parent / benchmark_panels.LOCK_NAME
+        record["lock_sha256"] = sha256(lock_path) if lock_path.is_file() else None
+        record["cohort_sheet"] = panel.get("cohort_sheet")
+        record["cohort_sheet_sha256"] = sha256(Path(benchmark_panels.ROOT) / panel["cohort_sheet"])
+        panel_ids = {row.get("sample_id", "") for row in benchmark_panels.read_tsv(Path(benchmark_panels.ROOT) / panel["cohort_sheet"])[0]}
+        run_ids = [row.get("sample_id", "") for row in samples if row.get("sample_id")]
+        unknown = sorted(set(run_ids) - panel_ids)
+        if unknown:
+            record["valid"] = False
+            record.setdefault("errors", []).append("run sample(s) outside the declared panel: " + ", ".join(unknown[:20]))
+        record["run_sample_count"] = len(run_ids)
+        record["run_sample_ids"] = run_ids
+        record["run_sample_sheet_sha256"] = sha256(sample_sheet) if Path(sample_sheet).is_file() else None
+        record["selection_rule"] = selection_rule
+        record["strata"] = panel.get("strata", [])
+        from collections import Counter
+        stratum_counts = {}
+        for field in panel.get("strata", []):
+            counts = Counter((str(row.get(field, "")).strip() or "(unknown)") for row in samples)
+            ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+            shown = ordered[:20]
+            stratum_counts[field] = {"sample_count": len(samples), "levels": [{"value": value, "count": count} for value, count in shown],
+                                     "suppressed_level_count": max(0, len(ordered) - len(shown)),
+                                     "suppressed_sample_count": sum(count for _value, count in ordered[len(shown):])}
+        record["strata_counts"] = stratum_counts
+        record["claim_scope"] = "public regression; not a blind independent-performance claim"
+        if not record["valid"]:
+            warnings.append("Declared benchmark panel failed validation or does not cover the run samples; see benchmark_panel.errors")
+        if panel.get("status") != "public_regression":
+            warnings.append("A non-public-regression panel was attached to a run; this status is not supported for public reports")
+    except (ImportError, OSError, ValueError, KeyError, TypeError) as exc:
+        record["valid"] = False
+        record["errors"] = [str(exc)]
+        warnings.append(f"Could not validate declared benchmark panel: {exc}")
+    return record
+
+
 def container_engine_record():
     """What python/docker_setup.py last recorded about Docker ({} when it was never checked): state, client and server version, context, when."""
     try:
@@ -183,6 +288,16 @@ def database_registry(project_root):
         import database_provenance
         return database_provenance.registry_summary(project_root)
     except (ImportError, OSError, ValueError, KeyError, TypeError) as exc:    # a malformed registry row must not abort the manifest
+        return {"unavailable": f"{type(exc).__name__}: {exc}"}
+
+
+def support_tools_record(project_root):
+    """The support tools, companions and databases this run's settings use, with state and version (python/support_tools.py, config/support_tools.tsv). Extra detail,
+    never a reason to lose the manifest."""
+    try:
+        import support_tools
+        return support_tools.manifest_record(project_root)
+    except Exception as exc:  # noqa: BLE001
         return {"unavailable": f"{type(exc).__name__}: {exc}"}
 
 
@@ -323,6 +438,50 @@ def performance_record(data_dir, samples):
     return record
 
 
+# The settings that can change a score, a rank or which tools ran: the only settings run_identifier() hashes. Resource and placement settings
+# (THREADS, MEMORY_GB, TOOL_TIMEOUT_SECONDS, ...), paths, databases' locations and report/visualisation options are deliberately absent, so the same
+# inputs scored the same way keep the same id on any machine.
+SCORING_SETTINGS = (
+    "ISESCAN_SCOPE", "ASSEMBLER", "MIN_READ_LEN", "MINIMAP2_PRESET", "PLASMID_RECOVERY_THRESHOLD", "AMR_GENE_RECOVERY_THRESHOLD",
+    "MIN_ALIGNMENT_LENGTH", "MIN_ALIGNMENT_IDENTITY", "MIN_ALIGNMENT_MAPQ", "MIN_ALIGNMENT_QUERY_COVERAGE", "REPORT_MAPPING_AMBIGUITY",
+    "ANALYSIS_TRACK", "ANALYSIS_TRACK_FILTER", "DECISION_PROFILE", "RECOMMENDATION_MIN_SAMPLES", "RECOMMENDATION_MIN_COVERAGE",
+    "RECOMMENDATION_MIN_EXPECTED_SCORE", "RECOMMENDATION_FAILURE_REGRET", "CPRR_MIN_COVERAGE", "CPRR_MIN_SHARE", "CPRR_MIN_IDENTITY",
+    "HEADLINE_MAX_REFERENCE_TIER", "HEADLINE_INDEPENDENCE", "HEADLINE_REFERENCE_INDEPENDENCE", "PLASBENCH_CI_METHOD",
+    "PLASBENCH_CI_METHOD_STRATIFIED", "PLASBENCH_DOMINANT_SHARE", "PLASBENCH_DOMINANT_FALLBACK", "HEADLINE_MIN_CLUSTERS",
+    "ALLOW_PRIMARY_FALLBACK", "MIN_SPECIES_CLUSTERS", "CLONAL_MASH_DISTANCE", "SMALLEST_DIFFERENCE", "TRUTH_LABEL_SCHEME",
+    "COLLAPSE_DIMERS", "DIMER_MIN_IDENTITY", "DIMER_MIN_HALF_COVERAGE", "PERFECT_THRESHOLD", "FRAGMENT_SHARE", "MISSED_RECALL",
+    "EXCLUDE_DATABASE_OVERLAP", "LEAKAGE_CUTOFF_POLICY", "LEAKAGE_CUTOFF_DATE", "LEAKAGE_DATE_BASIS",
+    "ASSEMBLY_SELECTION_MODE", "ASSEMBLY_SELECTION_POLICY", "ASSEMBLY_ALSO", "READ_DEPTH_CAP_X", "RFPLASMID_UNSUPPORTED",
+    "PLASME_PROBABILITY", "CONTIG_MIN_LENGTH", "CONTIG_MIN_IDENTITY", "CONTIG_MIN_COVERAGE")
+
+
+def tool_identity(record):
+    """What identifies a tool's version, without where it is installed or when: availability, reported version and the pinned source revision."""
+    record = record if isinstance(record, dict) else {}
+    return {"available": record.get("available"), "version": record.get("version"),
+            "commit": (record.get("install_provenance") or {}).get("commit")}
+
+
+def run_identifier(manifest):
+    """A content-derived identifier: the same scored inputs give the same id on any computer, and a changed score gives another.
+
+    Hashed: the PlasBench and scoring versions, the checksums of the score tables, of the sample sheet and of every truth table, each tool's version,
+    the database registry, the pre-registration checksum and the SCORING_SETTINGS. Not hashed: the benchmark* files found on disk (they are derived from
+    the score tables and change with every report), THREADS, MEMORY_GB, paths, timestamps and the host."""
+    inputs = manifest.get("input_checksums") or {}
+    sheet = (inputs.get("sample_sheet") or {}).get("sha256")
+    truth = {name: (record or {}).get("sha256") for name, record in sorted((inputs.get("truth_tables") or {}).items())}
+    core = {"tool_version": manifest.get("tool_version"), "scoring_version": manifest.get("scoring_version"),
+            "score_tables": {name: (record or {}).get("sha256") for name, record in sorted((manifest.get("score_tables") or {}).items())},
+            "sample_sheet": sheet, "truth_tables": truth,
+            "tools": {name: tool_identity(record) for name, record in sorted((manifest.get("tools") or {}).items())},
+            "database_registry": manifest.get("database_registry"),
+            "preregistration": (manifest.get("preregistration") or {}).get("sha256"),
+            "settings": {k: v for k, v in sorted((manifest.get("settings") or {}).items()) if k in SCORING_SETTINGS and v is not None}}
+    blob = json.dumps(core, sort_keys=True, default=str).encode("utf-8")
+    return "pb-" + hashlib.sha256(blob).hexdigest()[:20]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-root", required=True)
@@ -330,6 +489,8 @@ def main():
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--results-dir", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--keep-existing", action="store_true",
+                        help="Keep the keys an earlier manifest at --out already has and only add or refresh the run record (run_id, scoring_version, score_tables, versions, hardware). The offline demo uses it.")
     args = parser.parse_args()
     settings = ("RUN_PROFILE", "ISESCAN_SCOPE", "KEEP_AWAKE", "THREADS", "MEMORY_GB", "ASSEMBLER", "MIN_READ_LEN", "MINIMAP2_PRESET",
                 "RUN_MOB_RECON", "RUN_PLATON", "RUN_PLASMIDSPADES", "RUN_GPLAS2_MOB", "RUN_GPLAS2_EXTERNAL",
@@ -404,13 +565,19 @@ def main():
     for path in Path(args.results_dir).glob("benchmark*"):
         if path.is_file():
             outputs[path.name] = checksum_record(path, manifest_warnings, "output")
+    score_tables = {}
+    for name in ("scores.tsv",):
+        path = Path(args.results_dir) / name
+        if path.is_file():
+            score_tables[name] = checksum_record(path, manifest_warnings, "score table")
     selected_candidates = collect_selected_candidates(Path(args.results_dir), manifest_warnings)
     user_records, user_versions = user_tool_records(args.results_dir)
+    panel_record = benchmark_panel_record(sample_sheet, samples, manifest_warnings, args.results_dir)
     manifest = {
-        "schema_version": "1.0", "tool": "PlasBench", "tool_version": tool_version(),
+        "schema_version": "1.0", "tool": "PlasBench", "tool_version": tool_version(), "scoring_version": SCORING_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "project_root": str(Path(args.project_root).resolve()),
-        "platform": {"python": sys.version, "system": platform.platform()},
+        "platform": {"python": sys.version, "system": platform.platform(), "hardware": hardware_record()},
         "container": {"image": os.environ.get("CONTAINER_IMAGE"),
                       "image_digest": os.environ.get("CONTAINER_IMAGE_DIGEST")},
         # Where the tools ran (plasbench/docker_runtime.py): conda on the host, or a Docker container with these mounts and these extras in its persistent storage.
@@ -442,14 +609,48 @@ def main():
             sample_sheet, manifest_warnings, "sample sheet"), "truth_tables": truth_tables},
         "read_downloads": read_downloads(args.data_dir, samples),
         "samples": samples, "tools": {name: command_version(name) for name in TOOLS},
+        # Support tools and companions (not scored): MultiQC, fastp, SPAdes, annotation callers, databases: state and version when this manifest was written.
+        "support_tools": support_tools_record(args.project_root),
         # User-added tools (python/user_tools.py): their manifests, and versions the report reads by tool name.
         "user_tools": user_records, "method_versions": user_versions,
         "execution_profiles": status_rows(args.results_dir),
+        # A versioned external/public panel is an explicit, locked declaration;
+        # the exact run subset and its selection rule are retained here too.
+        "benchmark_panel": panel_record,
+        # Submission bundles made from this results folder (python/submission_bundle.py): identities and digests.
+        "submissions": made_submissions(args.results_dir),
         # The container engine as last verified by `plasbench install-tools docker` / `plasbench check` (version and context; empty when never checked). Read, never probed here.
         "container_engine": container_engine_record(),
+        "score_tables": score_tables,   # content checksums the run_id is derived from
         "outputs": outputs, "selected_candidates": selected_candidates,
         "warnings": manifest_warnings,
     }
+    # A consolidated folder (python/consolidate_results.py) keeps what describes the merge; its scoring version stays `mixed` when the sources were.
+    try:
+        with open(args.out, encoding="utf-8") as handle:
+            previous = json.load(handle)
+    except (OSError, ValueError):
+        previous = {}
+    if isinstance(previous, dict) and previous.get("consolidation"):
+        for key in ("consolidation", "consolidated_sources", "scoring_versions", "parent_run_ids"):
+            if key in previous:
+                manifest[key] = previous[key]
+        if previous.get("scoring_version") == "mixed":
+            manifest["scoring_version"] = "mixed"
+    manifest["run_id"] = run_identifier(manifest)
+    if args.keep_existing and os.path.isfile(args.out):
+        try:
+            with open(args.out, encoding="utf-8") as handle:
+                base = json.load(handle)
+        except (OSError, ValueError):
+            base = None
+        if isinstance(base, dict):
+            for key in ("schema_version", "tool", "tool_version", "scoring_version", "score_tables", "run_id"):
+                base[key] = manifest.get(key)
+            base["platform"] = manifest.get("platform", base.get("platform"))
+            for key, value in manifest.items():       # every contract key the earlier manifest lacks
+                base.setdefault(key, value)
+            manifest = base
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2, sort_keys=True)
         handle.write("\n")

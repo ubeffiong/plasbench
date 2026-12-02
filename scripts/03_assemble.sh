@@ -415,6 +415,10 @@ assemble_sample_inner() {
     local SDIR="$DATA_DIR/$SAMPLE"
     local R1="$SDIR/${SRA}_1.fastq.gz" R2="$SDIR/${SRA}_2.fastq.gz"
     if [[ ! -s "$R1" || ! -s "$R2" ]]; then
+        if [[ -s "$SDIR/contigs.fasta" ]] && python3 -I "$HERE/../python/cleanup_state.py" reads-removed "$SDIR" < /dev/null; then
+            record_assembly_status "$SAMPLE" "reused" "$SDIR/contigs.fasta" "completed assembly reused (reads removed by cleanup)"
+            return 0
+        fi
         note_missing reads "$SAMPLE"
         record_assembly_status "$SAMPLE" "skipped" "" "reads unavailable"
         return 0
@@ -613,13 +617,18 @@ while IFS=$'\t' read -r -u 3 SAMPLE ASM SRA; do
     fi
     shards+=("$STATUS_SHARDS/${SAMPLE}.tsv")
 done 3< <(read_samples "$SAMPLE_SHEET")
-merge_shards "$STATUS" "$(printf 'sample\tstatus\tcontigs\treason\truntime_seconds\tcause\tadvice\tmemory_gb_used\tneeded_gb\tattempts\tassembly_mode')" "${shards[@]}"
+merge_shards "$STATUS.tmp" "$(printf 'sample\tstatus\tcontigs\treason\truntime_seconds\tcause\tadvice\tmemory_gb_used\tneeded_gb\tattempts\tassembly_mode')" "${shards[@]}"
+mv -f "$STATUS.tmp" "$STATUS"      # whole or not at all: a reader (or a crash) never sees a half-written table
 rm -rf "$STATUS_SHARDS"
 if [[ "${AUTO_RESOURCES:-1}" == "1" ]]; then
     python3 -I "$HERE/../python/resource_adapt.py" merge --dir "$RESULTS_DIR" --out "$RESULTS_DIR/resource_profile.tsv" 2>/dev/null </dev/null || true
 fi
 if [[ "$ASSEMBLY_SELECTION_MODE" != "off" ]] && compgen -G "$ASM_SHARDS/*.tsv" > /dev/null; then
-    { head -1 "$(ls "$ASM_SHARDS"/*.tsv | head -1)"; for f in "$ASM_SHARDS"/*.tsv; do tail -n +2 "$f"; done; } > "$RESULTS_DIR/assembly_candidates.tsv"
+    # In sample-sheet order (a glob would sort by file name), written beside the final name and moved into place.
+    { head -1 "$(ls "$ASM_SHARDS"/*.tsv | head -1)"
+      while IFS=$'	' read -r -u 4 sample _; do [[ -n "${sample:-}" && -s "$ASM_SHARDS/${sample}.tsv" ]] && tail -n +2 "$ASM_SHARDS/${sample}.tsv"; done 4< <(read_samples "$SAMPLE_SHEET")
+      true; } > "$RESULTS_DIR/assembly_candidates.tsv.tmp"
+    mv -f "$RESULTS_DIR/assembly_candidates.tsv.tmp" "$RESULTS_DIR/assembly_candidates.tsv"
 fi
 rm -rf "$ASM_SHARDS"
 if [[ "$SHORT_READ_QC_MODE" != "off" ]] && compgen -G "$QC_SHARDS/*.tsv" > /dev/null; then

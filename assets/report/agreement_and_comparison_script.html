@@ -58,8 +58,8 @@ function renderComparison(){const tools=[...new Set(d.matrix.map(r=>r.tool))].so
  const mean=rows.reduce((x,r)=>x+r.d,0)/rows.length;
  const fmt=v=>v==null?'not measured':v.toFixed(3);
  const dcell=v=>`<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${v.toFixed(3)}</span>`;
- $('vq-compare-body').innerHTML=`<table><thead><tr><th>Sample</th><th>${a} F1</th><th>${b} F1</th><th>&Delta; F1</th><th>&Delta; contamination</th><th>&Delta; runtime (min)</th></tr></thead><tbody>`
-  +rows.map(r=>`<tr><td>${r.s}</td><td>${fmt(r.a.f1)}</td><td>${fmt(r.b.f1)}</td><td>${dcell(r.d)}</td>`
+ $('vq-compare-body').innerHTML=`<table><thead><tr><th>Sample</th><th>${pbEsc(a)} F1</th><th>${pbEsc(b)} F1</th><th>&Delta; F1</th><th>&Delta; contamination</th><th>&Delta; runtime (min)</th></tr></thead><tbody>`
+  +rows.map(r=>`<tr><td>${pbEsc(r.s)}</td><td>${fmt(r.a.f1)}</td><td>${fmt(r.b.f1)}</td><td>${dcell(r.d)}</td>`
    +`<td>${r.a.contamination==null||r.b.contamination==null?'not measured':dcell(r.b.contamination-r.a.contamination)}</td>`
    +`<td>${r.a.runtime_min==null||r.b.runtime_min==null?'not measured':dcell(r.b.runtime_min-r.a.runtime_min)}</td></tr>`).join('')
   +`</tbody></table><p class="muted" style="font:11px Arial,sans-serif;margin:6px 0 0">`

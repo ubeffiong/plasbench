@@ -12,8 +12,9 @@ Subcommands
 Conventions
   * Truth bins: contigs labelled PLASMID, grouped by the `plasmids` column of the
     labels TSV (comma list), falling back to best_plasmid, then to the contig id.
-  * Contigs labelled AMBIGUOUS or CHIMERIC are excluded from both sides and counted.
-  * A predicted record whose id is absent from the labels file means the tool
+  * Contigs labelled SHORT, AMBIGUOUS, CHIMERIC or UNPLACED are excluded from both sides and counted (the same four
+    categories contig_classification.py score leaves out).
+  * A prediction whose ids are mostly (more than half) absent from the labels file means the tool
     emitted reassembled sequences: status not_applicable_not_assembly_contigs.
   * Dissimilarity: contig cost len^alpha. Extra = predicted contigs not truth
     plasmid contigs; missing = the converse. Over contigs on both sides, the
@@ -36,7 +37,7 @@ import math
 import sys
 from pathlib import Path
 
-EXCLUDED_LABELS = ("AMBIGUOUS", "CHIMERIC")
+EXCLUDED_LABELS = ("SHORT", "AMBIGUOUS", "CHIMERIC", "UNPLACED")
 NOT_ASSEMBLY = "not_applicable_not_assembly_contigs"
 
 
@@ -87,12 +88,12 @@ def truth_bins(labels, min_length=0):
 
 
 def is_assembly(bins, labels):
-    """Same rule as contig_classification.py score: a tool whose predicted ids share nothing with the assembly contigs
-    emits reassembled sequences (not applicable); one with at least one matching id is scored on the matching ids, and
-    records that are not assembly contigs (a graph binner's synthetic records, say) are ignored. An empty prediction is
-    scored: it predicts no plasmid contigs."""
-    members = [s for ms in bins.values() for s in ms]
-    return not members or any(s in labels for s in members)
+    """Same rule as contig_classification.py score: a tool is scored on the assembly only when a MAJORITY of its predicted ids
+    are assembly contigs. One that shares no id, or only a stray one (a reassembled sequence that happens to be called
+    like a contig, say), emits reassembled sequences (not applicable); with a majority, the non-contig records are ignored.
+    An empty prediction is scored: it predicts no plasmid contigs."""
+    members = {s for ms in bins.values() for s in ms}
+    return not members or 2 * sum(1 for s in members if s in labels) > len(members)
 
 
 def _filter_pred(bins, labels, min_length):
@@ -422,15 +423,23 @@ def _write(path, header, rows):
             fh.write("\t".join(str(x) for x in r) + "\n")
 
 
+def _track_col(a):
+    return ["analysis_track"] if getattr(a, "analysis_track", "") else []
+
+
+def _track_val(a):
+    return [a.analysis_track] if getattr(a, "analysis_track", "") else []
+
+
 def cmd_eval(a):
     labels, bins = read_labels(a.labels), read_bins(a.bins)
     r = eval_bestmatch(bins, labels, a.min_length)
     hdr = ["sample", "tool", "bestmatch_status", "bestmatch_precision_count", "bestmatch_recall_count",
            "bestmatch_f1_count", "bestmatch_precision_bp", "bestmatch_recall_bp", "bestmatch_f1_bp",
            "bestmatch_contigs_excluded"]
-    _write(a.out, hdr, [[a.sample, a.tool, r["status"]] + [_fmt(r[k]) for k in (
+    _write(a.out, hdr + _track_col(a), [[a.sample, a.tool, r["status"]] + [_fmt(r[k]) for k in (
         "precision_count", "recall_count", "f1_count", "precision_bp", "recall_bp", "f1_bp")]
-        + [r["excluded"]]])
+        + [r["excluded"]] + _track_val(a)])
     if a.per_bin_out:
         h = ["sample", "tool", "side", "bin_id", "size_count", "size_bp", "best_match_count",
              "overlap_count", "frac_count", "best_match_bp", "overlap_bp", "frac_bp"]
@@ -450,9 +459,9 @@ def cmd_dissim(a):
     hdr = ["sample", "tool", "dissim_status", "bin_dissimilarity", "dissim_split_cost", "dissim_join_cost",
            "dissim_extra_cost", "dissim_missing_cost", "dissim_norm", "dissim_repeats_dropped",
            "dissim_repeat_families", "dissim_repeat_search", "bin_dissimilarity_alpha0", "bin_dissimilarity_alpha1"]
-    _write(a.out, hdr, [[a.sample, a.tool, r["status"]] + [_fmt(r[k]) for k in (
+    _write(a.out, hdr + _track_col(a), [[a.sample, a.tool, r["status"]] + [_fmt(r[k]) for k in (
         "dissim", "split", "join", "extra", "missing", "norm")] + [r["repeats"], r["families"], r["search"]]
-        + [_fmt(r["alpha0"]), _fmt(r["alpha1"])]])
+        + [_fmt(r["alpha0"]), _fmt(r["alpha1"])] + _track_val(a)])
     if a.export_prefix and r["status"] != NOT_ASSEMBLY:
         export_plaseval(a.export_prefix, bins, labels, a.min_length)
     return 0
@@ -490,7 +499,6 @@ def cmd_merge(a):
     """Add every <sample>/<tool>.bestmatch.tsv and <tool>.dissim.tsv row to scores.tsv (matched on sample and tool).
     Runs with no shards too: the columns are still added, blank, so a missing layer reads as not evaluated."""
     import glob
-    import os
     shards = {}
     for suffix in (".bestmatch.tsv", ".dissim.tsv"):
         for path in glob.glob(os.path.join(a.results_dir, "*", "*" + suffix)):
@@ -499,7 +507,8 @@ def cmd_merge(a):
             with open(path, newline="", encoding="utf-8") as handle:
                 row = next(csv.DictReader(handle, delimiter=chr(9)), None)
             if row:
-                shards.setdefault((sample, tool), {}).update(row)
+                # a shard written with --analysis-track belongs to that track only; one without it matches any track
+                shards.setdefault((sample, tool, row.get("analysis_track", "")), {}).update(row)
     with open(a.scores, newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle, delimiter=chr(9)))
     fields = list(rows[0]) if rows else []
@@ -510,7 +519,8 @@ def cmd_merge(a):
              "dissim_repeat_search", "bin_dissimilarity_alpha0", "bin_dissimilarity_alpha1"]
     fields += [c for c in added if c not in fields]
     for row in rows:
-        shard = shards.get((row["sample"], row["tool"]), {})
+        shard = (shards.get((row["sample"], row["tool"], row.get("analysis_track", "")))
+                 or shards.get((row["sample"], row["tool"], "")) or {})
         for c in added:
             row[c] = shard.get(c, "")
     # Written beside the table and renamed over it, so a kill mid-write leaves the previous file intact (AU-049).
@@ -531,6 +541,8 @@ def main(argv=None):
         for k in ("labels", "bins", "sample", "tool", "out"):
             p.add_argument("--" + k, required=True)
         p.add_argument("--min-length", type=int, default=0)
+        p.add_argument("--analysis-track", default="",
+                       help="record the tool's analysis track in the shard so merge never joins it to another track's row")
         if name == "eval":
             p.add_argument("--per-bin-out")
         else:

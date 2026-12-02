@@ -21,6 +21,28 @@ PlasBench does not publish to PyPI (removed after PyPI Trusted Publishing
 never actually succeeded -- see `RELEASING.md` at the repo root for why).
 The GitHub Release archive is the Python-package distribution.
 
+## Channels: release candidates and stable releases
+
+A tag `v<version>-rc<N>` (for example `v0.6.0-rc1`) is a release candidate: the same workflow runs, and the GitHub Release should be marked as a pre-release.
+Use a candidate for every release that changes scoring (`SCORING_VERSION`, `docs/SCORING_CHANGES.md`) or a registered setting, give outside users and the external
+evaluator the candidate for at least a week, and tag the stable release from the same commit only if no defect was reported. A stable tag is never moved.
+The package version in `pyproject.toml` stays the plain `x.y.z`; the suffix lives in the tag only.
+
+## What each release carries
+
+* `plasbench-<version>.tar.gz` and its SHA-256.
+* `plasbench-<version>.sbom.cdx.json`: the CycloneDX bill of materials of the pinned environment and base image (`python/make_sbom.py`). It is not a vulnerability scan.
+* A signed provenance attestation for both files. Check one with `gh attestation verify plasbench-<version>.tar.gz --repo ubeffiong/plasbench`; it names
+  the commit and workflow that built it.
+
+## Withdrawing a release (rollback)
+
+1. Say so first: edit the GitHub Release text to start with "Withdrawn: <reason>, use <version>" and mark it as a pre-release so it stops being "latest".
+2. Never delete the tag or the archive: results already cite their checksum, and a deleted file cannot be checked. A Zenodo version stays and gets a note.
+3. Cut a fixed patch release the normal way (candidate first when scoring is affected). If scoring was wrong, add a section to `docs/SCORING_CHANGES.md` naming the
+   affected versions and which results must be re-scored (`plasbench archive-run rebuild` re-scores an archive from its own files).
+4. If a database or tool pin was wrong, correct `config/download_checksums.tsv` or `config/tool_database_releases.tsv` in the same patch release and record the earlier value in the changelog.
+
 ## Release sequence
 
 1. Update `plasbench/__init__.py` and `pyproject.toml` to the same version.

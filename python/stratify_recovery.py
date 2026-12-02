@@ -64,19 +64,12 @@ import sys
 from collections import defaultdict
 
 TYPES = ("replicon", "mob")
-SIZE_BANDS = ((10_000, "<10kb"), (50_000, "10-50kb"))   # upper bounds; the rest is ">50kb"
+from plasbench_common import size_band  # noqa: E402  (the registered size bands live in plasbench_common.SIZE_BAND_EDGES)
 AMR_CALLERS = ("amrfinder", "abricate_amr")
 OUT_FIELDS = ("analysis_track", "tool", "feature_type", "label", "n_plasmids",
               "n_samples", "mean_completeness", "recovered_fraction", "underpowered",
               "median_completeness", "q1_completeness", "q3_completeness",
               "n_cprr_assessed", "cprr")
-
-
-def size_band(length):
-    for upper, name in SIZE_BANDS:
-        if length < upper:
-            return name
-    return ">50kb"
 
 
 def quantile(sorted_values, fraction):

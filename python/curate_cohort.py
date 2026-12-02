@@ -8,25 +8,22 @@ audit trail required before publishing a cohort release.
 """
 
 import argparse
-import csv
 import os
 import re
 import time
 from pathlib import Path
 
+import cohort_schema
 from validate_cohort import (assembly_metadata, derive_truth_quality_tier,
                              read_ledger, request_interval, run_metadata)
 
 
-OUT_COLUMNS = ("sample_id", "assembly_accession", "sra_run", "organism", "truth_technology",
-               "truth_quality_tier", "biosample", "bioproject", "sample_origin", "read_depth_x",
-               "assembly_plasmid_count", "source_study", "alternate_paired_runs",
-               "candidate_extra_long_read_runs")
+OUT_COLUMNS = cohort_schema.COHORT_COLUMNS + cohort_schema.CURATE_EXTRA     # the shared sheet columns (python/cohort_schema.py), not a private list
 
 
-def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_rows = tsv_reader()
 
 
 def safe_id(value, index):
@@ -35,15 +32,9 @@ def safe_id(value, index):
 
 
 def write_rows(path, rows, fields):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        # lineterminator="\n": csv's own excel dialect defaults to "\r\n"
-        # regardless of how the file was opened -- left at its default, a
-        # TSV's LAST column silently carries a trailing \r on every row,
-        # which breaks any awk-based exact-match lookup on that column
-        # (e.g. scripts/lib.sh: sample_column()) without any visible sign
-        # in a normal text viewer.
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", extrasaction="ignore", lineterminator="\n")
-        writer.writeheader(); writer.writerows(rows)
+    # cohort_schema.write_tsv: LF line endings (csv's excel dialect would end the LAST column of every row with \r, which breaks the awk exact-match lookups in
+    # scripts/lib.sh: sample_column()), and a non-empty field the header lacks raises instead of being dropped without a word (extrasaction="ignore" used to).
+    cohort_schema.write_tsv(path, rows, fields, label=str(path))
 
 
 def main():
@@ -102,7 +93,7 @@ def main():
             time.sleep(request_interval(args.api_key))
     out = Path(args.out_dir); out.mkdir(parents=True, exist_ok=True)
     write_rows(out / "accepted.tsv", accepted, OUT_COLUMNS)
-    rejected_fields = tuple(dict.fromkeys((*candidates[0].keys(), "reason")))
+    rejected_fields = tuple(dict.fromkeys((*(k for c in candidates for k in c), "reason")))     # every column of every candidate: a later row's extra column is not dropped
     write_rows(out / "rejected.tsv", rejected, rejected_fields)
     print(f"Curation complete: accepted={len(accepted)} rejected={len(rejected)}")
     print(f"Review {out / 'accepted.tsv'} before download/release; rejection reasons are in {out / 'rejected.tsv'}.")

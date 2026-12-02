@@ -68,8 +68,11 @@ def main():
         check("each view's title equals its menu label", titles == labels, titles)
         summary = text[text.index("<section id='summary'"):]
         summary = summary[:summary.index("</section>")]
-        order = [summary.index(k) for k in ("sum-stats", "<h3>Start here</h3>", "id='summary-plasmids'", "<h3>Report card", "id='summary-scorecard'")]
-        check("Summary: headline numbers, Start here, plasmid matrix, report card, scorecard overall", order == sorted(order), order)
+        # the grade (report card) and the weighted scorecard are opt-in (REPORT_COMPOSITES=1); without them the side-by-side table takes the report card's place
+        keys = ["sum-stats", "<h3>Start here</h3>", "id='summary-plasmids'", "<h3>Report card" if "<h3>Report card" in summary else "<h3>Side by side"]
+        keys += ["id='summary-scorecard'"] if "id='summary-scorecard'" in summary else []
+        order = [summary.index(k) for k in keys]
+        check("Summary: headline numbers, Start here, plasmid matrix, report card (or side-by-side), scorecard overall when shown", order == sorted(order), order)
         check("there is no KPI strip in the banner", "class='rpt-kpis'" not in text and "<small>Samples observed</small>" not in text)
         ids = re.findall(r"<section id='([a-z-]+)'", text)
         check("the dashboard is in the Figures view and the evidence explorer in the Plasmid maps view",

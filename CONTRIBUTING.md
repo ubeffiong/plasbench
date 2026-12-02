@@ -1,5 +1,24 @@
 # Contributing to PlasBench
 
+## Feature freeze
+
+A [feature freeze](docs/FEATURE_FREEZE.md) is in force: fixes, evidence, tests and documentation only.
+
+## Commit attribution: no AI co-authors
+
+No AI assistant is listed as an author or co-author of a commit: no `Co-Authored-By:` (or `Signed-off-by:`, `Assisted-by:`) line naming
+Claude, Copilot, ChatGPT/Codex, Gemini, Cursor or any other assistant, no "Generated with ..." footer, and no assistant as the commit's author
+or committer. You may use whatever tools you like; the history credits people, who are responsible for what they commit. Dependabot and other
+non-AI bots are not affected.
+
+Turn the hook on once per clone, so such lines are removed as you commit:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+CI checks every commit of a pull request with `.githooks/ai_attribution.py` and fails if one breaks the rule.
+
 ## Code changes
 
 Standard GitHub flow: fork or branch, make your change, run

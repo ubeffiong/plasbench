@@ -263,20 +263,18 @@ def probe(root=None, run=None, exe=None, environ=None, exists=os.path.exists, in
     else:
         info.update(state="daemon_stopped", hint="Docker is installed but not running: start Docker Desktop (or sudo systemctl start docker).")
     if real and info["state"] != "ready":
-        _setup_refine(info)
+        _setup_refine(info, root)
     if info["running"] and root is not None:
         info["image"] = image_state(root, exe, run, environ)
     return info
 
 
-def _setup_refine(info: dict) -> None:
+def _setup_refine(info: dict, root=None) -> None:
     """Windows and WSL 2: the same detector as `plasbench install-tools docker` (python/docker_setup.py) looks at Docker Desktop on the Windows side, so that a Docker Desktop that
     is installed is never reported as 'not installed': it is installed-but-not-started, starting, or running with WSL integration off."""
     try:
-        import sys as _sys
-        folder = str(Path(__file__).resolve().parent.parent / "python")
-        if folder not in _sys.path:
-            _sys.path.insert(0, folder)
+        from . import roots
+        roots.ensure_python_on_path(root)
         import docker_setup
         environment = docker_setup.detect_environment()
         if environment.get("kind") not in ("windows", "wsl2"):

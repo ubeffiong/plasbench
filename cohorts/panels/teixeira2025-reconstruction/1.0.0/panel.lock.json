@@ -1,0 +1,10 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "cohorts/pub-teixeira2025.tsv": "c8e53458d828af651c27687b3fad4859edc8bad2dd4c71c71684fccb479ff9fe",
+    "panel.json": "b2280d642dd601f6e7727c3b95ab0fa11a79d725769741de4476e5aa22a57bab"
+  },
+  "lock_schema_version": "1.0",
+  "panel_id": "teixeira2025-reconstruction",
+  "release": "1.0.0"
+}

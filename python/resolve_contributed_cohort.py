@@ -37,7 +37,6 @@ Standard library only; NCBI is called with NCBI_API_KEY / NCBI_EMAIL if set.
 
 import argparse
 import concurrent.futures
-import csv
 import json
 import os
 import sys
@@ -45,6 +44,7 @@ import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cohort_schema  # noqa: E402
 import validate_cohort as vc  # noqa: E402
 from plasbench_common import balanced_order, net_require  # noqa: E402
 
@@ -52,10 +52,9 @@ UMBRELLA_BIOPROJECT = "PRJNA224116"
 SHEET_EXTRA = ["balance_rank", "panel_subset", "selection_arm", "qc_precheck", "qc_precheck_notes", "est_depth_x", "est_read_pairs", "est_mean_read_length"]
 
 
-def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return list(csv.DictReader(lines, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader()
 
 
 def read_thresholds(path):
@@ -82,11 +81,7 @@ def grade(value, limits):
     return "pass"
 
 
-def number(text):
-    try:
-        return float(text)
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as number  # noqa: E402
 
 
 def run_estimates(run, genome_size):
@@ -158,7 +153,7 @@ def resolve(row, thresholds, api_key, email, pause, max_depth=300.0):
     if problems:
         return reject("reject", "; ".join(problems))
     genome_size = number(row.get("genome_size"))
-    runs = [row["sra_run"]] + [run for run in (row.get("alternate_paired_runs") or "").split(";") if run]
+    runs = [row["sra_run"]] + [run for run in cohort_schema.parse_runs(row.get("alternate_paired_runs")) if run != row["sra_run"]]     # ';' or ',' (older sheets)
     results, notes = [], []
     for run_id in runs:
         info, status, note = check_run(run_id, row, assembly, thresholds, genome_size, api_key, email)
@@ -182,14 +177,17 @@ def resolve(row, thresholds, api_key, email, pause, max_depth=300.0):
                est_depth_x=f"{depth:.1f}" if depth else "", est_read_pairs=f"{pairs:.0f}" if pairs else "",
                est_mean_read_length=f"{length:.0f}" if length else "")
     sheet = dict(row, sra_run=best, bioproject=info["bioproject"], truth_technology=assembly["derived_truth_technology"],
-                 alternate_paired_runs=";".join(others), read_depth_x=out["est_depth_x"],
+                 alternate_paired_runs=cohort_schema.format_runs(others), read_depth_x=out["est_depth_x"],
                  qc_precheck=status, qc_precheck_notes=note, est_depth_x=out["est_depth_x"],
                  est_read_pairs=out["est_read_pairs"], est_mean_read_length=out["est_mean_read_length"])
     return sheet, out
 
 
+from plasbench_common import species_name  # noqa: E402
+
+
 def species_of(organism):
-    return " ".join((organism or "").split()[:2])
+    return species_name(organism, brackets=False)
 
 
 def final_choice(sheet_rows, target, min_recent, existing=(), unique_projects=True):
@@ -229,11 +227,8 @@ def final_choice(sheet_rows, target, min_recent, existing=(), unique_projects=Tr
     return chosen, report
 
 
-def write_tsv(path, rows, fields):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n", extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
+def write_tsv(path, rows, fields, on_drop="warn"):
+    cohort_schema.write_tsv(path, rows, fields, on_drop=on_drop, label=path)
 
 
 def main():
@@ -325,11 +320,11 @@ def main():
     write_tsv(os.path.join(args.out_dir, "resolved.tsv"), chosen, fields)
     write_tsv(os.path.join(args.out_dir, "precheck.tsv"), precheck,
               ["sample_id", "assembly_accession", "organism", "selection_arm", "status", "reasons", "sra_run", "bioproject",
-               "est_depth_x", "est_read_pairs", "est_mean_read_length"])
+               "est_depth_x", "est_read_pairs", "est_mean_read_length"], on_drop="ignore")     # a deliberate projection of the sheet rows
     write_tsv(os.path.join(args.out_dir, "rejected.tsv"),
               [dict(p, reasons=p["reasons"] or "not chosen: species already at its target or BioProject already used")
                for p in precheck if p["sample_id"] not in chosen_ids],
-              ["sample_id", "assembly_accession", "organism", "selection_arm", "status", "reasons"])
+              ["sample_id", "assembly_accession", "organism", "selection_arm", "status", "reasons"], on_drop="ignore")
     for species, available, picked, recent in report:
         short = f"  SHORT of {args.target_per_species}" if picked < args.target_per_species else ""
         sys.stderr.write(f"[resolve] {species}: {available} verified, {picked} chosen ({recent} recent){short}\n")

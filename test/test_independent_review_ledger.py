@@ -52,9 +52,9 @@ ASSERTED = {
     "E19": ("shell_default", "CPRR_MIN_IDENTITY", "0.99", "0.99"),
     "E20": ("module_constant", ("resampling", "MIN_CLUSTERS_CI"), 5, "five"),
     "E21": ("module_constant", ("resampling", "MIN_CLUSTERS_TEST"), 6, "six"),
-    "E28": ("function_default", "min_species_clusters", 20, "20"),
+    "E28": ("module_constant", ("resampling", "MIN_SPECIES_CLUSTERS"), 20, "20"),   # headline_design.Design takes it as its default; test_shared_definitions.py checks that
     "E32": ("argparse_default", "--min-long-read-depth", 5.0, "5"),
-    "E42": ("shell_default", "EXCLUDE_DATABASE_OVERLAP", "0", "off"),
+    "E42": ("shell_default", "EXCLUDE_DATABASE_OVERLAP", "1", "on"),
     "E1": ("call", "tp_is_covered_plasmid_bases", None),
     "E2": ("call", "fn_is_total_minus_tp", None),
     "E3": ("call", "unmapped_is_not_fp", None),
@@ -301,7 +301,7 @@ def _extra_checks():
     def tool_database_first_row():
         with open(os.path.join(ROOT, "config", "tool_database_releases.tsv"), encoding="utf-8", newline="") as handle:
             first = next(csv.DictReader(handle, delimiter="\t"))
-        return first["tool"] == "mob_recon" and first["uses_reference_database"] == "yes" and first["database_release_date"] == "2020-05-04"
+        return first["tool"] == "mob_recon" and first["uses_reference_database"] == "yes" and first["database_release_date"] == "2023-12-08"   # corrected from 2020-05-04: the pinned mob_suite 3.1.9 downloads Zenodo record 10304948 (test_database_record_consistency.py)
     checks["tool_database_first_row"] = tool_database_first_row
 
     def allow_default_flag():
@@ -343,7 +343,7 @@ def main():
     rows = [match for match in rows if match]
     ok = len(rows) >= 40
     print(f"  ledger has {len(rows)} rows: {'PASS' if ok else 'FAIL'}")
-    asserted_done, citation_only = [], []
+    asserted_done, citation_only, not_shipped = [], [], []
     for match in rows:
         ident, claim, path, number, symbol = match.groups()
         full = os.path.join(ROOT, path)
@@ -351,6 +351,7 @@ def main():
             # Release archives (scripts/make_release.sh) leave out .github/; the
             # row is still checked in a git checkout and in CI.
             print(f"  {ident}: SKIP {path} is not shipped in release archives")
+            not_shipped.append(ident)
             continue
         if not os.path.isfile(full):
             print(f"  {ident}: FAIL missing file {path}")
@@ -409,7 +410,7 @@ def main():
     print(f"  behaviour asserted for {len(asserted_done)} rows ({', '.join(asserted_done)})")
     print(f"  of those, {len(pinned)} pin the value in the file's text and do not execute it ({', '.join(pinned)})")
     print(f"  citation-only (line and enclosing definition checked, behaviour not): {len(citation_only)} rows ({', '.join(citation_only)})")
-    if len(asserted_done) < MIN_ASSERTED:
+    if len(asserted_done) + len([i for i in not_shipped if i in ASSERTED]) < MIN_ASSERTED:   # rows a release archive cannot hold are not lost checks
         print(f"  FAIL fewer rows asserted ({len(asserted_done)}) than the {MIN_ASSERTED} recorded; a row lost its behaviour check")
         ok = False
     print("ALL REVIEW LEDGER TESTS PASSED" if ok else "REVIEW LEDGER TESTS FAILED")

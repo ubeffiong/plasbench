@@ -52,7 +52,7 @@ COV = re.compile(r"(?:_cov_|\bdepth=)([0-9.]+)", re.IGNORECASE)
 NOT_APPLICABLE = 3
 
 
-from plasbench_common import iter_fasta, subprocess_timeout  # noqa: E402
+from plasbench_common import iter_fasta, subprocess_timeout, union_length  # noqa: E402
 
 
 def read_fasta(path):
@@ -114,10 +114,7 @@ def reference_baseline(args):
         covered.setdefault(f[0], []).append((int(f[2]), int(f[3])))
     fraction = {}
     for name, _, seq in records:
-        total, end = 0, -1
-        for start, stop in sorted(covered.get(name, [])):
-            total += max(0, stop - max(end, start))
-            end = max(end, stop)
+        total = union_length(covered.get(name, []))
         fraction[name] = min(1.0, total / len(seq)) if seq else 0.0
     chosen = {n for n, f in fraction.items() if f >= args.min_query_coverage}
     write_outputs(args.out_prefix, records, chosen)

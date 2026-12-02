@@ -1,0 +1,60 @@
+name: Sync external submissions
+
+# Weekly and on request: re-validate the accepted folders of the submissions repository and propose an update of docs/EXTERNAL_SUBMISSIONS.md as a
+# pull request. It never merges. It does nothing until the repository variable PLASBENCH_SUBMISSION_REPO (owner/name) is set, and needs
+# "Allow GitHub Actions to create and approve pull requests" in this repository's Actions settings.
+on:
+  schedule:
+    - cron: '41 4 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-submissions
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: vars.PLASBENCH_SUBMISSION_REPO != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: ${{ vars.PLASBENCH_SUBMISSION_REPO }}
+          path: .submissions
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Re-validate and write the listing
+        env:
+          REPOSITORY: ${{ vars.PLASBENCH_SUBMISSION_REPO }}
+        run: python python/sync_submissions.py --checkout .submissions --repository "$REPOSITORY" --report "$RUNNER_TEMP/report.md"
+      - name: Propose the update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          rm -rf .submissions
+          if git diff --quiet -- docs/EXTERNAL_SUBMISSIONS.md; then
+            echo "the listing is unchanged"; exit 0
+          fi
+          branch=sync/external-submissions
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add docs/EXTERNAL_SUBMISSIONS.md
+          git commit -m "Update the external submissions listing"
+          # this branch belongs to the job: replacing its earlier proposal is intended
+          git push --force origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$branch" --title "Update the external submissions listing" --body-file "$RUNNER_TEMP/report.md"
+          else
+            gh pr edit "$branch" --body-file "$RUNNER_TEMP/report.md"
+          fi

@@ -149,6 +149,11 @@ run_plassembler_for_sample() {
         return
     fi
 
+    # a finished result is reused before any input is asked for: `plasbench clean` may have removed the reads (docs/CLEANUP.md)
+    if [[ -e "$done_file" && -s "$pred" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]]; then
+        log "  $tool: reusing completed result for $sample"
+        printf '%s\t%s\treused\t%s\tcompleted result reused\t\t\n' "$sample" "$tool" "$pred" >> "$STATUS"; return
+    fi
     if [[ ! -s "$reads" ]]; then
         warn "  $tool: no long reads for $sample at $reads; skipped"
         printf '%s\t%s\tskipped\t\tlong-read FASTQ unavailable\t\t\n' "$sample" "$tool" >> "$STATUS"; return
@@ -161,10 +166,6 @@ run_plassembler_for_sample() {
         warn "  $tool: database missing at $PLASSEMBLER_DB; skipped"
         warn "         Install it once with: bash env/download_plassembler_db.sh"
         printf '%s\t%s\tskipped\t\tPlassembler database missing at %s\t\t\n' "$sample" "$tool" "$PLASSEMBLER_DB" >> "$STATUS"; return
-    fi
-    if [[ -e "$done_file" && -s "$pred" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]]; then
-        log "  $tool: reusing completed result for $sample"
-        printf '%s\t%s\treused\t%s\tcompleted result reused\t\t\n' "$sample" "$tool" "$pred" >> "$STATUS"; return
     fi
 
     rm -rf "$out_dir" "$pred" "$done_file"
@@ -217,6 +218,11 @@ run_hybracter_for_sample() {
         return
     fi
 
+    # a finished result is reused before any input is asked for: `plasbench clean` may have removed the reads (docs/CLEANUP.md)
+    if [[ -e "$done_file" && -s "$pred" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]]; then
+        log "  $tool: reusing completed result for $sample"
+        printf '%s\t%s\treused\t%s\tcompleted result reused\t\t\n' "$sample" "$tool" "$pred" >> "$STATUS"; return
+    fi
     if [[ ! -s "$reads" ]]; then
         warn "  $tool: no long reads for $sample at $reads; skipped"
         printf '%s\t%s\tskipped\t\tlong-read FASTQ unavailable\t\t\n' "$sample" "$tool" >> "$STATUS"; return
@@ -235,10 +241,6 @@ run_hybracter_for_sample() {
         warn "  $tool: database missing at $PLASSEMBLER_DB; skipped"
         warn "         Install it once with: bash env/download_plassembler_db.sh (Hybracter reuses it)"
         printf '%s\t%s\tskipped\t\tPlassembler database missing at %s\t\t\n' "$sample" "$tool" "$PLASSEMBLER_DB" >> "$STATUS"; return
-    fi
-    if [[ -e "$done_file" && -s "$pred" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]]; then
-        log "  $tool: reusing completed result for $sample"
-        printf '%s\t%s\treused\t%s\tcompleted result reused\t\t\n' "$sample" "$tool" "$pred" >> "$STATUS"; return
     fi
 
     rm -rf "$out_dir" "$pred" "$done_file"
@@ -306,13 +308,14 @@ run_trycycler_mob_recon_for_sample() {
             "$sample" "$tool" "$eligibility" >> "$STATUS"
         return
     fi
-    if [[ ! -s "$reads" ]]; then
-        warn "  $tool: no long reads for $sample at $reads; skipped"
-        printf '%s\t%s\tskipped\t\tlong-read FASTQ unavailable\t\t\n' "$sample" "$tool" >> "$STATUS"; return
-    fi
+    # a finished result is reused before any input is asked for: `plasbench clean` may have removed the reads (docs/CLEANUP.md)
     if [[ -e "$done_file" && -s "$pred" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]]; then
         log "  $tool: reusing completed result for $sample"
         printf '%s\t%s\treused\t%s\tcompleted result reused\t\t\n' "$sample" "$tool" "$pred" >> "$STATUS"; return
+    fi
+    if [[ ! -s "$reads" ]]; then
+        warn "  $tool: no long reads for $sample at $reads; skipped"
+        printf '%s\t%s\tskipped\t\tlong-read FASTQ unavailable\t\t\n' "$sample" "$tool" >> "$STATUS"; return
     fi
 
     rm -rf "$work_dir" "$pred" "$done_file"; mkdir -p "$work_dir"
@@ -434,6 +437,11 @@ while IFS=$'\t' read -r -u 3 SAMPLE _; do
     [[ "${RUN_TRYCYCLER_MOB_RECON:-0}" -eq 1 ]] && run_trycycler_mob_recon_for_sample "$SAMPLE"
     true
 done 3< <(read_samples "$SAMPLE_SHEET")
+
+# one row per sample and tool (stage 4 may have kept an earlier long-read row): the last one wins
+if [[ -f "$STATUS" ]]; then
+    awk -F'\t' 'NR == 1 { head = $0; next } { k = $1 FS $2; if (!(k in row)) order[++n] = k; row[k] = $0 } END { print head; for (i = 1; i <= n; i++) print row[order[i]] }' "$STATUS" > "$STATUS.tmp" && mv -f "$STATUS.tmp" "$STATUS"
+fi
 
 log "Stage 7 complete."
 # Each tool's analysis_track (config/tool_capabilities.tsv) is read per-tool

@@ -27,6 +27,7 @@ the Artifact explorer) and the file itself is not tabulated. `not_surfaced` mean
 
 Standard library only.
 """
+import csv
 import os
 import re
 
@@ -58,13 +59,17 @@ SCORE_COLUMN_GROUPS = {
         "cprr_plasmids", "cprr_correct", "cprr_correct_without_identity", "sv_prr_correct", "sv_prr_correct_without_identity", "sv_prr_plasmids", "cprr_sweep_correct", "cprr_sweep_correct_without_identity"],
     "Confusion and abstention": [
         "TN_bp", "mcc", "f2", "f0_5", "abstention_rate", "isolate_specificity", "chromosome_fp_bp", "fp_predicted_record_count",
-        "strict_precision", "redundant_pred_bp"],
+        "strict_precision", "redundant_pred_bp",
+        # Repeats and filtered predicted sequence resolved (repeat_resolution.py)
+        "multimap_chromosome_bp", "multimap_plasmid_bp", "multimap_mixed_bp", "noalignment_pred_bp", "precision_resolved_lower",
+        "recall_resolved_lower", "f1_resolved_lower", "f1_resolved_upper", "f1_resolved_strict"],
     "Bins": [
         "bin_precision", "bin_recall", "bin_f1", "matched_bins", "unmatched_bins", "missed_plasmids", "split_events", "merge_events",
         "contaminated_bins", "chromosome_aligned_bp", "repeat_ambiguity_bp", "bin_total_mapped_bp", "contamination_fraction",
         "nmi", "variation_of_information", "perfect_reference_recovery", "strict_reference_reconstruction",
         "lw_bin_precision", "lw_bin_recall", "lw_bin_f1", "bin_ari", "lw_bin_recall_assembly_aware", "lw_bin_f1_assembly_aware",
-        "bin_unaligned_bp", "bin_unaligned_fraction", "lw_bin_precision_strict", "lw_bin_f1_strict"],
+        "bin_unaligned_bp", "bin_unaligned_fraction", "lw_bin_precision_strict", "lw_bin_f1_strict",
+        "lw_bin_f1_resolved_lower", "lw_bin_f1_resolved_upper", "lw_bin_f1_resolved_strict"],
     "Contig layer": [
         "contig_min_length", "contigs_evaluable", "contigs_short", "contigs_ambiguous", "contigs_unplaced", "contigs_chimeric",
         "contigs_chimeric_bp", "contig_tp", "contig_fp", "contig_fn", "contig_tn", "contig_precision_count", "contig_recall_count",
@@ -87,7 +92,7 @@ LEADERBOARD_COLUMN_GROUPS = {
         "rank", "analysis_track", "task", "tool", "is_baseline", "beats_best_baseline", "ranking_metric", "ranking_score",
         "ranking_ci_low", "ranking_ci_high", "ranking_basis", "ranking_species_basis", "n_headline_species", "n_ranking_clusters",
         "significant_vs_runner_up", "n_independent_clusters", "n_ranking_samples", "primary_status", "population", "ci_method", "max_cluster_share", "dominant_study",
-        "n_shared_samples", "ranking_warning", "shared_set_shrunk_by"],
+        "n_shared_samples", "ranking_warning", "shared_set_shrunk_by", "strict_metric", "strict_score", "strict_rank", "leader_confirmed_strict", "strict_significant_vs_runner_up", "strict_note", "configuration_id"],
     "Predicted-sequence burden": [
         "total_predicted_bp", "total_unmapped_pred_bp", "total_off_truth_pred_bp", "total_ambiguous_pred_bp", "unmapped_fraction", "off_truth_fraction",
         "ambiguous_fraction", "precision_gap"],
@@ -275,7 +280,11 @@ def _file_entries():
         S("resource_profile.tsv", ag, "Resources each isolate needed (learned)", "03_assemble.sh / resource_adapt.py", "health", "partly", "Memory and threads used, the memory a tool said it needed, attempts and assembly mode; also listed in the run metadata."),
         S("download_status.tsv", ag, "How each download ended", "01_download.sh", "health", "partly", "Failures are counted in the health summary."),
         S("quast_diagnostics.tsv", ag, "QUAST diagnostics, merged", "run_quast_diagnostics.py", "quast-diagnostics", "shown", "Table."),
+        S("disk_usage.tsv", ag, "Disk held at each stage boundary", "disk_usage_record.py", "method", "partly", "Recorded while the stages ran; the decision summary reads it for the disk each tool keeps."),
         S("run_manifest.json", ag, "Run manifest (versions, settings)", "write_manifest.py", "method", "shown", "Method and reproducibility section.", expected=True),
+        S("benchmark.panel_summary.tsv", ag, "Panel results by stratum", "panel_report.py", "method", "shown", "Table in the method section, with denominators; only for a declared public panel."),
+        S("benchmark.panel_bundle.json", ag, "Panel run card, metric inventory and download digests", "panel_report.py", "method", "partly", "Summarised in the method section and linked for download."),
+        S("submissions.json", ag, "Submission bundles made from this run", "submission_bundle.py", "method", "partly", "Listed in run_manifest.json."),
         S("orthogonal_validation.summary.json", ag, "Orthogonal-evidence summary", "validate_orthogonal_evidence.py", "orthogonal-evidence", "shown", "Summarised."),
         S("samples.tsv", ag, "Sample sheet", "curate_cohort.py", "samples", "shown", "Sample metadata drives the strata and the drill-down.", expected=True),
         S("regenerated_inputs.json", ag, "Files rebuilt after the run", "regenerate_visuals.py", "metadata", "shown", "Run metadata says which files were regenerated after the run, when and from what."),
@@ -305,6 +314,39 @@ def _file_entries():
           "Per task: does the leader or the order change when one study or species is removed, or every study weighs the same."),
         S("benchmark.study_sensitivity.tsv", ag, "Leave-one-study-out rankings", "ranking_stability.py", "learn-stability", "shown", "Table."),
         S("benchmark.species_sensitivity.tsv", ag, "Leave-one-species-out rankings", "ranking_stability.py", "learn-stability", "shown", "Table."),
+        S("benchmark.output_validation.tsv", ag, "Output validation", "validate_outputs.py", "files", "partly", "Impossible or implausible values, if any. Listed in the Run files panel."),
+        S("benchmark.evidence_status.tsv", ag, "What the evidence supports", "evidence_status.py", "files", "partly", "One row per claim. Listed in the Run files panel."),
+        S("benchmark.evidence_status.md", ag, "What the evidence supports, as Markdown", "evidence_status.py", "files", "partly", "Readable summary. Listed in the Run files panel."),
+        S("benchmark.stage6_timing.tsv", ag, "Stage 6 timing", "06_aggregate.sh", "files", "partly", "Seconds each Python script of the aggregation took. Listed in the Run files panel."),
+        S("benchmark.leaderboard.core.tsv", ag, "Leaderboard, core columns", "leaderboard_split.py", "files", "partly", "The short table: rank, endpoint with interval, counts, failures, strict value. Listed in the Run files panel."),
+        S("benchmark.leaderboard.detail.base_level.tsv", ag, "Leaderboard detail: base level", "leaderboard_split.py", "files", "partly", "The leaderboard columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.leaderboard.detail.binning.tsv", ag, "Leaderboard detail: binning", "leaderboard_split.py", "files", "partly", "The leaderboard columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.leaderboard.detail.contig_layer.tsv", ag, "Leaderboard detail: contig layer", "leaderboard_split.py", "files", "partly", "The leaderboard columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.leaderboard.detail.database_leakage.tsv", ag, "Leaderboard detail: database leakage", "leaderboard_split.py", "files", "partly", "The leaderboard columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.leaderboard.detail.failures.tsv", ag, "Leaderboard detail: failures", "leaderboard_split.py", "files", "partly", "The leaderboard columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.leaderboard.detail.outcomes.tsv", ag, "Leaderboard detail: outcomes", "leaderboard_split.py", "files", "partly", "The leaderboard columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.leaderboard.detail.plasmid_free_isolates.tsv", ag, "Leaderboard detail: plasmid free isolates", "leaderboard_split.py", "files", "partly", "The leaderboard columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.leaderboard.detail.plasmid_recovery.tsv", ag, "Leaderboard detail: plasmid recovery", "leaderboard_split.py", "files", "partly", "The leaderboard columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.leaderboard.detail.unaligned_sequence.tsv", ag, "Leaderboard detail: unaligned sequence", "leaderboard_split.py", "files", "partly", "The leaderboard columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.scores.core.tsv", ag, "Scores, core columns", "leaderboard_split.py", "files", "partly", "One row per isolate and tool, short. Listed in the Run files panel."),
+        S("benchmark.scores.detail.alignment_filters.tsv", ag, "Scores detail: alignment filters", "leaderboard_split.py", "files", "partly", "The scores.tsv columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.scores.detail.bestmatch_dissimilarity.tsv", ag, "Scores detail: bestmatch dissimilarity", "leaderboard_split.py", "files", "partly", "The scores.tsv columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.scores.detail.binning.tsv", ag, "Scores detail: binning", "leaderboard_split.py", "files", "partly", "The scores.tsv columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.scores.detail.calibration.tsv", ag, "Scores detail: calibration", "leaderboard_split.py", "files", "partly", "The scores.tsv columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.scores.detail.contig_layer.tsv", ag, "Scores detail: contig layer", "leaderboard_split.py", "files", "partly", "The scores.tsv columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.scores.detail.outcomes.tsv", ag, "Scores detail: outcomes", "leaderboard_split.py", "files", "partly", "The scores.tsv columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.scores.detail.plasmid_recovery.tsv", ag, "Scores detail: plasmid recovery", "leaderboard_split.py", "files", "partly", "The scores.tsv columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.scores.detail.unaligned_sequence.tsv", ag, "Scores detail: unaligned sequence", "leaderboard_split.py", "files", "partly", "The scores.tsv columns of this group, with the key columns. Listed in the Run files panel."),
+        S("benchmark.tool_complementarity.tsv", ag, "Tool complementarity, per plasmid", "tool_complementarity.py", "files", "partly", "Which tools recovered each plasmid. Listed in the Run files panel."),
+        S("benchmark.copy_number_recall.tsv", ag, "Recall counted by copy number", "copy_number_recall.py", "files", "partly", "Recall weighted by each truth plasmid's copy number, beside the plain recall over the same plasmids. Listed in the Run files panel."),
+        S("benchmark.complementarity_summary.tsv", ag, "Tool complementarity, summary", "tool_complementarity.py", "files", "partly", "Per tool, per pair and the upper bounds of a combination. Listed in the Run files panel."),
+        S("benchmark.decision.md", ag, "Decision summary", "decision_summary.py", "files", "partly", "The first page of the results, as Markdown. Listed in the Run files panel."),
+        S("benchmark.decision.tsv", ag, "Decision summary, one row per tool", "decision_summary.py", "files", "partly", "Listed in the Run files panel."),
+        S("benchmark.performance_profile.tsv", ag, "Performance profile", "decision_summary.py", "files", "partly", "Share of shared isolates within a margin of the best tool. Listed in the Run files panel."),
+        S("benchmark.safeguard_ablation.tsv", ag, "Safeguard ablation", "safeguard_ablation.py", "files", "partly", "Ranking with each safeguard removed or added. Listed in the Run files panel."),
+        S("benchmark.hypothesis_outcomes.tsv", ag, "Research hypothesis outcomes", "safeguard_ablation.py", "files", "partly", "config/research_hypotheses.tsv judged on this run. Listed in the Run files panel."),
+        S("benchmark.contig_clustering.tsv", ag, "Contig clustering as published benchmarks compute it", "contig_clustering.py", "files", "partly", "Per tool, taxon group, scope and weighting. Listed in the Run files panel."),
+        S("benchmark.metric_family_agreement.tsv", ag, "Agreement between metric families", "contig_clustering.py", "files", "partly", "Leader and order under each metric family. Listed in the Run files panel."),
         S("benchmark.rank_robustness.tsv", ag, "Rank robustness", "rank_sensitivity.py", "rank-robustness", "shown", "Table."),
         S("benchmark.cprr_threshold_sweep.tsv", ag, "CPRR threshold sweep", "aggregate_results.py", "leaderboard", "partly",
           "Only the area under the sweep (cprr_auc) is shown, in the leaderboard; the per-threshold table is a downloadable file."),
@@ -312,6 +354,8 @@ def _file_entries():
         S("benchmark.truth_label_audit.tsv", ag, "Truth-label audit", "audit_truth_labels.py", "truth-label-audit", "shown", "Table."),
         S("benchmark.truth_marker_overlap.tsv", ag, "Truth-marker databases shared with tools", "truth_marker_overlap.py", "truth-label-audit", "shown", "Table."),
         S("benchmark.truth_exclusion_sensitivity.tsv", ag, "Headline with and without the truth exclusion", "truth_exclusion_sensitivity.py", "truth-label-audit", "shown", "Table."),
+        S("benchmark.truth_exclusion_sensitivity_reconstruction.tsv", ag, "Reconstruction headlines under both truth schemes", "truth_exclusion_sensitivity.py", "truth-label-audit", "shown",
+          "Paired re-scores from retained stage-5 files; limited to tools with bins and samples with both truth tables."),
         S("benchmark.truth_provenance.tsv", ag, "Truth provenance", "truth_provenance.py", "headline-design", "shown", "Tier shown with the design."),
         S("benchmark.stratified.tsv", ag, "Performance by stratum", "select_operational_method.py", "stratified", "shown", "Table."),
         S("benchmark.recommendations.tsv", ag, "Recommendations", "select_operational_method.py", "recommendations", "shown", "Table."),
@@ -373,6 +417,16 @@ def _file_entries():
           "Per tool, metric and stratum: matched pairs, published mean, PlasBench mean, difference, correlation, agreement."),
         S("benchmark.published_comparison_pairs.tsv", ag, "Every matched published pair", "compare_published.py", "learn-published", "partly",
           "Each isolate or plasmid with the published value and PlasBench's; summarised in the comparison table."),
+        S("benchmark.published_comparison.html", ag, "Published comparison, standalone page", "compare_published.py", "learn-published", "partly",
+          "The same comparison as a stand-alone page beside the report; the report's section shows the tables."),
+        S("benchmark.assembler_sensitivity.html", ag, "Assembler sensitivity, standalone page", "assembler_sensitivity.py", "learn-stability", "partly",
+          "The same analysis as a stand-alone page beside the report; written only when ASSEMBLER_SENSITIVITY_RUNS is set."),
+        S("benchmark.candidate_features.tsv", ag, "Candidate features (selection-model dataset)", "build_candidate_quality_dataset.py", "isolate-difficulty", "partly",
+          "Truth-free features of each candidate, kept apart from the labels; the figure sections read the sample columns for their facets."),
+        S("benchmark.candidate_labels.tsv", ag, "Candidate labels (selection-model dataset)", "build_candidate_quality_dataset.py", None, NS,
+          "Truth-derived labels kept apart from the features for later selection-model research; today's recommendations do not use them.", "isolate-difficulty"),
+        S("benchmark.candidate_dataset.card.json", ag, "Candidate dataset card", "build_candidate_quality_dataset.py", None, NS,
+          "What the candidate dataset holds, how it was built and what it may not be used for.", "isolate-difficulty"),
         S("benchmark.published_comparison.json", ag, "Published-comparison verdict", "compare_published.py", "learn-published", "shown",
           "Per study and metric: the status, tool-order agreement, tools with no counterpart and the caveats."),
         S("benchmark.plsdb_novelty.tsv", ag, "PLSDB novelty per truth plasmid", "plsdb_novelty.py", "learn-novelty", "partly",
@@ -630,6 +684,40 @@ def describe_files(page, known_section_ids=None):
     return out
 
 
+def invalid_output_banner(results_dir):
+    """A banner naming the result tables that hold impossible values (benchmark.output_validation.tsv), or "" when there are none.
+
+    Stage 6 stops on such a table by default (PLASBENCH_FAIL_ON_INVALID_OUTPUT=1); the banner is what a reader sees when that override let the run continue.
+    """
+    path = os.path.join(results_dir or "", "benchmark.output_validation.tsv")
+    if not results_dir or not os.path.isfile(path):
+        return ""
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as handle:
+            rows = list(csv.DictReader(handle, delimiter="	"))
+    except (OSError, csv.Error, UnicodeDecodeError):
+        return ""
+    errors = [r for r in rows if (r.get("severity") or "").strip() == "error"]
+    if not errors:
+        return ""
+    tables = {}
+    for r in errors:
+        tables.setdefault((r.get("table") or "unknown table").strip(), []).append(r)
+    items = "".join(f"<li><code>{rc.esc(t)}</code>: {len(v)} impossible value(s), for example {rc.esc((v[0].get('check') or '') + ': ' + (v[0].get('detail') or ''))}</li>"
+                    for t, v in sorted(tables.items()))
+    return ("<div class='insight caution' id='invalid-output-banner' role='alert' style='border:2px solid #b3261e;padding:8px 12px;margin:8px 0'>"
+            f"<p><strong>Do not use the numbers in this report: {len(tables)} result file(s) hold values that cannot be right.</strong> "
+            "Stage 6 was allowed to continue (PLASBENCH_FAIL_ON_INVALID_OUTPUT=0). See <code>benchmark.output_validation.tsv</code>.</p>"
+            f"<ul>{items}</ul></div>")
+
+
 def inject(page, results_dir, data_dir=None, known_section_ids=None):
-    """Describe the files of the Artifact explorer. The separate "Data in this report" appendix section is no longer added (inventory_section still builds it)."""
-    return describe_files(page, known_section_ids)
+    """Describe the files of the Artifact explorer, and put the invalid-output banner at the top when the validator found errors.
+    The separate "Data in this report" appendix section is no longer added (inventory_section still builds it)."""
+    out = describe_files(page, known_section_ids)
+    banner = invalid_output_banner(results_dir)
+    if banner and "id='invalid-output-banner'" not in out:
+        m = re.search(r"<body[^>]*>", out)
+        if m:
+            out = out[:m.end()] + banner + out[m.end():]
+    return out

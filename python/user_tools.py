@@ -40,6 +40,7 @@ import re
 import shlex
 import shutil
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -947,6 +948,42 @@ def display_name(tool):
     return found.task_display(task) if found else None
 
 
+def consent_check(state_file, names, accept, tools=None):
+    """(problems, accepted). A user tool whose manifest checksum or command differs from the last one accepted for it (or that was never accepted) needs consent.
+
+    The accepted records (tool name, manifest sha256, command, when) live in STATE_FILE, so each version is asked about once. With ACCEPT, new and changed
+    records are stored; without it they are returned as problems. A tool is code that runs on the person's data: nothing changed under a name they accepted before runs unasked.
+    """
+    tools = discover() if tools is None else tools
+    path = Path(state_file)
+    try:
+        state = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        known = state.get("accepted") or {}
+    except (OSError, ValueError, AttributeError):
+        state, known = {}, {}
+    problems, changed = [], False
+    for name in names:
+        tool, _ = resolve_id(name, tools)
+        if tool is None:
+            continue
+        record = {"tool": tool.name, "manifest_sha256": tool.checksum(), "command": tool.get("run", "command") or ""}
+        old = known.get(tool.name)
+        if old and old.get("manifest_sha256") == record["manifest_sha256"] and old.get("command") == record["command"]:
+            continue
+        if accept:
+            record["accepted_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            known[tool.name] = record
+            changed = True
+        else:
+            what = "has changed since you last accepted it" if old else "has not been accepted yet"
+            problems.append(f"user tool '{tool.name}' {what} (manifest sha256 {record['manifest_sha256'][:16]}..., command: {record['command'] or 'import'})")
+    if changed:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        state["accepted"] = known
+        path.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return problems
+
+
 def enabled_names(selection):
     """USER_TOOLS / --tool: 'all', or a comma/space list of tool names (a per-task id <name>__<task> selects its tool).
     Unknown names are an error (a typo must not silently run nothing). Returns tool names, each once."""
@@ -1224,6 +1261,10 @@ def main(argv=None):
     s = sub.add_parser("show", help="one tool's manifest, as PlasBench reads it")
     s.add_argument("name")
     sub.add_parser("dump", help="capability rows (tab-separated) for scripts/lib.sh")
+    k = sub.add_parser("consent", help="exit 3 unless each named tool's manifest and command are the ones you accepted (--accept records them)")
+    k.add_argument("names", nargs="+")
+    k.add_argument("--state", required=True)
+    k.add_argument("--accept", action="store_true")
     n = sub.add_parser("names", help="names selected by a USER_TOOLS value")
     n.add_argument("--enabled", default="all")
     r = sub.add_parser("run-spec", help="key<TAB>value lines stage 4 runs a tool from")
@@ -1293,6 +1334,14 @@ def main(argv=None):
                     print("\t".join((row["tool"], row["binning_capable"], row["analysis_track"],
                                      row["requires_independent_long_read_truth"])))
             return 0
+        if args.command == "consent":
+            problems = consent_check(args.state, args.names, args.accept, tools)
+            for problem in problems:
+                print("ERROR: " + problem, file=sys.stderr)
+            if problems:
+                print("A user tool is code that runs on your data. Review it (plasbench tools show NAME), then accept it with USER_TOOLS_ACCEPT_CHANGED=1 or plasbench run --accept-tool-changes; "
+                      "it is then asked about once for that version.", file=sys.stderr)
+            return 3 if problems else 0
         if args.command == "names":
             print("\n".join(enabled_names(args.enabled)))
             return 0

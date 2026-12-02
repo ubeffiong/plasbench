@@ -25,7 +25,8 @@ import sys
 from pathlib import Path
 
 SLOW_TYPES = {"9p", "v9fs", "drvfs", "ntfs", "ntfs3", "fuseblk", "vfat", "msdos", "exfat", "cifs", "smb3", "smbfs", "nfs", "nfs4", "virtiofs", "vboxsf", "afpfs",
-              "fuse", "sshfs", "rclone", "osxfuse", "macfuse", "9pfs"}
+              "fuse", "sshfs", "rclone", "osxfuse", "macfuse", "9pfs",
+              "lustre", "gpfs", "beegfs", "panfs", "wekafs", "ceph", "cephfs", "glusterfs", "orangefs", "afs"}      # cluster file systems
 # Directories SPAdes fills with intermediate files: not results, not moved back.
 SKIP_DIRS = {"corrected", "misc", "tmp", "split_input", "mismatch_corrector", "dataset.info"}
 SKIP_PREFIXES = ("K",)          # K21, K33, ... K127
@@ -90,7 +91,9 @@ def resolve(mode, data_dir, study, home=None, need_bytes=0, mounts=None):
         if not out["slow"]:
             out["reason"] = "the data folder is on %s, a fast disk" % (kind or "an unknown file system")
             return out
-        target = home / ".plasbench" / "scratch" / (re.sub(r"[^A-Za-z0-9._-]", "_", study or "default") or "default")
+        job_tmp = os.environ.get("SLURM_TMPDIR") or os.environ.get("PBS_TMPDIR")          # a scheduler's node-local folder beats the (small, often shared) home folder
+        base = Path(job_tmp) / "plasbench-scratch" if job_tmp else home / ".plasbench" / "scratch"
+        target = base / (re.sub(r"[^A-Za-z0-9._-]", "_", study or "default") or "default")
         why = "the data folder is on %s (slow for many small files); using a scratch folder on the local disk" % kind
     else:
         target = Path(mode)

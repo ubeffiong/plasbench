@@ -416,54 +416,54 @@ Each row names the claim, the file and line (`path:line`), and a short string th
 
 | ID | Claim | Evidence | Symbol |
 |---|---|---|---|
-| E1 | TP is reference plasmid bases covered by the prediction | `python/score_plasmids.py:240` | `tp = 0` |
-| E2 | FN is plasmid bases minus TP | `python/score_plasmids.py:250` | `fn = total_plasmid - tp` |
-| E3 | Unmapped predicted bases are counted separately and are not FP | `python/score_plasmids.py:175` | `unmapped_pred_bp += max` |
-| E4 | Scorer CLI default minimum alignment length is 1 | `python/score_plasmids.py:580` | `--min-alignment-length` |
-| E5 | Scorer CLI default minimum identity is 0 | `python/score_plasmids.py:582` | `--min-alignment-identity` |
-| E6 | Scorer CLI default minimum MAPQ is 0 | `python/score_plasmids.py:584` | `--min-alignment-mapq` |
-| E7 | Scorer CLI default query coverage is 0 | `python/score_plasmids.py:586` | `--min-alignment-query-coverage` |
-| E8 | Pipeline default minimum alignment length is 200 | `config/config.sh:745` | `MIN_ALIGNMENT_LENGTH` |
-| E9 | Pipeline default identity is 0.90 | `config/config.sh:746` | `MIN_ALIGNMENT_IDENTITY` |
-| E10 | Pipeline default MAPQ is 20 | `config/config.sh:747` | `MIN_ALIGNMENT_MAPQ` |
-| E11 | Pipeline default query coverage is 0.20 | `config/config.sh:748` | `MIN_ALIGNMENT_QUERY_COVERAGE` |
-| E12 | A fixed 0.99995 completeness band | `python/score_plasmids.py:733` | `0.99995` |
-| E13 | Bin purity gate default 0.9 | `python/score_bins.py:367` | `--min-bin-purity` |
-| E14 | Split threshold default 0.1 | `python/score_bins.py:368` | `--split-threshold` |
-| E15 | Length-weighted binning precision uses bases that aligned | `python/score_bins.py:300` | `def length_weighted_binning` |
-| E16 | Ungated one-to-one Hungarian match | `python/score_bins.py:54` | `def maximum_weight` |
-| E17 | CPRR is computed after the match | `python/score_bins.py:317` | `def correct_reconstruction` |
-| E18 | CPRR minimum coverage 0.95 | `config/config.sh:72` | `CPRR_MIN_COVERAGE` |
-| E19 | CPRR minimum identity 0.99 | `config/config.sh:75` | `CPRR_MIN_IDENTITY` |
-| E20 | Interval requires at least five clusters (named MIN_CLUSTERS_CI) | `python/resampling.py:175` | `or len(units) < MIN_CLUSTERS_CI or _has_nan(values)` |
-| E21 | Permutation test requires at least six clusters (FIXED in v0.4.0: was five, which cannot reach p < 0.05; named MIN_CLUSTERS_TEST, exact up to 12) | `python/resampling.py:259` | `or len(units) < MIN_CLUSTERS_TEST or _has_nan(differences)` |
-| E22 | Holm adjustment across pairs | `python/aggregate_results.py:748` | `def holm_adjust` |
-| E23 | Significance attached to top versus runner-up | `python/aggregate_results.py:925` | `def attach_significance` |
-| E24 | Percentile cluster bootstrap | `python/resampling.py:166` | `def bootstrap_ci` |
-| E25 | Legacy clusters are BioProject or study only | `python/aggregate_results.py:87` | `def sample_clusters` |
-| E26 | Headline clusters merge clonal groups with union-find | `python/headline_design.py:151` | `UnionFind()` |
-| E27 | Headline fell back to all samples when no sample reached the tiers (FIXED in v0.4.0: the primary analysis is reported unavailable and the numbers are provisional) | `python/headline_design.py:101` | `PRIMARY_UNAVAILABLE = "unavailable"` |
-| E28 | Species need 20 clusters to enter the species-balanced mean | `python/headline_design.py:110` | `min_species_clusters=20` |
-| E29 | Ranking set is shared across all tools in the group | `python/headline_design.py:332` | `def shared_values` |
+| E1 | TP is reference plasmid bases covered by the prediction | `python/score_plasmids.py:241` | `tp = 0` |
+| E2 | FN is plasmid bases minus TP | `python/score_plasmids.py:251` | `fn = total_plasmid - tp` |
+| E3 | Unmapped predicted bases are counted separately and are not FP | `python/score_plasmids.py:176` | `unmapped_pred_bp += max` |
+| E4 | Scorer CLI default minimum alignment length is 1 | `python/score_plasmids.py:616` | `--min-alignment-length` |
+| E5 | Scorer CLI default minimum identity is 0 | `python/score_plasmids.py:618` | `--min-alignment-identity` |
+| E6 | Scorer CLI default minimum MAPQ is 0 | `python/score_plasmids.py:620` | `--min-alignment-mapq` |
+| E7 | Scorer CLI default query coverage is 0 | `python/score_plasmids.py:622` | `--min-alignment-query-coverage` |
+| E8 | Pipeline default minimum alignment length is 200 | `config/config.sh:772` | `MIN_ALIGNMENT_LENGTH` |
+| E9 | Pipeline default identity is 0.90 | `config/config.sh:773` | `MIN_ALIGNMENT_IDENTITY` |
+| E10 | Pipeline default MAPQ is 20 | `config/config.sh:774` | `MIN_ALIGNMENT_MAPQ` |
+| E11 | Pipeline default query coverage is 0.20 | `config/config.sh:775` | `MIN_ALIGNMENT_QUERY_COVERAGE` |
+| E12 | A fixed 0.99995 completeness band | `python/score_plasmids.py:778` | `0.99995` |
+| E13 | Bin purity gate default 0.9 | `python/score_bins.py:466` | `--min-bin-purity` |
+| E14 | Split threshold default 0.1 | `python/score_bins.py:467` | `--split-threshold` |
+| E15 | Length-weighted binning precision uses bases that aligned | `python/score_bins.py:338` | `def length_weighted_binning` |
+| E16 | Ungated one-to-one Hungarian match | `python/score_bins.py:92` | `def maximum_weight` |
+| E17 | CPRR is computed after the match | `python/score_bins.py:355` | `def correct_reconstruction` |
+| E18 | CPRR minimum coverage 0.95 | `config/config.sh:89` | `CPRR_MIN_COVERAGE` |
+| E19 | CPRR minimum identity 0.99 | `config/config.sh:92` | `CPRR_MIN_IDENTITY` |
+| E20 | Interval requires at least five clusters (named MIN_CLUSTERS_CI) | `python/resampling.py:176` | `or len(units) < MIN_CLUSTERS_CI or _has_nan(values)` |
+| E21 | Permutation test requires at least six clusters (FIXED in v0.4.0: was five, which cannot reach p < 0.05; named MIN_CLUSTERS_TEST, exact up to 12) | `python/resampling.py:260` | `or len(units) < MIN_CLUSTERS_TEST or _has_nan(differences)` |
+| E22 | Holm adjustment across pairs | `python/aggregate_results.py:772` | `def holm_adjust` |
+| E23 | Significance attached to top versus runner-up | `python/aggregate_results.py:949` | `def attach_significance` |
+| E24 | Percentile cluster bootstrap | `python/resampling.py:167` | `def bootstrap_ci` |
+| E25 | Legacy clusters are BioProject or study only | `python/aggregate_results.py:89` | `def sample_clusters` |
+| E26 | Headline clusters merge clonal groups with union-find | `python/headline_design.py:175` | `UnionFind()` |
+| E27 | Headline fell back to all samples when no sample reached the tiers (FIXED in v0.4.0: the primary analysis is reported unavailable and the numbers are provisional) | `python/headline_design.py:125` | `PRIMARY_UNAVAILABLE = "unavailable"` |
+| E28 | Species need 20 clusters to enter the species-balanced mean | `python/headline_design.py:134` | `min_species_clusters=MIN_SPECIES_CLUSTERS` |
+| E29 | Ranking set is shared across all tools in the group | `python/headline_design.py:356` | `def shared_values` |
 | E30 | Robustness variants are built from base F1 | `python/rank_sensitivity.py:270` | `def build_variants` |
 | E31 | Power analysis uses a normal approximation | `python/power_analysis.py:69` | `NormalDist().inv_cdf` |
 | E32 | Plasmid replicons under the long-read depth floor become ambiguous (default 5x) | `python/label_truth_evidence.py:154` | `--min-long-read-depth` |
-| E33 | Tier is decided from strategy, polish and cohort tier | `python/truth_provenance.py:334` | `reference_tier, tier_reason = tier(` |
-| E34 | Circularity guard for long-read tools | `scripts/lib.sh:912` | `truth_independent_of_long_reads` |
-| E35 | Date-based overlap screen | `python/flag_database_overlap.py:101` | `possible_overlap` |
+| E33 | Tier is decided from strategy, polish and cohort tier | `python/truth_provenance.py:423` | `reference_tier, tier_reason = tier(` |
+| E34 | Circularity guard for long-read tools | `scripts/lib.sh:997` | `truth_independent_of_long_reads` |
+| E35 | Date-based overlap screen | `python/flag_database_overlap.py:100` | `possible_overlap` |
 | E36 | Mash screen is marked experimental and unvalidated | `python/classify_operational_plasmid.py:4` | `EXPERIMENTAL AND UNVALIDATED` |
 | E37 | The recommender's ridge penalty is chosen on the folds it reports | `python/fit_recommendation_model.py:242` | `lambda was selected on the same LOSO folds` |
 | E38 | The bootstrap test re-implements the algorithm | `test/test_robustness_diagnostics.py:48` | `def reference_bootstrap` |
-| E39 | CI installs minimap2 so the aligner test runs for real | `.github/workflows/ci.yml:76` | `apt-get install -y -qq minimap2` |
+| E39 | CI installs minimap2 so the aligner test runs for real | `.github/workflows/ci.yml:110` | `apt-get install -y -qq minimap2` |
 | E40 | Base-level metrics valid only without same-read polishing | `python/truth_provenance.py:16` | `base_level_metrics_valid` |
 | E41 | Tool database dates (first row) | `config/tool_database_releases.tsv:2` | `mob_recon` |
-| E42 | Exclusion of possible overlaps is off by default | `config/config.sh:753` | `EXCLUDE_DATABASE_OVERLAP` |
+| E42 | Exclusion of possible overlaps is on by default (owner decision, 2 December 2026) | `config/config.sh:782` | `EXCLUDE_DATABASE_OVERLAP` |
 | E43 | barrnap is in the environment file | `env/environment.yml:25` | `barrnap` |
 | E44 | minimap2 is a hard requirement of scoring | `scripts/05_score.sh:21` | `need minimap2` |
 | E52 | Unresolvable truth sequences are labelled REVIEW | `python/make_truth.py:50` | `REVIEW = "REVIEW"` |
 | E53 | A legacy option restores the chromosome guess | `python/make_truth.py:18` | `--allow-default` |
 | E54 | Conflicting evidence is labelled AMBIGUOUS and excluded | `python/label_truth_evidence.py:126` | `AMBIGUOUS` |
-| E55 | Samples polished with the benchmark's reads | `python/truth_provenance.py:81` | `same_as_benchmark` |
+| E55 | Samples polished with the benchmark's reads | `python/truth_provenance.py:84` | `same_as_benchmark` |
 | E56 | Cohort counts and tiers | `cohorts/public-v3.tsv:6` | `sample_id` |
 
 **Reproduce E56's numbers:** `python3 python/truth_provenance.py --sample-sheet cohorts/public-v3.tsv --data-dir <empty dir> --out prov.tsv` reports `tier 2=79, tier 3=19`; the species, BioProject and metadata counts in Part 2 and Part 5.1 come from reading `cohorts/public-v3.tsv` with comment lines removed (98 isolates, 81 BioProjects; 330 of 392 cells blank across `sample_origin`, `read_depth_x`, `assembly_plasmid_count` and `source_study`).

@@ -298,6 +298,10 @@ recognises the tool's output files by their content and fails loudly, listing wh
 **Answer.** A card at the bottom right of every page says "Installing ..." with the time it has been running and the latest log line, for as long as any install, pull, build or update is going. **View log** opens the live log, **Cancel** stops it after you confirm, **Hide** folds it into an Installing chip in the top bar (click the chip to bring it back). It is drawn from the job list, so it is still there after a reload, in another window, and for an install started from the terminal. A step that waits for you (Docker Desktop), a missing consent, a manual step, a stall and a failure each say so and stay until you dismiss them; Done goes away by itself after about eight seconds.
 **Status.** Implemented (`plasbench/jobs_labels.py`, the toast in `plasbench/data/ui.html`, `test/test_install_toast.py`).
 
+### Q20g. How do I run only the isolates from a date range, a country, a species or a source?
+**Answer.** Filter them: `plasbench cohort-summary --cohort public-v4` shows the oldest and latest dates and the top values, then for example `plasbench run --cohort public-v4 --organism "E. coli" --date-from 2022 --country Switzerland --max-isolates 40`. Options: `--organism`, `--date-from/--date-to` (with `--date-field`), `--region`, `--country`, `--source-category`, `--source-study`, `--technology`, `--where "COLUMN OP VALUE"` and `--include-missing`; the **Filter isolates** card of **New benchmark** does the same with a live count. A partial date means the whole year or month, an isolate with a missing value is left out (and counted) unless `--include-missing`, and an empty result is an error, never an empty run. A sheet with no dates (your own isolates) gets them from NCBI with `plasbench enrich-sheet --samples FILE`, into a new sheet.
+**Status.** Implemented (`plasbench/sheet_filter.py`, `plasbench/enrich_sheet.py`, `docs/FILTERS.md`; `test/test_sheet_filter.py`, `test/test_enrich_sheet.py`, `test/test_sheet_filter_ui.py`).
+
 ### Q21. Is the per-plasmid side file safe against stale results?
 **Answer.** It is rewritten on each scoring run, but a tool removed from a later run leaves its old
 `*.per_plasmid.tsv` behind, and the stratifier globs the results directory. `scores.tsv` has the same
@@ -471,6 +475,7 @@ benchmark. That is why `enforce` is not the default.
 
 ### Q33a. Does PlasBench use MultiQC? Which should I look at, MultiQC or the built-in QC panel?
 **Answer.** No, PlasBench does not use MultiQC to make its QC (that is fastp plus `python/short_read_qc.py`). The report's QC panel is PlasBench's own, modelled on MultiQC's layout. Real MultiQC is an optional companion: `plasbench install-tools multiqc`, then `MULTIQC_REPORT=auto` (default) runs it in stage 6 over the fastp and QUAST outputs into `results/multiqc/`, and the panel links to the report (it is never embedded). The built-in panel has PlasBench's thresholds, decisions and selection outcome and works offline in one file; MultiQC has more plots, is a separate file and knows nothing of the thresholds. Both read the same files, so shared figures should agree closely (the panel measures the first read pairs; fastp counts every read); if they differ a lot, compare the files. A MultiQC failure never fails a run.
+**Where to see it.** `plasbench support-tools show multiqc` says whether it is installed on this computer and how to install it; `plasbench support-tools status` lists it with every other support tool, and the report's Run metadata has a "MultiQC companion" line (built, not installed or off). See `docs/SUPPORT_TOOLS.md`.
 **Evidence.** `python/run_multiqc.py`, `python/multiqc_note.py`, `test/test_run_multiqc.py` (a fake `multiqc` on PATH). **Not verified** against a real MultiQC install in this repository's tests.
 
 ### Q34. How is noise picked up when a tool reports more than one sequence for a plasmid?
@@ -605,19 +610,19 @@ the independent-truth subset of public-v4 is still to be done.
 
 ### Q47. `plasbench run --cohort accepted_accessions` stopped with a list of errors. Why?
 **Answer.** `accepted_accessions` is not a cohort. `cohorts/accepted_accessions.tsv` is the accession ledger: the BioSamples that earlier cohort releases already used, so that a new cohort does not repeat them. It has five columns (`biosample`, `sample_id`, `assembly_accession`, `sra_run`, `source_cohort`). A run needs `organism`, `truth_technology`, `truth_quality_tier`, `biosample` and `bioproject` for every isolate, which the ledger does not carry. Use a real cohort sheet such as `public-v4` (the ledger's `source_cohort` column shows which cohort each row came from). Now the command says this once and stops before it creates a study folder, the cohort picker and the "no such cohort" message list only files a run can use (not the ledger or the metagenomic tables), and stage 0 reports the first three bad rows and a count instead of one identical line per isolate.
-**Status.** Fixed after v0.5.0 (next release).
+**Status.** Fixed in v0.5.1 (CHANGELOG.md, 18 November 2026).
 
 ### Q48. The log says "prefetch failed; reads fetched from ENA instead". Is that an error?
-**Answer.** No, it is a fallback that worked. `READ_SOURCE=auto` (the default) tries the SRA Toolkit's `prefetch` first and, when it fails, downloads the same run from ENA with MD5 checks. If it failed on every isolate, the toolkit on this computer cannot connect (a TLS, proxy or version problem), and each failed attempt costs about a minute. From the release after v0.5.0 the log shows the toolkit's own last line as the reason, and after `PREFETCH_FAIL_LIMIT` (default 2) isolates in a row where prefetch failed and ENA worked, stage 1 goes to ENA first for the rest of the run. `READ_SOURCE=ena` always does this; `READ_SOURCE=sra` never falls back; `PREFETCH_FAIL_LIMIT=0` always tries prefetch first.
-**Status.** Fixed after v0.5.0 (next release).
+**Answer.** No, it is a fallback that worked. `READ_SOURCE=auto` (the default) tries the SRA Toolkit's `prefetch` first and, when it fails, downloads the same run from ENA with MD5 checks. If it failed on every isolate, the toolkit on this computer cannot connect (a TLS, proxy or version problem), and each failed attempt costs about a minute. Since v0.5.1 the log shows the toolkit's own last line as the reason, and after `PREFETCH_FAIL_LIMIT` (default 2) isolates in a row where prefetch failed and ENA worked, stage 1 goes to ENA first for the rest of the run. `READ_SOURCE=ena` always does this; `READ_SOURCE=sra` never falls back; `PREFETCH_FAIL_LIMIT=0` always tries prefetch first.
+**Status.** Fixed in v0.5.1.
 
 ### Q49. The run shows "stalled" while it downloads. Is it stuck? Does closing the window stop it?
-**Answer.** Usually it is not stuck. "Stalled" means no new output in the run log for 10 minutes (`PLASBENCH_STALL_SECONDS`); a download writes to its own log, so a long transfer used to leave the run log silent. From the release after v0.5.0 stage 1 logs a progress line every minute while reads download (`DOWNLOAD_PROGRESS_SECONDS`), for example `SRR123: mate 1 74.7%, mate 2 66.2% (7.1 of 9.5 GB)`. Closing the window does **not** stop a run: runs are detached from it, and you find them again under Runs and reports. To stop one, press Cancel, or quit and choose to stop runs. In a terminal, a download's progress is not the size of its `.part` file when aria2c does the transfer (it preallocates the full size); look at the modification time, or run `python python/download_progress.py --data-dir <the isolate's data folder> --run <SRR...>`.
-**Status.** Fixed after v0.5.0 (next release).
+**Answer.** Usually it is not stuck. "Stalled" means no new output in the run log for 10 minutes (`PLASBENCH_STALL_SECONDS`); a download writes to its own log, so a long transfer used to leave the run log silent. Since v0.5.1 stage 1 logs a progress line every minute while reads download (`DOWNLOAD_PROGRESS_SECONDS`), for example `SRR123: mate 1 74.7%, mate 2 66.2% (7.1 of 9.5 GB)`. Closing the window does **not** stop a run: runs are detached from it, and you find them again under Runs and reports. To stop one, press Cancel, or quit and choose to stop runs. In a terminal, a download's progress is not the size of its `.part` file when aria2c does the transfer (it preallocates the full size); look at the modification time, or run `python python/download_progress.py --data-dir <the isolate's data folder> --run <SRR...>`.
+**Status.** Fixed in v0.5.1.
 
 ### Q50. One isolate in my "quick" 20-isolate run has 9.5 GB of reads. Can I avoid that?
 **Answer.** Yes. Stage 1 now looks up each run's exact size at ENA before downloading, prints it, and warns above `WARN_RUN_DOWNLOAD_GB` (default 5): a read set that large is slow to download, needs about three times its size on disk, and is slow or memory-hungry to assemble (9.5 GB of reads for an 8.8 Mb genome is well over 1000-fold coverage). PlasBench does not skip such an isolate: it downloads it in resumable chunks, and for a short paired run deeper than `READ_DEPTH_CAP_X` (default 150x over the reference) it downloads only the first read pairs, which is all the depth the tools can use. (`MAX_RUN_DOWNLOAD_GB` exists as an opt-in limit if you want isolates above some size skipped; it is blank by default.) The summary printed before the download now also shows exact sizes and the largest read set even for a sheet with no lock file, where it used to say "size unknown".
-**Status.** Fixed after v0.5.0 (next release). Since then a read-depth cap (`READ_DEPTH_CAP_X`, default 150, `off` for whole files) cuts a very deep run at download, and no isolate is skipped for its size unless you set `MAX_RUN_DOWNLOAD_GB` yourself (see Q78).
+**Status.** Fixed in v0.5.1. Since v0.5.7 a read-depth cap (`READ_DEPTH_CAP_X`, default 150, `off` for whole files) cuts a very deep run at download, and no isolate is skipped for its size unless you set `MAX_RUN_DOWNLOAD_GB` yourself (see Q78).
 
 ### Q51. What does `--no-report-prompt` mean?
 **Answer.** When a run finishes, PlasBench can stop and ask "open the report?". `--no-report-prompt` removes that question: it prints the report path and exits, so the run can go unattended. It changes nothing about what is run or written. `--open-report` does the opposite, opening the report in your browser at the end without asking. The window always sets `--no-report-prompt`.
@@ -767,6 +772,26 @@ Run `plasbench status` first: it names the stage, isolate and step and how long 
 
 ### Q77. Can I ask questions inside the window, and what does it send?
 Yes: the **AI help** drawer (the top-bar button, or Alt+Shift+H; it takes the place of the side panel) and `plasbench ask "your question"` answer from PlasBench's own guides, with the sources as chips and the exact command to run, and the place to run it (PlasBench's Terminal tab, Windows PowerShell, your Ubuntu terminal). It uses **free** models only (OpenRouter, sign-in in a small pop-up; Hugging Face if the owner registered an app; or a model on your own computer, which sends nothing anywhere). Nothing is sent until you sign in, read the notice and ask; it sends your question, a few guide excerpts and a short setup line, never paths, your user name or e-mail address, or your data. It never runs a command by itself: a suggested command has a **Run in PlasBench** button that opens the usual confirmation with the exact command. Free models are limited by the provider and a provider may log prompts under its own policy, so read the notice. See [docs/AI_HELP.md](docs/AI_HELP.md); `AI_HELP_ENABLED=0` turns it off.
+
+### Q82. How do I free disk space after a study without breaking anything?
+**Answer.** Run `plasbench disk-usage --study NAME` to see what takes space, then `plasbench clean --study NAME --policy reads` (a dry run) and, when the plan looks right, add `--apply`. Only isolates with complete results are touched; predictions, scores, truth, contigs and the reference are never deleted; reads you staged yourself are never deleted. A later run reuses the finished results and does not download the reads again unless you ask for something that needs them. See docs/CLEANUP.md.
+**Evidence.** `plasbench/cleanup.py`, `config/storage_catalogue.tsv`, `test/test_cleanup.py`.
+
+## N. HPC clusters (no GUI)
+
+**Can PlasBench run without a window, root or Docker?** Yes. Install with `bash install.sh --no-icon --tools`, or use Apptainer
+(`plasbench runtime use apptainer`, then `plasbench runtime pull` on a login node). Results are read with `plasbench results show`. See [docs/HPC.md](docs/HPC.md).
+
+**My compute nodes have no internet. What do I do?** Run `plasbench hpc prestage --cohort NAME --dbs` on the login node, then check inside a job with
+`plasbench hpc doctor --compute --cohort NAME`. Jobs run with `--local-inputs` and `PLASBENCH_OFFLINE=1`.
+
+**How do I submit a large cohort as a job array?** `plasbench hpc script --scheduler slurm|pbs|sge --cohort NAME --batch-size N --plan` writes the array and
+the consolidate job and prints the submit commands. Nothing is submitted unless you add `--submit`.
+
+**My job hit the time limit. Is the work lost?** No. Resubmit the task (or generate with `--requeue`); finished isolates are reused.
+
+**How can a script tell whether a run succeeded?** `plasbench status --study S --exit-code`: 0 finished clean, 1 failed or finished with warnings, 2 running,
+3 stale, pending or unknown. A run that completed with failed tool runs itself still exits 0.
 
 ## Part 2. The reviewer question bank, section by section
 
@@ -1100,3 +1125,10 @@ The console now shows the colours programs write (and removes cursor and title c
 with a cross, warnings amber with a triangle, successes green with a tick, PlasBench's notes blue, headings bold, details grey italic; ordinary output stays plain so that the
 coloured lines stand out. **Colours** in the console header changes it (Headers and status, Full by type, Off) and explains each colour. Copy and Save give plain text.
 The scheme and its reasons are in the User Guide, "Console colours".
+
+### Q82. How do I run 7,000 isolates without filling the disk or losing a day to a crash?
+Run them in batches: `plasbench run --cohort public-v4 --batch-size 1000 --all-batches`. Each batch has its own results folder, finished batches are skipped when you run the command again, and one consolidated report is built at the end. See `docs/BATCHES.md`.
+
+## Using PlasBench without the window
+
+Everything the window does has a command: [docs/CLI_PARITY.md](docs/CLI_PARITY.md). When a run fails, `plasbench explain --last` names the cause and the commands to try, offline; the longer guide is [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).

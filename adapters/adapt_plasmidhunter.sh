@@ -64,6 +64,12 @@ awk -F'\t' -v scores_out="$SCORES" -v candidates_out="$CANDIDATES" -v plasmid_ou
     }
     keep_candidate { print > candidates_out }
     keep_plasmid { print >> plasmid_out }
+    END {
+        if (!(pred_col && score_col)) {
+            print "[adapt_plasmidhunter] required column(s) not found in the header of predictions.tsv (Prediction, Probability of 1): this is a failed run (or a changed output format), not a run that found no plasmids" > "/dev/stderr"
+            exit 3
+        }
+    }
 ' "$PREDICTIONS" "$BASE_ASM"
 
 echo "[adapt_plasmidhunter] wrote $OUT_FASTA ($(grep -c '^>' "$OUT_FASTA" 2>/dev/null || echo 0) record(s)), $SCORES and $CANDIDATES ($(tail -n +2 "$SCORES" | wc -l | tr -d ' ') scored record(s))" >&2

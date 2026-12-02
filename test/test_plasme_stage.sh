@@ -14,6 +14,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$TMP/bin" "$TMP/data/s1" "$TMP/results" "$TMP/logs" "$TMP/db"
+: > "$TMP/db/plasme.dmnd"      # an empty database folder counts as not installed
 printf '>c1\nACGTACGT\n' > "$TMP/data/s1/contigs.fasta"
 
 cat > "$TMP/bin/PLASMe.py" <<'EOS'

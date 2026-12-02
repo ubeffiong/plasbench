@@ -126,9 +126,11 @@ def main():
 
     print("the workflow")
     text = (ROOT / ".github" / "workflows" / "real-tools.yml").read_text(encoding="utf-8")
-    check("it runs on a schedule and on request, never on a pull request", "schedule:" in text and "workflow_dispatch:" in text and "pull_request" not in text and "push:" not in text)
+    triggers = text.split("\non:", 1)[1].split("\npermissions:", 1)[0]
+    check("it runs on a schedule, on request and on version tags, never on a pull request or a branch push",
+          "schedule:" in triggers and "workflow_dispatch:" in triggers and "pull_request" not in text and "tags:" in triggers and "branches" not in triggers)
     check("it covers the three tools", all(tool in text for tool in ("mob_recon", "platon", "plasmidspades")))
-    check("it has no write permission and every third-party action is pinned to a major version", "contents: read" in text and all(re.search(r"uses: [^@\s]+@v\d+", line) for line in text.splitlines() if "uses:" in line))
+    check("it has no write permission and every third-party action is pinned to a commit, with its version noted", "contents: read" in text and all(re.search(r"uses: [^@\s]+@[0-9a-f]{40}\s+# v\d+", line) for line in text.splitlines() if "uses:" in line))
     check("a tool failure does not cancel the others", "fail-fast: false" in text)
     check("the checker it runs exists", (ROOT / "test" / "real_tools" / "check_real_tool.py").is_file() and "test/real_tools/check_real_tool.py" in text)
     print()

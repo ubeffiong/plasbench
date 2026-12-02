@@ -12,7 +12,6 @@ report_common.py -- shared building blocks for the report modules added in the H
 
 Standard library only.
 """
-import csv
 import html
 import json
 import os
@@ -30,12 +29,9 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
-def read_tsv(path):
-    """Rows of a tab-separated file, or None when it is absent (so callers can say 'Not run'), skipping # comments."""
-    if not path or not os.path.isfile(path):
-        return None
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(missing=None)
 
 
 CONTIG_NOT_COMPARABLE = ("Contig-level F1 counts the assembly's contigs (or their bases) that could be labelled plasmid or chromosome, and leaves out contigs that are ambiguous, "
@@ -78,12 +74,7 @@ def read_json(path):
         return None
 
 
-def number(value):
-    """float or None for blank / non-numeric text (a blank is undefined, never zero)."""
-    try:
-        return float(value) if value not in (None, "") else None
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as number  # noqa: E402
 
 
 def mean(values):
@@ -157,6 +148,10 @@ STYLE = """
 .rpt-chips input{margin-right:4px}
 .rpt-scorecard td,.rpt-scorecard th{white-space:normal}
 .rpt-bar{display:inline-block;height:8px;background:var(--green);border-radius:2px;vertical-align:middle}
+.rpt-supptoggle{display:block;margin:6px 0;font:13px Arial,sans-serif}
+:root.rpt-js .rpt-supp{display:none}
+:root.rpt-js .show-supp .rpt-supp{display:table-cell}
+@media print{:root.rpt-js .rpt-supp{display:table-cell}.rpt-supptoggle{display:none}}
 .rpt-navgroups{display:flex;flex-wrap:wrap;gap:6px 14px;font:13px Arial,sans-serif}
 .rpt-navgroups details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 10px}
 .rpt-navgroups summary{cursor:pointer;font-weight:bold;padding:4px 0}

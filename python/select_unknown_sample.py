@@ -9,9 +9,9 @@ from recommendation_model import (ASSEMBLY_STAT_FIELDS, assembly_stats_of_fasta,
                                   load_model)
 
 
-def rows(path):
-    with path.open(encoding="utf-8", newline="") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+rows = tsv_reader(comments=False)
 
 
 def read_plasmid_similarity(path, query_fasta):

@@ -9,6 +9,9 @@ need python3
 SCORES="$RESULTS_DIR/scores.tsv"
 mkdir -p "$RESULTS_DIR"
 stage_timing_begin 6
+
+# How long each Python script of this stage took (whole seconds), so the cost of the analyses is measured rather than guessed: scripts/stage6_timing.sh.
+source "$HERE/stage6_timing.sh"
 if [[ ! -s "$SCORES" ]]; then
     # Name the stage that is actually missing: a run in which no tool produced a prediction has nothing for stage 5 to score (AU-035).
     if [[ ! -s "$RESULTS_DIR/tool_status.tsv" ]]; then
@@ -267,9 +270,12 @@ job_dimension_analyses() {
                 "bin-quality:bin_quality" "performance:performance"; do
         [[ -s "$DIM.${pair#*:}.tsv" ]] && COMPOSITE_ARGS+=("--${pair%%:*}" "$DIM.${pair#*:}.tsv")
     done
-    python3 "$HERE/../python/composite_score.py" --scores "$SCORES" "${COMPOSITE_ARGS[@]}" \
-        --out "$DIM.composite.tsv" --sensitivity-out "$DIM.composite_sensitivity.tsv" \
-        || warn "composite view failed; leaderboard is unaffected"
+    # The weighted five-dimension composite is opt-in: its weights are a proposal, not a standard (config/composite_weights.tsv). RUN_COMPOSITE_VIEW=1 writes it.
+    if [[ "${RUN_COMPOSITE_VIEW:-0}" == "1" ]]; then
+        python3 "$HERE/../python/composite_score.py" --scores "$SCORES" "${COMPOSITE_ARGS[@]}" \
+            --out "$DIM.composite.tsv" --sensitivity-out "$DIM.composite_sensitivity.tsv" \
+            || warn "composite view failed; leaderboard is unaffected"
+    fi
 }
 
 # How much the ranking depends on scoring choices (python/rank_sensitivity.py):
@@ -315,7 +321,7 @@ wait
 # RUN_REFERENCE_EVIDENCE_AUDIT=0 skips it.
 wait
 if [[ "${RUN_REFERENCE_EVIDENCE_AUDIT:-1}" == "1" ]]; then
-    python3 "$HERE/../python/reference_evidence_audit.py" --results-dir "$RESULTS_DIR"         --max-tier "${HEADLINE_MAX_REFERENCE_TIER:-2}" --independence "${HEADLINE_REFERENCE_INDEPENDENCE:-independent}"         --out "$RESULTS_DIR/benchmark.reference_evidence_audit.tsv"         || warn "reference evidence audit was not written (no truth provenance table)"
+    python3 "$HERE/../python/reference_evidence_audit.py" --results-dir "$RESULTS_DIR"         --max-tier "${HEADLINE_MAX_REFERENCE_TIER:-2}" --independence "${HEADLINE_INDEPENDENCE:-independent}" --reference-independence "${HEADLINE_REFERENCE_INDEPENDENCE:-}"         --out "$RESULTS_DIR/benchmark.reference_evidence_audit.tsv"         || warn "reference evidence audit was not written (no truth provenance table)"
 fi
 
 # Does the ranking depend on the assembly? (python/assembler_sensitivity.py.) Needs the scores.tsv of other runs of the same cohort that
@@ -459,6 +465,34 @@ python3 "$HERE/../python/write_manifest.py" \
 # The `resources` section of the manifest: the final memory/threads/mode per tool and isolate and every automatic adjustment (AUTO_RESOURCES), so the results state exactly what ran.
 python3 -I "$HERE/../python/resource_adapt.py" manifest --table "$RESULTS_DIR/resource_profile.tsv" --manifest "$RESULTS_DIR/run_manifest.json" --events "$RESULTS_DIR/run_events.jsonl" </dev/null \
     || warn "could not add the resources section to run_manifest.json"
+# The panel's run card, per-stratum table and download digests, from the run folder alone (python/panel_report.py). Writes nothing without a panel.
+python3 "$HERE/../python/panel_report.py" --results-dir "$RESULTS_DIR" \
+    || warn "the panel summary was not written; the report says the panel results are unavailable"
+
+# Are the numbers internally possible (python/validate_outputs.py)? An error is a defect in a scorer, an adapter or an edited table: it is shown, and
+# stops the run unless PLASBENCH_FAIL_ON_INVALID_OUTPUT=0 (then the report carries a banner naming the invalid files).
+if ! python3 "$HERE/../python/validate_outputs.py" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark"; then
+    [[ "${PLASBENCH_FAIL_ON_INVALID_OUTPUT:-1}" != "0" ]] && die "the result tables hold impossible values: see $RESULTS_DIR/benchmark.output_validation.tsv"
+    warn "the result tables hold impossible values: see $RESULTS_DIR/benchmark.output_validation.tsv before using any number"
+fi
+
+# Evidence analyses (descriptive only; they never change a score or a rank, and only warn on failure). RUN_EVIDENCE_ANALYSES=0 skips them.
+#   evidence_status.py     which conclusions this run supports, claim by claim, and what is missing for the others (docs/RESEARCH_QUESTION.md)
+#   safeguard_ablation.py  whether each safeguard changes the leader or the order, and the hypotheses of config/research_hypotheses.tsv
+#   contig_clustering.py   contig-level homogeneity, completeness and NMI as published benchmarks compute them, and agreement between metric families
+if [[ "${RUN_EVIDENCE_ANALYSES:-1}" == "1" ]]; then
+    EVIDENCE_ARGS=(--results-dir "$RESULTS_DIR" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET"
+        --headline-max-tier "${HEADLINE_MAX_REFERENCE_TIER:-2}" --headline-independence "${HEADLINE_INDEPENDENCE:-independent}"
+        --headline-min-clusters "${HEADLINE_MIN_CLUSTERS:-5}" --min-species-clusters "${MIN_SPECIES_CLUSTERS:-20}"
+        --resource-failures "${RESOURCE_FAILURES:-score-zero}")
+    python3 "$HERE/../python/evidence_status.py" "${EVIDENCE_ARGS[@]}" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark"         || warn "evidence status was not written; the other results are unaffected"
+    python3 "$HERE/../python/safeguard_ablation.py" "${EVIDENCE_ARGS[@]}" --out-prefix "$RESULTS_DIR/benchmark"         || warn "safeguard ablation failed; the leaderboard is unaffected"
+    python3 "$HERE/../python/contig_clustering.py" "${EVIDENCE_ARGS[@]}" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark"         --bootstrap "${CONTIG_CLUSTERING_BOOTSTRAP:-1000}"         || warn "contig clustering view failed; the leaderboard is unaffected"
+    # The first page of the results: endpoint with interval, failures and their causes, spread, strict value, leader status, trade-offs, size classes, configuration, references.
+    python3 "$HERE/../python/tool_complementarity.py" --results-dir "$RESULTS_DIR" --out-prefix "$RESULTS_DIR/benchmark" || warn "the tool complementarity analysis failed; the other results are unaffected"
+    python3 "$HERE/../python/copy_number_recall.py" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" || warn "copy-number recall failed; the other results are unaffected"
+    python3 "$HERE/../python/decision_summary.py" "${EVIDENCE_ARGS[@]}" --out-prefix "$RESULTS_DIR/benchmark" || warn "the decision summary was not written; the other results are unaffected"
+fi
 
 # Optional MultiQC companion over the fastp (and QUAST) outputs (MULTIQC_REPORT: auto runs it only when multiqc is installed). It never fails the run: a problem is a
 # warning event and a note in the report's QC panel, which links to results/multiqc/multiqc_report.html when it exists.
@@ -490,6 +524,7 @@ python3 "$HERE/../python/build_html_report.py" \
     --truth-label-audit "$RESULTS_DIR/benchmark.truth_label_audit.tsv" \
     --truth-marker-overlap "$RESULTS_DIR/benchmark.truth_marker_overlap.tsv" \
     --truth-exclusion-sensitivity "$RESULTS_DIR/benchmark.truth_exclusion_sensitivity.tsv" \
+    --truth-exclusion-reconstruction "$RESULTS_DIR/benchmark.truth_exclusion_sensitivity_reconstruction.tsv" \
     --dataset-features "$RESULTS_DIR/benchmark.dataset_features.tsv" \
     --stratified "$RESULTS_DIR/benchmark.stratified.tsv" \
     --orthogonal-summary "$RESULTS_DIR/orthogonal_validation.summary.json" \
@@ -518,6 +553,7 @@ log "  Recommendations   : $RESULTS_DIR/benchmark.recommendations.tsv"
 log "  Stratified metrics: $RESULTS_DIR/benchmark.stratified.tsv"
 log "  Recovery by replicon/MOB: $RESULTS_DIR/benchmark.recovery_by_replicon.tsv (descriptive only)"
 log "  Truth-label audit : $RESULTS_DIR/benchmark.truth_label_audit.tsv (advisory only)"
+log "  Slowest scripts of this stage (seconds, from $STAGE6_TIMING_FILE): $(tail -n +2 "$STAGE6_TIMING_FILE" | sort -t"$(printf '	')" -k2,2nr | head -n 5 | awk -F'	' '{printf "%s%s %s", (NR > 1 ? ", " : ""), $1, $2}')"
 log "  Further dimensions: $RESULTS_DIR/benchmark.{accuracy,missing_regions,feature_preservation,ngoc,bin_quality,performance,power,scenarios,scenario_performance,composite,composite_sensitivity}.tsv (advisory only)"
 log "  Study holdout test : $RESULTS_DIR/benchmark.recommendation_validation.tsv"
 log "  Cohort QC flags   : $RESULTS_DIR/benchmark.cohort_qc_flags.tsv (advisory only)"

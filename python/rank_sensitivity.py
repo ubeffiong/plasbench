@@ -9,10 +9,9 @@ retained alignment are not false positives. A different, equally defensible
 choice can change who is on top. This script measures that, so a ranking is
 never reported without saying how fragile it is.
 
-What the sweeps do and do not cover. The scoring-setting sweeps re-score BASE-LEVEL F1 from the PAFs, so they describe how fragile the base-level ranking is. The headline
-of a reconstruction tool is the length-weighted binning F1 (short read) or the per-isolate CPRR (long read, hybrid), which are not re-scored under other alignment
-filters here (that needs the bins re-matched). The fragility of those headlines is read from the `metric:lw_bin_f1` row (compared with the F1 baseline, so it shows how far the
-two endpoints disagree) and the `cprr@t` rows (compared with the pre-registered threshold). A reader must not take a stable F1 sweep as proof that the reconstruction headline is stable.
+What the sweeps do and do not cover. The scoring-setting rows re-score BASE-LEVEL F1 from the PAFs. The "headline:<setting>" rows RE-MATCH THE BINS under the same
+settings and re-rank on the length-weighted binning F1 (the short-read reconstruction headline), compared with "headline:baseline". The per-isolate CPRR (long read,
+hybrid) is not re-scored under other alignment filters; its fragility is read from the `cprr@t` rows. A stable base-level sweep alone never shows that a headline is stable.
 
 Two kinds of variant, per analysis track:
 
@@ -63,6 +62,7 @@ Limits, stated so they are not mistaken for features:
     disagreement is reported, because it means the baseline here is not the
     leaderboard's.
   * It says nothing about truth quality, leakage or sample selection.
+  * "headline:<setting>" rows re-match the bins and re-rank on lw_bin_f1, compared with "headline:baseline".
 
 Usage:
   rank_sensitivity.py --scores results/scores.tsv --results-dir results \\
@@ -410,13 +410,76 @@ def cprr_threshold_rows(path):
     return out
 
 
+HEADLINE_PREFIX = "headline:"
+
+
+def headline_rows(rows, results_dir, data_dir, base_settings, primary_scheme="ncbi"):
+    """(table rows, drift) re-ranking the binning tools on lw_bin_f1 with the bins RE-MATCHED under each filter setting.
+
+    Only (sample, tool) pairs with a bins file and a PAF take part. Each variant is compared with "headline:baseline" (the configured filters), never
+    with the base-level baseline. The drift list compares that baseline with the recorded lw_bin_f1, as the base-level sweep does for F1.
+    """
+    import score_bins as sb
+    values = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+    drift = []
+    primary_file = SCHEME_FILES.get(primary_scheme, "truth.tsv")
+    for row in rows:
+        sample, tool = row.get("sample"), row.get("tool")
+        if not sample or not tool:
+            continue
+        track = row.get("analysis_track") or "short_read"
+        paf = results_dir / sample / f"{tool}.pred_vs_ref.paf"
+        bins = results_dir / sample / f"pred_{tool}.bins.tsv"
+        folders = [d / sample for d in (data_dir, results_dir) if d]
+        truth = next((f / name for name in (primary_file, "truth.tsv") for f in folders if (f / name).is_file()), None)
+        if truth is None or not paf.is_file() or not bins.is_file() or not bins.stat().st_size:
+            continue
+        try:
+            recorded = number(row.get("lw_bin_f1"))
+            if recorded is None:        # not a binning result (or undefined): it has no headline to sweep
+                continue
+            baseline = sb.headline_binning_f1(str(paf), str(truth), str(bins), **base_settings)
+            if baseline is None:
+                continue
+            values["baseline"][track][tool][sample] = baseline
+            drift.append((abs(recorded - baseline), sample, tool))
+            for name, change in SETTING_VARIANTS:
+                if all(base_settings.get(key) == value for key, value in change.items()):
+                    continue
+                value = sb.headline_binning_f1(str(paf), str(truth), str(bins), **dict(base_settings, **change))
+                if value is not None:
+                    values[name][track][tool][sample] = value
+        except (ValueError, OSError, SystemExit) as exc:
+            sys.stderr.write(f"[rank_sensitivity] {sample}/{tool}: the binning headline could not be re-matched ({exc}); left out of the headline sweep.\n")
+            for per_track in values.values():
+                per_track.get(track, {}).get(tool, {}).pop(sample, None)
+    out = []
+    for track in sorted(values.get("baseline", {})):
+        base = {tool: rank for tool, _, _, rank in ranked(values["baseline"][track])}
+        if not base:
+            continue
+        base_top = min(base, key=base.get)
+        for variant in ["baseline"] + [name for name, _ in SETTING_VARIANTS]:
+            result = ranked(values.get(variant, {}).get(track, {}))
+            if not result:
+                continue
+            ranks = {tool: rank for tool, _, _, rank in result}
+            tau = kendall_tau(base, ranks)
+            for tool, mean, n, rank in result:
+                out.append({"analysis_track": track, "variant": HEADLINE_PREFIX + variant, "tool": tool, "mean_value": f"{mean:.4f}", "n_samples": n,
+                            "rank": rank, "baseline_rank": base.get(tool, ""), "rank_change": (base[tool] - rank) if tool in base else "",
+                            "kendall_tau_vs_baseline": "" if tau is None else f"{tau:.3f}", "top_tool": result[0][0],
+                            "top_matches_baseline": "yes" if result[0][0] == base_top else "no", "compared_with": HEADLINE_PREFIX + "baseline"})
+    return out, drift
+
+
 def summarise(rows):
     """Human-readable lines: one per track and variant, and an overall verdict."""
     lines, sensitive = [], False
     seen = set()
     for row in rows:
         key = (row["analysis_track"], row["variant"])
-        if key in seen or row["variant"] == BASELINE:
+        if key in seen or row["variant"] in (BASELINE, HEADLINE_PREFIX + BASELINE):
             continue
         seen.add(key)
         tau = row["kendall_tau_vs_baseline"] or "n/a"
@@ -463,7 +526,12 @@ def main():
               f"probably not these filters, so this baseline is not the leaderboard's. Pass the same "
               f"--min-alignment-* values.", file=sys.stderr)
 
-    table = analyse(variants) + cprr_threshold_rows(args.cprr_sweep or f"{args.out_prefix}.cprr_threshold_sweep.tsv")
+    headline, headline_drift = headline_rows(rows, Path(args.results_dir), Path(args.data_dir) if args.data_dir else None, base, args.label_scheme)
+    if headline_drift and max(headline_drift)[0] > BASELINE_TOLERANCE:
+        worst_headline = max(headline_drift)
+        print(f"[rank_sensitivity] WARNING: the re-matched lw_bin_f1 differs from scores.tsv by up to {worst_headline[0]:.6f} "
+              f"({worst_headline[1]} / {worst_headline[2]}); the headline sweep's baseline is not the leaderboard's for those rows.", file=sys.stderr)
+    table = analyse(variants) + headline + cprr_threshold_rows(args.cprr_sweep or f"{args.out_prefix}.cprr_threshold_sweep.tsv")
     out_path = f"{args.out_prefix}.rank_robustness.tsv"
     with open(out_path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")

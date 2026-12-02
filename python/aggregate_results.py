@@ -38,10 +38,12 @@ from pathlib import Path
 import headline_design as hd
 import run_consistency
 import data_nature
+import strict_agreement
+import tool_configuration
 # Resampling primitives (resampling.py); re-exported because validate_recommendations.py
 # and the tests import bootstrap_ci / paired_permutation_pvalue from this module.
 from resampling import (  # noqa: E402,F401
-    bootstrap_ci, paired_permutation_pvalue, resampling_units, interval as resampling_interval, INTERVAL_METHOD, DOMINANT_STUDY_SHARE, exact_mean as fast_mean, permutation_method, permutation_floor, MIN_CLUSTERS_CI,
+    bootstrap_ci, paired_permutation_pvalue, resampling_units, interval as resampling_interval, INTERVAL_METHOD, DOMINANT_STUDY_SHARE, exact_mean as fast_mean, permutation_method, permutation_floor, MIN_CLUSTERS_CI, MIN_SPECIES_CLUSTERS,
 )
 
 # Depth-ladder ids are "<parent>__<depth>x"; used only when a sheet has lost its
@@ -279,6 +281,28 @@ def _read_scores(path):
                     rows[-1][key] = None
                     read_scores.nonfinite += 1
     return rows
+
+
+def generic_model_note(path):
+    """A leaderboard note when RFPlasmid ran with its Generic model on isolates that have no organism-specific model (RFPLASMID_UNSUPPORTED=generic), else ''.
+    The model is recorded in the reason column of tool_status.tsv by stage 4."""
+    if not path or not os.path.isfile(path):
+        return ""
+    generic = set()
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        header = fh.readline().rstrip("\r\n").split("\t")
+        idx = {name: i for i, name in enumerate(header)}
+        if not {"sample", "tool", "status", "reason"}.issubset(idx):
+            return ""
+        for line in fh:
+            f = line.rstrip("\r\n").split("\t")
+            if (len(f) > max(idx.values()) and f[idx["tool"]] == "rfplasmid" and f[idx["status"]] in ("completed", "reused")
+                    and "model: Generic (no organism-specific model" in f[idx["reason"]]):
+                generic.add(f[idx["sample"]])
+    if not generic:
+        return ""
+    return (f"rfplasmid ran with its Generic model on {len(generic)} isolate(s) that have no organism-specific model (RFPLASMID_UNSUPPORTED=generic); "
+            "its scores on them are not those of a model fitted to the organism.")
 
 
 def read_status(path):
@@ -950,7 +974,7 @@ def attach_significance(summary, comparisons, alpha=0.05):
 def write_comparisons(rows, path, comparisons=None):
     if comparisons is None:
         comparisons = compute_comparisons(rows)
-    with open(path, "w") as handle:
+    with open(path, "w", encoding="utf-8") as handle:
         handle.write("tool_a\ttool_b\tpaired_samples\tmean_f1_difference\tdifference_ci_low\tdifference_ci_high\tpermutation_p_value\tpermutation_p_value_holm\twins_a\tties\twins_b\tanalysis_track\tpaired_clusters\ttask\tmetric"
                      "\twilcoxon_p_value\twilcoxon_p_value_holm\tequivalent\tsmallest_difference\tpermutation_method\tmin_attainable_p\tp_status\tholm_min_attainable_p"
                      "\teffect_status\ttestable\tci_method\n")
@@ -1013,8 +1037,8 @@ def write_tsv(summary, path):
             "unmapped_fraction", "off_truth_fraction", "ambiguous_fraction", "precision_gap",
             "sv_prr", "sv_prr_correct", "sv_prr_plasmids", "sv_prr_isolates", "cprr_on_sv_isolates",
             "ci_method", "max_cluster_share", "dominant_study",
-            "n_shared_samples", "ranking_warning", "shared_set_shrunk_by"]
-    with open(path, "w") as fh:
+            "n_shared_samples", "ranking_warning", "shared_set_shrunk_by"] + strict_agreement.COLUMNS + ["configuration_id"]
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write("\t".join(cols) + "\n")
         for i, s in enumerate(summary, start=1):
             values = [
@@ -1094,6 +1118,9 @@ def write_tsv(summary, path):
                 fmt4(s.get("max_cluster_share")),
                 "yes" if (s.get("max_cluster_share") or 0) > DOMINANT_STUDY_SHARE else ("no" if s.get("max_cluster_share") is not None else ""),
                 s.get("n_shared_samples", ""), s.get("ranking_warning", ""), s.get("shared_set_shrunk_by", ""),
+                s.get("strict_metric") or "", fmt4(s.get("strict_score")), s.get("strict_rank") or "", s.get("leader_confirmed_strict") or "",
+                "" if s.get("strict_significant_vs_runner_up") is None else s["strict_significant_vs_runner_up"], s.get("strict_note") or "",
+                s.get("configuration_id") or "",
             ]
             # The values are positional: a column added to `cols` without its value (or
             # the reverse) would shift every later column silently. Refuse instead.
@@ -1106,7 +1133,7 @@ def write_tsv(summary, path):
 def write_md(summary, path, notes=()):
     # Deliberately narrower than write_tsv(): the compact, at-a-glance ranking
     # view. Every other column lives in the TSV and the HTML report.
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write("# Plasmid reconstruction leaderboard\n\n")
         fh.write("Tools are ranked only within their own input track and task, never across them. "
                  "**Binning reconstruction** (tools that group existing contigs into plasmids) is ranked by length-weighted binning F1; "
@@ -1177,7 +1204,7 @@ def write_md_table(fh, summary, track=None, task=None):
         significance_text = {True: "yes (paired permutation, Holm-adjusted)",
                              False: "no (paired permutation, Holm-adjusted)"}.get(significance, "not assessed")
         fh.write(
-            f"| {s.get('rank', i)} | {s['tool']} | {s['n_samples']} | {s['n_completed']} | {s['n_failed']} | "
+            f"| {s.get('rank', i)} | {tool_configuration.label(s['tool'], s.get('configuration_id'))} | {s['n_samples']} | {s['n_completed']} | {s['n_failed']} | "
             f"{s['n_skipped']} | **{f3(s.get('ranking_score'))}** | {ci} | {basis} | {cprr} | "
             f"{f3(s['mean_f1'])} | {f3(s['mean_precision'])} | {f3(s['mean_recall'])} | {significance_text} |\n"
         )
@@ -1381,7 +1408,7 @@ def main():
                          "--headline-independence in force. HEADLINE_REFERENCE_INDEPENDENCE sets it.")
     ap.add_argument("--headline-min-clusters", type=int, default=int(os.environ.get("HEADLINE_MIN_CLUSTERS", MIN_CLUSTERS_CI)),
                     help="independent clusters the references in the headline tiers must come from for the primary analysis to be available (default 5, the interval minimum; HEADLINE_MIN_CLUSTERS).")
-    ap.add_argument("--min-species-clusters", type=int, default=20,
+    ap.add_argument("--min-species-clusters", type=int, default=MIN_SPECIES_CLUSTERS,
                     help="independent clusters a species needs to enter the species-balanced headline.")
     ap.add_argument("--resource-failures", choices=("score-zero", "exclude"), default="score-zero",
                     help="how a run killed by a timeout or out-of-memory (exit code 124/137) is ranked. "
@@ -1433,9 +1460,10 @@ def main():
         print(f"[aggregate] CIs and permutation tests resample by {cluster_column} "
               f"cluster ({len(set(clusters.values()))} cluster(s) in the sample sheet).")
     overlap = read_database_overlap(args.database_overlap)
-    if args.exclude_database_overlap:
-        if not overlap:
-            raise SystemExit("ERROR: --exclude-database-overlap needs a non-empty --database-overlap file")
+    if args.exclude_database_overlap and not overlap:
+        # the exclusion is on by default, so a screen with nothing to judge (no database-using tool, or no file) must not stop the run
+        print("[aggregate] WARNING: the database-overlap exclusion is on but the screen judged no pair; nothing was excluded.")
+    elif args.exclude_database_overlap:
         before = len(rows)
         rows = [r for r in rows if overlap.get((r["sample"], r["tool"])) != "possible_overlap"]
         print(f"[aggregate] excluded {before - len(rows)} sample x tool row(s) flagged possible_overlap "
@@ -1445,7 +1473,7 @@ def main():
     default_registry = Path(__file__).resolve().parent.parent / "config" / "tool_capabilities.tsv"
     design = hd.Design(args.sample_sheet, args.capabilities or (str(default_registry) if default_registry.is_file() else None), args.truth_provenance, args.clonal_groups,
                        args.headline_max_tier, args.min_species_clusters, args.headline_min_clusters,
-                       "independent,partially_independent,dependent,unknown" if args.headline_reference_independence == "any" else args.headline_independence)
+                       hd.independence_setting(args.headline_independence, args.headline_reference_independence))
     all_rows = rows
     selection = design.headline_selection(rows, allow_fallback=args.allow_primary_fallback)
     rows, reference_basis = selection.rows, selection.basis
@@ -1492,8 +1520,11 @@ def main():
     # The combined files hold every (track, task) leaderboard, each ranked on
     # its own (rank restarts per group). They never rank across groups.
     summary = [row for *_, track_summary, _ in per_track for row in track_summary]
+    run_folder = os.path.dirname(os.path.abspath(args.scores))
     for row in summary:                     # the primary-analysis state travels with every leaderboard row (never a silent fallback)
         row["primary_status"], row["population"] = selection.status, selection.population
+        # which configuration produced the tool's results (version, executable, adapter, database record, settings), from the stage-4 fingerprints
+        row["configuration_id"] = tool_configuration.configuration_id(run_folder, row["tool"], sorted({r["sample"] for r in all_rows if r["tool"] == row["tool"]}))
     # Outcome states per tool (completed / failed: tool, resource / infrastructure /
     # not applicable / retried), beside accuracy in the leaderboard and the report.
     states = outcome_states(args.tool_status, tool_tracks)
@@ -1512,7 +1543,23 @@ def main():
     if args.database_containment:
         database_recovery(summary, args.database_containment, os.path.dirname(os.path.abspath(args.out_prefix)))
     comparisons = [row for *_, track_comparisons in per_track for row in track_comparisons]
+    # Does each group's leader still lead when sequence the endpoint ignores is charged (strict_agreement.py)? Added columns only.
+    unconfirmed = strict_agreement.annotate(per_track, args.scores, failed, design, {r["sample"] for r in all_rows if r["f1"] is not None},
+                                            compare=compute_comparisons, clusters=clusters)
+    generic_note = generic_model_note(args.tool_status)
+    if generic_note:
+        notes.append(generic_note)
+        print(f"{chr(10)}[aggregate] NOTE: {generic_note}{chr(10)}")
+    for note in unconfirmed:
+        notes.append(note)
+        print(f"{chr(10)}[aggregate] WARNING: STRICT SCORING, {note}{chr(10)}")
     write_tsv(summary, args.out_prefix + ".leaderboard.tsv")
+    try:
+        import leaderboard_split
+        leaderboard_split.write(args.out_prefix + ".leaderboard.tsv", args.out_prefix)    # the same rows as a short core table and detail tables by column group
+        leaderboard_split.write(args.scores, args.out_prefix, table="scores")           # likewise scores.tsv (one row per isolate and tool)
+    except OSError as exc:
+        print(f"[aggregate] the split leaderboard tables were not written ({exc}); benchmark.leaderboard.tsv is complete", file=sys.stderr)
     with open(args.out_prefix + ".input_fingerprint.json", "w", encoding="utf-8") as handle:
         json.dump(run_consistency.fingerprint(args.scores), handle, indent=1)
         handle.write("\n")
@@ -1542,6 +1589,11 @@ def main():
             track, task, group_rows, metric, design, failed,
             known_tools={row["tool"] for row in track_summary},
             eligible_samples={r["sample"] for r in rows if r["f1"] is not None}))
+        # The species table names no leader, but a reader will take its means as a ranking: say whether the group's leader is confirmed (strict_agreement.py).
+        group_leaders = [r for r in track_summary if r.get("leader_confirmed_strict")]
+        for row in species_rows:
+            if "group_leader_confirmed_strict" not in row and (row["analysis_track"], row["task"]) == (track, task):
+                row["group_leader_confirmed_strict"] = group_leaders[0]["leader_confirmed_strict"] if group_leaders else strict_agreement.NOT_ASSESSED
         all_group = [r for r in all_rows if r["analysis_track"] == track and design.task(r["tool"], all_rows) == task]
         tier_rows.extend(hd.tier_table(track, task, all_group, metric, design))
         independence_rows.extend(hd.independence_table(track, task, all_group, metric, design))
@@ -1554,7 +1606,7 @@ def main():
                             "min_species_clusters": design.min_species_clusters})
     write_rows(species_rows, args.out_prefix + ".species.tsv",
                ["analysis_track", "task", "tool", "species", "n_samples", "n_clusters", "metric", "mean_metric",
-                "in_headline"])
+                "in_headline", "group_leader_confirmed_strict"])
     write_rows(independence_rows, args.out_prefix + ".reference_independence.tsv",
                ["analysis_track", "task", "tool", "evaluation_independence", "n_samples", "n_clusters", "metric", "mean_metric", "rank_in_group", "difference_vs_independent",
                 "rank_change_vs_independent"])

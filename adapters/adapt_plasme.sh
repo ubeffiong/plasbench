@@ -69,6 +69,9 @@ awk -F',' -v base_asm="$BASE_ASM" -v scores_out="$SCORES" -v candidates_out="$CA
         keep = (id in wanted)
     }
     keep { print > candidates_out }
+    END {
+        if (!(id_col && score_col)) print "[adapt_plasme] WARNING: contig / score column not found in the report header; scores and candidates are EMPTY (point prediction unaffected, PR-curve metrics unavailable)" > "/dev/stderr"
+    }
 ' "$PLASME_REPORT" "$BASE_ASM"
 
 echo "[adapt_plasme] wrote $SCORES and $CANDIDATES ($(tail -n +2 "$SCORES" | wc -l | tr -d ' ') scored record(s))" >&2

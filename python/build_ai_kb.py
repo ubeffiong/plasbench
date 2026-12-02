@@ -32,7 +32,9 @@ SCHEMA = 1
 
 GUIDES = ["README.md", "FAQ.md", "INSTALL.md", "SUPPORT.md", "docs/USER_GUIDE.md", "docs/METHODS.md", "docs/SCIENTIFIC_GUIDE.md", "docs/METAGENOMICS.md",
           "docs/ADDING_TOOLS.md", "docs/RESOURCE_ADAPTATION.md", "docs/TOOL_INSTALL_AUDIT.md", "docs/publishing/README.md", "docs/INPUT_GUIDE.md", "docs/FINDING_DATA.md",
-          "docs/COHORTS.md", "SECURITY.md", "docs/AI_HELP.md", "docs/AI_CAPABILITIES.md"]
+          "docs/COHORTS.md", "SECURITY.md", "docs/AI_HELP.md", "docs/AI_CAPABILITIES.md", "docs/TROUBLESHOOTING.md", "docs/CLI_PARITY.md", "docs/HPC.md", "docs/COMMANDS.md", "docs/CLI_RECIPES.md",
+          "docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md", "docs/SUBMISSION_TROUBLESHOOTING.md", "docs/METRIC_AUDIT.md",
+          "docs/EXTERNAL_BENCHMARK_PROTOCOL.md", "docs/RELEASE_CHECKLIST_EXTERNAL.md", "docs/METRIC_CARDS.md", "docs/FILTERS.md", "docs/BATCHES.md", "docs/CLEANUP.md", "docs/SUPPORT_TOOLS.md"]
 MIN_WORDS, MAX_WORDS = 70, 330
 
 sys.path.insert(0, str(ROOT))
@@ -213,6 +215,25 @@ def tool_chunks() -> list:
         n += words(l)
     if cur:
         out.append(one(rel, f"Tools and what each can do (part {len(out) + 1})", "\n".join(cur), "tools"))
+    return out
+
+
+def support_tool_chunks() -> list:
+    """The support-tool registry (config/support_tools.tsv): one line per tool, so the AI help can say what MultiQC or quast is, whether a run needs it and how to install it."""
+    rel = "config/support_tools.tsv"
+    rows = tsv_rows(ROOT / rel)
+    lines = [f"{r['name']} ({r['id']}; {r['kind']}; {r['requirement']}; stages {r['stages'].replace('|', ', ')}): {r['role']} Needed: {r['needed_when']}; default: {r['default_state']}. "
+             f"Install: {r['install_how']}. Verify: {r['verify_command'] or 'none'}. Without it: {r['when_absent']}"
+             + (f" {r['notes']}" if r["notes"] else "") for r in rows]
+    out, cur, n = [], [], 0
+    for l in lines:
+        if cur and n + words(l) > MAX_WORDS:
+            out.append(one(rel, f"Support tools, companions and databases, not scored (part {len(out) + 1})", "\n".join(cur), "tools"))
+            cur, n = [], 0
+        cur.append(l)
+        n += words(l)
+    if cur:
+        out.append(one(rel, f"Support tools, companions and databases, not scored (part {len(out) + 1})", "\n".join(cur), "tools"))
     return out
 
 
@@ -412,13 +433,26 @@ def exit_chunks() -> list:
     return [one("plasbench/exitcodes.py", "Exit codes and what they mean", "\n".join(lines), "troubleshooting")]
 
 
+def troubleshooting_chunks() -> list:
+    """config/troubleshooting.tsv: the one symptom table that `plasbench explain --search`, `plasbench troubleshoot` and the window's help also read."""
+    rel = "config/troubleshooting.tsv"
+    out = []
+    if not (ROOT / rel).is_file():
+        return out
+    for r in tsv_rows(ROOT / rel):
+        text = (f"Symptom: {r['title']}. Log text or situation that shows it: {readable_regex(r['symptom_regex'])}. How to diagnose: {r['diagnose']}. How to fix: {r['fix']}. "
+                f"Guide: {r['doc']}. Applies to: {r['applies_to']}.")
+        out.append(one(rel, f"Troubleshooting: {r['title']}", re.sub(r"\s+", " ", text), "troubleshooting"))
+    return out
+
+
 def build_chunks() -> list:
     chunks = []
     for rel in GUIDES:
         p = ROOT / rel
         if p.is_file():
             chunks.extend(markdown_chunks(rel, p.read_text(encoding="utf-8", errors="replace")))
-    chunks += workflow_chunks() + tool_chunks() + settings_chunks() + cli_chunks() + help_chunks() + signature_chunks() + exit_chunks() + profile_chunks() + status_chunks()
+    chunks += workflow_chunks() + tool_chunks() + support_tool_chunks() + settings_chunks() + cli_chunks() + help_chunks() + signature_chunks() + exit_chunks() + profile_chunks() + status_chunks() + troubleshooting_chunks()
     for i, c in enumerate(chunks):
         c["id"] = i
     return chunks

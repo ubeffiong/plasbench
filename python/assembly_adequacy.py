@@ -76,9 +76,9 @@ def fasta_stats(path):
     return lengths, (100.0 * gc / acgt if acgt else 0.0)
 
 
-def _read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+_read_tsv = tsv_reader(comments=False)
 
 
 def _int(value):
@@ -175,6 +175,8 @@ def cmd_sample(args):
 
 def cmd_merge(args):
     rows = []
+    if not os.path.isdir(args.data_dir):
+        raise SystemExit(f"ERROR: data folder {args.data_dir} does not exist")
     for name in sorted(os.listdir(args.data_dir)):
         d = os.path.join(args.data_dir, name)
         if not os.path.isdir(d):

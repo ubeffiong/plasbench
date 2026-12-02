@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # release.yml runs this whole workflow on the tagged commit before anything is published.
+  workflow_call:
 
 # A new push to a pull request cancels that PR's older run (its result is thrown away anyway). Runs on main are never cancelled: release
 # verification reads the check runs of main's merge commits, so every push to main must run to the end.
@@ -21,6 +23,27 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0   # the commit-attribution rule reads every commit of the pull request
+      # Repository rule (CONTRIBUTING.md): no AI assistant is listed as an author or co-author.
+      - name: commit attribution
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 .githooks/ai_attribution.py check "$BASE" "$HEAD"
+      # These pyflakes findings fail the build: undefined names, syntax errors, a dictionary key given twice with different values (the later one silently wins) and a
+      # name or import redefined before use. Unused imports and variables (about 110 today) are reported in pyflakes.txt and not gated yet.
+      - name: python lint (undefined names, syntax, repeated keys, redefinitions)
+        run: |
+          python3 -m pip install --quiet pyflakes==3.2.0
+          python3 -m pyflakes python plasbench > pyflakes.txt 2>&1 || true
+          if grep -E "undefined name|syntax error|invalid syntax|repeated with different values|redefinition of unused" pyflakes.txt; then exit 1; fi
+      # Type checking of the modules that decide a score or a ranking and the shared table readers (docs/ARCHITECTURE.md). The list grows as modules are annotated.
+      - name: type check (scoring and ranking modules)
+        run: |
+          python3 -m pip install --quiet mypy==1.11.2
+          python3 -m mypy --ignore-missing-imports --follow-imports=silent --python-version 3.9 python/matching.py python/resampling.py python/score_plasmids.py python/score_bins.py python/plasbench_common.py python/repeat_resolution.py python/headline_design.py python/run_inputs.py python/decision_summary.py python/validate_outputs.py python/truth_provenance.py python/rank_sensitivity.py python/tool_complementarity.py python/table_contracts.py python/leaderboard_split.py python/disk_usage_record.py python/panel_cards.py python/registration_bundle.py python/make_sbom.py python/report_fig_decision.py
       # shellcheck from the runner's package manager: ludeeus/action-shellcheck's
       # release download returns a non-archive on the current runner image, so
       # the job failed before any check ran.
@@ -30,7 +53,9 @@ jobs:
           sudo apt-get install -y -qq shellcheck
           shellcheck --version
           # Gate on warnings and errors; info/style notes are reported, not fatal.
-          find scripts adapters env test -type f -name '*.sh' -print0 | xargs -0 shellcheck -S warning
+          find scripts adapters env test config recipes tools.d -type f -name '*.sh' -print0 | xargs -0 shellcheck -S warning
+          # The top-level installers (galaxy/ and workflows/ hold no shell files). audit/scripts/*.sh is left out: wsl_suite.sh has an SC1010 warning.
+          shellcheck -S warning install.sh update.sh
   # The Python-version-specific checks that are not the test suite: install, bytecode compile, demo, build and twine on every supported interpreter.
   checks:
     name: checks (${{ matrix.python-version }})
@@ -66,6 +91,15 @@ jobs:
     env:
       PB_SHARDS: 5
       PB_SHARD: ${{ matrix.shard }}
+      # A test that cannot run here prints SKIP and exits 0, which used to hide a missing tool; now any skip fails the shard (test/run_tests.sh).
+      # The ubuntu-24.04 image already has node, Google Chrome and docker, minimap2 is installed below, and the shards build results_demo themselves.
+      # The exception list is the skips that are expected on every CI machine: the PlasEval cross-check (needs an external checkout), the opt-in
+      # real-browser checks (PLASBENCH_BROWSER_TESTS, Playwright), the WSL-only /mnt/c check, the console-question check where no conda lets `plasbench check`
+      # ask, and the tag/branch clone that the static test server cannot serve.
+      # The real-container test builds its own small image, so one Python version is enough (it reports "n/a" on the others, never a skip).
+      PLASBENCH_E2E_DOCKER: ${{ matrix.python-version == '3.11' && '1' || '0' }}
+      REQUIRE_NO_SKIPS: 1
+      REQUIRE_NO_SKIPS_EXCEPT: 'PLASEVAL_SRC|PLASBENCH_BROWSER_TESTS|playwright is not installed|no /mnt/c here|asked no question here|git tag/branch ref'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0

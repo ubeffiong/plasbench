@@ -13,9 +13,9 @@ import json
 from pathlib import Path
 
 
-def rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+rows = tsv_reader()
 
 
 def write(path, fields, data):

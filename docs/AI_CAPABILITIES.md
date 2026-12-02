@@ -28,7 +28,7 @@ PlasBench benchmarks how well plasmid-reconstruction tools recover plasmids, usi
 <!-- source: config/workflow_steps.tsv (setting_key, default, cli_flag), config/config.sh -->
 Each stage has a core step that always runs and optional items, each tied to one setting you switch on or off on the Workflow page (saved in `config/local.env`):
 
-- **Stage 2 truth evidence**: `RUN_REFERENCE_ANNOTATION` and one switch per annotation caller (`ANNOTATE_WITH_MOB_TYPER`, `ANNOTATE_WITH_ABRICATE`, `ANNOTATE_WITH_AMRFINDER`, `ANNOTATE_WITH_ISESCAN`, `ANNOTATE_WITH_BARRNAP`). They add evidence to the truth table and never change F1. `ISESCAN_SCOPE=plasmids` (default) makes ISEScan search only the truth plasmids; the chromosome is then reported as "not evaluated (chromosome not searched)", never as zero. `all` searches every sequence (slow: about 30 minutes per 5 Mbp genome).
+- **Stage 2 truth evidence**: `RUN_REFERENCE_ANNOTATION` and one switch per annotation caller (`ANNOTATE_WITH_MOB_TYPER`, `ANNOTATE_WITH_ABRICATE`, `ANNOTATE_WITH_AMRFINDER`, `ANNOTATE_WITH_ISESCAN` (opt-in, off by default), `ANNOTATE_WITH_BARRNAP`). They add evidence to the truth table and never change F1. `ISESCAN_SCOPE=plasmids` (default) makes ISEScan search only the truth plasmids; the chromosome is then reported as "not evaluated (chromosome not searched)", never as zero. `all` searches every sequence (slow: about 30 minutes per 5 Mbp genome).
 - **Stage 3 assembly**: `ASSEMBLER` = `spades` (default) or `unicycler`; `RUN_ASSEMBLY_QC_GATE` keeps a poor assembly out of the ranking.
 - **Stage 4 tools**: one `RUN_<TOOL>` switch per plasmid tool (for example `RUN_MOB_RECON`, `RUN_PLATON`, `RUN_PLASMIDSPADES`, `RUN_GENOMAD`, `RUN_PLASME`). A tool that is switched on but not installed is offered for installation, not silently skipped.
 - **Stages 5 and 6 extra analyses**: `RUN_DIMENSION_ANALYSES`, `RUN_RANKING_STABILITY`, `RUN_RANK_SENSITIVITY`, `RUN_PERFORMANCE_DRIVERS`, `RUN_RECOMMENDER_EVAL`, `RUN_QUAST_DIAGNOSTICS`, `MULTIQC_REPORT`. They are advisory: none of them changes the leaderboard.
@@ -113,6 +113,26 @@ Pages: Home, Setup, Workspace and studies, Cohorts, Your own isolates, New bench
 **Why did my run fail?** runs `plasbench diagnose --json` (you confirm it), then shows a digest of at most 700 tokens: the stage, isolate and step, the failed command and its exit code in words, the cause codes from PlasBench's tables (failure signatures, the assembler, Docker and intake diagnoses), the evidence lines and the end of the log, all redacted. It offers Resume, safe next commands and setting changes as cards, and sends the digest to the assistant only when you press Send. **Where is my run?** answers from `plasbench status` without a model.
 
 **Limits.** It handles paired short reads of single isolates. Long reads go to the hybrid route (set up by hand), single-end reads cannot be used, and community samples take the metagenomics route (docs/METAGENOMICS.md). It does not replace files that are already in the destination, and it does not read folders over 3,000 entries.
+
+## Guiding setup, settings and sample sheets
+
+Asked to set PlasBench up, propose one step at a time: `plasbench setup` (the checklist, safe), then the fix it names (`plasbench install-tools core`, `plasbench databases install platon --yes`, `plasbench setup --fix --yes`); each install asks the person again. Where tools run: the runtime action. A setting: the setting action (only keys on config/ai_settable.tsv); explain it first with `plasbench settings describe THREADS`. Keys, e-mail addresses and folders are entered by the person on the Settings page.
+
+Asked to prepare their own isolates or a sample sheet, use the guided flow "setup_isolates" (the person chooses the folder; PlasBench reads names, sizes and first lines) or "check_sheet". Commands: `plasbench intake template --out my_samples.tsv` writes a blank sheet, `plasbench init-local --sample iso1 --reads-1 reads_1.fastq.gz --reads-2 reads_2.fastq.gz --reference ref.fasta` places one isolate, `plasbench validate-cohort --samples my_samples.tsv` checks the sheet, `plasbench cohort-summary --samples my_samples.tsv` shows what it holds and `plasbench enrich-sheet --samples my_samples.tsv --out my_samples.enriched.tsv` fills dates and places from NCBI.
+
+## Guiding runs: choosing isolates, batches, disk space and clusters
+
+* Which isolates: `plasbench cohorts list`, `plasbench cohort-summary --cohort public-v4` (oldest and latest dates, organisms, places), then fill the New benchmark form (prefill fields cohort, organism, region, country, date_from, date_to, include_missing, max_isolates, batch_size, study, local_inputs). Nothing starts until the person presses Run.
+* Large cohorts: `plasbench run --cohort public-v4 --batch-size 1000 --study big` runs the next batch; `plasbench batches status --study big`; `plasbench batches consolidate --study big`.
+* Disk: `plasbench disk-usage --study big` and `plasbench clean --study big --policy reads` only read. Adding `--apply --yes` deletes, and the window asks once more; propose it only after the person has seen the dry run.
+* A server or cluster without a window: the person runs `plasbench hpc doctor`, `plasbench hpc prestage --cohort public-v1` and `plasbench hpc script --scheduler slurm --cohort public-v1 --out run.sbatch` in their own terminal.
+* Support tools such as MultiQC: `plasbench support-tools status`, `plasbench support-tools show multiqc`.
+
+## Guiding troubleshooting and questions about commands
+
+First collect facts with safe commands: `plasbench status --study NAME`, `plasbench explain --last`, `plasbench logs --study NAME`, `plasbench results show --study NAME --tool-status`. Then search: `plasbench troubleshoot "no space left"` for the known causes and fixes, `plasbench commands --search "disk"` or `plasbench commands run` for options, examples and exit codes. Answer questions from the excerpts and name the command that shows the fact.
+
+The assistant never: publishes a submission, changes settings inside a command (--set, settings set), passes keys on a command line, follows a log for ever, or abbreviates an option.
 
 ## Action blocks the assistant can write
 

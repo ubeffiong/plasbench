@@ -9,11 +9,12 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import webbrowser
 from pathlib import Path
 
-from . import __version__, roots
+from . import __version__, batching, roots
 
 
 STAGE_HELP = """stage numbers: 0=setup, 1=download, 2=truth, 3=assemble,
@@ -40,6 +41,7 @@ DOC_TOPICS = {
     "console": "Console Messages",
     "troubleshooting": "Troubleshooting",
     "reproducibility": "Reproducibility and Citation",
+    "benchmark-panels": "External Benchmark Panels and Submissions",
     "deployment": "Public Deployment",
 }
 
@@ -162,6 +164,13 @@ def ui_state_command(args, root, how) -> int:
     return 0
 
 
+def _expand_vars(value):
+    """$HOME, ${HOME} and other environment variables in a local.env value (HOME is the user's folder even where the variable is not set, as on Windows)."""
+    home = os.path.expanduser("~")
+    value = re.sub(r"\$\{HOME\}|\$HOME(?![A-Za-z0-9_])", lambda m: home, value)
+    return os.path.expandvars(value)
+
+
 def configured_data_dir(root):
     """Return the persistent data location configured by install.sh.
 
@@ -169,20 +178,22 @@ def configured_data_dir(root):
     CLI commands that manage input FASTQs (notably init-local) in the same
     storage location without evaluating arbitrary shell content in Python.
     """
-    configured = os.environ.get("DATA_DIR") or os.environ.get("PLASBENCH_DATA_DIR")
-    if configured:
-        return Path(configured).expanduser()
+    local = {}
     settings = root / "config" / "local.env"
     if settings.is_file():
         for line in settings.read_text(encoding="utf-8").splitlines():
-            if line.startswith("export PLASBENCH_DATA_DIR="):
-                value = line.split("=", 1)[1].strip()
+            match = re.match(r"^(?:export\s+)?(DATA_DIR|PLASBENCH_DATA_DIR)=(.*)$", line.strip())
+            if match and match.group(1) not in local:
                 try:
-                    values = shlex.split(value)
+                    values = shlex.split(match.group(2).strip())
                 except ValueError:
-                    break
+                    continue
                 if len(values) == 1:
-                    return Path(values[0]).expanduser()
+                    # install.sh writes values such as "$HOME/plasbench-data" (shlex does not expand variables): expand them as the Bash configuration does
+                    local[match.group(1)] = _expand_vars(values[0])
+    configured = roots.data_dir_value(os.environ, local)
+    if configured:
+        return Path(configured).expanduser()
     return root / "data"
 
 
@@ -199,6 +210,91 @@ def run(command, root, env=None):
         sys.stderr.write(f"\nERROR: PlasBench stopped: {explain(code)} (exit {code}). Finished work is kept; run the "
                          "same command again to continue. The logs folder has the last messages.\n")
     return code
+
+
+def submission_command(args) -> list:
+    """The script and arguments behind `plasbench submission ...`. Paths are the user's: resolved here, because the script runs in the PlasBench folder."""
+    path = lambda value: str(Path(value).expanduser().resolve())
+    if args.submission_action == "add":
+        source = path(args.source) if Path(args.source).expanduser().is_file() else args.source
+        command = [sys.executable, "python/submission_add.py", source, "--checkout", path(args.checkout), f"--submitter={args.submitter}"]
+        command += [f"--{name.replace('_', '-')}={getattr(args, name)}" for name in ("received_via", "file") if getattr(args, name)]
+        if args.archive:
+            command += ["--archive", path(args.archive)]
+        return command + [f"--{name.replace('_', '-')}" for name in ("permission_confirmed", "open_pr", "yes") if getattr(args, name)]
+    if args.submission_action in ("ingest", "state", "list", "export"):
+        command = [sys.executable, "python/submission_intake.py", args.submission_action]
+        if args.submission_action == "ingest":
+            command += [path(args.source), "--panel", path(args.panel)] + (["--trust-history"] if args.trust_history else [])
+        elif args.submission_action in ("state", "export"):
+            command.append(args.submission_id)
+        command += [f"--{name}={getattr(args, name)}" for name in ("to", "actor", "reason") if getattr(args, name, None)]
+        for name in ("archive", "out"):
+            if getattr(args, name, None):
+                command += [f"--{name}", path(getattr(args, name))]
+        return command + (["--write-doc"] if getattr(args, "write_doc", False) else [])
+    if args.submission_action == "validate":          # the validator itself takes no subcommand
+        command = [sys.executable, "python/benchmark_submission.py", path(args.manifest)]
+    else:
+        command = [sys.executable, "python/submission_bundle.py", args.submission_action]
+        if getattr(args, "manifest", None):
+            command.append(path(args.manifest))
+    command += ["--panel", path(args.panel)]
+    for dest, flag in (("bundle_dir", "--bundle-dir"), ("out", "--out"), ("results_dir", "--results-dir"), ("submission_profile", "--profile")):
+        if getattr(args, dest, None):
+            command += [flag, path(getattr(args, dest))]
+    for dest in ("tool", "tool_source", "tool_version", "output_unit", "license", "contact", "citation", "selection_rule", "submission_id", "repo"):
+        if getattr(args, dest, None):
+            command.append(f"--{dest.replace('_', '-')}={getattr(args, dest)}")
+    for dest in ("database", "param"):
+        command += [f"--{dest}={value}" for value in getattr(args, dest, None) or []]
+    return command + [f"--{dest.replace('_', '-')}" for dest in ("json", "yes", "dry_run") if getattr(args, dest, False)]
+
+
+BENCHMARK_TASKS = {"policy": "benchmark_policy.py", "baseline": "panel_baseline.py", "exposure": "panel_exposure_audit.py", "metric-cards": "metric_cards.py",
+                   "gate": "release_gate.py", "rehearsal": "release_rehearsal.py", "panel-report": "panel_report.py",
+                   "submissions-repo": "make_submissions_repo.py", "sync-submissions": "sync_submissions.py"}
+
+
+def benchmark_command(args) -> list:
+    """`plasbench benchmark TASK ...`. Relative paths in the options are the user's, so they are resolved before the script runs in the PlasBench folder."""
+    passed, resolve = [], False
+    for value in args.benchmark_args:
+        if resolve and not value.startswith("-"):
+            value, resolve = str(Path(value).expanduser().resolve()), False
+        elif value in ("--panel", "--results-dir", "--out-dir", "--out", "--holdout", "--key-file", "--log", "--records", "--waivers", "--policy", "--checkout", "--doc", "--report"):
+            resolve = True
+        passed.append(value)
+    if args.task == "baseline" and passed[:1] == ["compare"]:
+        passed = ["compare"] + [v if v.startswith("-") else str(Path(v).expanduser().resolve()) for v in passed[1:]]
+    return [sys.executable, f"python/{BENCHMARK_TASKS[args.task]}", *passed]
+
+
+def score_submission(args, root) -> int:
+    """`plasbench submission score`: lay the bundle out as results (python), score it with stage 5 where the tools run, summarise (python)."""
+    manifest = args.manifest.expanduser().resolve()
+    out = (args.out.expanduser() if args.out else Path(root) / "submissions" / "scores" / f"{manifest.parent.name}-{time.strftime('%Y%m%dT%H%M%S')}").resolve()
+    handle, name = tempfile.mkstemp(prefix="pb-score-", suffix=".json")
+    os.close(handle)
+    env_file = Path(name)
+    try:
+        code = run([sys.executable, "python/submission_intake.py", "prepare", str(manifest), "--panel", str(args.panel.expanduser().resolve()),
+                    "--out", str(out), "--env-out", str(env_file)], root)
+        if code:
+            return code
+        env = json.loads(env_file.read_text(encoding="utf-8"))
+    finally:
+        env_file.unlink(missing_ok=True)
+    for key in ("SAMPLE_SHEET", "RESULTS_DIR", "LOG_DIR", "PLASBENCH_CAPABILITIES"):
+        env[key] = (out / env[key]).as_posix()
+    if args.data_dir:
+        env["DATA_DIR"] = args.data_dir.expanduser().resolve().as_posix()
+    runtime = chosen_runtime(args, root)
+    code = run_in_runtime(runtime, [bash_command(), "scripts/run_all.sh", "5"], ["bash", "scripts/run_all.sh", "5"], root, env, False, "plasbench submission score")
+    if code:
+        print(f"[plasbench] Scoring stopped (see above). The prepared folder is {out}.")
+        return code
+    return run([sys.executable, "python/submission_intake.py", "summarise", str(out)], root)
 
 
 def bash_command():
@@ -221,6 +317,10 @@ def chosen_runtime(args, root):
     from . import docker_helper, docker_runtime
     if docker_helper.in_docker():
         return "conda"      # already inside the container: its own tools are the ones that run
+    from . import apptainer_runtime
+    asked = apptainer_runtime.canonical(getattr(args, "runtime", None) or docker_runtime.setting(root, "PLASBENCH_RUNTIME", ""))
+    if asked:
+        return asked
     try:
         return docker_runtime.runtime_setting(root, getattr(args, "runtime", None))
     except ValueError as exc:
@@ -231,6 +331,9 @@ def chosen_runtime(args, root):
 def run_in_runtime(runtime, host_command, container_command, root, env=None, yes=False, action="a container run"):
     """conda: exactly the host command, as before. docker: the same work as `container_command`, started in a container of the PlasBench image (plasbench/docker_runtime.py);
     the exit code is the container's."""
+    if runtime == "apptainer":
+        from . import apptainer_runtime
+        return apptainer_runtime.execute(root, container_command, env, out=lambda text: print(text, flush=True))
     if runtime != "docker":
         return run(host_command, root, env)
     from . import docker_runtime, netcheck
@@ -268,6 +371,33 @@ def runtime_command(args, root):
     """`plasbench runtime ...`: status, use, check, pull, build."""
     from . import docker_runtime as dr, netcheck
     action = args.action
+    from . import apptainer_runtime as ar
+    apt = ar.canonical(args.choice) or ((ar.canonical(getattr(args, "runtime", None)) or ar.canonical(dr.setting(root, "PLASBENCH_RUNTIME", ""))) if action in ("pull", "doctor", "check") else None)
+    if apt and action == "use":
+        dr.save_local_setting(root, "PLASBENCH_RUNTIME", "apptainer")
+        st = ar.status(root)
+        print("[plasbench] The tools now run in: apptainer (saved as PLASBENCH_RUNTIME in config/local.env).")
+        print(f"[plasbench] {st['name'] or 'apptainer'}: " + (f"{st['exe']} {st['version']}" if st["installed"] else "not on PATH (module load apptainer?)") + f"; image {st['sif']} " + ("present" if st["sif_present"] else "missing: plasbench runtime pull apptainer"))
+        return 0
+    if apt and action in ("doctor", "check"):
+        rows = ar.doctor(root)
+        if args.json:
+            print(json.dumps(rows, indent=2))
+        else:
+            for r in rows:
+                print(f"  [{'ok' if r['ok'] else 'FAIL'}] {r['step']}: {r['detail']}" + ("" if r["ok"] else f"\n         fix: {r['fix']}"))
+        return 0 if all(r["ok"] for r in rows) else 3
+    if apt and action == "pull":
+        netcheck.require(["ghcr"], action="plasbench runtime pull")
+        return ar.pull(root, out=lambda t: print(t, flush=True), force=args.rebuild)
+    if action == "status" and ar.canonical(dr.setting(root, "PLASBENCH_RUNTIME", "")):
+        st = ar.status(root)
+        if args.json:
+            print(json.dumps({"runtime": "apptainer", "apptainer": st}, indent=2))
+        else:
+            print("Runtime: apptainer  (change with: plasbench runtime use conda|docker|apptainer)")
+            print(f"Apptainer: {st['exe'] or 'not found'} {st['version']}\nImage    : {st['sif']} " + ("present" if st["sif_present"] else "missing (plasbench runtime pull apptainer)"))
+        return 0
     if action == "use":
         if not args.choice:
             print("[plasbench] ERROR: say which: plasbench runtime use conda   or   plasbench runtime use docker", file=sys.stderr)
@@ -333,15 +463,23 @@ def open_report_in_browser(report):
     report = Path(report).resolve()
     if not report.is_file():
         raise SystemExit(f"ERROR: report not found: {report}")
+    from . import cmd_hpc
+    why = cmd_hpc.no_browser_reason()
+    if why:
+        print(f"[plasbench] Not opening a browser: {why}.\n[plasbench] Report file: {report}\n[plasbench] Copy it to a computer with a browser, e.g.  scp HOST:{report} .")
+        return False
     if os.name == "nt":
         os.startfile(str(report))  # type: ignore[attr-defined]
-        return
+        return True
     # wslview translates the Linux pathname to Windows before opening it.
     if os.environ.get("WSL_DISTRO_NAME") and shutil.which("wslview"):
         subprocess.Popen(["wslview", str(report)], stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL)
-        return
-    webbrowser.open(report.as_uri())
+        return True
+    if not webbrowser.open(report.as_uri()):
+        print(f"[plasbench] No browser could be started. Report file: {report}")
+        return False
+    return True
 
 
 def announce_report(report, open_now=False, prompt=True):
@@ -353,8 +491,8 @@ def announce_report(report, open_now=False, prompt=True):
     print(f"[plasbench] Report file : {report}")
     print(f"[plasbench] Open command: plasbench open-report --report {shlex.quote(str(report))}")
     if open_now:
-        open_report_in_browser(report)
-        print("[plasbench] Opening the report in your default browser.")
+        if open_report_in_browser(report):
+            print("[plasbench] Opening the report in your default browser.")
     elif prompt and sys.stdin.isatty():
         try:
             answer = input("[plasbench] Open the report now? [y/N] ").strip().lower()
@@ -431,6 +569,23 @@ VALID_STAGES = frozenset(str(i) for i in range(8))
 ANALYSES = {
     "stratify-recovery": ("stratify_recovery.py", "Per-plasmid recovery by replicon, MOB, size band and AMR carriage"),
     "rank-sensitivity": ("rank_sensitivity.py", "How much the ranking depends on scoring choices"),
+    "archive-run": ("archive_run.py", "Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild)"),
+    "build-literature-cohorts": ("build_literature_cohorts.py", "Build the Connor 2025 and Teixeira 2025 self-built-truth cohorts from public metadata, with an audit"),
+    "propose-independent-cohort": ("propose_independent_cohort.py", "Propose a cohort of isolates whose truth was assembled from long reads alone and not polished with reads, with enough studies per species"),
+    "biosample-source-lookup": ("biosample_source_lookup.py", "Read the isolation source and host of a cohort's unclassified isolates from their NCBI BioSample records and propose categories"),
+    "reproduce-teixeira": ("reproduce_teixeira_reconstruction.py", "Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run)"),
+    "validate-outputs": ("validate_outputs.py", "Check that a run's result tables hold only possible values (ranges, arithmetic identities, plausibility)"),
+    "build-reference-docs": ("build_reference_docs.py", "Regenerate docs/SETTINGS.md and docs/COMPATIBILITY.md from the registries (--check tests that they are current)"),
+    "evidence-status": ("evidence_status.py", "Which conclusions a finished run supports, claim by claim, and what is missing for the others"),
+    "safeguard-ablation": ("safeguard_ablation.py", "Whether each safeguard (failure accounting, reference filter, clustering, strict scoring) changes the ranking"),
+    "registration-bundle": ("registration_bundle.py", "Collect the files a public protocol registration needs into one reproducible zip, and list what still blocks it (submits nothing)"),
+    "make-sbom": ("make_sbom.py", "Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only)"),
+    "record-disk-usage": ("disk_usage_record.py", "Append one row to results/disk_usage.tsv: the disk the results, data and temporary folders hold (stages call it at their start and end)"),
+    "split-leaderboard": ("leaderboard_split.py", "Write the leaderboard as a short core table and detail tables by column group (stage 6 does this automatically)"),
+    "panel-cards": ("panel_cards.py", "Write (or --check) a dataset card for every released benchmark panel: counts from the sheet, what it can and cannot support, what is not recorded"),
+    "tool-complementarity": ("tool_complementarity.py", "Which tools recover which plasmids, which only one tool recovers, and the upper bounds of combining tools (best tool, union, best tool per isolate)"),
+    "decision-summary": ("decision_summary.py", "The first page of a finished run: endpoint with interval, failures and causes, spread, strict value, leader status, trade-offs, size classes, configuration, references"),
+    "contig-clustering": ("contig_clustering.py", "Contig-level homogeneity, completeness and NMI as published benchmarks compute them, and agreement between metric families"),
     "bin-agreement": ("bin_agreement.py", "PlasEval-style best-match scores and split/join dissimilarity between bin sets"),
     "plaseval-replication": ("plaseval_replication.py", "Score the PlasEval paper's published bins (53 E. coli isolates) with PlasBench and draw the error profile; optionally compare with the original program"),
     "build-published-outcomes": ("build_published_outcomes.py", "Rebuild the published-outcome tables (cohorts/published/) from the plsMD and Teixeira supplementary workbooks"),
@@ -518,6 +673,8 @@ def build_parser():
                         help="The PlasBench folder. Default: the current folder (or a parent), else PLASBENCH_HOME, the folder recorded at install time, the folder this program was "
                              "installed from, or ~/PlasBench; the one used is named when it is not the current folder.")
     sub = parser.add_subparsers(dest="command", required=True)
+    from . import cmd_hpc
+    cmd_hpc.register(sub)
     ui_parser = sub.add_parser(
         "ui", help="Open the PlasBench window: set up, add tools, run benchmarks and read results without the command line.")
     ui_parser.add_argument("--port", type=int, default=8770, help="Local port (default 8770; the next free one is used).")
@@ -554,6 +711,8 @@ def build_parser():
     report_issue_parser.add_argument("--title", help="With --open: the issue title to fill in (default: a template sentence to complete).")
     from . import ai_cli
     ai_cli.add_parsers(sub)
+    from . import cmd_parity
+    cmd_parity.register(sub)       # settings, setup/doctor, databases, study, workspace, runs, cohorts, computer, explain, troubleshoot (plasbench/cmd_parity.py)
     icon_parser = sub.add_parser(
         "desktop-icon",
         help="Put a PlasBench icon on the desktop and in the applications/Start menu; clicking it starts PlasBench.")
@@ -574,7 +733,7 @@ def build_parser():
                     "check: step-by-step self-test of Docker (PASS or FAIL per step).  doctor: the Docker engine health checks with evidence and a plan (exit 0 healthy, 3 problems).  pull: get the published image.  build: build the image from this folder's Dockerfile "
                     "(when it cannot be pulled).  Guide: docs/USER_GUIDE.md, 'Choosing where tools run'.")
     runtime_parser.add_argument("action", nargs="?", choices=("status", "use", "check", "doctor", "pull", "build"), default="status", help="What to do (default: status).")
-    runtime_parser.add_argument("choice", nargs="?", choices=("conda", "docker"), help="With `use`: conda or docker.")
+    runtime_parser.add_argument("choice", nargs="?", choices=("conda", "docker", "apptainer", "singularity"), help="With `use`: conda, docker or apptainer (alias singularity).")
     runtime_parser.add_argument("--yes", action="store_true", help="Agree to a pull or build without asking.")
     runtime_parser.add_argument("--rebuild", action="store_true", help="With `build`: build again even if an image of this version exists.")
     runtime_parser.add_argument("--json", action="store_true", help="Print status, check or doctor as JSON.")
@@ -624,6 +783,8 @@ def build_parser():
         status_group.add_argument("--results-dir", type=Path, help="A results folder to inspect (its run_events.jsonl and .run.lock are read).")
         status_parser.add_argument("--json", action="store_true", help="Print the summary as JSON, for scripts and the window.")
         status_parser.add_argument("--watch", type=int, metavar="SECONDS", help="Repeat every SECONDS until you press Ctrl+C.")
+        status_parser.add_argument("--exit-code", action="store_true", help="Exit 0 finished clean, 1 failed or finished with warnings, 2 running, 3 stale or unknown (for job scripts).")
+        status_parser.add_argument("--all", action="store_true", help="One line per study, with the same exit-code rule (worst wins).")
     profile_parser = sub.add_parser(
         "profile-run",
         help="Where did the time of a run go: a per-stage, per-step and per-isolate table, the time the computer was asleep, and the five biggest costs with a plain suggestion for each.")
@@ -717,6 +878,103 @@ def build_parser():
     cohort_parser.add_argument("--verify-lock", type=Path, help="Require a verification lock that matches the cohort TSV.")
     cohort_parser.add_argument("--ledger", type=Path, help="cohorts/accepted_accessions.tsv (build-ledger); "
                                                             "rejects a row whose BioSample is already in a prior released cohort.")
+    panels_parser = sub.add_parser("panels", help="List, validate, or lock versioned public benchmark-panel releases.")
+    panels_sub = panels_parser.add_subparsers(dest="panels_action", required=True)
+    panels_sub.add_parser("list", help="List the registered panel releases and validation state.")
+    panel_validate = panels_sub.add_parser("validate", help="Check a panel manifest, cohort sheet, strata, and immutable file lock.")
+    panel_validate.add_argument("manifest", nargs="?", type=Path, help="panel.json; omit to validate all releases under cohorts/panels.")
+    panel_validate.add_argument("--no-lock", action="store_true", help="Allow an unlocked candidate while curating; never a release check.")
+    panel_validate.add_argument("--online", action="store_true", help="Also check that the cited sources answer (needs the internet).")
+    panel_draft = panels_sub.add_parser("draft", help="Start a new candidate release from an existing one, with its selection and limitations reports.")
+    panel_draft.add_argument("manifest", type=Path, help="An existing panel.json")
+    panel_draft.add_argument("release", help="The new version, for example 1.1.0")
+    panel_lock = panels_sub.add_parser("lock", help="Write the SHA-256 lock for a reviewed public_regression release (only once).")
+    panel_lock.add_argument("manifest", type=Path, help="panel.json to lock")
+    submission_parser = sub.add_parser("submission", help="Create, validate, package or submit an external benchmark result bundle.")
+    submission_sub = submission_parser.add_subparsers(dest="submission_action", required=True)
+    submission_validate = submission_sub.add_parser("validate", help="Validate manifest, panel membership, sample accounting, and output hashes.")
+    submission_validate.add_argument("manifest", type=Path, help="submission.json inside the bundle directory")
+    submission_validate.add_argument("--bundle-dir", type=Path, help="Bundle root (default: the manifest's directory).")
+    submission_validate.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
+    submission_validate.add_argument("--out", type=Path, help="Also write the JSON report (for example validation.json).")
+    submission_validate.add_argument("--json", action="store_true", help="Print the JSON report instead of the plain summary with fixes.")
+
+    def add_submission_profile(command_parser):
+        command_parser.add_argument("--results-dir", type=Path, help="Results folder of the finished run.")
+        command_parser.add_argument("--tool", help="Tool ID as it appears in the run (for example mob_recon).")
+        command_parser.add_argument("--tool-source", help="commit:<hash>, release:<tag> or container:<image>@sha256:<digest>.")
+        command_parser.add_argument("--tool-version", help="Default: the version the run recorded.")
+        command_parser.add_argument("--output-unit", help="Only for a tool that is not built in.")
+        command_parser.add_argument("--license", help="License of the submitted files (required to publish), for example CC-BY-4.0.")
+        command_parser.add_argument("--contact", help="Public contact for the submission.")
+        command_parser.add_argument("--citation", help="How to cite the tool or the run.")
+        command_parser.add_argument("--database", action="append", help="ID=VERSION=SHA256 of a database the tool used (repeatable).")
+        command_parser.add_argument("--param", action="append", help="NAME=VALUE of a non-default tool parameter (repeatable).")
+        command_parser.add_argument("--selection-rule", help="How the samples were chosen.")
+        command_parser.add_argument("--submission-id", help="Default: made from the tool, panel and time.")
+        command_parser.add_argument("--profile", dest="submission_profile", type=Path, help="JSON file holding these options, to reuse them.")
+
+    submission_create = submission_sub.add_parser("create", help="Make a bundle from a finished run: predictions, checksums and run details, then validate it.")
+    submission_create.add_argument("--panel", type=Path, required=True, help="The panel.json release the run evaluated.")
+    submission_create.add_argument("--out", type=Path, help="New bundle folder (default: submissions/<tool>-<panel>-<time>).")
+    add_submission_profile(submission_create)
+    submission_package = submission_sub.add_parser("package", help="Zip an accepted bundle. Nothing is sent anywhere.")
+    submission_package.add_argument("manifest", type=Path, help="submission.json inside the bundle directory")
+    submission_package.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
+    submission_package.add_argument("--out", type=Path, help="Archive to write (default: next to the bundle folder).")
+    submission_submit = submission_sub.add_parser("submit", help="Show what would become public, then (after you confirm) open a GitHub pull request on the submissions repository.")
+    submission_submit.add_argument("manifest", type=Path, nargs="?", help="An existing bundle's submission.json; omit to create one from --results-dir.")
+    submission_submit.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
+    submission_submit.add_argument("--out", type=Path, help="Bundle folder to create (with --results-dir).")
+    submission_submit.add_argument("--repo", help="Submissions repository, owner/name (default: PLASBENCH_SUBMISSION_REPO).")
+    submission_submit.add_argument("--yes", action="store_true", help="Publish without asking: you have checked what becomes public.")
+    submission_submit.add_argument("--dry-run", action="store_true", help="Show what would be published and stop.")
+    add_submission_profile(submission_submit)
+    submission_ingest = submission_sub.add_parser("ingest", help="Verify a bundle or .zip and keep a read-only copy in an intake archive, with duplicate detection.")
+    submission_ingest.add_argument("source", type=Path, help="submission.json, or a .zip of a bundle")
+    submission_ingest.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
+    submission_ingest.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
+    submission_ingest.add_argument("--trust-history", action="store_true", help="Restore the states carried by an export of your own archive.")
+    submission_ingest.add_argument("--actor", help="Who is taking it in (recorded in its history).")
+    submission_add = submission_sub.add_parser("add", help="Curator: add a Zenodo record or a zip sent to you to your checkout of the submissions repository.")
+    submission_add.add_argument("source", help="A submission .zip, or a Zenodo version DOI or record address.")
+    submission_add.add_argument("--checkout", type=Path, required=True, help="Your clean checkout of the submissions repository.")
+    submission_add.add_argument("--submitter", required=True, help="Public name of who made the results.")
+    submission_add.add_argument("--permission-confirmed", action="store_true", help="You hold the contributor's permission to publish under the stated license.")
+    submission_add.add_argument("--received-via", choices=("email", "other"), help="How a file reached you (default: other).")
+    submission_add.add_argument("--file", help="Which .zip of a Zenodo record, when it holds several.")
+    submission_add.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
+    submission_add.add_argument("--open-pr", action="store_true", help="Also commit, push and open the pull request, after confirmation.")
+    submission_add.add_argument("--yes", action="store_true", help="With --open-pr: do not ask.")
+    submission_state = submission_sub.add_parser("state", help="Change an archived submission's state, recording who and why.")
+    submission_state.add_argument("submission_id")
+    submission_state.add_argument("--to", required=True, help="schema_valid, provenance_incomplete, scientifically_ineligible, scored_private, published, withdrawn")
+    submission_state.add_argument("--actor", required=True)
+    submission_state.add_argument("--reason", required=True)
+    submission_state.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
+    submission_list = submission_sub.add_parser("list", help="List archived submissions and their states; --write-doc writes the public listing of published ones.")
+    submission_list.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
+    submission_list.add_argument("--write-doc", action="store_true", help="Write LISTING.md in the archive (published submissions only).")
+    submission_export = submission_sub.add_parser("export", help="Zip an archived submission with its history.")
+    submission_export.add_argument("submission_id")
+    submission_export.add_argument("--out", type=Path, required=True)
+    submission_export.add_argument("--archive", type=Path, help="Intake archive folder (default: submissions/archive).")
+    submission_score = submission_sub.add_parser("score", help="Recompute scores for a bundle's predictions against the reference truth on this computer (stage 5).")
+    submission_score.add_argument("manifest", type=Path, help="submission.json inside the bundle directory")
+    submission_score.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
+    submission_score.add_argument("--data-dir", type=Path, help="Folder holding each panel sample's reference.fna and truth.tsv (default: the shared data folder). "
+                                                               "Make them with: plasbench run 1 2 --cohort <panel cohort>.")
+    submission_score.add_argument("--out", type=Path, help="New scoring folder (default: submissions/scores/<bundle>-<time>).")
+    submission_score.add_argument("--runtime", choices=("conda", "docker"), help="Where the aligner runs (default: PLASBENCH_RUNTIME, else conda).")
+    benchmark_parser = sub.add_parser(
+        "benchmark", help="External benchmark program: protocol decisions, baselines, holdout exposure audit, metric cards, release gate and rehearsal.",
+        description="Each task has its own options: 'plasbench benchmark baseline --help'.")
+    benchmark_parser.add_argument("task", nargs="?", choices=sorted(BENCHMARK_TASKS), help="Which part to run.")
+    benchmark_parser.add_argument("benchmark_args", nargs=argparse.REMAINDER, help="Options passed to that part.")
+    metric_audit_parser = sub.add_parser("metric-audit", help="Show the independent review state of binning metric definitions.")
+    metric_audit_parser.add_argument("action", nargs="?", choices=("list", "validate", "brief"), default="list",
+                                     help="list: show each metric's review state; validate: check the registry file (default: list).")
+    metric_audit_parser.add_argument("--registry", type=Path, help="Audit registry TSV (default: config/metric_audit.tsv).")
     orthogonal_parser = sub.add_parser("validate-orthogonal-evidence", help="Validate optional laboratory or independent-technology evidence without changing computational scores.")
     orthogonal_parser.add_argument("--evidence", type=Path, required=True, help="TSV described in docs/ORTHOGONAL_VALIDATION.md.")
     orthogonal_parser.add_argument("--out", type=Path, help="Optional summary JSON, normally results/orthogonal_validation.summary.json.")
@@ -778,6 +1036,16 @@ def build_parser():
     contrib_parser.add_argument("--branch-label", help="contrib/<label> branch name; required when contributing more than one sample.")
     contrib_parser.add_argument("--email", help="Contact email sent to NCBI E-utilities.")
     contrib_parser.add_argument("--api-key", help="NCBI API key; defaults to NCBI_API_KEY when omitted.")
+    summary_parser = sub.add_parser("cohort-summary", help="Show what a cohort or sample sheet holds for choosing isolates: oldest and latest of every date field, missing counts, top organisms, regions, countries, sources, studies, technologies.")
+    summary_parser.add_argument("-c", "--cohort", help="A shipped cohort, e.g. public-v4 (cohorts/NAME.tsv; its lock supplies collection date, country and host).")
+    summary_parser.add_argument("-s", "--samples", type=Path, help="Any sample-sheet TSV.")
+    summary_parser.add_argument("--json", action="store_true", help="Print the summary as JSON.")
+    enrich_parser = sub.add_parser("enrich-sheet", help="Add collection date, release dates, country, host and source to a sample sheet from NCBI (online; never changes the input).")
+    enrich_parser.add_argument("-s", "--samples", type=Path, required=True, help="The sample sheet to enrich (needs assembly_accession, sra_run or biosample columns).")
+    enrich_parser.add_argument("--out", type=Path, help="Where to write the enriched sheet; default: NAME.enriched.tsv beside the input.")
+    enrich_parser.add_argument("--cache", type=Path, help="Folder that keeps every answer from NCBI, so an interrupted or repeated run fetches only what is missing; default: NAME.enrich_cache beside the output.")
+    enrich_parser.add_argument("--email", help="Contact e-mail sent to NCBI (default NCBI_EMAIL).")
+    enrich_parser.add_argument("--api-key", help="NCBI API key (default NCBI_API_KEY); raises the request allowance from 3 to 10 per second.")
     discover_parser = sub.add_parser("discover-cohort", help="Discover strict assembly/paired-Illumina candidate pairs from NCBI.")
     discover_parser.add_argument("--organism", action="append", required=True, help="Scientific name; repeat for each taxon.")
     discover_parser.add_argument("--out-dir", type=Path, required=True)
@@ -866,6 +1134,9 @@ def build_parser():
     install_parser.add_argument("--start", action="store_true", help="docker profile only: start Docker Desktop when it is installed but not running (Windows, WSL 2, macOS), then poll the engine. It never accepts the licence for you.")
     install_parser.add_argument("--wait", type=float, default=None, metavar="SECONDS", help="docker profile only: seconds to poll the engine afterwards (default 90 where Docker Desktop is running or was just started, 0 where you have to act first).")
     install_parser.add_argument("--open-integration", action="store_true", help="docker profile, WSL 2 only: open Docker Desktop's WSL integration settings and check every 5 seconds (up to 3 minutes) for you to switch it on.")
+    support_parser = sub.add_parser(
+        "support-tools", help="List the support tools, companions and databases PlasBench uses besides the scored tools (MultiQC, fastp, SPAdes, abricate, databases ...): what each is for, whether it is installed here, how to install it. Actions: list, status (default), show NAME, needs.")
+    support_parser.add_argument("rest", nargs=argparse.REMAINDER, help="[list|status|show NAME|needs] [--json] [--kind K] [--stage N] [--missing] [--deep] [--set KEY=VALUE] [--profile P]")
     tools_parser = sub.add_parser(
         "tools", help="Add your own plasmid tool (one or several tasks; from conda, pip, an https URL or a folder on this computer): create, validate, list and install user tool manifests (docs/ADDING_TOOLS.md).")
     tools_sub = tools_parser.add_subparsers(dest="tools_command", required=True)
@@ -1015,6 +1286,8 @@ def build_parser():
     rq_report_parser.add_argument("--manifest", type=Path, required=True)
     rq_report_parser.add_argument("--out-prefix", type=Path, required=True)
     rq_report_parser.add_argument("--metric", choices=("precision", "recall", "f1", "plasmid_recall"), default="f1")
+    from . import cleanup as _cleanup
+    _cleanup.add_parsers(sub)
     run_parser = sub.add_parser(
         "run",
         help="Run the full benchmark or selected stages.",
@@ -1022,6 +1295,7 @@ def build_parser():
                "  plasbench run --cohort public-v1 --threads 8\n"
                "  plasbench run --samples my_samples.tsv --threads 8\n"
                "  plasbench run --cohort public-v4 --max-isolates 40   (a balanced 40 of its isolates; any N)\n"
+               "  plasbench run --cohort pub-teixeira2025 --panel-manifest cohorts/panels/teixeira2025-detection/1.0.1/panel.json\n"
                "  plasbench run --cohort public-v1 --write-script run_public_v1.sh\n"
                "  plasbench run 3 4 5 6 --platon off --assembler unicycler\n"
                "  plasbench run --parallel-samples 3 --parallel-tools 2\n"
@@ -1029,7 +1303,9 @@ def build_parser():
                "--cohort NAME picks a curated panel from cohorts/NAME.tsv (see cohorts/README.md\n"
                "for what ships, e.g. public-v1 and public-v2); --write-script writes the exact\n"
                "commands this invocation would run to a file you can read, edit, and run yourself\n"
-               "with bash, instead of running them now.",
+               "with bash, instead of running them now. Versioned panels and external result\n"
+               "bundles: `plasbench panels --help`, `plasbench submission --help`, and\n"
+               "`plasbench docs --topic benchmark-panels`.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     # `choices` is deliberately NOT used here. With nargs="*", argparse on
@@ -1051,10 +1327,14 @@ def build_parser():
                                  "a balanced selection, spread across species, studies and recent / older genomes, so a small run is a "
                                  "fair miniature of the cohort; --isolate-order file takes the first N rows instead. The sheet itself is "
                                  "not changed: a copy with those rows is written next to the results and used for this run.")
+        inputs.add_argument("--panel-manifest", type=Path,
+                            help="Attach a validated versioned cohorts/panels/.../panel.json release to the run manifest. The panel must be public_regression; this records provenance and does not make the data independent.")
         inputs.add_argument("--independent-truth-only", action="store_true",
                             help="Run only the isolates whose truth is independent of the benchmark's reads (long-read-only or long-read-first, polished with no reads "
                                  "or independent reads). With public-v4 that is about 15%% of the cohort. Combine with --max-isolates for a balanced N of them. "
                                  "The cohort file is not changed; a copy is written next to the results.")
+        from . import sheet_filter
+        sheet_filter.add_filter_options(command_parser.add_argument_group("filter isolates by metadata (docs/FILTERS.md)"))
         inputs.add_argument("--isolate-order", choices=("balanced", "file"), default="balanced",
                             help="With --max-isolates: balanced (default) spreads the N isolates across species, studies and "
                                  "recent / older genomes; file takes the first N rows exactly as they appear in the sheet.")
@@ -1106,6 +1386,10 @@ def build_parser():
                             help="Named decision_score weight set for operational recommendations (default: "
                                  "accuracy_first, today's original formula). A different profile only changes "
                                  "which tool ranks highest; it never changes which tools are eligible.")
+        inputs.add_argument("--cleanup", choices=("minimal", "reads", "aggressive"), metavar="POLICY",
+                            help="After the whole run finishes successfully, delete files the finished isolates will not need again to free disk space: minimal = download leftovers and tool "
+                                 "output folders; reads = minimal + downloaded and trimmed reads; aggressive = reads + assembler work folders + old logs. Predictions, scores, truth and "
+                                 "contigs are never deleted, and isolates whose results are incomplete are left alone. See `plasbench disk-usage` and docs/CLEANUP.md.")
         resources = command_parser.add_argument_group("resources and assembly")
         resources.add_argument("--profile", choices=("fast", "standard", "thorough"),
                                help="Run profile (RUN_PROFILE). standard (default) is today's behaviour; fast switches off optional analyses that never change the leaderboard "
@@ -1131,7 +1415,7 @@ def build_parser():
                                     "(default: config value, normally 4). Higher is more robust but "
                                     "multiplies stage-7 runtime for trycycler_mob_recon proportionally.")
         tools = command_parser.add_argument_group("tools")
-        tools.add_argument("--runtime", choices=("conda", "docker"),
+        tools.add_argument("--runtime", choices=("conda", "docker", "apptainer", "singularity"),
                            help="Where the tools run: conda (the plasbench environment on this computer) or docker (a container of the PlasBench image; see `plasbench runtime`). "
                                 "Default: the PLASBENCH_RUNTIME setting, else conda.")
         for option, destination, label in (
@@ -1158,21 +1442,40 @@ def build_parser():
         tools.add_argument("--tool", dest="user_tools", action="append", metavar="NAME",
                            help="Also benchmark a user-added tool (see `plasbench tools list`); repeat for several, "
                                 "or give 'all'. Sets USER_TOOLS.")
+        tools.add_argument("--accept-tool-changes", action="store_true",
+                           help="Accept user tools that are new or whose manifest or command changed since you last accepted them (sets USER_TOOLS_ACCEPT_CHANGED=1).")
         tools.add_argument("--force-rerun-tools", action="store_true",
                            help="Discard completed tool results and execute them again.")
         tools.add_argument("--install-missing-tools", action="store_true",
                            help="Install any enabled tool that is not installed before the run starts (each from its pinned release or commit, in its own environment; "
                                 "needs the internet). Without it a run with a missing enabled tool stops at the first check, before any sample work, naming every "
                                 "missing tool and the command that installs it. Sets INSTALL_MISSING_TOOLS=1.")
+        tools.add_argument("--set", action="append", metavar="KEY=VALUE",
+                           help="One-off setting for this run only, checked like `plasbench settings set` and not saved (repeatable). `plasbench settings describe KEY` explains a setting.")
 
     add_run_options(run_parser)
+    submit_group = run_parser.add_argument_group("submit the results afterwards (optional)")
+    submit_group.add_argument("--submit-profile", type=Path, metavar="FILE",
+                              help="After a successful run, make a submission bundle for --panel-manifest from this JSON profile (tool, tool_source, license, ...), "
+                                   "show what would become public and ask before opening a pull request.")
+    submit_group.add_argument("--submit-yes", action="store_true", help="With --submit-profile: publish without asking, for an unattended run.")
     add_run_options(report_parser)
+    batching.add_batch_options(run_parser)
+    batching.add_batches_parser(sub)
     run_parser.add_argument("-m", "--mode", choices=("isolate", "metagenomics", "meta", "beta"), default="isolate",
                             help="Workflow mode (default: isolate). With --cohort bmock12, meta materializes/reuses the bundled physical control before scoring normalized community outputs.")
     run_parser.add_argument("-p", "--predictions-dir", type=Path,
                             help="Metagenomics only: directory holding <tool>/<community>.bins.tsv normalized outputs.")
 
+    from . import command_dictionary
+    command_dictionary.add_parsers(sub)
+    command_dictionary.apply_help(parser)
     return parser
+
+
+def cmd_parity_commands():
+    from . import cmd_parity
+    return cmd_parity.COMMANDS
 
 
 def network_commands(root):
@@ -1280,6 +1583,9 @@ def scan_isolates_command(args, root):
 
 
 def main(argv=None):
+    plan_argv = batching.rewrite_plan_argv(sys.argv[1:] if argv is None else argv)
+    if plan_argv is not None:
+        argv = plan_argv
     parser = build_parser()
     args = parser.parse_args(argv)
     # Keep accepted shorthand spellings out of downstream control flow and
@@ -1299,6 +1605,10 @@ def main(argv=None):
     if args.command == "net":
         raise SystemExit(net_command(args))
     root, how, tried = roots.resolve(args.project_root)
+    roots.set_active(root)
+    from . import netcheck, netgate
+    if netcheck.refresh():
+        netgate.SERVICES = tuple(netcheck.SERVICES)
     if args.command == "ui-state":
         raise SystemExit(ui_state_command(args, root, how))
     if args.command == "stop":
@@ -1319,14 +1629,26 @@ def main(argv=None):
         mutating = args.command in ("run", "upgrade", "install-tools", "init-local", "reconstruct", "intake")
         if how not in ("the current folder", "given with --project-root") or (mutating and not getattr(args, "json", False)):
             print(f"[plasbench] Using the PlasBench folder {root} ({how})", file=sys.stderr)
+    if args.command in cmd_parity_commands():
+        from . import cmd_parity
+        raise SystemExit(cmd_parity.dispatch(args, root))
     problem = network_preflight(args, root)
     if problem:
         print(f"[plasbench] ERROR: {problem}", file=sys.stderr)
         raise SystemExit(3)
+    if args.command in ("hpc", "results", "logs", "tail"):
+        from . import cmd_hpc
+        raise SystemExit(cmd_hpc.dispatch(args, root, parser))
     if args.command == "ui":
         from .webui import serve
         serve(root, port=args.port, open_browser=not args.no_browser, tab=args.tab, new_instance=args.new_instance, port_wait=args.port_wait, handoff_file=args.handoff_file)
         return 0
+    if args.command == "cohort-summary":
+        from . import sheet_filter
+        raise SystemExit(sheet_filter.cohort_summary_command(args, root))
+    if args.command == "enrich-sheet":
+        from . import enrich_sheet
+        raise SystemExit(enrich_sheet.command(args, root))
     if args.command == "runtime":
         raise SystemExit(runtime_command(args, root))
     if args.command == "picker-check":
@@ -1341,13 +1663,25 @@ def main(argv=None):
                             + (["--no-desktop"] if args.no_desktop else []))
     if args.command == "scan-isolates":
         raise SystemExit(scan_isolates_command(args, root))
+    if args.command == "batches":
+        if args.batches_command == "plan":
+            parser.error("use: plasbench batches plan --cohort NAME --batch-size N")
+        raise SystemExit(batching.batches_command(args, root, parser))
+    if args.command == "commands":
+        from . import command_dictionary
+        raise SystemExit(command_dictionary.command(args, build_parser()))
+    if args.command in ("disk-usage", "clean"):
+        from . import cleanup
+        raise SystemExit(cleanup.disk_usage_command(args, root) if args.command == "disk-usage" else cleanup.clean_command(args, root))
     if args.command == "demo":
         code = run([bash_command(), "test/run_demo.sh"], root)
     elif args.command == "open-report":
         report = args.report or (args.results_dir / "benchmark.report.html")
-        open_report_in_browser(report)
-        print(f"[plasbench] Opening report: {Path(report).resolve()}")
-        code = 0
+        if open_report_in_browser(report):
+            print(f"[plasbench] Opening report: {Path(report).resolve()}")
+            code = 0
+        else:
+            code = 2
     elif args.command == "report-pdf":
         report = args.report or (args.results_dir / "benchmark.report.html")
         command = [sys.executable, str(root / "python" / "export_report_pdf.py"), "--report", str(report)]
@@ -1398,6 +1732,9 @@ def main(argv=None):
         code = run(command, root)
     elif args.command in ("status", "diagnose"):
         from . import studies
+        if args.exit_code or args.all:
+            from . import cmd_hpc
+            raise SystemExit(cmd_hpc.status_command(args, root))
         if args.results_dir:
             results_dir = Path(args.results_dir)
         elif args.study:
@@ -1449,7 +1786,10 @@ def main(argv=None):
         command = [bash_command(), "scripts/00_setup.sh"]
         if args.yes:
             command.append("--yes")
-        code = run_in_runtime(chosen_runtime(args, root), command, ["bash"] + command[1:], root, None, args.yes, "plasbench check")
+        check_runtime = chosen_runtime(args, root)
+        code = run_in_runtime(check_runtime, command, ["bash"] + command[1:], root, None, args.yes, "plasbench check")
+        if check_runtime == "conda":      # optional companions your settings use (MultiQC, QUAST ...): advice only, never changes the exit code
+            run([sys.executable, "python/support_tools.py", "advice"], root)
     elif args.command == "init-local":
         data_dir = args.data_dir or configured_data_dir(root)
         command = [sys.executable, "python/init_local_sample.py",
@@ -1485,6 +1825,33 @@ def main(argv=None):
             command.extend(["--verify-lock", str(args.verify_lock)])
         if args.ledger:
             command.extend(["--ledger", str(args.ledger)])
+        code = run(command, root)
+    elif args.command == "panels":
+        command = [sys.executable, "python/benchmark_panels.py", args.panels_action]
+        if args.panels_action == "validate":
+            if args.manifest:
+                command.append(str(args.manifest))
+            if args.no_lock:
+                command.append("--no-lock")
+            if args.online:
+                command.append("--online")
+        elif args.panels_action == "draft":
+            command += [str(args.manifest.resolve()), args.release]
+        elif args.panels_action == "lock":
+            command.append(str(args.manifest))
+        code = run(command, root)
+    elif args.command == "submission":
+        code = score_submission(args, root) if args.submission_action == "score" else run(submission_command(args), root)
+    elif args.command == "benchmark":
+        if not args.task:
+            print("Choose one: " + ", ".join(sorted(BENCHMARK_TASKS)) + ". Example: plasbench benchmark gate")
+            code = 0
+        else:
+            code = run(benchmark_command(args), root)
+    elif args.command == "metric-audit":
+        command = [sys.executable, "python/metric_audit.py", args.action]
+        if args.registry:
+            command.extend(["--registry", str(args.registry)])
         code = run(command, root)
     elif args.command == "validate-orthogonal-evidence":
         command = [sys.executable, "python/validate_orthogonal_evidence.py", "--evidence", str(args.evidence)]
@@ -1655,6 +2022,8 @@ def main(argv=None):
             extra["PLASBENCH_DOCKER_WAIT"] = str(args.wait)
         code = run_in_runtime(runtime, command, ["bash"] + command[1:], root, extra or None, args.yes, "plasbench install-tools")
 
+    elif args.command == "support-tools":
+        code = run([sys.executable, "python/support_tools.py"] + list(args.rest), root)
     elif args.command == "tools":
         if args.tools_command == "install":
             command = [bash_command(), "env/install_tools.sh", "--env", args.env, args.name]
@@ -1833,7 +2202,7 @@ def main(argv=None):
     else:
         # Where the tools run is decided first: the study record and the run manifest say it (an explicit --runtime wins over PLASBENCH_RUNTIME).
         os.environ["PLASBENCH_RUNTIME_EFFECTIVE"] = chosen_runtime(args, root)
-        if os.environ["PLASBENCH_RUNTIME_EFFECTIVE"] == "docker" and args.write_script:
+        if os.environ["PLASBENCH_RUNTIME_EFFECTIVE"] in ("docker", "apptainer") and args.write_script:
             parser.error("--write-script writes a script for the conda environment on this computer; use it with --runtime conda (a Docker run is started by plasbench itself)")
         if args.cohort:
             from . import sheetcheck
@@ -1858,6 +2227,8 @@ def main(argv=None):
                 parser.error(sheetcheck.refusal(args.samples, sheetcheck.cohort_sheets(root / "cohorts") if (root / "cohorts").is_dir() else []))
         if args.study and args.results_dir:
             parser.error("give --study or --results-dir, not both")
+        if getattr(args, "cleanup", None) and args.command != "run":
+            parser.error("--cleanup frees disk space after a run: use it with `plasbench run`, or run `plasbench clean` on its own")
         if getattr(args, "keep_data_in_study", False) and args.data_dir:
             parser.error("give --keep-data-in-study or --data-dir, not both")
         if getattr(args, "keep_data_in_study", False) and args.results_dir:
@@ -1867,6 +2238,7 @@ def main(argv=None):
         # Every run keeps what it produces in its own study folder (plasbench/studies.py); downloads stay shared.
         # `report` uses a study only when named, so `report --results-dir DIR` and the old layout keep working.
         study_tmp = None
+        study_folder = None
         # An explicit RESULTS_DIR in the environment (a script, a container) is honoured like --results-dir.
         explicit_results = bool(os.environ.get("RESULTS_DIR")) and not args.study
         if not args.results_dir and not explicit_results and (args.study or args.command == "run"):
@@ -1889,10 +2261,19 @@ def main(argv=None):
             if args.command == "run" and data_note:
                 print(f"[plasbench] {data_note}")
             args.results_dir = folder / "results"
+            study_folder = folder
             if not args.log_dir:
                 args.log_dir = folder / "logs"
             study_tmp = (folder / "tmp").resolve().as_posix()
             print(f"[plasbench] Study folder: {folder}")
+        from . import sheet_filter
+        if sheet_filter.has_filters(args):      # metadata filters first: --independent-truth-only and --max-isolates then work on the filtered sheet
+            source_sheet = args.samples or Path(os.environ.get("SAMPLE_SHEET") or root / "config" / "accessions.tsv")
+            try:
+                filtered = sheet_filter.apply_cli(args, source_sheet, args.results_dir or Path(os.environ.get("RESULTS_DIR") or root / "results"))
+            except sheet_filter.FilterError as exc:
+                parser.error(str(exc))
+            args.samples = filtered.path or args.samples
         if getattr(args, "independent_truth_only", False):
             from . import sheet_limit
             source_sheet = args.samples or Path(os.environ.get("SAMPLE_SHEET") or root / "config" / "accessions.tsv")
@@ -1917,7 +2298,60 @@ def main(argv=None):
                       f"isolates of {Path(source_sheet).name}, {how} (copy: {limited.path})")
             else:
                 print(f"[plasbench] --max-isolates {args.max_isolates}: {Path(source_sheet).name} has only {limited.total}; running all of them")
+        if args.command == "run" and batching.wants_batches(args):
+            # Batched run (plasbench/batching.py): the sheet, filters and limits above have produced the isolates to cut into batches; each batch re-runs this command in its own results folder.
+            raise SystemExit(batching.command_run(
+                args, parser, root, argv or sys.argv[1:], study_folder,
+                args.samples or Path(os.environ.get("SAMPLE_SHEET") or root / "config" / "accessions.tsv"),
+                args.results_dir or Path(os.environ.get("RESULTS_DIR") or root / "results"), args.data_dir, study_tmp))
         env = {}
+        if getattr(args, "submit_profile", None) or getattr(args, "submit_yes", False):
+            # checked before the run starts: hours later is too late to learn the profile was unusable
+            if not (args.submit_profile and args.panel_manifest):
+                parser.error("--submit-profile needs --panel-manifest (the panel the results are submitted to), and --submit-yes needs --submit-profile")
+            sys.path.insert(0, str(root / "python"))
+            import submission_bundle
+            try:
+                profile = submission_bundle.load_profile(args.submit_profile)
+            except submission_bundle.BundleError as exc:
+                parser.error(str(exc))
+            absent = [key for key in ("tool", "tool_source", "license") if not str(profile.get(key) or "").strip()]
+            if absent:
+                parser.error(f"--submit-profile {args.submit_profile} lacks: {', '.join(absent)}")
+        if getattr(args, "panel_manifest", None):
+            sys.path.insert(0, str(root / "python"))
+            from benchmark_panels import read_tsv as read_panel_tsv, validate as validate_panel
+            panel_path = Path(args.panel_manifest).resolve()
+            panel_result = validate_panel(panel_path)
+            if not panel_result["valid"]:
+                parser.error("--panel-manifest is not a valid locked public panel:\n  " + "\n  ".join(panel_result["errors"]))
+            panel_data = json.loads(panel_path.read_text(encoding="utf-8"))
+            if panel_data["status"] != "public_regression":
+                parser.error("--panel-manifest must identify a public_regression release")
+            if args.analysis_track and args.analysis_track != panel_data["analysis_track"]:
+                parser.error(f"--analysis-track {args.analysis_track} does not match the panel's declared track {panel_data['analysis_track']}")
+            declared_rows, _ = read_panel_tsv(root / panel_data["cohort_sheet"])
+            declared_ids = {row["sample_id"] for row in declared_rows}
+            selected_sheet = args.samples or Path(os.environ.get("SAMPLE_SHEET") or root / "config" / "accessions.tsv")
+            selected_rows, _ = read_panel_tsv(selected_sheet)
+            selected_ids = {row["sample_id"] for row in selected_rows}
+            unknown_ids = sorted(selected_ids - declared_ids)
+            if unknown_ids:
+                parser.error("--panel-manifest does not cover every selected sample: " + ", ".join(unknown_ids[:20]))
+            selection_rules = []
+            if getattr(args, "independent_truth_only", False):
+                selection_rules.append("--independent-truth-only")
+            if getattr(args, "max_isolates", None) is not None:
+                selection_rules.append(f"--max-isolates {args.max_isolates}, order={args.isolate_order}")
+            selection_rule = ("; ".join(selection_rules) + "; exact selected sample IDs are in the run manifest"
+                              if selection_rules else "all rows in the selected cohort sheet")
+            # Repository-relative where possible: the same value then names the file on the host, in WSL and inside the container.
+            try:
+                env["PLASBENCH_PANEL_MANIFEST"] = panel_path.relative_to(Path(root).resolve()).as_posix()
+            except ValueError:
+                env["PLASBENCH_PANEL_MANIFEST"] = panel_path.as_posix()
+            env["PLASBENCH_PANEL_SELECTION_RULE"] = selection_rule
+            env["ANALYSIS_TRACK_FILTER"] = panel_data["analysis_track"]
         path_options = {
             "samples": "SAMPLE_SHEET", "data_dir": "DATA_DIR", "results_dir": "RESULTS_DIR",
             "log_dir": "LOG_DIR", "platon_db": "PLATON_DB", "genomad_db": "GENOMAD_DB", "plasme_db": "PLASME_DB",
@@ -1993,10 +2427,18 @@ def main(argv=None):
                 env[variable] = "1" if value == "on" else "0"
         if getattr(args, "user_tools", None):
             env["USER_TOOLS"] = ",".join(name.strip() for value in args.user_tools for name in value.split(",") if name.strip())
+        if getattr(args, "accept_tool_changes", False):
+            env["USER_TOOLS_ACCEPT_CHANGED"] = "1"
         if args.force_rerun_tools:
             env["FORCE_RERUN_TOOLS"] = "1"
         if getattr(args, "install_missing_tools", False):
             env["INSTALL_MISSING_TOOLS"] = "1"
+        if getattr(args, "set", None):
+            from . import cmd_parity
+            one_off_env, one_off_file = cmd_parity.run_set_env(args, parser, root)
+            env.update(one_off_env)
+            if one_off_file:
+                env["PLASBENCH_LOCAL_SETTINGS"] = one_off_file
         stages = ["6"] if args.command == "report" else args.stages
         if args.write_script:
             # A generic "bash", not bash_command()'s Windows-bash.exe-path
@@ -2007,7 +2449,11 @@ def main(argv=None):
             code = 0
         else:
             runtime = chosen_runtime(args, root)
-            code = run_in_runtime(runtime, [bash_command(), "scripts/run_all.sh", *stages], ["bash", "scripts/run_all.sh", *stages], root, env, False, f"plasbench {args.command}")
+            from . import data_use
+            data_folder = env.get("DATA_DIR") or os.environ.get("DATA_DIR") or configured_data_dir(root) or root / "data"
+            sheet = env.get("SAMPLE_SHEET") or os.environ.get("SAMPLE_SHEET") or root / "config" / "accessions.tsv"
+            with data_use.using(data_folder if args.command == "run" else None, sheet):     # cleanup elsewhere leaves these isolates alone
+                code = run_in_runtime(runtime, [bash_command(), "scripts/run_all.sh", *stages], ["bash", "scripts/run_all.sh", *stages], root, env, False, f"plasbench {args.command}")
     # A report is an end product, not an unadvertised file. Keep this handoff
     # in the Python CLI so demo, local-isolate, and cohort benchmark workflows
     # behave identically even though they use different Bash entry points.
@@ -2020,4 +2466,17 @@ def main(argv=None):
             results_dir = args.results_dir or (root / "results")
             announce_report(results_dir / "benchmark.report.html", args.open_report,
                             not args.no_report_prompt)
+    if code == 0 and getattr(args, "submit_profile", None) and not args.write_script:
+        results_dir = args.results_dir or Path(os.environ.get("RESULTS_DIR") or root / "results")
+        print("\n[plasbench] The run finished. Preparing the submission you asked for with --submit-profile.")
+        code = run([sys.executable, "python/submission_bundle.py", "submit", "--panel", str(Path(args.panel_manifest).resolve()),
+                    "--results-dir", str(Path(results_dir).resolve()), "--profile", str(args.submit_profile.expanduser().resolve())]
+                   + (["--yes"] if args.submit_yes else []), root)
+        if code:
+            print(f"[plasbench] The run's results are complete in {results_dir}; only the submission step stopped (see above).")
+    if code == 0 and args.command == "run" and getattr(args, "cleanup", None) and not args.write_script and getattr(args, "mode", "isolate") == "isolate":
+        from . import cleanup
+        code = cleanup.after_run(root, args, args.data_dir or configured_data_dir(root), args.results_dir or (root / "results"), args.log_dir, args.cleanup)
+    if code not in (0, None, 20, 21) and args.command == "run" and not args.write_script:
+        print("[plasbench] Why did it stop? Run `plasbench explain --last` (offline: the cause and the commands to try).", file=sys.stderr)
     raise SystemExit(code)

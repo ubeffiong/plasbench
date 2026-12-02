@@ -37,8 +37,20 @@ SHELL_CHARS = re.compile(r"[;&|<>`$(){}\\#\r\n\t!*?\[\]]")
 ABS_PATH = re.compile(r"^(?:/|~|[A-Za-z]:[\\/]|\\\\)")
 # Commands that open a window or a server, or end this one, are not started from the assistant: the person runs them from the terminal.
 NEVER_IN_WINDOW = frozenset(["ui", "desktop-icon", "picker-check", "install-git", "ask", "ai", "docs", "concept-note"])
+# Never started from the assistant, whatever the person clicks: they publish something outside this computer or change a public record (command, sub-command).
+NEVER_SUBS = frozenset([("submission", "submit"), ("submission", "add"), ("submission", "state")])
 SAFE_COMMANDS = frozenset(["status", "diagnose", "profile-run", "ui-state", "issue-report", "net", "open-report", "check-results", "validate-cohort", "validate-orthogonal-evidence",
-                           "validate-meta-intake", "selection-report", "compare-published", "scan-isolates", "check"])
+                           "validate-meta-intake", "selection-report", "compare-published", "scan-isolates", "check",
+                           "results", "explain", "troubleshoot", "commands", "cohort-summary", "cohorts", "computer", "disk-usage", "support-tools", "logs", "tail"])
+# Commands that only read when their sub-command is one of these (no sub-command given means the listing).
+SAFE_SUBS = {"study": {"", "list", "show", "path"}, "runs": {"", "list", "show"}, "databases": {"", "list", "status"}, "settings": {"", "list", "get", "describe"},
+             "workspace": {"", "show", "check"}, "batches": {"status"}, "hpc": {"doctor"}, "panels": {"list", "validate"}, "submission": {"list", "validate"},
+             "tools": {"list", "show", "validate"}, "setup": {""}, "doctor": {""}}
+# (command, sub-command) pairs that delete or install: (why the window asks once more)
+DESTRUCTIVE_SUBS = {("study", "delete"): "deletes a study folder", ("study", "delete-data"): "deletes a study's downloaded data", ("study", "unregister"): "forgets a study",
+                    ("study", "archive"): "moves a study out of the workspace", ("runs", "delete"): "deletes run results", ("runs", "forget"): "removes a run from the list",
+                    ("tools", "remove"): "removes a tool you added", ("databases", "install"): "downloads and installs databases", ("hpc", "prestage"): "downloads inputs and may install tools",
+                    ("workspace", "set"): "changes where studies are kept"}
 INSTALL_SUBS = {"tools": {"install", "remove", "add", "new"}, "runtime": {"pull", "build", "use", "test"}}
 
 
@@ -77,6 +89,8 @@ def parse_command(cmd: str):
             return None, "it sets an environment variable"
         if ABS_PATH.match(tok) or any(p == ".." for p in re.split(r"[\\/]", tok)):
             return None, "it uses an absolute or parent-folder path (use a path inside the study or project folder)"
+        if re.match(r"^-[A-Za-z]", tok) and len(tok) > 2 and (ABS_PATH.match(tok[2:]) or ".." in re.split(r"[\\/]", tok[2:])):   # -o/etc/x: the value is attached to a short option
+            return None, "it points outside the project folder"
         opt, _, value = tok.partition("=")
         if opt == "--project-root" or (value and (ABS_PATH.match(value) or ".." in re.split(r"[\\/]", value))):
             return None, "it points outside the project folder"
@@ -104,9 +118,60 @@ def classify(argv: list) -> dict:
         risk, extra, why = "destructive", True, "installs, builds, switches or removes tools or images"
     elif cmd == "check" and "--yes" in rest:
         risk, extra, why = "destructive", True, "installs the tools and databases that are missing"
+    sub = pos[0] if pos else ""
+    if cmd in SAFE_SUBS and sub in SAFE_SUBS[cmd] and "--fix" not in rest and "--yes" not in rest:
+        risk = "safe"
+    if (cmd, sub) in DESTRUCTIVE_SUBS:
+        risk, extra, why = "destructive", True, DESTRUCTIVE_SUBS[(cmd, sub)]
+    elif cmd == "clean" and "--apply" in rest:
+        risk, extra, why = "destructive", True, "deletes files; they cannot be brought back (run it without --apply first to see which)"
+    elif cmd == "clean":
+        risk = "safe"      # without --apply it is a dry run
+    elif cmd in ("setup", "doctor") and "--fix" in rest:
+        risk, extra, why = "destructive", True, "installs what the checklist found missing"
+    elif cmd == "hpc" and "--submit" in rest:
+        risk, extra, why = "destructive", True, "submits jobs to the cluster's scheduler"
+    if any(a == "--cleanup" or a.startswith("--cleanup=") for a in rest):
+        risk, extra, why = "destructive", True, "deletes files after the run (reads or intermediates)"
     if "--wsl-shutdown" in rest:
         risk, extra, why = "destructive", True, "shuts down WSL, which ends everything running in it"
     return {"risk": risk, "needs_extra_confirm": extra, "why_extra": why}
+
+
+_OPTIONS = None
+
+
+def _long_options() -> frozenset:
+    """Every long option of the real command line, spelled in full."""
+    global _OPTIONS
+    if _OPTIONS is None:
+        from . import cli, command_dictionary
+        parser = cli.build_parser()
+        found = {o for a in parser._actions for o in a.option_strings}  # noqa: SLF001
+        for _, child, _help in command_dictionary.walk(parser):
+            found |= {o for a in child._actions for o in a.option_strings}  # noqa: SLF001
+        _OPTIONS = frozenset(o for o in found if o.startswith("--"))
+    return _OPTIONS
+
+
+def _refused_options(argv: list) -> str:
+    """"" or why the assistant may not propose this command: the checks above read option names, so an abbreviation must not get past them, and
+    settings and credentials go through their own checked path (the `setting` window action, plasbench/ai_ui.py)."""
+    for tok in argv[1:]:
+        if not tok.startswith("--"):
+            continue
+        name = tok.partition("=")[0]
+        if name not in _long_options():
+            return "spell options in full (%s is not a complete option name)" % re.sub(r"[^\w-]", "", name)[:40]
+        if name == "--set":
+            return "settings are not changed inside a command from here: use the setting action, or the Settings page"
+        if name == "--api-key":
+            return "a key is never passed on a command line from here"
+        if name == "--local-env":
+            return "the assistant does not choose which settings file is read or written"
+    if argv[0] == "settings" and (_first_positionals(argv) or [""])[0] in ("set", "unset"):
+        return "settings are changed with the setting action (checked against config/ai_settable.tsv), or on the Settings page"
+    return ""
 
 
 def validate(cmd: str, where: str = "window", risk: str = "") -> dict:
@@ -125,6 +190,10 @@ def validate(cmd: str, where: str = "window", risk: str = "") -> dict:
     if not ok:
         out["reason"] = f"plasbench does not accept it ({message})"
         return out
+    problem = _refused_options(argv)
+    if problem:
+        out["reason"] = problem
+        return out
     out["ok"], out["argv"] = True, argv
     info = classify(argv)
     out["risk"] = max(info["risk"], out["risk"], key=_risk_rank)
@@ -137,8 +206,10 @@ def validate(cmd: str, where: str = "window", risk: str = "") -> dict:
         out["reason"] = f"`plasbench {argv[0]}` is not started from the assistant; run it yourself in a terminal"
     elif argv[0] == "stop" and (set(rest) & {"--all", "--windows", "--wsl-shutdown"} or "--runs" not in rest):
         out["reason"] = "this stop would end this window or WSL; run it yourself in a terminal (only `plasbench stop --runs` can be started from here)"
-    elif "--watch" in rest:
-        out["reason"] = "--watch never ends; run it in your own terminal (or leave --watch out)"
+    elif "--watch" in rest or "--follow" in rest:
+        out["reason"] = "--watch and --follow never end; run it in your own terminal (or leave the option out)"
+    elif (argv[0], (_first_positionals(argv) or [""])[0]) in NEVER_SUBS:
+        out["reason"] = "this publishes or changes a public record; run it yourself in a terminal after reading what it will send"
     else:
         out["runnable"] = True
     return out

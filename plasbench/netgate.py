@@ -17,7 +17,7 @@ import re
 import time
 from pathlib import Path
 
-from . import netcheck
+from . import netcheck, roots
 
 SERVICES = tuple(netcheck.SERVICES)         # the rows of config/network_services.tsv
 BAD_STATES = ("offline", "dns_broken", "forced_offline")
@@ -135,8 +135,9 @@ def _source_install_services(rest) -> list:
     if not words:
         return []
     try:
+        root = roots.project_root()
+        roots.ensure_python_on_path(root)
         import source_install
-        root = Path(__file__).resolve().parent.parent
         profiles = source_install.load(root / "config" / "source_tools.json")["profiles"]
     except Exception:  # noqa: BLE001
         return []
@@ -170,18 +171,20 @@ def _install_goes_online(rest) -> bool:
         elif not w.startswith("-"):
             words.append(w)
     try:
+        root = roots.project_root()
+        roots.ensure_python_on_path(root)
         import tool_installer_registry as registry
-        root = Path(__file__).resolve().parent.parent
         return registry.needs_network(words[0] if words else "core", registry.read_tsv(root / "config" / "tool_installers.tsv") + registry.read_tsv(root / "config" / "metagenomic_tool_installers.tsv"))
     except Exception:  # noqa: BLE001
         return True
 
 
-def offline_install_profiles() -> list:
+def offline_install_profiles(root=None) -> list:
     """The `install-tools` profiles that fetch nothing (inspection actions, built-in and manual profiles): the window does not grey those buttons out offline."""
     try:
+        root = roots.project_root(root)
+        roots.ensure_python_on_path(root)
         import tool_installer_registry as registry
-        root = Path(__file__).resolve().parent.parent
         rows = registry.read_tsv(root / "config" / "tool_installers.tsv") + registry.read_tsv(root / "config" / "metagenomic_tool_installers.tsv")
         names = set(registry.profile_kinds(rows)) | set(registry.ACTIONS)
         return sorted(n for n in names if not registry.needs_network(n, rows))

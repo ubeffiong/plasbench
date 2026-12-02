@@ -34,7 +34,6 @@ same-isolate reference has none. This is a limit of the design, not an omission.
 Descriptive only. It never changes scores.tsv or any ranking. Standard library only.
 """
 import argparse
-import csv
 import os
 import re
 import sys
@@ -96,7 +95,9 @@ def analyse(truth, paf, min_length, min_identity, min_mapq, min_qcov):
             continue
         if tname not in plasmids:
             continue
-        tstart, tend = max(0, min(tstart, tend)), min(tlen, max(tstart, tend))
+        if tlen != plasmids[tname]:
+            raise ValueError(f"PAF target length for '{tname}' ({tlen}) disagrees with truth ({plasmids[tname]})")
+        tstart, tend = max(0, min(tstart, tend)), min(plasmids[tname], max(tstart, tend))
         covered[tname].append((tstart, tend))
         n_blocks += 1
         tags = {t[:2]: t[5:] for t in row["tags"] if len(t) > 5 and t[2] == ":"}
@@ -135,18 +136,9 @@ def analyse(truth, paf, min_length, min_identity, min_mapq, min_qcov):
     return summary, regions
 
 
-def fmt(value):
-    return "" if value is None else (f"{value:.6f}" if isinstance(value, float) else str(value))
 
 
-def append_rows(path, fields, rows):
-    new = not os.path.exists(path) or os.path.getsize(path) == 0
-    with open(path, "a", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n")
-        if new:
-            writer.writeheader()
-        for row in rows:
-            writer.writerow({k: fmt(row.get(k)) for k in fields})
+from plasbench_common import append_tsv_rows as append_rows  # noqa: E402
 
 
 def main():

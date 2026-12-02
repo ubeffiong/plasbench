@@ -58,7 +58,30 @@ def catalogue_path() -> Path:
     override = os.environ.get("PLASBENCH_NETWORK_SERVICES", "").strip()
     if override:
         return Path(override)
-    return Path(__file__).resolve().parent.parent / "config" / CATALOGUE_NAME
+    from . import roots
+    return roots.project_root() / "config" / CATALOGUE_NAME
+
+
+_WARNED: list = []
+
+
+def _warn_fallback(path) -> None:
+    """The built-in three-row list is a last resort: say so once (stderr) instead of quietly giving a window with no service rows."""
+    if not _WARNED:
+        _WARNED.append(str(path))
+        sys.stderr.write(f"[plasbench] WARNING: the network service catalogue {path} could not be read; using a short built-in list. Pass --project-root or set PLASBENCH_HOME.\n")
+
+
+def refresh(force: bool = False) -> bool:
+    """Re-read the catalogue after the PlasBench folder is known (roots.set_active), so SERVICES never keeps the built-in list when the real file exists. Does nothing unless the
+    built-in list was used (or `force`). True when it re-read."""
+    global SERVICES, SERVICE_LABELS
+    if not (force or _WARNED):
+        return False
+    _WARNED.clear()
+    SERVICES = {row["service"]: row for row in load_catalogue()}
+    SERVICE_LABELS = {name: row.get("label") or name for name, row in SERVICES.items()}
+    return True
 
 
 def load_catalogue(path: Path | None = None) -> list[dict]:
@@ -67,6 +90,7 @@ def load_catalogue(path: Path | None = None) -> list[dict]:
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError:
+        _warn_fallback(path)
         return [dict(row) for row in _FALLBACK]
     header, rows = None, []
     for line in lines:

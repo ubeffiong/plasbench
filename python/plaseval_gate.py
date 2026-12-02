@@ -102,12 +102,7 @@ def original_bestmatch(src, python, pred, truth, timeout):
     return (overall, "ok") if overall else (None, "failed: no Overall lines")
 
 
-def number(value):
-    try:
-        x = float(value)
-    except (TypeError, ValueError):
-        return None
-    return x if x == x else None
+from plasbench_common import non_nan_number as number  # noqa: E402
 
 
 def compare_pair(src, python, pred, truth, ours, alpha, timeout, tolerance, max_calls=10000000):
@@ -177,9 +172,9 @@ def summarise(rows, tolerance, alpha, src, mode, reason=""):
             "original_commit": checkout_commit(src) if src else "", "reason": reason}
 
 
-def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter=TAB))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader()
 
 
 def write_outputs(prefix, rows, summary):

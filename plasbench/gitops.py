@@ -703,7 +703,7 @@ def strip_ai_attribution(message: str) -> str:
 
 
 def commit(repo, message: str, override: str = "") -> dict:
-    ensure_gitignore(repo)          # the safety block is re-checked on every commit, not only at init
+    ensure_gitignore(repo, repo_kind(repo))   # the safety block of THIS kind of repository is re-checked on every commit, not only at init (the default kind added the program block to a runs repository, audit MA-049)
     msg = strip_ai_attribution(message)
     if not msg:
         raise ValueError("write a commit message")

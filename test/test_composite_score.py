@@ -91,6 +91,11 @@ def main():
                               ("weight_biology", 15), ("weight_performance", 10)])
         check("with no gate rows in the config Z is ranked (and first, which is exactly why gates exist)",
               rows["Z"]["status"] == "ranked")
+    sys.path.insert(0, os.path.join(ROOT, "python"))
+    import composite_score
+    check("tied composites share a rank (1, 2, 2, 4), not an order by name",
+          composite_score.rank_of({"a": 90.0, "b": 80.0, "c": 80.0 + 1e-12, "d": 70.0, "e": None})
+          == {"a": 1, "b": 2, "c": 2, "d": 4})
     print("ALL COMPOSITE SCORE TESTS PASSED" if ok else "COMPOSITE SCORE TESTS FAILED")
     return 0 if ok else 1
 

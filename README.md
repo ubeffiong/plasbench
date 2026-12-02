@@ -1,10 +1,17 @@
 <p align="center"><img src="docs/images/plasbench-logo.svg" alt="PlasBench" width="400"></p>
 
-# PlasBench: A Reproducible, Evidence-Calibrated Benchmarking Framework for Plasmid Reconstruction Tools
+# PlasBench: A Benchmarking Framework for Plasmid Reconstruction Tools
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22549345.svg)](https://doi.org/10.5281/zenodo.22549345) Every GitHub release is archived on Zenodo; this DOI always points to the latest one, and the Zenodo record lists each version's own DOI.
 
 > **Benchmarking plasmid reconstruction and classification tools against complete reference assemblies.**
 
 > **[Open the sample HTML report](https://htmlpreview.github.io/?https://github.com/ubeffiong/plasbench/blob/main/docs/sample_report/benchmark.report.html)** (opens in your browser, nothing to install; Ctrl-click, Cmd-click or middle-click to open it in a new tab). It is the report PlasBench writes, built from the offline demo; the data are synthetic (the report opens with a "Demonstration data" banner), so its numbers are not real results. To open it from a clone instead: [docs/sample_report/benchmark.report.html](docs/sample_report/benchmark.report.html).
+
+**Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:
+`plasbench commands`, `plasbench commands run`, `plasbench commands --search "disk space"`. Without a window (servers, HPC):
+[docs/HPC.md](docs/HPC.md), [command-line recipes](docs/CLI_RECIPES.md), [window-to-command table](docs/CLI_PARITY.md), [troubleshooting](docs/TROUBLESHOOTING.md). Large cohorts:
+[filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
 
 **Docs:** **[Run it: step-by-step lab guide](#3-standard-lab-workflow-from-a-new-machine-to-your-first-leaderboard)** · [FAQ](FAQ.md) · [Evaluation framework](#evaluation-framework-outcomes-metrics-and-endpoints) · [Benchmark workflow](#benchmark-workflow) · [Scoring at a glance](#how-scoring-works-at-a-glance) · [Methods](docs/METHODS.md) · [Real-data evaluation](#a-real-data-evaluation-cohort-1) · [Release notes](docs/releases/v0.5.0.md) · [QA result](docs/QA_RESULT_2026_11_18.md) · [Audit status](docs/AUDIT_2026_11_17_STATUS.md)
 
@@ -15,7 +22,7 @@
 > metagenomic, container, source). Cohort-building and every other command are in
 > [Section 4](#4-cohort-studies--every-manipulation-end-to-end).
 
-PlasBench is a reproducible, Ubuntu-first framework that **benchmarks how well
+PlasBench is an Ubuntu-first framework that **benchmarks how well
 plasmid-reconstruction tools recover plasmids**, using complete (long-read)
 assemblies as ground truth.
 
@@ -65,6 +72,21 @@ annotations. These evidence layers are explicitly non-scoring. The
 [metagenomics guide](docs/METAGENOMICS.md) documents PPR-Meta, PlasmidHunter,
 EBI MAP, plsMD, and experimental Plassembler boundaries.
 
+**Start here:** [quick start](docs/QUICKSTART.md) · [what an external review found and what is fixed](docs/REVIEW_STATUS.md) · [architecture](docs/ARCHITECTURE.md) · [settings](docs/SETTINGS.md) · [tool compatibility](docs/COMPATIBILITY.md)
+
+## Research question and what is established
+
+> **How much of the apparent difference between plasmid tools survives independent truth, accounting for failed runs,
+> non-independent isolates, species balance and stricter scoring, and which conclusions can a given run support?**
+
+PlasBench is a benchmarking **instrument**. It does not yet hold a result that supports saying one tool is better than
+another: the real run shipped here (10 isolates, version 0.2.3) shows only that the pipeline works end to end on real reads.
+Its claimed contribution is the integration of evaluation safeguards, not a new metric, dataset or finding. The testable
+hypotheses, their decision rules and their registration status are in [the research question](docs/RESEARCH_QUESTION.md);
+every run states which claims its evidence supports (`benchmark.evidence_status.md`) and whether each safeguard changed the
+ranking (`benchmark.safeguard_ablation.tsv`). What was adopted from earlier benchmarks, and what is still missing, is in
+[prior work](docs/PRIOR_WORK_ADOPTION.md).
+
 ## Why PlasBench: merits over ad-hoc tool comparisons
 
 PlasBench does not compete with plasmid-reconstruction tools; it is the common
@@ -84,7 +106,7 @@ repository implements; the **Limits** list says what it does not claim.
 | Truth of unknown quality | Truth tiers with provenance, truth-label audits, a negative-control (zero-plasmid) isolate guard, and an explicit rule that a tool is never scored against reads its own truth was built from |
 | "Use tool X" advice from a single average | Recommendations are evidence-gated and **withheld** when coverage of a stratum (species, size band, replicon type) is too thin ([§4.5](#45-recommendations-and-why-they-are-usually-withheld)) |
 | Results that cannot be rerun | Pinned conda lock file, container, per-run manifest with tool versions and checksums, deterministic seeds for every resampling step, and an offline synthetic demo (`test/run_demo.sh`) that exercises every stage without downloads |
-| One tool, one parser, one script | A registry of 23 tools and three trivial baselines (`config/tool_capabilities.tsv`) behind a single contract, a Galaxy wrapper, and a separate graph-aware metagenomic track with its own three-class truth contract |
+| One tool, one parser, one script | A registry of 23 integrated tools and three trivial baselines (`config/tool_capabilities.tsv`) behind a single contract, a Galaxy wrapper, and a separate graph-aware metagenomic track with its own three-class truth contract |
 
 **Cost of running it.** The Python analysis stages are cheap next to assembly and
 the external tools. After the performance audit (synthetic inputs, one 12-core
@@ -273,7 +295,7 @@ cannot match. This table states only what was verified in their repositories and
 | Statistics across isolates | Cluster bootstrap, sign-flip permutation, Wilcoxon, Holm, species-balanced headline, rank-robustness variants | No significance testing in its validation scripts | Per-sample values only | None (single-assembly report) |
 | Treats failures honestly | A failed run scores 0, an undefined metric is blank, infrastructure failures are rerun and never scored | Not applicable | Not applicable | Not applicable |
 | Screens for database leakage | Date screen and sequence-level containment for each tool's database | No overlap check in the validation scripts, although it reconstructs against PLSDB | Not applicable | Not applicable |
-| Pre-registered, reproducible | Frozen parameter table, run manifest, cohort locks, pinned container | Docker image | Python script | Python 2.7 package (GPL-2.0) |
+| Self-frozen protocol (not externally registered) | Frozen parameter table, run manifest, cohort locks, container recipe | Docker image | Python script | Python 2.7 package (GPL-2.0) |
 | Tells you what is not established | Yes: validity tier, "not assessed" and "Not run" notes, a limitations section | Not provided | Not provided | Not provided |
 
 **What PlasBench offers a user that the others do not**
@@ -495,6 +517,21 @@ From short reads complete recovery is rare, so a reassembler's CPRR can sit near
 | Isolate-weighted CPRR | Mean of per-isolate rates, so an isolate with many plasmids cannot dominate | leaderboard `cprr_isolate_mean`, `cprr_isolates` |
 | Stratified CPRR | CPRR per plasmid size band, replicon, MOB type and AMR carriage, and per reference tier | `benchmark.recovery_by_replicon.tsv` (`cprr`, `n_cprr_assessed`); `benchmark.reference_tiers.tsv` (`cprr`) |
 
+## Running on an HPC cluster (no GUI)
+
+No window, root, Docker or compute-node internet is needed. On the login node, then submit:
+
+```bash
+plasbench hpc doctor --cohort public-v1                      # what this machine offers; exit 3 lists the fixes
+plasbench hpc prestage --cohort public-v1 --dbs              # download inputs and databases
+plasbench hpc script --scheduler slurm --cohort public-v1 --batch-size 5 --plan --out v1.sbatch   # never submits by itself
+jid=$(sbatch --parsable v1.sbatch); sbatch --dependency=afterok:"$jid" v1.consolidate.sbatch
+plasbench status --study public-v1 --exit-code               # 0 clean, 1 problems, 2 running, 3 stale or pending
+plasbench results show --study public-v1                     # leaderboard as text
+```
+
+PBS and SGE (`--scheduler pbs|sge`), Apptainer, scratch, quotas, requeue and troubleshooting: [docs/HPC.md](docs/HPC.md).
+
 ## Benchmark workflow
 
 The benchmark runs as numbered stages (`scripts/run_all.sh`; run selected stages with
@@ -565,10 +602,12 @@ computed **per reference base**. Implementation: `python/score_plasmids.py`
 | **FP** | reference **chromosome** bases covered by a prediction |
 | **FN** | reference **plasmid** bases not covered |
 
-### Primary metrics (F1 ranks the tools)
+### Base-level metrics (precision, recall, F1)
 
 All three are computed from the base counts TP, FP and FN above, once per
-(sample, tool) pair. They are the only metrics used to rank tools.
+(sample, tool) pair. Each task has its own ranking endpoint (see the [endpoints by task](#pre-registered-endpoints-by-task)):
+base-level F1 for classification, length-weighted binning F1 for binning reconstruction, isolate-level CPRR
+for sequence reassembly. A leader is named only when the strict analyses agree.
 
 #### Precision = TP / (TP + FP)
 
@@ -599,8 +638,8 @@ All three are computed from the base counts TP, FP and FN above, once per
 - **What it is:** the harmonic mean of precision and recall.
 - **Why it is used:** precision and recall trade off against each other, so neither
   alone ranks tools fairly. The harmonic mean is low if *either* is low, so a tool
-  cannot score well by maximising one at the expense of the other. It is the single
-  number the leaderboard ranks on (mean F1 across samples).
+  cannot score well by maximising one at the expense of the other. It is the
+  classification endpoint (mean F1 across samples); the other tasks rank on their own endpoints.
 - **Reading it:** 1.0 is perfect reconstruction at base level. 0 means no overlap with
   the true plasmid sequence.
 
@@ -615,7 +654,7 @@ All three are computed from the base counts TP, FP and FN above, once per
 Undefined values are written as blank, never as `0`, so a missing value cannot be
 mistaken for a real zero.
 
-### Supplementary metrics (never replace F1)
+### Supplementary metrics (they never replace a task's endpoint)
 
 These explain *why* an F1 came out as it did. They are reported next to the primary
 metrics but never used to rank tools.
@@ -897,11 +936,11 @@ These need data, compute or an external tool, not code, or are being done elsewh
 | 5 | **Plasmid-free, hard-structure and taxonomically broader isolates** | Data curation. |
 | 6 | **The result of the PlasEval comparison gate on the 53-isolate cohort, and a first-class adapter** | The cohort, the paper's bins, the gate and the error-profile charts are built; the gate needs the original program and a machine that can run it. |
 | 7 | **Contig-level abstention (unclassified) rate** | No wrapped tool reports an explicit "unclassified" contig call; isolate-level abstention is reported. |
-| 7b | **Freeze the pre-registration** | Three parameters are `TO_FIX` (tool timeout, integrated-element depth, circular-path rule) and await the panel; then `plasbench analysis freeze-prereg --write`. |
+| 7b | **Register the protocol externally** | The pre-registered parameters are frozen inside the repository (`config/prereg.lock.json`), but nothing is registered with a timestamping registry. [Steps](docs/PROTOCOL_REGISTRATION.md). |
 | 7c | **Recommender on a multi-study real cohort** | `public-v1` has few independent studies; the recommender's verdict needs a broader real cohort. The contig layer is now cross-checked every run against an independent alignment-free scorer. |
 | 8 | **NGA50, AMI, and multi-membership scoring of ambiguous contigs** | NGA50 needs contig-level misassembly breaks; AMI's expected-information term is impractical over base counts; ambiguous contigs are currently excluded (the stated rule), not multi-assigned. |
 | 8b | **Stratification by plasmid copy number** | Needs per-plasmid read depth for every truth plasmid; size, ARG status, species, tier and database membership are stratified already. |
-| 9 | **Documentation split**: a short quick start plus reference documents | A 3,000-line README is hard to keep true; a larger editorial task. |
+| 9 | **Documentation split**: a short quick start plus reference documents | A README this long is hard to keep true; a larger editorial task. |
 
 ### Scoring specification and panel examination
 
@@ -1203,7 +1242,29 @@ plasbench test && plasbench demo
 
 ---
 
+## Everything the window does, from the command line
+
+The window is optional: on a server, over SSH or on a cluster every page of `plasbench ui` has a command. The full table, page by page and action by action, is [docs/CLI_PARITY.md](docs/CLI_PARITY.md); failures are covered by [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+| Window page | Commands |
+|---|---|
+| Set up this computer | `plasbench setup` (`--fix --yes`), `plasbench databases list`, `plasbench support-tools list`, `plasbench computer`, `plasbench runtime status` |
+| Settings | `plasbench settings list`, `describe KEY`, `set KEY=VALUE`, `unset KEY`; one run only: `plasbench run --set KEY=VALUE` |
+| Workspace & studies | `plasbench workspace show`, `plasbench study list`, `study rename|clone|archive|restore|delete|export|import|resume NAME` |
+| Storage, Batches, Cohorts | `plasbench disk-usage`, `plasbench clean`, `plasbench batches status`, `plasbench cohorts info NAME`, `plasbench cohort-summary` |
+| Runs & reports, Submit results | `plasbench runs list`, `plasbench status`, `plasbench report`, `plasbench submission create` |
+| When something fails | `plasbench explain --last`, `plasbench troubleshoot TEXT`, `plasbench issue-report` |
+
+```bash
+plasbench setup
+plasbench settings set THREADS=8
+plasbench study resume NAME --dry-run
+plasbench explain --last
+```
+
 ## Reporting an issue
+
+First try `plasbench explain --last` (offline) and [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
 **[Open a New issue](https://github.com/ubeffiong/plasbench/issues/new/choose)** and choose a form: **Bug report**, **Feature request** or **Question**. The Bug report form asks for
 everything in this section, so you can fill it in as you read. Issues are enabled on <https://github.com/ubeffiong/plasbench/issues>, and the fastest way to get a fix is a report that a
@@ -1311,6 +1372,7 @@ window or the command line.
 | Command | When to run it | What it tells us |
 |---|---|---|
 | `plasbench issue-report` | **Always.** One paste does most of the work below | Version, install, computer, WSL/Docker kind, Python/conda/Docker versions, disk space, the latest run's status, the last 60 lines of its newest log and of each failed assembler or tool log, with secrets removed. `--out report.md` saves it to a file; `--include-logs 120` adds lines; `--study NAME` picks a study |
+| `plasbench logs` / `plasbench tail --follow` | You need the console output of a run, for example on a server | The end of the newest run log (`--events` for the step events) |
 | `plasbench status` and `plasbench diagnose` | A run failed, stopped or looks stuck | Stage, isolate and step, how long, CPU and memory, plain hints (add `--study NAME` if it is not the newest study) |
 | `plasbench profile-run` | You want to know where a run's time went | A per-stage, per-step and per-isolate time table, the annotation callers' times, any time the computer was asleep, and the five biggest costs with a suggestion for each (`--json`, `--summary`) |
 | `plasbench check` | A tool or database is missing or will not start | Tool and database checks. **It offers to install what is missing**, so answer **n** if you only want to report |
@@ -1484,6 +1546,62 @@ institutional ownership, funding, endorsement, or approval. See
 
 ---
 
+## Support tools and companions
+
+Besides the plasmid tools it scores, PlasBench uses support tools (data download, trimming, assembly, alignment, annotation), optional companions (MultiQC, QUAST, a
+browser for PDF export), runtimes and databases. None is scored. MultiQC is an optional companion: the report's QC panel is PlasBench's own, and a missing MultiQC
+never fails a run. They are all listed here, generated from `config/support_tools.tsv`; `docs/SUPPORT_TOOLS.md` describes each one.
+
+```bash
+plasbench support-tools status             # what is installed on this computer, with versions
+plasbench support-tools needs              # what your current settings use
+plasbench support-tools show multiqc       # one tool in full: purpose, install, what happens without it
+plasbench install-tools multiqc            # install an optional companion (see the Install column)
+```
+
+<!-- support-tools:readme-table:start -->
+| Tool | What it is for | Kind | Needed | Stages | Install |
+| --- | --- | --- | --- | --- | --- |
+| NCBI Datasets CLI (`ncbi_datasets`) | Downloads each isolate's finished reference assembly and its sequence report (which says which replicons are plasmids) from NCBI. | data-acquisition | required | 1, 2 | `plasbench install-tools core` |
+| SRA Toolkit (prefetch, fasterq-dump) (`sra_tools`) | Fetches Illumina (and long) reads from the NCBI Sequence Read Archive and converts them to FASTQ. | data-acquisition | needed for some runs | 1 | `plasbench install-tools core` |
+| Entrez Direct (esearch, efetch) (`entrez_direct`) | NCBI's command-line metadata queries. | data-acquisition | optional | 1 | `plasbench install-tools entrez-direct` |
+| aria2 (`aria2c`) | Optional multi-connection downloader for the ENA read files. | data-acquisition | optional | 1 | `plasbench install-tools aria2` |
+| unzip (`unzip`) | Unpacks the zip archive that NCBI Datasets returns for each reference assembly. | data-acquisition | required | 0, 1 | `plasbench install-tools core` |
+| pigz (`pigz`) | Parallel gzip: makes compressing and decompressing read files faster on many cores. | data-acquisition | optional | 1, 3 | `plasbench install-tools pigz` |
+| fastp (`fastp`) | Trims adapters and poor-quality ends from the Illumina reads before assembly and writes the per-sample QC numbers (fastp.json) that PlasBench's own... | qc | required | 3, 6 | `plasbench install-tools core` |
+| SPAdes (`spades`) | Assembles the trimmed reads into the contigs that every reconstruction tool then works on. | assembly | required | 3 | `plasbench install-tools assembly` |
+| Unicycler (`unicycler`) | Alternative assembler that gives cleaner assembly graphs. | assembly | optional | 3 | `plasbench install-tools assembly` |
+| minimap2 (`minimap2`) | Aligns each predicted plasmid back to the finished reference; those alignments are what the scores (precision, recall, F1) are computed from. | scoring | required | 2, 3, 5, 6 | `plasbench install-tools core` |
+| Mash (`mash`) | Fast k-mer distances: groups near-identical isolates into clonal groups (so they are not counted as independent), matches truth plasmids to the pla... | scoring | optional | 2, 3, 6 | `plasbench install-tools utilities` |
+| samtools (`samtools`) | Read-depth calculations behind the isolate difficulty features and the read-depth anomaly scan of the truth plasmids. | scoring | optional | 2, 3 | `plasbench install-tools utilities` |
+| seqtk (`seqtk`) | Subsamples reads: builds the depth-ladder cohorts (plasbench depth-ladder) and supports the read-depth difficulty feature. | scoring | optional | 3 | `plasbench install-tools core` |
+| Filtlong (`filtlong`) | Filters long reads by quality and length for the read-quality ladder (plasbench read-quality-ladder) and read-quality measurements. | scoring | optional | 1 | `plasbench install-tools long-read` |
+| GFA dead-end counter (deadends) (`deadends`) | Counts dead ends in the assembly graph, one of the isolate difficulty features. | scoring | optional | 3 | Download a release binary from https://github.com/rrwick/GFA-dead-end-counter, make it executable and put it on PATH (see INSTALL.md). |
+| BLAST+ (blastn) (`blast`) | Annotates insertion sequences by aligning the reference with a curated ISFinder FASTA (annotate_reference.py --isfinder) and supports plasmid-novel... | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| abricate (`abricate`) | Finds antimicrobial-resistance genes and plasmid replicons on the reference by BLAST against its own bundled databases (ncbi, plasmidfinder). | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| AMRFinderPlus (`amrfinder`) | NCBI's curated AMR-gene finder, run once on each reference. | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| ISEScan (`isescan`) | Finds insertion sequences on the reference plasmids (minutes per genome). | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| barrnap (`barrnap`) | Finds rRNA genes; they are chromosomal evidence used to check the plasmid/chromosome labels of the truth. | annotation | optional | 2 | `plasbench install-tools utilities` |
+| MOB-typer (`mob_typer`) | Replicon and relaxase typing of the reference plasmids. | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| Bakta (`bakta`) | Annotates the genes of predicted plasmids so their protein content can be compared. | annotation | optional | 5 | `plasbench install-tools annotation` |
+| Prokka (`prokka`) | Alternative gene annotator (PROTEIN_ANNOTATION_ENGINE=prokka) for the protein-content comparison. | annotation | optional | 5 | `plasbench install-tools annotation-prokka` |
+| MultiQC (`multiqc`) | Optional companion that draws the community-standard MultiQC report from the same fastp (and QUAST) files. | report-companion | optional | 6 | `plasbench install-tools multiqc` |
+| QUAST (`quast`) | Supplementary assembly-quality diagnostics: compares each prediction with the reference with QUAST. | report-companion | optional | 5 | `plasbench install-tools quast` |
+| Edge or Chrome (PDF export) (`browser_pdf`) | Prints the finished HTML report to PDF with a headless browser (plasbench report-pdf). | report-companion | optional | 6 | Install Microsoft Edge or Google Chrome (or set PLASBENCH_BROWSER to a Chromium-based browser). |
+| InSilicoSeq (iss) (`insilicoseq`) | Simulates Illumina reads for synthetic benchmarks. | simulation | optional | 1 | `plasbench install-tools simulate` |
+| Badread (`badread`) | Simulates long reads for synthetic benchmarks. | simulation | optional | 1 | `plasbench install-tools simulate` |
+| Python 3 (`python3`) | Runs PlasBench itself and all scoring and report code (standard library only, Python 3.9 or newer). | runtime | required | 0, 1, 2, 3, 4, 5, 6 | `bash env/setup_conda.sh` |
+| git (`git`) | Records the code revision in run provenance, installs pinned source tools (gplas2, PLASMe, plASgraph2 and others) and powers plasbench update. | runtime | optional | 0 | Windows: winget install Git.Git. macOS: xcode-select --install. Linux: sudo apt install git. |
+| Docker (container engine) (`docker`) | Optional. | runtime | optional | 0, 4 | `plasbench install-tools docker` |
+| conda / mamba / micromamba (`conda`) | Creates the environment PlasBench's tools are installed into. | runtime | required | 0 | `plasbench install-conda` |
+| curl or wget (`curl_wget`) | Downloads databases (PLSDB, PlaScope), Miniforge and releases in the installer scripts. | runtime | optional | 0 | Linux: sudo apt install curl. macOS and Windows 10 or later ship curl. |
+| Nextflow (mobilome-map) (`nextflow`) | Runs the EBI mobilome-annotation pipeline for the experimental metagenomics track; needs Docker. | metagenomics | optional | 4 | `plasbench install-tools mobilome-map` |
+
+The databases (MOB-suite, Platon, geNomad, PLASMe, Plassembler, Bakta, AMRFinderPlus, abricate, PLSDB, the plasmid reference set) are listed in [docs/SUPPORT_TOOLS.md](docs/SUPPORT_TOOLS.md).
+<!-- support-tools:readme-table:end -->
+
+---
+
 ## 1. What you need
 
 | Requirement | Why | Where it's covered |
@@ -1551,7 +1669,7 @@ is what you repeat for each study.
 |---|---|---|---|
 | CPU | 4 cores | 8–16 cores | Assembly and BLAST dominate the run |
 | RAM | 8 GB | 16–32 GB | SPAdes scales with **read count**. A 250× isolate needed **7.8 GB** for k-mer counting alone and failed under a 7 GB cap |
-| Free disk | 30 GB | 60–100 GB | ~630 MB per isolate, plus 2.9 GB MOB-suite and 2.7 GB Platon databases |
+| Free disk | 30 GB | 60–100 GB | ~630 MB per isolate (mostly reads and intermediates that `plasbench clean --policy reads` removes once an isolate is finished, see docs/CLEANUP.md), plus 2.9 GB MOB-suite and 2.7 GB Platon databases |
 | Internet | required for steps 3, 7, 8, 10 | | Scoring itself is offline |
 
 **Time.** Steps 1–9 take 1–3 hours, mostly downloading. After that, budget roughly
@@ -1911,6 +2029,13 @@ ls -l db.tar.gz
 ```
 
 The size must be **1690687855**. If it is smaller, run the `curl` command again.
+
+Then check the content against the SHA-256 pinned in `config/download_checksums.tsv`; it must print `db.tar.gz: OK`.
+Do not unpack a file that fails it:
+
+```bash
+echo "68e6875b4a75fe156aa694e6baf1634c91f6b254e7945a6b56906d021edfeb9f  db.tar.gz" | sha256sum -c -
+```
 
 If you downloaded an archive, then unpack it. This command safely does nothing
 when no archive was needed:
@@ -2496,6 +2621,15 @@ written next to the results and used for the run. In the window, **New benchmark
 many isolates*. If N is larger than the cohort, all of it runs. A sheet with no `organism` column has nothing to
 balance on and is read in file order.
 
+**Run a large cohort in batches.** `--batch-size N` cuts the cohort into batches of N isolates, runs them one after another, and builds one
+consolidated leaderboard and report. [`docs/BATCHES.md`](docs/BATCHES.md) explains plan, resume and merging results from several computers:
+
+```bash
+plasbench run --cohort public-v4 --batch-size 1000 --cleanup reads --all-batches   # 8 batches, then one report
+plasbench batches status --study public-v4
+plasbench batches consolidate --study public-v4 --from /other/computer/batches
+```
+
 #### Metagenomic community workflow
 
 This is a **separate** workflow for mixed communities, including wastewater,
@@ -3023,6 +3157,20 @@ plasbench run --cohort public-v2
 `--verify-lock` re-checks the sheet's SHA-256 and the stored NCBI evidence, so you are
 re-verifying a published panel rather than trusting it. A mismatch is a hard failure.
 
+**Choose isolates by date, organism, place or source.** A large cohort rarely needs to run whole. See what it holds, then filter; the filters run before
+`--independent-truth-only` and `--max-isolates`, and nothing is dropped silently:
+
+```bash
+plasbench cohort-summary --cohort public-v4        # oldest / latest of every date field, top organisms, regions, countries
+plasbench run --cohort public-v4 --organism "Klebsiella pneumoniae" --date-from 2023 --max-isolates 40
+plasbench run --cohort public-v4 --country Switzerland --date-from 2022 --date-to 2023 --source-category "Human clinical"
+plasbench run --cohort public-v4 --organism "E. coli" --where "read_depth_x >= 50" --include-missing
+plasbench enrich-sheet --samples my_isolates.tsv   # your own sheet has no dates? fetch them from NCBI into a new sheet
+```
+
+Partial dates mean the whole year or month, isolates with a missing value are left out (and counted) unless you add `--include-missing`, and public-v4's
+collection date, country and host come from its lock. Every option, the date rules and more recipes: [`docs/FILTERS.md`](docs/FILTERS.md).
+
 ---
 
 ### 4.2 Build a cohort of your own
@@ -3183,6 +3331,19 @@ for a real-world result. See
 for the full column reference.
 
 ---
+
+### 4.3b Free disk space
+
+Reads, trimmed reads and tool work folders are only needed to re-run something. Look, then clean (a dry run unless you add `--apply`):
+
+```bash
+plasbench disk-usage --study my-cohort                    # read-only: sizes per category and what each policy frees
+plasbench clean --study my-cohort --policy reads          # dry run: shows the plan, deletes nothing
+plasbench clean --study my-cohort --policy reads --apply  # asks you to type yes after the byte total
+plasbench run --cohort my-cohort --cleanup reads          # clean after the whole run succeeds
+```
+
+Policies: `minimal` (download leftovers, tool output folders), `reads` (also raw and trimmed reads), `aggressive` (also assembler work folders and old logs). Predictions, scores, truth, contigs and the reference are never deleted, and only isolates with complete results are touched. See [docs/CLEANUP.md](docs/CLEANUP.md).
 
 ### 4.3 Run the study
 
@@ -4628,7 +4789,7 @@ without ever mixing them.
 
 A tool that also publishes a per-contig probability gets one extra, optional
 metric on top of the above: `pr_auc`, the area under its precision–recall curve
-swept across every threshold. It never replaces F1 and never changes it — see
+swept across every threshold. It never replaces a task's ranking endpoint and never changes F1 — see
 [4.11](#411-ml-classifiers-and-reading-a-precisionrecall-curve) and
 [`adapters/SCORES.md`](adapters/SCORES.md).
 
@@ -4651,7 +4812,12 @@ swept across every threshold. It never replaces F1 and never changes it — see
 ## 9. Reproducibility notes
 
 - Regenerate the explicit lock with `bash env/lock_environment.sh`; do not overwrite it with `conda env export`.
-- Record tool versions per run (add `--version` calls to a manifest — a nice sprint task).
+- Runs record tool versions, settings, database identity, input checksums, and execution details in `run_manifest.json`.
+- Versioned public benchmark panels and the external submission bundle contract are documented in
+  [docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md](docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md); inspect them with `plasbench panels validate`, and create, check, package or share a result bundle with `plasbench submission` (or the **Submit results** page of `plasbench ui`).
+- The external benchmark program (protocol decisions, baselines, exposure audit, release gate and rehearsal) is under
+  `plasbench benchmark`; see [docs/EXTERNAL_BENCHMARK_PROTOCOL.md](docs/EXTERNAL_BENCHMARK_PROTOCOL.md).
+- Binning metric review state is separate from metric definitions and is available with `plasbench metric-audit list`; see [docs/METRIC_AUDIT.md](docs/METRIC_AUDIT.md).
 - Deposit your curated sample sheet + truth tables on **Zenodo** for a citable dataset —
   this is the actual publishable artifact PlasBench asks for.
 

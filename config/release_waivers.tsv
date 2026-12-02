@@ -1,0 +1,3 @@
+# Visible, time-bounded exceptions to the release gate (python/release_gate.py). Only a person who may approve one adds a row; at most 90 days ahead.
+# check: real_run or database_pin
+tool	check	reason	approved_by	expires

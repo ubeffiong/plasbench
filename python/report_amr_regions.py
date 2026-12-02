@@ -23,7 +23,6 @@ channel: placement is a mark shape and is also written in each tooltip and in th
 
 Called from build_html_report.py: inject(page, results_dir, data_dir). Standard library only.
 """
-import csv
 import html
 import math
 import os
@@ -69,11 +68,9 @@ CSS = """<style>
 </style>"""
 
 
-def read_tsv(path):
-    if not path or not os.path.isfile(path) or os.path.getsize(path) == 0:
-        return None
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter=TAB))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(missing=None, empty_is_missing=True)
 
 
 def integer(value):
