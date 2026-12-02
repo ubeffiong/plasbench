@@ -34,7 +34,7 @@ can be re-scored afterwards from the retained alignments, and both versions repo
 
    ```bash
    plasbench analysis archive-run create --results-dir results --data-dir data --sample-sheet samples.tsv --out run-archive
-   plasbench analysis archive-run rebuild run-archive --report rebuild_report.tsv
+   plasbench analysis archive-run rebuild run-archive --manifest-sha256 <digest printed by create> --report rebuild_report.tsv
    ```
 
 6. Deposit the archive with a DOI (for example Zenodo).

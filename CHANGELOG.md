@@ -13,6 +13,16 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- run archive (external review gaps)
+- `archive_run.py create` records the alignment filters the scores were made with in the archive manifest (from the run manifest, else the candidate set that
+  reproduces the scores) plus the environment lock hash, tool and database identities as recorded, and the container digest. `rebuild` uses them: the shipped
+  offline demo now rebuilds as reproduced=all (it was reproduced=19, different=10 with filters it never used).
+- `rebuild` compares every column the scorers produce (numerically, not 13 columns as text), lists the columns written by other scorers that it cannot recompute,
+  and re-runs the aggregation to compare `benchmark.leaderboard.tsv`, `benchmark.paired_comparisons.tsv` and `benchmark.species.tsv`.
+- `verify` fails on files not listed in the manifest, removed manifest entries, and a manifest whose SHA-256 differs from `--manifest-sha256` or from the
+  `<archive>.manifest.sha256` written by `create`; it reports `anchored` (digest given and matching) or `self-consistent only`. A rebuild fails when the score rows
+  no longer match the runs the archive was made from.
+
 ### Fixed -- output validation and database pins (external review gaps)
 - `validate_outputs.py` now checks recall = TP/(TP+FN), precision = TP/(TP+FP), F1 as the harmonic mean, non-negative integer counts, every column named
   `*recall*`, `*precision*`, `*f1*`, `*share*` or `*fraction*` in [0, 1] and MCC in [-1, 1]; a blank required count is an error.
