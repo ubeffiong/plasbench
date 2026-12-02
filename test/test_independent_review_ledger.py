@@ -54,7 +54,7 @@ ASSERTED = {
     "E21": ("module_constant", ("resampling", "MIN_CLUSTERS_TEST"), 6, "six"),
     "E28": ("function_default", "min_species_clusters", 20, "20"),
     "E32": ("argparse_default", "--min-long-read-depth", 5.0, "5"),
-    "E42": ("shell_default", "EXCLUDE_DATABASE_OVERLAP", "0", "off"),
+    "E42": ("shell_default", "EXCLUDE_DATABASE_OVERLAP", "1", "on"),
     "E1": ("call", "tp_is_covered_plasmid_bases", None),
     "E2": ("call", "fn_is_total_minus_tp", None),
     "E3": ("call", "unmapped_is_not_fp", None),

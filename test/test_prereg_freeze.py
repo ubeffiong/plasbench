@@ -100,8 +100,8 @@ def main():
     names = {r["parameter"]: r for r in shipped}
     # confirmed by the project owner on 16 November 2026 (config/prereg_decisions.tsv): the decision is fixed and the program's default follows it
     # confirmed on 2026-11-16 and changed the same day to no limit (config/prereg_decisions.tsv): a decision, and the program default, say "no limit"
-    assert names["tool_timeout_seconds"]["status"] == "fixed" and names["tool_timeout_seconds"]["value"] == "unset"
-    assert 'TOOL_TIMEOUT_SECONDS="${TOOL_TIMEOUT_SECONDS:-}"' in (ROOT / "config" / "config.sh").read_text(encoding="utf-8")
+    assert names["tool_timeout_seconds"]["status"] == "fixed" and names["tool_timeout_seconds"]["value"] == "172800"
+    assert 'TOOL_TIMEOUT_SECONDS="${TOOL_TIMEOUT_SECONDS-172800}"' in (ROOT / "config" / "config.sh").read_text(encoding="utf-8")
     # second review, 11C: no truth variant set exists, so A4/C2 are resolved as unavailable (no invented threshold), not left TO_FIX
     assert names["scorecard_bands_A4_C2"]["status"] == "unavailable" and "no independent truth variant set" in names["scorecard_bands_A4_C2"]["value"]
     assert not [r for r in shipped if r["status"] == "TO_FIX"], "nothing is left TO_FIX"

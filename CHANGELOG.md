@@ -82,6 +82,13 @@ history is lost, only the numbering is cleaner. See
 - VALUE-CHANGING: `RFPLASMID_UNSUPPORTED=skip|generic` (default `skip`): organisms without an RFPlasmid model are skipped with a recorded reason instead of running the Generic model; `generic` restores the old behaviour and records the model in the status reason and the leaderboard note.
 - Tests: `test/test_strict_gaps.py` (the repeat-diagnostics MAPQ fix fails when the filter is restored).
 
+### Owner decisions of 2 December 2026
+
+- Copy-number-aware recall: `python/copy_number_recall.py` writes `benchmark.copy_number_recall.tsv` in stage 6.
+- The default wall-time budget is 172800 s per tool per isolate (set `TOOL_TIMEOUT_SECONDS=` empty for no limit).
+- The database-overlap exclusion is on by default; an empty screen no longer stops a run.
+- `docs/HYPOTHESES_REGISTRATION_DRAFT.md` holds the text of H1 to H7 for the owner to confirm.
+
 ### Design and metrics follow-up
 
 - The leaderboard has a `configuration_id` column (core table), printed beside the tool in the markdown leaderboard and the report's table (`python/tool_configuration.py`).
