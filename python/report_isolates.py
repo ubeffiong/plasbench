@@ -259,8 +259,9 @@ def inject(page, results_dir, data_dir, scores_path, config_path=None, report_ca
     payload = {"isolates": [{"id": iso, "plasmids": plasmid_counts[iso]} for iso in isolates]}
     # the matrix goes in the Summary, above the report card; the all-isolates content is what the page shows until a filter is chosen
     block = MATRIX_HEADING + MATRIX_LEAD + f"<div data-iso-slot='plasmid-matrix'>{all_matrix}</div>"
-    anchor = "<h3>Report card"
-    if anchor not in page:
+    # the matrix sits above the report card, or above the side-by-side table when the grade is not shown (REPORT_COMPOSITES off, the default)
+    anchor = next((a for a in ("<h3>Report card", "<h3>Side by side") if a in page), None)
+    if anchor is None:
         return page
     page = page.replace(anchor, block + anchor, 1)
     templates = "".join(f"<template data-iso-for='{_esc(iso)}' data-iso-slot='{slot}'>{content}</template>"
