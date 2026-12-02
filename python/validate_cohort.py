@@ -391,6 +391,7 @@ PROVENANCE_VALUES = {
 }
 # Optional free-text columns, accepted and carried through: grade_source,
 # genus, phylum. collection_date must be YYYY, YYYY-MM or YYYY-MM-DD.
+NUMBER_PATTERN = re.compile(r"^\d+(\.\d+)?$")
 DATE_PATTERN = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
 
 
@@ -402,6 +403,10 @@ def provenance_errors(rows):
             value = (row.get(column) or "").strip()
             if value and value not in allowed:
                 errors.append(f"row {number}: {column} must be one of {', '.join(allowed)} (got '{value}')")
+        for column in ("truth_base_qv", "truth_long_read_depth_x"):
+            value = (row.get(column) or "").strip()
+            if value and not (NUMBER_PATTERN.match(value) and float(value) > 0):
+                errors.append(f"row {number}: {column} must be a number above 0 (got '{value}')")
         date = (row.get("collection_date") or "").strip()
         if date and not DATE_PATTERN.match(date):
             errors.append(f"row {number}: collection_date must be YYYY, YYYY-MM or YYYY-MM-DD (got '{date}')")

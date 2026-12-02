@@ -22,6 +22,22 @@ PlasBench is a **benchmarking instrument**. It does not yet hold a benchmark res
 
 An external evaluation on a larger cohort is run separately from this repository. Nothing here anticipates its result.
 
+## What each part of the benchmark is for
+
+Words in the benchmark have been used loosely; this table fixes them. Each row is a question, a task that answers it and the endpoint that is ranked. Completeness,
+accuracy and matching are metrics inside a task, not questions of their own. Robustness and generalisability are tested by strata and ladders, not scored.
+
+| Question | Task in the registry | Endpoint ranked | What it does not say |
+|---|---|---|---|
+| Which contigs are plasmid? (detection) | `classification` | Base-level F1 | Nothing about which plasmid, or how many |
+| Which contigs belong together? (grouping) | `binning_reconstruction` | Length-weighted binning F1 | Nothing about sequence that does not align, unless the strict value is read beside it |
+| Was the plasmid produced whole and correct? (reconstruction) | `sequence_reassembly` | Isolate-level CPRR | Nothing about plasmids a tool did not attempt |
+| What does the plasmid carry, and where? (characterisation) | AMR placement tables | Placement by gene class, with denominators | Not ranked; needs curated truth from two curators |
+| What did it cost, and how often did it fail? (operations) | Status, runtime, memory | Failure rate and its causes; runtime and memory | Comparable only on one machine and one set of resource settings |
+
+Detection, grouping and reconstruction are never ranked against each other. Operations are read beside every endpoint, not folded into it (the optional
+composite, `RUN_COMPOSITE_VIEW=1`, is off by default because its weights are a proposal).
+
 ## Contribution claimed
 
 The contribution is the **integration of evaluation safeguards** in one reproducible instrument, and a test of what they

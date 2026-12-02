@@ -186,6 +186,7 @@ python3 "$PY/scenario_tags.py" --scores "$SCORES" --data-dir "$DEMO" --sample-sh
     --out "$DIM.scenarios.tsv" --performance-out "$DIM.scenario_performance.tsv"
 # Calibration of the intervals and tests by simulation (smoke mode: seconds); same script and arguments as stage 6 with RUN_STATS_VALIDATION=1.
 python3 "$PY/simulate_validation.py" --mode smoke --out "$DIM.stats_validation.tsv" --by-studies-out "$DIM.stats_validation_by_studies.tsv" --workers 4
+# The composite is opt-in in stage 6 (RUN_COMPOSITE_VIEW=1); the demo still exercises it.
 python3 "$PY/composite_score.py" --scores "$SCORES" --accuracy "$DIM.accuracy.tsv" \
     --feature-preservation "$DIM.feature_preservation.tsv" --ngoc "$DIM.ngoc.tsv" \
     --bin-quality "$DIM.bin_quality.tsv" --performance "$DIM.performance.tsv" \
@@ -211,6 +212,7 @@ python3 "$PY/validate_outputs.py" --results-dir "$DEMO" --out-prefix "$DEMO/benc
 # Evidence analyses, as stage 6 runs them (synthetic data supports no claim, and the output says so). A failure here fails the demo.
 python3 "$PY/evidence_status.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
 python3 "$PY/safeguard_ablation.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
+python3 "$PY/decision_summary.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
 # Scoring specification layers, same scripts as stage 6.
 python3 "$PY/label_schemes.py" collect --data-dir "$DEMO" --out "$DEMO/benchmark.label_schemes.tsv" \
     --summary-out "$DEMO/benchmark.label_scheme_summary.tsv"

@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 import truth_provenance as tp  # noqa: E402
+import validate_cohort as vc  # noqa: E402
 
 ORIGINAL = ["sample", "truth_assembly_strategy", "truth_polish_reads", "provenance_source", "base_level_metrics_valid", "labels_evidence_checked", "reference_tier",
             "tier_reason", "provenance_reason", "ambiguous_plasmids", "marker_free_plasmids", "truth_quality_grade", "grade_reason"]
@@ -89,8 +90,31 @@ def main():
         except ValueError as error:
             named = column in str(error)
         check(f"{column}: an unknown value is an error that names the column", named)
-    check("the original provenance columns keep their order; the evidence columns are appended", tp.FIELDS[:len(ORIGINAL)] == ORIGINAL and tp.FIELDS[-12:-6] == list(tp.EVIDENCE_FIELDS)
-          and tp.FIELDS[-6:-4] == ["evidence_recorded", "evidence_sources"] and tp.FIELDS[-4:] == ["reference_quality", "evaluation_independence", "independence_reason", "reference_group"], tp.FIELDS)
+    start = len(ORIGINAL)
+    check("the original provenance columns keep their order; later columns are only ever appended", tp.FIELDS[:start] == ORIGINAL and tp.FIELDS[start:start + 6] == list(tp.EVIDENCE_FIELDS)
+          and tp.FIELDS[start + 6:] == ["evidence_recorded", "evidence_sources", "reference_quality", "evaluation_independence", "independence_reason", "reference_group", *tp.QUALITY_FIELDS], tp.FIELDS)
+
+    print("base quality, depth and validator")
+    with tempfile.TemporaryDirectory() as data:
+        labels(data, "s1", [{**chrom, "long_read_depth": "40.0"}, plasmid])
+        plain = tp.derive(base, data)
+        check("blank sheet columns stay blank; the depth is inferred as the median of the replicons", plain["base_qv"] == "" and plain["reference_validated_by"] == ""
+              and plain["reference_read_depth_x"] == "35.0" and "reference_read_depth_x: inferred" in plain["reference_quality_sources"], plain)
+        full = tp.derive({**base, "truth_base_qv": "52.4", "truth_long_read_depth_x": "80", "truth_validated_by": "  second   curator "}, data)
+        check("declared values are carried and named as declared", full["base_qv"] == "52.4" and full["reference_read_depth_x"] == "80"
+              and full["reference_validated_by"] == "second curator" and "base_qv: declared" in full["reference_quality_sources"], full)
+        check("they never change the tier or the evidence count", full["reference_tier"] == plain["reference_tier"] and full["evidence_recorded"] == plain["evidence_recorded"])
+        labels(data, "s1", [chrom, plasmid])
+        check("a replicon without a depth means no inferred depth", tp.derive(base, data)["reference_read_depth_x"] == "")
+    for column in ("truth_base_qv", "truth_long_read_depth_x"):
+        for bad in ("high", "-3", "0", "nan", "inf"):
+            try:
+                tp.derive({**base, column: bad}, None)
+                named = False
+            except ValueError as error:
+                named = column in str(error)
+            check(f"{column}={bad!r} is an error that names the column", named)
+        check(f"{column}: cohort validation refuses it too", any(column in e for e in vc.provenance_errors([{column: "high"}])) and not vc.provenance_errors([{column: "41.5"}]))
 
     print("the command, the report and the demo")
     with tempfile.TemporaryDirectory() as tmp:

@@ -69,3 +69,42 @@ met. **Open** needs work or people that code cannot replace.
 | 10 Operational | Failed | Failed | Runbooks written; one maintainer |
 
 The maturity level stays **Level 4, Alpha**: no gate that depends on external evidence has changed.
+
+
+## Framework review of 1 December 2026 (benchmarking, standards and evolution)
+
+A second AI-assisted review, sections 19 and 20 of its brief, measured the framework as a benchmark and as software. Its 25 recommendations are below. The same assistant
+wrote the earlier fixes, so this is not independent of them. **Done** means implemented with a test; CI has the last word on the test suite, which was not run
+as a whole after these changes.
+
+| # | Recommendation | Status | What exists | What is still needed |
+|---|---|---|---|---|
+| 1 | Platon download test fails against the pin | Done | The test gives its stand-in a digest and now also proves the shipped pin refuses another archive | CI to confirm on three Python versions |
+| 2 | Docker test times out in CI | Done | Runs on one Python version; one retry only for a diagnosed engine timeout; the retry rule is tested without Docker | CI to confirm |
+| 3 | Register the protocol | Partly | `registration_bundle.py`: reproducible zip and a list of blockers | The owner's decisions (hypotheses, developer relationships), a verification lock per cohort, the public deposit |
+| 4 | Real-run records, gate | Open | Gate and pins as before | Run the workflow, read each record, commit it |
+| 5 | Independent-truth result | Open | Cohorts and tools exist | Compute; an outside evaluation is separate |
+| 6 | Archive with DOI, outsider rebuild | Open | `archive-run create, verify, rebuild` | A real archive and an outsider |
+| 7 | Developer relationships, author review | Partly | Shown on the decision page; a registration blocker | Someone declares them; authors review |
+| 8 | Recovery by size in the headline view | Done | Decision page, from the existing bands (under 10 kb, 10 to 50 kb, over 50 kb) | The review asked for under 20 kb; the bands are registered, not changed |
+| 9 | Strict versus permissive endpoint | Open | Strict value beside every score; leader needs strict agreement | A cohort result, then a registered rule |
+| 10 | PlasEval equivalence | Open | Own implementation | Permission to run the original |
+| 11 | Truth quality fields | Done | Base QV, long-read depth, who validated it; the review was wrong that circularity evidence, read support, structural integrity and independent validation were missing (they were recorded per isolate) | Per-replicon circularity evidence is not recorded |
+| 12 | Lock secondary environments | Open | Main lock and image digest | A conda solver and network; not available where this was written |
+| 13 | Filter sweeps for the binning headline | Done | `headline:<setting>` rows | Real data |
+| 14 | Decision page | Done | `benchmark.decision.md/.tsv` | A new user's timing |
+| 15 | Pilot | Open | `EXTERNAL_PILOT.md` | 3 to 5 people |
+| 16 | Static checks, silent handlers | Partly | A type check of 12 scoring and ranking modules; lint also gates repeated keys and redefinitions; the 40 silent handlers were each read (none in a deciding module; ratchet test) | Unused imports (88) and variables (26) are not gated; most code is untyped |
+| 17 | Second maintainer | Open | Code of conduct, `codemeta.json` | A person |
+| 18 | Annotation cost | Open | Annotations are cached by reference checksum | The timing experiment before any annotator is made opt-in |
+| 19 | Composite out of the default view | Partly | The five-dimension composite is opt-in | The report's grade card and 18-metric scorecard are still shown; an owner decision |
+| 20 | Table contracts | Done | Five tables; append only for code, by name for older runs | Golden values from a real run |
+| 21 | Pareto and performance profile | Done | Pareto column and profile table in the decision summary | No plots |
+| 22 | Bill of materials, attestations | Done | `make_sbom.py`; release attests the archive and the bill | Not yet exercised by a release; no vulnerability scan |
+| 23 | Split large functions, package scorers | Open | Debt listed in `ARCHITECTURE.md` | After the first result, as the review says |
+| 24 | Robustness ladders on real data | Open | Depth and read-quality ladders | Compute |
+| 25 | Community submissions | Open | Submission contract | Items 5, 6 and 17 |
+
+Also done: hardware in the run manifest; per-script timing of stage 6; scorer property tests on 250 random isolates; a 500-isolate scale guard; a duplicated key and two
+redefinitions fixed; release candidates and a withdrawal procedure in `RELEASING.md`. Corrections to that review: CPU seconds per tool were already recorded
+(`tool_run_resources.tsv`); disk use is not.

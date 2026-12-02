@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""scripts/06_aggregate.sh times every Python call without changing it: the same exit status, the same arguments, one line in benchmark.stage6_timing.tsv."""
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FAILURES = []
+
+
+def check(label, condition, detail=""):
+    print(f"  {'PASS' if condition else 'FAIL'} {label}" + (f" ({detail})" if detail and not condition else ""))
+    if not condition:
+        FAILURES.append(label)
+
+
+if not shutil.which("bash"):
+    print("  n/a   no bash here")
+    print("ALL STAGE 6 TIMING TESTS PASSED")
+    sys.exit(0)
+text = (ROOT / "scripts" / "06_aggregate.sh").read_text(encoding="utf-8")
+block = re.search(r"^STAGE6_TIMING_FILE=.*?^python3\(\) \{.*?^\}\n", text, re.M | re.S)
+check("the wrapper is defined in the stage script", block is not None)
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    (tmp / "bin").mkdir()
+    fake = tmp / "bin" / "python3"
+    fake.write_text('#!/bin/sh\necho "args: $*" >> "$ARGS_LOG"\nexit "${FAKE_EXIT:-0}"\n', encoding="utf-8")
+    fake.chmod(0o755)
+    script = tmp / "run.sh"
+    script.write_bytes(("RESULTS_DIR=%s\n%s\n" % ("'" + str(tmp).replace("\\", "/") + "'", block.group(0).replace('"$RESULTS_DIR/benchmark.stage6_timing.tsv"', '"$RESULTS_DIR/benchmark.stage6_timing.tsv"'))
+                      + 'python3 "/x/python/alpha.py" --flag "a b"\n'
+                      + 'python3 -c "print(1)"\n'
+                      + 'FAKE_EXIT=3 python3 /x/python/beta.py || echo "caught $?"\n'
+                      + '( python3 /x/python/gamma.py ) &\nwait\n').encode("utf-8"))
+    done = subprocess.run(["bash", str(script)], capture_output=True, text=True, env=dict(os.environ, PATH=f"{(tmp / 'bin').as_posix()}{os.pathsep}{os.environ['PATH']}", ARGS_LOG=str(tmp / "args.log")))
+    lines = (tmp / "benchmark.stage6_timing.tsv").read_text(encoding="utf-8").splitlines()
+    check("the file has a header and one line per call that ran a script file", lines[0] == "script\tseconds\texit_code" and [l.split("\t")[0] for l in lines[1:]] == ["alpha.py", "beta.py", "gamma.py"], lines)
+    check("a call with no script file (python3 -c) is not recorded", "-c" not in "".join(lines))
+    check("the failing call keeps its exit status and records it", "caught 3" in done.stdout and lines[2].split("\t")[2] == "3", (done.stdout, lines))
+    check("arguments reach the real interpreter unchanged", (tmp / "args.log").read_text(encoding="utf-8").splitlines()[0] == "args: /x/python/alpha.py --flag a b", (tmp / "args.log").read_text())
+    check("a background job's call is recorded too", lines[3].startswith("gamma.py\t"))
+check("the stage reports its slowest scripts and registers the file", "Slowest scripts of this stage" in text and "benchmark.stage6_timing.tsv" in (ROOT / "config" / "report_inputs.tsv").read_text(encoding="utf-8"))
+
+if FAILURES:
+    print("STAGE 6 TIMING TESTS FAILED")
+    sys.exit(1)
+print("ALL STAGE 6 TIMING TESTS PASSED")

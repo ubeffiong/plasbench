@@ -16,6 +16,21 @@ history is lost, only the numbering is cleaner. See
 ### Changed -- repository rule
 - No AI assistant is listed as an author or co-author of a commit: the `commit-msg` hook removes such lines, CI checks pull requests, and CONTRIBUTING.md, AGENTS.md and CLAUDE.md state the rule.
 
+### Framework review of 1 December 2026: what changed
+
+- `decision_summary.py` (stage 6, `plasbench analysis decision-summary`) writes `benchmark.decision.md/.tsv` and `benchmark.performance_profile.tsv`: per task, the endpoint with interval, failures and their causes, spread over isolates (median, quartiles, lowest decile), the strict value, whether a leader is established or which tools tie, tools not beaten on endpoint, failures and runtime, recovery by plasmid size, the configuration that produced each result, developer-relationship declarations and the hardware.
+- The alignment-filter sweeps now re-match the bins, so the length-weighted binning headline has its own `headline:<setting>` rows in `benchmark.rank_robustness.tsv`.
+- Truth provenance gains `base_qv`, `reference_read_depth_x` and `reference_validated_by` (sheet columns `truth_base_qv`, `truth_long_read_depth_x`, `truth_validated_by`); they are recorded and never change a tier.
+- Column contracts for five result tables (`config/table_contracts.tsv`, `python/table_contracts.py`): append only for new code, name-based and tolerant for older runs; checked by `validate_outputs.py`.
+- Releases carry a CycloneDX bill of materials (`python/make_sbom.py`) and a signed build-provenance attestation; `docs/RELEASING.md` gains release candidates and how to withdraw a release.
+- `python/registration_bundle.py` collects the registration documents into one reproducible zip and lists what still blocks registration (it submits nothing and decides nothing).
+- Stage 6 records how long each Python script took (`benchmark.stage6_timing.tsv`); the manifest records the CPUs and memory the run could use.
+- The weighted five-dimension composite is now opt-in (`RUN_COMPOSITE_VIEW=1`).
+- CI: the Platon download test no longer fails against the pinned checksum (it now also proves the pin refuses another archive); the real-container tests run on one Python version, and retry once when the Docker engine times out; the lint gate also fails on repeated dictionary keys and redefinitions, and a type check covers the scoring and ranking modules.
+- Fixed: a duplicated `profile` entry in `plasbench/ui_help.py`, a redefined import in `plasbench/cli.py` and `python/bin_agreement.py`.
+- New tests: scorer properties on 250 random isolates (renaming, order, splitting, strand, monotonicity), a 500-isolate scale guard, silent-handler ratchet, release supply chain, table contracts, registration bundle, stage timing, headline sweep, decision summary.
+- `CODE_OF_CONDUCT.md` and `codemeta.json` added.
+
 ### Output checks, release safety and documentation
 
 - Stage 6 checks that result values are possible (`benchmark.output_validation.tsv`, `plasbench analysis validate-outputs`).

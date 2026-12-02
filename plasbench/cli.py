@@ -387,7 +387,6 @@ def runtime_command(args, root):
                 print(f"  [{'ok' if r['ok'] else 'FAIL'}] {r['step']}: {r['detail']}" + ("" if r["ok"] else f"\n         fix: {r['fix']}"))
         return 0 if all(r["ok"] for r in rows) else 3
     if apt and action == "pull":
-        from . import netcheck
         netcheck.require(["ghcr"], action="plasbench runtime pull")
         return ar.pull(root, out=lambda t: print(t, flush=True), force=args.rebuild)
     if action == "status" and ar.canonical(dr.setting(root, "PLASBENCH_RUNTIME", "")):
@@ -576,6 +575,9 @@ ANALYSES = {
     "build-reference-docs": ("build_reference_docs.py", "Regenerate docs/SETTINGS.md and docs/COMPATIBILITY.md from the registries (--check tests that they are current)"),
     "evidence-status": ("evidence_status.py", "Which conclusions a finished run supports, claim by claim, and what is missing for the others"),
     "safeguard-ablation": ("safeguard_ablation.py", "Whether each safeguard (failure accounting, reference filter, clustering, strict scoring) changes the ranking"),
+    "registration-bundle": ("registration_bundle.py", "Collect the files a public protocol registration needs into one reproducible zip, and list what still blocks it (submits nothing)"),
+    "make-sbom": ("make_sbom.py", "Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only)"),
+    "decision-summary": ("decision_summary.py", "The first page of a finished run: endpoint with interval, failures and causes, spread, strict value, leader status, trade-offs, size classes, configuration, references"),
     "contig-clustering": ("contig_clustering.py", "Contig-level homogeneity, completeness and NMI as published benchmarks compute them, and agreement between metric families"),
     "bin-agreement": ("bin_agreement.py", "PlasEval-style best-match scores and split/join dissimilarity between bin sets"),
     "plaseval-replication": ("plaseval_replication.py", "Score the PlasEval paper's published bins (53 E. coli isolates) with PlasBench and draw the error profile; optionally compare with the original program"),

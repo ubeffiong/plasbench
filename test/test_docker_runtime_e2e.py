@@ -53,9 +53,32 @@ WORKDIR /opt/plasbench
 """
 
 
+def build_with_one_retry(build, pause=60.0, sleep=time.sleep, out=print):
+    """Build; once more only when the product's own diagnosis says the ENGINE did not answer in time (a hung CI runner). Any other failure, or a second timeout, stands."""
+    got = build()
+    if not got.get("ok") and (got.get("diagnosis") or {}).get("cause") == "engine_timeout":
+        out(f"  note  the Docker engine did not answer in time; trying once more in {pause:g} s")
+        sleep(pause)
+        got = build()
+    return got
+
+
+def retry_rule():
+    """The retry rule itself, checked without Docker so it is tested everywhere."""
+    for label, answers, calls, good in (("an engine timeout is retried once", [{"ok": False, "diagnosis": {"cause": "engine_timeout"}}, {"ok": True}], 2, True),
+                                        ("a second timeout stands", [{"ok": False, "diagnosis": {"cause": "engine_timeout"}}] * 2, 2, False),
+                                        ("another failure is not retried", [{"ok": False, "diagnosis": {"cause": "no_space"}}], 1, False),
+                                        ("a success is not repeated", [{"ok": True}], 1, True)):
+        queue, seen = list(answers), []
+        got = build_with_one_retry(lambda: (seen.append(1), queue.pop(0))[1], sleep=lambda s: None, out=lambda s: None)
+        check(label, len(seen) == calls and bool(got.get("ok")) == good, (len(seen), got))
+
+
 def main():
     if not sys.platform.startswith("linux"):
         na("not Linux (nothing is started on other systems)")
+    if os.environ.get("PLASBENCH_E2E_DOCKER") == "0":
+        na("PLASBENCH_E2E_DOCKER=0 (CI runs it on one Python version: the container does not depend on the host's)")
     if not (os.environ.get("CI") or os.environ.get("PLASBENCH_E2E_DOCKER") == "1"):
         na("neither CI nor PLASBENCH_E2E_DOCKER=1 is set")
     exe = shutil.which("docker")
@@ -80,7 +103,7 @@ def main():
     lines = []
     try:
         print("build path")
-        got = dr.ensure_image(proj, assume_yes=True, out=lines.append, environ=environ, rebuild=True, exe=exe)
+        got = build_with_one_retry(lambda: dr.ensure_image(proj, assume_yes=True, out=lines.append, environ=environ, rebuild=True, exe=exe))
         check("a local image is built from the Dockerfile", got["ok"] and got["source"] == "built-locally" and got["image"] == tag, (got, lines[-8:]))
         verdict = dr.verify_image(tag, exe, ui_home=tmp / "ui")
         check("the version inside equals the host's", verdict["ok"] and verdict["version"] == __version__, verdict)
@@ -150,6 +173,10 @@ def main():
 
 
 if __name__ == "__main__":
+    retry_rule()
+    if not ok:
+        print("FAIL")
+        sys.exit(1)
     good = main()
     print("PASS" if good else "FAIL")
     sys.exit(0 if good else 1)

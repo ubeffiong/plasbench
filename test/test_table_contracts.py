@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""The column contracts (config/table_contracts.tsv): what today's code writes still honours them, and a rename, removal or reorder is caught.
+
+UPDATE_TABLE_CONTRACTS=1 python test/test_table_contracts.py rewrites the file from today's headers (an intended appended column), then checks as usual.
+"""
+
+import csv
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "python"))
+
+import decision_summary as ds  # noqa: E402
+import table_contracts as tc  # noqa: E402
+import test_prior_work_analyses as fixture  # noqa: E402
+import truth_provenance as tp  # noqa: E402
+import validate_outputs as vo  # noqa: E402
+
+FAILURES = []
+SCHEMA = "1"
+
+
+def check(label, condition, detail=""):
+    print(f"  {'PASS' if condition else 'FAIL'} {label}" + (f" ({detail})" if detail and not condition else ""))
+    if not condition:
+        FAILURES.append(label)
+
+
+def header_of(path):
+    with open(path, encoding="utf-8") as handle:
+        return handle.readline().rstrip("\n").split("\t")
+
+
+def produced():
+    """{table: header} as today's code writes them."""
+    tables = {"benchmark.truth_provenance.tsv": list(tp.FIELDS), "benchmark.decision.tsv": list(ds.FIELDS)}
+    with tempfile.TemporaryDirectory() as tmp:
+        results, _ = fixture.make_run(Path(tmp))
+        fixture.run("aggregate_results.py", "--scores", results / "scores.tsv", "--tool-status", results / "tool_status.tsv", "--sample-sheet", results / "samples.tsv",
+                    "--truth-provenance", results / "benchmark.truth_provenance.tsv", "--out-prefix", results / "benchmark")
+        tables["benchmark.leaderboard.tsv"] = header_of(results / "benchmark.leaderboard.tsv")
+        # scores.tsv: one real scoring call on a handmade alignment
+        work = Path(tmp) / "score"
+        work.mkdir()
+        (work / "truth.tsv").write_text("sequence_id\tmolecule_type\tlength\nc\tCHROMOSOME\t100000\np1\tPLASMID\t10000\n", encoding="utf-8")
+        (work / "pred.fasta").write_text(">a\n" + "A" * 4000 + "\n", encoding="utf-8")
+        (work / "p.paf").write_text("a\t4000\t0\t4000\t+\tp1\t10000\t0\t4000\t4000\t4000\t60\ttp:A:P\n", encoding="utf-8")
+        subprocess.run([sys.executable, str(ROOT / "python" / "score_plasmids.py"), "--truth", str(work / "truth.tsv"), "--paf", str(work / "p.paf"), "--pred-fasta",
+                        str(work / "pred.fasta"), "--sample", "s", "--tool", "t", "--out", str(work / "scores.tsv")], check=True, capture_output=True)
+        tables["scores.tsv"] = header_of(work / "scores.tsv")
+    tables["tool_status.tsv"] = header_of(ROOT / "results_real_cohort1" / "tool_status.tsv")
+    return tables
+
+
+tables = produced()
+if os.environ.get("UPDATE_TABLE_CONTRACTS") == "1":
+    existing = tc.load()
+    merged = {}
+    for name, header in tables.items():
+        old = existing.get(name)
+        merged[name] = (old[0] if old else SCHEMA, header)
+    tc.write(tc.CONTRACTS, merged)
+    print("rewrote config/table_contracts.tsv")
+contracts = tc.load()
+
+print("what the code writes today")
+check("every contract table has a contract", set(tables) <= set(contracts), set(tables) - set(contracts))
+for name, header in sorted(tables.items()):
+    status, message = tc.check_header(name, header, contracts)
+    check(f"{name} keeps its contract columns in place", status == "ok", message)
+
+print("the rule")
+sample = {"t": ("1", ["a", "b", "c"])}
+check("an appended column is accepted", tc.check_header("t", ["a", "b", "c", "d"], sample)[0] == "ok")
+check("a renamed column is refused", tc.check_header("t", ["a", "x", "c"], sample)[0] == "changed")
+check("a reordered column is refused", tc.check_header("t", ["b", "a", "c"], sample)[0] == "changed")
+check("a removed column is refused unless it was the last", tc.check_header("t", ["a", "c"], sample)[0] == "changed" and tc.check_header("t", ["a", "b"], sample)[0] == "older")
+check("a table without a contract is reported as unknown", tc.check_header("zzz", ["a"], sample)[0] == "unknown")
+
+print("the run validator")
+with tempfile.TemporaryDirectory() as tmp:
+    folder = Path(tmp)
+    (folder / "tool_status.tsv").write_text("\t".join(tables["tool_status.tsv"]) + "\n", encoding="utf-8")
+    check("a table that matches adds nothing", vo.check_contracts(str(folder), contracts) == [])
+    (folder / "tool_status.tsv").write_text("\t".join(tables["tool_status.tsv"][:3]) + "\n", encoding="utf-8")
+    found = vo.check_contracts(str(folder), contracts, current=False)
+    check("a shorter table from an older run is a warning", [f["severity"] for f in found] == ["warning"] and "older than the contract" in found[0]["detail"], found)
+    found = vo.check_contracts(str(folder), contracts, current=True)
+    check("the same table from a current run is an error that names the first missing column", [f["severity"] for f in found] == ["error"] and "'prediction_fasta'" in found[0]["detail"], found)
+    (folder / "tool_status.tsv").write_text("sample\ttoolname\tstatus\tprediction_fasta\treason\truntime_seconds\tpeak_rss_kb\n", encoding="utf-8")
+    found = vo.check_contracts(str(folder), contracts, current=True)
+    check("a renamed column is an error", [f["severity"] for f in found] == ["error"] and "'tool'" in found[0]["detail"], found)
+    (folder / "tool_status.tsv").write_text("tool\tsample\tstatus\tprediction_fasta\treason\truntime_seconds\tpeak_rss_kb\n", encoding="utf-8")
+    found = vo.check_contracts(str(folder), contracts, current=True)
+    check("a moved column is only a warning (readers use names)", [f["severity"] for f in found] == ["warning"] and "different order" in found[0]["detail"], found)
+old = vo.check_contracts(str(ROOT / "results_real_cohort1"), contracts)
+check("the cohort 1 results (software 0.2.3, before the contract) give warnings, never errors", old and all(f["severity"] == "warning" for f in old), old)
+check("a run is current only when its manifest names this scoring version", vo.run_is_current(str(ROOT / "results_real_cohort1")) is False)
+
+if FAILURES:
+    print("TABLE CONTRACT TESTS FAILED")
+    sys.exit(1)
+print("ALL TABLE CONTRACT TESTS PASSED")

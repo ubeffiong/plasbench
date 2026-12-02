@@ -12,6 +12,7 @@ defect in a scorer, an adapter or a hand-edited file). A WARNING means it is pos
   plausibility     predicted plasmid sequence larger than the reference genome; a tool identical on every isolate
   tool_status.tsv  known status values; every scored run has a completed or reused status
   leaderboard      ranks run 1..n within each group; intervals contain the ranking score
+  column contracts the five tables other people read keep every contract column (config/table_contracts.tsv); missing in a current run is an error, in an older run a warning
 
 Output: <prefix>.output_validation.tsv (severity, table, sample, tool, check, detail). Exit 0 no errors, 3 errors found.
 
@@ -144,11 +145,43 @@ def genome_sizes(data_dir, samples):
     return sizes
 
 
+CONTRACT_TABLES = ("scores.tsv", "tool_status.tsv", "benchmark.leaderboard.tsv", "benchmark.truth_provenance.tsv", "benchmark.decision.tsv")
+
+
+def run_is_current(results_dir):
+    """True when run_manifest.json says the run was scored with this scoring version (an older or unrecorded run is treated as older)."""
+    import json
+    import plasbench_common
+    try:
+        with open(os.path.join(results_dir, "run_manifest.json"), encoding="utf-8") as handle:
+            return json.load(handle).get("scoring_version") == plasbench_common.SCORING_VERSION
+    except (OSError, ValueError):
+        return False
+
+
+def check_contracts(results_dir, contracts=None, current=None):
+    """Each contract table of the run against config/table_contracts.tsv (python/table_contracts.py)."""
+    import table_contracts
+    contracts = table_contracts.load() if contracts is None else contracts
+    current = run_is_current(results_dir) if current is None else current
+    findings = []
+    for table in CONTRACT_TABLES:
+        path = os.path.join(results_dir, table)
+        if not os.path.isfile(path) or os.path.getsize(path) == 0:
+            continue
+        with open(path, encoding="utf-8-sig") as handle:
+            header = handle.readline().rstrip("\r\n").split("\t")
+        for severity, message in table_contracts.check_run(table, header, current, contracts):
+            findings.append({"severity": severity, "table": table, "check": "column_contract", "detail": message})
+    return findings
+
+
 def validate(results_dir, data_dir=None):
     scores = run_inputs.read_table(os.path.join(results_dir, "scores.tsv"))
     findings = check_scores(scores, genome_sizes(data_dir, sorted({r.get("sample", "") for r in scores})))
     findings += check_status(run_inputs.read_table(os.path.join(results_dir, "tool_status.tsv")), scores)
     findings += check_leaderboard(run_inputs.read_table(os.path.join(results_dir, "benchmark.leaderboard.tsv")))
+    findings += check_contracts(results_dir)
     return findings
 
 

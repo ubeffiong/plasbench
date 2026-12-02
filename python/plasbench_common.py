@@ -611,7 +611,7 @@ def balanced_order(rows, seed=20260916, main_min=BALANCE_MAIN_MIN):
 
 
 # --- internet checks (plasbench/netcheck.py, loaded by path so a script run as `python python/x.py` needs no package install) -------------------------
-_NETCHECK = []
+_NETCHECK: list = []
 
 
 def netcheck_module():

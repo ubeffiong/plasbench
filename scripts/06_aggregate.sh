@@ -9,6 +9,22 @@ need python3
 SCORES="$RESULTS_DIR/scores.tsv"
 mkdir -p "$RESULTS_DIR"
 stage_timing_begin 6
+
+# How long each Python script of this stage took (whole seconds), so the cost of the analyses is measured rather than guessed. Every call below goes through this
+# wrapper; it changes neither arguments nor exit status. One line per call, appended by whichever job made it: <results>/benchmark.stage6_timing.tsv.
+STAGE6_TIMING_FILE="$RESULTS_DIR/benchmark.stage6_timing.tsv"
+printf 'script	seconds	exit_code
+' > "$STAGE6_TIMING_FILE"
+python3() {
+    local script="" arg started="$SECONDS" code=0
+    for arg in "$@"; do
+        case "$arg" in *.py) script="$(basename "$arg")"; break ;; esac
+    done
+    command python3 "$@" || code=$?
+    [[ -n "$script" ]] && printf '%s	%s	%s
+' "$script" "$((SECONDS - started))" "$code" >> "$STAGE6_TIMING_FILE"
+    return "$code"
+}
 if [[ ! -s "$SCORES" ]]; then
     # Name the stage that is actually missing: a run in which no tool produced a prediction has nothing for stage 5 to score (AU-035).
     if [[ ! -s "$RESULTS_DIR/tool_status.tsv" ]]; then
@@ -267,9 +283,12 @@ job_dimension_analyses() {
                 "bin-quality:bin_quality" "performance:performance"; do
         [[ -s "$DIM.${pair#*:}.tsv" ]] && COMPOSITE_ARGS+=("--${pair%%:*}" "$DIM.${pair#*:}.tsv")
     done
-    python3 "$HERE/../python/composite_score.py" --scores "$SCORES" "${COMPOSITE_ARGS[@]}" \
-        --out "$DIM.composite.tsv" --sensitivity-out "$DIM.composite_sensitivity.tsv" \
-        || warn "composite view failed; leaderboard is unaffected"
+    # The weighted five-dimension composite is opt-in: its weights are a proposal, not a standard (config/composite_weights.tsv). RUN_COMPOSITE_VIEW=1 writes it.
+    if [[ "${RUN_COMPOSITE_VIEW:-0}" == "1" ]]; then
+        python3 "$HERE/../python/composite_score.py" --scores "$SCORES" "${COMPOSITE_ARGS[@]}" \
+            --out "$DIM.composite.tsv" --sensitivity-out "$DIM.composite_sensitivity.tsv" \
+            || warn "composite view failed; leaderboard is unaffected"
+    fi
 }
 
 # How much the ranking depends on scoring choices (python/rank_sensitivity.py):
@@ -482,6 +501,8 @@ if [[ "${RUN_EVIDENCE_ANALYSES:-1}" == "1" ]]; then
     python3 "$HERE/../python/evidence_status.py" "${EVIDENCE_ARGS[@]}" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark"         || warn "evidence status was not written; the other results are unaffected"
     python3 "$HERE/../python/safeguard_ablation.py" "${EVIDENCE_ARGS[@]}" --out-prefix "$RESULTS_DIR/benchmark"         || warn "safeguard ablation failed; the leaderboard is unaffected"
     python3 "$HERE/../python/contig_clustering.py" "${EVIDENCE_ARGS[@]}" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark"         --bootstrap "${CONTIG_CLUSTERING_BOOTSTRAP:-1000}"         || warn "contig clustering view failed; the leaderboard is unaffected"
+    # The first page of the results: endpoint with interval, failures and their causes, spread, strict value, leader status, trade-offs, size classes, configuration, references.
+    python3 "$HERE/../python/decision_summary.py" "${EVIDENCE_ARGS[@]}" --out-prefix "$RESULTS_DIR/benchmark" || warn "the decision summary was not written; the other results are unaffected"
 fi
 
 # Optional MultiQC companion over the fastp (and QUAST) outputs (MULTIQC_REPORT: auto runs it only when multiqc is installed). It never fails the run: a problem is a
@@ -543,6 +564,7 @@ log "  Recommendations   : $RESULTS_DIR/benchmark.recommendations.tsv"
 log "  Stratified metrics: $RESULTS_DIR/benchmark.stratified.tsv"
 log "  Recovery by replicon/MOB: $RESULTS_DIR/benchmark.recovery_by_replicon.tsv (descriptive only)"
 log "  Truth-label audit : $RESULTS_DIR/benchmark.truth_label_audit.tsv (advisory only)"
+log "  Slowest scripts of this stage (seconds, from $STAGE6_TIMING_FILE): $(tail -n +2 "$STAGE6_TIMING_FILE" | sort -t"$(printf '	')" -k2,2nr | head -n 5 | awk -F'	' '{printf "%s%s %s", (NR > 1 ? ", " : ""), $1, $2}')"
 log "  Further dimensions: $RESULTS_DIR/benchmark.{accuracy,missing_regions,feature_preservation,ngoc,bin_quality,performance,power,scenarios,scenario_performance,composite,composite_sensitivity}.tsv (advisory only)"
 log "  Study holdout test : $RESULTS_DIR/benchmark.recommendation_validation.tsv"
 log "  Cohort QC flags   : $RESULTS_DIR/benchmark.cohort_qc_flags.tsv (advisory only)"

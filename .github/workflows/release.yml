@@ -38,6 +38,11 @@ jobs:
   publish:
     needs: [gate, tests]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+      id-token: write       # to sign the build provenance attestation
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
@@ -63,6 +68,15 @@ jobs:
           bash scripts/make_release.sh
           (cd dist && sha256sum -c "plasbench-${VERSION}.tar.gz.sha256")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      # What the release pins, as a CycloneDX bill of materials (python/make_sbom.py); the build fails if a locked package has no checksum.
+      - name: Software bill of materials
+        run: python python/make_sbom.py --out "dist/plasbench-${{ steps.version.outputs.version }}.sbom.cdx.json"
+      # A signed statement that these files were built from this commit by this workflow (verify with `gh attestation verify <file> --repo ubeffiong/plasbench`).
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: |
+            dist/plasbench-${{ steps.version.outputs.version }}.tar.gz
+            dist/plasbench-${{ steps.version.outputs.version }}.sbom.cdx.json
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
           registry: ghcr.io
@@ -89,4 +103,5 @@ jobs:
           files: |
             dist/plasbench-${{ steps.version.outputs.version }}.tar.gz
             dist/plasbench-${{ steps.version.outputs.version }}.tar.gz.sha256
+            dist/plasbench-${{ steps.version.outputs.version }}.sbom.cdx.json
           fail_on_unmatched_files: true

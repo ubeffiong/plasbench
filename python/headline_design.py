@@ -58,7 +58,7 @@ TASKS = (TASK_BINNING, TASK_REASSEMBLY, TASK_CLASSIFICATION)   # the order the r
 # The pre-registered primary endpoint of each task (config/prereg.tsv: primary_endpoint, primary_endpoint_reassembly). It depends on the task alone: a reassembler
 # is judged on whether it produced the plasmid on every input track, a binner on whether it grouped the contigs.
 TASK_METRIC = {TASK_BINNING: "lw_bin_f1", TASK_REASSEMBLY: "sample_cprr", TASK_CLASSIFICATION: "f1"}
-TRACK_TASK_METRIC = {}   # no track-specific exception any more (it used to send long-read and hybrid reconstruction to CPRR)
+TRACK_TASK_METRIC: dict = {}   # no track-specific exception any more (it used to send long-read and hybrid reconstruction to CPRR)
 METRIC_LABEL = {"lw_bin_f1": "length-weighted binning F1", "f1": "base-level classification F1",
                 "sample_cprr": "isolate-level CPRR"}
 # A reassembler's base-level F1 measures recovered plasmid sequence, not contig labels.

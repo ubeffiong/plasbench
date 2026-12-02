@@ -397,6 +397,67 @@ def cprr_sweep(rows, thresholds=CPRR_SWEEP_THRESHOLDS):
     return with_identity, without_identity
 
 
+def collect_bin_intervals(path, membership, plasmids, chromosomes, min_length=1, min_identity=0.0, min_mapq=0, min_query_coverage=0.0):
+    """The alignments the binning scores are built from, under one set of filters.
+
+    Returns (plasmid intervals, chromosome intervals, identity counts, retained query intervals, secondary rows ignored). The scorer and the
+    filter sweeps (rank_sensitivity.py) both use this function, so a sweep at the configured filters reproduces the recorded score.
+    """
+    plasmid_intervals, chromosome_intervals = defaultdict(list), defaultdict(list)
+    identity_counts = defaultdict(lambda: [0, 0])  # (bin, plasmid) -> [matches, block length]
+    query_aligned = defaultdict(list)  # predicted record -> retained query intervals on a truth sequence
+    # Applies the same alignment-quality gate as score_plasmids.py (base-level
+    # scoring), so a short, low-identity, or low-MAPQ placement that the base
+    # score discards cannot still count toward bin completeness/purity.
+    # Shared reader: a malformed row is dropped, counted and warned about once (AU-021).
+    secondary_ignored = 0
+    for paf_row in iter_paf(path, label="bin PAF"):
+        if paf_row["qname"] not in membership: continue
+        # Primary-only, as score_plasmids.py: a user-supplied PAF may hold secondary rows
+        # (tp:A:S), which would let a repeat claim bases on several replicons (AU-048).
+        if "tp:A:S" in paf_row["tags"]:
+            secondary_ignored += 1
+            continue
+        qname, target = paf_row["qname"], paf_row["tname"]
+        qlen, qstart, qend = paf_row["qlen"], paf_row["qstart"], paf_row["qend"]
+        start, stop = paf_row["tstart"], paf_row["tend"]
+        matches, block_length, mapq = paf_row["matches"], paf_row["block_length"], paf_row["mapq"]
+        identity = paf_identity(matches, block_length)
+        query_coverage = abs(qend - qstart) / qlen if qlen else 0.0
+        if (block_length < min_length or identity < min_identity
+                or mapq < min_mapq or query_coverage < min_query_coverage):
+            continue
+        bin_id = membership[qname]
+        # Same rule as score_plasmids.py: a target length that disagrees with the truth means
+        # the PAF was made against a different reference, so refuse rather than score it (AU-048).
+        truth_length = plasmids.get(target, chromosomes.get(target))
+        if truth_length is not None and paf_row["tlen"] != truth_length:
+            raise ValueError(f"PAF target length for '{target}' ({paf_row['tlen']}) disagrees with truth "
+                             f"({truth_length})")
+        if target in plasmids:
+            identity_counts[(bin_id, target)][0] += matches
+            identity_counts[(bin_id, target)][1] += block_length
+        if target in plasmids or target in chromosomes:
+            query_aligned[qname].append((max(0, min(qstart, qend)), min(qlen, max(qstart, qend))))
+        if target in plasmids: plasmid_intervals[(bin_id, target)].append((max(0, start), min(plasmids[target], stop)))
+        elif target in chromosomes: chromosome_intervals[(bin_id, target)].append((max(0, start), min(chromosomes[target], stop)))
+    return plasmid_intervals, chromosome_intervals, identity_counts, query_aligned, secondary_ignored
+
+
+def headline_binning_f1(paf, truth_path, bins_path, **filters):
+    """lw_bin_f1 (the binning headline) re-matched under `filters`, or None when it is undefined (no true plasmid)."""
+    plasmids, chromosomes = read_truth(truth_path)
+    membership = read_bins(bins_path)
+    plasmid_intervals, chromosome_intervals, *_ = collect_bin_intervals(paf, membership, plasmids, chromosomes, **filters)
+    overlaps = {key: merge(value) for key, value in plasmid_intervals.items()}
+    chromosome_bp = chromosome_bases(chromosome_intervals)
+    mapped = defaultdict(int, chromosome_bp)
+    for (bin_id, _), bp in overlaps.items():
+        mapped[bin_id] += bp
+    all_bins = set(membership.values())
+    return length_weighted_binning(overlaps, plasmids, {b: mapped[b] for b in all_bins}, all_bins)["f1"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("truth", "paf", "bins", "out", "summary"):
@@ -438,44 +499,9 @@ def main():
                           "identity/query coverage in [0, 1], and MAPQ >= 0")
     plasmids, chromosomes = read_truth(args.truth)
     membership = read_bins(args.bins)
-    plasmid_intervals, chromosome_intervals = defaultdict(list), defaultdict(list)
-    identity_counts = defaultdict(lambda: [0, 0])  # (bin, plasmid) -> [matches, block length]
-    query_aligned = defaultdict(list)  # predicted record -> retained query intervals on a truth sequence
-    # Applies the same alignment-quality gate as score_plasmids.py (base-level
-    # scoring), so a short, low-identity, or low-MAPQ placement that the base
-    # score discards cannot still count toward bin completeness/purity.
-    # Shared reader: a malformed row is dropped, counted and warned about once (AU-021).
-    secondary_ignored = 0
-    for paf_row in iter_paf(args.paf, label="bin PAF"):
-        if paf_row["qname"] not in membership: continue
-        # Primary-only, as score_plasmids.py: a user-supplied PAF may hold secondary rows
-        # (tp:A:S), which would let a repeat claim bases on several replicons (AU-048).
-        if "tp:A:S" in paf_row["tags"]:
-            secondary_ignored += 1
-            continue
-        qname, target = paf_row["qname"], paf_row["tname"]
-        qlen, qstart, qend = paf_row["qlen"], paf_row["qstart"], paf_row["qend"]
-        start, stop = paf_row["tstart"], paf_row["tend"]
-        matches, block_length, mapq = paf_row["matches"], paf_row["block_length"], paf_row["mapq"]
-        identity = paf_identity(matches, block_length)
-        query_coverage = abs(qend - qstart) / qlen if qlen else 0.0
-        if (block_length < args.min_alignment_length or identity < args.min_alignment_identity
-                or mapq < args.min_alignment_mapq or query_coverage < args.min_alignment_query_coverage):
-            continue
-        bin_id = membership[qname]
-        # Same rule as score_plasmids.py: a target length that disagrees with the truth means
-        # the PAF was made against a different reference, so refuse rather than score it (AU-048).
-        truth_length = plasmids.get(target, chromosomes.get(target))
-        if truth_length is not None and paf_row["tlen"] != truth_length:
-            raise ValueError(f"PAF target length for '{target}' ({paf_row['tlen']}) disagrees with truth "
-                             f"({truth_length})")
-        if target in plasmids:
-            identity_counts[(bin_id, target)][0] += matches
-            identity_counts[(bin_id, target)][1] += block_length
-        if target in plasmids or target in chromosomes:
-            query_aligned[qname].append((max(0, min(qstart, qend)), min(qlen, max(qstart, qend))))
-        if target in plasmids: plasmid_intervals[(bin_id, target)].append((max(0, start), min(plasmids[target], stop)))
-        elif target in chromosomes: chromosome_intervals[(bin_id, target)].append((max(0, start), min(chromosomes[target], stop)))
+    plasmid_intervals, chromosome_intervals, identity_counts, query_aligned, secondary_ignored = collect_bin_intervals(
+        args.paf, membership, plasmids, chromosomes, args.min_alignment_length, args.min_alignment_identity,
+        args.min_alignment_mapq, args.min_alignment_query_coverage)
     if secondary_ignored:
         sys.stderr.write(f"[score_bins] ignored {secondary_ignored} secondary alignment row(s) (tp:A:S) "
                          f"in {args.paf}; scoring is primary-only.\n")

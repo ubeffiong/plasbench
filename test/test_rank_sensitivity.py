@@ -181,7 +181,7 @@ def main():
     check("coverage and share set apart, or off the grid, give no baseline (no sweep is labelled pre-registered)",
           rs.cprr_baseline({"CPRR_MIN_COVERAGE": "0.90", "CPRR_MIN_SHARE": "0.95"}) is None and rs.cprr_baseline({"CPRR_MIN_COVERAGE": "0.97", "CPRR_MIN_SHARE": "0.97"}) is None
           and rs.cprr_baseline({"CPRR_MIN_COVERAGE": "x"}) is None)
-    check("the docstring says what the sweeps cover", "BASE-LEVEL F1" in rs.__doc__ and "metric:lw_bin_f1" in rs.__doc__)
+    check("the docstring says what the sweeps cover", "BASE-LEVEL F1" in rs.__doc__ and "headline:<setting>" in rs.__doc__)
     print("the audit-clean cohort variant")
     check("audit_clean_only is a cohort variant", "audit_clean_only" in rs.COHORT_VARIANTS and "audit_clean_only" in rs.variant_order())
     with tempfile.TemporaryDirectory() as t:

@@ -1361,7 +1361,7 @@ class Jobs:
                     for st in studies.list_studies(root):
                         if st.get("name") == argv[i + 1]:
                             return str(Path(st["results"]))
-                except Exception:
+                except Exception:  # noqa: BLE001 - an unreadable study list means no folder is named; the caller then uses its default
                     pass
                 return ""
         return str(root / "results_demo") if argv[0] == "demo" else str(root / "results")
@@ -2035,7 +2035,7 @@ class UIServer(ThreadingHTTPServer):
             return   # the other end went away
         try:
             session_log().event("server_error", error=f"{type(exc).__name__}: {exc}"[:300])
-        except Exception:
+        except Exception:  # noqa: BLE001 - logging a server error must not raise another one inside the error handler
             pass
 
 

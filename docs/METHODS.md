@@ -1227,6 +1227,13 @@ An unscorable metric is excluded with its reason, never scored as zero. A share 
 (G-C)/(G+C), 0 for a window without G or C. Plasmids longer than `MAP_MAX_BP` (600,000 bp) are not drawn. The maps show the truth annotation and each tool's
 coverage of truth bases, not per-base wrong-replicon placement.
 
+## Alignment-filter sweeps of the binning headline
+
+`python/rank_sensitivity.py` re-scores the base-level F1 under each filter setting (MAPQ 0 and 30, identity 0.80 and 0.95, query coverage 0, minimum length 100 and 500)
+and, since the review of 1 December 2026, also **re-matches the bins** under each setting and re-ranks on the length-weighted binning F1 (`headline:<setting>` rows
+of `benchmark.rank_robustness.tsv`, compared with `headline:baseline`). Both use `score_bins.collect_bin_intervals`, the function the scorer itself uses, so a sweep at
+the configured filters reproduces the recorded score; a difference above 1e-4 is warned about. The per-isolate CPRR is swept separately by threshold (`cprr@t` rows).
+
 ## Repeats and filtered predicted sequence (added columns)
 
 The registered scores keep primary alignments that pass the length, identity, MAPQ and query-coverage filters. Predicted

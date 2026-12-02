@@ -499,7 +499,6 @@ def cmd_merge(a):
     """Add every <sample>/<tool>.bestmatch.tsv and <tool>.dissim.tsv row to scores.tsv (matched on sample and tool).
     Runs with no shards too: the columns are still added, blank, so a missing layer reads as not evaluated."""
     import glob
-    import os
     shards = {}
     for suffix in (".bestmatch.tsv", ".dissim.tsv"):
         for path in glob.glob(os.path.join(a.results_dir, "*", "*" + suffix)):

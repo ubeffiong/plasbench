@@ -24,6 +24,20 @@ from plasbench_common import sha256  # noqa: E402,F401
 from plasbench_common import SCORING_VERSION  # noqa: E402
 
 
+def hardware_record():
+    """The CPUs and memory this run was allowed to use (python/hpc_env.py: the smallest of the host, the cgroup and the scheduler's allocation), with where each came from.
+
+    Recorded because runtimes and memory peaks only compare between runs on comparable hardware (docs/PERFORMANCE_AUDIT.md). Blank values mean the figure could not be read."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import hpc_env
+        got = hpc_env.allocation()
+        return {"cpus": got.get("cpus"), "cpus_source": got.get("cpus_source"), "memory_mb": got.get("mem_mb"), "memory_source": got.get("mem_source"),
+                "host_memory_mb": (got.get("host") or {}).get("total_mb"), "scheduler": (got.get("scheduler") or {}).get("name") or ""}
+    except Exception as exc:        # a manifest must never fail because the hardware could not be read
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
 def tool_version():
     """Report the version of the checkout that actually produced this run.
 
@@ -523,7 +537,7 @@ def main():
         "schema_version": "1.0", "tool": "PlasBench", "tool_version": tool_version(), "scoring_version": SCORING_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "project_root": str(Path(args.project_root).resolve()),
-        "platform": {"python": sys.version, "system": platform.platform()},
+        "platform": {"python": sys.version, "system": platform.platform(), "hardware": hardware_record()},
         "container": {"image": os.environ.get("CONTAINER_IMAGE"),
                       "image_digest": os.environ.get("CONTAINER_IMAGE_DIGEST")},
         # Where the tools ran (plasbench/docker_runtime.py): conda on the host, or a Docker container with these mounts and these extras in its persistent storage.

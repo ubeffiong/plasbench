@@ -46,6 +46,8 @@ each as `declared` (a sample-sheet column), `inferred` (from NCBI metadata or th
   replicon_evidence        markers_all | markers_partial | marker_free | unknown (inferred from truth_labels.tsv: replicon / MOB markers on the plasmids)
   structural_integrity     resolved | unresolved_repeats | unknown              (sheet: truth_structural_integrity)
   independent_validation   none | long_read_reassembly | pcr | hic | other | unknown (sheet: truth_independent_validation)
+Three further columns are recorded beside them and never change a tier (see quality_record): truth_base_qv, truth_long_read_depth_x, truth_validated_by.
+
 Only an explicit ADVERSE value (read_support none, structural_integrity unresolved_repeats) caps a Tier-1 reference at Tier 2, and says so in tier_reason.
 `evidence_recorded` counts the fields that are not unknown ("3 of 6") and `evidence_sources` says declared / inferred / unknown for each.
 
@@ -65,6 +67,7 @@ import glob
 import json
 import os
 import re
+import statistics
 import sys
 
 TECHNOLOGY = ("long_read", "hybrid", "short_read", "unknown")
@@ -247,6 +250,47 @@ def evidence_record(row, data_dir, tech_text=""):
     return values, sources, adverse
 
 
+QUALITY_FIELDS = ("base_qv", "reference_read_depth_x", "reference_validated_by", "reference_quality_sources")
+
+
+def _positive_number(row, column):
+    """A declared, finite number above zero, "" when blank; anything else is an error that names the column."""
+    text = (row.get(column) or "").strip()
+    if not text:
+        return ""
+    try:
+        value = float(text)
+    except ValueError:
+        value = float("nan")
+    if not 0 < value < float("inf"):
+        raise ValueError(f"{row.get('sample_id')}: {column} must be a number above 0 (got '{text}')")
+    return text
+
+
+def quality_record(row, data_dir):
+    """Three further facts about a reference, recorded and never used to set a tier: its base quality (truth_base_qv, a Phred-scaled estimate such as Merqury's),
+    its long-read depth (truth_long_read_depth_x, else the median of the per-replicon depths in truth_labels.tsv) and who checked it (truth_validated_by).
+    Blank means not recorded; nothing is guessed."""
+    sample = row["sample_id"]
+    qv = _positive_number(row, "truth_base_qv")
+    depth = _positive_number(row, "truth_long_read_depth_x")
+    depth_source = "declared" if depth else "unknown"
+    if not depth:
+        values = []
+        labels = label_rows(data_dir, sample)
+        for record in labels:
+            try:
+                values.append(float(record.get("long_read_depth") or ""))
+            except ValueError:
+                values.append(None)
+        if values and all(v is not None and 0 <= v < float("inf") for v in values):
+            depth, depth_source = f"{statistics.median(values):.1f}", "inferred"
+    validator = " ".join((row.get("truth_validated_by") or "").split())
+    return {"base_qv": qv, "reference_read_depth_x": depth, "reference_validated_by": validator,
+            "reference_quality_sources": f"base_qv: {'declared' if qv else 'unknown'}; reference_read_depth_x: {depth_source}; "
+                                         f"reference_validated_by: {'declared' if validator else 'unknown'}"}
+
+
 def tier(strategy, polish, quality, labels_evaluated, adverse=()):
     quality = (quality or "").strip().upper()
     if strategy in ("short_read_first_hybrid", "unknown"):
@@ -347,13 +391,14 @@ def derive(row, data_dir):
         "evidence_sources": "; ".join(f"{name}: {evidence_sources[name]}" for name in EVIDENCE_FIELDS),
         "reference_quality": QUALITY[reference_tier], "evaluation_independence": eval_independence, "independence_reason": independence_reason,
         "reference_group": reference_group(reference_tier, eval_independence),
+        **quality_record(row, data_dir),
     }
 
 
 FIELDS = ["sample", "truth_assembly_strategy", "truth_polish_reads", "provenance_source",
           "base_level_metrics_valid", "labels_evidence_checked", "reference_tier", "tier_reason",
           "provenance_reason", "ambiguous_plasmids", "marker_free_plasmids", "truth_quality_grade", "grade_reason",
-          *EVIDENCE_FIELDS, "evidence_recorded", "evidence_sources", "reference_quality", "evaluation_independence", "independence_reason", "reference_group"]
+          *EVIDENCE_FIELDS, "evidence_recorded", "evidence_sources", "reference_quality", "evaluation_independence", "independence_reason", "reference_group", *QUALITY_FIELDS]
 
 
 def main():
