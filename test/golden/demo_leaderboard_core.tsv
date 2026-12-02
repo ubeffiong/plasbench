@@ -1,0 +1,6 @@
+rank	analysis_track	task	tool	n_samples	n_completed	n_failed	ranking_metric	ranking_score	is_baseline
+1	short_read	binning_reconstruction	mob_like	6	6	0	lw_bin_f1	0.9875	no
+2	short_read	binning_reconstruction	gplas_like	6	6	0	lw_bin_f1	0.8195	no
+1	short_read	sequence_reassembly	spades_like	6	6	0	sample_cprr	0.0556	no
+1	short_read	classification	platon_like	6	6	0	f1	0.8776	no
+2	short_read	classification	weak_like	5	5	1	f1	0.3445	no
