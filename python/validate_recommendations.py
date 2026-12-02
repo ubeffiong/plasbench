@@ -43,9 +43,9 @@ STRATA = ("organism", "gram_group", "truth_technology", "sample_origin", "collec
           "analysis_track", "read_quality_band")
 
 
-def rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+rows = tsv_reader()
 
 
 def withheld_row(scope, group, note):

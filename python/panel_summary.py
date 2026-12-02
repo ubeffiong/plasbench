@@ -4,7 +4,6 @@
 Used by the report (python/build_html_report.py) and the baseline snapshots (python/panel_baseline.py), so both state the same numbers.
 Nothing here defines a metric: values are read from the run's scores.tsv. A sample without a value is counted, never filled in.
 """
-import csv
 from pathlib import Path
 
 # task -> (label, how the per-isolate value is read from a scores.tsv row)
@@ -16,12 +15,9 @@ HEADLINES = {
 FAILURE_STATES = ("failed", "skipped", "not_applicable")
 
 
-def read_rows(path):
-    path = Path(path)
-    if not path.is_file() or not path.stat().st_size:
-        return []
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_rows = tsv_reader(missing=list, empty_is_missing=True)
 
 
 def value_of(row, task):

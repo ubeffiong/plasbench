@@ -18,9 +18,9 @@ from pathlib import Path
 from plasbench_common import link_or_copy, subprocess_timeout, watchdog  # noqa: E402
 
 
-def rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+rows = tsv_reader()
 
 
 def parse_rungs(value):

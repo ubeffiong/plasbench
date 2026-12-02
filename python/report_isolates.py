@@ -48,11 +48,7 @@ def _esc(value):
     return html.escape(str(value), quote=True)
 
 
-def _num(value):
-    try:
-        return float(value) if value not in (None, "") else None
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as _num  # noqa: E402
 
 
 def download_button(isolate, href):

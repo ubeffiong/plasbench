@@ -8,7 +8,6 @@ audit trail required before publishing a cohort release.
 """
 
 import argparse
-import csv
 import os
 import re
 import time
@@ -22,9 +21,9 @@ from validate_cohort import (assembly_metadata, derive_truth_quality_tier,
 OUT_COLUMNS = cohort_schema.COHORT_COLUMNS + cohort_schema.CURATE_EXTRA     # the shared sheet columns (python/cohort_schema.py), not a private list
 
 
-def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_rows = tsv_reader()
 
 
 def safe_id(value, index):

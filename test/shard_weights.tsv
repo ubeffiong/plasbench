@@ -586,3 +586,10 @@ test_report_composites.py	90.0
 test_copy_number_recall.py	1.0
 test_biosample_source_lookup.py	1.0
 test_propose_independent_cohort.py	1.0
+test_demo_golden.py	1.0
+test_report_fig_profile.py	1.0
+test_manifest_contract.py	1.0
+test_shared_definitions.py	3.0
+test_registration_complete.py	30.0
+test_audit_gap_fixes.py	3.0
+test_lint_ratchet.py	3.0

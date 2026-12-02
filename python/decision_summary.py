@@ -54,13 +54,7 @@ FIELDS = ["analysis_track", "evaluation_task", "tool", "is_baseline", "rank", "e
 PROFILE_FIELDS = ["analysis_track", "evaluation_task", "endpoint", "tool", "margin_below_best", "share_of_isolates", "isolates"]
 
 
-def quantile(values, fraction):
-    """Linear-interpolated quantile of a non-empty list."""
-    ordered = sorted(values)
-    position = fraction * (len(ordered) - 1)
-    low = int(position)
-    high = min(low + 1, len(ordered) - 1)
-    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+from plasbench_common import linear_quantile as quantile  # noqa: E402
 
 
 def retained_kb(sample_dir, tool):

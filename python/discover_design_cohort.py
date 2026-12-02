@@ -57,11 +57,9 @@ def _client(api_key):
     return _CLIENTS[api_key]
 
 
-def read_rows(path):
-    if not path or not os.path.isfile(path):
-        return []
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_rows = tsv_reader(missing=list)
 
 
 def complete_genomes(taxon, api_key, max_reports):

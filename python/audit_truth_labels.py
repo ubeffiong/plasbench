@@ -58,9 +58,9 @@ CHROMID_MIN_BP = 350000
 LARGE_PLASMID_BP = 500000
 
 
-def read_tsv(path: Path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(comments=False)
 
 
 def evaluated_classes(provenance_path: Path):

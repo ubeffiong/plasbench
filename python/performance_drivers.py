@@ -56,19 +56,12 @@ MIN_SPECIES_PLASMIDS = 20
 SUPPORTED_STABILITY = 0.95
 
 
-def read_tsv(path):
-    if not path or not os.path.isfile(path):
-        return None
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter=TAB))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(missing=None)
 
 
-def fnum(value):
-    try:
-        out = float(value)
-    except (TypeError, ValueError):
-        return None
-    return out if math.isfinite(out) else None
+from plasbench_common import finite_number as fnum  # noqa: E402
 
 
 def solve(matrix, vector):
@@ -253,9 +246,11 @@ def replicon_family(labels):
     return "other"
 
 
+from plasbench_common import species_name  # noqa: E402
+
+
 def species_of(organism):
-    parts = (organism or "").split()
-    return " ".join(parts[:2]) if parts else ""
+    return species_name(organism, brackets=False)
 
 
 def collect(results_dir, data_dir, samples, repeat_rows, novelty_rows=None):

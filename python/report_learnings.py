@@ -14,7 +14,6 @@ Sections (always present; a missing table says "Not run" and why, never silence)
 
 Called once from build_html_report.py: `inject(page, results_dir, scores_path)`. Standard library only.
 """
-import csv
 import html
 import os
 from collections import defaultdict
@@ -31,12 +30,9 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
-def read_tsv(path):
-    if not path or not os.path.isfile(path):
-        return None
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")),
-                                   delimiter=chr(9)))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader(missing=None)
 
 
 def mean(values):

@@ -32,7 +32,6 @@ Usage:
 """
 
 import argparse
-import csv
 import os
 import time
 from pathlib import Path
@@ -45,12 +44,9 @@ ESEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 ESUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
 
 
-def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(
-            (line for line in handle if line.strip() and not line.lstrip().startswith("#")),
-            delimiter="\t",
-        ))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_rows = tsv_reader()
 
 
 def write_rows(path, rows, fields):

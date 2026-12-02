@@ -321,7 +321,7 @@ wait
 # RUN_REFERENCE_EVIDENCE_AUDIT=0 skips it.
 wait
 if [[ "${RUN_REFERENCE_EVIDENCE_AUDIT:-1}" == "1" ]]; then
-    python3 "$HERE/../python/reference_evidence_audit.py" --results-dir "$RESULTS_DIR"         --max-tier "${HEADLINE_MAX_REFERENCE_TIER:-2}" --independence "${HEADLINE_REFERENCE_INDEPENDENCE:-independent}"         --out "$RESULTS_DIR/benchmark.reference_evidence_audit.tsv"         || warn "reference evidence audit was not written (no truth provenance table)"
+    python3 "$HERE/../python/reference_evidence_audit.py" --results-dir "$RESULTS_DIR"         --max-tier "${HEADLINE_MAX_REFERENCE_TIER:-2}" --independence "${HEADLINE_INDEPENDENCE:-independent}" --reference-independence "${HEADLINE_REFERENCE_INDEPENDENCE:-}"         --out "$RESULTS_DIR/benchmark.reference_evidence_audit.tsv"         || warn "reference evidence audit was not written (no truth provenance table)"
 fi
 
 # Does the ranking depend on the assembly? (python/assembler_sensitivity.py.) Needs the scores.tsv of other runs of the same cohort that

@@ -28,9 +28,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FIELDS = ("tool", "uses_reference_database", "tool_database", "marker_caller", "marker_database", "shared", "overlap_kind", "note")
 
 
-def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader()
 
 
 def classify(tool_row, marker):

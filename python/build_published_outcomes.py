@@ -24,7 +24,6 @@ Needs openpyxl (only to read the workbooks; the comparison itself needs only the
 """
 import argparse
 import csv
-import hashlib
 import json
 import os
 import sys
@@ -46,28 +45,19 @@ TEIXEIRA_ALIASES = {"UCICRE123": "UCI123", "UCICRE141": "UCI141"}  # the reposit
 NOT_PLASMID = {"chromosome", "none", "unknown", "unclassified", "repeat", ""}
 
 
-def sha256(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from plasbench_common import sha256 as sha256  # noqa: E402
 
 
-def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter=TAB))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader()
 
 
 def biosample_map(candidates_file):
     return {r["paper_identifier"]: r["biosample"] for r in read_tsv(os.path.join(CAND, candidates_file)) if r.get("biosample")}
 
 
-def fnum(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as fnum  # noqa: E402
 
 
 def fmt(value):

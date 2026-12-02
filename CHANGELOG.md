@@ -13,6 +13,13 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- one definition for species, size bands, the cluster rule, TSV reading and numbers (audit of unwired, siloed and duplicate code)
+- `plasbench_common.py` now holds the one `species_name`, `size_band` (registered bands, plus the 20 kb split of the decision figures), `read_tsv_rows` / `tsv_reader` (comment and byte-order-mark handling), `sha256`, `number`, `finite_number`, `non_nan_number`, `fmt_cell`, `append_tsv_rows`, `linear_quantile` and `wilson_interval`; about 70 modules call them instead of their own copies. `resampling.MIN_SPECIES_CLUSTERS` (20, equal to `config/prereg.tsv`) is the default everywhere the 20-cluster rule was a literal. Scores and registered endpoints are unchanged.
+- Behaviour that moved: the figure facets put a plasmid of exactly 50,000 bp in `>50kb` like the registered recovery table (it was `10-50kb`); every reader now also skips indented `#` lines and a leading byte-order mark. Cohort builders keep their bracket handling.
+- Audit register gaps closed: MA-016 (a recall of 0 now raises "High F1, missed plasmids"), MA-025 (the reference evidence audit and `run_inputs` read `HEADLINE_INDEPENDENCE` / `HEADLINE_REFERENCE_INDEPENDENCE` through `headline_design.independence_setting`, like the leaderboard), MA-048 (the command line, the window and `config.sh` share one data-folder order, `roots.data_dir_value`), MA-049 (a commit in a runs repository no longer adds the program safety block).
+- Registered five outputs stage 6 writes that no registry listed (`benchmark.candidate_features.tsv`, `.candidate_labels.tsv`, `.candidate_dataset.card.json`, and the two stand-alone HTML pages), and three tests that were never run (`test_demo_golden.py`, `test_report_fig_profile.py`, `test_manifest_contract.py`).
+- New guard tests: `test_shared_definitions.py` (shared definitions agree; copied readers and helpers can only go down), `test_registration_complete.py` (every test registered and weighted, every named `benchmark.*` output classified, every module reached), `test_lint_ratchet.py` (unused imports and variables cannot grow), `test_audit_gap_fixes.py`.
+
 ### Changed -- ISEScan is opt-in; stage 6 skips scripts with absent inputs
 - `ANNOTATE_WITH_ISESCAN` now defaults to `0` (it was 99% of reference annotation time and no score depends on it); `RUN_PROFILE=thorough` or `ANNOTATE_WITH_ISESCAN=1` turns it on. The other annotation callers are unchanged.
 - `config/stage6_inputs.tsv`: a stage-6 script whose required input is absent is skipped and recorded `skipped` in `benchmark.stage6_timing.tsv`.

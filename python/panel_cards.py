@@ -40,9 +40,11 @@ def read_sheet(path):
         return list(csv.DictReader(lines, delimiter="\t"))
 
 
+from plasbench_common import species_name  # noqa: E402
+
+
 def species_of(organism):
-    words = (organism or "").replace("[", "").replace("]", "").split()
-    return " ".join(words[:2]) if len(words) >= 2 else (words[0] if words else "not recorded")
+    return species_name(organism, empty="not recorded")
 
 
 def counts(rows, column, key=None, top=8):

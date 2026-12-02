@@ -93,12 +93,7 @@ def max_bytes(configured=""):
 
 
 # -- checksums -------------------------------------------------------------------------------------------------------
-def file_sha256(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from plasbench_common import sha256 as file_sha256  # noqa: E402
 
 
 def tree_files(folder):

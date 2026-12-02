@@ -815,8 +815,9 @@ def guided_findings(leaderboard, cards, scores, status_counts):
             "target": "#scores", "action": "Open the score table",
         })
 
+    # a recall of exactly 0 is the worst case of this finding, not a missing value (an earlier `or 1` read 0.0 as 1.0 and hid it, audit MA-016)
     missed = [row for row in leaderboard
-              if (optional_number(row.get("mean_plasmid_recall")) or 1) < 0.9
+              if optional_number(row.get("mean_plasmid_recall")) is not None and optional_number(row.get("mean_plasmid_recall")) < 0.9
               and (optional_number(row.get("mean_f1")) or 0) > 0.8]
     if missed:
         row = missed[0]

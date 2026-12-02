@@ -458,12 +458,7 @@ def call_mob_typer(reference, timeout, sequences, threads=1):
 CACHE_SCHEMA = "1"
 
 
-def file_sha256(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from plasbench_common import sha256 as file_sha256  # noqa: E402
 
 
 def caller_fingerprint(amr_database, replicon_database, isfinder_fasta):

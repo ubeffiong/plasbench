@@ -37,7 +37,6 @@ Standard library only; NCBI is called with NCBI_API_KEY / NCBI_EMAIL if set.
 
 import argparse
 import concurrent.futures
-import csv
 import json
 import os
 import sys
@@ -53,10 +52,9 @@ UMBRELLA_BIOPROJECT = "PRJNA224116"
 SHEET_EXTRA = ["balance_rank", "panel_subset", "selection_arm", "qc_precheck", "qc_precheck_notes", "est_depth_x", "est_read_pairs", "est_mean_read_length"]
 
 
-def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return list(csv.DictReader(lines, delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_tsv = tsv_reader()
 
 
 def read_thresholds(path):
@@ -83,11 +81,7 @@ def grade(value, limits):
     return "pass"
 
 
-def number(text):
-    try:
-        return float(text)
-    except (TypeError, ValueError):
-        return None
+from plasbench_common import number as number  # noqa: E402
 
 
 def run_estimates(run, genome_size):
@@ -189,8 +183,11 @@ def resolve(row, thresholds, api_key, email, pause, max_depth=300.0):
     return sheet, out
 
 
+from plasbench_common import species_name  # noqa: E402
+
+
 def species_of(organism):
-    return " ".join((organism or "").split()[:2])
+    return species_name(organism, brackets=False)
 
 
 def final_choice(sheet_rows, target, min_recent, existing=(), unique_projects=True):

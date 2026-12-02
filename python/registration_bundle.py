@@ -24,8 +24,6 @@ Exit 0 when nothing blocks, 3 when something does (the bundle is still written w
 """
 
 import argparse
-import csv
-import hashlib
 import json
 import os
 import subprocess
@@ -55,12 +53,7 @@ FILES = (("config/prereg.tsv", "the pre-registered scoring parameters"),
          ("docs/PROTOCOL_REGISTRATION.md", "how the protocol is registered, run and rebuilt"))
 
 
-def sha256_of(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from plasbench_common import sha256 as sha256_of  # noqa: E402
 
 
 def git(*args, cwd=ROOT):
@@ -71,9 +64,9 @@ def git(*args, cwd=ROOT):
     return done.stdout.strip() if done.returncode == 0 else None
 
 
-def read_table(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.lstrip().startswith("#")), delimiter="\t"))
+from plasbench_common import tsv_reader  # noqa: E402
+
+read_table = tsv_reader()
 
 
 def readiness(cohorts=(), root=ROOT):

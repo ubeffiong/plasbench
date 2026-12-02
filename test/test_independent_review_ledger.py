@@ -52,7 +52,7 @@ ASSERTED = {
     "E19": ("shell_default", "CPRR_MIN_IDENTITY", "0.99", "0.99"),
     "E20": ("module_constant", ("resampling", "MIN_CLUSTERS_CI"), 5, "five"),
     "E21": ("module_constant", ("resampling", "MIN_CLUSTERS_TEST"), 6, "six"),
-    "E28": ("function_default", "min_species_clusters", 20, "20"),
+    "E28": ("module_constant", ("resampling", "MIN_SPECIES_CLUSTERS"), 20, "20"),   # headline_design.Design takes it as its default; test_shared_definitions.py checks that
     "E32": ("argparse_default", "--min-long-read-depth", 5.0, "5"),
     "E42": ("shell_default", "EXCLUDE_DATABASE_OVERLAP", "1", "on"),
     "E1": ("call", "tp_is_covered_plasmid_bases", None),

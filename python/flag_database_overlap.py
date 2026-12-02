@@ -50,9 +50,8 @@ parse_date = parse_iso_date
 
 
 def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        rows = list(csv.DictReader(lines, delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    rows = read_tsv_rows(path)
     try:   # a user tool's [database] release date joins the built-in registry (python/user_tools.py)
         import user_tools
     except ImportError:

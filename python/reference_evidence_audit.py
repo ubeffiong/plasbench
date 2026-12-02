@@ -27,7 +27,11 @@ Usage:
 import argparse
 import csv
 import os
+import sys
 from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import headline_design  # noqa: E402
 
 TAB, NL = chr(9), chr(10)
 EVIDENCE = ("assembly_technology", "circularity_evidence", "read_support", "replicon_evidence", "structural_integrity", "independent_validation")
@@ -130,7 +134,10 @@ def main(argv=None):
     ap.add_argument("--repeat-content")
     ap.add_argument("--depth-anomalies")
     ap.add_argument("--max-tier", type=int, default=2)
-    ap.add_argument("--independence", default="independent", help="comma-separated evaluation_independence values accepted for the headline")
+    ap.add_argument("--independence", default=os.environ.get("HEADLINE_INDEPENDENCE", "independent"),
+                    help="comma-separated evaluation_independence values accepted for the headline (HEADLINE_INDEPENDENCE); the same reading as the leaderboard's")
+    ap.add_argument("--reference-independence", default=os.environ.get("HEADLINE_REFERENCE_INDEPENDENCE", ""), choices=("", "independent", "any"),
+                    help="the older two-valued form: 'any' accepts every class (HEADLINE_REFERENCE_INDEPENDENCE)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     d = a.results_dir
@@ -140,7 +147,7 @@ def main(argv=None):
         return 2
     rows = audit(prov, read(a.repeat_content or os.path.join(d, "benchmark.repeat_content.tsv")),
                  read(a.depth_anomalies or os.path.join(d, "benchmark.truth_depth_anomalies.tsv")), a.max_tier,
-                 tuple(x.strip() for x in a.independence.split(",") if x.strip()))
+                 headline_design.Design.parse_independence(headline_design.independence_setting(a.independence, a.reference_independence)))
     with open(a.out, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=COLUMNS, delimiter=TAB, lineterminator=NL)
         writer.writeheader()

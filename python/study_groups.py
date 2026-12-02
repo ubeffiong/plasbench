@@ -81,9 +81,11 @@ def read_clonal_groups(path):
                 if r.get("sample") and (r.get("clonal_group") or "").strip() and not (r.get("clonal_group") or "").startswith("isolate:")}
 
 
+from plasbench_common import species_name  # noqa: E402
+
+
 def species_of(organism):
-    words = (organism or "").replace("[", "").replace("]", "").split()
-    return " ".join(words[:2]) if len(words) >= 2 else (words[0] if words else "")
+    return species_name(organism)
 
 
 def group_samples(design, scores_rows, metadata, clonal=None):

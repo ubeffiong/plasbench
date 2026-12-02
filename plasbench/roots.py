@@ -25,6 +25,23 @@ MARKER = "plasbench-launcher"
 _VERSION_RE = re.compile(r"""^__version__\s*=\s*["']([^"']+)["']""", re.M)
 
 
+DATA_DIR_NAMES = ("DATA_DIR", "PLASBENCH_DATA_DIR")
+
+
+def data_dir_value(environ, local_env) -> str:
+    """The configured data folder as text ('' when none is set): config.sh's `DATA_DIR=${DATA_DIR:-${PLASBENCH_DATA_DIR:-...}}`, with the environment before config/local.env.
+
+    The command line (cli.configured_data_dir), the window (webui.Project.path_setting) and the Settings page share this one order. An earlier
+    command line read only PLASBENCH_DATA_DIR from local.env, while the window and the stage scripts also honour DATA_DIR, which the Settings page writes.
+    """
+    for source in (environ, local_env):
+        for name in DATA_DIR_NAMES:
+            value = (source.get(name) or "").strip()
+            if value:
+                return value
+    return ""
+
+
 def home_dir() -> Path:
     return Path(os.path.expanduser("~"))
 
