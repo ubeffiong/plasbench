@@ -21,9 +21,16 @@ cp "\$FAKE_ARCHIVE" "\$out"
 EOF
 chmod +x "$TMP/bin/curl"
 
-run() { PATH="$TMP/bin:$PATH" PLASBENCH_DB_DIR="$TMP/store" DATA_DIR="$TMP/data" PLASBENCH_LOCAL_SETTINGS=/dev/null \
+# The production registry pins the real 1.7 GB archive; this test supplies its own registry (the supported override
+# PLASBENCH_DOWNLOAD_CHECKSUMS) pinning the stand-in archive, so production pins are neither weakened nor bypassed.
+SUM="$(sha256sum "$TMP/db.tar.gz" | awk '{print $1}')"
+printf 'label	url	sha256	bytes	status	note
+Platon database	https://zenodo.org/records/4066768/files/db.tar.gz	%s	%s	pinned	test stand-in
+' "$SUM" "$SIZE" > "$TMP/pins.tsv"
+
+run() { PLASBENCH_DOWNLOAD_CHECKSUMS="$TMP/pins.tsv" PATH="$TMP/bin:$PATH" PLASBENCH_DB_DIR="$TMP/store" DATA_DIR="$TMP/data" PLASBENCH_LOCAL_SETTINGS=/dev/null \
     PLASBENCH_ASSUME_ONLINE=1 PLASBENCH_DOWNLOAD_ATTEMPTS=2 PLASBENCH_RETRY_SLEEP=0 \
-    FAKE_ARCHIVE="$TMP/db.tar.gz" bash "$ROOT/env/download_platon_db.sh"; }
+    FAKE_ARCHIVE="${FAKE_ARCHIVE:-$TMP/db.tar.gz}" bash "$ROOT/env/download_platon_db.sh"; }
 
 # Wrong size for the default URL: refused, nothing unpacked, partial file kept for a resume.
 if run > "$TMP/wrong.log" 2>&1; then echo "FAIL: a wrong-size archive was accepted" >&2; cat "$TMP/wrong.log" >&2; exit 1; fi
@@ -34,6 +41,16 @@ rm -f "$TMP/store/platon/db.tar.gz.part"
 grep -q -- "-C - .*https://zenodo.org/records/4066768/files/db.tar.gz" "$TMP/curl.log" \
     || { echo "FAIL: did not resume-download the documented Zenodo file" >&2; cat "$TMP/curl.log" >&2; exit 1; }
 echo "default URL is Platon's Zenodo archive, downloaded with resume; a wrong size is refused -> PASS"
+
+# Right size but different bytes: the pinned SHA-256 refuses it, nothing is unpacked.
+mkdir -p "$TMP/src2/db"; for i in 1 2 3; do echo "other $i" > "$TMP/src2/db/file$i"; done
+( cd "$TMP/src2" && tar -czf "$TMP/other.tar.gz" db )
+if PLATON_DB_SIZE="$(stat -c %s "$TMP/other.tar.gz")" FAKE_ARCHIVE="$TMP/other.tar.gz" run > "$TMP/badsum.log" 2>&1; then
+    echo "FAIL: an archive with the wrong SHA-256 was accepted" >&2; cat "$TMP/badsum.log" >&2; exit 1; fi
+grep -q "does not match the pinned" "$TMP/badsum.log" || { echo "FAIL: no checksum message" >&2; cat "$TMP/badsum.log" >&2; exit 1; }
+[[ ! -d "$TMP/store/platon/db" ]] || { echo "FAIL: a wrong-checksum archive was unpacked" >&2; exit 1; }
+echo "an archive whose SHA-256 differs from the pin is refused -> PASS"
+rm -f "$TMP/store/platon/db.tar.gz" "$TMP/store/platon/db.tar.gz.part"
 
 # Right size: unpacked into the store.
 PLATON_DB_SIZE="$SIZE" run > "$TMP/ok.log" 2>&1 || { echo "FAIL: correct archive rejected" >&2; cat "$TMP/ok.log" >&2; exit 1; }

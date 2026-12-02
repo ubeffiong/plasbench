@@ -34,6 +34,22 @@ with open(ROOT / "config" / "tool_capabilities.tsv", newline="", encoding="utf-8
 check("the historical task labels of cohort 1 are declared",
       task["plasmidspades"] != "classification" and "Task labels in this folder are historical" in text("results_real_cohort1/README.md"))
 
+print("claims the independent review named")
+front = {name: text(name) for name in ("README.md", "CITATION.cff", "pyproject.toml")}
+joined = chr(10).join(front.values())
+check("no document says F1 alone ranks the tools", "F1 ranks" not in readme and "single number the leaderboard ranks" not in readme
+      and "never replace F1" not in readme)
+check("'Evidence-Calibrated' is not a title or a demonstrated property",
+      all("evidence-calibrated" not in v.lower() for v in front.values()))
+check("the protocol is never called pre-registered without 'not externally registered' or 'self-frozen'",
+      not re.search(r"Pre-registered,", readme))
+check("integrated tools are not described as evaluated counts",
+      not re.search(r"\b\d+ tools (were |are )?evaluated|evaluated \d+ tools", joined, re.I))
+claimed = re.findall(r"\b([0-9][0-9,]*)-line README", readme)
+real_lines = len(readme.splitlines())
+check("no README line count is stated unless it is the real one",
+      all(int(c.replace(",", "")) == real_lines for c in claimed), (claimed, real_lines))
+
 print("pages and links")
 pages = ["QUICKSTART", "ARCHITECTURE", "SCORING_CHANGES", "MAINTENANCE", "EXTERNAL_PILOT", "AMR_CURATION", "RESEARCH_QUESTION",
          "PRIOR_WORK_ADOPTION", "PROTOCOL_REGISTRATION", "FEATURE_FREEZE", "REVIEW_STATUS", "SETTINGS", "COMPATIBILITY"]

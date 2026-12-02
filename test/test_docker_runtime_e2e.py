@@ -26,6 +26,9 @@ from plasbench import __version__, docker_health as dh, docker_runtime as dr  # 
 
 BASE = "python:3.12-slim"
 ok = True
+# A shared CI runner can be slow to start a container or to answer `docker info` (one run failed with engine_timeout). The engine-health time budget
+# is therefore configurable: PLASBENCH_E2E_ENGINE_BUDGET seconds, default 15 (the product default) locally and 90 in CI. The build is tried once more if it fails.
+ENGINE_BUDGET = float(os.environ.get("PLASBENCH_E2E_ENGINE_BUDGET") or (90 if os.environ.get("CI") else dh.BUDGET_SECONDS))
 
 
 def check(label, good, detail=""):
@@ -81,6 +84,9 @@ def main():
     try:
         print("build path")
         got = dr.ensure_image(proj, assume_yes=True, out=lines.append, environ=environ, rebuild=True, exe=exe)
+        if not got.get("ok"):
+            lines.append("the first build failed; trying once more")
+            got = dr.ensure_image(proj, assume_yes=True, out=lines.append, environ=environ, rebuild=True, exe=exe)
         check("a local image is built from the Dockerfile", got["ok"] and got["source"] == "built-locally" and got["image"] == tag, (got, lines[-8:]))
         verdict = dr.verify_image(tag, exe, ui_home=tmp / "ui")
         check("the version inside equals the host's", verdict["ok"] and verdict["version"] == __version__, verdict)
@@ -89,7 +95,7 @@ def main():
 
         print("engine health against the real engine (plasbench/docker_health.py)")
         tok = f"e2e{os.getpid()}"
-        health = dh.check(ROOT, purpose="doctor", exe=exe, environ=environ, image=tag, token=tok)
+        health = dh.check(ROOT, purpose="doctor", exe=exe, environ=environ, image=tag, token=tok, budget=ENGINE_BUDGET)
         check("the real engine is healthy: it answers, `docker info` is read, a test volume is created and removed, a local container starts",
               health["healthy"] and [c["name"] for c in health["checks"] if c["ok"]][:3] == ["Docker command", "Engine answers", "Engine details (docker info)"], [(c["name"], c["detail"]) for c in health["checks"] if not c["ok"]])
         check("the write test really created and removed pb-health-<token>: no such volume remains", subprocess.run([exe, "volume", "inspect", f"pb-health-{tok}"], capture_output=True).returncode != 0)

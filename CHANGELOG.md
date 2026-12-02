@@ -16,6 +16,10 @@ history is lost, only the numbering is cleaner. See
 ### Changed -- repository rule
 - No AI assistant is listed as an author or co-author of a commit: the `commit-msg` hook removes such lines, CI checks pull requests, and CONTRIBUTING.md, AGENTS.md and CLAUDE.md state the rule.
 
+### Claims and CI fixes
+- README: each task is ranked on its own endpoint (classification: base F1; binning: length-weighted binning F1; reassembly: isolate-level CPRR); the "F1 ranks the tools" wording is gone. The title and package description no longer say "Reproducible, Evidence-Calibrated"; the protocol is described as self-frozen, not externally registered; tool counts say integrated, not evaluated. `test/test_review_documentation.py` guards these claims.
+- `test/test_platon_db_download.sh` supplies its own checksum registry (`PLASBENCH_DOWNLOAD_CHECKSUMS`) and also proves a wrong-checksum archive is refused; `test/test_docker_runtime_e2e.py` has a configurable engine time budget (`PLASBENCH_E2E_ENGINE_BUDGET`, 90 s in CI) and retries a failed build once.
+
 ### Output checks, release safety and documentation
 
 - Stage 6 checks that result values are possible (`benchmark.output_validation.tsv`, `plasbench analysis validate-outputs`).

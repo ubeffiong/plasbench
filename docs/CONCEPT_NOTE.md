@@ -1,6 +1,6 @@
 # Concept Note: PlasBench
 
-## PlasBench: A Reproducible, Evidence-Calibrated Benchmarking Framework for Plasmid Reconstruction Tools
+## PlasBench: A Benchmarking Framework for Plasmid Reconstruction Tools
 
 **Tagline:** *Benchmarking plasmid reconstruction and classification tools against complete reference assemblies.*
 

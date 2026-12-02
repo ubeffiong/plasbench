@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/plasbench-logo.svg" alt="PlasBench" width="400"></p>
 
-# PlasBench: A Reproducible, Evidence-Calibrated Benchmarking Framework for Plasmid Reconstruction Tools
+# PlasBench: A Benchmarking Framework for Plasmid Reconstruction Tools
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22549345.svg)](https://doi.org/10.5281/zenodo.22549345) Every GitHub release is archived on Zenodo; this DOI always points to the latest one, and the Zenodo record lists each version's own DOI.
 
@@ -22,7 +22,7 @@
 > metagenomic, container, source). Cohort-building and every other command are in
 > [Section 4](#4-cohort-studies--every-manipulation-end-to-end).
 
-PlasBench is a reproducible, Ubuntu-first framework that **benchmarks how well
+PlasBench is an Ubuntu-first framework that **benchmarks how well
 plasmid-reconstruction tools recover plasmids**, using complete (long-read)
 assemblies as ground truth.
 
@@ -106,7 +106,7 @@ repository implements; the **Limits** list says what it does not claim.
 | Truth of unknown quality | Truth tiers with provenance, truth-label audits, a negative-control (zero-plasmid) isolate guard, and an explicit rule that a tool is never scored against reads its own truth was built from |
 | "Use tool X" advice from a single average | Recommendations are evidence-gated and **withheld** when coverage of a stratum (species, size band, replicon type) is too thin ([§4.5](#45-recommendations-and-why-they-are-usually-withheld)) |
 | Results that cannot be rerun | Pinned conda lock file, container, per-run manifest with tool versions and checksums, deterministic seeds for every resampling step, and an offline synthetic demo (`test/run_demo.sh`) that exercises every stage without downloads |
-| One tool, one parser, one script | A registry of 23 tools and three trivial baselines (`config/tool_capabilities.tsv`) behind a single contract, a Galaxy wrapper, and a separate graph-aware metagenomic track with its own three-class truth contract |
+| One tool, one parser, one script | A registry of 23 integrated tools and three trivial baselines (`config/tool_capabilities.tsv`) behind a single contract, a Galaxy wrapper, and a separate graph-aware metagenomic track with its own three-class truth contract |
 
 **Cost of running it.** The Python analysis stages are cheap next to assembly and
 the external tools. After the performance audit (synthetic inputs, one 12-core
@@ -295,7 +295,7 @@ cannot match. This table states only what was verified in their repositories and
 | Statistics across isolates | Cluster bootstrap, sign-flip permutation, Wilcoxon, Holm, species-balanced headline, rank-robustness variants | No significance testing in its validation scripts | Per-sample values only | None (single-assembly report) |
 | Treats failures honestly | A failed run scores 0, an undefined metric is blank, infrastructure failures are rerun and never scored | Not applicable | Not applicable | Not applicable |
 | Screens for database leakage | Date screen and sequence-level containment for each tool's database | No overlap check in the validation scripts, although it reconstructs against PLSDB | Not applicable | Not applicable |
-| Pre-registered, reproducible | Frozen parameter table, run manifest, cohort locks, pinned container | Docker image | Python script | Python 2.7 package (GPL-2.0) |
+| Self-frozen protocol (not externally registered) | Frozen parameter table, run manifest, cohort locks, container recipe | Docker image | Python script | Python 2.7 package (GPL-2.0) |
 | Tells you what is not established | Yes: validity tier, "not assessed" and "Not run" notes, a limitations section | Not provided | Not provided | Not provided |
 
 **What PlasBench offers a user that the others do not**
@@ -602,11 +602,12 @@ computed **per reference base**. Implementation: `python/score_plasmids.py`
 | **FP** | reference **chromosome** bases covered by a prediction |
 | **FN** | reference **plasmid** bases not covered |
 
-### Primary metrics (F1 ranks the tools)
+### Base-level metrics (precision, recall, F1)
 
 All three are computed from the base counts TP, FP and FN above, once per
-(sample, tool) pair. Base-level F1 ranks the classification task; binning and reassembly tools are ranked on their own
-[pre-registered endpoints](#pre-registered-endpoints-by-task).
+(sample, tool) pair. Each task has its own ranking endpoint (see the [endpoints by task](#pre-registered-endpoints-by-task)):
+base-level F1 for classification, length-weighted binning F1 for binning reconstruction, isolate-level CPRR
+for sequence reassembly. A leader is named only when the strict analyses agree.
 
 #### Precision = TP / (TP + FP)
 
@@ -637,8 +638,8 @@ All three are computed from the base counts TP, FP and FN above, once per
 - **What it is:** the harmonic mean of precision and recall.
 - **Why it is used:** precision and recall trade off against each other, so neither
   alone ranks tools fairly. The harmonic mean is low if *either* is low, so a tool
-  cannot score well by maximising one at the expense of the other. It is the single
-  number the leaderboard ranks on (mean F1 across samples).
+  cannot score well by maximising one at the expense of the other. It is the
+  classification endpoint (mean F1 across samples); the other tasks rank on their own endpoints.
 - **Reading it:** 1.0 is perfect reconstruction at base level. 0 means no overlap with
   the true plasmid sequence.
 
@@ -653,7 +654,7 @@ All three are computed from the base counts TP, FP and FN above, once per
 Undefined values are written as blank, never as `0`, so a missing value cannot be
 mistaken for a real zero.
 
-### Supplementary metrics (never replace F1)
+### Supplementary metrics (they never replace a task's endpoint)
 
 These explain *why* an F1 came out as it did. They are reported next to the primary
 metrics but never used to rank tools.
@@ -939,7 +940,7 @@ These need data, compute or an external tool, not code, or are being done elsewh
 | 7c | **Recommender on a multi-study real cohort** | `public-v1` has few independent studies; the recommender's verdict needs a broader real cohort. The contig layer is now cross-checked every run against an independent alignment-free scorer. |
 | 8 | **NGA50, AMI, and multi-membership scoring of ambiguous contigs** | NGA50 needs contig-level misassembly breaks; AMI's expected-information term is impractical over base counts; ambiguous contigs are currently excluded (the stated rule), not multi-assigned. |
 | 8b | **Stratification by plasmid copy number** | Needs per-plasmid read depth for every truth plasmid; size, ARG status, species, tier and database membership are stratified already. |
-| 9 | **Documentation split**: a short quick start plus reference documents | A 3,000-line README is hard to keep true; a larger editorial task. |
+| 9 | **Documentation split**: a short quick start plus reference documents | A README this long is hard to keep true; a larger editorial task. |
 
 ### Scoring specification and panel examination
 
@@ -4781,7 +4782,7 @@ without ever mixing them.
 
 A tool that also publishes a per-contig probability gets one extra, optional
 metric on top of the above: `pr_auc`, the area under its precision–recall curve
-swept across every threshold. It never replaces F1 and never changes it — see
+swept across every threshold. It never replaces a task's ranking endpoint and never changes F1 — see
 [4.11](#411-ml-classifiers-and-reading-a-precisionrecall-curve) and
 [`adapters/SCORES.md`](adapters/SCORES.md).
 
