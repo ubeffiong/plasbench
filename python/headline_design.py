@@ -57,10 +57,23 @@ TASK_REASSEMBLY = "sequence_reassembly"
 TASKS = (TASK_BINNING, TASK_REASSEMBLY, TASK_CLASSIFICATION)   # the order the report lists them in
 # The pre-registered primary endpoint of each task (config/prereg.tsv: primary_endpoint, primary_endpoint_reassembly). It depends on the task alone: a reassembler
 # is judged on whether it produced the plasmid on every input track, a binner on whether it grouped the contigs.
-TASK_METRIC = {TASK_BINNING: "lw_bin_f1", TASK_REASSEMBLY: "sample_cprr", TASK_CLASSIFICATION: "f1"}
+def load_task_endpoints(path=None):
+    """{task: (registry metric id, scores.tsv column, label)} from config/task_endpoints.tsv, the one list of the endpoints (checked against config/metrics.tsv by test_metric_registry)."""
+    import csv as _csv
+    path = path or Path(__file__).resolve().parent.parent / "config" / "task_endpoints.tsv"
+    with open(path, newline="", encoding="utf-8") as handle:
+        rows = list(_csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+    found = {r["task"]: (r["metric_id"], r["score_column"], r["label"]) for r in rows}
+    missing = [t for t in (TASK_BINNING, TASK_REASSEMBLY, TASK_CLASSIFICATION) if t not in found]
+    if missing:
+        raise ValueError(f"{path} has no endpoint for: {', '.join(missing)}")
+    return found
+
+
+TASK_ENDPOINTS = load_task_endpoints()
+TASK_METRIC = {task: column for task, (_id, column, _label) in TASK_ENDPOINTS.items()}
 TRACK_TASK_METRIC: dict = {}   # no track-specific exception any more (it used to send long-read and hybrid reconstruction to CPRR)
-METRIC_LABEL = {"lw_bin_f1": "length-weighted binning F1", "f1": "base-level classification F1",
-                "sample_cprr": "isolate-level CPRR"}
+METRIC_LABEL = {column: label for _id, column, label in TASK_ENDPOINTS.values()}
 # A reassembler's base-level F1 measures recovered plasmid sequence, not contig labels.
 TASK_METRIC_LABEL = {(TASK_REASSEMBLY, "f1"): "base-level sequence-recovery F1"}
 

@@ -112,5 +112,9 @@ if (demo / "scores.tsv").exists() and (demo / "tool_status.tsv").exists() and (d
 else:
     print("  note  results_demo is not built here: the byte-identical demo headline check was skipped (the structural checks above still ran)")
 
+print("\nthe profiles replace a long settings list with a few switches")
+for name in ("fast", "thorough"):
+    count = len(rp.settings_for(name))
+    check(f"{name} sets fewer than 20 settings (it sets {count}) and standard sets none", 0 < count < 20 and rp.settings_for("standard") == {}, count)
 print("\nall run-profile checks passed" if ok else "\nFAILED")
 sys.exit(0 if ok else 1)

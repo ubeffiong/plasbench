@@ -142,7 +142,7 @@ with tempfile.TemporaryDirectory() as tmp:
     html = build(tmp, [
         leader_row(rank="1", tool="tool_a", mean_bin_f1="0.800", mean_nmi="0.7500", mean_variation_of_information="0.3200"),
     ])
-    check("the leaderboard table header includes Mean NMI and Mean VI", "<th>Mean NMI</th>" in html and "<th>Mean VI</th>" in html)
+    check("the leaderboard table header includes Mean NMI and Mean VI", "<th class='rpt-supp'>Mean NMI</th>" in html and "<th class='rpt-supp'>Mean VI</th>" in html)  # the supplementary columns sit behind one switch
     check("a tool's real NMI/VI values render in its leaderboard row", "0.7500" in html and "0.3200" in html)
 
 with tempfile.TemporaryDirectory() as tmp:

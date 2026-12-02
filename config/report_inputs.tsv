@@ -130,6 +130,8 @@ benchmark.output_validation.tsv	aggregate	validate_outputs.py	6	scores.tsv, tool
 benchmark.evidence_status.tsv	aggregate	evidence_status.py	6	scores.tsv, tool_status.tsv, the sample sheet and the provenance tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.evidence_status.md	aggregate	evidence_status.py	6	scores.tsv, tool_status.tsv, the sample sheet and the provenance tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.stage6_timing.tsv	aggregate	06_aggregate.sh	6	the stage 6 run itself	re-run stage 6 (scripts/06_aggregate.sh)		enriches	files
+benchmark.tool_complementarity.tsv	aggregate	tool_complementarity.py	6	the per-plasmid tables of each tool	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
+benchmark.complementarity_summary.tsv	aggregate	tool_complementarity.py	6	the per-plasmid tables of each tool	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.decision.md	aggregate	decision_summary.py	6	benchmark.leaderboard.tsv and the evidence tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.decision.tsv	aggregate	decision_summary.py	6	benchmark.leaderboard.tsv and the evidence tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files
 benchmark.performance_profile.tsv	aggregate	decision_summary.py	6	benchmark.leaderboard.tsv and the evidence tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	files

@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 278 analysis modules, 28 registered tools and baselines (20 real tools), 238 registered
-outputs, 57 run switches, 571 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 283 analysis modules, 28 registered tools and baselines (20 real tools), 240 registered
+outputs, 57 run switches, 577 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -384,7 +384,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-278 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+283 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -567,6 +567,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `report_dimensions.py` | HTML sections for the further benchmark dimensions, built from stage-6 tables. |
 | `report_fig_binerrors.py` | Binning error profile: why a binner scores as it does, not only how much. |
 | `report_fig_complexity.py` | FIGURE 'Does isolate complexity explain performance?' (section fig-complexity). |
+| `report_fig_decision.py` | FIGURES 'Choosing a tool' (section fig-decision): five drawings that answer the questions a reader brings to a finished run. |
 | `report_fig_facets.py` | stratified small-multiples heatmaps: tools across, strata down, one panel per metric, one shared 0-1 colour bar. |
 | `report_fig_fingerprint.py` | FIGURE 'Fingerprint of each tool' (section fig-radar), compact small-multiples version. |
 | `report_fig_heatmap.py` | FIGURE 'Performance of every tool across every metric' (section fig-heatmap). |
@@ -636,6 +637,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `data_nature.py` | Is this run made of synthetic (demo) data, real data, or a mix? A mix is refused, and a synthetic run says so inside its report. |
 | `decision_summary.py` | the first page of a finished run: what can be chosen, and how sure that is. |
 | `depth_cap.py` | The read-depth cap: fetch only the first N read pairs of a very deep short-read run (READ_DEPTH_CAP_X, default 150; 0 or `off` = whole files). |
+| `disk_usage_record.py` | how much disk a run holds, recorded at the start and end of every stage (results/disk_usage.tsv). |
 | `docker_diagnosis.py` | Say WHY a docker pull, build or start failed, from the words docker printed, and what to do about it. Never guess. |
 | `docker_setup.py` | Docker in PlasBench's tools setup: detect the situation, diagnose it precisely, and install where a user-level process may, handing off where it may not. |
 | `download_diagnosis.py` | Say, in plain words, why the SRA Toolkit's `prefetch` failed, from what it printed. Never guesses; promises no cure. |
@@ -649,6 +651,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `intake.py` | Bring your own isolates: get the sheet right, point at your folders, check that PlasBench can see and use what you have. |
 | `keep_awake.py` | Ask the operating system not to put the computer to sleep while a PlasBench run is active, and let go when the run ends or dies. |
 | `keep_report_inputs.py` | keep the small per-sample inputs the report needs inside the results folder. |
+| `leaderboard_split.py` | the leaderboard in pieces a person can read: one short core table, and detail tables written by column name. |
 | `make_demo_readqc.py` | SYNTHETIC short-read QC and assembly-candidate tables for the six isolates of the offline demonstration. Never for real data. |
 | `make_sbom.py` | a software bill of materials (CycloneDX 1.5, JSON) for a PlasBench release. |
 | `make_submissions_repo.py` | Write a ready-to-push submissions repository from docs/submissions-repo-template, pinned to one PlasBench commit and one curator. |
@@ -659,6 +662,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `ncbi_client.py` | one retry/pacing helper for every NCBI (E-utilities, Datasets) and ENA-portal client in PlasBench. |
 | `net_bench.py` | plasbench net-bench: how fast does ENA deliver to THIS computer with 1, 4, 8 and 16 connections, and what should ENA_MAX_CONNECTIONS be? |
 | `panel_baseline.py` | Baseline snapshots of a panel run, and what differs between two of them. |
+| `panel_cards.py` | a dataset card for every released benchmark panel: what is in it, what it can show and what it cannot, in one page. |
 | `panel_exposure_audit.py` | Leakage controls for a blind holdout: an exposure audit, a tamper-evident access log, and retirement. |
 | `panel_report.py` | The panel part of a run's report contract, rebuilt from the run folder alone: |
 | `panel_summary.py` | Per-tool and per-stratum results of one panel run, on the panel task's headline measure, with every denominator. |
@@ -704,6 +708,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `sync_publishing_versions.py` | Bring the version written in the publishing files up to the version in pyproject.toml (run it in the version-bump commit of a release). |
 | `sync_submissions.py` | Rewrite docs/EXTERNAL_SUBMISSIONS.md from a checkout of the submissions repository. |
 | `table_contracts.py` | the column contracts of the tables other people read (config/table_contracts.tsv). |
+| `tool_complementarity.py` | do different tools recover different plasmids, and would combining them be worth studying? |
 | `tool_install_proof.py` | Prove, on a clean Linux runner, that every tool PlasBench installs really installs (.github/workflows/tool-install-proof.yml). |
 | `tool_readiness.py` | Is an annotation tool READY to work, not just present on PATH? |
 | `validate_outputs.py` | check that a run's result tables are internally possible before anyone reads them. |
@@ -712,7 +717,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-238 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+240 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -730,6 +735,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.candidates.tsv` | candidate_multiplicity.py | learn-multiplicity | shown | Every predicted record: Per candidate: relationship to the others, chimera partners, off-target and unmapped bases. |
 | `benchmark.clonal_groups.tsv` | clonal_groups.py | cohort-qc | shown | Clonal groups of isolates: The groups and their members are listed under the cohort QC flags. |
 | `benchmark.cohort_qc_flags.tsv` | flag_cohort_outliers.py | cohort-qc | shown | Cohort QC flags: Table. |
+| `benchmark.complementarity_summary.tsv` | tool_complementarity.py | files | partly | Tool complementarity, summary: Per tool, per pair and the upper bounds of a combination. Listed in the Run files panel. |
 | `benchmark.composite.tsv` | composite_score.py | composite | shown | Five-dimension composite: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.composite_sensitivity.tsv` | composite_score.py | composite | shown | Composite weight sensitivity: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.contig_clustering.tsv` | contig_clustering.py | files | partly | Contig clustering as published benchmarks compute it: Per tool, taxon group, scope and weighting. Listed in the Run files panel. |
@@ -810,6 +816,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.stratified.tsv` | select_operational_method.py | stratified | shown | Performance by stratum: Table. |
 | `benchmark.study_sensitivity.tsv` | ranking_stability.py | learn-stability | shown | Leave-one-study-out rankings: Table. |
 | `benchmark.tool_agreement.tsv` | bin_agreement.py | learn-agreement | shown | Tool-versus-tool dissimilarity: Matrix. |
+| `benchmark.tool_complementarity.tsv` | tool_complementarity.py | files | partly | Tool complementarity, per plasmid: Which tools recovered each plasmid. Listed in the Run files panel. |
 | `benchmark.truth_depth_anomalies.tsv` | truth_depth_anomalies.py | learn-truthqc | shown | Depth anomalies of the truth: Table. |
 | `benchmark.truth_exclusion_sensitivity.tsv` | truth_exclusion_sensitivity.py | truth-label-audit | shown | Headline with and without the truth exclusion: Table. |
 | `benchmark.truth_exclusion_sensitivity_reconstruction.tsv` | truth_exclusion_sensitivity.py | truth-label-audit | shown | Reconstruction headlines under both truth schemes: Paired re-scores from retained stage-5 files; limited to tools with bins and samples with both truth tables. |

@@ -571,3 +571,9 @@ test_scale_aggregation.py	8.0
 test_stage6_timing.py	1.0
 test_registration_bundle.py	2.0
 test_silent_handlers.py	2.0
+test_report_fig_decision.py	3.0
+test_tool_complementarity.py	1.0
+test_panel_cards.py	2.0
+test_disk_usage_record.py	1.0
+test_leaderboard_split.py	6.0
+test_duplicate_readers.py	2.0

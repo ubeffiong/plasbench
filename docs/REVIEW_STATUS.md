@@ -108,3 +108,23 @@ as a whole after these changes.
 Also done: hardware in the run manifest; per-script timing of stage 6; scorer property tests on 250 random isolates; a 500-isolate scale guard; a duplicated key and two
 redefinitions fixed; release candidates and a withdrawal procedure in `RELEASING.md`. Corrections to that review: CPU seconds per tool were already recorded
 (`tool_run_resources.tsv`); disk use is not.
+
+
+### Follow-up on the performance, capabilities and reporting section (2 December 2026)
+
+| Item | Status | What exists | What is still needed |
+|---|---|---|---|
+| Five reporting figures (paired differences, trade-off, size and species grid, outcome bars, evidence profile) | Done | `fig-decision` section, `report_fig_decision.py`; each drawing repeats its numbers; a missing input is said, never drawn as zero | Looking at it on a real cohort |
+| Tool complementarity | Done | `benchmark.tool_complementarity.tsv` and `benchmark.complementarity_summary.tsv`: who recovered each plasmid, who alone, pair overlaps, and the bounds (best tool, union, best tool per isolate) with a verdict | A real run with several tools; any combination still needs a development panel and held-out isolates |
+| Metric registry as the single list | Done for the endpoints | `config/task_endpoints.tsv` is read by `headline_design.py` (task endpoint and label), checked against `config/metrics.tsv` and the output validator | Other scorer constants (column lists in the validator) are still written in code |
+| Dataset card per released panel | Done | `docs/panel_cards/<panel>-<release>.md`, generated, checked current; locked release folders untouched | |
+| Disk high-water mark | Done | `results/disk_usage.tsv` at the start and end of every stage; `RECORD_DISK_USAGE=0` turns it off | It is a lower bound: the peak inside a stage is not seen |
+| Leaderboard split | Done | `benchmark.leaderboard.core.tsv` and `...detail.<group>.tsv` written by name from `config/leaderboard_groups.tsv`; the full leaderboard is unchanged | Readers of the old table are not forced to move |
+| Run profiles under 20 settings | Checked | Fast sets 9 settings and thorough 5; each has a measured or "not measured" basis in `config/run_profiles.tsv` | Most "not measured" bases need a real run |
+| Duplicated readers | Checked, guarded | No reader of 8 or more lines is copied; the remaining identical copies are 2 to 6 line wrappers (13 groups, ratchet test) | Folding the wrappers into the shared readers |
+| Radar charts out of ranking contexts | Already so, now tested | The fingerprint figure sits in Figures, not in Overview or the ranking, and says it ranks nothing | |
+| Supplementary metrics folded | Done | The leaderboard table fold shows the headline columns and keeps nine supplementary metrics behind one switch (all shown without scripts and in print) | |
+| Reproducibility benchmarking | Exists | `plasbench analysis compare-runs` compares repeated runs | Repeated real runs |
+| HyAsP registration | Not done, on purpose | Adapter in `tools.d/available/hyasp` | A real run first, as the review says |
+| Proven cluster run, robustness ladders on real data | Open | Scripts, ladders and generators exist | Cluster time and real isolates |
+| Community submissions | Later | Submission contract | Outside users and a second maintainer |

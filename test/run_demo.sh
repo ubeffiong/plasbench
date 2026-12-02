@@ -212,6 +212,7 @@ python3 "$PY/validate_outputs.py" --results-dir "$DEMO" --out-prefix "$DEMO/benc
 # Evidence analyses, as stage 6 runs them (synthetic data supports no claim, and the output says so). A failure here fails the demo.
 python3 "$PY/evidence_status.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
 python3 "$PY/safeguard_ablation.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
+python3 "$PY/tool_complementarity.py" --results-dir "$DEMO" --out-prefix "$DEMO/benchmark"
 python3 "$PY/decision_summary.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
 # Scoring specification layers, same scripts as stage 6.
 python3 "$PY/label_schemes.py" collect --data-dir "$DEMO" --out "$DEMO/benchmark.label_schemes.tsv" \

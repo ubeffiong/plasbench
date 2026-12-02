@@ -207,6 +207,14 @@ HELP = {
         "Blue is present, blank is annotated and absent, hatched is not annotated (different from absent). With a tool chosen: solid is recovered, striped partly recovered, hollow red outline missed. Click a plasmid row or a feature column for its details.",
         "Shows whether recovery depends on what a plasmid carries, for example whether a tool misses plasmids with a given resistance gene or replicon type.",
         "Only features an annotation table lists appear; nothing is inferred. Prevalence is among plasmids annotated for that block. The clustering is a visual aid, not a phylogeny. Few plasmids give wide intervals; the table under the figure holds every plasmid."),
+    "fig-decision": H(
+        "What a reader needs before choosing a tool: whether one tool is really better than another, what accuracy costs, where each tool fails, what it does to each plasmid, and how far the references can be trusted.",
+        "The paired comparisons, the decision summary, the per-plasmid results with the sample sheet, the plasmid outcome counts of the leaderboard and the truth provenance table of this run.",
+        "Five drawings, each repeated as numbers under it. Differences are paired over shared isolates with intervals that resample whole studies; the trade-off drawing plots the endpoint against median runtime with failure rate as marker size; the grids count recovered plasmids by size class and species; the bars split every truth plasmid into perfect, fragmented, merged, both, partial or missed; the evidence bars count reference groups and recorded evidence.",
+        "In the differences, a blue interval that excludes zero is a separated pair; grey is not separated. In the trade-off drawing an outlined tool is not beaten on endpoint, failures and runtime together. Hatched grid cells have fewer than five plasmids. A tool with a long bar of missed or merged plasmids has a different problem from one with many fragmented ones.",
+        "Shows what a single ranking hides: how sure a difference is, what is given up for accuracy, and in which conditions a tool is not to be trusted.",
+        "Nothing here ranks anything; ranks and tests come from the leaderboard. Runtimes compare only within one machine and one set of resource settings. A pair or cell with few clusters or plasmids is thin evidence, and a drawing that lacks its input says so instead of showing zero.",
+    ),
     "fig-pr": H(
         "The trade-off between finding plasmid sequence (recall) and not calling chromosome by mistake (precision).",
         "Plasmid bases recovered and falsely called, from tools that write a score for each call.",

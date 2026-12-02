@@ -316,6 +316,8 @@ def _file_entries():
         S("benchmark.evidence_status.tsv", ag, "What the evidence supports", "evidence_status.py", "files", "partly", "One row per claim. Listed in the Run files panel."),
         S("benchmark.evidence_status.md", ag, "What the evidence supports, as Markdown", "evidence_status.py", "files", "partly", "Readable summary. Listed in the Run files panel."),
         S("benchmark.stage6_timing.tsv", ag, "Stage 6 timing", "06_aggregate.sh", "files", "partly", "Seconds each Python script of the aggregation took. Listed in the Run files panel."),
+        S("benchmark.tool_complementarity.tsv", ag, "Tool complementarity, per plasmid", "tool_complementarity.py", "files", "partly", "Which tools recovered each plasmid. Listed in the Run files panel."),
+        S("benchmark.complementarity_summary.tsv", ag, "Tool complementarity, summary", "tool_complementarity.py", "files", "partly", "Per tool, per pair and the upper bounds of a combination. Listed in the Run files panel."),
         S("benchmark.decision.md", ag, "Decision summary", "decision_summary.py", "files", "partly", "The first page of the results, as Markdown. Listed in the Run files panel."),
         S("benchmark.decision.tsv", ag, "Decision summary, one row per tool", "decision_summary.py", "files", "partly", "Listed in the Run files panel."),
         S("benchmark.performance_profile.tsv", ag, "Performance profile", "decision_summary.py", "files", "partly", "Share of shared isolates within a margin of the best tool. Listed in the Run files panel."),

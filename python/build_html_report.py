@@ -2747,7 +2747,7 @@ def main():
         t = leaderboard_texts(row)
         return (
             "<tr><td>{rank}</td><td>{tool}</td><td>{scored}</td><td>{completed}</td>"
-            "<td>{failed}</td><td>{skipped}</td><td>{precision}</td><td>{recall}</td><td>{plasmid_recall}</td><td>{perfect}</td><td>{strict}</td><td>{bin_f1}</td><td>{nmi}</td><td>{vi}</td><td>{pr_auc}</td>"
+            "<td>{failed}</td><td>{skipped}</td><td class='rpt-supp'>{precision}</td><td class='rpt-supp'>{recall}</td><td class='rpt-supp'>{plasmid_recall}</td><td class='rpt-supp'>{perfect}</td><td class='rpt-supp'>{strict}</td><td class='rpt-supp'>{bin_f1}</td><td class='rpt-supp'>{nmi}</td><td class='rpt-supp'>{vi}</td><td class='rpt-supp'>{pr_auc}</td>"
             "<td><strong class='score {band}'>{score}</strong><span class='f1-bar {band}'><i style='width:{f1_width}%'></i></span>{ranked_on}</td>"
             "<td>{ci}</td><td>{cprr}</td><td>{f1}</td>"
             "<td><span class='sig-badge {sig_class}'>{sig_text}</span></td></tr>".format(
@@ -2773,12 +2773,15 @@ def main():
 
     def single_table(rows):
         body = "".join(leaderboard_row_html(row) for row in rows) or "<tr><td colspan='20'>No scored tools yet.</td></tr>"
-        table_html = ("<div class='panel'><table class='sortable'><thead><tr><th>Rank</th><th>Tool</th><th>Scored</th>"
-                "<th>Completed</th><th>Failed</th><th>Skipped</th><th>Mean precision</th><th>Mean base recall</th>"
-                "<th>Mean plasmid recall</th><th>Perfect reference recovery</th><th>Strict reconstruction</th><th>Mean bin F1 (count-based)</th>"
-                "<th>Mean NMI</th><th>Mean VI</th><th>Mean PR-AUC</th><th>Ranking score</th><th>95% CI</th><th>CPRR</th>"
+        # The headline columns are always shown; the nine supplementary metrics (class rpt-supp) sit behind one switch when scripts run, and are all shown without scripts.
+        table_html = ("<label class='rpt-supptoggle'><input type='checkbox' onchange=\"this.closest('.panel-wrap').classList.toggle('show-supp',this.checked)\"> "
+                "Show the supplementary metrics (precision, base recall, plasmid recall, perfect and strict reconstruction, bin F1, NMI, VI, PR-AUC)</label>"
+                "<div class='panel-wrap'><div class='panel'><table class='sortable'><thead><tr><th>Rank</th><th>Tool</th><th>Scored</th>"
+                "<th>Completed</th><th>Failed</th><th>Skipped</th><th class='rpt-supp'>Mean precision</th><th class='rpt-supp'>Mean base recall</th>"
+                "<th class='rpt-supp'>Mean plasmid recall</th><th class='rpt-supp'>Perfect reference recovery</th><th class='rpt-supp'>Strict reconstruction</th><th class='rpt-supp'>Mean bin F1 (count-based)</th>"
+                "<th class='rpt-supp'>Mean NMI</th><th class='rpt-supp'>Mean VI</th><th class='rpt-supp'>Mean PR-AUC</th><th>Ranking score</th><th>95% CI</th><th>CPRR</th>"
                 "<th>Mean base F1</th><th>Significant vs runner-up</th></tr></thead>"
-                f"<tbody>{body}</tbody></table></div>")
+                f"<tbody>{body}</tbody></table></div></div>")
         return report_compare_apply.leaderboard(rows, leaderboard_texts, scores, table_html, display_tool_name)
 
     def leaderboard_table(rows):

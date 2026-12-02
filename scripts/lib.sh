@@ -758,14 +758,24 @@ tool_timeout_notice() {
 
 # stage_timing_begin STAGE: record how long this stage script ran into RESULTS_DIR/stage_timing.tsv when it ends (one row per stage, the latest run
 # replaces the earlier one), including a stage that failed (audit AU-033).
+# disk_usage_note POINT: one row of results/disk_usage.tsv (python/disk_usage_record.py): the allocated size of the results, data and temporary folders at the start or
+# end of this stage. Never stops a run; RECORD_DISK_USAGE=0 turns it off.
+disk_usage_note() {
+    [[ "${RECORD_DISK_USAGE:-1}" == "1" && -n "${_STAGE_TIMING_ID:-}" && -d "${RESULTS_DIR:-/nonexistent}" ]] || return 0
+    python3 -I "${PROJECT_ROOT:-.}/python/disk_usage_record.py" --stage "$_STAGE_TIMING_ID" --point "$1" --results-dir "$RESULTS_DIR" \
+        --data-dir "${DATA_DIR:-}" --tmp-dir "${TMP_DIR:-}" < /dev/null 2>/dev/null || true
+}
+
 stage_timing_begin() {
     _STAGE_TIMING_ID="$1"; _STAGE_TIMING_START="$(date +%s)"
+    disk_usage_note start
     on_exit_add record_stage_timing
     run_event stage_start "${SAMPLE_SHEET:+sheet=$(basename "$SAMPLE_SHEET")}" "$(sys_stats "${RESULTS_DIR:-.}" | sed 's/^/system=/')"
 }
 
 record_stage_timing() {
     [[ -n "${_STAGE_TIMING_ID:-}" && -d "${RESULTS_DIR:-/nonexistent}" ]] || return 0
+    disk_usage_note end
     local _asleep; _asleep="$(_pb_suspended_between "$_STAGE_TIMING_START" "$(date +%s)")"
     run_event stage_end "seconds=$(( $(date +%s) - _STAGE_TIMING_START ))" "awake_seconds=$(( $(date +%s) - _STAGE_TIMING_START - _asleep ))" "suspended_seconds=$_asleep" "exit=${_PLASBENCH_EXIT_RC:-}"
     local file="$RESULTS_DIR/stage_timing.tsv" tmp end

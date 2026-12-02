@@ -157,6 +157,10 @@ STYLE = """
 .rpt-chips input{margin-right:4px}
 .rpt-scorecard td,.rpt-scorecard th{white-space:normal}
 .rpt-bar{display:inline-block;height:8px;background:var(--green);border-radius:2px;vertical-align:middle}
+.rpt-supptoggle{display:block;margin:6px 0;font:13px Arial,sans-serif}
+:root.rpt-js .rpt-supp{display:none}
+:root.rpt-js .show-supp .rpt-supp{display:table-cell}
+@media print{:root.rpt-js .rpt-supp{display:table-cell}.rpt-supptoggle{display:none}}
 .rpt-navgroups{display:flex;flex-wrap:wrap;gap:6px 14px;font:13px Arial,sans-serif}
 .rpt-navgroups details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 10px}
 .rpt-navgroups summary{cursor:pointer;font-weight:bold;padding:4px 0}
