@@ -16,6 +16,16 @@ history is lost, only the numbering is cleaner. See
 ### Changed -- repository rule
 - No AI assistant is listed as an author or co-author of a commit: the `commit-msg` hook removes such lines, CI checks pull requests, and CONTRIBUTING.md, AGENTS.md and CLAUDE.md state the rule.
 
+### Strict confirmation, run identity and RFPlasmid (gap fixes)
+
+- A leader is named best only when strict scoring confirms it, everywhere: the report sentence and green tone, the stage-6 warning in the report, the recommendation note, `benchmark.recommendations.tsv` (new `strict_confirmation`), the per-species table (new `group_leader_confirmed_strict`) and the composite (`leader_strict_confirmation`: not assessed).
+- `leader_confirmed_strict` has new values: `weak_strict` (only the weak strict form exists; the resolved strict metric is required, no silent fallback) and `unconfirmed (tie)`. New leaderboard columns `strict_significant_vs_runner_up` (the paired test on the strict endpoint) and `strict_note` (reassembly/CPRR: not assessable, with the reason). No registered score, rank or interval changes.
+- VALUE-CHANGING: a leader that was `yes` on the weaker strict form is now `weak_strict`; a tie that was resolved alphabetically is now `unconfirmed (tie)`; `evidence_status.py` `leader_separated` therefore turns from yes to no for such groups.
+- VALUE-CHANGING: `run_id` is derived from the score-table checksum, sample sheet and truth checksums, tool versions, database registry, pre-registration and a documented allow-list of scoring settings (`SCORING_SETTINGS`); not from `benchmark*` files on disk, THREADS, MEMORY_GB, paths or times. Earlier ids differ.
+- `consolidate_results.py` refuses sources with different scoring major versions unless `--allow-mixed-scoring-versions` (then labelled PARTIAL, `scoring_version: mixed`), and computes the merged run's own `run_id` instead of copying a source's.
+- VALUE-CHANGING: `RFPLASMID_UNSUPPORTED=skip|generic` (default `skip`): organisms without an RFPlasmid model are skipped with a recorded reason instead of running the Generic model; `generic` restores the old behaviour and records the model in the status reason and the leaderboard note.
+- Tests: `test/test_strict_gaps.py` (the repeat-diagnostics MAPQ fix fails when the filter is restored).
+
 ### Output checks, release safety and documentation
 
 - Stage 6 checks that result values are possible (`benchmark.output_validation.tsv`, `plasbench analysis validate-outputs`).

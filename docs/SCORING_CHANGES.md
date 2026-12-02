@@ -11,6 +11,7 @@ the software. Results are comparable only within one major version.
 | Repeat diagnostics no longer apply the MAPQ filter to the all-placements alignment | `ambiguously_mapped_pred_bp`, `repeat_ambiguity_bp` can become non-zero; the strict reference reconstruction label can change from yes to no. No ranking endpoint | Re-score |
 | MOB-suite 3.1.x database dated 2023-12-08 (record 10304948) | Database-overlap flags and `mean_f1_after_database`. Ranks only if overlap rows are excluded | Re-run the overlap screen |
 | RFPlasmid model chosen per organism | RFPlasmid predictions on mixed cohorts | Re-run RFPlasmid |
+| Leader confirmation: `weak_strict` and `unconfirmed (tie)` states, resolved strict metric required; run_id content-derived; RFPlasmid skips organisms without a model by default | `leader_confirmed_strict`, `run_id`, RFPlasmid rows on organisms without a model. No ranking endpoint | Re-run stage 6; re-run RFPlasmid or set `RFPLASMID_UNSUPPORTED=generic` |
 | Added: `multimap_*`, `noalignment_pred_bp`, `*_resolved_*` columns; leaderboard strict columns | None (added) | None |
 
 ## 1.x

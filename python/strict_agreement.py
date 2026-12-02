@@ -157,7 +157,7 @@ def annotate(per_track, scores_path, failed, design, plasmid_samples, compare=No
                          f"({name}: {strict_contenders[0]['tool']}). Do not name a best tool for this group.")
         elif state == TIE:
             notes.append(f"{track} / {task}: the leader on the registered endpoint ({leader['tool']}) is tied under strict scoring "
-                         f"({name}: {', '.join(sorted(tied))}). The leader is unconfirmed (tie); do not name a best tool for this group.")
+                         f"({name}: {', '.join(sorted(tied))}). The leader is unconfirmed (tie). Do not name a best tool for this group.")
         elif state == WEAK:
             notes.append(f"{track} / {task}: the leader ({leader['tool']}) is not confirmed: only the weak strict form ({name}) is available, "
                          "not the resolved strict metric. Do not name a best tool for this group.")
