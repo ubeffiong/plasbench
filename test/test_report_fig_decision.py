@@ -65,15 +65,30 @@ for sample, species, lengths in (("s1", "Escherichia coli", (5000, 20000, 20000,
         rows.append({"sample": sample, "tool": "t1", "length": str(length), "recovered": str(int(k % 2 == 0))})
 sheet = {"s1": "Escherichia coli", "s2": "Klebsiella pneumoniae", "s3": "Escherichia coli"}
 cells, order = fd.failure_cells(rows, sheet)
-check("size bands follow the registered bands", fd.size_band(9_999) == "<10kb" and fd.size_band(10_000) == "10-50kb" and fd.size_band(50_000) == ">50kb")
+check("size bands keep the registered 10 kb and 50 kb cuts and add 20 kb, so 'small' (under 20 kb) is the first two", fd.size_band(9_999) == "<10kb" and fd.size_band(10_000) == "10-20kb"
+      and fd.size_band(19_999) == "10-20kb" and fd.size_band(20_000) == "20-50kb" and fd.size_band(50_000) == ">50kb")
 check("E. coli small plasmids: 2 plasmids, 2 recovered", cells["t1"][("Escherichia coli", "<10kb")] == (2, 2), cells["t1"])
-check("E. coli middle plasmids: 2 plasmids, 1 recovered (k=1 not recovered)", cells["t1"][("Escherichia coli", "10-50kb")] == (1, 2), cells["t1"])
+check("E. coli 20 to 50 kb plasmids: 2 plasmids, 1 recovered (k=1 not recovered)", cells["t1"][("Escherichia coli", "20-50kb")] == (1, 2), cells["t1"])
 check("species are ordered by plasmid count", order[0] == "Escherichia coli")
 svg = fd.heatmap(cells, order, ["t1"])
 check("the grid is well-formed and hatches cells with fewer than five plasmids", well_formed(svg)[0] and "fd-hatch" in svg)
 check("a sample missing from the sheet is 'not recorded', not dropped", fd.failure_cells([{"sample": "zz", "tool": "t", "length": "100", "recovered": "1"}], {})[1] == ["not recorded"])
 check("no tools gives no drawing", fd.heatmap({}, [], []) == "")
 
+print("isolate-clustered intervals")
+many = {f"i{k}": ((1 if k % 2 else 0), 1) for k in range(20)}
+low, high = fd.isolate_interval(many)
+check("an interval brackets the share and is not degenerate (10 of 20 recovered)", low < 0.5 < high and 0.2 < low and high < 0.8, (low, high))
+check("it is reproducible (seeded)", fd.isolate_interval(many) == (low, high))
+check("fewer than five isolates give no interval", fd.isolate_interval({f"i{k}": (1, 1) for k in range(4)}) is None)
+clumped = {f"i{k}": (4 if k % 2 else 0, 4) for k in range(10)}
+plain = {f"i{k}": ((1 if j == 0 and k % 2 else 0), 1) for k in range(10) for j in range(1)}
+wide = fd.isolate_interval(clumped)
+check("plasmids that succeed or fail together with their isolate give a wide interval, as resampling isolates should", wide[1] - wide[0] > 0.3, wide)
+members = fd.failure_members(rows, sheet)
+check("members keep the isolate of every plasmid", members["t1"][("Escherichia coli", "<10kb")] == {"s1": (1, 1), "s3": (1, 1)}, members["t1"][("Escherichia coli", "<10kb")])
+numbers = fd.failure_numbers(cells, order, members)
+check("the numbers table says why a cell has no interval", "none: fewer than 5 isolates" in numbers and "isolates resampled" in numbers)
 print("4 outcomes")
 board = [{"tool": "binner", "analysis_track": "short_read", "task": "binning_reconstruction", "total_outcome_perfect": "6", "total_outcome_fragmented": "2", "total_outcome_merged": "1",
           "total_outcome_fragmented_and_merged": "0", "total_outcome_partial": "0", "total_outcome_missed": "1"},

@@ -39,6 +39,7 @@ import headline_design as hd
 import run_consistency
 import data_nature
 import strict_agreement
+import tool_configuration
 # Resampling primitives (resampling.py); re-exported because validate_recommendations.py
 # and the tests import bootstrap_ci / paired_permutation_pvalue from this module.
 from resampling import (  # noqa: E402,F401
@@ -1036,7 +1037,7 @@ def write_tsv(summary, path):
             "unmapped_fraction", "off_truth_fraction", "ambiguous_fraction", "precision_gap",
             "sv_prr", "sv_prr_correct", "sv_prr_plasmids", "sv_prr_isolates", "cprr_on_sv_isolates",
             "ci_method", "max_cluster_share", "dominant_study",
-            "n_shared_samples", "ranking_warning", "shared_set_shrunk_by"] + strict_agreement.COLUMNS
+            "n_shared_samples", "ranking_warning", "shared_set_shrunk_by"] + strict_agreement.COLUMNS + ["configuration_id"]
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\t".join(cols) + "\n")
         for i, s in enumerate(summary, start=1):
@@ -1119,6 +1120,7 @@ def write_tsv(summary, path):
                 s.get("n_shared_samples", ""), s.get("ranking_warning", ""), s.get("shared_set_shrunk_by", ""),
                 s.get("strict_metric") or "", fmt4(s.get("strict_score")), s.get("strict_rank") or "", s.get("leader_confirmed_strict") or "",
                 "" if s.get("strict_significant_vs_runner_up") is None else s["strict_significant_vs_runner_up"], s.get("strict_note") or "",
+                s.get("configuration_id") or "",
             ]
             # The values are positional: a column added to `cols` without its value (or
             # the reverse) would shift every later column silently. Refuse instead.
@@ -1202,7 +1204,7 @@ def write_md_table(fh, summary, track=None, task=None):
         significance_text = {True: "yes (paired permutation, Holm-adjusted)",
                              False: "no (paired permutation, Holm-adjusted)"}.get(significance, "not assessed")
         fh.write(
-            f"| {s.get('rank', i)} | {s['tool']} | {s['n_samples']} | {s['n_completed']} | {s['n_failed']} | "
+            f"| {s.get('rank', i)} | {tool_configuration.label(s['tool'], s.get('configuration_id'))} | {s['n_samples']} | {s['n_completed']} | {s['n_failed']} | "
             f"{s['n_skipped']} | **{f3(s.get('ranking_score'))}** | {ci} | {basis} | {cprr} | "
             f"{f3(s['mean_f1'])} | {f3(s['mean_precision'])} | {f3(s['mean_recall'])} | {significance_text} |\n"
         )
@@ -1517,8 +1519,11 @@ def main():
     # The combined files hold every (track, task) leaderboard, each ranked on
     # its own (rank restarts per group). They never rank across groups.
     summary = [row for *_, track_summary, _ in per_track for row in track_summary]
+    run_folder = os.path.dirname(os.path.abspath(args.scores))
     for row in summary:                     # the primary-analysis state travels with every leaderboard row (never a silent fallback)
         row["primary_status"], row["population"] = selection.status, selection.population
+        # which configuration produced the tool's results (version, executable, adapter, database record, settings), from the stage-4 fingerprints
+        row["configuration_id"] = tool_configuration.configuration_id(run_folder, row["tool"], sorted({r["sample"] for r in all_rows if r["tool"] == row["tool"]}))
     # Outcome states per tool (completed / failed: tool, resource / infrastructure /
     # not applicable / retried), beside accuracy in the leaderboard and the report.
     states = outcome_states(args.tool_status, tool_tracks)
@@ -1551,6 +1556,7 @@ def main():
     try:
         import leaderboard_split
         leaderboard_split.write(args.out_prefix + ".leaderboard.tsv", args.out_prefix)    # the same rows as a short core table and detail tables by column group
+        leaderboard_split.write(args.scores, args.out_prefix, table="scores")           # likewise scores.tsv (one row per isolate and tool)
     except OSError as exc:
         print(f"[aggregate] the split leaderboard tables were not written ({exc}); benchmark.leaderboard.tsv is complete", file=sys.stderr)
     with open(args.out_prefix + ".input_fingerprint.json", "w", encoding="utf-8") as handle:

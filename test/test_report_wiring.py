@@ -12,6 +12,7 @@ Hand-computed on small fixtures (stub PAGE as in test_report_learnings.py), then
 """
 import csv
 import os
+os.environ.setdefault("REPORT_COMPOSITES", "1")   # these checks cover the letter grade and the weighted scorecard, which are opt-in (REPORT_COMPOSITES=1)
 import re
 import shutil
 import subprocess

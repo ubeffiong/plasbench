@@ -82,6 +82,18 @@ history is lost, only the numbering is cleaner. See
 - VALUE-CHANGING: `RFPLASMID_UNSUPPORTED=skip|generic` (default `skip`): organisms without an RFPlasmid model are skipped with a recorded reason instead of running the Generic model; `generic` restores the old behaviour and records the model in the status reason and the leaderboard note.
 - Tests: `test/test_strict_gaps.py` (the repeat-diagnostics MAPQ fix fails when the filter is restored).
 
+### Design and metrics follow-up
+
+- The leaderboard has a `configuration_id` column (core table), printed beside the tool in the markdown leaderboard and the report's table (`python/tool_configuration.py`).
+- Isolate-clustered intervals on the size and species grid; four size classes (under 10, 10 to 20, 20 to 50, over 50 kb).
+- Truth provenance records circularity per plasmid (`circularity_by_replicon`, `circularity_recorded`).
+- `config/metric_audit.tsv` records what the repository already checks for each metric; `docs/METRIC_REVIEW_BRIEF.md` is a reviewer's starting page. No metric is marked reviewed.
+- Identity, mismatch and indel rates are shown only for tools that write sequence.
+- The report's letter grade and weighted scorecard are opt-in (`REPORT_COMPOSITES=1`); the summary shows the components side by side.
+- `scores.tsv` is also written as a core table and detail tables (`benchmark.scores.*`).
+- The decision summary gives the disk each tool keeps per isolate; the evidence status applies the 20-cluster rule to reference groups.
+- A table whose columns differ from its contract is a warning in a finished run (a hand-built or older table), and an error only in the test of what the code writes.
+
 ### Reporting, complementarity, panel cards and disk records
 
 - New report section `fig-decision` ("Choosing a tool"): paired differences with intervals, endpoint against runtime with failure rate, recovery by plasmid size and species, plasmid outcomes per tool, and the evidence profile of the references; each repeated as numbers.

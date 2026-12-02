@@ -124,3 +124,6 @@ strict_metric	core
 strict_score	core
 strict_rank	core
 leader_confirmed_strict	core
+configuration_id	core
+strict_significant_vs_runner_up	core
+strict_note	core

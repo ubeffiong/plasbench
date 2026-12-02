@@ -11,8 +11,9 @@ columns at the end; it may not rename, remove or reorder one, because outside re
     changed   a contract column was renamed, removed or reordered
     unknown   no contract for this table
   check_run(table, header, current)   a FINISHED RUN (python/validate_outputs.py): by column name, because readers use names, and because results made before the
-    contract (software 0.2.3 and earlier) put columns in other places. A contract column that is absent is an ERROR in a run made by the current scoring
-    version and a WARNING in an older run; a column found in another place is a warning.
+    contract (software 0.2.3 and earlier) put columns in other places, and because a table may be a contributed or hand-built one with only the columns it needs.
+    An absent contract column and a column found in another place are both WARNINGS: what must not change, the columns the code writes, is checked by
+    test/test_table_contracts.py on the code itself, and the columns every score row needs are errors in validate_outputs.check_scores.
 
 To change a contract on purpose (an appended column): run `UPDATE_TABLE_CONTRACTS=1 python test/test_table_contracts.py`, review the diff, and note it in
 CHANGELOG.md. A rename or removal needs a new table name, not a new contract.
@@ -60,8 +61,8 @@ def check_run(table, header, current, contracts=None):
     missing = [c for c in columns if c not in header]
     found = []
     if missing:
-        found.append(("error" if current else "warning", f"{len(missing)} contract column(s) absent (schema {version}), the first is {missing[0]!r}"
-                                                      + ("" if current else "; the run is older than the contract")))
+        found.append(("warning", f"{len(missing)} contract column(s) absent (schema {version}), the first is {missing[0]!r}"
+                                 + ("; the run is older than the contract" if not current else "; the table was not written by the current scorers, or a column was removed")))
     present = [c for c in columns if c in header]
     if [c for c in header if c in set(present)] != present:
         found.append(("warning", "contract columns are in a different order from the contract"))

@@ -12,6 +12,7 @@ Claims, from weakest to strongest:
   ranking_with_uncertainty    (per track and task) the primary analysis is available with an interval
   leader_separated            (per track and task) the leader is separated from the runner-up by the paired test
   species_statement           (per species) enough independent clusters in the primary population
+  reference_group_statement   (per reference group, tier and independence) the same rule: enough independent clusters to report a result for the group
   false_positive_behaviour    enough plasmid-free isolates
   amr_placement               curated AMR truth was scored
   database_leakage_assessed   every ranked tool's database overlap was screened
@@ -152,6 +153,15 @@ def assess(run, data_dir=None):
         claims.append(claim("species_statement", SUPPORTED if len(clusters) >= design.min_species_clusters else UNSUPPORTED,
                             f"{len(clusters)} independent cluster(s) in the primary analysis",
                             f"{design.min_species_clusters} independent clusters", name))
+
+    # The same rule for every other stratum a result is reported by: a statement about a reference group needs as many independent clusters as a species statement does.
+    by_group = {}
+    for sample in sorted({r["sample"] for r in rows}):
+        by_group.setdefault(design.reference_group(sample), set()).add(design.cluster(sample))
+    for name, clusters in sorted(by_group.items(), key=lambda item: (-len(item[1]), item[0])):
+        claims.append(claim("reference_group_statement", SUPPORTED if len(clusters) >= design.min_species_clusters else UNSUPPORTED,
+                            f"{len(clusters)} independent cluster(s) with references of this group",
+                            f"{design.min_species_clusters} independent clusters (a result reported for this reference group)", name))
 
     negatives = sorted({r["sample"] for r in run.raw.values() if run_inputs.number(r.get("true_plasmid_count")) == 0
                         and not design.ambiguous_plasmids(r["sample"])})

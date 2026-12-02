@@ -128,3 +128,21 @@ redefinitions fixed; release candidates and a withdrawal procedure in `RELEASING
 | HyAsP registration | Not done, on purpose | Adapter in `tools.d/available/hyasp` | A real run first, as the review says |
 | Proven cluster run, robustness ladders on real data | Open | Scripts, ladders and generators exist | Cluster time and real isolates |
 | Community submissions | Later | Submission contract | Outside users and a second maintainer |
+
+### Follow-up on the design and metrics tab (2 December 2026)
+
+| Item | Status | What exists | What is still needed |
+|---|---|---|---|
+| Configuration ID beside each tool in the leaderboard | Done | `configuration_id` column (core table), the markdown leaderboard prints `tool [id]`, the report's table fold shows it; one id per configuration, `mixed (n)` when isolates differ | |
+| Per-plasmid results with isolate-clustered intervals | Done | The size and species grid's numbers carry a 95 percent interval that resamples whole isolates (from 5 isolates, seeded) | The drawing itself shows shares only |
+| Fourth reference field: circularity per replicon | Done | `circularity_by_replicon` and `circularity_recorded` in truth provenance, from `truth_circularity.tsv` or the curated `truth_circular.tsv` | Curated per-plasmid files for real cohorts |
+| Metric audit | Evidence recorded; not reviewed | `repository_evidence` per metric (what the tests cover for each checklist item, and what they do not), `docs/METRIC_REVIEW_BRIEF.md` for a reviewer | An independent reviewer; every status is still `review_pending` |
+| VI and ARI out of the core view | Done | Neither is in the core leaderboard table; VI sits behind the supplementary switch in the table fold and in the binning detail table | |
+| Identity, mismatch and indel only for reassembly | Done | The accuracy section says "not applicable" for tools that select contigs, and the comparison grid is fed only by sequence-writing tools | |
+| Letter grade and weighted scorecard out of the default report | Done | `REPORT_COMPOSITES=1` shows them; by default the summary shows the four components side by side | Owner may prefer the old default |
+| Score columns | Done | `benchmark.scores.core.tsv` and `...detail.<group>.tsv` from `config/scores_groups.tsv`; `scores.tsv` unchanged | |
+| Small plasmids under 20 kb | Done in the decision figures | Size classes under 10 kb, 10 to 20 kb, 20 to 50 kb and over 50 kb, so "small" is the first two | The registered stratified table keeps its three bands |
+| 20 independent clusters per reported stratum | Done for reference groups | `reference_group_statement` claims in the evidence status, beside the species rule | Other strata a person adds |
+| Peak disk per tool | Partly | The decision summary gives the disk each tool KEEPS per isolate; stages record the disk held at their boundaries | The peak while a tool runs is not measured |
+| Copy-number-aware recall | Not done | The copy-number table exists | A defined estimator and a decision to report it |
+| Still open (needs data or people) | Open | | Hypotheses, author review, wall-time and leakage defaults (owner), real cohort runs, PlasEval rerun, outsider rebuild |
