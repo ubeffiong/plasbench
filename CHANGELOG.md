@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- release gate and workflows (external review gaps)
+- The gate requires `database.source_archive_evidence.verified`, a `plasbench_revision` equal to or an ancestor of the released commit (within 150 commits), and measured
+  values at or above their floors. `plasmidspades` is marked smoke only (its 0.05 floor is not an accuracy standard); the gate output and docs say so.
+- Tags with `-alpha`, `-beta` or `-rc` publish pre-releases and never `:latest`; the release body carries the gate result and every waiver in force; each release ships a
+  CycloneDX-style SBOM from `python/make_sbom.py`; `zenodo-upload.yml` re-runs the gate. Build provenance attestation remains open (docs/RELEASES.md).
+
 ### Fixed -- run archive (external review gaps)
 - `archive_run.py create` records the alignment filters the scores were made with in the archive manifest (from the run manifest, else the candidate set that
   reproduces the scores) plus the environment lock hash, tool and database identities as recorded, and the container digest. `rebuild` uses them: the shipped
