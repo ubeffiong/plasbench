@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- batches cannot repeat an isolate
+- `plasbench run --batch-size` / `batches plan` refuse a sheet that lists a `sample_id` twice or leaves one empty, and `batches status` (and its `--json`) checks the batch sheets on disk: every isolate in exactly one batch, no sheet missing or edited.
+
 ### Added -- gplasCC (optional)
 - `tools.d/available/gplascc`: manifest, model chooser (`species.py`) and adapter for gplasCC (plasmidCC classification plus gplas binning, pip package `gplas` 1.0.1, in its own environment). Off by default and not on the search path: `plasbench tools add tools.d/available/gplascc`. It is labelled a pipeline, runs beside `gplas2_mob` and `gplas2_external` (unchanged), and uses the General model, recorded in the log, for organisms without their own. Tested with stand-ins only; never run by PlasBench.
 

@@ -45,6 +45,15 @@ Look at progress at any time:
 plasbench batches status --study v4
 ```
 
+## No isolate is run twice
+
+The sheet is cut into contiguous slices, so every isolate is in exactly one batch. Two guards back that up:
+
+- **Planning refuses a sheet that lists one `sample_id` twice** (or leaves one empty), naming the repeats: a cut by row would otherwise put that isolate in two batches.
+- **`plasbench batches status` checks the batch sheets on disk** and prints `Coverage: checked from the batch sheets: all N isolates are in exactly one batch`, or `Coverage: PROBLEM` with the reason if a sheet was edited or deleted after planning, an isolate is in two batches, or the numbers differ from the plan. `--json` carries the same under `coverage`.
+
+Batches run on separate computers must all use the same plan (same sheet, size and order); the plan's fingerprint is printed in the refusal if they differ.
+
 ## Resume after a crash
 
 Run the same command again. Done batches are skipped, an interrupted batch is run again and reuses its finished isolates. If a lock is left by a process that

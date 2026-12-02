@@ -268,6 +268,36 @@ with tempfile.TemporaryDirectory() as tmp:
 
     sys.modules.pop("plasbench.cleanup", None)   # back to the real module for the rest of the file
 
+    print("no isolate is run twice: duplicates are refused, and the batch sheets are checked")
+    dup = write(tmp / "dup.tsv", sheet_text(30) + "i00007\tGCF_x.1\tOrg 1\t7\n")
+    try:
+        batching.build_plan(dup, 10, "file", "", "x")
+        check("a sample_id listed twice is refused", False)
+    except ValueError as exc:
+        check("a sample_id listed twice is refused, and named", "i00007" in str(exc) and "more than once" in str(exc), exc)
+    blank = write(tmp / "blank.tsv", sheet_text(5) + "\tGCF_y.1\tOrg 1\t9\n")
+    try:
+        batching.build_plan(blank, 10, "file", "", "x")
+        check("an empty sample_id is refused", False)
+    except ValueError as exc:
+        check("an empty sample_id is refused", "empty sample_id" in str(exc), exc)
+    cdir = tmp / "cov" / "batches"
+    cplan = batching.ensure_plan(cdir, write(tmp / "cov.tsv", sheet_text(25)), 10, "balanced", "", "../results", log=quiet)
+    cov = batching.coverage(cdir, cplan)
+    check("the batch sheets on disk hold every isolate exactly once", cov["ok"] and cov["distinct"] == 25 and cov["isolates"] == 25 and cov["in_more_than_one_batch"] == 0, cov)
+    check("status says so", "all 25 isolates are in exactly one batch" in batching.format_status(batching.status(cdir)))
+    second = cdir / "b0002" / "samples.tsv"
+    original = second.read_bytes()
+    first_ids = [l.split(b"\t")[0] for l in (cdir / "b0001" / "samples.tsv").read_bytes().split(b"\n") if l.startswith(b"i")]
+    second.write_bytes(original + first_ids[0] + b"\tGCF_z.1\tOrg 0\t0\n")
+    cov = batching.coverage(cdir, cplan)
+    check("an isolate copied into a second batch is caught", not cov["ok"] and cov["in_more_than_one_batch"] == 1 and any("more than one batch" in x for x in cov["problems"]), cov)
+    check("an edited batch sheet is named", any("b0002" in x and "changed" in x for x in cov["problems"]), cov["problems"])
+    check("status shows the problem", "Coverage: PROBLEM" in batching.format_status(batching.status(cdir)))
+    second.write_bytes(original)
+    (cdir / "b0003" / "samples.tsv").unlink()
+    check("a missing batch sheet is caught", not batching.coverage(cdir, cplan)["ok"])
+
     print("status text")
     text = batching.format_status(batching.status(run.dir))
     check("the table lists every batch and the consolidation state", "b0001" in text and "b0003" in text and "Consolidated results: not built yet" in text, text)

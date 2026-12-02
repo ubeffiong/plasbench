@@ -19,6 +19,7 @@ the pipeline, its resume logic (finished isolates are reused) and its options be
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import json
 import os
@@ -244,6 +245,13 @@ def build_plan(sheet: Path, batch_size: int, order: str, filters_note: str, cons
         raise ValueError(f"{sheet} has no isolates to run")
     ordered = _ordered(header, rows, order)
     ids = [r.rstrip(b"\r").split(b"\t")[idx].decode("utf-8", "replace").strip() for r in ordered]
+    repeated = sorted(i for i, n in collections.Counter(ids).items() if n > 1)
+    if repeated:
+        raise ValueError(f"{Path(sheet).name} lists {len(repeated)} sample_id(s) more than once ({', '.join(repeated[:8])}{' ...' if len(repeated) > 8 else ''}): "
+                         "the batches are cut by row, so such an isolate would be run in more than one batch. Remove the repeats (or give each row its own sample_id) and plan again")
+    blank = sum(1 for i in ids if not i)
+    if blank:
+        raise ValueError(f"{Path(sheet).name} has {blank} row(s) with an empty sample_id: every isolate needs its own id before the sheet can be split into batches")
     entries = []
     n = -(-len(ordered) // batch_size)
     for i in range(1, n + 1):
@@ -650,6 +658,35 @@ def run_selected(run: Run, picked: list, keep_going=False, rerun_done=False) -> 
 
 
 # ----------------------------------------------------------------------------- status and the next command
+def coverage(batches_dir: Path, plan: dict) -> dict:
+    """What the batch sheets on disk really hold: every isolate of the plan exactly once. Read-only. ok is False when a sheet is missing or was edited, an isolate
+    is in two batches, an isolate is in none, or the number of isolates differs from the plan."""
+    batches_dir = Path(batches_dir)
+    counts, problems, found = collections.Counter(), [], 0
+    for entry in plan.get("batches", []):
+        path = batches_dir / entry["sheet"]
+        try:
+            raw = path.read_bytes()
+        except OSError:
+            problems.append(f"{entry['id']}: the batch sheet is missing")
+            continue
+        if entry.get("sheet_sha256") and hashlib.sha256(raw).hexdigest() != entry["sheet_sha256"]:
+            problems.append(f"{entry['id']}: the batch sheet was changed after the plan was made")
+        _header, rows, idx = sheet_lines(raw)
+        ids = [r.rstrip(b"\r").split(b"\t")[idx].decode("utf-8", "replace").strip() for r in rows]
+        found += len(ids)
+        counts.update(ids)
+        if len(ids) != entry.get("rows"):
+            problems.append(f"{entry['id']}: {len(ids)} isolates, the plan says {entry.get('rows')}")
+    twice = sorted(i for i, n in counts.items() if n > 1)
+    planned = int((plan.get("source") or {}).get("rows") or 0)
+    if twice:
+        problems.append(f"{len(twice)} isolate(s) are in more than one batch ({', '.join(twice[:5])}{' ...' if len(twice) > 5 else ''})")
+    if planned and found != planned:
+        problems.append(f"the batches hold {found} isolates, the sheet had {planned}")
+    return {"ok": not problems, "isolates": found, "distinct": len(counts), "in_more_than_one_batch": len(twice), "planned": planned, "problems": problems}
+
+
 def status(batches_dir: Path) -> dict:
     """The plan and the state side by side, without changing anything. 'running' only when its process is alive; else 'interrupted'."""
     batches_dir = Path(batches_dir)
@@ -671,7 +708,7 @@ def status(batches_dir: Path) -> dict:
                      "note": s.get("note") or "", "cleanup": s.get("cleanup")})
     cons = read_json(batches_dir / plan.get("consolidated_dir", "../results") / "consolidation.json")
     return {"dir": str(batches_dir), "plan": {k: plan[k] for k in ("batch_size", "order", "n_batches", "filters", "created", "source") if k in plan},
-            "batches": rows, "totals": totals,
+            "batches": rows, "totals": totals, "coverage": coverage(batches_dir, plan),
             "consolidated": ({"label": cons.get("label"), "partial": cons.get("partial"), "n_samples": cons.get("n_samples"),
                               "batches_included": cons.get("batches_included")} if cons else None)}
 
@@ -695,6 +732,11 @@ def format_status(info: dict) -> str:
     t = info["totals"]
     lines.append("")
     lines.append("  " + ", ".join(f"{t.get(s, 0)} {s}" for s in STATES if t.get(s)) + ("" if sum(t.values()) == info["plan"]["n_batches"] else f", {info['plan']['n_batches'] - sum(t.values())} pending"))
+    cov = info.get("coverage") or {}
+    if cov.get("ok"):
+        lines.append(f"  Coverage: checked from the batch sheets: all {cov['distinct']} isolates are in exactly one batch")
+    elif cov:
+        lines.append("  Coverage: PROBLEM, " + "; ".join(cov.get("problems") or ["unknown"]))
     cons = info.get("consolidated")
     lines.append("  Consolidated results: " + (f"{cons['label'] or 'complete'} ({cons['n_samples']} isolates)" if cons else "not built yet (plasbench batches consolidate)"))
     return "\n".join(lines)
