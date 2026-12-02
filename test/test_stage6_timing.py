@@ -19,11 +19,17 @@ def check(label, condition, detail=""):
         FAILURES.append(label)
 
 
-if not shutil.which("bash"):
+sys.path.insert(0, str(ROOT))
+from plasbench import cli  # noqa: E402
+
+# On Windows `bash` on PATH is often the WSL launcher, which cannot see a Windows temp folder: use the Bash PlasBench itself uses (Git Bash).
+BASH = cli.bash_command() if os.name == "nt" else shutil.which("bash")
+if not BASH:
     print("  n/a   no bash here")
     print("ALL STAGE 6 TIMING TESTS PASSED")
     sys.exit(0)
-text = (ROOT / "scripts" / "06_aggregate.sh").read_text(encoding="utf-8")
+text = (ROOT / "scripts" / "stage6_timing.sh").read_text(encoding="utf-8")
+stage = (ROOT / "scripts" / "06_aggregate.sh").read_text(encoding="utf-8")
 block = re.search(r"^STAGE6_TIMING_FILE=.*?^python3\(\) \{.*?^\}\n", text, re.M | re.S)
 check("the wrapper is defined in the stage script", block is not None)
 with tempfile.TemporaryDirectory() as tmp:
@@ -38,14 +44,14 @@ with tempfile.TemporaryDirectory() as tmp:
                       + 'python3 -c "print(1)"\n'
                       + 'FAKE_EXIT=3 python3 /x/python/beta.py || echo "caught $?"\n'
                       + '( python3 /x/python/gamma.py ) &\nwait\n').encode("utf-8"))
-    done = subprocess.run(["bash", str(script)], capture_output=True, text=True, env=dict(os.environ, PATH=f"{(tmp / 'bin').as_posix()}{os.pathsep}{os.environ['PATH']}", ARGS_LOG=str(tmp / "args.log")))
+    done = subprocess.run([BASH, str(script)], capture_output=True, text=True, env=dict(os.environ, PATH=f"{(tmp / 'bin').as_posix()}{os.pathsep}{os.environ['PATH']}", ARGS_LOG=str(tmp / "args.log")))
     lines = (tmp / "benchmark.stage6_timing.tsv").read_text(encoding="utf-8").splitlines()
     check("the file has a header and one line per call that ran a script file", lines[0] == "script\tseconds\texit_code" and [l.split("\t")[0] for l in lines[1:]] == ["alpha.py", "beta.py", "gamma.py"], lines)
     check("a call with no script file (python3 -c) is not recorded", "-c" not in "".join(lines))
     check("the failing call keeps its exit status and records it", "caught 3" in done.stdout and lines[2].split("\t")[2] == "3", (done.stdout, lines))
     check("arguments reach the real interpreter unchanged", (tmp / "args.log").read_text(encoding="utf-8").splitlines()[0] == "args: /x/python/alpha.py --flag a b", (tmp / "args.log").read_text())
     check("a background job's call is recorded too", lines[3].startswith("gamma.py\t"))
-check("the stage reports its slowest scripts and registers the file", "Slowest scripts of this stage" in text and "benchmark.stage6_timing.tsv" in (ROOT / "config" / "report_inputs.tsv").read_text(encoding="utf-8"))
+check("the stage reports its slowest scripts and registers the file", "Slowest scripts of this stage" in stage and "benchmark.stage6_timing.tsv" in (ROOT / "config" / "report_inputs.tsv").read_text(encoding="utf-8"))
 
 if FAILURES:
     print("STAGE 6 TIMING TESTS FAILED")

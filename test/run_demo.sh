@@ -23,6 +23,9 @@ mkdir -p "$DEMO"
 find "$DEMO" -mindepth 1 -delete 2>/dev/null || true
 
 PY="$ROOT/python"
+# Time every Python call as a real stage 6 does (benchmark.stage6_timing.tsv), and record the run the same way: disk use and the run manifest.
+RESULTS_DIR="$DEMO"
+source "$ROOT/scripts/stage6_timing.sh"
 SCORES="$DEMO/scores.tsv"; rm -f "$SCORES"
 STATUS="$DEMO/tool_status.tsv"
 SAMPLES="$DEMO/samples.tsv"
@@ -208,6 +211,8 @@ python3 "$PY/merge_tables.py" --results-dir "$DEMO" --suffix .multiplicity_candi
 python3 "$PY/merge_tables.py" --results-dir "$DEMO" --suffix .multiplicity_intervals.tsv --out "$DEMO/benchmark.candidate_intervals.tsv"
 python3 "$PY/ranking_stability.py" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark" || true
 python3 "$PY/reference_evidence_audit.py" --results-dir "$DEMO" --out "$DEMO/benchmark.reference_evidence_audit.tsv" || true
+python3 "$PY/disk_usage_record.py" --stage demo --point end --results-dir "$DEMO" --data-dir "$DEMO" --tmp-dir "$DEMO" > /dev/null 2>&1 || true
+python3 "$PY/write_manifest.py" --project-root "$ROOT" --sample-sheet "$SAMPLES" --data-dir "$DEMO" --results-dir "$DEMO" --out "$DEMO/run_manifest.json" --keep-existing
 python3 "$PY/validate_outputs.py" --results-dir "$DEMO" --out-prefix "$DEMO/benchmark"
 # Evidence analyses, as stage 6 runs them (synthetic data supports no claim, and the output says so). A failure here fails the demo.
 python3 "$PY/evidence_status.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"

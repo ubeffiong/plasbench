@@ -204,12 +204,29 @@ def check_contracts(results_dir, contracts=None, current=None):
     return findings
 
 
+def check_manifest(results_dir, current=None):
+    """run_manifest.json against config/manifest_contract.tsv (python/manifest_contract.py). A run with no manifest is not judged here."""
+    import json
+    import manifest_contract
+    path = os.path.join(results_dir, "run_manifest.json")
+    if not os.path.isfile(path):
+        return []
+    current = run_is_current(results_dir) if current is None else current
+    try:
+        with open(path, encoding="utf-8") as handle:
+            manifest = json.load(handle)
+    except (OSError, ValueError) as exc:
+        return [{"severity": "error" if current else "warning", "table": "run_manifest.json", "check": "manifest_contract", "detail": f"not readable: {exc}"}]
+    return [{"severity": severity, "table": "run_manifest.json", "check": "manifest_contract", "detail": message} for severity, message in manifest_contract.check(manifest, current)]
+
+
 def validate(results_dir, data_dir=None):
     scores = run_inputs.read_table(os.path.join(results_dir, "scores.tsv"))
     findings = check_scores(scores, genome_sizes(data_dir, sorted({r.get("sample", "") for r in scores})))
     findings += check_status(run_inputs.read_table(os.path.join(results_dir, "tool_status.tsv")), scores)
     findings += check_leaderboard(run_inputs.read_table(os.path.join(results_dir, "benchmark.leaderboard.tsv")))
     findings += check_contracts(results_dir)
+    findings += check_manifest(results_dir)
     return findings
 
 

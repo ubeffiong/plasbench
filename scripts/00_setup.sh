@@ -16,6 +16,7 @@ ASSUME_YES=0
 
 log "Project root: $PROJECT_ROOT"
 mkdir -p "$DATA_DIR" "$RESULTS_DIR" "$LOG_DIR" "$TMP_DIR"
+stage_timing_begin 0       # stage 0 records its time and the disk it holds like every other stage (stage_timing.tsv, disk_usage.tsv)
 
 CORE_OK=1
 declare -A NEEDED_PROFILES=()      # install-tools profile -> 1, for every gap it would fix

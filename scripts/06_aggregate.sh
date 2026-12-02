@@ -10,21 +10,8 @@ SCORES="$RESULTS_DIR/scores.tsv"
 mkdir -p "$RESULTS_DIR"
 stage_timing_begin 6
 
-# How long each Python script of this stage took (whole seconds), so the cost of the analyses is measured rather than guessed. Every call below goes through this
-# wrapper; it changes neither arguments nor exit status. One line per call, appended by whichever job made it: <results>/benchmark.stage6_timing.tsv.
-STAGE6_TIMING_FILE="$RESULTS_DIR/benchmark.stage6_timing.tsv"
-printf 'script	seconds	exit_code
-' > "$STAGE6_TIMING_FILE"
-python3() {
-    local script="" arg started="$SECONDS" code=0
-    for arg in "$@"; do
-        case "$arg" in *.py) script="$(basename "$arg")"; break ;; esac
-    done
-    command python3 "$@" || code=$?
-    [[ -n "$script" ]] && printf '%s	%s	%s
-' "$script" "$((SECONDS - started))" "$code" >> "$STAGE6_TIMING_FILE"
-    return "$code"
-}
+# How long each Python script of this stage took (whole seconds), so the cost of the analyses is measured rather than guessed: scripts/stage6_timing.sh.
+source "$HERE/stage6_timing.sh"
 if [[ ! -s "$SCORES" ]]; then
     # Name the stage that is actually missing: a run in which no tool produced a prediction has nothing for stage 5 to score (AU-035).
     if [[ ! -s "$RESULTS_DIR/tool_status.tsv" ]]; then

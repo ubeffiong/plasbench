@@ -1,0 +1,20 @@
+# Contract of run_manifest.json (python/manifest_contract.py): the top-level keys a run's manifest has had since a stated schema version. APPEND ONLY, like config/table_contracts.tsv:
+# a later release may add keys; it may not rename or remove one, because archives, the run card and outside readers rely on them. `path` is a key, or key.subkey for one level down.
+# Checked by python/validate_outputs.py (an absent key is an error in a run made by the current scoring version, a warning in an older run) and by test/test_manifest_contract.py
+# against a manifest written by python/write_manifest.py. To add a key: append a row, run the test, note it in CHANGELOG.md.
+path	schema_version	why
+schema_version	1	the manifest's own version
+tool	1	which software wrote it
+tool_version	1	the PlasBench version that produced the run
+scoring_version	1	the scoring specification of the run: results of different scoring versions do not mix
+run_id	1	a content-derived id of the run (scores, truth, tool and database records, scoring settings)
+generated_at	1	when it was written
+platform	1	the operating system and Python
+platform.hardware	1	the CPUs and memory the run could use, with where each figure came from
+settings	1	the settings that can change a score or which tools ran
+input_checksums	1	checksums of the sample sheet and the inputs
+score_tables	1	content checksums of the score tables the run_id is made from
+samples	1	the isolates of the run
+databases	1	the reference databases and their records
+outputs	1	the output files of the run with checksums
+warnings	1	what the manifest could not record

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-report_fig_decision.py -- FIGURES 'Choosing a tool' (section fig-decision): five drawings that answer the questions a reader brings to a finished run.
+report_fig_decision.py -- FIGURES 'Choosing a tool' (section fig-decision): six drawings that answer the questions a reader brings to a finished run.
 
   1  Is A really better than B?       paired differences with their intervals, one panel per task (benchmark.paired_comparisons.tsv)
   2  What do I give up for accuracy?  endpoint against runtime, marker size = failure rate, tools nobody beats on all three outlined (benchmark.decision.tsv)
+  2b Which tool is consistently near the best?  share of shared isolates within a margin of the best tool, one stepped line per tool (benchmark.performance_profile.tsv; report_fig_profile.py)
   3  Where does each tool fail?       recovered share of truth plasmids by plasmid size and species, one panel per tool (<sample>/<tool>.per_plasmid.tsv + samples.tsv)
   4  Does it split, merge or miss?    the outcome of every truth plasmid, per tool, as shares of one bar (benchmark.leaderboard.tsv total_outcome_* columns)
   5  How trustworthy is the truth?    the cohort's reference groups and which evidence about each reference is recorded (benchmark.truth_provenance.tsv)
@@ -25,11 +26,12 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import report_common as rc  # noqa: E402
+import report_fig_profile as prof  # noqa: E402
 import report_svg as sv  # noqa: E402
 
 SECTION_ID = "fig-decision"
 TITLE = "Choosing a tool: differences, trade-offs, failures and evidence"
-LEAD = ("Five drawings of what a reader needs before choosing a tool: whether one tool is really better than another, what accuracy costs in failures and time, "
+LEAD = ("Six drawings of what a reader needs before choosing a tool: whether one tool is really better than another, what accuracy costs in failures and time, which tool is consistently near the best, "
         "where each tool fails (by plasmid size and species), whether it splits, merges or misses plasmids, and how far the references can be trusted. "
         "Each is drawn from tables of this run and repeated as numbers below it. A hatched cell has fewer than five plasmids and is not a result; "
         "a value that was not measured is left out, never drawn as zero.")
@@ -393,6 +395,7 @@ def build(results_dir):
                                 "runtimes compare only within one machine.", pareto_numbers(subset)))
     if not any_pareto:
         parts.append(rc.not_run("No trade-off drawing: it needs benchmark.decision.tsv with an endpoint and a runtime for at least two tools."))
+    parts.extend(prof.figures(read(results_dir, "benchmark.performance_profile.tsv"), figure, table, rc.not_run))
     cells, order = failure_cells(plasmid_rows, sheet)
     tools = sorted(cells)
     svg = heatmap(cells, order, tools)

@@ -489,6 +489,8 @@ def main():
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--results-dir", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--keep-existing", action="store_true",
+                        help="Keep the keys an earlier manifest at --out already has and only add or refresh the run record (run_id, scoring_version, score_tables, versions, hardware). The offline demo uses it.")
     args = parser.parse_args()
     settings = ("RUN_PROFILE", "ISESCAN_SCOPE", "KEEP_AWAKE", "THREADS", "MEMORY_GB", "ASSEMBLER", "MIN_READ_LEN", "MINIMAP2_PRESET",
                 "RUN_MOB_RECON", "RUN_PLATON", "RUN_PLASMIDSPADES", "RUN_GPLAS2_MOB", "RUN_GPLAS2_EXTERNAL",
@@ -636,6 +638,19 @@ def main():
         if previous.get("scoring_version") == "mixed":
             manifest["scoring_version"] = "mixed"
     manifest["run_id"] = run_identifier(manifest)
+    if args.keep_existing and os.path.isfile(args.out):
+        try:
+            with open(args.out, encoding="utf-8") as handle:
+                base = json.load(handle)
+        except (OSError, ValueError):
+            base = None
+        if isinstance(base, dict):
+            for key in ("schema_version", "tool", "tool_version", "scoring_version", "score_tables", "run_id"):
+                base[key] = manifest.get(key)
+            base["platform"] = manifest.get("platform", base.get("platform"))
+            for key, value in manifest.items():       # every contract key the earlier manifest lacks
+                base.setdefault(key, value)
+            manifest = base
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2, sort_keys=True)
         handle.write("\n")
