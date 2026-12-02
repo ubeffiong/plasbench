@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-02
+
+Release candidate first (`v0.6.0-rc1`), as docs/RELEASING.md asks for a release that changes a registered setting. Defaults that now differ from 0.5.8: a two-day wall-time budget per tool per isolate, the database-overlap exclusion on, the report's letter grade and weighted scorecard opt-in (`REPORT_COMPOSITES=1`), the composite table opt-in (`RUN_COMPOSITE_VIEW=1`), ISEScan opt-in. Scoring rules are `SCORING_VERSION` 2.0 (docs/SCORING_CHANGES.md).
+
 ### Changed -- one definition for species, size bands, the cluster rule, TSV reading and numbers (audit of unwired, siloed and duplicate code)
 - `plasbench_common.py` now holds the one `species_name`, `size_band` (registered bands, plus the 20 kb split of the decision figures), `read_tsv_rows` / `tsv_reader` (comment and byte-order-mark handling), `sha256`, `number`, `finite_number`, `non_nan_number`, `fmt_cell`, `append_tsv_rows`, `linear_quantile` and `wilson_interval`; about 70 modules call them instead of their own copies. `resampling.MIN_SPECIES_CLUSTERS` (20, equal to `config/prereg.tsv`) is the default everywhere the 20-cluster rule was a literal. Scores and registered endpoints are unchanged.
 - Behaviour that moved: the figure facets put a plasmid of exactly 50,000 bp in `>50kb` like the registered recovery table (it was `10-50kb`); every reader now also skips indented `#` lines and a leading byte-order mark. Cohort builders keep their bracket handling.
