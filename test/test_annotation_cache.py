@@ -2,6 +2,7 @@
 """annotate_reference.py keeps finished annotations in a shared cache keyed by the reference's checksum and the callers' versions: a second study of the same isolate
 reuses them, the reused table is byte-identical to a fresh one, any change to the reference or a tool version invalidates it, and a failed caller is never cached."""
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
 import annotate_reference as ar  # noqa: E402
+os.environ["ANNOTATE_WITH_ISESCAN"] = "1"   # ISEScan is opt-in; these tests exercise it
 
 FAILED = []
 
