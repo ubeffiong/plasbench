@@ -13,6 +13,18 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- output validation and database pins (external review gaps)
+- `validate_outputs.py` now checks recall = TP/(TP+FN), precision = TP/(TP+FP), F1 as the harmonic mean, non-negative integer counts, every column named
+  `*recall*`, `*precision*`, `*f1*`, `*share*` or `*fraction*` in [0, 1] and MCC in [-1, 1]; a blank required count is an error.
+- `PLASBENCH_FAIL_ON_INVALID_OUTPUT` now defaults to `1`: stage 6 stops on an impossible value. `0` continues, and the report then opens with a banner listing the
+  invalid files (`report_surfaces.invalid_output_banner`; `build_html_report.py` is unchanged, the banner is added by `report_surfaces.inject`).
+- `download_pin` matches a pin by Zenodo record id and file name (`?download=1`, `/record/` and `/records/`, `/api/records/ID/files/NAME/content` all match).
+- `env/download_plascope_db.sh` downloads the pinned URL itself and verifies the checksum (it only printed instructions before); a user URL is checked by record id and file name.
+- `env/download_mobsuite_db.sh` uses the pinned record when the installed mob_suite names another mirror (for example the 2020 record 3786915), and the `mob_init` fallback
+  fails under `PLASBENCH_REQUIRE_CHECKSUMS=1` and otherwise warns that the archive is unverified.
+- The Dockerfile's `GPLAS2_SHA256` defaults to the registry's gplas2 pin; the README's manual Platon download shows the `sha256sum -c` command.
+- config/download_checksums.tsv and docs/RELEASES.md list the databases that stay unpinned and why (PLSDB, geNomad, PLASMe, Plassembler, Bakta, Plasmer, AMRFinderPlus); no hash was invented.
+
 ### Changed -- repository rule
 - No AI assistant is listed as an author or co-author of a commit: the `commit-msg` hook removes such lines, CI checks pull requests, and CONTRIBUTING.md, AGENTS.md and CLAUDE.md state the rule.
 

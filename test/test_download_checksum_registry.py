@@ -85,5 +85,23 @@ else:
         r = sh(want=good, registry_path=reg("unpinned", ""), require="1")
         check("PLASBENCH_REQUIRE_CHECKSUMS=1 accepts an explicit pin", r.returncode == 0, r.stderr)
 
+        # Pins match by Zenodo record id + file name, not by spelling.
+        zurl = "https://zenodo.org/records/4066768/files/db.tar.gz"
+        for label_, variant, expect in (("?download=1", zurl + "?download=1", True), ("singular record form", "https://zenodo.org/record/4066768/files/db.tar.gz", True),
+                                        ("API content form", "https://zenodo.org/api/records/4066768/files/db.tar.gz/content", True),
+                                        ("another record", "https://zenodo.org/records/1/files/db.tar.gz", False), ("another file name", "https://zenodo.org/records/4066768/files/other.tar.gz", False)):
+            r = subprocess.run([bash, "-c", f'source "{lib}"; download_pin "Test DB" "{variant}"'], capture_output=True, text=True,
+                               env=dict(os.environ, PLASBENCH_DOWNLOAD_CHECKSUMS=reg("pinned", good, url=zurl)))
+            check(f"pin by record id and file name: {label_}", (r.stdout.strip() == good) == expect, r.stdout + r.stderr)
+
+docker_sha = re.search(r"ARG GPLAS2_SHA256=([0-9a-f]*)", docker)
+gplas = next((r["sha256"] for r in rows if r["label"] == "gplas2 source tarball"), "")
+check("the Dockerfile default GPLAS2_SHA256 is the registry's gplas2 pin", bool(docker_sha) and docker_sha.group(1) == gplas and len(gplas) == 64)
+readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+platon = next((r["sha256"] for r in rows if r["label"] == "Platon database"), "")
+check("the README manual Platon download shows the checksum command", f"{platon}  db.tar.gz" in readme and "sha256sum -c" in readme)
+pl = open(os.path.join(ROOT, "env", "download_plascope_db.sh"), encoding="utf-8").read()
+check("the PlaScope installer downloads the pinned URL and verifies it", "download_pin_url" in pl and "verify_or_record_download" in pl)
+
 print("ALL DOWNLOAD CHECKSUM REGISTRY TESTS PASSED" if OK else "DOWNLOAD CHECKSUM REGISTRY TESTS FAILED")
 sys.exit(0 if OK else 1)

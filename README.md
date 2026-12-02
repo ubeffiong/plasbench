@@ -2029,6 +2029,13 @@ ls -l db.tar.gz
 
 The size must be **1690687855**. If it is smaller, run the `curl` command again.
 
+Then check the content against the SHA-256 pinned in `config/download_checksums.tsv`; it must print `db.tar.gz: OK`.
+Do not unpack a file that fails it:
+
+```bash
+echo "68e6875b4a75fe156aa694e6baf1634c91f6b254e7945a6b56906d021edfeb9f  db.tar.gz" | sha256sum -c -
+```
+
 If you downloaded an archive, then unpack it. This command safely does nothing
 when no archive was needed:
 

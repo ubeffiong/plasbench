@@ -6,8 +6,9 @@ The adapters check that a tool wrote something; the leaderboard checks that the 
 the NUMBERS: ranges, arithmetic identities and basic biological plausibility. An ERROR means a value cannot be right (a
 defect in a scorer, an adapter or a hand-edited file). A WARNING means it is possible but needs a look.
 
-  scores.tsv       required columns; one row per (sample, tool, track); counts are non-negative integers; ratios in [0, 1];
-                   TP + FN = true plasmid bases; F1 lies between precision and recall; recovered <= true plasmids;
+  scores.tsv       required columns; one row per (sample, tool, track); counts are non-negative integers (a blank required count is an
+                   error); every ratio column (recall, precision, f1, share, fraction) in [0, 1], mcc in [-1, 1];
+                   TP + FN = true plasmid bases; recall = TP/(TP+FN); precision = TP/(TP+FP); F1 = harmonic mean; F1 lies between precision and recall; recovered <= true plasmids;
                    resolved bounds are ordered (lower <= upper, strict <= lower)
   plausibility     predicted plasmid sequence larger than the reference genome; a tool identical on every isolate
   tool_status.tsv  known status values; every scored run has a completed or reused status
@@ -21,6 +22,7 @@ Standard library only.
 """
 
 import argparse
+import fnmatch
 import os
 import sys
 
@@ -40,6 +42,17 @@ RATIOS = ("precision", "recall", "f1", "plasmid_recall", "isolate_specificity", 
           "lw_bin_f1_resolved_lower", "lw_bin_f1_resolved_upper", "lw_bin_f1_resolved_strict")
 STATUSES = ("completed", "reused", "failed", "skipped", "infrastructure_failure", "not_applicable", "rejected")
 TOLERANCE = 1.5e-4      # values are written with four decimals
+HARMONIC_TOLERANCE = 3.5e-4   # F1 recomputed from two rounded ratios
+REQUIRED_COUNTS = ("true_plasmid_bp", "TP_bp", "FP_bp", "FN_bp")     # a blank here is an error, not a missing optional column
+RATIO_PATTERNS = ("*recall*", "*precision*", "*f1*", "*share*", "*fraction*")    # every column named like this lies in [0, 1] ...
+SIGNED_PATTERNS = ("mcc", "*_mcc", "mcc_*")                                       # ... and Matthews correlation lies in [-1, 1]
+
+
+def ratio_columns(row):
+    """The explicit ratio columns plus every other column whose name says it is a ratio."""
+    names = [c for c in RATIOS if c in row]
+    names += [c for c in row if c not in RATIOS and any(fnmatch.fnmatch(c.lower(), p) for p in RATIO_PATTERNS)]
+    return names
 
 
 def check_scores(rows, genome_bp=None):
@@ -62,13 +75,24 @@ def check_scores(rows, genome_bp=None):
         seen.add(key)
         for column in COUNTS:
             text = (row.get(column) or "").strip()
-            if text and (not text.isdigit()):
+            if column in REQUIRED_COUNTS and not text:
+                report("error", row, "count", f"{column} is blank; a required count column must hold a non-negative integer")
+            elif text and (not text.isdigit()):
                 report("error", row, "count", f"{column}={text!r} is not a non-negative integer")
-        for column in RATIOS:
+        for column in ratio_columns(row):
             text = (row.get(column) or "").strip()
             value = number(text)
-            if text and (value is None or not -TOLERANCE <= value <= 1 + TOLERANCE):
+            if not text:
+                continue
+            if value is None:
+                if column in RATIOS:
+                    report("error", row, "range", f"{column}={text!r} is not in [0, 1]")
+            elif not -TOLERANCE <= value <= 1 + TOLERANCE:
                 report("error", row, "range", f"{column}={text!r} is not in [0, 1]")
+        for column in [c for c in row if any(fnmatch.fnmatch(c.lower(), p) for p in SIGNED_PATTERNS)]:
+            text, value = (row.get(column) or "").strip(), number(row.get(column))
+            if text and value is not None and not -1 - TOLERANCE <= value <= 1 + TOLERANCE:
+                report("error", row, "range", f"{column}={text!r} is not in [-1, 1]")
         truth, tp, fn, fp = (number(row.get(c)) for c in ("true_plasmid_bp", "TP_bp", "FN_bp", "FP_bp"))
         if None not in (truth, tp, fn) and tp + fn != truth:
             report("error", row, "identity", f"TP_bp + FN_bp = {tp + fn:.0f} differs from true_plasmid_bp = {truth:.0f}")
@@ -77,6 +101,10 @@ def check_scores(rows, genome_bp=None):
             report("error", row, "identity", f"F1 {f1} lies outside precision {precision} and recall {recall}")
         if None not in (precision, tp, fp) and tp + fp and abs(precision - tp / (tp + fp)) > TOLERANCE:
             report("error", row, "identity", f"precision {precision} differs from TP/(TP+FP) = {tp / (tp + fp):.4f}")
+        if None not in (recall, tp, fn) and tp + fn and abs(recall - tp / (tp + fn)) > TOLERANCE:
+            report("error", row, "identity", f"recall {recall} differs from TP/(TP+FN) = {tp / (tp + fn):.4f}")
+        if None not in (precision, recall, f1) and precision + recall and abs(f1 - 2 * precision * recall / (precision + recall)) > HARMONIC_TOLERANCE:
+            report("error", row, "identity", f"F1 {f1} differs from the harmonic mean of precision and recall = {2 * precision * recall / (precision + recall):.4f}")
         found, total = number(row.get("recovered_plasmid_count")), number(row.get("true_plasmid_count"))
         if None not in (found, total) and found > total:
             report("error", row, "identity", f"{found:.0f} plasmids recovered out of {total:.0f}")

@@ -106,3 +106,9 @@ procedure.
 5. Never modify a released source archive or silently move a release tag. Issue
    a patch release for source changes.
 
+## Databases the release gate does not pin
+
+The gate checks pins only for the databases of the release-supported tools (MOB-suite, Platon; plasmidSPAdes has none). These databases stay
+**unpinned** on purpose, because no verified hash exists for them and none is invented (config/download_checksums.tsv, status `unpinned`): PLSDB
+(no trusted default URL), geNomad, PLASMe, Plassembler, Bakta, Plasmer (no pinned source) and AMRFinderPlus (updated in place by `amrfinder -u`).
+Results from those tools do not record which bytes the database held; `PLASBENCH_REQUIRE_CHECKSUMS=1` refuses them.
