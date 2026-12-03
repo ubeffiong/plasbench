@@ -144,7 +144,8 @@ jobs:
           for attempt in 1 2 3 4 5 6; do
             gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[] | [.name, .conclusion // .status] | @tsv' > jobs.tsv || : > jobs.tsv
             good_shards="$(grep -F -e "shard ($VERSION, " jobs.tsv | awk -F'	' '$2 == "success"' | wc -l)"
-            good_checks="$(awk -F'	' -v n="checks ($VERSION)" '$1 == n && $2 == "success"' jobs.tsv | wc -l)"
+            # a caller workflow prefixes the job name ("tests / checks (3.11)" when release.yml calls this file), so compare the end of the name
+            good_checks="$(awk -F'	' -v n="checks ($VERSION)" 'substr($1, length($1) - length(n) + 1) == n && $2 == "success"' jobs.tsv | wc -l)"
             [ "$good_shards" = "$expected_shards" ] && [ "$good_checks" = "1" ] && break
             [ "$attempt" = "6" ] || { echo "attempt $attempt: $good_shards/$expected_shards shards, checks $good_checks; asking again"; sleep 15; }
           done
