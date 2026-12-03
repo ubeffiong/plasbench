@@ -87,10 +87,13 @@ jobs:
           print(match.group(1))
           PY
           )"
-          test "$VERSION" = "$PACKAGE_VERSION"
+          # A release candidate tag is v<x.y.z>-rc<N>: the package version stays the plain x.y.z (docs/RELEASING.md), so compare the tag without its suffix, and name
+          # the files by the package version (the candidate's identity is its tag, which is also the Release name).
+          BASE_VERSION="${VERSION%%-*}"
+          test "$BASE_VERSION" = "$PACKAGE_VERSION" || { echo "tag $GITHUB_REF_NAME does not match pyproject.toml version $PACKAGE_VERSION"; exit 1; }
           bash scripts/make_release.sh
-          (cd dist && sha256sum -c "plasbench-${VERSION}.tar.gz.sha256")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          (cd dist && sha256sum -c "plasbench-${PACKAGE_VERSION}.tar.gz.sha256")
+          echo "version=$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
       # What the release pins, as a CycloneDX bill of materials (python/make_sbom.py); the build fails if a locked package has no checksum.
       - name: Software bill of materials
         run: python python/make_sbom.py --out "dist/plasbench-${{ steps.version.outputs.version }}.sbom.cdx.json"
