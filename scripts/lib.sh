@@ -463,14 +463,18 @@ auto_parallel_apply() {
         old_threads="$THREADS"
         export THREADS="$threads"
         # the per-step thread settings that simply followed THREADS follow the share too (one you set yourself differs from THREADS and is kept)
-        for v in HYBRID_TRUTH_THREADS PROTEIN_ANNOTATION_THREADS QUAST_DIAGNOSTICS_THREADS DIFFICULTY_FEATURES_THREADS; do
+        for v in $(compgen -v | grep '_THREADS$' | grep -v '^PLASBENCH_'); do
             [[ "${!v:-}" == "$old_threads" ]] && export "$v=$threads"
         done
     fi
     if [[ "$stage" == "3" && "$slots" -gt 1 && "$mem" =~ ^[0-9]+$ && "${ASSEMBLY_MEMORY_GB:-0}" -gt "$mem" ]]; then
         export ASSEMBLY_MEMORY_GB="$mem"          # the assembler memory budget is shared between the assemblies running at once
     fi
+    if [[ "$stage" == "4" && "$slots" -gt 1 && "$mem" =~ ^[0-9]+$ && "${PLASMIDSPADES_MEMORY_GB:-0}" -gt "$mem" ]]; then
+        export PLASMIDSPADES_MEMORY_GB="$mem"      # each plasmidSPAdes running at once gets its share, not the whole-machine budget
+    fi
     if [[ "$slots" -gt 1 ]]; then
+        [[ "$stage" == "4" ]] && log "AUTO_PARALLEL: stage 4: $why"
         log "AUTO_PARALLEL: stage $stage is running $slots isolates at a time: $cpus CPUs, $(awk -v m="$mb" 'BEGIN { printf "%.1f", m / 1024 }') GB free ($THREADS threads each${mem:+, ${ASSEMBLY_MEMORY_GB} GB memory budget each}). AUTO_PARALLEL=0 or MAX_PARALLEL_SAMPLES=1 runs one at a time."
     else
         log "AUTO_PARALLEL: stage $stage runs one isolate at a time ($why)"

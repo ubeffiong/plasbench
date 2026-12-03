@@ -1,0 +1,23 @@
+# What one isolate's run of each tool is assumed to need, so stage 4 can decide how many isolates fit side by side (python/parallel_plan.py, AUTO_PARALLEL_STAGE4).
+# memory_gb is the peak to plan for (a 15% margin and 0.5 GB are added by the planner). evidence: measured = peak seen on real isolates; documented = the tool's own stated floor;
+# assembly = it assembles reads, so it is planned like an assembly (ASSEMBLY_SLOT_GB, or what the run has learned); assumed = not measured, a cautious figure.
+# side_by_side: no = never run two isolates at once with this tool enabled (it builds environments or downloads on first use). A tool not listed here, or one you added, is assumed to need 8 GB.
+tool	memory_gb	evidence	side_by_side	basis
+mob_recon	2.95	measured	yes	Largest peak over 10 real isolates (results_real_cohort1).
+platon	4.38	measured	yes	Largest peak over 10 real isolates (results_real_cohort1).
+plasmidspades		assembly	yes	Runs SPAdes on the reads.
+plasmer	32	documented	yes	Plasmer's own documented minimum (PLASMER_MEMORY_GB).
+gplas2_mob	8	assumed	yes	Not measured.
+gplas2_external	8	assumed	yes	Not measured.
+genomad	8	assumed	yes	Not measured.
+plasme	8	assumed	yes	Not measured.
+plasgraph2	8	assumed	yes	Not measured.
+rfplasmid	8	assumed	yes	Not measured.
+plasmidhunter	8	assumed	yes	Not measured.
+plascope	8	assumed	yes	Not measured.
+plasmidec	8	assumed	no	The first run builds its own environments and downloads databases.
+plsmd	8	assumed	no	Runs in a container; not measured side by side.
+plasbin_flow	8	assumed	yes	Not measured.
+baseline_coverage	1	measured	yes	Under a second per isolate.
+baseline_reference	1	assumed	yes	A small alignment.
+baseline_replicon	1	assumed	yes	A marker search.

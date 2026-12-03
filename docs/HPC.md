@@ -184,3 +184,7 @@ It takes the smallest of: control-group limits (v2 and v1, including parent grou
 | Consolidate job never ran | a task failed: `plasbench batches status`, then `plasbench batches consolidate --study S` |
 | Which helper programs are missing | `plasbench support-tools list --missing` |
 | `open-report` exits 2 | expected without a display: use `plasbench results show`, copy the report with `scp` |
+
+## Sizing a job
+
+Without `--cpus` and `--mem-gb`, `plasbench hpc script` takes the size of the smallest node the scheduler reports (`sinfo`, `pbsnodes`, `qhost`), within what one task can use, and falls back to 8 CPUs and 24 GB when it cannot ask. How a run parallelises inside a task, and what to type: [RESOURCES_AND_PARALLEL](RESOURCES_AND_PARALLEL.md).
