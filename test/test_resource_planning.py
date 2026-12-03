@@ -70,7 +70,7 @@ mine = shell(show, MAX_PARALLEL_SAMPLES="4", MEMORY_GB="50").stdout.split()
 check("a MEMORY_GB you set is not divided", mine[0] == "MEM=50", mine)
 with tempfile.TemporaryDirectory() as tmp:
     sheet = Path(tmp) / "sheet.tsv"
-    sheet.write_text("sample_id\tassembly_accession\tsra_run\n" + "".join(f"s{i}\tNA\tSRR\n" for i in range(12)), encoding="utf-8", newline="\n")
+    sheet.write_bytes(("sample_id\tassembly_accession\tsra_run\n" + "".join(f"s{i}\tNA\tSRR\n" for i in range(12))).encode("utf-8"))   # bytes: the shell needs LF, and Python 3.9 has no write_text(newline=)
     apply = ('source config/config.sh >/dev/null 2>&1; HERE="$PROJECT_ROOT/scripts"; source scripts/lib.sh; export SAMPLE_SHEET="%s" RESULTS_DIR="%s" REQUIRE_CURATED_METADATA=0; '
              'auto_parallel_apply 4 >/dev/null 2>&1; echo "$MAX_PARALLEL_SAMPLES $THREADS $MOB_RECON_THREADS $PLASMIDSPADES_MEMORY_GB"') % (sheet.as_posix(), Path(tmp).as_posix())
     got = shell(apply)
