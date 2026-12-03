@@ -14,13 +14,14 @@ A container runtime has its tools inside the image: update the image (`plasbench
 """
 from __future__ import annotations
 
-import csv
 import re
 import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+from . import roots
 
 BACKUP_HOME = Path.home() / ".plasbench" / "tool-backups"
 # The conda packages behind the tools that live in the main environment and are not pinned: what --latest may move. A profile not listed here is pinned or built from source.
@@ -43,8 +44,9 @@ VERSION = re.compile(r"\d+(?:\.\d+)+[A-Za-z0-9.+-]*")
 
 
 def installers(root) -> list:
-    with open(Path(root) / "config" / "tool_installers.tsv", newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"))
+    roots.ensure_python_on_path(root)
+    import plasbench_common
+    return plasbench_common.read_tsv_rows(Path(root) / "config" / "tool_installers.tsv")
 
 
 def solver(which=shutil.which) -> str:

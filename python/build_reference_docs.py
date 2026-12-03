@@ -260,7 +260,8 @@ def run_guide_page():
     for g in run._action_groups:  # noqa: SLF001
         acts = [a for a in g._group_actions if a.help != "==SUPPRESS==" and not a.dest == "help"]  # noqa: SLF001
         if acts:
-            groups[g.title or "options"] = acts
+            title = g.title or "options"
+            groups["options" if title == "optional arguments" else title] = acts      # Python 3.9 calls the default group "optional arguments"
     for title, acts in groups.items():
         L += [f"### {title[:1].upper()}{title[1:]}", "", "| Option | Meaning | Example |", "|---|---|---|"]
         for a in acts:

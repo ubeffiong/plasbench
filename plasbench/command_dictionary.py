@@ -93,7 +93,8 @@ def option_usage(root_parser, command, child, action):
     for a in child._actions:  # noqa: SLF001
         if isinstance(a, (argparse._HelpAction, argparse._SubParsersAction)) or a is action:  # noqa: SLF001
             continue
-        if (not a.option_strings and a.nargs not in ("?", "*", argparse.REMAINDER)) or getattr(a, "required", False):
+        # a positional is needed by its nargs, not by `required`: Python before 3.12 marks `*` and REMAINDER positionals required, which would make the line depend on the interpreter
+        if (a.option_strings and getattr(a, "required", False)) or (not a.option_strings and a.nargs not in ("?", "*", argparse.REMAINDER)):
             needs.append(a)
     for group in child._mutually_exclusive_groups:  # noqa: SLF001 - a required either-or: one member must be present besides this option
         if group.required and action not in group._group_actions and not any(m in needs for m in group._group_actions):  # noqa: SLF001
@@ -145,7 +146,8 @@ def parse_help_options(text):
             cur[1] = (cur[1] + " " + line.strip()).strip()
         elif not line.strip():
             cur = None
-    return [(flags, _plain(meaning)) for flags, meaning in out if not flags.startswith(("-h,", "-h "))]
+    # "-o OUT, --out OUT" (Python < 3.13) and "-o, --out OUT" (3.13 on) are the same option: written one way, so the page does not depend on the interpreter
+    return [(re.sub(r"^(-\w) [^,]+, (--)", r"\1, \2", flags), _plain(meaning)) for flags, meaning in out if not flags.startswith(("-h,", "-h "))]
 
 
 def script_entries(root=None):

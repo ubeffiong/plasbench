@@ -27,7 +27,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import __version__
+from . import __version__, roots
 
 COMMANDS = ("hpc", "results", "logs", "tail")
 SCHEDULERS = ("slurm", "pbs", "sge")
@@ -333,12 +333,10 @@ def _plasbench(root):
 
 def tool_profiles(root):
     """{tool: install profile} from config/tool_installers.tsv (the registry `install-tools` and the run both read)."""
-    path = Path(root) / "config" / "tool_installers.tsv"
-    try:
-        with open(path, newline="", encoding="utf-8-sig") as handle:
-            return {r["tool"]: r["profile"] for r in csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter="	")}
-    except OSError:
-        return {}
+    roots.ensure_python_on_path(root)
+    import plasbench_common
+    rows = plasbench_common.read_tsv_rows(Path(root) / "config" / "tool_installers.tsv", missing=list)
+    return {r["tool"]: r["profile"] for r in rows}
 
 
 def enabled_tools(args, root):
