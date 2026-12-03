@@ -3030,24 +3030,24 @@ plasbench commands --search 'disk space'
 | [`plasbench benchmark rehearsal`](#plasbench-benchmark-rehearsal) | Part of the benchmark programme: rehearsal. |
 | [`plasbench benchmark submissions-repo`](#plasbench-benchmark-submissions-repo) | Part of the benchmark programme: submissions repo. |
 | [`plasbench benchmark sync-submissions`](#plasbench-benchmark-sync-submissions) | Part of the benchmark programme: sync submissions. |
-| [`plasbench analysis amr-placement score`](#plasbench-analysis-amr-placement-score) | options: |
-| [`plasbench analysis amr-placement collect`](#plasbench-analysis-amr-placement-collect) | options: |
-| [`plasbench analysis archive-run create`](#plasbench-analysis-archive-run-create) | options: |
-| [`plasbench analysis archive-run verify`](#plasbench-analysis-archive-run-verify) | positional arguments: |
-| [`plasbench analysis archive-run rebuild`](#plasbench-analysis-archive-run-rebuild) | positional arguments: |
-| [`plasbench analysis bin-agreement eval`](#plasbench-analysis-bin-agreement-eval) | options: |
-| [`plasbench analysis bin-agreement dissim`](#plasbench-analysis-bin-agreement-dissim) | options: |
-| [`plasbench analysis bin-agreement matrix`](#plasbench-analysis-bin-agreement-matrix) | options: |
-| [`plasbench analysis bin-agreement merge`](#plasbench-analysis-bin-agreement-merge) | options: |
+| [`plasbench analysis amr-placement score`](#plasbench-analysis-amr-placement-score) | The score step of analysis amr-placement. |
+| [`plasbench analysis amr-placement collect`](#plasbench-analysis-amr-placement-collect) | The collect step of analysis amr-placement. |
+| [`plasbench analysis archive-run create`](#plasbench-analysis-archive-run-create) | The create step of analysis archive-run. |
+| [`plasbench analysis archive-run verify`](#plasbench-analysis-archive-run-verify) | The verify step of analysis archive-run. |
+| [`plasbench analysis archive-run rebuild`](#plasbench-analysis-archive-run-rebuild) | The rebuild step of analysis archive-run. |
+| [`plasbench analysis bin-agreement eval`](#plasbench-analysis-bin-agreement-eval) | The eval step of analysis bin-agreement. |
+| [`plasbench analysis bin-agreement dissim`](#plasbench-analysis-bin-agreement-dissim) | The dissim step of analysis bin-agreement. |
+| [`plasbench analysis bin-agreement matrix`](#plasbench-analysis-bin-agreement-matrix) | The matrix step of analysis bin-agreement. |
+| [`plasbench analysis bin-agreement merge`](#plasbench-analysis-bin-agreement-merge) | The merge step of analysis bin-agreement. |
 | [`plasbench analysis build-literature-cohorts connor`](#plasbench-analysis-build-literature-cohorts-connor) | build_literature_cohorts.py -- cohorts for published plasmid benchmarks that build_publication_cohorts.py cannot make. |
 | [`plasbench analysis build-literature-cohorts teixeira`](#plasbench-analysis-build-literature-cohorts-teixeira) | build_literature_cohorts.py -- cohorts for published plasmid benchmarks that build_publication_cohorts.py cannot make. |
 | [`plasbench analysis contig-clustering `](#plasbench-analysis-contig-clustering-) | contig_clustering.py -- binning tools judged as published plasmid benchmarks judge them, beside PlasBench's own endpoints. |
 | [`plasbench analysis contig-clustering independent`](#plasbench-analysis-contig-clustering-independent) | contig_clustering.py -- binning tools judged as published plasmid benchmarks judge them, beside PlasBench's own endpoints. |
 | [`plasbench analysis contig-clustering any`](#plasbench-analysis-contig-clustering-any) | contig_clustering.py -- binning tools judged as published plasmid benchmarks judge them, beside PlasBench's own endpoints. |
-| [`plasbench analysis contig-crosscheck label`](#plasbench-analysis-contig-crosscheck-label) | options: |
-| [`plasbench analysis contig-crosscheck compare`](#plasbench-analysis-contig-crosscheck-compare) | options: |
-| [`plasbench analysis database-provenance collect`](#plasbench-analysis-database-provenance-collect) | options: |
-| [`plasbench analysis database-provenance checksum`](#plasbench-analysis-database-provenance-checksum) | positional arguments: |
+| [`plasbench analysis contig-crosscheck label`](#plasbench-analysis-contig-crosscheck-label) | The label step of analysis contig-crosscheck. |
+| [`plasbench analysis contig-crosscheck compare`](#plasbench-analysis-contig-crosscheck-compare) | The compare step of analysis contig-crosscheck. |
+| [`plasbench analysis database-provenance collect`](#plasbench-analysis-database-provenance-collect) | The collect step of analysis database-provenance. |
+| [`plasbench analysis database-provenance checksum`](#plasbench-analysis-database-provenance-checksum) | The checksum step of analysis database-provenance. |
 | [`plasbench analysis decision-summary `](#plasbench-analysis-decision-summary-) | decision_summary.py -- the first page of a finished run: what can be chosen, and how sure that is. |
 | [`plasbench analysis decision-summary independent`](#plasbench-analysis-decision-summary-independent) | decision_summary.py -- the first page of a finished run: what can be chosen, and how sure that is. |
 | [`plasbench analysis decision-summary any`](#plasbench-analysis-decision-summary-any) | decision_summary.py -- the first page of a finished run: what can be chosen, and how sure that is. |
@@ -3056,20 +3056,20 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis evidence-status any`](#plasbench-analysis-evidence-status-any) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis flag-database-overlap per_tool`](#plasbench-analysis-flag-database-overlap-per_tool) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
 | [`plasbench analysis flag-database-overlap fixed_date`](#plasbench-analysis-flag-database-overlap-fixed_date) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
-| [`plasbench analysis label-schemes build`](#plasbench-analysis-label-schemes-build) | options: |
-| [`plasbench analysis label-schemes collect`](#plasbench-analysis-label-schemes-collect) | options: |
-| [`plasbench analysis label-schemes truth-file`](#plasbench-analysis-label-schemes-truth-file) | positional arguments: |
+| [`plasbench analysis label-schemes build`](#plasbench-analysis-label-schemes-build) | The build step of analysis label-schemes. |
+| [`plasbench analysis label-schemes collect`](#plasbench-analysis-label-schemes-collect) | The collect step of analysis label-schemes. |
+| [`plasbench analysis label-schemes truth-file`](#plasbench-analysis-label-schemes-truth-file) | The truth-file step of analysis label-schemes. |
 | [`plasbench analysis plaseval-replication aware`](#plasbench-analysis-plaseval-replication-aware) | Score the PlasEval paper's published plasmid bins with PlasBench, and compare with the original |
 | [`plasbench analysis plaseval-replication drop`](#plasbench-analysis-plaseval-replication-drop) | Score the PlasEval paper's published plasmid bins with PlasBench, and compare with the original |
-| [`plasbench analysis prereg list`](#plasbench-analysis-prereg-list) | options: |
-| [`plasbench analysis prereg show`](#plasbench-analysis-prereg-show) | positional arguments: |
-| [`plasbench analysis prereg history`](#plasbench-analysis-prereg-history) | positional arguments: |
-| [`plasbench analysis prereg confirm`](#plasbench-analysis-prereg-confirm) | positional arguments: |
-| [`plasbench analysis prereg set`](#plasbench-analysis-prereg-set) | positional arguments: |
-| [`plasbench analysis prereg lock`](#plasbench-analysis-prereg-lock) | options: |
-| [`plasbench analysis prereg status`](#plasbench-analysis-prereg-status) | options: |
-| [`plasbench analysis prereg check`](#plasbench-analysis-prereg-check) | options: |
-| [`plasbench analysis prereg doc`](#plasbench-analysis-prereg-doc) | options: |
+| [`plasbench analysis prereg list`](#plasbench-analysis-prereg-list) | The list step of analysis prereg. |
+| [`plasbench analysis prereg show`](#plasbench-analysis-prereg-show) | The show step of analysis prereg. |
+| [`plasbench analysis prereg history`](#plasbench-analysis-prereg-history) | The history step of analysis prereg. |
+| [`plasbench analysis prereg confirm`](#plasbench-analysis-prereg-confirm) | The confirm step of analysis prereg. |
+| [`plasbench analysis prereg set`](#plasbench-analysis-prereg-set) | The set step of analysis prereg. |
+| [`plasbench analysis prereg lock`](#plasbench-analysis-prereg-lock) | The lock step of analysis prereg. |
+| [`plasbench analysis prereg status`](#plasbench-analysis-prereg-status) | The status step of analysis prereg. |
+| [`plasbench analysis prereg check`](#plasbench-analysis-prereg-check) | The check step of analysis prereg. |
+| [`plasbench analysis prereg doc`](#plasbench-analysis-prereg-doc) | The doc step of analysis prereg. |
 | [`plasbench analysis rank-sensitivity ncbi`](#plasbench-analysis-rank-sensitivity-ncbi) | rank_sensitivity.py -- how much does the leaderboard depend on scoring choices? |
 | [`plasbench analysis rank-sensitivity nonchromosomal`](#plasbench-analysis-rank-sensitivity-nonchromosomal) | rank_sensitivity.py -- how much does the leaderboard depend on scoring choices? |
 | [`plasbench analysis rank-sensitivity evidence`](#plasbench-analysis-rank-sensitivity-evidence) | rank_sensitivity.py -- how much does the leaderboard depend on scoring choices? |
@@ -3082,12 +3082,12 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis simulate-validation smoke`](#plasbench-analysis-simulate-validation-smoke) | simulate_validation.py -- does PlasBench's cluster-aware statistics do what it claims? |
 | [`plasbench analysis split-leaderboard leaderboard`](#plasbench-analysis-split-leaderboard-leaderboard) | leaderboard_split.py -- the leaderboard in pieces a person can read: one short core table, and detail tables written by column name. |
 | [`plasbench analysis split-leaderboard scores`](#plasbench-analysis-split-leaderboard-scores) | leaderboard_split.py -- the leaderboard in pieces a person can read: one short core table, and detail tables written by column name. |
-| [`plasbench benchmark baseline create`](#plasbench-benchmark-baseline-create) | options: |
-| [`plasbench benchmark baseline compare`](#plasbench-benchmark-baseline-compare) | positional arguments: |
-| [`plasbench benchmark exposure audit`](#plasbench-benchmark-exposure-audit) | options: |
-| [`plasbench benchmark exposure record`](#plasbench-benchmark-exposure-record) | options: |
-| [`plasbench benchmark exposure retire`](#plasbench-benchmark-exposure-retire) | options: |
-| [`plasbench benchmark exposure verify`](#plasbench-benchmark-exposure-verify) | options: |
+| [`plasbench benchmark baseline create`](#plasbench-benchmark-baseline-create) | The create step of benchmark baseline. |
+| [`plasbench benchmark baseline compare`](#plasbench-benchmark-baseline-compare) | The compare step of benchmark baseline. |
+| [`plasbench benchmark exposure audit`](#plasbench-benchmark-exposure-audit) | The audit step of benchmark exposure. |
+| [`plasbench benchmark exposure record`](#plasbench-benchmark-exposure-record) | The record step of benchmark exposure. |
+| [`plasbench benchmark exposure retire`](#plasbench-benchmark-exposure-retire) | The retire step of benchmark exposure. |
+| [`plasbench benchmark exposure verify`](#plasbench-benchmark-exposure-verify) | The verify step of benchmark exposure. |
 
 ## plasbench analysis alignment-accuracy
 
@@ -4397,7 +4397,7 @@ plasbench benchmark sync-submissions --help
 
 ## plasbench analysis amr-placement score
 
-options:
+The score step of analysis amr-placement.
 
 ```bash
 plasbench analysis amr-placement score --help
@@ -4429,7 +4429,7 @@ plasbench analysis amr-placement score --help
 
 ## plasbench analysis amr-placement collect
 
-options:
+The collect step of analysis amr-placement.
 
 ```bash
 plasbench analysis amr-placement collect --help
@@ -4445,7 +4445,7 @@ plasbench analysis amr-placement collect --help
 
 ## plasbench analysis archive-run create
 
-options:
+The create step of analysis archive-run.
 
 ```bash
 plasbench analysis archive-run create --help
@@ -4462,7 +4462,7 @@ plasbench analysis archive-run create --help
 
 ## plasbench analysis archive-run verify
 
-positional arguments:
+The verify step of analysis archive-run.
 
 ```bash
 plasbench analysis archive-run verify --help
@@ -4476,7 +4476,7 @@ plasbench analysis archive-run verify --help
 
 ## plasbench analysis archive-run rebuild
 
-positional arguments:
+The rebuild step of analysis archive-run.
 
 ```bash
 plasbench analysis archive-run rebuild --help
@@ -4492,7 +4492,7 @@ plasbench analysis archive-run rebuild --help
 
 ## plasbench analysis bin-agreement eval
 
-options:
+The eval step of analysis bin-agreement.
 
 ```bash
 plasbench analysis bin-agreement eval --help
@@ -4513,7 +4513,7 @@ plasbench analysis bin-agreement eval --help
 
 ## plasbench analysis bin-agreement dissim
 
-options:
+The dissim step of analysis bin-agreement.
 
 ```bash
 plasbench analysis bin-agreement dissim --help
@@ -4537,7 +4537,7 @@ plasbench analysis bin-agreement dissim --help
 
 ## plasbench analysis bin-agreement matrix
 
-options:
+The matrix step of analysis bin-agreement.
 
 ```bash
 plasbench analysis bin-agreement matrix --help
@@ -4556,7 +4556,7 @@ plasbench analysis bin-agreement matrix --help
 
 ## plasbench analysis bin-agreement merge
 
-options:
+The merge step of analysis bin-agreement.
 
 ```bash
 plasbench analysis bin-agreement merge --help
@@ -4696,7 +4696,7 @@ plasbench analysis contig-clustering any --help
 
 ## plasbench analysis contig-crosscheck label
 
-options:
+The label step of analysis contig-crosscheck.
 
 ```bash
 plasbench analysis contig-crosscheck label --help
@@ -4718,7 +4718,7 @@ plasbench analysis contig-crosscheck label --help
 
 ## plasbench analysis contig-crosscheck compare
 
-options:
+The compare step of analysis contig-crosscheck.
 
 ```bash
 plasbench analysis contig-crosscheck compare --help
@@ -4735,7 +4735,7 @@ plasbench analysis contig-crosscheck compare --help
 
 ## plasbench analysis database-provenance collect
 
-options:
+The collect step of analysis database-provenance.
 
 ```bash
 plasbench analysis database-provenance collect --help
@@ -4753,7 +4753,7 @@ plasbench analysis database-provenance collect --help
 
 ## plasbench analysis database-provenance checksum
 
-positional arguments:
+The checksum step of analysis database-provenance.
 
 ```bash
 plasbench analysis database-provenance checksum --help
@@ -4970,7 +4970,7 @@ plasbench analysis flag-database-overlap fixed_date --help
 
 ## plasbench analysis label-schemes build
 
-options:
+The build step of analysis label-schemes.
 
 ```bash
 plasbench analysis label-schemes build --help
@@ -4991,7 +4991,7 @@ plasbench analysis label-schemes build --help
 
 ## plasbench analysis label-schemes collect
 
-options:
+The collect step of analysis label-schemes.
 
 ```bash
 plasbench analysis label-schemes collect --help
@@ -5008,7 +5008,7 @@ plasbench analysis label-schemes collect --help
 
 ## plasbench analysis label-schemes truth-file
 
-positional arguments:
+The truth-file step of analysis label-schemes.
 
 ```bash
 plasbench analysis label-schemes truth-file --help
@@ -5068,7 +5068,7 @@ plasbench analysis plaseval-replication drop --help
 
 ## plasbench analysis prereg list
 
-options:
+The list step of analysis prereg.
 
 ```bash
 plasbench analysis prereg list --help
@@ -5083,7 +5083,7 @@ plasbench analysis prereg list --help
 
 ## plasbench analysis prereg show
 
-positional arguments:
+The show step of analysis prereg.
 
 ```bash
 plasbench analysis prereg show --help
@@ -5093,7 +5093,7 @@ plasbench analysis prereg show --help
 
 ## plasbench analysis prereg history
 
-positional arguments:
+The history step of analysis prereg.
 
 ```bash
 plasbench analysis prereg history --help
@@ -5103,7 +5103,7 @@ plasbench analysis prereg history --help
 
 ## plasbench analysis prereg confirm
 
-positional arguments:
+The confirm step of analysis prereg.
 
 ```bash
 plasbench analysis prereg confirm --help
@@ -5119,7 +5119,7 @@ plasbench analysis prereg confirm --help
 
 ## plasbench analysis prereg set
 
-positional arguments:
+The set step of analysis prereg.
 
 ```bash
 plasbench analysis prereg set --help
@@ -5135,7 +5135,7 @@ plasbench analysis prereg set --help
 
 ## plasbench analysis prereg lock
 
-options:
+The lock step of analysis prereg.
 
 ```bash
 plasbench analysis prereg lock --help
@@ -5145,7 +5145,7 @@ plasbench analysis prereg lock --help
 
 ## plasbench analysis prereg status
 
-options:
+The status step of analysis prereg.
 
 ```bash
 plasbench analysis prereg status --help
@@ -5155,7 +5155,7 @@ plasbench analysis prereg status --help
 
 ## plasbench analysis prereg check
 
-options:
+The check step of analysis prereg.
 
 ```bash
 plasbench analysis prereg check --help
@@ -5165,7 +5165,7 @@ plasbench analysis prereg check --help
 
 ## plasbench analysis prereg doc
 
-options:
+The doc step of analysis prereg.
 
 ```bash
 plasbench analysis prereg doc --help
@@ -5442,7 +5442,7 @@ plasbench analysis split-leaderboard scores --help
 
 ## plasbench benchmark baseline create
 
-options:
+The create step of benchmark baseline.
 
 ```bash
 plasbench benchmark baseline create --help
@@ -5460,7 +5460,7 @@ plasbench benchmark baseline create --help
 
 ## plasbench benchmark baseline compare
 
-positional arguments:
+The compare step of benchmark baseline.
 
 ```bash
 plasbench benchmark baseline compare --help
@@ -5470,7 +5470,7 @@ plasbench benchmark baseline compare --help
 
 ## plasbench benchmark exposure audit
 
-options:
+The audit step of benchmark exposure.
 
 ```bash
 plasbench benchmark exposure audit --help
@@ -5490,7 +5490,7 @@ plasbench benchmark exposure audit --help
 
 ## plasbench benchmark exposure record
 
-options:
+The record step of benchmark exposure.
 
 ```bash
 plasbench benchmark exposure record --help
@@ -5508,7 +5508,7 @@ plasbench benchmark exposure record --help
 
 ## plasbench benchmark exposure retire
 
-options:
+The retire step of benchmark exposure.
 
 ```bash
 plasbench benchmark exposure retire --help
@@ -5525,7 +5525,7 @@ plasbench benchmark exposure retire --help
 
 ## plasbench benchmark exposure verify
 
-options:
+The verify step of benchmark exposure.
 
 ```bash
 plasbench benchmark exposure verify --help

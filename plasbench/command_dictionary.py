@@ -168,7 +168,7 @@ def script_entries(root=None):
     for (command, script, desc), page in zip(jobs, pages):
         items.append({"command": command, "summary": _plain(desc), "script": f"python/{script}", "options": [{"name": f, "help": m, "choices": [], "required": False, "usage": ""} for f, m in parse_help_options(page)]})
     for (command, script, name), page in zip(subs, sub_pages):
-        head = next((line.strip() for line in page.splitlines()[2:] if line.strip() and not line.startswith(("usage", " "))), "")
+        head = next((line.strip() for line in page.splitlines()[2:] if line.strip() and not line.startswith(("usage", " ")) and not line.rstrip().endswith(":")), "")   # a heading ("options:", 3.9 "optional arguments:") is not a summary
         items.append({"command": f"{command} {name}", "summary": _plain(head) or f"The {name} step of {command}.", "script": f"python/{script} {name}",
                       "options": [{"name": f, "help": m, "choices": [], "required": False, "usage": ""} for f, m in parse_help_options(page)]})
     return items
