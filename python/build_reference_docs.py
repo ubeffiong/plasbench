@@ -508,8 +508,8 @@ def operating_runs_page():
     block("Keeping PlasBench itself current", "An upgrade keeps your reads and databases; a copy of the old release is kept for `--rollback`.", [
         "plasbench upgrade --check-only",
         "plasbench upgrade",
-        "plasbench upgrade --version 0.6.0",
-        "plasbench upgrade --archive plasbench-0.6.0.tar.gz",
+        "plasbench upgrade --version 0.6.1",
+        "plasbench upgrade --archive plasbench-0.6.1.tar.gz",
         "plasbench upgrade --rollback"])
     block("Updating the tools, with or without a new release", "Looking changes nothing; a change needs `--yes` and saves the previous package list first. `--latest` takes newer upstream versions than this release was tested with.", [
         "plasbench update-tools",

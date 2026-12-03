@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-03
+No release candidate: isolate scoring (SCORING_VERSION 2.0) and the registered settings are unchanged since 0.6.0. **Metagenomic numbers do change** (see
+below and docs/SCORING_CHANGES.md): re-score earlier community results. The metagenomic track is experimental.
+
+
 ### Fixed -- console colours after a successful run
 - A zero count (`0 failed`, `0 error(s)`, `0 warning(s)`) no longer paints a line red; such lines are green. The report's results table and its note are left plain.
 

@@ -201,8 +201,8 @@ An upgrade keeps your reads and databases; a copy of the old release is kept for
 ```bash
 plasbench upgrade --check-only
 plasbench upgrade
-plasbench upgrade --version 0.6.0
-plasbench upgrade --archive plasbench-0.6.0.tar.gz
+plasbench upgrade --version 0.6.1
+plasbench upgrade --archive plasbench-0.6.1.tar.gz
 plasbench upgrade --rollback
 ```
 

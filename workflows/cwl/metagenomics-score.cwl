@@ -5,7 +5,7 @@ label: PlasBench metagenomic score
 doc: |
   Score normalized community bins and classification tables against contig truth (docs/METAGENOMICS.md). Experimental.
   The scorer is taken from the `source` directory (a PlasBench checkout or release), not from the container image, which only supplies Python:
-  published images do not contain this scorer yet. Every file the sheet names must be inside `community` and written as a relative path.
+  images older than v0.6.1 do not contain this scorer. Every file the sheet names must be inside `community` and written as a relative path.
 requirements:
   InlineJavascriptRequirement: {}
   InitialWorkDirRequirement:
@@ -16,7 +16,7 @@ requirements:
         entryname: predictions
 hints:
   DockerRequirement:
-    dockerPull: ghcr.io/ubeffiong/plasbench:v0.6.0
+    dockerPull: ghcr.io/ubeffiong/plasbench:v0.6.1
 baseCommand: python3
 arguments:
   - $(inputs.source.path)/python/metagenomics.py

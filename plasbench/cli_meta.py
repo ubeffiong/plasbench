@@ -324,7 +324,7 @@ def docker_mounts(sheet: Path, predictions: Path | None) -> list[tuple[str, bool
 
 
 def run_in_docker(root: Path, sheet: Path, predictions: Path | None, results: Path, env: dict, workflow: bool, h) -> int:
-    """Only in an image BUILT FROM THIS CHECKOUT (`plasbench runtime build`): the published image does not hold the workflow."""
+    """Only in an image BUILT FROM THIS CHECKOUT (`plasbench runtime build`): published images have not been tried for this mode."""
     from . import docker_runtime as dr
     image = dr.configured_image(root, exe=dr.docker_exe())[0] if dr.docker_exe() else None
     if image != dr.local_tag():

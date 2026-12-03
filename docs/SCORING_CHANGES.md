@@ -3,6 +3,16 @@
 `SCORING_VERSION` (`python/plasbench_common.py`, written to `run_manifest.json`) versions the scoring rules separately from
 the software. Results are comparable only within one major version.
 
+## Metagenomic track in 0.6.1 (3 December 2026); `SCORING_VERSION` stays 2.0
+
+`SCORING_VERSION` versions the isolate rules, which did not change. The separate, experimental metagenomic scorer did:
+
+| Change | Values affected | Action for earlier results |
+|---|---|---|
+| Contigs of unknown or unlabelled class are left out of classification metrics; undefined values are blank, not 0 | per-class precision, recall, F1 and `macro_f1` in `metagenomics.classification_metrics.tsv` | Re-score |
+| Reconstruction precision is blank when nothing was predicted | `bin_precision` | Re-score |
+| A plasmid truth row with an empty `truth_bin_id` is refused (it could score F1 1.0) | any result built on such a table | Fix the truth table and re-score |
+
 ## 2.0 (1 December 2026)
 
 | Change | Registered values affected | Action for earlier results |

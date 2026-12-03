@@ -11,11 +11,11 @@ hints:
     envDef:
       PLASBENCH_HOME: /opt/plasbench   # where the v0.5.6 image keeps the pipeline; a path that does not exist is ignored outside the container
   DockerRequirement:
-    dockerPull: ghcr.io/ubeffiong/plasbench:v0.6.0
+    dockerPull: ghcr.io/ubeffiong/plasbench:v0.6.1
   SoftwareRequirement:
     packages:
       - package: plasbench
-        version: ["0.6.0"]
+        version: ["0.6.1"]
 inputs:
   truth:
     type: File

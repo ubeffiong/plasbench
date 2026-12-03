@@ -285,8 +285,8 @@ Review `replicons.review.tsv` before trusting it. No MBARC-26 truth is shipped o
 plasbench meta hpc-script -s meta_samples.tsv -o results_meta --scheduler slurm --meta-tools genomad --out run_meta.sbatch
 ```
 
-**Docker:** only with an image built from your checkout (`plasbench runtime build`, then `plasbench run --mode meta --runtime docker ...`); the published image
-does not contain this workflow yet. **This path has not been run against a Docker engine.** Apptainer is not supported for this mode.
+**Docker:** only with an image built from your checkout (`plasbench runtime build`, then `plasbench run --mode meta --runtime docker ...`). Published images from 0.6.1 hold this workflow's code,
+but PlasBench does not run this mode in them yet: neither they nor their metagenomic tools have been tried. **This path has not been run against a Docker engine.** Apptainer is not supported for this mode.
 `workflows/cwl/metagenomics-score.cwl` scores tables, taking the scorer from a source folder you pass as an input.
 
 ## Validation, experiments and replay

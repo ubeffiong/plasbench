@@ -7,7 +7,7 @@ requirements:
   ShellCommandRequirement: {}
 hints:
   DockerRequirement:
-    dockerPull: ghcr.io/ubeffiong/plasbench:v0.6.0
+    dockerPull: ghcr.io/ubeffiong/plasbench:v0.6.1
 baseCommand: awk
 arguments:
   - 'FNR==1 && NR!=1 {next} {print}'
