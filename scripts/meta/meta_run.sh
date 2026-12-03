@@ -90,8 +90,8 @@ split_commas() { local IFS=,; read -r -a SPLIT <<< "$1"; }
 
 # ---- stage 0 --------------------------------------------------------------------------------------------------------------------------
 stage_check() {
-    local missing=() community regime r1 r2 long ltype assembly graph replicons truth
-    while IFS=$'\x1f' read -r community regime r1 r2 long ltype assembly graph replicons truth; do
+    local missing=() community regime r1 r2 long ltype assembly _graph replicons truth
+    while IFS=$'\x1f' read -r community regime r1 r2 long ltype assembly _graph replicons truth; do
         if wants 3 && [[ -z "$assembly" ]]; then
             if [[ -n "$long" ]]; then have flye || missing+=("flye")
             elif [[ "$META_ASSEMBLER" == "megahit" ]]; then have megahit || missing+=("megahit")
@@ -283,8 +283,8 @@ run_tool() {  # tool community assembly r1 r2 long   (returns non-zero when the 
 }
 
 stage_tools() {
-    local community regime r1 r2 long ltype assembly graph replicons truth tool started rc
-    while IFS=$'\x1f' read -r community regime r1 r2 long ltype assembly graph replicons truth <&3; do
+    local community regime r1 r2 long ltype assembly _graph replicons truth tool started rc
+    while IFS=$'\x1f' read -r community regime r1 r2 long ltype assembly _graph replicons truth <&3; do
         assembly="${assembly:-$WORK/$community/assembly/assembly.fasta}"
         [[ -s "$assembly" ]] || die "$community: no assembly (run stage 3, or give assembly_fasta in the sheet)"
         if [[ "$regime" == "multisample" && "$r1" == *,* ]]; then
@@ -314,8 +314,8 @@ stage_tools() {
 }
 
 stage_assemble() {
-    local community regime r1 r2 long ltype assembly graph replicons truth
-    while IFS=$'\x1f' read -r community regime r1 r2 long ltype assembly graph replicons truth <&3; do
+    local community regime r1 r2 long ltype assembly _graph replicons truth
+    while IFS=$'\x1f' read -r community regime r1 r2 long ltype assembly _graph replicons truth <&3; do
         if [[ -n "$assembly" ]]; then log "  $community: using the assembly named in the sheet"; continue; fi
         assemble_one "$community" "$r1" "$r2" "$long" "$ltype" </dev/null
     done 3< "$PLAN"
