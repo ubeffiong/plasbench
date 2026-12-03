@@ -67,7 +67,10 @@ check("every troubleshooting row is reachable from a command", not unlinked, unl
 
 document = ROOT / "docs" / "COMMANDS.md"
 current = document.read_text(encoding="utf-8").replace("\r\n", "\n") if document.is_file() else ""
-check("docs/COMMANDS.md is current (plasbench commands --write docs/COMMANDS.md)", current == cd.render_markdown(cli.build_parser()))
+built = cd.render_markdown(cli.build_parser())
+import difflib  # noqa: E402 - only to say WHICH lines differ (a page built by another Python version can differ where this one cannot show it)
+differs = [line[:200] for line in difflib.unified_diff(current.splitlines(), built.splitlines(), "committed", "built now", n=0, lineterm="")][:14]
+check("docs/COMMANDS.md is current (plasbench commands --write docs/COMMANDS.md)", current == built, differs)
 
 
 # Every option has a usage line that the command line accepts (the generated one-line example in docs/COMMANDS.md), and every command shows its --help.
