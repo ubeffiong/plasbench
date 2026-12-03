@@ -245,3 +245,8 @@ plasbench support-tools show multiqc
 ```
 
 Fix: plasbench install-tools multiqc ; plasbench settings set MULTIQC_REPORT=on ; then plasbench report --study NAME
+
+## Metagenomic runs
+
+The messages of the metagenomic track and their fixes are listed in
+[METAGENOMICS.md](METAGENOMICS.md#when-something-goes-wrong); `plasbench troubleshoot metagenomic` lists them from the terminal.

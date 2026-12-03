@@ -313,7 +313,7 @@ This is a **real physical negative plasmid control**, not a positive plasmid
 reconstruction leaderboard. The released truth assigns scaffolds to the 12
 component genomes but does not make a validated plasmid-replicon call, so
 PlasBench labels its truth as chromosome. It supports reproducible assessment
-of plasmid false positives, chromosome contamination, bin purity, and tool
+of plasmid false positives, chromosome contamination and tool
 behavior on an independently deposited assembly graph. It cannot estimate
 plasmid recall and must not be combined with a plasmid-positive ranking.
 

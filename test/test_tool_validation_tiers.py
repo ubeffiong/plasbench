@@ -56,8 +56,13 @@ def main():
     untested = {t for t, c in caps.items() if c.get("validation_status") == "untested"}
     check("every untested tool is acknowledged (a new adapter cannot ship untested by accident)", untested <= ACKNOWLEDGED_UNTESTED, sorted(untested - ACKNOWLEDGED_UNTESTED))
     check("an acknowledged-untested tool that has since been tested is removed from the list", ACKNOWLEDGED_UNTESTED <= untested, sorted(ACKNOWLEDGED_UNTESTED - untested))
-    adapters = {p.name for p in (ROOT / "adapters").glob("adapt_*.sh")}
+    adapters = {p.name for p in (ROOT / "adapters").glob("adapt_*.sh") if not p.name.startswith("adapt_meta_")}
     check("every adapter script belongs to a registered tool (a new adapter is registered and tiered)", adapters <= set(ADAPTER_OF.values()), sorted(adapters - set(ADAPTER_OF.values())))
+    import csv
+    with open(ROOT / "config" / "metagenomic_tools.tsv", newline="", encoding="utf-8") as handle:
+        meta = {row["tool"]: row["real_run"] for row in csv.DictReader(handle, delimiter="\t")}
+    untiered = sorted(p.name for p in (ROOT / "adapters").glob("adapt_meta_*.sh") if p.stem[len("adapt_meta_"):] not in meta)
+    check("every metagenomic adapter is in config/metagenomic_tools.tsv, which says whether it has run on real software", not untiered and all(meta.values()), untiered)
     check("every mapped tool is in the registry", set(ADAPTER_OF) <= set(caps), sorted(set(ADAPTER_OF) - set(caps)))
     check("not_applicable is only for PlasBench's own baselines and the synthetic demo methods",
           {t for t, c in caps.items() if c.get("validation_status") == "not_applicable"} == {"mob_like", "platon_like", "spades_like", "gplas_like", "weak_like",

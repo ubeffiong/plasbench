@@ -126,3 +126,14 @@ plasbench results show --study big --top 10
 ```
 
 Exit codes of `status --exit-code`: 0 finished clean, 1 failed or finished with warnings, 2 running, 3 stale or unknown.
+
+## Metagenomic communities
+
+```bash
+plasbench meta init-sheet --reads-dir reads/ --out meta_samples.tsv
+plasbench meta validate -s meta_samples.tsv
+plasbench run --mode meta -s meta_samples.tsv --meta-tools genomad --study meta-first
+plasbench status --study meta-first
+plasbench report --study meta-first
+plasbench meta compare --first results_a --second results_b
+```

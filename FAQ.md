@@ -338,7 +338,7 @@ use a Linux checkout or CI for a full run.
 
 | Question | Class | Note |
 |---|---|---|
-| Could the benchmark extend to metagenomic assemblies? | Partly done | A separate metagenomic bin-scoring track exists (`docs/METAGENOMICS.md`). |
+| Could the benchmark extend to metagenomic assemblies? | Partly done | A separate, experimental track scores communities and can assemble, run tools and build truth (`docs/METAGENOMICS.md`). No real plasmid-positive truth is shipped and several adapters have not run on real data. |
 | Could near-identical isolates be screened out of the cohort? | Adjacent opportunity | Redundant samples inflate the apparent sample count; the clonal-group analysis already groups them for the statistics. |
 | Outbreak or surveillance inference | Outside scope | PlasBench evaluates reconstruction, not epidemiology. |
 | Phage-plasmids, virulence plasmids, host range | Outside scope | Not evaluated. |
@@ -1062,7 +1062,7 @@ intervals, filled database dates, an independent truth audit and an external coh
 |---|---|---|
 | Clinical versus environmental plasmids; One Health; host associations (485-487) | Adjacent | Needs cohorts, not code; metadata columns exist. |
 | Persistence, emerging resistance patterns, change over time (488-489, 493) | Adjacent | No temporal evaluation; needs dated cohorts. |
-| Metagenomic plasmid analysis (490) | Partly done | Separate bin-scoring track exists (Guide 11). |
+| Metagenomic plasmid analysis (490) | Partly done | Separate experimental track with scoring, truth building and a workflow (Guide 11); no real plasmid-positive truth yet. |
 | Virulence, phage-plasmid interaction (491-492) | Out of scope | Not evaluated. |
 | National surveillance integration, automated reporting, collaborative surveillance (495-497) | Adjacent | The run manifest and TSV outputs are the integration surface; no connectors exist. |
 | Other mobile genetic elements (498) | Adjacent | Feature preservation is feature-kind generic, so insertion sequences are already covered as features. |

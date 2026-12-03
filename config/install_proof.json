@@ -31,7 +31,10 @@
       "verify": [
         "spades.py --version",
         "metaspades.py --version",
-        "genomad --version"
+        "genomad --version",
+        "minimap2 --version",
+        "fastp --version",
+        "megahit --version"
       ]
     },
     "reconstruction": {

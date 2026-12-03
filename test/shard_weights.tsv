@@ -598,3 +598,7 @@ test_session_followups.py	8.0
 test_tool_update.py	5.0
 test_resource_planning.py	20.0
 test_ai_chat_history.py	3.0
+test_metagenomic_hardening.py	30
+test_metagenomic_truth_and_adapters.py	4
+test_metagenomic_workflow.py	300
+test_metagenomic_validation.py	20

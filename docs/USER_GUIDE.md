@@ -1718,34 +1718,29 @@ WSL or Bash issue on Windows
 
 ## Metagenomic Plasmid Benchmarking
 
-For mixed-community work, use the separate `plasbench meta` route rather than
-an isolate benchmark. It supports graph/bin reconstruction scoring and a
-separate three-class contig-classification contract, retains uncertain calls,
-and can import MAP-compatible mobilome evidence without treating that evidence
-as truth. Follow [`METAGENOMICS.md`](METAGENOMICS.md) for the complete manifest,
-PPR-Meta/PlasmidHunter normalization, MAP import, and experimental-tool rules.
+Mixed communities are not large isolates. They use a separate, experimental track with its own truth, metrics and report. Full guide:
+[METAGENOMICS.md](METAGENOMICS.md); definitions: [METAGENOMIC_STANDARDS.md](METAGENOMIC_STANDARDS.md).
 
-Metagenomic communities are not treated as large isolates. Use the separate
-community/bin contract when several organisms or strains are present:
+**Score tables you made yourself:**
 
 ```bash
-plasbench metagenomics validate --manifest meta_samples.tsv
-plasbench metagenomics score \
-  --manifest meta_samples.tsv \
-  --predictions-dir predictions_meta \
-  --out-dir results_meta
+plasbench meta validate -s meta_samples.tsv
+plasbench meta score -s meta_samples.tsv -p predictions_meta -o results_meta
 ```
 
-The manifest declares sample grouping, information regime, truth status, graph
-files, and optional independent linkage evidence. Tool adapters must emit
-`<tool>/<community>.bins.tsv` records with bin membership, path/orientation,
-confidence, plasmid score, and ambiguity status. The resulting dedicated
-`metagenomics.report.html` reports global bin matching, split/merge events,
-and separate chromosome/virus contamination. It does not create host
-assignments, circularity claims, or clinical confirmation. Use
-`plasbench run -m metagenomics --samples meta_samples.tsv --predictions-dir
-predictions_meta --results-dir results_meta` as an equivalent score-and-report
-shortcut. Full schemas and interpretation rules are in `docs/METAGENOMICS.md`.
+**Or let PlasBench assemble and run tools** from the reads named in the sheet:
+
+```bash
+plasbench install-tools metagenomics
+plasbench run --mode meta -s meta_samples.tsv --meta-tools genomad --study meta-first
+plasbench status --study meta-first
+```
+
+**Make a sheet** from a folder of paired reads with `plasbench meta init-sheet --reads-dir reads/ --out meta_samples.tsv`. **Get truth** by simulating a
+community (`plasbench meta simulate`) or aligning an assembly to complete references (`plasbench meta build-truth`). In the window, choose **New benchmark** →
+**Metagenomics track**; results appear in **Runs & reports**.
+
+The report never assigns hosts, claims circular plasmids or names an overall winner. A tool that failed or has no result for a community is shown as such.
 
 ## Orthogonal Validation Evidence
 

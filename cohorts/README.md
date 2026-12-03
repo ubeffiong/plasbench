@@ -232,3 +232,9 @@ tier A.
 `read_depth_x`, where present, is a rounded estimate from selected SRA bases
 divided by complete assembly length. It supports dashboard stratification and is
 not a QC claim; stage 2 computes measured coverage independently.
+
+## Metagenomic sheets
+
+`metagenomics-*.tsv` sheets list communities, not isolates, and belong to the [metagenomic track](../docs/METAGENOMICS.md). `metagenomics-real-v1` and
+`metagenomics-physical-mock-v1` are review lists: their rows carry no contig truth here, so they validate and are never ranked. `*.accessions.tsv` is a ledger,
+not a sheet.

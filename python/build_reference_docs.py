@@ -357,9 +357,11 @@ def run_guide_page():
         "plasbench results show --study big",
         "plasbench check-results results",
         "plasbench disk-usage --study big"])
-    block("Metagenomics", "A separate track: tools' normalized bins are scored against a mock community (METAGENOMICS.md).", [
-        "plasbench run --mode metagenomics --cohort bmock12",
-        "plasbench run --mode metagenomics --cohort bmock12 --predictions-dir predictions"])
+    block("Metagenomics", "A separate, experimental track: score your own tables, or assemble and run tools from community reads (METAGENOMICS.md).", [
+        "plasbench meta validate -s meta_samples.tsv",
+        "plasbench run --mode meta --cohort bmock12 --predictions-dir predictions_meta",
+        "plasbench run --mode meta -s meta_samples.tsv --meta-tools genomad --study meta-first",
+        "plasbench run 4 5 --mode meta -s meta_samples.tsv --meta-tools scapp --study meta-first"])
 
     L += ["## Checks before and during a run", "",
           "| Question | Command | What a failure means |", "|---|---|---|",

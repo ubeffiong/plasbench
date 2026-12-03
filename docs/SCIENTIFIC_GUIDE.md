@@ -582,14 +582,16 @@ A missing or blank value is treated as "assume circular", by design. Skips are l
 
 ## 11. The metagenomic track
 
-A separate workflow for mixed communities (wastewater, gut, environmental). It does not reuse isolate truth and its ranks are never compared with isolate results. Full detail is in [docs/METAGENOMICS.md](METAGENOMICS.md).
+A separate, experimental track for mixed communities (wastewater, gut, environmental). It does not reuse isolate truth and its results are never compared with
+isolate results. Full detail: [docs/METAGENOMICS.md](METAGENOMICS.md); definitions and sources: [docs/METAGENOMIC_STANDARDS.md](METAGENOMIC_STANDARDS.md).
 
-- **Manifest**: `community_id`, `sample_id`, `information_regime` (single sample, multisample, graph-aware, long-read supported), `truth_status` (synthetic, mock, verified, unavailable; `unavailable` is never ranked).
-- **Truth**: per contig, `plasmid`, `chromosome`, `virus` or `unknown`. Three classes mean phage is not scored as chromosome error.
-- **Scoring**: global one-to-one (Hungarian) bin matching, with precision, recall and F1 plus chromosome and virus contamination and ambiguous contigs. Classifiers get per-class precision, recall and F1 and are never pooled with bin reconstructors.
-- **BMock12 control**: a real 12-strain mock community with released contig-level truth. It is labelled chromosome, so it measures **plasmid false positives, chromosome contamination and bin purity**. It cannot measure plasmid recall, closure, or rank tools for routine metagenomics.
-- **Report**: `metagenomics.report.html`. Candidate bins are never interpreted as host linkage.
-- **Status**: the real communities listed in `cohorts/metagenomics-real-v1.tsv` are a review panel, not a leaderboard, because their truth is unavailable or unvalidated.
+- **Truth**: per contig, `plasmid`, `chromosome`, `virus` or `unknown`; shared sequence may belong to several plasmids. Built from complete references by alignment, or supplied.
+- **Reconstruction**: one-to-one bin matching; precision, recall and F1 by contig count and bp; near-complete and medium-quality plasmids; AMBER-style purity, completeness and ARI; false positives.
+- **Classification**: per-class metrics, macro F1, MCC and average precision; never pooled with reconstruction.
+- **Statistics**: within one regime, truth status and comparison group only; intervals from 5 independent units, paired tests from 6; missing and failed runs counted.
+- **Workflow**: assembly, truth, tools, scoring and report through `plasbench run --mode meta`. Several adapters have not been run on real data.
+- **BMock12 control**: a real 12-strain mock with source-genome truth only. It measures plasmid **false positives**, never recall, precision or ranking.
+- **Limits**: no real plasmid-positive truth is shipped; the real community sheets are review lists.
 
 ---
 

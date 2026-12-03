@@ -262,7 +262,7 @@ def parses(text):
         words = ["run"] + words[2:]
     if words[0] not in subs:
         return f"unknown command {words[0]}"
-    if words[0] in ("analysis", "intake", "support-tools", "benchmark", "metagenomics"):
+    if words[0] in ("analysis", "intake", "support-tools", "benchmark"):
         return None
     p, rest = subs[words[0]], words[1:]
     inner = next((a for a in p._actions if isinstance(a, argparse._SubParsersAction)), None)

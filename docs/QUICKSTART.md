@@ -52,3 +52,14 @@ plasbench issue-report      # a redacted report to attach to an issue
 plasbench analysis archive-run create --results-dir results --data-dir data --sample-sheet <sheet.tsv> --out run-archive
 plasbench analysis archive-run rebuild run-archive
 ```
+
+## Metagenomic communities (experimental, separate track)
+
+```bash
+plasbench install-tools metagenomics
+plasbench meta init-sheet --reads-dir reads/ --out meta_samples.tsv
+plasbench run --mode meta -s meta_samples.tsv --meta-tools genomad --study meta-first
+```
+
+Without truth, outputs are kept for review and nothing is ranked. To try it with known answers, see
+[METAGENOMICS.md](METAGENOMICS.md#start-to-finish-with-a-simulated-community).

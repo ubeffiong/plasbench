@@ -21,7 +21,8 @@ import stat
 import time
 from pathlib import Path
 
-RESULT_MARKERS = ("tool_status.tsv", "run_manifest.json", "scores.tsv", "benchmark.leaderboard.tsv", "benchmark.report.html")
+RESULT_MARKERS = ("tool_status.tsv", "run_manifest.json", "scores.tsv", "benchmark.leaderboard.tsv", "benchmark.report.html",
+                  "metagenomics.run_manifest.json", "metagenomics.report.html", "meta_tool_status.tsv")
 LIST_CAP = 1000
 WALK_ENTRIES = 20000
 WALK_SECONDS = 2.0
@@ -175,7 +176,7 @@ def facts(workspace, folder) -> dict:
     folder = Path(folder)
     out = {"name": folder.name, "path": str(folder)}
     out.update(_count(folder))
-    out.update({"report": (folder / "benchmark.report.html").is_file(), "leaderboard": (folder / "benchmark.leaderboard.tsv").is_file(),
+    out.update({"report": any((folder / n).is_file() for n in ("benchmark.report.html", "metagenomics.report.html")), "leaderboard": (folder / "benchmark.leaderboard.tsv").is_file(),
                 "tool_status": tool_status_counts(folder), "tracked": git_tracked(folder, workspace)})
     return out
 
@@ -293,7 +294,7 @@ def properties(project_root, workspace, path, extra=()) -> dict:
                 dc = _count(real / "data", WALK_ENTRIES, WALK_SECONDS)
                 out["study"].update({"data_files": dc["files"], "data_bytes": dc["bytes"], "data_capped": dc["capped"]})
         if looks_like_results(real) or real.name == "results" or real.name.startswith("results_"):
-            out["results"] = {"leaderboard": (real / "benchmark.leaderboard.tsv").is_file(), "report": (real / "benchmark.report.html").is_file(),
+            out["results"] = {"leaderboard": (real / "benchmark.leaderboard.tsv").is_file(), "report": any((real / n).is_file() for n in ("benchmark.report.html", "metagenomics.report.html")),
                               "tool_status": tool_status_counts(real)}
     else:
         out.update({"files": 1, "dirs": 0, "bytes": st.st_size, "capped": False})

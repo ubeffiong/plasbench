@@ -24,17 +24,10 @@ holdout validation when enough are available.
 
 ## Metagenomics
 
-Metagenomics is an executable **separate graph/bin scoring track**. It accepts
-a declared community manifest and normalized, provenance-preserving tool-bin
-tables; it does not run the isolate stages, reuse isolate reference labels, or
-pool ranks with isolate leaderboards. See `docs/METAGENOMICS.md`.
-
-Use `plasbench metagenomics validate` before any tool run, then
-`plasbench metagenomics score` once adapter outputs are available. Synthetic
-and mock communities are eligible only for their own labelled results; a
-verified community cohort is still required before making public operational
-claims. Host assignment requires independent evidence and is never inferred
-from a candidate bin.
+A **separate, experimental track**. It does not run the isolate stages, reuse isolate reference labels or pool ranks with isolate leaderboards. It scores your
+tool tables or runs its own workflow (`plasbench run --mode meta`). Scenario strata in its report: plasmid length, abundance, copy number, community complexity,
+phage burden, contamination and source environment. Synthetic and mock communities are summarised only within their own truth status; a verified community cohort
+is still required before any operational claim. See [METAGENOMICS.md](METAGENOMICS.md).
 
 ## Strict Reference Metrics
 

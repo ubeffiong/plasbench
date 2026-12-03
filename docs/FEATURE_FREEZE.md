@@ -37,3 +37,8 @@ evaluation.
 ## Exceptions
 
 Add a dated line here naming who approved it and why.
+
+* **2026-12-03 — metagenomic track only — approved by UbEffiong.** A review found the track's report script did not parse, bundled sheets could not be scored, some
+  inputs gave wrong scores, and it had no statistics, no plasmid-positive truth and no workflow. The exception covers new metrics, tool integrations, command line,
+  window and assistant changes **for the metagenomic track**. It does not cover the isolate track: isolate scores, ranks and `scores.tsv` do not change, and the
+  track stays labelled experimental until its own evidence exists.

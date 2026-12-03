@@ -235,7 +235,7 @@ def run_needs_download(argv, env=None, root=None, data_dir=None, reads_present=N
         return False
     mode = _flag(argv, "-m", "--mode")
     if mode in ("metagenomics", "meta", "beta"):
-        return False
+        return _flag(argv, "-c", "--cohort") == "bmock12"    # the one metagenomic input that is downloaded
     stages = [a for a in argv[1:] if a.isdigit() and len(a) == 1]
     if stages and "1" not in stages:
         return False

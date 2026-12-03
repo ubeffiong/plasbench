@@ -43,3 +43,16 @@ Generated pages are rebuilt with `build_implementation_catalogue.py`, `build_gui
 `plasbench/data/ui.html`, `plasbench/webui.py`, `python/build_html_report.py` and `plasbench/cli.py` exceed 2,000 lines;
 `scripts/04_run_tools.sh` repeats one block per built-in tool. Splitting them is open work, to be done without changing
 behaviour and after the validation release.
+
+## The metagenomic track
+
+| Piece | File |
+|---|---|
+| Command line (`meta` actions, `run --mode meta`) | `plasbench/cli_meta.py` |
+| Workflow stages (reuses `scripts/lib.sh` locking, heartbeats and run events) | `scripts/meta/meta_run.sh`, `python/meta_workflow.py` |
+| Schemas and declared standards | `python/meta_common.py`, `config/metagenomic_standards.tsv` |
+| Metrics, statistics, report | `python/meta_score.py`, `python/meta_stats.py`, `python/meta_report.py` |
+| Truth building and simulation | `python/meta_truth.py` |
+| Native output to bins tables | `adapters/adapt_meta_*.sh`, `python/meta_adapters.py`, `python/meta_baselines.py` |
+| Sheets, Bioboxes, comparison | `python/meta_formats.py` |
+| Entry point of the scorer | `python/metagenomics.py` |

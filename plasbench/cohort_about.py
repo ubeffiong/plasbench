@@ -104,7 +104,7 @@ def next_steps(name: str, kind: str) -> list:
         return [f"plasbench cohorts info {name}", f"plasbench cohort-summary --cohort {name}", f"plasbench run --cohort {name} --max-isolates 5",
                 f"plasbench run --cohort {name} --independent-truth-only --max-isolates 40", f"plasbench validate-cohort --samples cohorts/{name}.tsv"]
     if kind == "metagenomic":
-        return [f"plasbench cohorts info {name}", f"plasbench run --mode metagenomics --cohort {name}"]
+        return [f"plasbench cohorts info {name}", f"plasbench meta validate -s cohorts/{name}.tsv", "plasbench run --mode meta --cohort bmock12 -p predictions_meta"]
     return [f"plasbench cohorts info {name}"]
 
 

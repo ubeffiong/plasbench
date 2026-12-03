@@ -2050,7 +2050,7 @@ function sessCard(s) {
   if (s.group === "ongoing") acts.push(`<button class="btn sec sm" data-sa="log">${icon("list")}Follow progress</button>`, s.state === "running" ? `<button class="btn danger sm" data-sa="cancel" title="Cancel keeps the finished work; Resume is then offered under Needs attention">Cancel</button>` : "");
   if (s.group === "attention") acts.push(s.resumable ? `<button class="btn sm" data-sa="resume">${icon("play")}Resume</button>` : (s.resumed_by ? `<span class="mut small">Resumed in a newer run</span>` : ""),
     `<button class="btn sec sm" data-sa="log">${icon("list")}Log</button>`, `<button class="btn ghost sm" data-sa="remove">Remove</button>`);
-  if (s.group === "completed") acts.push(s.run_index != null && run && run.report ? `<a class="btn sm" href="/view/${s.run_index}/benchmark.report.html" title="Open the report in a tab">${icon("chart")}Open report</a>` : `<span class="mut small">${s.argv[0] === "demo" || s.argv[0] === "run" ? "Report not found in the results folder" : ""}</span>`,
+  if (s.group === "completed") acts.push(s.run_index != null && run && run.report ? `<a class="btn sm" href="/view/${s.run_index}/${run.report_file || "benchmark.report.html"}" title="Open the report in a tab">${icon("chart")}Open report</a>` : `<span class="mut small">${s.argv[0] === "demo" || s.argv[0] === "run" ? "Report not found in the results folder" : ""}</span>`,
     `<button class="btn sec sm" data-sa="log">${icon("list")}Log</button>`, s.argv[0] === "run" || s.argv[0] === "demo" ? `<button class="btn ghost sm" data-sa="rerun">${icon("refresh")}Run again</button>` : "");
   if (s.results) acts.push(`<button class="btn ghost sm" data-sa="folder" title="${esc(s.results)}">${icon("folder")}Folder</button>`);
   acts.push(`<button class="btn ghost sm" data-sa="details">${open ? "Hide run info" : "Run info"}</button>`);
@@ -2461,9 +2461,16 @@ const RX_WARN = /\bWARN(?:ING)?\b|\bwarning:|\bDeprecat|\bcancell?ed\b|\binterru
 // An explicit tag decides first: PlasBench writes "WARNING: SPAdes failed ..." for a recorded, tolerated failure,
 // which is a warning (yellow), and "ERROR: ..." for what stops a run (red).
 const RX_TAG_ERR = /\bERROR:|^\s*\[[^\]]*\]\s*ERROR\b/, RX_TAG_WARN = /\bWARNING:|^\s*\[[^\]]*\]\s*WARNING\b/;
+// A zero count is good news, not a problem: "0 failed", "0 error(s)", "0 warning(s)". It is taken out before the line is judged; a line whose only
+// "problem words" were zero counts is a success. A results table or its italic note (Markdown printed by the report stage) mentions failures without
+// reporting one, so it is left plain.
+const RX_ZERO = /(^|[^\d.])0\s+(?:(?:error|warning|failure)(?:\(s\)|s)?(?![\w-])|failed(?:\s+recommendations?)?\b)/gi;
+const RX_MARKDOWN = /^(?:\[[\d :T-]+\]\s*)?(?:\|.*\||_[^_].*_)\s*$/;
 function lineLevel(l) {
-  return RX_OK.test(l) ? "ok" : RX_TAG_ERR.test(l) ? "err" : RX_TAG_WARN.test(l) ? "warn"
-    : RX_ERR.test(l) ? "err" : RX_WARN.test(l) ? "warn" : "";
+  if (RX_MARKDOWN.test(l)) return "";
+  const rest = l.replace(RX_ZERO, "$1");
+  return RX_OK.test(l) ? "ok" : RX_TAG_ERR.test(rest) ? "err" : RX_TAG_WARN.test(rest) ? "warn"
+    : RX_ERR.test(rest) ? "err" : RX_WARN.test(rest) ? "warn" : rest !== l ? "ok" : "";
 }
 /* ---- termcolor: begin ----
    How the console shows command output (Job output, Terminal, Session log and .log files opened in the window). Read by test/test_terminal_colour.py, which runs it under node.
@@ -5185,15 +5192,14 @@ function renderWizard() {
       ${[["demo","Offline demo","Six synthetic isolates. No downloads, about a minute; confirms everything works."],
          ["cohort","A bundled cohort","Public, NCBI-linked isolates with complete references. Downloads reads and assemblies."],
          ["sheet","My own sample sheet","A sheet you prepared, or one built on the Your own isolates page."],
-         ["meta","Metagenomics track","Score normalized community outputs (separate track)."]].map(([k, t, d]) =>
+         ["meta","Metagenomics track","Communities: score your own tables, or run tools from reads (experimental, separate track)."]].map(([k, t, d]) =>
          `<label class="choice ${W.source === k ? "on" : ""}"><input type="radio" name="wsrc" value="${k}" ${W.source === k ? "checked" : ""}><span><b>${t}</b><span>${d}</span></span></label>`).join("")}</div>
       <div class="card" style="margin-top:16px"><div class="bd" id="wsrcbody">${
         W.source === "demo" ? `<div class="note info">${icon("info", "ico")}<div>The demo runs <code>plasbench demo</code> on synthetic data; press Next to review.</div></div>` :
         W.source === "cohort" ? `<div class="field"><label>Cohort <span class="req">*</span>${wizTip("cohort")}</label><div class="ctl"><select id="wcoh">${chosenLedger ? `<option value="${esc(V.cohort)}" selected>${esc(V.cohort)} — not a cohort sheet</option>` : ""}${cohorts.map(c => `<option value="${esc(c.name)}" ${V.cohort === c.name ? "selected" : ""}>${esc(c.name)} — ${c.rows} isolates${c.locked ? " · locked" : ""}</option>`).join("")}</select></div><div id="wcohabout"></div>${chosenLedger ? `<div class="note bad" style="margin-top:8px">${icon("x", "ico")}<div><b>Not a cohort sheet.</b> ${esc(V.cohort)} is the accession ledger (accessions only, no organism or truth columns): a run on it fails stage 0. Choose a cohort from the list.</div></div>` : ""}</div>` :
         W.source === "sheet" ? `<div class="field"><label>Sample sheet <span class="req">*</span>${wizTip("sample_sheet")}</label><div class="ctl"><input type="text" id="wsheet" value="${esc(V.samples || "")}" placeholder="config/my_isolates.tsv"><button class="btn sec sm" data-browse="wsheet" data-dir="0">Browse</button></div></div>
           <div class="field"><label>Local inputs only${wizTip("local_inputs")}</label><div class="ctl"><label class="switch"><input type="checkbox" id="wlocal" ${V.local_inputs ? "checked" : ""}><span></span></label></div></div>` :
-        `<div class="field"><label>Community sheet</label><div class="ctl"><input type="text" id="wsheet" value="${esc(V.samples || "")}" placeholder="meta_samples.tsv"><button class="btn sec sm" data-browse="wsheet" data-dir="0">Browse</button></div></div>
-         <div class="field"><label>Predictions folder${pageTip("w_predictions")}</label><div class="ctl"><input type="text" id="wpred" value="${esc(V.predictions_dir || "")}" placeholder="predictions_meta"><button class="btn sec sm" data-browse="wpred" data-dir="1">Browse</button></div></div>`}</div></div>
+        wizMetaSource(V)}</div></div>
       ${wizPanelCard()}
       ${W.source === "cohort" || W.source === "sheet" ? `<div class="card" style="margin-top:12px"><div class="hd"><h3>How many isolates</h3><span class="sub">optional</span></div><div class="bd">
         <div class="field"><label for="w_max_isolates">Run only${argTip("run", "max_isolates")}</label><div class="ctl"><input type="number" min="1" step="1" id="w_max_isolates" data-dest="max_isolates" value="${esc(V.max_isolates || "")}" placeholder="all" style="max-width:120px"><span class="mut small">isolates${W.source === "cohort" && cohorts.find(c => c.name === V.cohort) ? ` of ${cohorts.find(c => c.name === V.cohort).rows}` : ""}</span></div>
@@ -5210,7 +5216,8 @@ function renderWizard() {
           <label><input type="radio" name="wloc" value="other" ${(S.wizStudy || {}).where === "other" ? "checked" : ""}> Another folder</label></div>
           ${(S.wizStudy || {}).where === "other" ? `<div class="ctl" style="margin-top:6px"><input type="text" id="wloc_path" value="${esc((S.wizStudy || {}).location || "")}" placeholder="a folder on this computer or a connected drive" aria-label="Study location"><button class="btn sec sm" data-browse="wloc_path" data-dir="1">Choose a folder</button></div><div class="help" id="wloc_check" aria-live="polite"></div>` : ``}</div></div></div>` : ""}`;
   } else if (W.step === 1) {
-    if (W.source === "demo" || W.source === "meta") html = `<div class="note info">${icon("info", "ico")}<div>${W.source === "demo" ? "The demo uses its own five synthetic methods." : "The metagenomics track scores the tools present in the predictions folder."} Press Next.</div></div>`;
+    if (W.source === "meta") html = wizMetaTools(V);
+    else if (W.source === "demo") html = `<div class="note info">${icon("info", "ico")}<div>The demo uses its own five synthetic methods. Press Next.</div></div>`;
     else {
       const tools = byGroup("tools").filter(a => a.kind === "choice");
       const known = Object.fromEntries(S.tools.map(t => [t.tool, t]));
@@ -5228,7 +5235,7 @@ function renderWizard() {
   } else if (W.step === 2) {
     html = W.source === "demo" ? `<div class="note info">${icon("info", "ico")}<div>The demo needs no resources. Press Next.</div></div>` :
       `<div class="note info" style="margin-bottom:14px">${icon("info", "ico")}<div>This computer: <b>${S.info.cpus} CPU threads</b>${S.info.memory_gb ? `, <b>${S.info.memory_gb} GB memory</b>` : ""}. Threads apply per tool; parallel samples × parallel tools × threads should not exceed the CPU count.</div></div>
-       <div class="card" id="wform">${groupedFields(byGroup("resources and assembly"), V, "w", true)}</div>`;
+       <div class="card" id="wform">${groupedFields(W.source === "meta" ? byGroup("resources and assembly").filter(a => ["threads", "memory_gb"].includes(a.dest)) : byGroup("resources and assembly"), V, "w", true)}</div>`;
   } else if (W.step === 3) {
     // Database paths are overrides, not inputs: a run left blank reuses the installed copy, so
     // they sit in a closed "optional" fold with a one-line summary instead of in the main form.
@@ -5242,8 +5249,7 @@ function renderWizard() {
     const E = S.wizEnv = S.wizEnv || {};
     const ef = (id, label, tip, ctl, help) => `<div class="field"><label for="we_${id}">${label}${wizTip(tip)}</label><div class="ctl">${ctl}</div></div>`;
     const num = (id, ph, step) => `<input type="number" min="0" step="${step || "any"}" id="we_${id}" data-wenv="${id}" value="${esc(E[id] ?? "")}" placeholder="${esc(ph)}" style="max-width:140px">`;
-    const reportCard = W.source === "meta" ? `<div class="note info" style="margin-bottom:16px">${icon("info", "ico")}<div>The metagenomics track does not open a report by itself (the command opens reports of isolate runs only). The run still never stops to ask a question.</div></div>`
-      : `<div class="card" style="margin-bottom:16px"><div class="hd"><h3>When the run finishes</h3></div><div class="bd"><div class="field"><label for="wopen">Open the report in my browser when the run finishes${wizTip("open_report_run")}${wizTip("no_report_prompt")}</label><div class="ctl"><label class="switch"><input type="checkbox" id="wopen" ${V.open_report ? "checked" : ""}><span></span></label></div>
+    const reportCard = `<div class="card" style="margin-bottom:16px"><div class="hd"><h3>When the run finishes</h3></div><div class="bd"><div class="field"><label for="wopen">Open the report in my browser when the run finishes${wizTip("open_report_run")}${wizTip("no_report_prompt")}</label><div class="ctl"><label class="switch"><input type="checkbox" id="wopen" ${V.open_report ? "checked" : ""}><span></span></label></div>
         </div></div></div>`;
     const cleanCard = W.source === "meta" ? "" : `<div class="card" style="margin-bottom:16px"><div class="hd"><h3>Disk space</h3></div><div class="bd"><div class="field"><label for="wcleanup">Free disk space after the run</label><div class="ctl"><select id="wcleanup"><option value="">No: keep everything</option>${[["minimal", "Minimal: download leftovers and tool work folders"], ["reads", "Reads: also the downloaded and trimmed reads"], ["aggressive", "Aggressive: also assembler work folders and old logs"]].map(([k, t]) => `<option value="${esc(k)}" ${V.cleanup === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div></div><div class="small mut">Only after the whole run succeeds, and only for isolates whose results are complete. Predictions, scores, truth and contigs are never deleted. See the Storage page.</div></div></div>`;
     const dlCard = W.source === "cohort" || W.source === "sheet" ? `<details class="fgroup" style="margin-bottom:16px" ${Object.values(E).some(v => v !== "" && v != null && v !== false) ? "open" : ""}><summary>Downloads and reliability <span class="n">— optional; sent with this run only</span>${pageTip("w_env")}</summary><div class="fb">
@@ -5269,6 +5275,7 @@ function renderWizard() {
         ${D.mode === "custom" ? `<div class="ctl" style="margin:0 0 6px 28px"><input type="text" id="wd_path" value="${esc(D.path || "")}" placeholder="a folder with room for the reads" aria-label="Folder for downloaded data"><button class="btn sec sm" data-browse="wd_path" data-dir="1">Choose a folder</button></div><div class="small" id="wd_check" aria-live="polite" style="margin-left:28px"></div>` : ""}
       </div></div>` : "";
     html = W.source === "demo" ? `<div class="card"><div class="bd">${fieldHTML(command("demo").args.find(a => a.dest === "open_report"), V, "w")}</div></div>` :
+      W.source === "meta" ? reportCard + wizMetaStages(V, run) :
       reportCard + dataCard + cleanCard + dlCard + `<div class="card"><div class="hd"><h3>Stages ${wizTip("stages")}</h3><span class="sub">leave all off to run the whole pipeline</span></div><div class="bd"><div class="chips" id="wstages">${
         [["0","Check"],["1","Download"],["2","Truth"],["3","Assemble"],["4","Run tools"],["5","Score"],["6","Aggregate & report"],["7","Long-read tools"]].map(([s, l]) =>
         `<button type="button" class="chip ${(V.stages || []).includes(s) ? "on" : ""}" data-stage="${s}">${s} · ${l}</button>`).join("")}</div></div></div>
@@ -5386,15 +5393,71 @@ async function loadBatchesPanel() {
   $("#bpAll").onclick = () => startJob([...wizArgv(), "--all-batches"], "Run all batches");
   $("#bpCons").onclick = () => startJob(["batches", "consolidate", "--study", info.study, "--no-report-prompt"], "Consolidate batches");
 }
+/* ---- Metagenomics in the wizard -------------------------------------------------------------------- */
+const META_TOOLS = [["genomad", "geNomad", "contig classifier"], ["genomad_contigs", "geNomad contigs", "baseline: each plasmid-called contig is a bin"],
+  ["metaplasmidspades", "metaplasmidSPAdes", "plasmid assembly from short reads"], ["scapp", "SCAPP", "circular paths from the assembly graph"],
+  ["metabat2_genomad", "MetaBAT2 + geNomad", "binning, then classification"], ["flye_circular", "Flye circles + geNomad", "long reads only"],
+  ["plasmaag", "PlasMAAG (import)", "reads an external PlasMAAG cluster table · not yet run on real data"]];
+const META_STAGES = [["0", "Check"], ["3", "Assemble"], ["2", "Build truth"], ["4", "Run tools"], ["5", "Score"], ["6", "Report"]];
+const wizMetaCohorts = () => S.cohorts.filter(c => c.metagenomic && !c.name.includes(".example"));
+function wizMetaSource(V) {
+  const chosen = V.meta_cohort || "";
+  return `<div class="note info" style="margin-bottom:10px">${icon("info", "ico")}<div>Experimental and separate from isolate benchmarking: no host linkage and no overall winner. Guide: docs/METAGENOMICS.md.</div></div>
+    <div class="field"><label for="wmcohort">Communities</label><div class="ctl"><select id="wmcohort"><option value="">my own community sheet</option><option value="bmock12" ${chosen === "bmock12" ? "selected" : ""}>bmock12 (physical mock, downloaded; chromosome-only truth)</option>${wizMetaCohorts().map(c => `<option value="${esc(c.name)}" ${chosen === c.name ? "selected" : ""}>${esc(c.name)} — ${c.rows} samples</option>`).join("")}</select></div></div>
+    ${chosen ? "" : `<div class="field"><label>Community sheet <span class="req">*</span></label><div class="ctl"><input type="text" id="wsheet" value="${esc(V.samples || "")}" placeholder="meta_samples.tsv"><button class="btn sec sm" data-browse="wsheet" data-dir="0">Browse</button><button class="btn sec sm" type="button" id="wmcheck">Check sheet</button></div></div>
+    <details class="fgroup"><summary>No sheet yet: make one from a folder of paired reads</summary><div class="fb">
+      <div class="field"><label>Reads folder</label><div class="ctl"><input type="text" id="wmreads" value="${esc(V.meta_reads || "")}" placeholder="a folder with sample_R1/_R2 files"><button class="btn sec sm" data-browse="wmreads" data-dir="1">Browse</button></div></div>
+      <div class="field"><label>New sheet name</label><div class="ctl"><input type="text" id="wmout" value="${esc(V.meta_out || "meta_samples.tsv")}"><button class="btn sec sm" type="button" id="wmmake">Make the sheet</button></div></div></div></details>`}
+    <div class="field"><label>Predictions folder${pageTip("w_predictions")}</label><div class="ctl"><input type="text" id="wpred" value="${esc(V.predictions_dir || "")}" placeholder="optional when tools are run"><button class="btn sec sm" data-browse="wpred" data-dir="1">Browse</button></div></div>`;
+}
+function wizMetaTools(V) {
+  const on = new Set(V.meta_tools || []);
+  return `<div class="card"><div class="hd"><h3>Tools to run</h3><span class="sub">leave all off to score only your predictions folder</span></div><div class="bd"><div class="toggles">${META_TOOLS.map(([k, name, what]) =>
+    `<div class="tog"><div class="tx"><b>${esc(name)}</b><span>${esc(what)}</span></div><label class="switch"><input type="checkbox" data-wmtool="${k}" ${on.has(k) ? "checked" : ""}><span></span></label></div>`).join("")}</div>
+    <div class="field" style="margin-top:12px"><label for="wmasm">Short-read assembler</label><div class="ctl"><select id="wmasm"><option value="">metaSPAdes (default)</option><option value="megahit" ${V.meta_assembler === "megahit" ? "selected" : ""}>MEGAHIT (less memory; SCAPP needs metaSPAdes)</option></select></div></div>
+    <div class="small mut">Install with <code>plasbench install-tools metagenomics</code>. Which adapters have run on real data: docs/METAGENOMICS.md.</div></div></div>`;
+}
+function wizMetaStages(V, run) {
+  const dests = ["genomad_db", "force_rerun_tools", "results_dir", "log_dir"];
+  return `<div class="card"><div class="hd"><h3>Stages</h3><span class="sub">leave all off: check, assemble, build truth, run tools, score</span></div><div class="bd"><div class="chips">${META_STAGES.map(([s, label]) =>
+      `<button type="button" class="chip ${(V.meta_stages || []).includes(s) ? "on" : ""}" data-mstage="${s}">${s} · ${esc(label)}</button>`).join("")}</div></div></div>
+    <div class="card" style="margin-top:16px" id="wform">${groupedFields(run.args.filter(a => dests.includes(a.dest)), V, "w", true)}</div>`;
+}
+function wizMetaArgv(V, vals) {
+  const keep = ["study", "study_location", "results_dir", "log_dir", "threads", "memory_gb", "genomad_db", "force_rerun_tools", "open_report", "no_report_prompt"];
+  const clean = {mode: "metagenomics"};
+  keep.forEach(d => { if (vals[d] !== undefined) clean[d] = vals[d]; });
+  const SW = S.wizStudy || {};
+  if (SW.where === "other" && SW.location) clean.study_location = SW.location;
+  if (V.meta_cohort) clean.cohort = V.meta_cohort; else if (V.samples) clean.samples = V.samples;
+  if (V.predictions_dir) clean.predictions_dir = V.predictions_dir;
+  if ((V.meta_stages || []).length) clean.stages = V.meta_stages;
+  const argv = buildArgv(wizRun(), clean, ["run"]);
+  if ((V.meta_assembler || "")) argv.push("--meta-assembler", V.meta_assembler);
+  if ((V.meta_tools || []).length) argv.push("--meta-tools", ...V.meta_tools);
+  return argv;
+}
+function wizMetaBind(V) {
+  if ($("#wmcohort")) $("#wmcohort").onchange = e => { V.meta_cohort = e.target.value; renderWizard(); };
+  if ($("#wmreads")) $("#wmreads").oninput = e => V.meta_reads = e.target.value.trim();
+  if ($("#wmout")) $("#wmout").oninput = e => V.meta_out = e.target.value.trim();
+  if ($("#wmcheck")) $("#wmcheck").onclick = () => V.samples ? confirmRun(["metagenomics", "validate", "-s", V.samples], "Check the community sheet") : toast("Give the community sheet first", "bad");
+  if ($("#wmmake")) $("#wmmake").onclick = () => { const out = V.meta_out || "meta_samples.tsv";
+    if (!V.meta_reads) return toast("Give the reads folder first", "bad");
+    V.samples = out; confirmRun(["metagenomics", "init-sheet", "--reads-dir", V.meta_reads, "--out", out], "Make a community sheet"); };
+  $$("[data-wmtool]").forEach(c => c.onchange = () => { const s = new Set(V.meta_tools || []); c.checked ? s.add(c.dataset.wmtool) : s.delete(c.dataset.wmtool); V.meta_tools = [...s]; });
+  if ($("#wmasm")) $("#wmasm").onchange = e => V.meta_assembler = e.target.value;
+  $$("[data-mstage]").forEach(b => b.onclick = () => { const s = new Set(V.meta_stages || []); s.has(b.dataset.mstage) ? s.delete(b.dataset.mstage) : s.add(b.dataset.mstage); V.meta_stages = [...s].sort(); b.classList.toggle("on"); });
+}
 function wizArgv() {
   const W = S.wiz, V = W.values;
   if (W.source === "demo") return ["demo", "--no-report-prompt", ...(V.open_report ? ["--open-report"] : [])];
   const vals = {...V};
   if (W.source === "cohort") { delete vals.samples; } else { delete vals.cohort; }
-  if (W.source === "meta") vals.mode = "metagenomics";
   if (W.source === "meta") WIZ_FILTER_DESTS.forEach(d => delete vals[d]);
   vals.no_report_prompt = true;
-  vals.open_report = W.source !== "meta" && !!V.open_report;
+  vals.open_report = !!V.open_report;
+  if (W.source === "meta") return wizMetaArgv(V, vals);
   const D = S.wizData || {mode: "shared"}, SW = S.wizStudy || {};
   delete vals.data_dir; delete vals.keep_data_in_study; delete vals.study_location;
   if (W.source !== "meta") { if (D.mode === "custom" && D.path) vals.data_dir = D.path; if (D.mode === "study") vals.keep_data_in_study = true; }
@@ -5429,12 +5492,12 @@ function wizSummary() {
   const W = S.wiz, V = W.values;
   const src = {demo:"Offline demo", cohort:`Cohort ${V.cohort || "(choose)"}`, sheet:`Sheet ${V.samples || "(choose)"}`, meta:"Metagenomics track"}[W.source];
   const on = Object.entries(V).filter(([k, v]) => v === "on").map(([k]) => k), off = Object.entries(V).filter(([k, v]) => v === "off").map(([k]) => k);
-  return [["Isolates", src + (V.max_isolates ? ` (${V.max_isolates} only, ${V.isolate_order === "file" ? "the first rows" : "balanced"})` : "")], ["Filters", wizFilterText()], ["Study folder", W.source === "demo" ? "results_demo (the demo's own folder)" : (S.ws?.path || "") + (S.info?.sep || "/") + (V.study || wizDefaultStudy())], ["Tools changed for this run", [...on.map(t => "+" + t), ...off.map(t => "−" + t), ...(V.user_tools || []).map(u => "+" + u + " (yours)")].join(", ") || "defaults"],
+  return [["Isolates", src + (V.max_isolates ? ` (${V.max_isolates} only, ${V.isolate_order === "file" ? "the first rows" : "balanced"})` : "")], ["Filters", wizFilterText()], ["Study folder", W.source === "demo" ? "results_demo (the demo's own folder)" : (S.ws?.path || "") + (S.info?.sep || "/") + (V.study || wizDefaultStudy())], ["Tools changed for this run", W.source === "meta" ? ((V.meta_tools || []).join(", ") || "none: scores your predictions folder") : [...on.map(t => "+" + t), ...off.map(t => "−" + t), ...(V.user_tools || []).map(u => "+" + u + " (yours)")].join(", ") || "defaults"],
           ["Threads per tool", V.threads || "default"], ["Results folder", V.results_dir || "default (results/)"], ["Stages", (V.stages || []).join(" ") || "all"], ["Assembler", V.assembler || "default"],
           ["Downloaded data", W.source === "meta" ? "not used by the metagenomics track" : ({shared: "shared folder (default)", study: "inside the study folder (git-ignored)", custom: (S.wizData || {}).path || "another folder (choose one)"})[(S.wizData || {mode: "shared"}).mode]],
           ["Benchmark panel", wizPanels().find(p => p.path === V.panel_manifest)?.panel_id || "none"],
           ["Study location", (S.wizStudy || {}).where === "other" ? ((S.wizStudy || {}).location || "another folder (choose one)") : "the workspace"],
-          ["Open report when done", W.source === "demo" ? (V.open_report ? "yes" : "no") : W.source === "meta" ? "not for the metagenomics track" : V.open_report ? "yes" : "no"],
+          ["Open report when done", V.open_report ? "yes" : "no"],
           ["Downloads and reliability", Object.entries(wizEnv()).map(([k, v]) => `${k}=${v}`).join(", ") || "defaults"]];
 }
 function bindWizard() {
@@ -5445,6 +5508,7 @@ function bindWizard() {
   if ($("#wsheet")) $("#wsheet").oninput = e => { V.samples = e.target.value; if ($("#wstudy")) { $("#wstudy").placeholder = wizDefaultStudy(); $("#wstudyhelp").textContent = studyWhere(); } };
   if ($("#wstudy")) $("#wstudy").oninput = e => { V.study = e.target.value.trim(); $("#wstudyhelp").textContent = studyWhere(); };
   if ($("#wpred")) $("#wpred").oninput = e => V.predictions_dir = e.target.value;
+  wizMetaBind(V);
   if ($("#wlocal")) $("#wlocal").onchange = e => V.local_inputs = e.target.checked;
   if ($("#wopen")) $("#wopen").onchange = e => V.open_report = e.target.checked;
   if ($("#wcleanup")) $("#wcleanup").onchange = e => { if (e.target.value) V.cleanup = e.target.value; else delete V.cleanup; };
@@ -5745,7 +5809,7 @@ async function loadCohorts() {
   $("#s_cohorts").textContent = `${cs.filter(c => !c.metagenomic).length} isolate · ${cs.filter(c => c.metagenomic).length} metagenomic`;
   $("#cohtb").innerHTML = cs.map(c => `<tr data-coh="${esc(c.name)}"${S.coh === c.name ? ' class="sel"' : ""}><td><a href="javascript:void 0" onclick="cohortInfo(${jsq(c.name)})"><b>${esc(c.name)}</b></a><div class="mut small">${esc(c.path)}</div></td><td>${c.rows}</td>
     <td>${c.locked ? `<span class="tag ok">${icon("check")}locked</span>` : `<span class="tag">unlocked</span>`}</td><td>${c.ledger ? `<span class="tag warn" title="Accession ledger: accessions only, not a benchmark sheet">ledger</span>` : c.metagenomic ? "metagenomic" : "isolate"}</td>
-    <td style="text-align:right;white-space:nowrap"><button class="btn sec sm" onclick="cohortInfo(${jsq(c.name)})">${icon("info")}Details</button> ${c.selection ? `<button class="btn sec sm" onclick="selectionReport(${jsq(c.name)})">Selection report</button> ` : ""}${c.metagenomic ? "" : `<button class="btn sec sm" data-run="${dattr(["validate-cohort", "--samples", c.path])}" data-label="Validate ${esc(c.name)}">Validate</button>
+    <td style="text-align:right;white-space:nowrap"><button class="btn sec sm" onclick="cohortInfo(${jsq(c.name)})">${icon("info")}Details</button> ${c.selection ? `<button class="btn sec sm" onclick="selectionReport(${jsq(c.name)})">Selection report</button> ` : ""}${c.metagenomic ? (c.name.includes(".example") ? "" : `<button class="btn sec sm" data-run="${dattr(["metagenomics", "validate", "-s", c.path])}" data-label="Validate ${esc(c.name)}">Validate</button>`) : c.ledger ? "" : `<button class="btn sec sm" data-run="${dattr(["validate-cohort", "--samples", c.path])}" data-label="Validate ${esc(c.name)}">Validate</button>
       ${c.ledger ? "" : `<button class="btn sec sm" onclick="benchCohort(${jsq(c.name)})">${icon("play")}Benchmark</button>`}`}</td></tr>`).join("");
 }
 /* ---- Submit results (plasbench/submission_api.py): panel -> bundle -> verdict with fixes -> package -> publication preview. Publishing is an ordinary job. ---- */
@@ -8327,10 +8391,10 @@ window.benchCohort = name => { S.wiz = {step: 1, source: "cohort", values: {coho
 function runRow(r, i) {
   const idx = S.runs.indexOf(r);
   return `<div class="run"><div><h4>${esc(r.name)} ${r.failed ? `<span class="tag bad">${r.failed} failed run${r.failed > 1 ? "s" : ""}</span>` : ""}</h4>
-    <div class="meta"><span>${icon("folder")} ${esc(r.path)}</span><span>${fmtTime(r.modified)}</span><span>${r.samples} isolates</span><span>${r.tools} tools</span></div>
+    <div class="meta"><span>${icon("folder")} ${esc(r.path)}</span><span>${fmtTime(r.modified)}</span><span>${r.samples} ${r.kind === "metagenomic" ? "communities (metagenomic)" : "isolates"}</span><span>${r.tools} tools</span></div>
     <div class="leaders">${r.leaders.map(l => `<div class="leader" title="Rank 1 for this task and track (see How to read a rank, above)"><span class="mut">${esc([l.task, l.track.replace("_", " ")].filter(Boolean).join(" · ") || "leader")}</span><b>${esc(l.display || l.tool)}</b><span class="mut">${l.lw ? "lw-F1 " + (+l.lw).toFixed(3) : "F1 " + (+l.f1 || 0).toFixed(3)}</span></div>`).join("")}</div></div>
-    <div class="row wrap" style="justify-content:flex-end;align-content:flex-start">${r.report ? `<a class="btn sec" href="/view/${idx}/benchmark.report.html" title="Open the report in a tab (Ctrl+click: in your browser)">${icon("chart")}Open report</a>` : ""}
-      ${r.pdf ? `<a class="btn sec" href="/view/${idx}/benchmark.report.pdf" target="_blank">PDF</a>` : `<button class="btn sec" data-run="${dattr(["report-pdf", "--results-dir", r.path])}" data-label="Export ${esc(r.name)} to PDF">${icon("down")}Export PDF</button>`}
+    <div class="row wrap" style="justify-content:flex-end;align-content:flex-start">${r.report ? `<a class="btn sec" href="/view/${idx}/${r.report_file || "benchmark.report.html"}" title="Open the report in a tab (Ctrl+click: in your browser)">${icon("chart")}Open report</a>` : ""}
+      ${r.pdf ? `<a class="btn sec" href="/view/${idx}/${(r.report_file || "benchmark.report.html").replace(".html", ".pdf")}" target="_blank">PDF</a>` : `<button class="btn sec" data-run="${dattr(["report-pdf", "--results-dir", r.path])}" data-label="Export ${esc(r.name)} to PDF">${icon("down")}Export PDF</button>`}
       <button class="btn ghost" data-run="${dattr(["report", "--results-dir", r.path, "--no-report-prompt"])}" data-label="Rebuild the report of ${esc(r.name)}">${icon("refresh")}Rebuild</button>
       <button class="btn ghost icon" title="Open the folder in your file manager" aria-label="Open the folder" onclick="reveal(${jsq(r.path)})">${icon("folder")}</button>
       ${r.leaderboard ? `<a class="btn ghost" href="/view/${idx}/benchmark.leaderboard.tsv" download="${esc(r.name)}.leaderboard.tsv" title="Download the leaderboard of this run as a TSV table">${icon("down")}Leaderboard</a>` : ""}
@@ -8340,8 +8404,8 @@ function runRow(r, i) {
 function runBrief(r) {
   const idx = S.runs.indexOf(r), lead = r.leaders.map(l => `${esc(l.display || l.tool)} <span class="mut">(${esc(l.task || "leader")})</span>`).join(", ");
   return `<div class="task" style="cursor:default"><svg class="ico"><use href="#i-chart"/></svg><span class="tx"><b class="mono">${esc(r.name)}</b>
-    <span>${fmtTime(r.modified)} · ${r.samples} isolates · ${r.tools} tools${r.failed ? ` · <span class="bad-t">${r.failed} failed</span>` : ""}</span>
-    ${lead ? `<span style="display:block">Leading: ${lead}</span>` : ""}</span>${r.report ? `<a class="btn ghost sm" href="/view/${idx}/benchmark.report.html" title="Open the report in a tab (Ctrl+click: in your browser)">Open report</a>` : ""}</div>`;
+    <span>${fmtTime(r.modified)} · ${r.samples} ${r.kind === "metagenomic" ? "communities" : "isolates"} · ${r.tools} tools${r.failed ? ` · <span class="bad-t">${r.failed} failed</span>` : ""}</span>
+    ${lead ? `<span style="display:block">Leading: ${lead}</span>` : ""}</span>${r.report ? `<a class="btn ghost sm" href="/view/${idx}/${r.report_file || "benchmark.report.html"}" title="Open the report in a tab (Ctrl+click: in your browser)">Open report</a>` : ""}</div>`;
 }
 /* Open a folder in the file manager. When this computer has none (for example WSL without wslview), show the path with a Copy button instead of an error. */
 window.reveal = async p => {

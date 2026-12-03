@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "plasbench" / "data" / "ai_kb.json.gz"
 SCHEMA = 1
 
-GUIDES = ["README.md", "FAQ.md", "INSTALL.md", "SUPPORT.md", "docs/USER_GUIDE.md", "docs/METHODS.md", "docs/SCIENTIFIC_GUIDE.md", "docs/METAGENOMICS.md",
+GUIDES = ["README.md", "FAQ.md", "INSTALL.md", "SUPPORT.md", "docs/USER_GUIDE.md", "docs/METHODS.md", "docs/SCIENTIFIC_GUIDE.md", "docs/METAGENOMICS.md", "docs/METAGENOMIC_STANDARDS.md", "docs/METAGENOMIC_VALIDATION.md",
           "docs/ADDING_TOOLS.md", "docs/RESOURCE_ADAPTATION.md", "docs/TOOL_INSTALL_AUDIT.md", "docs/publishing/README.md", "docs/INPUT_GUIDE.md", "docs/FINDING_DATA.md",
           "docs/COHORTS.md", "SECURITY.md", "docs/AI_HELP.md", "docs/AI_CAPABILITIES.md", "docs/TROUBLESHOOTING.md", "docs/CLI_PARITY.md", "docs/HPC.md", "docs/OPERATING_RUNS.md", "docs/RESOURCES_AND_PARALLEL.md", "docs/CLI_RECIPES.md",
           "docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md", "docs/SUBMISSION_TROUBLESHOOTING.md", "docs/METRIC_AUDIT.md",

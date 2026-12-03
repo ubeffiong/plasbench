@@ -81,6 +81,8 @@ def kind_of(name: str, columns) -> str:
     from .sheetcheck import is_supporting
     if is_supporting(columns):
         return "supporting"
+    if name.endswith(".accessions"):
+        return "ledger"
     if name.startswith("metagenomics") or "community_id" in columns:
         return "example" if ".example" in name else "metagenomic"
     return "isolate"

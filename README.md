@@ -54,27 +54,14 @@ only short reads. The combined `benchmark.leaderboard.tsv` holds every track's
 table, each ranked within its own track (`analysis_track` column; rank restarts
 per track).
 
-**Metagenomics:** PlasBench also provides a separate graph-aware metagenomic
-score and report workflow for normalized community-bin outputs. It is not an
-extension of an isolate run: it has a dedicated manifest, three-class
-plasmid/chromosome/virus truth contract, global bin matching, and its own
-`metagenomics.report.html`. Start with [the metagenomics guide](docs/METAGENOMICS.md);
-never compare its ranks directly with isolate results or interpret a candidate
-bin as host linkage.
+**Metagenomics (experimental):** a separate track for mixed communities. It can score your own tool tables, or assemble a community from reads, run tools,
+build truth from reference genomes and write its own `metagenomics.report.html`. Its truth, metrics and statistics are its own; it names no overall winner,
+makes no host-linkage claim, and several of its tool adapters have not yet been run on real data. Start with
+[the metagenomics guide](docs/METAGENOMICS.md), [its standards](docs/METAGENOMIC_STANDARDS.md) and
+[what has and has not been validated](docs/METAGENOMIC_VALIDATION.md).
 
-For a small, real physical-community truth control, run
-`plasbench materialize-meta-bmock12 --out-dir "$HOME/.local/share/plasbench/metagenomics/controls"`.
-It downloads and checksum-verifies BMock12's released assembly, graph, and
-contig truth, but intentionally does not download its ~64 Gbp raw-read archive.
-See [the metagenomics guide](docs/METAGENOMICS.md#real-physical-truth-control-bmock12)
-for its strict negative-control interpretation.
-
-The metagenomic route can score three-class probability classifiers
-(plasmid/chromosome/phage) without fabricating bins, and display imported
-mobilome evidence such as AMR, phage, ICE/IME, insertion-sequence, and protein
-annotations. These evidence layers are explicitly non-scoring. The
-[metagenomics guide](docs/METAGENOMICS.md) documents PPR-Meta, PlasmidHunter,
-EBI MAP, plsMD, and experimental Plassembler boundaries.
+A small physical control: `plasbench materialize-meta-bmock12 --out-dir "$HOME/.local/share/plasbench/metagenomics/controls"` downloads and verifies BMock12's
+assembly, graph and gold standard (not its ~64 Gbp of reads). It is chromosome-only truth: it measures false positives, never plasmid recall.
 
 **Start here:** [quick start](docs/QUICKSTART.md) · [what an external review found and what is fixed](docs/REVIEW_STATUS.md) · [architecture](docs/ARCHITECTURE.md) · [settings](docs/SETTINGS.md) · [tool compatibility](docs/COMPATIBILITY.md)
 
@@ -790,7 +777,7 @@ available as `plasbench analysis <name>` (`plasbench analysis --list`). Details:
 
 **Caveats.** The metric is base-level: a plasmid split into many contigs scores the
 same as one assembled whole (bin-level, split and merge metrics are reported
-separately). Metagenomic bins use a different scorer (`python/score_bins.py`); see the
+separately). Metagenomic communities use a different scorer (`python/metagenomics.py`); see the
 [metagenomics guide](docs/METAGENOMICS.md).
 
 For each isolate the pipeline:
@@ -2673,11 +2660,9 @@ plasbench materialize-meta-bmock12 \
 
 ##### Metagenomic preparation: full laboratory flow
 
-Follow these steps in order for every new metagenomic project. Unlike the
-isolate route, PlasBench does **not** silently assemble a community or choose a
-metagenomic recovery method for you: assembly, co-assembly, host depletion, and
-tool choice materially change the scientific question. PlasBench records those
-choices and scores the normalized outputs you provide.
+Follow these steps in order for every new project. PlasBench can assemble and run tools for you (`plasbench run --mode meta --meta-tools ...`, see
+[the guide](docs/METAGENOMICS.md#the-workflow)), or score tables you made yourself. Assembly, co-assembly, host depletion and tool choice change the
+scientific question: record them. The steps below are the route for your own tool runs.
 
 **Step 1 - decide which result you need.** Choose one route before copying any
 files. Do not switch routes after tools have run.
@@ -2907,8 +2892,8 @@ ones you'll actually reach for most often; every command has more than shown her
 
 | Command | What it does | Common options |
 |---|---|---|
-| `run` | Run the full isolate benchmark, selected stages, or the separate metagenomic score/report shortcut. | *`-c`/`--cohort`*, *`-s`/`--samples`*, *`-t`/`--threads`*, *`-o`/`--results-dir`*, `--decision-profile`, `-m meta`, `-p predictions_meta`, `--write-script`, one on/off flag per isolate tool (e.g. `--platon off`) |
-| `metagenomics` / `meta` / `beta` | Validate, score, or report community bin recovery and three-class classifier outputs. Never mixes with isolate scores. | `validate`/`score`/`report`, *`-s`/`--manifest`*, `-p`/`--predictions-dir`, `-o`/`--results-dir`, `--release-ready` |
+| `run` | Run the full isolate benchmark, selected stages, or the separate metagenomic workflow. | *`-c`/`--cohort`*, *`-s`/`--samples`*, *`-t`/`--threads`*, *`-o`/`--results-dir`*, `--decision-profile`, `-m meta`, `--meta-tools`, `--meta-assembler`, `-p predictions_meta`, `--write-script`, one on/off flag per isolate tool (e.g. `--platon off`) |
+| `metagenomics` / `meta` / `beta` | The separate, experimental community track: sheets, truth, simulation, scoring, reports and format conversion. Never mixes with isolate scores. | `validate`, `score`, `report`, `init-sheet`, `simulate`, `build-truth`, `compare`, `tools`, `hpc-script` and more: `plasbench meta --help` |
 | `materialize-meta-bmock12` | Download, checksum-verify, and convert BMock12's released real physical-community graph/assembly/truth artifacts into a scoreable manifest. Does not download raw reads. | *`--out-dir`*, `--source-manifest`, `--retries` |
 | `audit-meta-cohort` | Check community regimes, study balance, and reference-cluster leakage before release. | `--manifest`, `--out`, `--release-ready` |
 | `design-meta-synthetic` | Write a deterministic, container-pinned community simulation design without pretending it has generated reads. | `--members`, `--out-dir`, `--seed`, simulator/image/digest identity |

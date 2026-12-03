@@ -331,6 +331,13 @@ From `config/troubleshooting.tsv`; `plasbench troubleshoot TEXT` searches it and
 | Empty prediction scored F1 = 0 | check results/score_failures.tsv and the adapter output header | fix the adapter output columns then plasbench run --study NAME --force-rerun-tools |
 | The metadata filters match no isolate | plasbench cohort-summary --cohort public-v4 | loosen the dates or names, keep rows with blank metadata with --include-missing, or fill them first: plasbench enrich-sheet --samples my.tsv |
 | --local-inputs: files are missing on the compute node | plasbench hpc doctor --compute --cohort public-v1 | on a node with internet: plasbench hpc prestage --cohort public-v1 ; your own files: plasbench scan-isolates /data/isolates |
+| Metagenomic assembly failed | plasbench logs --study NAME | plasbench run --mode meta -s meta_samples.tsv --meta-tools genomad --meta-assembler megahit |
+| Metagenomic predictions use other contig names than the assembly | plasbench meta validate -s meta_samples.tsv | Run the tool on the same assembly the truth was built for, then score again |
+| A metagenomic tool or the geNomad database is not installed | plasbench run 0 --mode meta -s meta_samples.tsv --meta-tools genomad | plasbench install-tools metagenomics ; bash env/download_genomad_db.sh |
+| Metagenomic prediction files are missing or misnamed | plasbench meta validate -s meta_samples.tsv | Name them <predictions>/<tool>/<community>.bins.tsv or .classification.tsv |
+| One metagenomic tool failed; the others continued | plasbench status --study NAME | Read the named log, fix the cause and run the same command again |
+| Metagenomic truth is missing or incomplete | plasbench meta validate -s meta_samples.tsv | plasbench meta build-truth --assembly assembly.fasta --replicons replicons.tsv --out truth_contigs.tsv |
+| The references do not match the community assembly | plasbench meta build-truth --help | Give the replicon table of the genomes behind this assembly |
 | No MultiQC report | plasbench support-tools show multiqc | plasbench install-tools multiqc ; plasbench settings set MULTIQC_REPORT=on ; then plasbench report --study NAME |
 | A compute node has no internet | plasbench net ; plasbench hpc doctor | download on the login node (plasbench hpc prestage --cohort public-v1), then run with --local-inputs and PLASBENCH_OFFLINE=1 |
 | Another node holds the results folder | plasbench status --study NAME | check the scheduler (squeue, qstat) and stop that job there; a dead job's lock is taken over once its heartbeat is older than PLASBENCH_LOCK_STALE_SECONDS; use one study per task |

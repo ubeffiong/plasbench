@@ -48,18 +48,20 @@ must be documented in adapter provenance, never inferred from another class.
 
 ## Integration status
 
-| Candidate | Intended role | Status | Installation policy |
-|---|---|---|---|
-| metaSPAdes | graph producer and baseline | supported runtime | `plasbench install-tools metagenomics` installs SPAdes; normalization is explicit. |
-| geNomad plus transparent binner | classification baseline | supported runtime | `plasbench install-tools metagenomics` installs geNomad; binning remains an explicit, versioned adapter decision. |
-| SCAPP | graph/path deconvolution | planned adapter | Do not auto-install until its command, output contract, and pinned runtime have a smoke test. |
-| metaplasmidSPAdes | graph/path deconvolution | planned adapter | Do not reuse isolate plasmidSPAdes output as a metagenomic bin without this contract. |
-| PlasMAAG | graph-aware multi-sample recovery | planned adapter | Do not auto-install until the selected upstream input mode and output version are pinned and tested. |
-| PPR-Meta | three-class contig classifier | planned container adapter | Legacy runtime; normalize raw CSV with `plasbench normalize-meta-classifier`. |
-| PlasmidHunter | plasmid/chromosome classifier | supported importer | Normalize its existing probability TSV; it cannot make phage or bin claims. |
-| EBI MAP | mobilome annotation evidence | supported importer | Use `plasbench import-mobilome-evidence`; annotations never alter truth scores. |
-| plsMD | isolate short-read reconstruction | planned adapter | Require image digest, PLSDB identity, and normalized final FASTA fixture first. |
-| Plassembler meta | mock-community stress test | experimental | Preserve depth, resource allocation, and dataset label; do not generalize to routine metagenomes. |
+| Candidate | Role | Adapter | Run on real software by PlasBench | Install |
+|---|---|---|---|---|
+| metaSPAdes | assembler and graph | built into the workflow | yes (one simulated community) | `plasbench install-tools metagenomics` |
+| geNomad | classifier | `adapt_meta_genomad.sh` | see the guide's adapter status | `plasbench install-tools metagenomics` + database |
+| metaplasmidSPAdes | plasmid assembly | `adapt_meta_metaplasmidspades.sh` | see the guide's adapter status | as metaSPAdes |
+| SCAPP | graph cycles | `adapt_meta_scapp.sh` | yes | yourself |
+| MetaBAT2 + geNomad | binner plus classifier baseline | `meta bin-classifier` | yes | yourself |
+| PlasMAAG | graph-aware multisample binning | `adapt_meta_plasmaag.sh` (import only) | no | yourself |
+| PPR-Meta, PlasmidHunter | classifiers | `plasbench normalize-meta-classifier` | importer only | their own |
+| EBI MAP | mobilome evidence | `plasbench import-mobilome-evidence` | importer only; never alters truth scores | `plasbench install-tools mobilome-map` |
+| plsMD, Plassembler | isolate / mock stress test | none | no | planned |
+
+The current status of each runnable adapter is kept in [the guide](../docs/METAGENOMICS.md#adapter-status). An adapter must never turn a crash into "no
+plasmids found": no output is a failed run, a header-only table is an answer.
 
 “Planned” is deliberately not presented as executable. When a candidate becomes
 supported, it must gain a pinned installer registry entry, native smoke test,

@@ -172,3 +172,8 @@ data/<sample_id>/
     truth.tsv                 PLASMID / CHROMOSOME for each reference sequence
     sequence_report.jsonl     optional NCBI report that replaces truth.tsv
 ```
+
+## Community (metagenomic) reads
+
+Community samples do not go on an isolate sheet. Use `plasbench meta init-sheet --reads-dir FOLDER --out meta_samples.tsv`, which pairs `_R1`/`_R2` (or
+`_1`/`_2`) files, then `plasbench meta validate -s meta_samples.tsv`. Columns are described in [METAGENOMICS.md](METAGENOMICS.md#the-community-sheet).

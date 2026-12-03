@@ -109,7 +109,8 @@ def main():
     ledger = ROOT / "cohorts" / "accepted_accessions.tsv"
     if ledger.is_file():
         check("accepted_accessions is marked ledger", cohorts["accepted_accessions"]["ledger"] is True)
-        check("a real cohort is not", not any(c["ledger"] for n, c in cohorts.items() if n != "accepted_accessions" and not c["metagenomic"]), [n for n, c in cohorts.items() if c["ledger"]])
+        check("a real cohort is not", not any(c["ledger"] for n, c in cohorts.items() if n != "accepted_accessions" and not n.endswith(".accessions") and not c["metagenomic"]), [n for n, c in cohorts.items() if c["ledger"]])
+        check("an accession ledger of a community sheet is a ledger too, not a community sheet", all(c["ledger"] and not c["metagenomic"] for n, c in cohorts.items() if n.endswith(".accessions")))
         check("cohort_info calls it a ledger", cohort_info.info(ROOT, "accepted_accessions")["kind"] == "ledger")
     check("is_ledger: a curated sheet is not one", not cohort_info.is_ledger(["sample_id", "organism", "assembly_accession", "sra_run", "biosample", "source_cohort"]))
 

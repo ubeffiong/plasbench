@@ -28,6 +28,8 @@ EVIDENCE = re.compile(r"error|fail|killed|exception|traceback|not found|denied|n
 STAGE_WORDS = {"0": "set-up and input checks", "1": "download of reads and references", "2": "truth labels from the references", "3": "assembly of the short reads",
                "4": "the plasmid tools", "5": "scoring against the truth", "6": "aggregation, statistics and the report", "7": "long-read reconstruction (optional)",
                "8": "operational reconstruction (optional)", "9": "the final report"}
+META_STAGE_WORDS = {"0": "tool checks (metagenomic)", "3": "assembly of the communities", "2": "contig truth from the reference replicons",
+                    "4": "the metagenomic tools", "5": "scoring and the community report", "6": "rebuilding the community report"}
 CAUSE_ACTIONS = {
     # cause -> [(kind, value, why)]: kind cmd = a plasbench command; setting = KEY=VALUE through the allow-list
     "memory": [("setting", "MAX_PARALLEL_SAMPLES=1", "one isolate at a time needs the least memory"), ("setting", "THREADS=half", "fewer threads also need less memory (SPAdes)")],
@@ -93,16 +95,18 @@ def where(project, study: str = "") -> dict:
     _python(project)
     import run_status
     s = run_status.summarize(folder / "results", folder / "logs", rec.get("data_dir") or configured_data_dir(root))
-    return card_from_summary(s, chosen["name"])
+    meta = (folder / "results" / "meta_tool_status.tsv").is_file() or any(
+        a in ("meta", "metagenomics", "beta") for r in rec.get("runs", []) if isinstance(r, dict) for a in r.get("argv", []))
+    return card_from_summary(s, chosen["name"], META_STAGE_WORDS if meta else STAGE_WORDS)
 
 
-def card_from_summary(s: dict, study: str = "") -> dict:
+def card_from_summary(s: dict, study: str = "", stage_words: dict = None) -> dict:
     state = s.get("state", "no-run")
     words = {"running": "running", "finished": "finished", "stopped": "stopped without recording why (cut off)", "idle": "not running", "no-run": "no run found"}.get(state, state)
     lines = ["Study %s: %s" % (clean(study, 60), words)]
     stage = str(s.get("stage") or "")
     if stage:
-        lines.append("Stage %s: %s" % (stage, STAGE_WORDS.get(stage, "")))
+        lines.append("Stage %s: %s" % (stage, (stage_words or STAGE_WORDS).get(stage, "")))
     if s.get("sample") or s.get("step"):
         lines.append("Now: %s%s%s" % ("isolate " + clean(s.get("sample"), 60) if s.get("sample") else "", ", step " + clean(s.get("step"), 60) if s.get("step") else "",
                                       " (for " + _secs(s["step_seconds"]) + (", typical " + _secs(s["step_typical_seconds"]) if s.get("step_typical_seconds") else "") + ")"

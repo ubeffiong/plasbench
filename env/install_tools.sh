@@ -394,11 +394,9 @@ case "$PROFILE" in
  locked) LOCK="$HERE/environment.lock.yml"; grep -q '^@EXPLICIT$' "$LOCK" || { echo "ERROR: $LOCK is not a Conda @EXPLICIT lock. Regenerate with: bash env/lock_environment.sh" >&2; exit 2; }; mapfile -t LOCKED_PKGS < <(awk '!/^(@|#|$)/ {print}' "$LOCK"); "${CREATE[@]}" "${LOCKED_PKGS[@]}"; exit;;
  core) PKGS=(ncbi-datasets-cli sra-tools fastp minimap2 seqtk unzip);;
  assembly) PKGS=(spades unicycler);;
- # The executable metagenomic scorer consumes graph/bin tables produced by
- # adapters. SPAdes supplies metaSPAdes and geNomad supplies a transparent
- # contig-classification baseline. Graph deconvolution tools with unpinned
- # upstream runtimes are intentionally not claimed as installed here.
- metagenomics) PKGS=(spades genomad);;
+ # The metagenomic workflow (scripts/meta/meta_run.sh): metaSPAdes (and metaplasmidSPAdes) or MEGAHIT assemble, fastp trims, minimap2 builds truth
+ # and projects predicted plasmids, geNomad classifies. SCAPP, MetaBAT2 and PlasMAAG are not installed here (config/metagenomic_tool_installers.tsv).
+ metagenomics) PKGS=(spades genomad minimap2 fastp megahit);;
 # Profiles whose runtime is built from a pinned source checkout (gplas2, plasme, plasgraph2, plasmidec, plasbin_flow, mobilome-map) are installed by the source-install
 # branch above (python/source_install.py, config/source_tools.json); the ones no pinned source can supply (plsmd, ppr-meta) print their verified recipe and exit 20.
  reconstruction) PKGS=(mob_suite platon);;

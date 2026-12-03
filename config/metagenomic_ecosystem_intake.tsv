@@ -1,3 +1,10 @@
 candidate_id	kind	source_url	license_review	scope_fit	truth_quality	independence_review	database_leakage_review	output_contract	dependency_status	decision	notes
 nf_core_mag	workflow	https://github.com/nf-core/mag	approved	approved	not_applicable	not_applicable	not_applicable	approved	approved	research_only	Use as an upstream provenance/profile reference; do not embed or treat its outputs as plasmid truth.
 camisim	dataset	https://github.com/CAMI-challenge/CAMISIM	approved	approved	approved	not_applicable	not_applicable	approved	approved	research_only	Controlled synthetic-community design only; never mix with real operational ranking.
+plasmaag	tool	https://github.com/RasmussenLab/PlasMAAG	pending	approved	not_applicable	pending	pending	pending	pending	pending	Assembly-alignment graph binning; cluster import supported. Compare on near-complete plasmids.
+scapp	tool	https://github.com/Shamir-Lab/SCAPP	pending	approved	not_applicable	pending	pending	pending	pending	pending	Graph cycle peeling; adapter written, not yet run on real data.
+plaschain	tool	https://www.biorxiv.org/content/10.64898/2026.07.27.740866v1	pending	approved	not_applicable	pending	pending	pending	pending	pending	Preprint: long plasmids from short-read metagenome graphs. Review licence and runtime first.
+mnbc_me	tool	https://pubmed.ncbi.nlm.nih.gov/42265550/	pending	approved	not_applicable	pending	pending	pending	pending	pending	Virus and plasmid classifier. Review licence and output contract.
+amber	evidence_provider	https://github.com/CAMI-challenge/AMBER	pending	approved	not_applicable	pending	pending	pending	pending	pending	Binning metric reference (GPL-3.0); formulas reimplemented, files exchanged as Bioboxes.
+cami2_datasets	dataset	https://www.doi.org/10.1038/s41592-022-01431-4	pending	approved	not_applicable	pending	pending	pending	pending	pending	Multisample communities with plasmids; check dataset terms and disk need.
+plassembler_meta_stress	tool	https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10326302/	pending	approved	not_applicable	pending	pending	pending	pending	pending	Long-read-first plasmid assembly; mock-community stress test only.

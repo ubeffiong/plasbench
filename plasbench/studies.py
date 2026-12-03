@@ -331,11 +331,11 @@ def _study_entry(folder: Path, external: bool, base: Path):
     except (OSError, ValueError):
         record = {}
     results = folder / "results"
-    stamp = max([p.stat().st_mtime for p in (folder / "study.json", results / "benchmark.report.html",
+    stamp = max([p.stat().st_mtime for p in (folder / "study.json", results / "benchmark.report.html", results / "metagenomics.report.html",
                                                 results / "benchmark.leaderboard.tsv") if p.exists()] or [folder.stat().st_mtime])
     entry = {"name": folder.name, "path": str(folder), "results": str(results), "modified": stamp,
              "cohort": record.get("cohort"), "sample_sheet": record.get("sample_sheet"),
-             "runs": len(record.get("runs", [])), "report": (results / "benchmark.report.html").is_file(),
+             "runs": len(record.get("runs", [])), "report": any((results / n).is_file() for n in ("benchmark.report.html", "metagenomics.report.html")),
              "created": record.get("created"), "note": record.get("note", ""), "tags": record.get("tags", []),
              "cloned_from": record.get("cloned_from"), "imported_from": record.get("imported_from"),
              "migrated_from": record.get("migrated_from"), "tracked": (folder / ".git").exists() or ((base / ".git").exists() and not external),
@@ -362,7 +362,7 @@ def list_studies(root) -> list:
                         "unavailable": f"not available: {folder} (is the drive connected?)", "data_location": None, "data_dir": None, "data_in_study": False, "data_bytes": None})
             continue
         results = folder / "results"
-        signature = loadcache.sig(folder, folder / "study.json", results / "benchmark.report.html", results / "benchmark.leaderboard.tsv", folder / ".git", base / ".git") + (external, str(base))
+        signature = loadcache.sig(folder, folder / "study.json", results / "metagenomics.report.html", results / "benchmark.report.html", results / "benchmark.leaderboard.tsv", folder / ".git", base / ".git") + (external, str(base))
         entry, record = loadcache.memo(("study", str(folder)), signature, lambda f=folder, e=external: _study_entry(f, e, base))
         out.append(dict(entry, **_data_facts(folder, record)))
     out.sort(key=lambda s: -s["modified"])

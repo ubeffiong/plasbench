@@ -755,7 +755,7 @@ def stop_for_job(job_dir, job_id, run=None) -> bool:
 
 
 def execute(root, command, env=None, *, assume_yes=False, interactive_ok=True, out=print, run=None, streamer=None, exe=None, environ=None, net_require=None,
-            allow_build=True, runner=None) -> int:
+            allow_build=True, runner=None, extra_mounts=()) -> int:
     """Run `command` (an argument list, e.g. ['bash', 'scripts/run_all.sh', '0', '1']) inside the PlasBench container with the study folders mounted at their own paths.
     Returns the container's exit code (so 0/1/6/20/21 pass straight through), 21 when the image needs a build that was not agreed, or 1 when Docker cannot be used."""
     from . import docker_health
@@ -808,7 +808,7 @@ def execute(root, command, env=None, *, assume_yes=False, interactive_ok=True, o
     gid = os.getgid() if hasattr(os, "getgid") else None
     try:
         argv, run_env, plan = build_run_argv(root, command, env, image=image, name=name, uid=uid, gid=gid, extra=extra_home(root, environ=environ), cpus=cpus, memory_gb=memory,
-                                             environ=environ, exe=exe, image_id=info.get("id", ""), image_source=source, docker_version=state["version"])
+                                             environ=environ, exe=exe, image_id=info.get("id", ""), image_source=source, docker_version=state["version"], extra_mounts=extra_mounts)
     except PathError as exc:
         out(f"[plasbench] ERROR: {exc}")
         return 2

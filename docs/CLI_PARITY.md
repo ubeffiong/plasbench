@@ -59,3 +59,20 @@ The last column names the window's API routes (a name ending in `/` stands for e
 | Window only | Terminal pane | N/A GUI only (you are in a terminal) | `terminal`, `terminal/run`, `terminal/shell` |
 | Window only | Reveal in file manager, open a link | N/A GUI only | `reveal`, `open-link` |
 | Window only | Window and server lifecycle | N/A GUI only (`plasbench ui`, `plasbench ui-state`, `plasbench stop`) | `server-state`, `server/restart`, `window-ping` |
+
+## Metagenomic track
+
+| In the window | On the command line |
+|---|---|
+| New benchmark → Metagenomics track → Communities | `plasbench run --mode meta --samples SHEET` or `--cohort NAME` |
+| Check sheet; Cohorts → Validate (community sheets) | `plasbench metagenomics validate -s SHEET` |
+| Make the sheet | `plasbench metagenomics init-sheet --reads-dir DIR --out SHEET` |
+| Predictions folder | `-p DIR` |
+| Tools to run, assembler, stages | `--meta-tools`, `--meta-assembler`, stage numbers |
+| Runs & reports → Open report, Rebuild, Export PDF | `plasbench open-report --results-dir DIR`, `plasbench report --results-dir DIR`, `plasbench report-pdf --results-dir DIR` |
+| All commands → Metagenomics track | `plasbench metagenomics score` and the other actions (simulate, build-truth, compare, normalize-plasmids, bin-classifier, import-bioboxes, export-bioboxes) |
+
+Also under All commands: `meta tools`, `meta hpc-script`, `meta fetch-references`, `meta camisim-truth`, `meta replicons-from-genomes`,
+`meta coverage`, `meta import-host-evidence`.
+
+Command line only: `plasbench status` and `plasbench diagnose` detail for metagenomic stages (the window shows the job log).

@@ -40,6 +40,12 @@ def header_of(path):
 def produced():
     """{table: header} as today's code writes them."""
     tables = {"benchmark.truth_provenance.tsv": list(tp.FIELDS), "benchmark.decision.tsv": list(ds.FIELDS)}
+    import meta_stats
+    import metagenomics
+    tables.update({"metagenomics.summary.tsv": list(metagenomics.SUMMARY_FIELDS), "metagenomics.bin_metrics.tsv": list(metagenomics.BIN_FIELDS),
+                   "metagenomics.classification_metrics.tsv": list(metagenomics.CLASSIFICATION_FIELDS),
+                   "metagenomics.plasmid_metrics.tsv": list(metagenomics.PLASMID_FIELDS), "metagenomics.method_summary.tsv": list(meta_stats.METHOD_FIELDS),
+                   "metagenomics.paired_comparisons.tsv": list(meta_stats.PAIR_FIELDS), "metagenomics.strata.tsv": list(meta_stats.STRATUM_FIELDS)})
     with tempfile.TemporaryDirectory() as tmp:
         results, _ = fixture.make_run(Path(tmp))
         fixture.run("aggregate_results.py", "--scores", results / "scores.tsv", "--tool-status", results / "tool_status.tsv", "--sample-sheet", results / "samples.tsv",

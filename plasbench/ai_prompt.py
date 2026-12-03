@@ -34,6 +34,9 @@ where=window|terminal|powershell|wsl|host; risk=safe|changes_files|destructive; 
 10. Asked what you can do, or asked beyond your limits: say your limits plainly and offer the nearest thing you can do. Window actions and file plans: only in the formats of the excerpts.
 11. Short Markdown."""
 
+META_QUESTION = re.compile(r"metagenom|communit|\bmeta\b|--mode meta", re.I)
+META_BOUNDARY = ("Metagenomic track: say it is experimental and separate from isolate results; never claim host linkage, a closed plasmid or an overall "
+                 "best tool; say a tool is unproven unless an excerpt records a real run.")
 CONTEXT_TOKENS = 1400
 MAX_EXCERPTS = 5
 MIN_EXCERPTS = 3
@@ -159,6 +162,8 @@ def build(question: str, hits: list, history: list = None, setup: dict = None, b
         parts.append("<dir>\n" + defuse(trim_sentences(share, SHARE_CHARS)) + "\n</dir>")
     if result:
         parts.append("<out>\n" + defuse(trim_sentences(result, RESULT_CHARS)) + "\n</out>")
+    if META_QUESTION.search(q):
+        parts.append(META_BOUNDARY)
     if brief:
         parts.append(BRIEF_LINE)
     parts.append("Question: " + q)
