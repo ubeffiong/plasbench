@@ -10,8 +10,8 @@ import tracemalloc
 from collections import defaultdict
 from pathlib import Path
 
+from compare_published import spearman
 from meta_common import (PREDICTION_COLUMNS, ROOT, atomic_text, file_identity, read_tsv, to_json, validate_prediction, write_tsv)
-from meta_insight import spearman
 
 SCENARIOS = ROOT / "config" / "metagenomic_scenarios.tsv"
 REPLICON_FIELDS = ["replicon_id", "fasta", "biological_class", "genome_id", "record", "circular", "copy_number", "abundance", "region", "novelty"]

@@ -5419,8 +5419,8 @@ function wizMetaTools(V) {
 }
 function wizMetaStages(V, run) {
   const dests = ["genomad_db", "force_rerun_tools", "results_dir", "log_dir"];
-  return `<div class="card"><div class="hd"><h3>Stages</h3><span class="sub">leave all off: check, assemble, build truth, run tools, score</span></div><div class="bd"><div class="chips">${META_STAGES.map(([s, l]) =>
-      `<button type="button" class="chip ${(V.meta_stages || []).includes(s) ? "on" : ""}" data-mstage="${s}">${s} · ${l}</button>`).join("")}</div></div></div>
+  return `<div class="card"><div class="hd"><h3>Stages</h3><span class="sub">leave all off: check, assemble, build truth, run tools, score</span></div><div class="bd"><div class="chips">${META_STAGES.map(([s, label]) =>
+      `<button type="button" class="chip ${(V.meta_stages || []).includes(s) ? "on" : ""}" data-mstage="${s}">${s} · ${esc(label)}</button>`).join("")}</div></div></div>
     <div class="card" style="margin-top:16px" id="wform">${groupedFields(run.args.filter(a => dests.includes(a.dest)), V, "w", true)}</div>`;
 }
 function wizMetaArgv(V, vals) {
@@ -5454,6 +5454,7 @@ function wizArgv() {
   if (W.source === "demo") return ["demo", "--no-report-prompt", ...(V.open_report ? ["--open-report"] : [])];
   const vals = {...V};
   if (W.source === "cohort") { delete vals.samples; } else { delete vals.cohort; }
+  if (W.source === "meta") WIZ_FILTER_DESTS.forEach(d => delete vals[d]);
   vals.no_report_prompt = true;
   vals.open_report = !!V.open_report;
   if (W.source === "meta") return wizMetaArgv(V, vals);

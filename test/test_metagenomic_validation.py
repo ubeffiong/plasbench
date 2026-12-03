@@ -128,7 +128,7 @@ def statistics_behaviour():
     assert got["rank_biserial"] == round((2 + 3 - 1) / 6, 6) and got["leave_one_out_low"] == round(0.1 / 3, 6), got
     assert meta_insight.evidence_strength(1, "synthetic").startswith("anecdotal") and "simulated only" in meta_insight.evidence_strength(9, "synthetic")
     assert meta_insight.tier("mock") == "mock_community" and meta_insight.tier("long_read_validated") == "long_read_validated"
-    assert meta_insight.spearman([1, 2, 3], [10, 20, 30]) == 1.0 and meta_insight.spearman([1, 2], [1, 2]) is None
+    assert abs(meta_experiments.spearman([1, 2, 3], [10, 20, 30]) - 1.0) < 1e-12 and meta_experiments.spearman([1, 2], [1, 2]) is None
 
 
 def experiments(tmp):

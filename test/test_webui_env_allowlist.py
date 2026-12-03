@@ -94,7 +94,7 @@ def main():
     check("the card has all eight controls", all(k in html for k in ("READ_SOURCE", "MAX_RUN_DOWNLOAD_GB", "WARN_RUN_DOWNLOAD_GB", "PREFETCH_FAIL_LIMIT", "TOOL_TIMEOUT_SECONDS",
                                                                       "ALLOW_ALL_TOOLS_FAILED", "NETWORK_RETRIES", "ENA_DOWNLOAD_CONNECTIONS")))
     check("hours are sent as seconds (x 3600)", "* 3600" in html)
-    check("the report checkbox adds --open-report and --no-report-prompt stays on", 'id="wopen"' in html and "vals.open_report = W.source !== \"meta\"" in html and "vals.no_report_prompt = true;" in html)
+    check("the report checkbox adds --open-report and --no-report-prompt stays on", 'id="wopen"' in html and "vals.open_report = !!V.open_report;" in html and "vals.no_report_prompt = true;" in html)
     print("FAILED: " + ", ".join(FAILED) if FAILED else "ALL PASS")
     return 1 if FAILED else 0
 

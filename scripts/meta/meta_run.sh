@@ -322,8 +322,8 @@ stage_assemble() {
 }
 
 stage_truth() {
-    local community regime r1 r2 long ltype assembly graph replicons truth out sig
-    while IFS=$'\x1f' read -r community regime r1 r2 long ltype assembly graph replicons truth <&3; do
+    local community regime r1 r2 long ltype assembly _graph replicons truth out sig
+    while IFS=$'\x1f' read -r community regime r1 r2 long ltype assembly _graph replicons truth <&3; do
         [[ -n "$replicons" && -z "$truth" ]] || continue
         assembly="${assembly:-$WORK/$community/assembly/assembly.fasta}"
         [[ -s "$assembly" ]] || die "$community: no assembly to build truth for (run stage 3 first)"

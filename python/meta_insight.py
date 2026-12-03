@@ -4,7 +4,6 @@ Nothing here makes an overall score or names a winner. Every table is derived fr
 from __future__ import annotations
 
 import csv
-import math
 import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -163,27 +162,3 @@ def profiles(summaries: list[dict], classifications: list[dict], context: dict, 
 def failure_counts(rows: list[dict]) -> list[dict]:
     counts = Counter((r["tool"], r["category"]) for r in rows)
     return [{"tool": tool, "category": category, "results": n} for (tool, category), n in sorted(counts.items())]
-
-
-def spearman(a: list[float], b: list[float]) -> float | None:
-    """Rank correlation with tied ranks averaged."""
-    if len(a) < 3 or len(a) != len(b):
-        return None
-
-    def ranks(values):
-        order = sorted(range(len(values)), key=lambda i: values[i])
-        out = [0.0] * len(values)
-        i = 0
-        while i < len(order):
-            j = i
-            while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
-                j += 1
-            for k in range(i, j + 1):
-                out[order[k]] = (i + j) / 2 + 1
-            i = j + 1
-        return out
-
-    x, y = ranks(a), ranks(b)
-    mx, my = sum(x) / len(x), sum(y) / len(y)
-    denominator = math.sqrt(sum((v - mx) ** 2 for v in x) * sum((v - my) ** 2 for v in y))
-    return sum((p - mx) * (q - my) for p, q in zip(x, y)) / denominator if denominator else None
