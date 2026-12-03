@@ -136,7 +136,7 @@ node = shutil.which("node")
 if not node:
     print("  skip  node not installed: the renderer was not run")
 else:
-    heads = [l for l in PAGE.split("\n") if l.startswith(("const RX_OK", "const RX_ERR", "const RX_WARN", "const RX_TAG"))]
+    heads = [l for l in PAGE.split("\n") if l.startswith(("const RX_OK", "const RX_ERR", "const RX_WARN", "const RX_TAG", "const RX_ZERO", "const RX_MARKDOWN"))]
     lv = PAGE[PAGE.index("function lineLevel(l) {"):]
     lv = lv[:lv.index("\n}\n") + 3]
     mod = PAGE[PAGE.index("/* ---- termcolor: begin ----"):PAGE.index("/* ---- termcolor: end ---- */")]

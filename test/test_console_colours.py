@@ -40,6 +40,17 @@ CASES = [
     (" 1. tool_a   score=0.800 (scored=1, completed=0, failed=0, skipped=0)", ""),
     ("[2026-11-14 21:36:10]   fastp trimming (escherichia_coli_017) ...", ""),
     ("truth table verified for escherichia_coli_036: 7 sequence(s), 6 plasmid, 1 chromosome", ""),
+    # reported by a user after a successful run: zero counts are good news, and a results table is not a failure
+    ("| Rank | Tool | Scored | Completed | Failed | Skipped | **Ranking score** | 95% CI | Basis | CPRR | Mean base F1 |", ""),
+    ("_Length-weighted binning F1: bases placed in the correct bin. A tool that predicts nothing, or whose run failed, scores 0 there._", ""),
+    ("[validate_outputs] 0 error(s), 0 warning(s) -> /home/x/studies/public-v4/results/benchmark.output_validation.tsv", "ok"),
+    ("Stage 1 (download) complete: 2 ok, 0 failed.", "ok"),
+    ("[evaluate_warnings] 4 warning row(s) over 0 evaluated isolate(s) (0 failed recommendations) -> /home/x/results/benchmark.warning_eval.tsv", "warn"),
+    # counts that are not zero keep their colour
+    ("[validate_outputs] 2 error(s), 0 warning(s) -> /home/x/results/benchmark.output_validation.tsv", "err"),
+    ("[validate_outputs] 0 error(s), 3 warning(s) -> /home/x/results/benchmark.output_validation.tsv", "warn"),
+    ("Stage 1 (download) complete: 1 ok, 10 failed.", "err"),
+    ("Stage 4 complete: 0 ok, 0 skipped, 1 failed", "err"),
 ]
 
 
@@ -51,7 +62,7 @@ def main():
     check("the page has no stray control characters", not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", page))
     node = shutil.which("node")
     if node:
-        heads = [l for l in page.split("\n") if l.startswith(("const RX_OK", "const RX_ERR", "const RX_WARN", "const RX_TAG"))]
+        heads = [l for l in page.split("\n") if l.startswith(("const RX_OK", "const RX_ERR", "const RX_WARN", "const RX_TAG", "const RX_ZERO", "const RX_MARKDOWN"))]
         body = page[page.index("function lineLevel(l) {"):]
         body = body[:body.index("\n}\n") + 3]
         js = "\n".join(heads) + "\n" + body + f"\nconsole.log(JSON.stringify({json.dumps([c for c, _ in CASES])}.map(lineLevel)));\n"

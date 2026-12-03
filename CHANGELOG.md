@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- console colours after a successful run
+- A zero count (`0 failed`, `0 error(s)`, `0 warning(s)`) no longer paints a line red; such lines are green. The report's results table and its note are left plain.
+
 ### Changed -- parallelism sized to memory
 - Stage 4 (the plasmid tools) now runs several isolates side by side when the memory the enabled tools need fits the free memory (`config/tool_memory.tsv`), with at least 4 threads each; plasmidSPAdes gets its share. `AUTO_PARALLEL_STAGE4=0` restores one isolate at a time. Results are unchanged; most tool figures are assumed (8 GB), not measured.
 - With `--parallel-samples` (or `MAX_PARALLEL_SAMPLES`) and no memory budget of your own, the free memory is divided between the isolates; before, each was given the whole budget.

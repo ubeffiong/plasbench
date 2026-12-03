@@ -2461,9 +2461,16 @@ const RX_WARN = /\bWARN(?:ING)?\b|\bwarning:|\bDeprecat|\bcancell?ed\b|\binterru
 // An explicit tag decides first: PlasBench writes "WARNING: SPAdes failed ..." for a recorded, tolerated failure,
 // which is a warning (yellow), and "ERROR: ..." for what stops a run (red).
 const RX_TAG_ERR = /\bERROR:|^\s*\[[^\]]*\]\s*ERROR\b/, RX_TAG_WARN = /\bWARNING:|^\s*\[[^\]]*\]\s*WARNING\b/;
+// A zero count is good news, not a problem: "0 failed", "0 error(s)", "0 warning(s)". It is taken out before the line is judged; a line whose only
+// "problem words" were zero counts is a success. A results table or its italic note (Markdown printed by the report stage) mentions failures without
+// reporting one, so it is left plain.
+const RX_ZERO = /(^|[^\d.])0\s+(?:(?:error|warning|failure)(?:\(s\)|s)?(?![\w-])|failed(?:\s+recommendations?)?\b)/gi;
+const RX_MARKDOWN = /^(?:\[[\d :T-]+\]\s*)?(?:\|.*\||_[^_].*_)\s*$/;
 function lineLevel(l) {
-  return RX_OK.test(l) ? "ok" : RX_TAG_ERR.test(l) ? "err" : RX_TAG_WARN.test(l) ? "warn"
-    : RX_ERR.test(l) ? "err" : RX_WARN.test(l) ? "warn" : "";
+  if (RX_MARKDOWN.test(l)) return "";
+  const rest = l.replace(RX_ZERO, "$1");
+  return RX_OK.test(l) ? "ok" : RX_TAG_ERR.test(rest) ? "err" : RX_TAG_WARN.test(rest) ? "warn"
+    : RX_ERR.test(rest) ? "err" : RX_WARN.test(rest) ? "warn" : rest !== l ? "ok" : "";
 }
 /* ---- termcolor: begin ----
    How the console shows command output (Job output, Terminal, Session log and .log files opened in the window). Read by test/test_terminal_colour.py, which runs it under node.
