@@ -612,6 +612,7 @@ body.gd-open #gdrawer,body.ai-open #aidrawer{transform:none;visibility:visible}
 #ai_qa{flex:none;padding:2px 8px 4px;font-size:12px}#ai_qa>summary{cursor:pointer;color:var(--fg-2);padding:2px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #ai_qa>summary{list-style:none}#ai_qa>summary::-webkit-details-marker{display:none}#ai_qa>summary::before{content:"\25B8";font-size:11px;color:var(--mut)}#ai_qa[open]>summary::before{content:"\25BE"}#ai_qa[open]>summary{margin-bottom:2px}
 .aitog{display:inline-flex;align-items:center;gap:2px}.aiuse{font-size:11px;border:1px solid var(--line);border-radius:9px;padding:0 7px;color:var(--fg-2)}.aiuse.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-soft);font-weight:600}.aiuse.bad{border-color:var(--bad);color:var(--bad);background:var(--bad-soft);font-weight:600}
+#ai_histbox{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 8px}#ai_histbox[hidden]{display:none}.aihrow{display:flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:6px}.aihrow.cur{border-color:var(--mut)}.aihopen{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:6px 8px;cursor:pointer}.aihopen span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aihopen small{color:var(--mut)}
 #ai_decl{display:flex;align-items:center;gap:4px}
 .aifolder{position:relative}.aipop{position:static;display:inline-block}.aipop:not([open])>.aipop-b{display:none}.aipop>summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:3px;padding:0 6px;min-height:24px;display:inline-flex;align-items:center;color:var(--fg-2)}
 .aipop>summary::-webkit-details-marker{display:none}
@@ -1301,10 +1302,12 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
    <span class="aitog"><label><input type="checkbox" id="ai_brief">Brief</label><span id="ai_brief_tip"></span></span>
    <span class="aitog"><label><input type="checkbox" id="ai_remember">Remember chats</label><span id="ai_remember_tip"></span></span>
    <span class="grow"></span>
+   <button class="gd-ib" id="ai_hist" title="Chat history: open an earlier chat and continue it" aria-label="Chat history" aria-expanded="false" aria-controls="ai_histbox"><svg class="ico sm"><use href="#i-list"/></svg></button>
    <button class="gd-ib" id="ai_new" title="New chat" aria-label="New chat"><svg class="ico sm"><use href="#i-plus"/></svg></button></div>
   <details id="ai_qa" hidden><summary><span>Quick actions</span><span id="ai_qa_chip" class="small mut"></span></summary>
    <div id="ai_folder" hidden></div><div id="ai_quick" hidden aria-label="Guided help"></div></details>
   <div id="ai_state"></div>
+  <div id="ai_histbox" hidden aria-label="Chat history"></div>
   <div id="ai_log" role="log" aria-live="polite" aria-label="AI help conversation" tabindex="0"></div>
   <div id="ai_starters"></div>
   <div id="ai_decl" class="small mut" role="note"></div>
@@ -7318,8 +7321,53 @@ function aiRenderLog() {
   { const st = $("#ai_starters"); if (st) st.style.display = AI.msgs.length ? "none" : ""; aiQaOpen(); }
   if (near) log.scrollTop = log.scrollHeight;
 }
-function aiSaveChat() { if (!AI.remember) return; aiLS("chat", JSON.stringify(AI.msgs.filter(m => !m.kind).slice(-30).map(m => ({role: m.role, content: m.content, sources: m.sources, error: m.error, usage: m.usage, model: m.model, provider: m.provider, free: m.free})))); }
-function aiLoadChat() { try { AI.msgs = JSON.parse(aiLS("chat") || "[]"); } catch { AI.msgs = []; } }
+const aiSlim = msgs => msgs.filter(m => !m.kind).slice(-30).map(m => ({role: m.role, content: m.content, sources: m.sources, error: m.error, usage: m.usage, model: m.model, provider: m.provider, free: m.free}));
+function aiSaveChat() { if (!AI.remember) return; aiKeep(); aiLS("chat", JSON.stringify(aiSlim(AI.msgs))); aiLS("chat_id", AI.chatId || ""); aiLS("chats", JSON.stringify((AI.chats || []).map(c => ({id: c.id, title: c.title, updated: c.updated, msgs: aiSlim(c.msgs)})))); }
+function aiLoadChat() {
+  const read = (k, none) => { try { return JSON.parse(aiLS(k) || "") || none; } catch { return none; } };
+  AI.msgs = read("chat", []); AI.chatId = aiLS("chat_id") || null;
+  const here = AI.chats || [], saved = read("chats", []);
+  AI.chats = here.concat(saved.filter(c => !here.some(h => h.id === c.id)));
+}
+/* ---- chat history: starting a new chat keeps the old one, to be opened and continued. It is kept for as long as the window is open; with "Remember chats" ticked it is also kept in this browser. ---- */
+const AI_CHATS_MAX = 30;
+function aiChatTitle(msgs) { const q = msgs.find(m => m.role === "user" && m.content), t = (q ? q.content : "Chat").replace(/\s+/g, " ").trim(); return t.length > 60 ? t.slice(0, 57) + "…" : t; }
+function aiKeep() {   // the current conversation, newest first in the list; an empty one is not a chat
+  AI.chats = AI.chats || [];
+  if (!AI.msgs.some(m => m.role === "user")) return;
+  AI.chatId = AI.chatId || Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const old = AI.chats.find(c => c.id === AI.chatId), n = AI.msgs.length, changed = !old || (old.n ?? old.msgs.length) !== n;
+  const entry = {id: AI.chatId, title: aiChatTitle(AI.msgs), updated: changed ? Date.now() : old.updated, msgs: AI.msgs, n};
+  AI.chats = [entry, ...AI.chats.filter(c => c.id !== AI.chatId)].sort((a, b) => b.updated - a.updated).slice(0, AI_CHATS_MAX);
+}
+function aiReset() { if (AI.ctl) AI.ctl.abort(); AI.msgs = []; AI.chatId = null; AI.pre = null; AI.last = null; AI.qaTouched = false; }
+function aiNewChat() { aiKeep(); aiReset(); aiSaveChat(); aiHistShow(false); aiRender(); }
+function aiOpenChat(id) {
+  aiKeep();
+  const c = (AI.chats || []).find(x => x.id === id); if (!c) return;
+  aiReset(); AI.msgs = c.msgs.slice(); AI.chatId = id; aiSaveChat(); aiHistShow(false); aiRender();
+  const log = $("#ai_log"); if (log) log.scrollTop = log.scrollHeight;
+  if ($("#ai_in")) $("#ai_in").focus();
+}
+function aiDropChat(id) {   // id "*": every chat
+  if (id === "*") { AI.chats = []; aiReset(); }
+  else { AI.chats = (AI.chats || []).filter(c => c.id !== id); if (AI.chatId === id) aiReset(); }
+  aiSaveChat(); aiRender(); aiHistRender();
+}
+function aiHistRender() {
+  const box = $("#ai_histbox"); if (!box || box.hidden) return;
+  aiKeep();
+  const rows = (AI.chats || []).map(c => `<div class="aihrow${c.id === AI.chatId ? " cur" : ""}"><button type="button" class="aihopen" data-aihist="${esc(c.id)}"><span>${esc(c.title)}</span><small>${esc(new Date(c.updated).toLocaleString())}${c.id === AI.chatId ? " · open now" : ""}</small></button><button type="button" class="gd-ib" data-aihdel="${esc(c.id)}" title="Delete this chat" aria-label="Delete chat: ${esc(c.title)}"><svg class="ico sm"><use href="#i-trash"/></svg></button></div>`).join("");
+  box.innerHTML = `<div class="mut small" style="padding:4px 2px">${AI.remember ? "Kept in this browser on this computer." : "Kept until this window is closed. Tick Remember chats to keep them."}</div>`
+    + (rows || `<div class="mut small" style="padding:6px 2px">No earlier chats yet.</div>`)
+    + (rows ? `<button type="button" class="btn ghost sm" data-aihdel="*">${AI.histConfirm ? "Press again to delete every chat" : "Delete all chats"}</button>` : "");
+}
+function aiHistShow(on) {
+  const box = $("#ai_histbox"), btn = $("#ai_hist"); if (!box) return;
+  box.hidden = !on; AI.histConfirm = false; btn.setAttribute("aria-expanded", on ? "true" : "false");
+  $("#ai_log").hidden = on; if ($("#ai_starters")) $("#ai_starters").hidden = on;
+  if (on) aiHistRender();
+}
 function aiError(e) { const m = {role: "bot", content: e.message || String(e), error: true}; AI.msgs.push(m); aiRenderLog(); }
 
 /* ---- asking ---- */
@@ -7327,6 +7375,7 @@ async function aiSend(text, extra) {
   text = String(text || "").trim(); if (!text || AI.busy || !AI.st) return;
   const history = AI.msgs.filter(m => !m.error && !m.kind && m.content).map(m => ({role: m.role === "user" ? "user" : "assistant", content: m.content + (m.asks || []).map(a => `
 [Question I asked: ${a.q}]`).join("")}));
+  if (!$("#ai_histbox").hidden) aiHistShow(false);
   AI.msgs.push({role: "user", content: text});
   const bot = {role: "bot", content: "", sources: [], actions: [], provider: aiProv()}; AI.msgs.push(bot);
   AI.busy = true; AI.ctl = new AbortController(); AI.pre = null; $("#ai_in").value = ""; aiFit(); aiRender();
@@ -7465,9 +7514,16 @@ $("#ai_form").onsubmit = e => { e.preventDefault(); aiSend($("#ai_in").value); }
 $("#ai_in").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); aiSend($("#ai_in").value); } });
 $("#ai_in").addEventListener("input", aiFit);
 $("#ai_stop").onclick = () => { if (AI.ctl) AI.ctl.abort(); };
-$("#ai_new").onclick = () => { if (AI.ctl) AI.ctl.abort(); AI.msgs = []; AI.pre = null; AI.last = null; AI.qaTouched = false; aiSaveChat(); aiRender(); };
+$("#ai_new").onclick = aiNewChat;
+$("#ai_hist").onclick = () => aiHistShow($("#ai_histbox").hidden);
+$("#ai_histbox").onclick = e => {
+  const open = e.target.closest("[data-aihist]"); if (open) return aiOpenChat(open.dataset.aihist);
+  const del = e.target.closest("[data-aihdel]"); if (!del) return;
+  if (del.dataset.aihdel === "*" && !AI.histConfirm) { AI.histConfirm = true; return aiHistRender(); }
+  AI.histConfirm = false; aiDropChat(del.dataset.aihdel);
+};
 $("#ai_brief").onchange = e => aiLS("brief", e.target.checked ? "1" : "0");
-$("#ai_remember").onchange = e => { AI.remember = e.target.checked; aiLS("remember", AI.remember ? "1" : "0"); if (AI.remember) aiSaveChat(); else aiLS("chat", "[]"); };
+$("#ai_remember").onchange = e => { AI.remember = e.target.checked; aiLS("remember", AI.remember ? "1" : "0"); if (AI.remember) aiSaveChat(); else { aiLS("chat", "[]"); aiLS("chats", "[]"); aiLS("chat_id", ""); } aiHistRender(); };
 $("#ai_model").onchange = e => aiLS("model_" + aiProv(), e.target.value);
 $("#ai_prov").onchange = async e => { AI.prov = e.target.value; AI.note = ""; await aiStatus(true); fillProv(); await aiLoadModels(); aiRender(); };
 $("#gdp_ai").addEventListener("keydown", e => {

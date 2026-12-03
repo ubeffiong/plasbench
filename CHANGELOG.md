@@ -20,6 +20,9 @@ history is lost, only the numbering is cleaner. See
 - `plasbench hpc prestage` takes `--batch-size N` (download every batch, then a compute command that runs all batches and consolidates) and `--enable TOOL...` (install those tools and switch them on in the compute command).
 - The AI help index now includes the operating guide, a short card for each benchmark cohort and the add-on tools (retrieval hit@3 on the held-out questions: 90%).
 
+### Added -- AI help chat history
+- Starting a new chat no longer loses the old one: the history button lists earlier chats, and any of them can be opened and continued, or deleted. Chats are kept until the window is closed; with "Remember chats" ticked they are kept in this browser (30 at most).
+
 ### Fixed
 - AI help sign-in: a first sign-up that finished in the pop-up could still show "not signed in" until a second round, because the page stopped asking the server as soon as the pop-up looked closed (a sign-in site that isolates its page reports that early). The page now keeps asking until the server answers, and looks again when you return to the window.
 - Add-on tools (gplasCC, HyAsP) are now visible: `plasbench tools list` names the ones not yet added, `docs/TOOL_COMMANDS.md` lists them, and the AI help knows them.
