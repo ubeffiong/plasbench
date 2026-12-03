@@ -597,3 +597,4 @@ test_cohort_about.py	10.0
 test_session_followups.py	8.0
 test_tool_update.py	5.0
 test_resource_planning.py	20.0
+test_ai_chat_history.py	3.0
