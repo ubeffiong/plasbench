@@ -1,0 +1,8 @@
+tool	kind	output	real_run	real_run_detail
+genomad	classifier	classification	2026-12-03	geNomad 1.12.0, database 1.9; one simulated community
+genomad_contigs	baseline	bins	2026-12-03	on the geNomad output of that run
+metaplasmidspades	plasmid assembler	bins	2026-12-03	SPAdes 4.0.0; one simulated community
+scapp	graph cycles	bins	2026-12-03	SCAPP on a metaSPAdes 4.0.0 graph; one simulated community
+metabat2_genomad	binner plus classifier	bins	2026-12-03	MetaBAT2 2.18 on a MEGAHIT 1.2.9 assembly; one simulated community
+flye_circular	long-read circles	bins	2026-12-03	Flye 2.9.7 on simulated long reads without indels; one community
+plasmaag	graph binning (import)	bins	no	

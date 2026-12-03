@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 289 analysis modules, 28 registered tools and baselines (20 real tools), 266 registered
-outputs, 57 run switches, 598 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 302 analysis modules, 28 registered tools and baselines (20 real tools), 266 registered
+outputs, 57 run switches, 602 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -384,7 +384,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-289 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+302 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -660,6 +660,19 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `make_submissions_repo.py` | Write a ready-to-push submissions repository from docs/submissions-repo-template, pinned to one PlasBench commit and one curator. |
 | `make_workflow_crate.py` | Build the Workflow RO-Crate that WorkflowHub registers: dist/plasbench-score.crate.zip. |
 | `manifest_contract.py` | the contract of run_manifest.json (config/manifest_contract.tsv): which keys a run's manifest must have. Append only. |
+| `meta_adapters.py` | Turn a reconstruction tool's native output into PlasBench bins tables (<tool>/<community>.bins.tsv). |
+| `meta_baselines.py` | Two simple baselines every graph or binning method should beat: every plasmid-called contig as its own bin, and the same restricted to contigs the |
+| `meta_common.py` | Shared input/output, schema checks and declared standards of the metagenomic track (python/metagenomics.py and its helpers). |
+| `meta_experiments.py` | Experiments around the scorer: stress designs that change one factor, consensus of several tools, replay of a recorded run, comparison across |
+| `meta_external.py` | Truth from external benchmark material: CAMISIM gold-standard mappings (CAMI II) and folders of reference genomes (e.g. MBARC-26). |
+| `meta_formats.py` | Sheet creation, Bioboxes interchange (the CAMI/AMBER format) and comparison of two metagenomic result folders. |
+| `meta_insight.py` | What the results mean: truth evidence tiers, effect sizes, failure categories and multidimensional tool profiles. |
+| `meta_references.py` | Fetch the checksum-pinned reference panel (config/metagenomic_reference_panel.tsv) from NCBI and write the replicon table that |
+| `meta_report.py` | The self-contained metagenomic dashboard (metagenomics.report.html), built from the result tables in one folder. |
+| `meta_score.py` | Score one community's reconstruction (bins) or classification table against its contig truth. Every step is linear in the number of contigs. |
+| `meta_stats.py` | Summaries across communities. Results are only grouped within one information regime, truth status, comparison group and evaluation type. |
+| `meta_truth.py` | Plasmid-positive truth: simulate a community from complete references, and project assembled contigs back onto those references. |
+| `meta_workflow.py` | Sheet handling for the metagenomic workflow (scripts/meta/meta_run.sh); the shell script runs the tools, this keeps the sheet logic testable. |
 | `metric_audit.py` | Validate and summarize the independent review status of binning metrics. |
 | `metric_cards.py` | Metric cards of the audited binning metrics (config/metric_cards.tsv), checked against the audit registry and written to docs/METRIC_CARDS.md. |
 | `multiqc_note.py` | The one plain-language note on MultiQC versus PlasBench's own QC panel, shared by every place that shows it. |

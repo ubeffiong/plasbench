@@ -1,0 +1,43 @@
+id	value	unit	kind	definition	source	source_url	version	last_reviewed
+nc_min_precision	0.95	fraction	threshold	Near-complete plasmid: minimum precision of the matched bin	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+nc_min_recall	0.90	fraction	threshold	Near-complete plasmid: minimum recall of the plasmid	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+mq_min_precision	0.90	fraction	threshold	Medium-quality plasmid: minimum precision	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+mq_min_recall	0.50	fraction	threshold	Medium-quality plasmid: minimum recall	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+truth_min_identity	0.97	fraction	threshold	Contig-to-reference projection: minimum alignment identity (value from a summary of the Methods; confirm before citing)	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+truth_min_query_coverage	0.90	fraction	threshold	Contig-to-reference projection: minimum fraction of the contig aligned to one reference	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+length_small_max	10000	bp	threshold	Plasmids shorter than this are the small stratum (same cut as the isolate leaderboard)	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+length_large_min	50000	bp	threshold	Plasmids longer than this are the large stratum	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+abundance_low_max	0.01	relative abundance	threshold	Relative abundance below this is the low stratum	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+abundance_high_min	0.10	relative abundance	threshold	Relative abundance above this is the high stratum	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+copy_low_max	2	copies per chromosome	threshold	Copy number at or below this is the low stratum	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+copy_high_min	10	copies per chromosome	threshold	Copy number above this is the high stratum	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+min_communities_interval	5	independent units	threshold	No confidence interval below this many independent units	PlasBench choice	docs/STATS_VALIDATION.md	1	2026-12-03
+min_communities_test	6	independent units	threshold	No paired test below this many independent units	PlasBench choice	docs/STATS_VALIDATION.md	1	2026-12-03
+bin_precision			metric	Matched true plasmid contigs divided by all binned contigs (one-to-one matching)	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+bin_recall			metric	Matched true plasmid contigs divided by all truth plasmid contig memberships	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+bin_f1			metric	Harmonic mean of bin_precision and bin_recall; 0 when truth exists and nothing is predicted	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+bp_precision			metric	bin_precision weighted by contig length	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+bp_recall			metric	bin_recall weighted by contig length	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+bp_f1			metric	Harmonic mean of bp_precision and bp_recall	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+amber_purity_bp			metric	Mean over bins of the share of labelled bp that belongs to the bin's majority genome	AMBER 2.0.8 source (Meyer et al. 2018)	https://github.com/CAMI-challenge/AMBER	1	2026-12-03
+amber_completeness_bp			metric	Mean over truth plasmids of the largest share of the plasmid found in one bin (restricted to plasmids, unlike AMBER over all genomes)	AMBER 2.0.8 source (Meyer et al. 2018)	https://github.com/CAMI-challenge/AMBER	1	2026-12-03
+ari_bp			metric	Adjusted Rand index over binned labelled contigs, weighted by bp	AMBER 2.0.8 source (Meyer et al. 2018)	https://github.com/CAMI-challenge/AMBER	1	2026-12-03
+nc_plasmids			metric	Truth plasmids that are near-complete	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+mq_plasmids			metric	Truth plasmids that are medium quality or better	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+split_truth_bins			metric	Truth plasmids whose own (unshared) contigs sit in more than one bin	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+merge_predicted_bins			metric	Bins whose plasmid contigs no single truth plasmid explains	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+false_positive_contig_rate			metric	Non-plasmid truth contigs called plasmid (binned), divided by all non-plasmid truth contigs	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+false_positive_bp_rate			metric	The same weighted by bp	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+chromosome_contamination_fraction			metric	Share of binned contigs that are chromosomal	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+virus_contamination_fraction			metric	Share of binned contigs that are viral	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+macro_f1			metric	Mean per-class F1 over the classes the tool supports and the truth contains	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+plasmid_mcc			metric	Matthews correlation coefficient, plasmid calls against all other contigs of known class	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+plasmid_auprc			metric	Average precision of plasmid_probability over contigs of known class	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+plasmid_bin_min_score	0.75	fraction	threshold	A bin is called plasmid when its length-weighted mean plasmid score reaches this	PlasMAAG preprint (2025)	https://www.biorxiv.org/content/10.1101/2025.02.26.640269v2	1	2026-12-03
+depth_low_max	10	x	threshold	Community read depth below this is the low depth stratum	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+depth_high_min	50	x	threshold	Community read depth above this is the high depth stratum	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+nmi_bp			metric	Normalised mutual information of bins against genomes over binned labelled contigs, weighted by bp	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03
+split_cost			metric	PlasEval cost of splitting bins that mix plasmids (length^0.5), divided by its normaliser	PlasEval (python/bin_agreement.py)	https://github.com/cchauve/PlasEval	1	2026-12-03
+merge_cost			metric	PlasEval cost of merging a plasmid's fragments (its join cost, length^0.5), divided by its normaliser	PlasEval (python/bin_agreement.py)	https://github.com/cchauve/PlasEval	1	2026-12-03
+plaseval_dissimilarity			metric	PlasEval repeat-aware dissimilarity between predicted and truth plasmid bins; 0 is identical	PlasEval (python/bin_agreement.py)	https://github.com/cchauve/PlasEval	1	2026-12-03
+circular_claims_confirmed			metric	Bins claimed circular that are near-complete for a plasmid the references say is circular	PlasBench choice	docs/METAGENOMIC_STANDARDS.md	1	2026-12-03

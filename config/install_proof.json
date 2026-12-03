@@ -27,11 +27,26 @@
         "unicycler --version"
       ]
     },
+    "scapp": {
+      "expect": "manual",
+      "reason": "no pinned install profile; install SCAPP from its upstream instructions"
+    },
+    "metabat2": {
+      "expect": "manual",
+      "reason": "no pinned install profile; install MetaBAT2 yourself"
+    },
+    "plasmaag": {
+      "expect": "manual",
+      "reason": "run outside PlasBench; only its cluster table is imported"
+    },
     "metagenomics": {
       "verify": [
         "spades.py --version",
         "metaspades.py --version",
-        "genomad --version"
+        "genomad --version",
+        "minimap2 --version",
+        "fastp --version",
+        "megahit --version"
       ]
     },
     "reconstruction": {

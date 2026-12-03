@@ -1,0 +1,7 @@
+dataset_id	kind	evidence_tier	plasmid_truth	licence	provenance	status	scenarios
+pinned_reference_panel	simulated	simulated_known_truth	yes	NCBI records; see each record	config/metagenomic_reference_panel.tsv (SHA-256)	usable	depth,abundance,read_quality,read_length,technology,negative_control,plasmid_size
+bmock12	physical mock	mock_community	no: chromosome only	CC-BY-4.0 gold standard artifacts	config/metagenomic_truth_sources.tsv (MD5)	usable for false positives	negative_control
+cami2_toy_hmp	simulated, public	simulated_known_truth	needs camisim-truth from source records	CC BY 4.0	https://frl.publisso.de/resource/frl:6425518	not downloaded: 9-19 GB per sample	complexity
+mbarc26	physical mock	mock_community	none published	CC BY 4.0 (data descriptor)	https://pmc.ncbi.nlm.nih.gov/articles/PMC5037974/	pending: references and assembly needed	complexity
+zymo_hmw	physical mock	mock_community	none here	public archive terms: review required	cohorts/metagenomics-real-v1.tsv	review list only	technology
+wastewater_prjna506462	real environmental	unresolved	none	public archive terms: review required	cohorts/metagenomics-real-v1.tsv	never scored	

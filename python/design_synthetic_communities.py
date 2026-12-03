@@ -50,7 +50,8 @@ def main(argv: list[str] | None = None) -> int:
             if not reference.is_file():
                 raise ValueError(f"{row['community_id']}/{row['sample_id']}: reference_fasta does not exist: {row['reference_fasta']}")
             for field in ("abundance_percent", "coverage_x", "plasmid_copy_number"):
-                if float(row[field]) <= 0:
+                # A member may carry no plasmid (copy number 0): negative controls are part of a design.
+                if float(row[field]) < 0 or (float(row[field]) == 0 and field != "plasmid_copy_number"):
                     raise ValueError(f"{row['community_id']}/{row['sample_id']}: {field} must be positive")
             by_community.setdefault(row["community_id"], []).append(row)
         for community, values in by_community.items():

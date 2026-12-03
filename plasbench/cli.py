@@ -14,6 +14,7 @@ import time
 import webbrowser
 from pathlib import Path
 
+from . import cli_meta
 from . import __version__, batching, roots
 
 
@@ -1186,15 +1187,7 @@ def build_parser():
     docs_parser.add_argument("--topic", choices=("all", *DOC_TOPICS), default="all",
                              help="Guide topic to print (default: all).")
     sub.add_parser("concept-note", help="Print the non-technical researcher and donor concept note.")
-    meta_parser = sub.add_parser("metagenomics", aliases=("meta", "beta"),
-                                 help="Validate, score, or report the separate graph-aware metagenomic track.")
-    meta_parser.add_argument("action", choices=("validate", "score", "report"))
-    meta_parser.add_argument("-s", "--manifest", "--samples", type=Path, required=True, help="Community manifest TSV; see docs/METAGENOMICS.md.")
-    meta_parser.add_argument("-p", "--predictions-dir", type=Path, help="Normalized <tool>/<community>.bins.tsv directory; required for score.")
-    meta_parser.add_argument("-o", "--results-dir", type=Path, help="Metagenomic result directory; required for score/report.")
-    meta_parser.add_argument("--open-report", action="store_true", help="Open metagenomics.report.html after scoring.")
-    meta_parser.add_argument("--no-report-prompt", action="store_true", help="Do not offer to open the metagenomic report.")
-    meta_parser.add_argument("--release-ready", action="store_true", help="For validate only: require public-release provenance fields for scored communities.")
+    cli_meta.add_parser(sub)
     meta_audit = sub.add_parser("audit-meta-cohort", help="Audit a community manifest for regime coverage and duplicate-reference leakage.")
     meta_audit.add_argument("--manifest", type=Path, required=True)
     meta_audit.add_argument("--out", type=Path, required=True)
@@ -1213,8 +1206,8 @@ def build_parser():
     bmock_parser.add_argument("--out-dir", type=Path, required=True, help="Directory for BMock12 assembly, graph, truth TSV, and executable manifest.")
     bmock_parser.add_argument("--source-manifest", type=Path, default=Path("config/metagenomic_truth_sources.tsv"), help="Checksum-pinned artifact registry.")
     bmock_parser.add_argument("--retries", type=int, default=3, help="Download attempts per artifact (default: 3).")
-    meta_normalize = sub.add_parser("normalize-meta-classifier", help="Normalize PPR-Meta or PlasmidHunter probability output for the meta track.")
-    meta_normalize.add_argument("--tool", choices=("ppr_meta", "plasmidhunter"), required=True)
+    meta_normalize = sub.add_parser("normalize-meta-classifier", help="Normalize PPR-Meta, PlasmidHunter or geNomad output for the meta track.")
+    meta_normalize.add_argument("--tool", choices=("ppr_meta", "plasmidhunter", "genomad"), required=True)
     meta_normalize.add_argument("--input", type=Path, required=True)
     meta_normalize.add_argument("--out", type=Path, required=True)
     meta_normalize.add_argument("--threshold", type=float, default=0.5)
@@ -1323,7 +1316,7 @@ def build_parser():
         inputs = command_parser.add_argument_group("inputs and outputs")
         samples_or_cohort = inputs.add_mutually_exclusive_group()
         samples_or_cohort.add_argument("-s", "--samples", type=Path, help="Sample-sheet TSV; defaults to config/accessions.tsv.")
-        samples_or_cohort.add_argument("-c", "--cohort", help="Isolate: shorthand for --samples cohorts/<NAME>.tsv (e.g. public-v1). Meta: --cohort bmock12 materializes the bundled physical truth control.")
+        samples_or_cohort.add_argument("-c", "--cohort", help="Isolate: shorthand for --samples cohorts/<NAME>.tsv (e.g. public-v1). Meta: a cohorts/metagenomics-*.tsv name, or bmock12 to materialize the bundled physical control.")
         inputs.add_argument("--max-isolates", type=int, metavar="N",
                             help="Run only N isolates of the cohort or sample sheet (N is any number you choose). By default they are "
                                  "a balanced selection, spread across species, studies and recent / older genomes, so a small run is a "
@@ -1363,7 +1356,7 @@ def build_parser():
                                  "it is (a hidden list in the workspace), so `--study NAME` finds it again. The folder must already exist; it is never created for you, "
                                  "so a disconnected drive is not silently replaced by a folder on this computer's disk.")
         inputs.add_argument("--open-report", action="store_true",
-                            help="Open benchmark.report.html in your browser when the run finishes, without asking. Only for runs that write a report (not the metagenomics track).")
+                            help="Open benchmark.report.html in your browser when the run finishes, without asking. With --mode meta it opens metagenomics.report.html.")
         inputs.add_argument("--no-report-prompt", action="store_true",
                             help="Never stop at the end of the run to ask whether to open the report: it prints the report path and exits, so the run can go unattended. "
                                  "It changes nothing about what is run or written (the window always sets it).")
@@ -1465,9 +1458,9 @@ def build_parser():
     batching.add_batch_options(run_parser)
     batching.add_batches_parser(sub)
     run_parser.add_argument("-m", "--mode", choices=("isolate", "metagenomics", "meta", "beta"), default="isolate",
-                            help="Workflow mode (default: isolate). With --cohort bmock12, meta materializes/reuses the bundled physical control before scoring normalized community outputs.")
-    run_parser.add_argument("-p", "--predictions-dir", type=Path,
-                            help="Metagenomics only: directory holding <tool>/<community>.bins.tsv normalized outputs.")
+                            help="Workflow mode (default: isolate). meta runs the metagenomic track: its stages are 0 check, 3 assemble, 2 build truth, "
+                                 "4 run tools, 5 score, 6 report (docs/METAGENOMICS.md).")
+    cli_meta.add_run_options(run_parser)
 
     from . import command_dictionary
     command_dictionary.add_parsers(sub)
@@ -1681,14 +1674,14 @@ def main(argv=None):
     if args.command == "demo":
         code = run([bash_command(), "test/run_demo.sh"], root)
     elif args.command == "open-report":
-        report = args.report or (args.results_dir / "benchmark.report.html")
+        report = args.report or cli_meta.report_in(args.results_dir)
         if open_report_in_browser(report):
             print(f"[plasbench] Opening report: {Path(report).resolve()}")
             code = 0
         else:
             code = 2
     elif args.command == "report-pdf":
-        report = args.report or (args.results_dir / "benchmark.report.html")
+        report = args.report or cli_meta.report_in(args.results_dir)
         command = [sys.executable, str(root / "python" / "export_report_pdf.py"), "--report", str(report)]
         if args.out:
             command += ["--out", str(args.out)]
@@ -2121,21 +2114,8 @@ def main(argv=None):
     elif args.command == "concept-note":
         print_concept_note(root)
         code = 0
-    elif args.command in {"metagenomics", "meta", "beta"}:
-        command = [sys.executable, "python/metagenomics.py", args.action, "--manifest", str(args.manifest)]
-        if args.action == "validate" and args.release_ready:
-            command.append("--release-ready")
-        if args.action == "score":
-            if not args.predictions_dir or not args.results_dir:
-                parser.error("metagenomics score requires --predictions-dir and --results-dir")
-            command.extend(["--predictions-dir", str(args.predictions_dir), "--out-dir", str(args.results_dir)])
-        elif args.action == "report":
-            if not args.results_dir:
-                parser.error("metagenomics report requires --results-dir")
-            command.extend(["--results-dir", str(args.results_dir)])
-        code = run(command, root)
-        if code == 0 and args.action in {"score", "report"}:
-            announce_report(args.results_dir / "metagenomics.report.html", args.open_report, not args.no_report_prompt)
+    elif args.command in cli_meta.NAMES:
+        code = cli_meta.forward(args, root, parser, run, announce_report)
     elif args.command == "audit-meta-cohort":
         command = [sys.executable, "python/audit_metagenomic_cohort.py", "--manifest", str(args.manifest), "--out", str(args.out)]
         if args.release_ready:
@@ -2160,54 +2140,25 @@ def main(argv=None):
                    "--community", args.community, "--sample", args.sample, "--out", str(args.out)]
         code = run(command, root)
     elif args.command == "run" and args.mode == "metagenomics":
-        if not args.predictions_dir:
-            parser.error("plasbench run --mode meta requires --predictions-dir containing normalized community outputs")
-        if args.cohort:
-            if args.cohort == "bmock12":
-                if args.write_script:
-                    parser.error("--write-script with --mode meta --cohort bmock12 is not supported yet; run the command directly so the verified control can be materialized first")
-                control_dir = configured_data_dir(root) / "metagenomics" / "controls"
-                source_manifest = root / "config" / "metagenomic_truth_sources.tsv"
-                print(f"[plasbench] Preparing the BMock12 physical truth control in {control_dir}")
-                code = run([sys.executable, "python/materialize_bmock12_truth.py", "--out-dir", str(control_dir),
-                            "--source-manifest", str(source_manifest)], root)
-                if code != 0:
-                    raise SystemExit(code)
-                args.samples = control_dir / "bmock12" / "metagenomics-bmock12-verified.tsv"
-                print(f"[plasbench] Using verified community manifest: {args.samples}")
-            else:
-                cohort_path = root / "cohorts" / f"metagenomics-{args.cohort}.tsv"
-                if not cohort_path.is_file():
-                    available = sorted(path.stem.removeprefix("metagenomics-") for path in (root / "cohorts").glob("metagenomics-*.tsv"))
-                    parser.error(f"no such metagenomic cohort '{args.cohort}'; available: {', '.join(available) if available else 'none'}")
-                args.samples = cohort_path
-        if not args.samples:
-            parser.error("plasbench run --mode meta requires --samples or --cohort bmock12")
-        if args.study and args.results_dir:
-            parser.error("give --study or --results-dir, not both")
-        if getattr(args, "study_location", None) and args.results_dir:
-            parser.error("--study-location needs a study folder: give it without --results-dir")
-        if args.results_dir:
-            meta_results = args.results_dir
-        else:
-            from . import studies
-            try:
-                study_name = args.study or studies.default_name(args.cohort, args.samples, meta=True)
-                folder = studies.prepare(root, study_name, args.samples, args.cohort, argv or sys.argv[1:], location=getattr(args, "study_location", None))
-            except ValueError as exc:
-                parser.error(str(exc))
-            meta_results = folder / "results"
-            print(f"[plasbench] Study folder: {folder}")
-        command = [sys.executable, "python/metagenomics.py", "score", "--manifest", str(args.samples),
-                   "--predictions-dir", str(args.predictions_dir), "--out-dir", str(meta_results)]
-        if args.write_script:
-            write_run_script(args.write_script, root, command, {})
-            code = 0
-        else:
-            code = run(command, root)
-        if code == 0 and not args.write_script:
-            announce_report(meta_results / "metagenomics.report.html", args.open_report, not args.no_report_prompt)
+        code = cli_meta.run_mode(args, root, argv or sys.argv[1:], parser, {
+            "run": run, "bash_command": bash_command, "write_run_script": write_run_script, "announce_report": announce_report,
+            "configured_data_dir": configured_data_dir, "runtime": chosen_runtime, "defaults": vars(build_parser().parse_args(["run"]))})
     else:
+        if getattr(args, "meta_tools", None) or getattr(args, "meta_assembler", None) or getattr(args, "predictions_dir", None) and args.command == "run":
+            parser.error("--meta-tools, --meta-assembler and --predictions-dir need --mode meta")
+        if args.command == "report":
+            named = args.results_dir
+            if not named and args.study:
+                from . import studies
+                try:
+                    named = studies.study_path(root, args.study) / "results"
+                except ValueError as exc:
+                    parser.error(str(exc))
+            if named and cli_meta.is_meta_results(named):
+                code = cli_meta.rebuild_report(named, root, run)
+                if code == 0:
+                    announce_report(Path(named) / cli_meta.REPORT_NAME, args.open_report, not args.no_report_prompt)
+                raise SystemExit(code)
         # Where the tools run is decided first: the study record and the run manifest say it (an explicit --runtime wins over PLASBENCH_RUNTIME).
         os.environ["PLASBENCH_RUNTIME_EFFECTIVE"] = chosen_runtime(args, root)
         if os.environ["PLASBENCH_RUNTIME_EFFECTIVE"] in ("docker", "apptainer") and args.write_script:

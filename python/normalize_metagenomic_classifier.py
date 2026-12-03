@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import sys
 from pathlib import Path
 
 
@@ -18,7 +19,8 @@ FIELDS = ["contig_id", "predicted_class", "plasmid_probability", "chromosome_pro
 
 def normalize_id(value: str) -> str:
     """Match FASTA-style source headers to contig IDs without retaining prose."""
-    return value.strip().lstrip(">").split()[0]
+    words = value.strip().lstrip(">").split()
+    return words[0] if words else ""
 
 
 def number(value: str, label: str) -> float:
@@ -66,23 +68,52 @@ def normalize_plasmidhunter(rows: list[dict[str, str]], threshold: float) -> lis
     return result
 
 
+def normalize_genomad(rows: list[dict[str, str]], threshold: float) -> list[dict[str, object]]:
+    """geNomad's <prefix>_aggregated_classification.tsv: one chromosome, plasmid and virus score for every sequence."""
+    required = {"seq_name", "chromosome_score", "plasmid_score", "virus_score"}
+    if not rows or not required.issubset(rows[0]):
+        raise ValueError("geNomad input must be the *_aggregated_classification.tsv table (seq_name, chromosome_score, plasmid_score, virus_score)")
+    result = []
+    for row in rows:
+        scores = {"plasmid": number(row["plasmid_score"], "plasmid_score"), "chromosome": number(row["chromosome_score"], "chromosome_score"), "virus": number(row["virus_score"], "virus_score")}
+        best = max(scores, key=scores.get)
+        uncertain = scores[best] < threshold
+        result.append({"contig_id": normalize_id(row["seq_name"]), "predicted_class": "uncertain" if uncertain else best, "plasmid_probability": scores["plasmid"], "chromosome_probability": scores["chromosome"], "phage_probability": scores["virus"], "uncertainty_status": "uncertain" if uncertain else "resolved", "source_tool": "genomad", "supported_classes": "plasmid|chromosome|virus"})
+    return result
+
+
+NORMALIZERS = {"ppr_meta": (normalize_ppr_meta, ","), "plasmidhunter": (normalize_plasmidhunter, "\t"), "genomad": (normalize_genomad, "\t")}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tool", choices=("ppr_meta", "plasmidhunter"), required=True)
+    parser.add_argument("--tool", choices=tuple(NORMALIZERS), required=True)
     parser.add_argument("--input", type=Path, required=True, help="Raw classifier CSV/TSV output.")
-    parser.add_argument("--out", type=Path, required=True, help="Normalized .classification.tsv output.")
+    parser.add_argument("--out", type=Path, required=True, help="Normalized <community>.classification.tsv output.")
     parser.add_argument("--threshold", type=float, default=0.5, help="Minimum winning probability for a resolved call.")
     args = parser.parse_args(argv)
     if not 0 <= args.threshold <= 1:
         parser.error("--threshold must be between 0 and 1")
-    rows = read(args.input, "," if args.tool == "ppr_meta" else "\t")
-    normalized = normalize_ppr_meta(rows, args.threshold) if args.tool == "ppr_meta" else normalize_plasmidhunter(rows, args.threshold)
-    if any(not row["contig_id"] for row in normalized):
-        raise ValueError("source output contains an empty contig identifier")
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, delimiter="\t", fieldnames=FIELDS)
-        writer.writeheader(); writer.writerows(normalized)
+    try:
+        normalizer, delimiter = NORMALIZERS[args.tool]
+        normalized = normalizer(read(args.input, delimiter), args.threshold)
+        if any(not row["contig_id"] for row in normalized):
+            raise ValueError("source output contains an empty contig identifier")
+        seen: set[str] = set()
+        for row in normalized:
+            if row["contig_id"] in seen:
+                raise ValueError(f"two source rows give the contig identifier {row['contig_id']!r} (identifiers are the first word of the header)")
+            seen.add(row["contig_id"])
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        partial = args.out.with_name(args.out.name + ".part")
+        with partial.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, delimiter="\t", fieldnames=FIELDS)
+            writer.writeheader()
+            writer.writerows(normalized)
+        partial.replace(args.out)
+    except (OSError, ValueError) as exc:
+        print(f"METAGENOMIC NORMALIZATION FAILED: {args.input}: {exc}", file=sys.stderr)
+        return 2
     print(f"[metagenomics] normalized {len(normalized)} {args.tool} calls to {args.out}")
     return 0
 

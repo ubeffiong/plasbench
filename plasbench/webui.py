@@ -733,13 +733,38 @@ class Project:
         for folder in sorted(candidates):
             report, leaderboard = folder / "benchmark.report.html", folder / "benchmark.leaderboard.tsv"
             # one fingerprint pass answers every "is it there" question (None = missing): the cost on a slow drive is the number of stat calls, not the parsing
-            fp = loadcache.sig(report, leaderboard, folder / "tool_status.tsv", folder.parent / "study.json", folder / "benchmark.report.pdf", folder / "benchmark.report.summary.pdf")
+            meta_report = folder / "metagenomics.report.html"
+            fp = loadcache.sig(report, leaderboard, folder / "tool_status.tsv", folder.parent / "study.json", folder / "benchmark.report.pdf", folder / "benchmark.report.summary.pdf",
+                               meta_report, folder / "metagenomics.report.pdf")
             if fp[0] is None and fp[1] is None:
+                if fp[6] is None:
+                    continue
+                parts = loadcache.memo(("metarun", str(folder)), (fp[3], fp[6]), lambda f=folder: self._meta_run_row(f))
+                rows.append(dict(parts, registered=loadcache.realpath(folder) in registered, pdf=fp[7] is not None, summary_pdf=False))
                 continue
             parts = loadcache.memo(("run", str(folder)), fp[:4], lambda f=folder: self._run_row(f, display_tool_name))
             rows.append(dict(parts, registered=loadcache.realpath(folder) in registered, pdf=fp[4] is not None, summary_pdf=fp[5] is not None))
         rows.sort(key=lambda r: -r["modified"])
         return rows
+
+    def _meta_run_row(self, folder: Path) -> dict:
+        """The row of a metagenomic result folder: communities and tools, never a leader (the track names no winner)."""
+        import csv
+        tools, communities, failed = set(), set(), 0
+        for table in ("metagenomics.summary.tsv", "metagenomics.classification_metrics.tsv"):
+            path = folder / table
+            if path.is_file():
+                with path.open(encoding="utf-8", newline="") as handle:
+                    for row in csv.DictReader(handle, delimiter="\t"):
+                        tools.add(row.get("tool"))
+                        communities.add(row.get("community_id"))
+                        failed += row.get("status") == "failed"
+        report = folder / "metagenomics.report.html"
+        is_study = folder.name == "results" and (folder.parent / "study.json").is_file()
+        return {"path": str(folder), "name": folder.parent.name if is_study else folder.name, "study": is_study,
+                "study_dir": str(folder.parent) if is_study else None, "report": True, "report_file": report.name, "kind": "metagenomic",
+                "modified": report.stat().st_mtime if report.exists() else 0, "tools": len(tools - {None}), "samples": len(communities - {None}),
+                "failed": failed, "leaders": [], "leaderboard": False}
 
     def _run_row(self, folder: Path, display_tool_name) -> dict:
         """One results folder's row: its leaderboard leaders, tool and sample counts. Remembered by runs() until the folder's report, leaderboard or tool_status.tsv changes."""
@@ -792,8 +817,8 @@ class Project:
             header = _sheet_header(path)
         except OSError:
             header = []
-        return {"name": name, "path": str(path), "rows": max(n, 0), "ledger": cohort_info.is_ledger(header), "supporting": cohort_info.kind_of(name, header) == "supporting", "locked": (path.parent / f"{name}.lock.json").is_file(),
-                "metagenomic": name.startswith("metagenomics"),
+        return {"name": name, "path": str(path), "rows": max(n, 0), "ledger": cohort_info.is_ledger(header) or name.endswith(".accessions"), "supporting": cohort_info.kind_of(name, header) == "supporting", "locked": (path.parent / f"{name}.lock.json").is_file(),
+                "metagenomic": name.startswith("metagenomics") and not name.endswith(".accessions"),
                 "selection": (path.parent / f"{name}.selection.json").is_file(),
                 "publication": (path.parent / f"{name}.publication.json").is_file()}
 

@@ -114,6 +114,24 @@ def write_truth(gold_standard: Path, out: Path) -> int:
     return len(rows)
 
 
+def decompress(source: Path, target: Path) -> None:
+    """Decompress through a .part file. An existing file is reused only when it holds exactly the verified archive's content, so a file cut short by
+    an interrupted run is rebuilt instead of silently scored."""
+    if target.is_file():
+        with gzip.open(source, "rb") as expected, target.open("rb") as actual:
+            while True:
+                a, b = expected.read(1024 * 1024), actual.read(1024 * 1024)
+                if a != b:
+                    break
+                if not a:
+                    return
+        print(f"[bmock12] {target.name} does not match its archive; rebuilding it", file=sys.stderr)
+    partial = target.with_name(target.name + ".part")
+    with gzip.open(source, "rb") as packed, partial.open("wb") as handle:
+        shutil.copyfileobj(packed, handle)
+    os.replace(partial, target)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", type=Path, required=True, help="Directory for verified artifacts and generated manifest.")
@@ -138,13 +156,9 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         raise SystemExit(f"ERROR: BMock12 source manifest lacks required roles: {', '.join(sorted(missing))}")
     assembly = root / "scaffolds.fasta"
-    if not assembly.is_file():
-        with gzip.open(paths["assembly_fasta_gz"], "rb") as source, assembly.open("wb") as target:
-            shutil.copyfileobj(source, target)
+    decompress(paths["assembly_fasta_gz"], assembly)
     graph = root / "assembly_graph_with_scaffolds.gfa"
-    if not graph.is_file():
-        with gzip.open(paths["assembly_graph_gz"], "rb") as source, graph.open("wb") as target:
-            shutil.copyfileobj(source, target)
+    decompress(paths["assembly_graph_gz"], graph)
     truth = root / "truth_contigs.tsv"
     memberships = write_truth(paths["gold_standard"], truth)
     manifest = root / "metagenomics-bmock12-verified.tsv"
@@ -153,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
         writer = csv.DictWriter(handle, delimiter="\t", fieldnames=fields)
         writer.writeheader()
         writer.writerow({
-            "community_id": "bmock12_illumina", "sample_id": "SRR8073716", "information_regime": "single_sample", "truth_status": "verified",
+            "community_id": "bmock12_illumina", "sample_id": "SRR8073716", "information_regime": "single_sample", "truth_status": "mock",
             "assembly_fasta": str(assembly), "assembly_graph_gfa": str(graph), "truth_contigs_tsv": str(truth),
             "source_country": "United_States", "source_environment": "defined_mock_community", "dataset_class": "physical_mock_community",
             "dataset_license": "CC-BY-4.0 gold-standard artifacts; NCBI SRA terms for reads", "truth_provenance": "Figshare BMock12 v2 gold_standard.gsa, checksum-verified and converted without inference",

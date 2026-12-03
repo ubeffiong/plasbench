@@ -45,7 +45,7 @@ SAFE_COMMANDS = frozenset(["status", "diagnose", "profile-run", "ui-state", "iss
 # Commands that only read when their sub-command is one of these (no sub-command given means the listing).
 SAFE_SUBS = {"study": {"", "list", "show", "path"}, "runs": {"", "list", "show"}, "databases": {"", "list", "status"}, "settings": {"", "list", "get", "describe"},
              "workspace": {"", "show", "check"}, "batches": {"status"}, "hpc": {"doctor"}, "panels": {"list", "validate"}, "submission": {"list", "validate"},
-             "tools": {"list", "show", "validate"}, "setup": {""}, "doctor": {""}}
+             "tools": {"list", "show", "validate"}, "setup": {""}, "doctor": {""}, "metagenomics": {"validate", "tools"}, "meta": {"validate", "tools"}}
 # (command, sub-command) pairs that delete or install: (why the window asks once more)
 DESTRUCTIVE_SUBS = {("study", "delete"): "deletes a study folder", ("study", "delete-data"): "deletes a study's downloaded data", ("study", "unregister"): "forgets a study",
                     ("study", "archive"): "moves a study out of the workspace", ("runs", "delete"): "deletes run results", ("runs", "forget"): "removes a run from the list",

@@ -345,6 +345,40 @@ def read_sheet(path: str):
     return rows, delim, probs
 
 
+def _community_problems(head: list, rows: list) -> list:
+    """A metagenomic community sheet (docs/METAGENOMICS.md) is not an isolate sheet: its own columns and values, the same shape of finding.
+    Files it names are not opened here; `plasbench meta validate` checks them."""
+    need = ("community_id", "sample_id", "information_regime", "truth_status")
+    miss = [c for c in need if c not in head]
+    if miss:
+        return [{"rule": "columns", "row": 1, "text": "community sheet: missing column(s): %s" % ", ".join(miss)}]
+    allowed = {"information_regime": ("single_sample", "multisample", "graph_aware", "long_read_supported"),
+               "truth_status": ("synthetic", "mock", "verified", "unavailable")}
+    out = []
+    for n, row in enumerate(rows[1:], start=2):
+        cells = {c: (row[head.index(c)].strip() if head.index(c) < len(row) else "") for c in need}
+        if not cells["community_id"] or not cells["sample_id"]:
+            out.append({"rule": "row_incomplete", "row": n, "text": "community_id and sample_id must be filled"})
+        for column, values in allowed.items():
+            if cells[column] not in values:
+                out.append({"rule": "community_value", "row": n, "text": "%s must be one of %s" % (column, ", ".join(values))})
+    return out
+
+
+def community_next_steps(names: list, sheet_columns: list) -> list:
+    """What a person can do next with a folder that holds metagenomic things; each step is a command they run themselves."""
+    steps = []
+    community_sheet = any("community_id" in columns for columns in sheet_columns)
+    if "metagenomics.run_manifest.json" in names:
+        steps.append("These are metagenomic results: plasbench open-report --results-dir FOLDER")
+    if community_sheet:
+        steps.append("Check the community sheet: plasbench meta validate -s SHEET")
+        steps.append("Run it: plasbench run --mode meta -s SHEET --meta-tools genomad (or -p PREDICTIONS to score your own tables)")
+    if any(n.endswith((".bins.tsv", ".classification.tsv")) for n in names) and not community_sheet:
+        steps.append("Metagenomic prediction tables need a community sheet with truth: docs/METAGENOMICS.md")
+    return steps
+
+
 def validate_sheet(rows: list, delim: str = "\t") -> list:
     """What is wrong with a sample sheet, each as {"rule", "row", "text"}. The rules are those of stage 0 (scripts/lib.sh validate_sample_sheet) plus the delimiter, which PlasBench
     requires to be a TAB. Curated columns are required only when the sheet has any of them (a sheet for your own isolates needs sample_id, assembly_accession, sra_run)."""
@@ -355,6 +389,8 @@ def validate_sheet(rows: list, delim: str = "\t") -> list:
     head = [h.strip() for h in rows[0]]
     if delim != "\t":
         out.append({"rule": "delimiter", "row": 1, "text": "columns must be separated by a TAB; this sheet uses %s" % ("a comma" if delim == "," else "a semicolon")})
+    if "community_id" in head:
+        return out + _community_problems(head, rows)
     need = ("sample_id", "assembly_accession", "sra_run")
     miss = [c for c in need if c not in head]
     if miss:
@@ -455,7 +491,8 @@ def scan(grant: Grant) -> dict:
     if pairs and not sheets:
         problems.append({"file": "", "rule": "no_sheet", "text": "reads were found but no sample sheet: a sheet can be written for you (Fix my sample sheet)"})
     return {"root_name": clean(os.path.basename(grant.root), 60), "counts": {"dirs": sum(1 for e in entries if e["dir"]), "files": len(files), **{k: len(v) for k, v in by_kind.items()}},
-            "bytes": sum(f["size"] for f in files), "pairs": pairs, "single_reads": [f["rel"] for f in singles][:10], "fasta": fastas, "sheets": sheets, "samples": sample_ids,
+            "bytes": sum(f["size"] for f in files), "pairs": pairs, "single_reads": [f["rel"] for f in singles][:10], "fasta": fastas, "sheets": sheets,
+            "community_steps": community_next_steps([os.path.basename(f["rel"]) for f in files], [s["columns"] for s in sheets]), "samples": sample_ids,
             "problems": problems[:60], "skipped": skipped, "truncated": truncated, "tree": tree_lines(entries, 40)}
 
 
@@ -499,6 +536,8 @@ def summary_text(scan_result: dict) -> str:
         lines.append("FASTA: " + "; ".join("%s: %d records, %s bp%s" % (clean(f["rel"], 60), f["records"], f["total_bp"], "+" if f["capped"] else "") for f in r["fasta"][:5]) + (" ..." if len(r["fasta"]) > 5 else ""))
     for s in r["sheets"][:3]:
         lines.append("Sheet %s: %d rows, %s-separated, columns: %s" % (clean(s["rel"], 60), s["rows"], s["delimiter"], ", ".join(s["columns"][:12])))
+    for step in r.get("community_steps") or []:
+        lines.append("Metagenomic (experimental): " + step)
     if r["problems"]:
         lines.append("Problems found by PlasBench's own checks:")
         for p in r["problems"][:12]:

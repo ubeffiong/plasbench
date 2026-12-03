@@ -1256,3 +1256,8 @@ endpoints are unchanged; making a resolved value a headline is a protocol decisi
 
 The expected and observed values on simulated truth (repeats, foreign sequence, chimeras, two chromosomes, merges and splits) are
 published in [validation/simulated_truth.tsv](validation/simulated_truth.tsv) and checked by `test/test_simulated_truth.py`.
+
+## Metagenomic track (experimental)
+
+Separate from all methods above: communities are scored on assembly contigs against per-contig truth. Metric definitions, thresholds, their sources and the
+statistical rules are in [METAGENOMIC_STANDARDS.md](METAGENOMIC_STANDARDS.md). These methods are not covered by the pre-registration of the isolate benchmark.

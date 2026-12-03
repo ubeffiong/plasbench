@@ -188,3 +188,9 @@ It takes the smallest of: control-group limits (v2 and v1, including parent grou
 ## Sizing a job
 
 Without `--cpus` and `--mem-gb`, `plasbench hpc script` takes the size of the smallest node the scheduler reports (`sinfo`, `pbsnodes`, `qhost`), within what one task can use, and falls back to 8 CPUs and 24 GB when it cannot ask. How a run parallelises inside a task, and what to type: [RESOURCES_AND_PARALLEL](RESOURCES_AND_PARALLEL.md).
+
+## Metagenomic runs on a cluster
+
+`plasbench hpc` writes isolate jobs only. For the metagenomic track use
+`plasbench meta hpc-script -s meta_samples.tsv -o results_meta --scheduler slurm --meta-tools genomad --out run_meta.sbatch` and submit the script.
+Resubmitting resumes finished steps. Containers, batches and `--cleanup` are not supported for this mode.

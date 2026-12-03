@@ -19,6 +19,36 @@ history is lost, only the numbering is cleaner. See
 - `plasbench hpc script` takes the node size from the scheduler when `--cpus` and `--mem-gb` are not given (8 CPUs and 24 GB only when it cannot be asked).
 - New guide: `docs/RESOURCES_AND_PARALLEL.md`.
 
+### Fixed -- metagenomic track (numbers change; isolate results do not)
+- The dashboard's script did not parse since v0.2.8: charts, tables, filters and CSV export were dead.
+- A plasmid truth row with an empty `truth_bin_id` could score F1 1.0; it is now refused.
+- A tool that found no plasmid (header-only table) aborted the whole run; it now scores.
+- Predictions whose contig names match nothing scored 0 silently; the result is now marked failed with examples. Misnamed files are reported.
+- Classification scoring was quadratic in the number of contigs.
+- The bundled community sheets could not be scored; a `mock` without truth is now kept and unranked.
+- BMock12 is labelled `mock`, not `verified`, and an interrupted decompression is rebuilt. Mobilome re-imports no longer duplicate rows; "device" no longer matches "ice".
+- `run --mode meta` refuses isolate options instead of ignoring them; `--cohort` accepts sheet names; `--out-dir` is accepted; results show in Runs & reports.
+- **Affected earlier results** (any `metagenomics.*` output made before this change): classification precision, recall and F1 now leave out contigs of unknown or
+  unlabelled class and are blank, not 0, when undefined; reconstruction precision is blank when nothing was predicted; plasmid rows with empty names are refused.
+  Bin precision, recall and F1 for fully labelled truth are unchanged. Re-score earlier community results.
+
+### Added -- metagenomic track (feature-freeze exception of 2026-12-03; experimental)
+- bp-weighted metrics, near-complete and medium-quality plasmid tiers, AMBER-style purity, completeness and ARI, plasmid MCC and average precision, false-positive rates.
+- Missing and failed results per tool and community; intervals, paired tests, strata; no averaging across regimes or truth status. Registry
+  `config/metagenomic_standards.tsv` and `docs/METAGENOMIC_STANDARDS.md`. Run manifest hashes all inputs and records code version, thresholds and hardware.
+- `meta init-sheet`, `simulate`, `build-truth`, `compare`, `import-bioboxes`, `export-bioboxes`, `normalize-plasmids`, `bin-classifier`; geNomad normalizer.
+- `run --mode meta --meta-tools ...`: assembly, truth, tools, scoring and report with resume and per-tool status. Several adapters have not been run on real data.
+- PlasEval split/merge costs and dissimilarity, NMI, circularity claims checked against truth, depth and database-novelty strata, host evidence (never scored),
+  `long_read_validated` truth tier, multisample coverage, long-read simulation, a checksum-pinned reference community, CAMISIM and reference-genome truth
+  importers, `meta hpc-script`, a CWL scoring step, Docker with a locally built image (not run against an engine), adapter status registry.
+- Validation and experiments: known-case and brute-force metric tests, truth evidence tiers, effect sizes, failure categories, tool profiles, scenario and stress
+  designs, consensus, replay, cross-dataset comparison, scoring scaling, per-tool peak memory and versions, a disk check before assembly
+  (`docs/METAGENOMIC_VALIDATION.md`).
+- Checked: AMBER 2.0.8 agrees on purity, completeness and ARI; geNomad, its contig baseline, metaplasmidSPAdes, SCAPP, MetaBAT2, MEGAHIT and Flye
+  ran on one simulated community each; PlasMAAG has not.
+- Fixed: a failed step inside a tool (bash ignores errors there) was recorded as success with no plasmids; found by the first real MetaBAT2 run.
+- Window: communities, tools, stages and sheet checking in the wizard; metagenomic runs in Runs & reports. Guides, symptom table and AI help updated.
+
 ### Added -- an About card for every cohort, and a command catalogue that covers every option
 - `plasbench cohorts info NAME` now starts with an About card, and the window shows the same card under the cohort picker of New benchmark and at the top of the Cohorts page: why the cohort exists, where it came from, how and by whom its isolates were chosen, the evidence grade, whether the truth is independent of the reads, what it is and is not for, its limits, the selection rules and funnel, the publication it comes from and the panels that use it. The words are in `plasbench/cohort_notes.py`; every number is counted from the sheet and its lock. `test/test_cohort_about.py` fails when a sheet has no description.
 - Generated guides: `docs/RUN_GUIDE.md` (every option of `plasbench run`, the stages, arrangements and checks), `docs/OPERATING_RUNS.md` (setup, checks and the life of a run for beginner to expert users, and the failure playbook) and `docs/TOOL_COMMANDS.md` (every tool: install, switch on, settings, what to do when it fails). `docs/COMMANDS.md` now gives every option a parse-checked usage line and lists every analysis and benchmark script with its own options.

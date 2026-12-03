@@ -588,3 +588,8 @@ system (`uname -a` or `ver`) and the installer's last 40 lines.
 ## Headless computers and clusters
 
 No window is needed: `plasbench setup` shows what is missing (`--fix --yes` installs it) and `plasbench databases list` the databases. See [docs/CLI_PARITY.md](docs/CLI_PARITY.md) and [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+## Metagenomic tools (optional)
+
+`plasbench install-tools metagenomics` installs metaSPAdes, geNomad, minimap2, fastp and MEGAHIT; geNomad also needs its database
+(`bash env/download_genomad_db.sh`). SCAPP, MetaBAT2 and PlasMAAG are not installed by PlasBench. See [docs/METAGENOMICS.md](docs/METAGENOMICS.md#adapter-status).

@@ -1,0 +1,8 @@
+workflow	steps	implemented_as	inputs	status
+classify_assembly	assemble;classify	genomad	short or long reads, or assembly	run on real software
+classify_each_contig	assemble;classify;one bin per contig	genomad_contigs	short or long reads, or assembly	run on real software
+plasmid_assembly	plasmid assembly;map community contigs	metaplasmidspades	short reads	run on real software
+graph_cycles	assemble;peel cycles	scapp	short reads with a metaSPAdes graph	see config/metagenomic_tools.tsv
+bin_then_classify	assemble;bin;classify;keep supported bins	metabat2_genomad	reads or assembly	see config/metagenomic_tools.tsv
+long_read_circles	long-read assemble;circular contigs;classify	flye_circular	long reads	see config/metagenomic_tools.tsv
+consensus	combine bins of two or more tools	meta consensus	bins tables	experimental

@@ -1,0 +1,5 @@
+replicon_id	accession	start	stop	length	sha256	biological_class	genome_id	circular	copy_number	abundance	description
+ecoK12_chr_segment	NC_000913.3	1000001	1300000	300000	802f4d9ade8003875a1b326dad51d43f51f2713bf38fb6ce753958c4b542b1ce	chromosome	ecoK12	no	1	1.0	NC_000913.3:1000001-1300000 Escherichia coli str. K-12 substr. MG1655, complete genome
+F_plasmid	NC_002483.1			99159	e8f9cb8f87c56e14c9562a7de62d15197e4fb6f7bb5af0dd286bc87d766a41ed	plasmid	ecoK12	yes	2	1.0	NC_002483.1 Escherichia coli K-12 plasmid F, complete sequence
+pOSAK1	NC_002127.1			3306	4fe5f87440a68710df4404885a9ec6140f07794b89c80e1b5cbfe12916a6035b	plasmid	ecoSakai	yes	15	0.5	NC_002127.1 Escherichia coli O157:H7 str. Sakai plasmid pOSAK1, complete sequence
+pBR322	J01749.1			4361	536042a7485bdabdf49c4d21a306213a098d77d19bdba57a1c6adc76ce2b8372	plasmid	vector_host	yes	20	0.25	J01749.1 Cloning vector pBR322, complete sequence

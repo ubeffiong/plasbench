@@ -1,0 +1,9 @@
+scenario	factor	values	question
+depth	depth	5,15,30,60	How does sequencing depth affect recovery?
+abundance	plasmid_abundance	0.2,1,5,20	How sensitive are tools to rare and to abundant plasmids?
+complexity	genomes	1,2,4,8	Does performance fall as more genomes are mixed?
+negative_control	plasmids	none	How often is a plasmid called where there is none?
+plasmid_size	plasmids	small,medium,large	Are small and large plasmids recovered alike?
+read_quality	error_rate	0.001,0.01,0.03	How much do read errors cost?
+read_length	read_length	100,150,250	Does read length matter?
+technology	technology	short,long	Short against long reads on the same community.
