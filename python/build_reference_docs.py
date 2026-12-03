@@ -331,7 +331,7 @@ def run_guide_page():
         "plasbench run --cohort public-v4 --results-dir results_mine --log-dir logs_mine",
         "plasbench run --cohort public-v4 --cleanup reads --study big",
         "plasbench run --cohort public-v4 --read-depth-cap 100"])
-    block("Resources", "AUTO_PARALLEL sizes samples and threads to the machine; a number you give is used as set.", [
+    block("Resources", "AUTO_PARALLEL sizes samples and threads to the machine, stage 4 by the memory its tools need; a number you give is used as set, with the memory divided between the isolates (RESOURCES_AND_PARALLEL.md).", [
         "plasbench run --cohort public-v4 --threads 16 --memory-gb 64",
         "plasbench run --cohort public-v4 --parallel-samples 3 --parallel-tools 2",
         "plasbench run --cohort public-v4 --assembler unicycler --min-read-len 50",

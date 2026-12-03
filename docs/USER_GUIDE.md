@@ -719,6 +719,8 @@ plasbench --project-root /path/to/plasbench demo
 
 ### Resources and assembly
 
+How stages run in parallel, how memory is shared and what to type on a laptop, a server or a cluster: [RESOURCES_AND_PARALLEL](RESOURCES_AND_PARALLEL.md).
+
 ```text
 --threads INTEGER          CPU threads per tool. Default: 4.
 --memory-gb INTEGER        plasmidSPAdes memory limit in GB. Default: 16.

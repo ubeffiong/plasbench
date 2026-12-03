@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- parallelism sized to memory
+- Stage 4 (the plasmid tools) now runs several isolates side by side when the memory the enabled tools need fits the free memory (`config/tool_memory.tsv`), with at least 4 threads each; plasmidSPAdes gets its share. `AUTO_PARALLEL_STAGE4=0` restores one isolate at a time. Results are unchanged; most tool figures are assumed (8 GB), not measured.
+- With `--parallel-samples` (or `MAX_PARALLEL_SAMPLES`) and no memory budget of your own, the free memory is divided between the isolates; before, each was given the whole budget.
+- `plasbench hpc script` takes the node size from the scheduler when `--cpus` and `--mem-gb` are not given (8 CPUs and 24 GB only when it cannot be asked).
+- New guide: `docs/RESOURCES_AND_PARALLEL.md`.
+
 ### Added -- an About card for every cohort, and a command catalogue that covers every option
 - `plasbench cohorts info NAME` now starts with an About card, and the window shows the same card under the cohort picker of New benchmark and at the top of the Cohorts page: why the cohort exists, where it came from, how and by whom its isolates were chosen, the evidence grade, whether the truth is independent of the reads, what it is and is not for, its limits, the selection rules and funnel, the publication it comes from and the panels that use it. The words are in `plasbench/cohort_notes.py`; every number is counted from the sheet and its lock. `test/test_cohort_about.py` fails when a sheet has no description.
 - Generated guides: `docs/RUN_GUIDE.md` (every option of `plasbench run`, the stages, arrangements and checks), `docs/OPERATING_RUNS.md` (setup, checks and the life of a run for beginner to expert users, and the failure playbook) and `docs/TOOL_COMMANDS.md` (every tool: install, switch on, settings, what to do when it fails). `docs/COMMANDS.md` now gives every option a parse-checked usage line and lists every analysis and benchmark script with its own options.

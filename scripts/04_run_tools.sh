@@ -1281,6 +1281,11 @@ process_sample() {
     if [[ -n "$STAGE4_SAMPLE_WORK" ]]; then rm -rf "$STAGE4_SAMPLE_WORK"; STAGE4_SAMPLE_WORK=""; fi
 }
 
+# AUTO_PARALLEL_STAGE4: several isolates' tools side by side when the memory each tool needs fits (config/tool_memory.tsv). Your own MAX_PARALLEL_SAMPLES always wins.
+if [[ "${AUTO_PARALLEL_STAGE4:-1}" == "1" ]]; then
+    auto_parallel_apply 4
+fi
+
 warn_resource_oversubscription "stage 4 (reconstruction)" "$(( MAX_PARALLEL_SAMPLES * MAX_PARALLEL_TOOLS ))" \
     "$(( (MOB_RECON_THREADS>PLATON_THREADS?MOB_RECON_THREADS:PLATON_THREADS)>PLASMIDSPADES_THREADS ? (MOB_RECON_THREADS>PLATON_THREADS?MOB_RECON_THREADS:PLATON_THREADS) : PLASMIDSPADES_THREADS ))" \
     "$PLASMIDSPADES_MEMORY_GB"

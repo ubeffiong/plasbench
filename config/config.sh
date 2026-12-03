@@ -391,6 +391,12 @@ PLASBENCH_AVAILABLE_MB="${PLASBENCH_TEST_AVAILABLE_MB:-$(plasbench_detect_memory
 PLASBENCH_AVAILABLE_GB="$(( PLASBENCH_AVAILABLE_MB / 1024 ))"
 PLASBENCH_DEFAULT_MEMORY_GB="$(plasbench_default_budget_gb "$PLASBENCH_AVAILABLE_MB")"
 export PLASBENCH_AVAILABLE_GB PLASBENCH_AVAILABLE_MB
+# When YOU run several isolates at once (MAX_PARALLEL_SAMPLES / --parallel-samples) and did not set MEMORY_GB, the free memory is divided between them, as the threads are:
+# without this every assembly was told it could use the whole machine.
+export PLASBENCH_MEMORY_EXPLICIT="${PLASBENCH_MEMORY_EXPLICIT:-$([[ -n "${MEMORY_GB:-}" ]] && echo 1 || echo 0)}"
+if [[ "$PLASBENCH_MEMORY_EXPLICIT" != "1" && -z "${MEMORY_GB:-}" && "${MAX_PARALLEL_SAMPLES:-1}" -gt 1 ]]; then
+    PLASBENCH_DEFAULT_MEMORY_GB="$(plasbench_default_budget_gb "$(( PLASBENCH_AVAILABLE_MB / MAX_PARALLEL_SAMPLES ))")"
+fi
 export MEMORY_GB="${MEMORY_GB:-$PLASBENCH_DEFAULT_MEMORY_GB}"   # assembler memory budget (GB)
 
 # AUTO_RESOURCES (1 = on, the default; 0 = fixed behaviour): PlasBench adapts resources by itself, deterministically, and logs every change. (1) the assembler memory budget starts at
@@ -430,8 +436,11 @@ export SUSPEND_MIN_SECONDS="${SUSPEND_MIN_SECONDS:-60}"
 export MAX_PARALLEL_SAMPLES="${MAX_PARALLEL_SAMPLES:-1}"   # stages 2, 3, 4, 5
 # AUTO_PARALLEL (default 1; 0 = off): when you have not set MAX_PARALLEL_SAMPLES, stages 2 (truth and reference annotation) and 5 (scoring) run several isolates at once,
 # sized to this computer's CPUs and free memory, and the threads are DIVIDED between them (never more threads than CPUs); stage 3 (assembly) stays at one isolate unless the
-# free memory holds two assemblies or more; stage 4 is unchanged. The plan is printed at the start of the run and of each stage. Results are identical (python/parallel_plan.py).
+# free memory holds two assemblies or more; stage 4 follows AUTO_PARALLEL_STAGE4 below. The plan is printed at the start of the run and of each stage. Results are identical (python/parallel_plan.py).
 export AUTO_PARALLEL="${AUTO_PARALLEL:-1}"
+# AUTO_PARALLEL_STAGE4 (default 1; 0 = off): with AUTO_PARALLEL on, stage 4 also runs several isolates' tools side by side, only when the memory the enabled tools need
+# (config/tool_memory.tsv) fits the free memory with at least 4 threads each; plasmidSPAdes gets its share of the memory. Results are identical.
+export AUTO_PARALLEL_STAGE4="${AUTO_PARALLEL_STAGE4:-1}"
 # ASSEMBLY_SLOT_GB (default 8): the memory one assembly is assumed to need when the run has not learned it yet; AUTO_PARALLEL runs two assemblies at once only when
 # two of these (plus 15% and 0.5 GB each) fit in 85% of the free memory.
 export ASSEMBLY_SLOT_GB="${ASSEMBLY_SLOT_GB:-8}"

@@ -244,8 +244,8 @@ plasbench hpc script --scheduler slurm --cohort public-v4 --batch-size 200 --out
 | `--account` | Scheduler account to charge. | `plasbench hpc script --scheduler slurm --account account` |
 | `--partition` | Partition (slurm) or queue (pbs/sge). | `plasbench hpc script --scheduler slurm --partition long` |
 | `--time` | Wall time per task, e.g. 12:00:00 or 2-00:00:00 (default: derived). | `plasbench hpc script --scheduler slurm --time 2-00:00:00` |
-| `--cpus` | CPUs per job. | `plasbench hpc script --scheduler slurm --cpus 16` |
-| `--mem-gb` | Memory per job in GB. | `plasbench hpc script --scheduler slurm --mem-gb 64` |
+| `--cpus` | CPUs per task (default: the node size the scheduler reports, as far as one task can use it; 8 when it cannot be asked). | `plasbench hpc script --scheduler slurm --cpus 16` |
+| `--mem-gb` | Memory per task in GB (default: what the assembly slots need, within the node the scheduler reports). | `plasbench hpc script --scheduler slurm --mem-gb 64` |
 | `--modules` | Space-separated modules to load, e.g. 'apptainer samtools'. | `plasbench hpc script --scheduler slurm --modules modules` |
 | `--conda-env` | Conda environment the job activates. | `plasbench hpc script --scheduler slurm --conda-env conda_env` |
 | `--scratch` | WORK_DIR for the job (default: the scheduler's node-local folder). | `plasbench hpc script --scheduler slurm --scratch scratch` |
@@ -2450,7 +2450,7 @@ plasbench report --cohort public-v1 -o results
 | `--profile` | Run profile (RUN_PROFILE). standard (default) is today's behaviour; fast switches off optional analyses that never change the leaderboard (ISEScan, ranking-stability and rank-sensitivity sweeps, performance drivers, MultiQC, ...) and says what it turned off and the time it saves; thorough turns optional extras on. The profile is recorded in the run manifest and the report. See config/run_profiles.tsv. Choices: fast, standard, thorough. | `plasbench report --profile fast` |
 | `-t, --threads` | CPU threads per tool (default: config value, normally 4). | `plasbench report --threads 8` |
 | `--memory-gb` | SPAdes memory limit in GB (default: config value, normally 16). | `plasbench report --memory-gb 64` |
-| `--parallel-samples` | Samples to download/assemble/reconstruct/score concurrently (default: AUTO_PARALLEL sizes stages 2 and 5 to this computer with the threads divided, assembly one at a time unless memory allows; a number given here is used as set). | `plasbench report --parallel-samples 4` |
+| `--parallel-samples` | Samples to download/assemble/reconstruct/score concurrently (default: AUTO_PARALLEL sizes stages 2 to 5 to this computer with the threads divided, stage 4 by the memory its tools need; assembly one at a time unless memory allows; a number given here is used as set). | `plasbench report --parallel-samples 4` |
 | `--parallel-tools` | Independent reconstruction tools to run concurrently per sample in stage 4 -- mob_recon, platon, plasmidspades, gplas2_external; gplas2_mob still always waits for mob_recon (default: config value, normally 1 = sequential). | `plasbench report --parallel-tools 2` |
 | `--assembler` | Short-read assembler. Choices: spades, unicycler. | `plasbench report --assembler spades` |
 | `--min-read-len` | Discard reads shorter than this after fastp. | `plasbench report --min-read-len 4` |
@@ -2770,7 +2770,7 @@ plasbench run 6 --study big                                                     
 | `--profile` | Run profile (RUN_PROFILE). standard (default) is today's behaviour; fast switches off optional analyses that never change the leaderboard (ISEScan, ranking-stability and rank-sensitivity sweeps, performance drivers, MultiQC, ...) and says what it turned off and the time it saves; thorough turns optional extras on. The profile is recorded in the run manifest and the report. See config/run_profiles.tsv. Choices: fast, standard, thorough. | `plasbench run --profile fast` |
 | `-t, --threads` | CPU threads per tool (default: config value, normally 4). | `plasbench run --threads 8` |
 | `--memory-gb` | SPAdes memory limit in GB (default: config value, normally 16). | `plasbench run --memory-gb 64` |
-| `--parallel-samples` | Samples to download/assemble/reconstruct/score concurrently (default: AUTO_PARALLEL sizes stages 2 and 5 to this computer with the threads divided, assembly one at a time unless memory allows; a number given here is used as set). | `plasbench run --parallel-samples 4` |
+| `--parallel-samples` | Samples to download/assemble/reconstruct/score concurrently (default: AUTO_PARALLEL sizes stages 2 to 5 to this computer with the threads divided, stage 4 by the memory its tools need; assembly one at a time unless memory allows; a number given here is used as set). | `plasbench run --parallel-samples 4` |
 | `--parallel-tools` | Independent reconstruction tools to run concurrently per sample in stage 4 -- mob_recon, platon, plasmidspades, gplas2_external; gplas2_mob still always waits for mob_recon (default: config value, normally 1 = sequential). | `plasbench run --parallel-tools 2` |
 | `--assembler` | Short-read assembler. Choices: spades, unicycler. | `plasbench run --assembler spades` |
 | `--min-read-len` | Discard reads shorter than this after fastp. | `plasbench run --min-read-len 4` |

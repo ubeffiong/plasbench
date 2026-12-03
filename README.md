@@ -13,6 +13,8 @@
 [docs/HPC.md](docs/HPC.md), [command-line recipes](docs/CLI_RECIPES.md), [window-to-command table](docs/CLI_PARITY.md), [troubleshooting](docs/TROUBLESHOOTING.md). Large cohorts:
 [filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
 
+**How it uses your computer or cluster** (what runs in parallel, memory-aware sizing, what to type on a laptop, a server or a cluster): [docs/RESOURCES_AND_PARALLEL.md](docs/RESOURCES_AND_PARALLEL.md).
+
 **Running and operating, by level of experience:** [every option of `plasbench run`, the stages, the arrangements and the checks](docs/RUN_GUIDE.md) · [setup, checks, and the whole life of a run, from beginner to expert, with the failure playbook](docs/OPERATING_RUNS.md) · [every tool: install, switch on, its settings, what to do when it fails](docs/TOOL_COMMANDS.md). **Choosing a cohort:** `plasbench cohorts info NAME` (or the card under the cohort picker of New benchmark) says where a cohort came from, why and how it was selected, and what it can and cannot show; see [4.1](#41-run-a-cohort-that-ships-with-plasbench) and [docs/COHORTS.md](docs/COHORTS.md#about-this-cohort-the-card).
 
 **Docs:** **[Run it: step-by-step lab guide](#3-standard-lab-workflow-from-a-new-machine-to-your-first-leaderboard)** · [FAQ](FAQ.md) · [Evaluation framework](#evaluation-framework-outcomes-metrics-and-endpoints) · [Benchmark workflow](#benchmark-workflow) · [Scoring at a glance](#how-scoring-works-at-a-glance) · [Methods](docs/METHODS.md) · [Real-data evaluation](#a-real-data-evaluation-cohort-1) · [Release notes](docs/releases/v0.5.0.md) · [QA result](docs/QA_RESULT_2026_11_18.md) · [Audit status](docs/AUDIT_2026_11_17_STATUS.md)

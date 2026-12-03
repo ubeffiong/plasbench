@@ -483,7 +483,58 @@ def fmt_time(seconds, scheduler):
     return f"{seconds // 3600:02d}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
 
 
-def derive_resources(root, rows_per_task, cpus=None, mem_gb=None, time_text=None, environ=None):
+def _gb(text):
+    """'131072000kb', '188.8G', '1.5T', '64000' (MB, as sinfo prints) -> GB, or 0."""
+    m = re.match(r"^\s*([0-9]+(?:\.[0-9]+)?)\s*([kKmMgGtT]?)[bB]?\+?\s*$", str(text or ""))
+    if not m:
+        return 0.0
+    return float(m.group(1)) * {"k": 1 / 1024 ** 2, "m": 1 / 1024, "": 1 / 1024, "g": 1.0, "t": 1024.0}[m.group(2).lower()]
+
+
+def node_size(scheduler, partition=None, runner=None, which=shutil.which):
+    """(cpus, memory GB, how it was found) of the SMALLEST node the job could land on, as the scheduler reports it, or None when it cannot be asked. The script is written
+    on a login node, whose own size says nothing about the compute nodes, so only the scheduler's answer is used."""
+    command = {"slurm": ["sinfo", "-h", "-N", "-o", "%c %m"] + (["-p", partition] if partition else []), "pbs": ["pbsnodes", "-a"], "sge": ["qhost"]}.get(scheduler)
+    if not command or not which(command[0]):
+        return None
+    run = runner or (lambda argv: subprocess.run(argv, capture_output=True, text=True, errors="replace", timeout=60))
+    try:
+        done = run(command)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if done.returncode != 0:
+        return None
+    nodes = []
+    if scheduler == "slurm":
+        for line in done.stdout.splitlines():
+            parts = line.split()
+            if len(parts) >= 2 and parts[0].rstrip("+").isdigit():
+                nodes.append((int(parts[0].rstrip("+")), _gb(parts[1])))
+    elif scheduler == "pbs":
+        for block in re.split(r"\n\s*\n", done.stdout):
+            c = re.search(r"resources_available\.ncpus\s*=\s*(\d+)", block)
+            m = re.search(r"resources_available\.mem\s*=\s*(\S+)", block)
+            if c and m:
+                nodes.append((int(c.group(1)), _gb(m.group(1))))
+    else:
+        header = None
+        for line in done.stdout.splitlines():
+            parts = line.split()
+            if parts[:1] == ["HOSTNAME"]:
+                header = parts
+            elif header and len(parts) >= len(header) and parts[0] != "global" and "NCPU" in header and "MEMTOT" in header:
+                cpu = parts[header.index("NCPU")]
+                if cpu.isdigit():
+                    nodes.append((int(cpu), _gb(parts[header.index("MEMTOT")])))
+    nodes = [(c, m) for c, m in nodes if c >= 1 and m >= 1]
+    if not nodes:
+        return None
+    cpus, mem = min(c for c, _m in nodes), min(m for _c, m in nodes)
+    where = f"partition {partition}" if partition and scheduler == "slurm" else "the cluster"
+    return cpus, int(mem), f"{command[0]}: the smallest node of {where} has {cpus} CPUs and {int(mem)} GB"
+
+
+def derive_resources(root, rows_per_task, cpus=None, mem_gb=None, time_text=None, environ=None, node=None):
     """cpus, mem_gb, seconds and a text saying how each was derived (python/parallel_plan.py assembly slot rule)."""
     pp = _py(root, "parallel_plan")
     env = os.environ if environ is None else environ
@@ -493,12 +544,23 @@ def derive_resources(root, rows_per_task, cpus=None, mem_gb=None, time_text=None
         slot = 8.0
     why = []
     cpus_given = cpus
-    cpus = int(cpus or 8)
-    why.append(f"cpus {cpus}: " + ("given" if cpus_given else "default of 8 = two assemblies at the planner's 4-thread minimum (STAGES in python/parallel_plan.py)"))
     min_threads = pp.STAGES[3][0]
+    if cpus_given:
+        cpus = int(cpus)
+        why.append(f"cpus {cpus}: given")
+    elif node:
+        cpus = max(1, min(node[0], max(1, rows_per_task) * min_threads))      # a whole node, but no more than the isolates of one task can use
+        why.append(f"cpus {cpus}: from the scheduler ({node[2]}); --cpus overrides")
+    else:
+        cpus = 8
+        why.append("cpus 8: default (the scheduler could not be asked for the node size) = two assemblies at the planner's 4-thread minimum; set --cpus to your node's size")
     slots = max(1, min(rows_per_task, cpus // min_threads))
     per_gb = math.ceil(slot * 1.15 + 0.5)
-    if mem_gb is None:
+    if mem_gb is None and node and math.ceil(slots * per_gb / 0.85) > int(node[1] * 0.95):
+        mem_gb = max(2, int(node[1] * 0.95))
+        slots = max(1, min(slots, int(mem_gb * 0.85 // per_gb)))
+        why.append(f"mem {mem_gb} GB: 95% of the node's {node[1]} GB, which holds {slots} assembly slot(s) of {per_gb} GB")
+    elif mem_gb is None:
         mem_gb = max(8, math.ceil(slots * per_gb / 0.85))
         why.append(f"mem {mem_gb} GB: {slots} parallel assembly slot(s) x {per_gb} GB (ASSEMBLY_SLOT_GB={slot:g} + 15% + 0.5 GB) inside 85% of the allocation")
     else:
@@ -747,7 +809,8 @@ def script_command(args, root, runner=None, environ=None, planner=None):
         opts = dict(scheduler=args.scheduler, root=Path(root).resolve(), name=name, cohort=args.cohort, samples=args.samples, batch_size=args.batch_size, mode=mode, n_tasks=n_tasks,
                     run_args=args.run_args, account=args.account, partition=args.partition, modules=args.modules, conda_env=args.conda_env, scratch=args.scratch,
                     requeue=args.requeue, workspace=args.workspace, workspace_dir=ws.resolve(), data_dir=args.data_dir, sge_pe=args.sge_pe, rows_note=note,
-                    resources=derive_resources(root, per_task, args.cpus, args.mem_gb, args.time, environ))
+                    resources=derive_resources(root, per_task, args.cpus, args.mem_gb, args.time, environ,
+                                               node=None if (args.cpus and args.mem_gb) else node_size(args.scheduler, args.partition)))
         out = build_script(opts)
     except ValueError as exc:
         print(f"[plasbench] ERROR: {exc}", file=sys.stderr)
@@ -1037,7 +1100,8 @@ def register(sub):
     s.add_argument("--single", action="store_true", help="One job for the whole selection.")
     s.add_argument("--account"); s.add_argument("--partition", help="Partition (slurm) or queue (pbs/sge).")
     s.add_argument("--time", help="Wall time per task, e.g. 12:00:00 or 2-00:00:00 (default: derived).")
-    s.add_argument("--cpus", type=int); s.add_argument("--mem-gb", type=int)
+    s.add_argument("--cpus", type=int, help="CPUs per task (default: the node size the scheduler reports, as far as one task can use it; 8 when it cannot be asked).")
+    s.add_argument("--mem-gb", type=int, help="Memory per task in GB (default: what the assembly slots need, within the node the scheduler reports).")
     s.add_argument("--modules", help="Space-separated modules to load, e.g. 'apptainer samtools'.")
     s.add_argument("--conda-env", default="plasbench")
     s.add_argument("--scratch", help="WORK_DIR for the job (default: the scheduler's node-local folder).")
