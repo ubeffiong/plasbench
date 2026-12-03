@@ -21,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import roots
+from . import netcheck, roots
 
 BACKUP_HOME = Path.home() / ".plasbench" / "tool-backups"
 # The conda packages behind the tools that live in the main environment and are not pinned: what --latest may move. A profile not listed here is pinned or built from source.
@@ -121,7 +121,11 @@ def backup(conda: str, env: str, home: Path = BACKUP_HOME, run=_run, stamp: str 
     return path
 
 
-def command(args, root, runtime: str = "conda", which=shutil.which, run=_run, call=None, backup_home: Path = BACKUP_HOME) -> int:
+def _require_channels() -> None:
+    netcheck.require(["conda"], action="plasbench update-tools")
+
+
+def command(args, root, runtime: str = "conda", which=shutil.which, run=_run, call=None, backup_home: Path = BACKUP_HOME, net=None) -> int:
     """Exit 0 done (or nothing to change), 1 a step failed, 2 wrong usage, 3 nothing can be checked on this computer."""
     if runtime != "conda":
         print(f"[plasbench] The tools of the {runtime} runtime are inside its image and cannot be changed one by one: update the image with `plasbench runtime pull` "
@@ -164,6 +168,11 @@ def command(args, root, runtime: str = "conda", which=shutil.which, run=_run, ca
     if args.dry_run or not args.yes:
         print("[plasbench] Nothing was changed." + ("" if args.dry_run else " Add --yes to run them."))
         return 0
+    try:      # a change downloads packages: stop before touching anything when conda's channels cannot be reached
+        (net or _require_channels)()
+    except netcheck.NoInternet as exc:
+        print(f"[plasbench] ERROR: {exc}", file=sys.stderr)
+        return 1
     saved = backup(conda, args.env, backup_home, run)
     if saved:
         print(f"[plasbench] Saved the current package list: {saved}\n[plasbench] To go back: {conda} create -n {args.env}-restored --file {saved}")

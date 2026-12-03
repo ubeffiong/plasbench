@@ -38,7 +38,7 @@ def run(*argv, runner=fake_run, which=lambda n: "/x/mamba" if n == "mamba" else 
     ran = []
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
-        code = tu.command(args, ROOT, runtime=runtime, which=which, run=runner, call=lambda a: ran.append(a) or 0, backup_home=home or Path(tempfile.mkdtemp()))
+        code = tu.command(args, ROOT, runtime=runtime, which=which, run=runner, call=lambda a: ran.append(a) or 0, backup_home=home or Path(tempfile.mkdtemp()), net=lambda: None)
     return code, buf.getvalue(), ran
 
 

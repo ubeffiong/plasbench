@@ -1250,7 +1250,7 @@ The window is optional: on a server, over SSH or on a cluster every page of `pla
 
 | Window page | Commands |
 |---|---|
-| Set up this computer | `plasbench setup` (`--fix --yes`), `plasbench databases list`, `plasbench support-tools list`, `plasbench computer`, `plasbench runtime status` |
+| Set up this computer | `plasbench setup` (`--fix --yes`), `plasbench update-tools` (installed tool versions; `update-tools PROFILE --yes` updates, with or without a new release), `plasbench databases list`, `plasbench support-tools list`, `plasbench computer`, `plasbench runtime status` |
 | Settings | `plasbench settings list`, `describe KEY`, `set KEY=VALUE`, `unset KEY`; one run only: `plasbench run --set KEY=VALUE` |
 | Workspace & studies | `plasbench workspace show`, `plasbench study list`, `study rename|clone|archive|restore|delete|export|import|resume NAME` |
 | Storage, Batches, Cohorts | `plasbench disk-usage`, `plasbench clean`, `plasbench batches status`, `plasbench cohorts list`, `plasbench cohorts info NAME` (the About card: origin, why and how selected, independence, limits, then the counts), `plasbench cohort-summary` |
