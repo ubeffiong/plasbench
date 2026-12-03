@@ -1125,6 +1125,8 @@ def build_parser():
     )
     conda_parser.add_argument("--yes", action="store_true", help="Install without an interactive confirmation prompt.")
     conda_parser.add_argument("--prefix", type=Path, help="Install location (default: $HOME/miniforge3).")
+    from . import tool_update
+    tool_update.add_parser(sub)
     install_parser = sub.add_parser("install-tools", help="Install, inspect, or verify registered bioinformatics tool profiles.")
     install_parser.add_argument("profile", nargs="?", default="core", help="list, plan, validate, locked, core, assembly, metagenomics, reconstruction, simulate, quast, multiqc, long-read, annotation, annotation-prokka, ppr-meta, plsmd, mobilome-map, gplas, gplas2, plassembler, hybracter, trycycler, genomad, plasme, plasgraph2, plasbin_flow, plasmidec, baseline, rfplasmid, plasmidhunter, plasmer, plascope, docker, all, or a conda package name. docker is the container engine: winget or Homebrew with --yes, else the exact steps, never sudo. Exit codes: 0 installed or nothing to do (docker: verified working), 20 a manual install is needed or steps were handed to you (nothing failed), 21 consent needed (add --yes), 2 unknown name or wrong option, 1 the install failed.")
     install_parser.add_argument("--env", default="plasbench", help="Conda/mamba environment name (default: plasbench).")
@@ -1515,6 +1517,9 @@ def network_preflight(args, root):
             return None                      # a folder or manifest on disk
     elif command == "analysis":
         sub_name = getattr(args, "name", "") or ""
+    elif command == "update-tools":
+        if getattr(args, "dry_run", False) or not getattr(args, "yes", False):      # looking at versions or printing the plan needs no internet
+            return None
     elif command == "install-tools":
         # Nothing is fetched for an inspection action, a dry run, a built-in profile, a manual profile (exit 20) or an unknown name (exit 2): say so, do not demand the internet.
         if getattr(args, "dry_run", False) or not installer_needs_network(root, getattr(args, "profile", "core")):
@@ -1626,7 +1631,7 @@ def main(argv=None):
             raise SystemExit(2)
         if not is_project_root(root):
             parser.error(f"{root} is not a PlasBench release/source directory (scripts/run_all.sh missing). Pass --project-root /path/to/PlasBench, or cd into it.")
-        mutating = args.command in ("run", "upgrade", "install-tools", "init-local", "reconstruct", "intake")
+        mutating = args.command in ("run", "upgrade", "install-tools", "update-tools", "init-local", "reconstruct", "intake")
         if how not in ("the current folder", "given with --project-root") or (mutating and not getattr(args, "json", False)):
             print(f"[plasbench] Using the PlasBench folder {root} ({how})", file=sys.stderr)
     if args.command in cmd_parity_commands():
@@ -2003,6 +2008,9 @@ def main(argv=None):
         if args.prefix:
             command.extend(["--prefix", str(args.prefix)])
         code = run(command, root)
+    elif args.command == "update-tools":
+        from . import tool_update
+        code = tool_update.command(args, root, runtime=chosen_runtime(args, root))
     elif args.command == "install-tools":
         command = [bash_command(), "env/install_tools.sh", "--env", args.env]
         if args.yes:

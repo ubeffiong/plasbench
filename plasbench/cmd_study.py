@@ -350,14 +350,14 @@ def runs_command(args, root) -> int:
 
 # ------------------------------------------------------------------------------------------------------------------------------ cohorts
 def cohorts_command(args, root) -> int:
-    from . import cohort_info
+    from . import cohort_about, cohort_info
     cdir = Path(root) / "cohorts"
     if args.cohorts_action == "list":
         proj = settings_core.project(root)
         rows = []
         for path in sorted(cdir.glob("*.tsv")):
             row = proj._cohort_row(path)
-            rows.append(dict(row, kind="metagenomic" if row["metagenomic"] else ("ledger" if row["ledger"] else "isolate")))
+            rows.append(dict(row, kind="metagenomic" if row["metagenomic"] else ("ledger" if row["ledger"] else ("supporting" if row["supporting"] else "isolate"))))
         if args.json:
             _out(args, {"cohorts": rows})
         else:
@@ -370,9 +370,11 @@ def cohorts_command(args, root) -> int:
         info = cohort_info.info(root, args.name)
     except (ValueError, FileNotFoundError) as exc:
         return _fail(str(exc))
+    card = cohort_about.about(root, info["name"], info)
     if args.json:
-        _out(args, info)
+        _out(args, dict(info, about=card))
         return 0
+    print(cohort_about.render_text(card) + "\n")
     print(f"{info['name']}: {info['kind']}, {info['n']} row(s)  ({info['path']})")
     lock = info["lock"]
     print("  verification lock: " + (f"present, {lock['samples']} sample(s) verified" + ("" if lock["matches_sheet"] else ", but the sheet changed since") if lock["present"] else "none"))

@@ -177,6 +177,26 @@ try:
     for step in cmd_hpc.prestage_plan(args, ROOT):
         check("prestage step parses: " + step[5], parse(*step[5:]).command == step[5])
     ran = []
+    # --batch-size covers EVERY batch (a bare run flag would stage only batch 1), the download step does not consolidate, the compute command does
+    for form in (("--batch-size", "200"),):
+        args = parse("hpc", "prestage", "--samples", str(s2), "--data-dir", str(data), *form, "--dry-run")
+        plan = [" ".join(step) for step in cmd_hpc.prestage_plan(args, ROOT)]
+        check("prestage --batch-size: the download step runs all batches and does not consolidate", "--batch-size 200 --all-batches --no-consolidate" in plan[-1], plan[-1])
+        check("prestage --batch-size: the compute command runs all batches (and so consolidates)", "--batch-size 200 --all-batches" in cmd_hpc.compute_command(args, data) and "--no-consolidate" not in cmd_hpc.compute_command(args, data))
+    args = parse("hpc", "prestage", "--samples", str(s2), "--data-dir", str(data), "--dry-run", "--", "--batch-size", "50")
+    check("prestage -- --batch-size N is treated the same way", "--all-batches" in " ".join(cmd_hpc.prestage_plan(args, ROOT)[-1]) and "--all-batches" in cmd_hpc.compute_command(args, data))
+    args = parse("hpc", "prestage", "--samples", str(s2), "--data-dir", str(data), "--dry-run", "--", "--batch-size", "50", "--batch", "2")
+    check("an explicit --batch is not turned into --all-batches", "--all-batches" not in cmd_hpc.compute_command(args, data), cmd_hpc.compute_command(args, data))
+    args = parse("hpc", "prestage", "--samples", str(s2), "--data-dir", str(data), "--enable", "genomad", "plasme", "--dry-run")
+    plan = [" ".join(step) for step in cmd_hpc.prestage_plan(args, ROOT)]
+    check("prestage --enable installs each tool's own profile", any("install-tools genomad --yes" in x for x in plan) and any("install-tools plasme --yes" in x for x in plan), plan)
+    command = cmd_hpc.compute_command(args, data)
+    check("prestage --enable switches the tools on in the compute command", "--set RUN_GENOMAD=1" in command and "--set RUN_PLASME=1" in command, command)
+    check("prestage --enable twice does not repeat a profile", len([x for x in plan if "install-tools genomad" in x]) == 1)
+    code, text = capture(cmd_hpc.prestage_command, parse("hpc", "prestage", "--samples", str(s2), "--data-dir", str(data), "--enable", "nosuchtool", "--dry-run"), ROOT)
+    check("prestage --enable refuses an unknown tool and names the known ones", code == 2 and "unknown tool" in text and "genomad" in text, text)
+    for step in cmd_hpc.prestage_plan(parse("hpc", "prestage", "--samples", str(s2), "--data-dir", str(data), "--enable", "genomad", "--batch-size", "10"), ROOT):
+        check("prestage step with --enable and --batch-size parses: " + " ".join(step[5:7]), parse(*step[5:]).command == step[5])
     args = parse("hpc", "prestage", "--samples", str(s2), "--data-dir", str(data))
     code, text = capture(cmd_hpc.prestage_command, args, ROOT, runner=lambda a: ran.append(a) or 0, environ=env)
     rec = json.loads((data / cmd_hpc.PRESTAGED).read_text())

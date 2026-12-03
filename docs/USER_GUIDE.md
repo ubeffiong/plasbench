@@ -313,6 +313,24 @@ Badread) at a depth/seed/error-model you choose, instead of downloading a real s
 run -- useful for controlled comparisons a real deposited run cannot give you. See
 `docs/COHORTS.md`'s `truth_source=simulated` section for the full column reference.
 
+### Choosing a cohort: what you are told about it
+
+The **About card** answers "what is this cohort?" before you spend hours on it: why it exists, where it came from, how its isolates were chosen and by whom, what the evidence grade means,
+whether the truth is independent of the reads, what it is and is not for, and its limits. The words are curated (`plasbench/cohort_notes.py`); every number (isolates, species, BioProjects,
+plasmids, read depth, download size, how many truths are independent of the reads, independent studies per species, whether the verification lock still matches the sheet) is counted from the
+sheet and its lock when you ask, and a cohort built by a selection run also shows its numbered rules, the funnel from pool to cohort and why the others were not taken.
+
+It is shown in two places in the window: under the cohort picker of **New benchmark** (the part that decides whether this is the cohort you want), and at the top of a cohort on the **Cohorts** page (with the selection report, the publication comparison and every row). On the command line:
+
+```bash
+plasbench cohorts list
+plasbench cohorts info public-v4
+plasbench cohorts info public-v4 --json
+plasbench cohort-summary --cohort public-v4
+```
+
+Read it for four things before a long run: **independence** (a truth polished with the benchmark's own reads is optimistic, and the headline counts only independent truth), **size** (the download estimate is counted from the lock), **mix** (a cohort weighted to a few species cannot support a claim about others) and **limits**. Every cohort and the rules behind each field: [COHORTS.md](COHORTS.md#about-this-cohort-the-card). Every option of `plasbench run`: [RUN_GUIDE.md](RUN_GUIDE.md).
+
 ### Read and reference formats
 
 PlasBench's default input is **paired short-read FASTQ**. Expected local

@@ -148,6 +148,7 @@ main{min-width:0;padding:18px 24px 36px;max-width:1440px;width:100%}
 .kpi b{display:block;font-size:20px;line-height:1.25;font-weight:600;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:12px}
 /* cohort details */
 .cohbars{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.about .ab-r{display:grid;grid-template-columns:170px 1fr;gap:2px 12px;font-size:13px}.about .ab-r b{color:var(--mut);font-weight:600}.about .ab-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.about .ab-l{margin:2px 0 0;padding-left:18px;font-size:13px}.about .ab-d summary{cursor:pointer;font-size:13px;font-weight:600}@media(max-width:700px){.about .ab-r,.about .ab-2{grid-template-columns:1fr}}
 .cohbars h6{margin:0 0 4px;font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) 90px 32px;gap:6px;align-items:center;font-size:12.5px;margin:2px 0}
 .hb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb i{display:block;height:8px;background:var(--primary);border-radius:1px;min-width:2px}
@@ -1628,7 +1629,9 @@ async function api(path, body) {
   }
   if (S.conn) connBack(true);
   if (r.headers.get("X-PlasBench-Stopping") && !S.quit) { setTimeout(() => showStopped({other: true}), 0); }   // Stop all ends this server: one final state, never the reconnect pop-up
-  if (r.status === 403 && !/request refused/.test(await r.clone().text())) {
+  /* Only a refused KEY means the session ended: the token message or the key page (not JSON). Any other 403 is that route's own answer (a folder it will not touch, AI help turned
+     off) and must reach its caller: treating it as a lost session made "Reconnected to PlasBench" pop up on every poll of such a route. */
+  if (r.status === 403 && (txt => { try { return /session token/.test(String(JSON.parse(txt).error || "")); } catch (e) { return true; } })(await r.clone().text())) {
     sessionEnded();
     throw new Error("session ended");
   }
@@ -5173,7 +5176,7 @@ function renderWizard() {
   const run = wizRun(), V = W.values, byGroup = g => run.args.filter(a => a.group === g);
   let html = "";
   if (W.step === 0) {
-    const cohorts = S.cohorts.filter(c => !c.metagenomic && !c.ledger);
+    const cohorts = S.cohorts.filter(c => !c.metagenomic && !c.ledger && !c.supporting);
     const chosenLedger = W.source === "cohort" && S.cohorts.find(c => c.name === V.cohort && c.ledger);
     html = `<div class="grid g2">
       ${[["demo","Offline demo","Six synthetic isolates. No downloads, about a minute; confirms everything works."],
@@ -5183,7 +5186,7 @@ function renderWizard() {
          `<label class="choice ${W.source === k ? "on" : ""}"><input type="radio" name="wsrc" value="${k}" ${W.source === k ? "checked" : ""}><span><b>${t}</b><span>${d}</span></span></label>`).join("")}</div>
       <div class="card" style="margin-top:16px"><div class="bd" id="wsrcbody">${
         W.source === "demo" ? `<div class="note info">${icon("info", "ico")}<div>The demo runs <code>plasbench demo</code> on synthetic data; press Next to review.</div></div>` :
-        W.source === "cohort" ? `<div class="field"><label>Cohort <span class="req">*</span>${wizTip("cohort")}</label><div class="ctl"><select id="wcoh">${chosenLedger ? `<option value="${esc(V.cohort)}" selected>${esc(V.cohort)} — not a cohort sheet</option>` : ""}${cohorts.map(c => `<option value="${esc(c.name)}" ${V.cohort === c.name ? "selected" : ""}>${esc(c.name)} — ${c.rows} isolates${c.locked ? " · locked" : ""}</option>`).join("")}</select></div>${chosenLedger ? `<div class="note bad" style="margin-top:8px">${icon("x", "ico")}<div><b>Not a cohort sheet.</b> ${esc(V.cohort)} is the accession ledger (accessions only, no organism or truth columns): a run on it fails stage 0. Choose a cohort from the list.</div></div>` : ""}</div>` :
+        W.source === "cohort" ? `<div class="field"><label>Cohort <span class="req">*</span>${wizTip("cohort")}</label><div class="ctl"><select id="wcoh">${chosenLedger ? `<option value="${esc(V.cohort)}" selected>${esc(V.cohort)} — not a cohort sheet</option>` : ""}${cohorts.map(c => `<option value="${esc(c.name)}" ${V.cohort === c.name ? "selected" : ""}>${esc(c.name)} — ${c.rows} isolates${c.locked ? " · locked" : ""}</option>`).join("")}</select></div><div id="wcohabout"></div>${chosenLedger ? `<div class="note bad" style="margin-top:8px">${icon("x", "ico")}<div><b>Not a cohort sheet.</b> ${esc(V.cohort)} is the accession ledger (accessions only, no organism or truth columns): a run on it fails stage 0. Choose a cohort from the list.</div></div>` : ""}</div>` :
         W.source === "sheet" ? `<div class="field"><label>Sample sheet <span class="req">*</span>${wizTip("sample_sheet")}</label><div class="ctl"><input type="text" id="wsheet" value="${esc(V.samples || "")}" placeholder="config/my_isolates.tsv"><button class="btn sec sm" data-browse="wsheet" data-dir="0">Browse</button></div></div>
           <div class="field"><label>Local inputs only${wizTip("local_inputs")}</label><div class="ctl"><label class="switch"><input type="checkbox" id="wlocal" ${V.local_inputs ? "checked" : ""}><span></span></label></div></div>` :
         `<div class="field"><label>Community sheet</label><div class="ctl"><input type="text" id="wsheet" value="${esc(V.samples || "")}" placeholder="meta_samples.tsv"><button class="btn sec sm" data-browse="wsheet" data-dir="0">Browse</button></div></div>
@@ -5433,9 +5436,9 @@ function wizSummary() {
 }
 function bindWizard() {
   const W = S.wiz, V = W.values;
-  $$("[name=wsrc]").forEach(r => r.onchange = () => { W.source = r.value; if (r.value === "cohort" && !V.cohort) V.cohort = S.cohorts.find(c => !c.metagenomic && !c.ledger)?.name; renderWizard(); });
+  $$("[name=wsrc]").forEach(r => r.onchange = () => { W.source = r.value; if (r.value === "cohort" && !V.cohort) V.cohort = S.cohorts.find(c => !c.metagenomic && !c.ledger && !c.supporting)?.name; renderWizard(); });
   if ($("#w_panel")) $("#w_panel").onchange = e => { V.panel_manifest = e.target.value; };
-  if ($("#wcoh")) { if (!V.cohort) V.cohort = $("#wcoh").value; $("#wcoh").onchange = e => { V.cohort = e.target.value; V.panel_manifest = ""; setTimeout(renderWizard); if ($("#wstudy")) { $("#wstudy").placeholder = wizDefaultStudy(); $("#wstudyhelp").textContent = studyWhere(); } }; }
+  if ($("#wcoh")) { if (!V.cohort) V.cohort = $("#wcoh").value; wizLoadAbout(); $("#wcoh").onchange = e => { V.cohort = e.target.value; V.panel_manifest = ""; setTimeout(renderWizard); if ($("#wstudy")) { $("#wstudy").placeholder = wizDefaultStudy(); $("#wstudyhelp").textContent = studyWhere(); } }; }
   if ($("#wsheet")) $("#wsheet").oninput = e => { V.samples = e.target.value; if ($("#wstudy")) { $("#wstudy").placeholder = wizDefaultStudy(); $("#wstudyhelp").textContent = studyWhere(); } };
   if ($("#wstudy")) $("#wstudy").oninput = e => { V.study = e.target.value.trim(); $("#wstudyhelp").textContent = studyWhere(); };
   if ($("#wpred")) $("#wpred").oninput = e => V.predictions_dir = e.target.value;
@@ -5847,6 +5850,54 @@ function hbars(title, list) {
   const max = Math.max(...list.map(x => x.n));
   return `<div><h6>${esc(title)}</h6>${list.map(x => `<div class="hb"><span title="${esc(x.value)}">${esc(x.value)}</span><i style="width:${Math.round(90 * x.n / max)}px"></i><span class="n">${x.n}</span></div>`).join("")}</div>`;
 }
+/* About this cohort: what it is, where it came from, why and how its isolates were chosen, what it can and cannot show (plasbench/cohort_about.py). Used by the cohort picker of New benchmark
+   (compact) and the Cohorts page (full). The words are curated (plasbench/cohort_notes.py); every number is counted from the sheet, its lock and its selection report. */
+function aboutCard(a, compact) {
+  if (!a) return "";
+  const f = a.facts || {}, lock = f.lock || {}, sel = a.selection, pub = a.publication;
+  const row = (k, v) => v ? `<div class="ab-r"><b>${esc(k)}</b><span>${esc(v)}</span></div>` : "";
+  const ul = arr => arr && arr.length ? `<ul class="ab-l">${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const lockTag = !lock.present ? `<span class="tag">no verification lock</span>` : lock.matches_sheet ? `<span class="tag ok">${icon("check")}${fmtN(lock.verified)} verified at NCBI · lock matches the sheet</span>`
+    : `<span class="tag warn">${icon("alert")}lock is out of date</span>`;
+  const facts = f.kind === "isolate"
+    ? [`${fmtN(f.isolates)} isolates`, f.species ? `${fmtN(f.species)} species` : `${fmtN(f.organism_names)} organism names`, `${fmtN(f.bioprojects)} BioProjects`, f.plasmids_in_truth != null ? `${fmtN(f.plasmids_in_truth)} plasmids in the truth` : "",
+       f.read_depth ? `median read depth ${fmtN(f.read_depth.median)}×` : "", f.download_gb != null ? `about ${fmtN(f.download_gb)} GB to download` : ""].filter(Boolean).join(" · ")
+    : f.samples != null ? `${fmtN(f.samples)} samples · ${fmtN(f.communities)} communities` : "";
+  const indep = (f.independence || []).length ? `<div class="ab-r"><b>Truth vs the reads</b><span>${f.independence.map(i => `<span class="tag">${fmtN(i.n)} ${esc(i.label)}</span>`).join(" ")}</span></div>` : "";
+  const studies = (f.independent_studies_by_species || []).length ? `<div class="ab-r"><b>Independent studies</b><span class="small">${f.independent_studies_by_species.map(x => `${esc(x.species)} ${x.studies}`).join(" · ")}<span class="mut"> (the headline needs 20 for a species-level result)</span></span></div>` : "";
+  const panels = (a.panels || []).map(p => `<div class="small"><b>Panel ${esc(p.panel_id)} ${esc(p.release)}</b>: ${esc(p.status)}; independence claim: ${esc(p.independence_claim || "none")}. ${esc(p.intended_use || "")}</div>`).join("");
+  const selection = sel ? `<details class="ab-d"><summary>How it was selected: ${sel.rules.length} rules, ${sel.funnel.length} stages</summary>
+      ${sel.origin ? `<p class="small"><b>Origin.</b> ${esc(sel.origin)}</p>` : ""}
+      <ol class="ab-l">${sel.rules.map(r => `<li>${esc(r.rule)}</li>`).join("")}</ol>
+      <table class="data"><thead><tr><th>From the pool to the cohort</th><th class="num">Genomes</th></tr></thead><tbody>${sel.funnel.map(x => `<tr><td>${esc(x.stage)}<div class="mut small">${esc(x.note || "")}</div></td><td class="num">${fmtN(x.n)}</td></tr>`).join("")}</tbody></table>
+      ${Object.entries(sel.failures || {}).map(([stage, rs]) => `<p class="small" style="margin:8px 0 2px"><b>Not taken (${esc(stage)})</b></p>${failTable(rs)}`).join("")}
+      ${sel.limits.length ? `<p class="small" style="margin:8px 0 2px"><b>Caveats of the selection</b></p>${ul(sel.limits)}` : ""}
+      ${sel.commands ? `<p class="small mut" style="margin:8px 0 0">Rebuilt with: ${Object.entries(sel.commands).map(([k, v]) => `<code>${esc(v)}</code>`).join(" ")}</p>` : ""}
+    </details>` : "";
+  const next = (a.next || []).slice(0, compact ? 3 : 5).map(c => `<code>${esc(c)}</code>`).join(" ");
+  return `<div class="about card" style="margin:10px 0"><div class="bd" style="display:grid;gap:8px">
+    <div class="row" style="gap:8px;flex-wrap:wrap"><b>About ${esc(a.name)}: ${esc(a.title)}</b>${pageTip("coh_about")}<span class="tag">${esc(a.kind)}</span>${lockTag}</div>
+    ${row("Why it exists", a.why)}${row("Where it came from", a.where_from)}${row("How the isolates were chosen", a.how)}${row("Decided", a.decided)}
+    ${row("What is in it", facts)}${row("Evidence grade", a.grade)}${row("Is the truth independent?", a.independence)}${indep}${studies}
+    <div class="ab-2"><div><b class="small">Use it for</b>${ul(a.use_for)}</div><div><b class="small">Do not use it for</b>${ul(a.not_for)}</div></div>
+    ${(a.limits || []).length ? `<div><b class="small">Limits</b>${ul(a.limits)}</div>` : ""}
+    ${selection}${panels}
+    ${(a.docs || []).length ? `<div class="small mut">Read more: ${a.docs.map(d => `<code>${esc(d)}</code>`).join(", ")}</div>` : ""}
+    ${next ? `<div class="small mut">Commands: ${next}</div>` : ""}
+    ${a.known ? "" : `<div class="note warn small">No curated description ships for this cohort yet; only the counts above are shown.</div>`}
+  </div></div>`;
+}
+async function wizLoadAbout() {
+  const box = $("#wcohabout"), name = S.wiz && S.wiz.source === "cohort" && S.wiz.values.cohort;
+  if (!box || !name) return;
+  S.aboutCache = S.aboutCache || {};
+  if (S.aboutCache[name]) { box.innerHTML = aboutCard(S.aboutCache[name], true); return; }
+  box.innerHTML = `<p class="mut small">Reading about ${esc(name)}…</p>`;
+  try {
+    const a = await api("cohorts/about?name=" + encodeURIComponent(name)); S.aboutCache[name] = a;
+    if ($("#wcohabout") && S.wiz.values.cohort === name) $("#wcohabout").innerHTML = aboutCard(a, true);
+  } catch (e) { const b = $("#wcohabout"); if (b) b.innerHTML = ""; }
+}
 async function cohortInfo(name) {
   S.coh = name; $$("#cohtb tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.coh === name));
   const box = $("#cohdetail"); box.hidden = false; box.innerHTML = `<div class="bd mut">Reading ${esc(name)}…</div>`;
@@ -5854,7 +5905,7 @@ async function cohortInfo(name) {
   S.cohInfo = d; const s = d.summary, L = d.lock;
   const lockTag = !L.present ? `<span class="tag">no lock</span>` : L.matches_sheet ? `<span class="tag ok">${icon("check")}locked · matches the sheet</span>`
     : `<span class="tag warn">${icon("alert")}lock is out of date</span>`;
-  const kindWord = {isolate: "isolate cohort", metagenomic: "metagenomic", example: "schema example"}[d.kind];
+  const kindWord = {isolate: "isolate cohort", metagenomic: "metagenomic", example: "schema example", supporting: "supporting table", ledger: "accession ledger"}[d.kind];
   let stats = "";
   if (d.kind === "isolate") {
     const dep = s.depth ? `${s.depth.median.toLocaleString()}×` : "–";
@@ -5864,12 +5915,13 @@ async function cohortInfo(name) {
       <div><label>Median read depth</label><b>${dep}</b><span>${s.depth ? `${s.depth.min}–${s.depth.max}×, recorded for ${s.depth.n}` : "measured in stage 2"}</span></div>
       <div><label>Independent sources</label><b>${s.bioprojects}</b><span>BioProjects · ${s.studies} reviewed studies</span></div>
       <div><label>Illumina reads</label><b>${s.read_gbases_total != null ? s.read_gbases_total + " Gbp" : "–"}</b><span>${s.download_estimate_gb != null ? `about ${s.download_estimate_gb} GB to download` : "no lock: size unknown"}</span></div></div>`;
-  } else stats = `<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div><label>Samples</label><b>${s.samples}</b><span>${s.communities} communities</span></div></div>`;
+  } else if (d.kind === "supporting") stats = `<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div><label>Rows</label><b>${s.rows}</b><span>a supporting table, not a cohort: it cannot be run</span></div></div>`;
+  else stats = `<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div><label>Samples</label><b>${s.samples}</b><span>${s.communities} communities</span></div></div>`;
   const bars = d.kind === "isolate"
     ? [hbars("Organism", s.organism), hbars("Truth quality tier", (s.truth_quality_tier || []).map(x => ({...x, value: COH_WORDS.truth_quality_tier[x.value] || x.value}))),
        hbars("Truth assembled from", s.truth_technology), hbars("Truth assembly strategy", s.truth_assembly_strategy), hbars("Sample origin", s.sample_origin),
        hbars("Country", s.country), hbars("Plasmids per isolate", s.plasmids_per_isolate)].join("")
-    : ["information_regime", "truth_status", "source_environment", "source_country", "dataset_class", "input_read_technology", "comparability_group"]
+    : d.kind === "supporting" ? [] : ["information_regime", "truth_status", "source_environment", "source_country", "dataset_class", "input_read_technology", "comparability_group"]
         .map(k => hbars(COH_LABEL[k] || k.replace(/_/g, " "), s[k])).join("");
   const desc = (d.readme ? md(d.readme.replace(/^##[^\n]*\n/, "")) : "") + (d.comments.length ? `<p class="mut small">${d.comments.map(esc).join(" ")}</p>` : "");
   box.innerHTML = `<div class="hd"><svg class="ico"><use href="#i-users"/></svg><h3>${esc(d.name)}</h3><span class="tag">${kindWord}</span> ${lockTag}<span class="grow"></span>
@@ -5878,7 +5930,8 @@ async function cohortInfo(name) {
      <button class="btn sm" onclick="benchCohort(${jsq(d.name)})">${icon("play")}Benchmark</button>` : ""}
      <button class="btn ghost icon sm" onclick="$('#cohdetail').hidden=true;S.coh='';$$('#cohtb tr').forEach(t=>t.classList.remove('sel'))" aria-label="Close details">${icon("x")}</button></div>
    <div class="bd stack" style="gap:14px">
-    ${desc ? `<div class="desc md">${desc}</div>` : ""}
+    ${aboutCard(d.about)}
+    ${desc ? `<details class="ab-d"><summary>The README section and sheet notes for this cohort</summary><div class="desc md">${desc}</div></details>` : ""}
     ${stats}
     ${publicationCard(d)}
     <div class="cohbars">${bars}</div>
@@ -7126,7 +7179,7 @@ function aiRender() {
     html += `<div class="aicard"><h4>Sign in to use ${esc(prow.name || p)}</h4>`
       + (p === "openrouter" ? "Free models only. A small window opens where you sign up or sign in to OpenRouter; it closes by itself. No credit card is needed for free models." : "A small window opens where you sign in to Hugging Face; it closes by itself.")
       + (blocked ? `<div class="warn-t" style="margin-top:6px">Your browser blocked the sign-in window. Allow pop-ups for this page, then press Try again.</div>` : "")
-      + (AI.note === "cancelled" ? `<div class="warn-t" style="margin-top:6px">Sign-in cancelled.</div>` : "") + (AI.note === "failed" ? `<div class="warn-t" style="margin-top:6px">The sign-in did not complete. Try again.</div>` : "")
+      + (AI.note === "cancelled" ? `<div class="warn-t" style="margin-top:6px">Sign-in cancelled, or still finishing: if you completed it, this panel updates by itself. Otherwise press Sign up / Sign in again.</div>` : "") + (AI.note === "failed" ? `<div class="warn-t" style="margin-top:6px">The sign-in did not complete. Try again.</div>` : "")
       + `<div class="row"><button class="btn" id="ai_signin" ${st.oauth ? "" : "disabled"}>${blocked ? "Try again" : AI.pop && !AI.pop.closed ? "Sign-in window open…" : "Sign up / Sign in"}</button></div>`
       + (!st.oauth ? `<div class="mut small" style="margin-top:4px">${esc(prow.reason || "")}</div>` : "")
       + (st.paste ? `<details><summary>Advanced: paste my own key</summary><div class="mut small" style="margin:4px 0">Stored only on this computer, never shown again.</div><input type="password" id="ai_pastekey" autocomplete="off" spellcheck="false" aria-label="Your key"><div class="row"><button class="btn sec sm" id="ai_savekey">Save key</button></div></details>` : "")
@@ -7322,14 +7375,29 @@ function aiSignIn() {
   api("ai/auth/start", {provider: aiProv()}).then(r => { AI.state = r.state; pop.location.href = r.url; aiWatchPop(); aiRender(); })
     .catch(e => { try { pop.close(); } catch {} AI.pop = null; AI.note = ""; toast(e.message, "bad"); aiRender(); });
 }
+/* The pop-up's own "closed" flag is not proof the person gave up: a sign-in site that isolates its page (Cross-Origin-Opener-Policy) reports the window closed as soon as it opens there, and the
+   postMessage from the callback never arrives. Stopping then left a finished first sign-in shown as "not signed in" until a second round. So the server is asked until it has the answer
+   (or the 10-minute sign-in attempt expires); a closed-looking pop-up only changes the words shown and lets the button be pressed again. */
 function aiWatchPop() {
   clearInterval(AI.popTimer);
+  const state = AI.state, provider = aiProv(), started = Date.now();
   AI.popTimer = setInterval(async () => {
-    let s = null; try { s = await api(`ai/auth/status?provider=${encodeURIComponent(aiProv())}&state=${encodeURIComponent(AI.state)}`); } catch {}
+    let s = null; try { s = await api(`ai/auth/status?provider=${encodeURIComponent(provider)}&state=${encodeURIComponent(state)}`); } catch {}
+    if (AI.state !== state) return;                                    // a newer attempt took over
     if (s && s.done) { aiAuthDone(s.ok); return; }
-    if (!AI.pop || AI.pop.closed) { clearInterval(AI.popTimer); AI.pop = null; AI.note = "cancelled"; aiRender(); }
-  }, 1000);
+    if (s && s.signed_in) { aiAuthDone(true); return; }                // the key is saved: whatever the pop-up says, this person is signed in
+    if (AI.pop && AI.pop.closed) { AI.pop = null; AI.note = "cancelled"; aiRender(); }
+    if (Date.now() - started > 600000) { clearInterval(AI.popTimer); AI.state = ""; AI.pop = null; AI.note = "cancelled"; aiRender(); }
+  }, 1500);
 }
+/* Back from the sign-in tab or window: look again, so the panel never shows a stale "not signed in". */
+async function aiRecheck() {
+  if (!AI.open || !AI.st || !AI.st.needs_key || AI.st.signed_in) return;
+  await aiStatus(true);
+  if (AI.st && AI.st.signed_in) { await aiAuthDone(true); }
+}
+addEventListener("focus", () => { aiRecheck(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) aiRecheck(); });
 async function aiAuthDone(ok) {
   clearInterval(AI.popTimer); try { if (AI.pop && !AI.pop.closed) AI.pop.close(); } catch {} AI.pop = null; AI.state = "";
   AI.note = ok ? "" : "failed"; await aiStatus(true); fillProv(); await aiLoadModels(); aiRender(); if (ok) toast("Signed in", "ok");

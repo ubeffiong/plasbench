@@ -10,8 +10,12 @@ Offline, standard library only. Because the options come from the parser, the di
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
+import itertools
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -45,6 +49,129 @@ def option_key(action):
     return action.option_strings[-1] if action.option_strings else action.dest
 
 
+# ---- one working line per option, built from the parser itself and checked by parsing it (so no option is left without a usage line) ----
+def _hint(action, flag, command=""):
+    """Candidate values for an option, best first: the curated one in command_notes.VALUES, a choice, then a guess from its type and metavar."""
+    out = []
+    for key in (f"{command}:{flag}", flag):
+        if key in notes.VALUES:
+            out.append(notes.VALUES[key])
+    if action.choices:
+        out += [str(c) for c in action.choices]
+    meta = str(action.metavar or action.dest or "").upper()
+    typ = getattr(action.type, "__name__", "")
+    if typ == "int":
+        out += ["4", "1", "100"]
+    if typ == "float":
+        out += ["0.5", "1.0"]
+    if "KEY=VALUE" in meta or meta.endswith("=VALUE"):
+        out.append("THREADS=8")
+    if any(w in meta for w in ("DIR", "FOLDER", "PATH")):
+        out += ["folder", "/path/to/folder"]
+    if any(w in meta for w in ("FILE", "TSV", "JSON", "CSV", "SHEET", "FASTA")) and "PROFILE" not in meta:
+        out += ["file.tsv", "file.json"]
+    meta_word = str(action.metavar).lower() if action.metavar and not isinstance(action.metavar, tuple) and not str(action.metavar).startswith("{") else str(action.dest).lower()
+    out += [meta_word, "NAME", "1", "value"]
+    seen = set()
+    return [v for v in out if not (v in seen or seen.add(v))]
+
+
+def _parses(parser, argv):
+    from . import batching
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            parser.parse_args(batching.rewrite_plan_argv(argv) or argv)
+        return True
+    except SystemExit:
+        return False
+
+
+def option_usage(root_parser, command, child, action):
+    """`plasbench COMMAND [required arguments] OPTION [value]` as one line that the command line accepts, or "" when no value was found that parses."""
+    words = command.split()
+    needs = []
+    for a in child._actions:  # noqa: SLF001
+        if isinstance(a, (argparse._HelpAction, argparse._SubParsersAction)) or a is action:  # noqa: SLF001
+            continue
+        if (not a.option_strings and a.nargs not in ("?", "*", argparse.REMAINDER)) or getattr(a, "required", False):
+            needs.append(a)
+    for group in child._mutually_exclusive_groups:  # noqa: SLF001 - a required either-or: one member must be present besides this option
+        if group.required and action not in group._group_actions and not any(m in needs for m in group._group_actions):  # noqa: SLF001
+            needs.append(group._group_actions[0])  # noqa: SLF001
+    flag = option_key(action)
+    for pick in itertools.product(*[(_hint(a, option_key(a), command)[:3] or ["NAME"]) for a in needs]) if needs else [()]:
+        base = []
+        for a, value in zip(needs, pick):
+            base += ([a.option_strings[-1]] if a.option_strings else []) + ([] if a.nargs == 0 else value.split() if not a.option_strings else [value])
+        if action.nargs == 0 or (action.nargs in ("?",) and False):
+            tails = [[flag]]
+        elif not action.option_strings:
+            tails = [v.split() for v in _hint(action, flag, command)[:6]]
+        else:
+            tails = [[flag, v] for v in _hint(action, flag, command)[:8]] + [[flag]]
+        for tail in tails:
+            argv = words + base + tail
+            if _parses(root_parser, argv):
+                return "plasbench " + " ".join(shlex.quote(w) if w != "--" else w for w in argv)
+    return ""
+
+
+# ---- the analysis scripts (`plasbench analysis NAME`) and benchmark tasks (`plasbench benchmark TASK`): each has its own options, read from its own --help ----
+def _script_help(root, script, *sub):
+    import os
+    import subprocess
+    env = dict(os.environ, COLUMNS="100", PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+    done = subprocess.run([sys.executable, str(Path(root) / "python" / script), *sub, "--help"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+                          stdin=subprocess.DEVNULL, timeout=120, cwd=str(root))
+    if done.returncode != 0:
+        raise RuntimeError(f"python/{script} {' '.join(sub)} --help failed (exit {done.returncode}): {done.stderr.strip()[-200:]}")
+    return done.stdout
+
+
+def parse_help_options(text):
+    """[(flags, meaning)] from an argparse --help page: an option starts a line with a dash; deeper-indented lines continue its meaning."""
+    out, cur = [], None
+    in_options = False
+    for line in text.splitlines():
+        if re.match(r"^\S.*:\s*$", line):
+            in_options = True
+            cur = None
+            continue
+        match = re.match(r"^  (-\S.*?)(?:\s{2,}(.*))?$", line) if in_options else None
+        if match:
+            cur = [match.group(1).strip(), (match.group(2) or "").strip()]
+            out.append(cur)
+        elif cur is not None and line.startswith("   ") and line.strip():
+            cur[1] = (cur[1] + " " + line.strip()).strip()
+        elif not line.strip():
+            cur = None
+    return [(flags, _plain(meaning)) for flags, meaning in out if not flags.startswith(("-h,", "-h "))]
+
+
+def script_entries(root=None):
+    """Entries (like entries()) for every analysis and benchmark task, in the order of their registries. Run in parallel: each is one `--help` of a script."""
+    from concurrent.futures import ThreadPoolExecutor
+    from . import cli, roots
+    base = roots.project_root(root)
+    jobs = [(f"analysis {name}", script, desc) for name, (script, desc) in sorted(cli.ANALYSES.items())]
+    jobs += [(f"benchmark {name}", script, "Part of the benchmark programme: " + name.replace("-", " ") + ".") for name, script in sorted(cli.BENCHMARK_TASKS.items())]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        pages = list(pool.map(lambda j: _script_help(base, j[1]), jobs))
+        subs = []      # a script that is itself a set of sub-commands (`archive_run.py create|verify|rebuild`): one more entry for each
+        for (command, script, desc), page in zip(jobs, pages):
+            usage = re.search(r"^usage:.*?\{([\w,-]+)\}", page, re.S | re.M)
+            subs += [(command, script, name) for name in (usage.group(1).split(",") if usage else []) if re.search(r"\b" + re.escape(name) + r"\b", page)]
+        sub_pages = list(pool.map(lambda j: _script_help(base, j[1], j[2]), subs))
+    items = []
+    for (command, script, desc), page in zip(jobs, pages):
+        items.append({"command": command, "summary": _plain(desc), "script": f"python/{script}", "options": [{"name": f, "help": m, "choices": [], "required": False, "usage": ""} for f, m in parse_help_options(page)]})
+    for (command, script, name), page in zip(subs, sub_pages):
+        head = next((line.strip() for line in page.splitlines()[2:] if line.strip() and not line.startswith(("usage", " "))), "")
+        items.append({"command": f"{command} {name}", "summary": _plain(head) or f"The {name} step of {command}.", "script": f"python/{script} {name}",
+                      "options": [{"name": f, "help": m, "choices": [], "required": False, "usage": ""} for f, m in parse_help_options(page)]})
+    return items
+
+
 def apply_help(parser):
     """Give every command a description and every option a help line, where the parser has none, so `--help` is complete too."""
     for command, child, short in walk(parser):
@@ -76,7 +203,7 @@ def troubleshooting_rows(root=None):
     return {row["id"]: row for row in (dict(zip(header, line.split("\t"))) for line in lines[1:])}
 
 
-def entries(parser):
+def entries(parser, usage=False):
     out = []
     rows = troubleshooting_rows()
     for command, child, short in walk(parser):
@@ -85,7 +212,8 @@ def entries(parser):
         for action in option_actions(child):
             name = ", ".join(action.option_strings) if action.option_strings else action.dest
             choices = [str(c) for c in action.choices] if action.choices else []
-            options.append({"name": name, "help": _plain(action.help), "choices": choices, "required": bool(getattr(action, "required", False))})
+            options.append({"name": name, "help": _plain(action.help), "choices": choices, "required": bool(getattr(action, "required", False)),
+                            "usage": option_usage(parser, command, child, action) if usage else ""})
         out.append({"command": command, "summary": _plain(short), "examples": [e for e in examples.split("\n") if e],
                     "exit_codes": notes.EXITS.get(command, notes.DEFAULT_EXIT), "if_it_fails": fails, "related": related, "options": options,
                     "troubleshooting": [{k: rows[i][k] for k in ("id", "title", "diagnose", "fix")} for i in notes.TOPICS.get(command, ()) if i in rows]})
@@ -128,7 +256,7 @@ def _anchor(command):
 
 
 def render_markdown(parser):
-    items = entries(parser)
+    items = entries(parser, usage=True)
     out = ["# PlasBench command dictionary", "",
            "Generated by `plasbench commands --write docs/COMMANDS.md`; do not edit by hand. The same content is available offline with",
            "`plasbench commands NAME` and `plasbench commands --search TEXT`. When something goes wrong: `plasbench explain --last`,",
@@ -141,15 +269,26 @@ def render_markdown(parser):
         if i["examples"]:
             out += ["```bash", *i["examples"], "```", ""]
         if i["options"]:
-            out += ["| Option | Meaning |", "|---|---|"]
+            out += ["| Option | Meaning | Usage |", "|---|---|---|"]
             for o in i["options"]:
                 choices = (" Choices: " + ", ".join(o["choices"]) + ".") if o["choices"] else ""
-                out.append(f"| `{o['name']}` | {(o['help'] + choices).replace('|', '/')} |")
+                out.append(f"| `{o['name']}` | {(o['help'] + choices).replace('|', '/')} | " + (f"`{o['usage']}`".replace("|", "\\|") if o["usage"] else "") + " |")
             out.append("")
         out += [f"- **Exit codes:** {i['exit_codes']}", f"- **If it fails:** {i['if_it_fails']}", f"- **Related:** {i['related']}"]
         if i["troubleshooting"]:
             out += ["", "| When | Diagnose | Fix |", "|---|---|---|"]
             out += ["| " + " | ".join(t[k].replace("|", "\\|") for k in ("title", "diagnose", "fix")) + " |" for t in i["troubleshooting"]]
+    scripts = script_entries()
+    out += ["", "## The analysis and benchmark scripts", "",
+            "`plasbench analysis NAME [options]` and `plasbench benchmark TASK [options]` run one script each; the options below are read from each script's own `--help`, "
+            "and every one accepts `--help`.", "", "| Command | What it does |", "|---|---|"]
+    out += [f"| [`plasbench {i['command']}`](#{_anchor(i['command'])}) | {i['summary'].replace('|', '/')} |" for i in scripts]
+    for i in scripts:
+        out += ["", f"## plasbench {i['command']}", "", i["summary"], "", "```bash", f"plasbench {i['command']} --help", "```", ""]
+        if i["options"]:
+            out += ["| Option | Meaning |", "|---|---|"] + [f"| `{o['name']}` | {o['help'].replace('|', '/')} |" for o in i["options"]]
+            out.append("")
+        out.append(f"- **Script:** `{i['script']}`")
     return "\n".join(out) + "\n"
 
 

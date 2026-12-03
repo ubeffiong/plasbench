@@ -331,9 +331,44 @@ def _plasbench(root):
     return [sys.executable, "-m", "plasbench", "--project-root", str(root)]
 
 
+def tool_profiles(root):
+    """{tool: install profile} from config/tool_installers.tsv (the registry `install-tools` and the run both read)."""
+    path = Path(root) / "config" / "tool_installers.tsv"
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as handle:
+            return {r["tool"]: r["profile"] for r in csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter="	")}
+    except OSError:
+        return {}
+
+
+def enabled_tools(args, root):
+    """The tools named by --enable, checked against the registry ([] when none); raises ValueError naming the unknown ones."""
+    names = [t.lower() for t in (getattr(args, "enable", None) or [])]
+    known = tool_profiles(root)
+    bad = [t for t in names if known and t not in known]
+    if bad:
+        raise ValueError(f"unknown tool(s): {', '.join(bad)}. Known: {', '.join(sorted(known))}")
+    return names
+
+
+def _passthrough(args, root=None):
+    """The extra `plasbench run` flags, with `--batch-size N` (given as its own option or after `--`) made to cover EVERY batch: bare `--batch-size` runs only the next batch."""
+    extra = [a for a in (args.run_args or []) if a != "--"]
+    size = getattr(args, "batch_size", None)
+    if size and "--batch-size" not in extra:
+        extra += ["--batch-size", str(size)]
+    if "--batch-size" in extra and not {"--batch", "--batches", "--all-batches"} & set(extra):
+        extra.append("--all-batches")
+    for tool in (getattr(args, "enable", None) or []):      # a tool that is installed is not yet switched on: the run needs its RUN_ setting
+        setting = f"RUN_{tool.upper()}=1"
+        if setting not in extra:
+            extra += ["--set", setting]
+    return extra
+
+
 def compute_command(args, data_dir):
     sel = f"--cohort {shlex.quote(args.cohort)}" if args.cohort else (f"--samples {shlex.quote(str(args.samples))}" if args.samples else "")
-    extra = "".join(" " + shlex.quote(a) for a in (args.run_args or []) if a != "--")
+    extra = "".join(" " + shlex.quote(a) for a in _passthrough(args))
     study = f" --study {shlex.quote(args.study)}" if args.study else ""
     return (f"PLASBENCH_OFFLINE=1 KEEP_AWAKE=0 plasbench run --local-inputs {sel} --data-dir {shlex.quote(str(data_dir))}{study} --no-report-prompt{extra}").replace("  ", " ")
 
@@ -344,7 +379,12 @@ def prestage_plan(args, root, environ=None):
     steps = []
     if args.dbs:
         steps.append(base + ["check", "--yes"])
-    for profile in args.tools or []:
+    profiles = list(args.tools or [])
+    known = tool_profiles(root)
+    for tool in getattr(args, "enable", None) or []:
+        if known.get(tool.lower()) and known[tool.lower()] not in profiles and "all" not in profiles:
+            profiles.append(known[tool.lower()])
+    for profile in profiles:
         steps.append(base + ["install-tools", profile, "--yes"])
     run = base + ["run", "0", "1"]
     if args.cohort:
@@ -355,14 +395,17 @@ def prestage_plan(args, root, environ=None):
         run += ["--data-dir", str(args.data_dir)]
     if args.study:
         run += ["--study", args.study]
-    run += ["--no-report-prompt"] + [a for a in (args.run_args or []) if a != "--"]
+    extra = _passthrough(args)
+    if "--batch-size" in extra and "--no-consolidate" not in extra:
+        extra.append("--no-consolidate")     # stages 0-1 only download: the union of results is built by the compute-node run, which scores them
+    run += ["--no-report-prompt"] + extra
     steps.append(run)
     return steps
 
 
 def write_prestaged(root, args, data_dir, dirs, runner_host=None):
     rows = read_sheet(sheet_path(root, args.cohort, args.samples))
-    if [a for a in (args.run_args or []) if a != "--"]:      # filtered selection: record the isolates that have a data folder
+    if [a for a in _passthrough(args) if a not in ("--batch-size", "--all-batches", "--no-consolidate", "--set") and not a.isdigit() and not a.startswith("RUN_")]:      # filtered selection: record the isolates that have a data folder
         rows = [r for r in rows if (Path(data_dir) / r["sample_id"]).is_dir()]
     total = 0
     for r in rows:
@@ -386,6 +429,11 @@ def write_prestaged(root, args, data_dir, dirs, runner_host=None):
 def prestage_command(args, root, runner=None, environ=None):
     if not (args.cohort or args.samples):
         print("[plasbench] ERROR: give --cohort NAME or --samples FILE.", file=sys.stderr)
+        return 2
+    try:
+        enabled_tools(args, root)
+    except ValueError as exc:
+        print(f"[plasbench] ERROR: {exc}", file=sys.stderr)
         return 2
     plan = prestage_plan(args, root, environ)
     dirs = effective_dirs(root, environ)
@@ -977,7 +1025,9 @@ def register(sub):
     _selection(p)
     p.add_argument("--tools", nargs="+", metavar="PROFILE", help="Tool profiles to install first (plasbench install-tools PROFILE --yes), e.g. core assembly.")
     p.add_argument("--dbs", action="store_true", help="Also run `plasbench check --yes` (installs missing tools and databases).")
+    p.add_argument("--enable", nargs="+", metavar="TOOL", help="Tools to benchmark besides the defaults, e.g. genomad plasme: installs each one's profile here and adds `--set RUN_<TOOL>=1` to the compute-node command (installing alone does not switch a tool on).")
     p.add_argument("--dry-run", action="store_true", help="Print the commands and stop.")
+    p.add_argument("--batch-size", type=int, metavar="N", help="Download in batches of N isolates (all batches, one after the other, no consolidation yet) and print a compute-node command that runs every batch and consolidates at the end. Same as `-- --batch-size N`.")
     p.add_argument("run_args", nargs=argparse.REMAINDER, help="After `--`: extra `plasbench run` flags (filters, --max-isolates, ...).")
     s = hs.add_parser("script", help="Write SLURM/PBS/SGE submit scripts: a job array of batches and a dependent consolidate job. Never submits without --submit.")
     s.add_argument("--scheduler", required=True, choices=SCHEDULERS)

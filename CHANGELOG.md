@@ -13,6 +13,20 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- an About card for every cohort, and a command catalogue that covers every option
+- `plasbench cohorts info NAME` now starts with an About card, and the window shows the same card under the cohort picker of New benchmark and at the top of the Cohorts page: why the cohort exists, where it came from, how and by whom its isolates were chosen, the evidence grade, whether the truth is independent of the reads, what it is and is not for, its limits, the selection rules and funnel, the publication it comes from and the panels that use it. The words are in `plasbench/cohort_notes.py`; every number is counted from the sheet and its lock. `test/test_cohort_about.py` fails when a sheet has no description.
+- Generated guides: `docs/RUN_GUIDE.md` (every option of `plasbench run`, the stages, arrangements and checks), `docs/OPERATING_RUNS.md` (setup, checks and the life of a run for beginner to expert users, and the failure playbook) and `docs/TOOL_COMMANDS.md` (every tool: install, switch on, settings, what to do when it fails). `docs/COMMANDS.md` now gives every option a parse-checked usage line and lists every analysis and benchmark script with its own options.
+- `plasbench update-tools`: see the installed version of every tool, and update tools with or without a new PlasBench release. By default it follows this release's specification; `--latest` takes newer upstream versions of the unpinned conda packages (results can differ). Nothing changes without `--yes`, and the previous package list is saved first. Pinned and source-built tools are only moved by a release.
+- `plasbench hpc prestage` takes `--batch-size N` (download every batch, then a compute command that runs all batches and consolidates) and `--enable TOOL...` (install those tools and switch them on in the compute command).
+- The AI help index now includes the operating guide, a short card for each benchmark cohort and the add-on tools (retrieval hit@3 on the held-out questions: 90%).
+
+### Fixed
+- AI help sign-in: a first sign-up that finished in the pop-up could still show "not signed in" until a second round, because the page stopped asking the server as soon as the pop-up looked closed (a sign-in site that isolates its page reports that early). The page now keeps asking until the server answers, and looks again when you return to the window.
+- Add-on tools (gplasCC, HyAsP) are now visible: `plasbench tools list` names the ones not yet added, `docs/TOOL_COMMANDS.md` lists them, and the AI help knows them.
+- The window no longer shows "Reconnected to PlasBench" every few seconds while a run is going: a 403 that is a route's own refusal (such as the Run status panel polling a folder it will not read) is no longer treated as an expired session.
+- A run started from the window with `--cohort` or `--samples` and no `--study` now reports the study folder the command really uses (`<workspace>/<cohort>/results`) as its results folder; it used to name the legacy `results` folder, so the Run status panel polled a folder that holds no results.
+- `proposed-independent-v1.sources` (an isolation-source table) is a supporting table, not a cohort: it is no longer offered in the window's cohort picker, `plasbench cohorts list` says `supporting`, and `plasbench run --cohort` refuses it with the reason instead of failing in stage 0.
+
 ## [0.6.0] - 2026-12-02
 
 Release candidate first (`v0.6.0-rc1`), as docs/RELEASING.md asks for a release that changes a registered setting. Defaults that now differ from 0.5.8: a two-day wall-time budget per tool per isolate, the database-overlap exclusion on, the report's letter grade and weighted scorecard opt-in (`REPORT_COMPOSITES=1`), the composite table opt-in (`RUN_COMPOSITE_VIEW=1`), ISEScan opt-in. Scoring rules are `SCORING_VERSION` 2.0 (docs/SCORING_CHANGES.md).

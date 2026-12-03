@@ -71,6 +71,13 @@ NOTES = {
     "databases": ("plasbench databases list\nplasbench databases status\nplasbench databases install platon --yes",
                   "A half-downloaded database is fetched again by the same command.", "setup, support-tools"),
     "install-conda": ("plasbench install-conda", "Without administrator rights it installs into your home folder.", "install-tools, setup"),
+    "update-tools": ("plasbench update-tools\n"
+                     "plasbench update-tools genomad --dry-run\n"
+                     "plasbench update-tools reconstruction assembly --yes\n"
+                     "plasbench update-tools genomad --latest --yes\n"
+                     "plasbench update-tools all --latest --dry-run",
+                     "Nothing changes without --yes. The previous package list is saved under ~/.plasbench/tool-backups/ with the command that restores it.",
+                     "install-tools, upgrade, check"),
     "install-tools": ("plasbench install-tools list\nplasbench install-tools multiqc --dry-run\nplasbench install-tools multiqc",
                       "The log names the failing step; plasbench explain --log FILE reads it.", "support-tools, setup"),
     "support-tools": ("plasbench support-tools status\nplasbench support-tools show multiqc\nplasbench support-tools needs",
@@ -235,8 +242,104 @@ TOPICS = {
     "batches": ["array_task_failed"], "batches status": ["array_task_failed"], "batches plan": ["batch_plan_refused"], "batches consolidate": ["consolidate_conflict"],
     "cohort-summary": ["filter_matches_nothing"], "enrich-sheet": ["offline_node", "rate_limit"], "clean": ["disk_full", "reads_removed"], "disk-usage": ["disk_full"],
     "check": ["conda_solve", "database_missing"], "setup": ["conda_solve", "read_only_env", "database_missing", "disk_full"], "doctor": ["conda_solve", "database_missing"],
-    "install-tools": ["conda_solve", "read_only_env", "download_failed"], "databases": ["database_missing", "checksum_mismatch"], "support-tools": ["multiqc_absent", "database_missing"],
+    "install-tools": ["conda_solve", "read_only_env", "download_failed"], "update-tools": ["conda_solve", "read_only_env", "download_failed"], "databases": ["database_missing", "checksum_mismatch"], "support-tools": ["multiqc_absent", "database_missing"],
     "runtime": ["docker_problem", "apptainer_problem"], "hpc doctor": ["wrong_allocation", "offline_node", "other_host_lock"], "hpc prestage": ["offline_node", "download_failed", "checksum_mismatch"],
     "hpc script": ["array_task_failed", "warnings_exit_zero", "wrong_allocation"], "settings": ["setting_ignored"], "validate-cohort": ["cohort_invalid", "crlf_sheet"],
     "net": ["offline_node", "rate_limit"], "stop": ["other_host_lock", "stale_marker"], "study": ["resume_crash"], "upgrade": ["offline_node"], "ui": ["window_wont_open"],
+}
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+# More worked examples for the commands people combine most: what to type for each real situation. They are checked like the first examples (they must parse).
+# Which tools a run uses, and the commands for every tool: docs/TOOL_COMMANDS.md (generated).
+_MORE = {
+    "run": (
+        "plasbench run --cohort public-v4 --batch-size 200 --all-batches                      # every batch in turn, then the consolidated results and report\n"
+        "plasbench run --cohort public-v4 --batch-size 200 --batch 3                           # only batch 3 (for example one array task)\n"
+        "plasbench run --cohort public-v4 --batch-size 200 --batches 2-4,7 --keep-going        # these batches; carry on when one fails\n"
+        "plasbench run --cohort public-v4 --batch-size 200 --all-batches --no-consolidate      # all batches, merge later with: plasbench batches consolidate\n"
+        "plasbench run --cohort public-v4 --batch-size 200 --plan-only                         # write and print the batch plan; run nothing\n"
+        "plasbench run --cohort public-v4 --set RUN_GENOMAD=1 --set RUN_PLASME=1               # the default tools plus two more (docs/TOOL_COMMANDS.md)\n"
+        "plasbench run --cohort public-v4 --set RUN_PLATON=0 --set RUN_PLASMIDSPADES=0         # fewer tools: only mob_recon\n"
+        "plasbench run --cohort public-v4 --install-missing-tools --set RUN_PLASCOPE=1         # install an enabled tool that is missing, then run\n"
+        "plasbench run --cohort public-v4 --force-rerun-tools                                  # run the tools again even where results exist\n"
+        "plasbench run --cohort public-v4 --analysis-track long_read                           # score only long-read tools this run\n"
+        "plasbench run --cohort public-v4 --tool all --accept-tool-changes                     # also run every tool you added yourself\n"
+        "plasbench run --cohort public-v4 --threads 16 --parallel-samples 4 --parallel-tools 2 --memory-gb 64\n"
+        "plasbench run --local-inputs --cohort public-v4 --data-dir /scratch/data --study big  # offline: inputs already staged (hpc prestage)\n"
+        "plasbench run 0 1 --cohort public-v4 --study big                                      # only stages 0-1: set up and download\n"
+        "plasbench run 6 --study big                                                           # only stage 6: aggregate and report again"),
+    "hpc prestage": (
+        "plasbench hpc prestage --cohort public-v4 --dbs --tools all --dry-run                 # every tool profile and database, show only\n"
+        "plasbench hpc prestage --cohort public-v4 --dbs --tools all --batch-size 200          # download every batch; prints a compute command that runs all batches and consolidates\n"
+        "plasbench hpc prestage --cohort public-v4 --dbs --enable genomad plasme --batch-size 200   # install just those tools and switch them on for the compute run\n"
+        "plasbench hpc prestage --cohort public-v4 --tools reconstruction assembly             # whole install profiles\n"
+        "plasbench hpc prestage --samples my_samples.tsv --data-dir /scratch/data --study mine\n"
+        "plasbench hpc prestage --cohort public-v4 --batch-size 200 -- --max-isolates 1000     # other run flags go after --"),
+    "hpc script": (
+        "plasbench hpc script --scheduler slurm --cohort public-v4 --batch-size 200 --partition long --time 2-00:00:00 --cpus 16 --mem-gb 64 --out run.sbatch\n"
+        "plasbench hpc script --scheduler slurm --cohort public-v4 --batch-size 200 --plan --out run.sbatch   # count tasks from the real batch plan\n"
+        "plasbench hpc script --scheduler slurm --cohort public-v4 --batch-size 200 --out run.sbatch -- --set RUN_GENOMAD=1 --set RUN_PLASME=1\n"
+        "plasbench hpc script --scheduler pbs --cohort public-v4 --batch-size 200 --out run.pbs\n"
+        "plasbench hpc script --scheduler sge --cohort public-v4 --batch-size 200 --sge-pe smp --out run.sge\n"
+        "plasbench hpc script --scheduler slurm --cohort public-v1 --single --modules 'apptainer' --requeue --out one.sbatch\n"
+        "plasbench hpc script --scheduler slurm --cohort public-v4 --batch-size 200 --out run.sbatch --submit   # submit the array and the dependent consolidate job"),
+    "hpc": (
+        "plasbench hpc doctor --compute --cohort public-v4                                     # on a compute node: is it ready, offline?\n"
+        "plasbench hpc prestage --cohort public-v4 --dbs --tools all --batch-size 200          # on the login node\n"
+        "plasbench hpc script --scheduler slurm --cohort public-v4 --batch-size 200 --out run.sbatch"),
+    "install-tools": (
+        "plasbench install-tools list                                   # every profile and what it installs\n"
+        "plasbench install-tools all --dry-run                          # what installing everything would do\n"
+        "plasbench install-tools reconstruction --yes                   # the default tools (mob_recon, platon)\n"
+        "plasbench install-tools genomad --yes                          # one tool's profile; then switch it on with --set RUN_GENOMAD=1\n"
+        "plasbench install-tools plasme --yes\n"
+        "plasbench install-tools trycycler --yes                        # isolated environment (its own conda env)\n"
+        "plasbench install-tools docker                                 # the container engine (prints the steps if it cannot install it)"),
+    "settings": (
+        "plasbench settings list\n"
+        "plasbench settings describe RUN_GENOMAD\n"
+        "plasbench settings set RUN_GENOMAD=1\n"
+        "plasbench settings unset RUN_GENOMAD\n"
+        "plasbench settings get THREADS"),
+    "batches": (
+        "plasbench batches plan --cohort public-v4 --batch-size 200 --study big\n"
+        "plasbench batches status --study big\n"
+        "plasbench batches consolidate --study big"),
+    "batches plan": (
+        "plasbench batches plan --cohort public-v4 --batch-size 200 --study big --replan       # accept a changed plan; the old one is kept\n"
+        "plasbench batches plan --samples my_samples.tsv --batch-size 50 --study mine"),
+    "tools": (
+        "plasbench tools new mytool                                     # write a commented manifest template\n"
+        "plasbench tools validate\n"
+        "plasbench tools install --help"),
+    "check": (
+        "plasbench check --yes                                          # install missing tools and databases"),
+    "clean": (
+        "plasbench clean --study big --policy minimal --apply --yes\n"
+        "plasbench clean --study big --policy aggressive --apply --yes"),
+}
+
+
+def _merge_more():
+    for name, extra in _MORE.items():
+        if name in NOTES:
+            examples, fails, related = NOTES[name]
+            have = {e.split(" #")[0].strip() for e in examples.split("\n") if e}
+            added = "\n".join(e for e in extra.split("\n") if e and e.split(" #")[0].strip() not in have)
+            NOTES[name] = ((examples + "\n" + added) if added else examples, fails, related)
+
+
+_merge_more()
+
+
+# Values the generated one-line usage of an option should show (an option not listed gets a value guessed from its type, choices or metavar).
+VALUES = {
+    "--tools": "core", "--panel-manifest": "panel.json", "settings:items": "list", "databases:name": "list", "workspace:path": "check /data/plasbench-studies", "benchmark:benchmark_args": "baseline", "analysis:analysis_args": "stratify-recovery --out out.tsv", "runs:target": "list",
+    "cohorts:name": "list", "runtime:choice": "status", "report-pdf:--out": "report.pdf",
+    "stages": "0 1", "name": "NAME",
+    "--cohort": "public-v4", "--samples": "my_samples.tsv", "--study": "mine", "--threads": "8", "--data-dir": "/scratch/data", "--results-dir": "results", "--batch-size": "200",
+    "--batch": "3", "--batches": "2-4,7", "--max-isolates": "100", "--organism": "Escherichia coli", "--date-from": "2024", "--memory-gb": "64", "--parallel-samples": "4",
+    "--parallel-tools": "2", "--set": "RUN_GENOMAD=1", "--tool": "all", "--scheduler": "slurm", "--cleanup": "reads", "--policy": "reads", "--analysis-track": "long_read",
+    "--partition": "long", "--time": "2-00:00:00", "--cpus": "16", "--mem-gb": "64", "--out": "run.sbatch", "--plasmidec": "on", "--runtime": "docker",
 }

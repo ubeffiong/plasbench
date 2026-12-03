@@ -46,6 +46,8 @@ Compute nodes usually have no internet. Download everything first (this runs sta
 plasbench hpc prestage --cohort public-v1 --dbs --dry-run                 # show the commands, change nothing
 plasbench hpc prestage --cohort public-v1 --dbs --tools core
 plasbench hpc prestage --cohort public-v4 -- --organism "Escherichia coli"   # run flags (filters ...) go after --
+plasbench hpc prestage --cohort public-v4 --dbs --tools all --batch-size 200   # download every batch; the printed compute command runs all batches, then consolidates
+plasbench hpc prestage --cohort public-v4 --dbs --enable genomad plasme --batch-size 200   # install only these tools and switch them on in the compute command (every tool: TOOL_COMMANDS.md)
 ```
 
 It writes `<data-dir>/.prestaged.json` (accessions, bytes, database paths and dates, time, host) and prints the compute-node command. A failed step stops

@@ -13,6 +13,8 @@
 [docs/HPC.md](docs/HPC.md), [command-line recipes](docs/CLI_RECIPES.md), [window-to-command table](docs/CLI_PARITY.md), [troubleshooting](docs/TROUBLESHOOTING.md). Large cohorts:
 [filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
 
+**Running and operating, by level of experience:** [every option of `plasbench run`, the stages, the arrangements and the checks](docs/RUN_GUIDE.md) · [setup, checks, and the whole life of a run, from beginner to expert, with the failure playbook](docs/OPERATING_RUNS.md) · [every tool: install, switch on, its settings, what to do when it fails](docs/TOOL_COMMANDS.md). **Choosing a cohort:** `plasbench cohorts info NAME` (or the card under the cohort picker of New benchmark) says where a cohort came from, why and how it was selected, and what it can and cannot show; see [4.1](#41-run-a-cohort-that-ships-with-plasbench) and [docs/COHORTS.md](docs/COHORTS.md#about-this-cohort-the-card).
+
 **Docs:** **[Run it: step-by-step lab guide](#3-standard-lab-workflow-from-a-new-machine-to-your-first-leaderboard)** · [FAQ](FAQ.md) · [Evaluation framework](#evaluation-framework-outcomes-metrics-and-endpoints) · [Benchmark workflow](#benchmark-workflow) · [Scoring at a glance](#how-scoring-works-at-a-glance) · [Methods](docs/METHODS.md) · [Real-data evaluation](#a-real-data-evaluation-cohort-1) · [Release notes](docs/releases/v0.5.0.md) · [QA result](docs/QA_RESULT_2026_11_18.md) · [Audit status](docs/AUDIT_2026_11_17_STATUS.md)
 
 > **Want to run it?** The dry-lab route is written out command by command in
@@ -1251,7 +1253,7 @@ The window is optional: on a server, over SSH or on a cluster every page of `pla
 | Set up this computer | `plasbench setup` (`--fix --yes`), `plasbench databases list`, `plasbench support-tools list`, `plasbench computer`, `plasbench runtime status` |
 | Settings | `plasbench settings list`, `describe KEY`, `set KEY=VALUE`, `unset KEY`; one run only: `plasbench run --set KEY=VALUE` |
 | Workspace & studies | `plasbench workspace show`, `plasbench study list`, `study rename|clone|archive|restore|delete|export|import|resume NAME` |
-| Storage, Batches, Cohorts | `plasbench disk-usage`, `plasbench clean`, `plasbench batches status`, `plasbench cohorts info NAME`, `plasbench cohort-summary` |
+| Storage, Batches, Cohorts | `plasbench disk-usage`, `plasbench clean`, `plasbench batches status`, `plasbench cohorts list`, `plasbench cohorts info NAME` (the About card: origin, why and how selected, independence, limits, then the counts), `plasbench cohort-summary` |
 | Runs & reports, Submit results | `plasbench runs list`, `plasbench status`, `plasbench report`, `plasbench submission create` |
 | When something fails | `plasbench explain --last`, `plasbench troubleshoot TEXT`, `plasbench issue-report` |
 
@@ -3147,15 +3149,41 @@ plasbench validate-cohort --samples cohorts/public-v2.tsv \
 plasbench run --cohort public-v2
 ```
 
-`--cohort NAME` is shorthand for `--samples cohorts/NAME.tsv`. Shipped panels:
+`--cohort NAME` is shorthand for `--samples cohorts/NAME.tsv`. Every cohort that ships (the table is checked against the sheets by `test/test_cohort_about.py`; `plasbench cohorts list` prints the same list):
 
-| Cohort | Isolates | Character |
-|---|---:|---|
-| `public-v1` | 10 | Tier-A seed panel: clinical *E. coli* and *Salmonella*, reviewed studies |
-| `public-v2` | 32 | Adds African isolates (Egypt, Nigeria, South Africa, Tanzania, Kenya) across five species and both Gram groups |
+| Cohort | Isolates | Lock | What it is for, and where it came from |
+|---|---:|---|---|
+| `public-v1` | 10 | yes | Frozen tier-A seed panel for reproducible headline results and citation: nine clinical *E. coli* and one *Salmonella*; reviewed studies |
+| `public-v2` | 32 | yes | Extended working panel: the ten v1 rows plus 22 isolates from six organisms and five African countries (Egypt, Nigeria, South Africa, Tanzania, Kenya); 22 are tier B |
+| `public-v3` | 98 | yes | Design cohort: public-v2 with truth provenance recorded from NCBI, plus long-read-first isolates found by a design rule (one per BioProject) |
+| `public-v4` | 7227 | yes | The large validation panel: every genome of the contributed RefSeq/SRA pool that verified at NCBI; balanced order, so `--max-isolates N` is a fair miniature; tier B; mixed truth independence |
+| `negative-controls-v1` | 136 | yes | Plasmid-free negative controls, for false-positive plasmid calls only (single-replicon RefSeq complete genomes) |
+| `plaseval-ecoli53` | 53 | no | Replication of the PlasEval paper's *E. coli* binning comparison; not a headline panel (truth shares the benchmark's reads) |
+| `pub-plsmd-novel` | 68 | yes | The plsMD paper's novel set (Lotfi et al. 2026); published recall ships |
+| `pub-plsmd-filtered` | 63 | yes | The plsMD paper's filtered benchmark (63 of its 80 isolates resolve); published recall ships |
+| `pub-mobsuite` | 95 | yes | The MOB-suite benchmark (Robertson and Nash 2018; 95 of its 133 genomes resolve) |
+| `pub-teixeira2025` | 5 | yes | The few of Teixeira et al. 2025's 250 isolates that have a deposited complete assembly; the paper's calls ship for all 250 |
+| `pub-teixeira2025-selfbuild` | 232 | no | Teixeira et al. isolates without a deposited assembly: PlasBench builds the truth from the reads; sensitivity analysis only |
+| `pub-connor2025` | 487 | no | *Klebsiella pneumoniae* complex (Connor et al. 2025 preprint): one study, truth polished with the reads; descriptive comparison only |
+| `publication-v1` | 168 | yes | The four publication cohorts together, each isolate once; never pool the studies into one leaderboard |
+| `proposed-independent-v1` | 140 | no | Proposed, not yet run: public-v4 isolates with independent long-read-only truth from species with enough studies; the first real comparison |
+
+The metagenomic sheets (`metagenomics-physical-mock-v1`, `metagenomics-real-v1` and its accession list, three schema examples) belong to the metagenomics track, and `accepted_accessions` is the accession ledger, not a cohort: it cannot be run. Supporting table: `proposed-independent-v1.sources`.
+**Before you pick one, read its About card** (`plasbench cohorts info NAME`, or under the cohort picker in the window): where it came from, why and how its isolates were chosen, the evidence grade, whether the truth is independent of the reads, what it is not for, and its limits.
 
 `--verify-lock` re-checks the sheet's SHA-256 and the stored NCBI evidence, so you are
 re-verifying a published panel rather than trusting it. A mismatch is a hard failure.
+
+**Know the cohort before you run it.** Every cohort that ships has an About card: why it exists, where it came from, how and by whom its isolates were chosen, the evidence grade, whether its truth is independent of the reads, what it is and is not for, and its limits. It is shown in the window under the cohort picker of **New benchmark** and on the **Cohorts** page, and on the command line:
+
+```bash
+plasbench cohorts list                  # every cohort: rows, kind, locked or not
+plasbench cohorts info public-v4        # the About card first, then the counts and the README section
+plasbench cohorts info public-v4 --json # the same as data (the card is under "about")
+plasbench cohort-summary --cohort public-v4   # dates, organisms, countries, sources: for choosing isolates
+```
+
+The words are curated in `plasbench/cohort_notes.py`; every number is counted from the sheet and its lock when asked, so none can go stale. A test fails when a cohort sheet is added without a description, so a new cohort cannot ship without saying where it came from.
 
 **Choose isolates by date, organism, place or source.** A large cohort rarely needs to run whole. See what it holds, then filter; the filters run before
 `--independent-truth-only` and `--max-isolates`, and nothing is dropped silently:

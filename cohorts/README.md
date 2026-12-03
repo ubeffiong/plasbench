@@ -6,6 +6,8 @@ sheets below; it does not replace these sheets or their evidence locks. See
 [`docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md`](../docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md)
 for validation and external submission commands.
 
+For any cohort below, `plasbench cohorts info NAME` prints its **About card**: why it exists, where it came from, how and by whom its isolates were chosen, the evidence grade, whether the truth is independent of the reads, what it is and is not for, and its limits (the same card is shown in the window). The words live in `plasbench/cohort_notes.py`; the counts are computed.
+
 Two panels are published here. They differ in curation grade, not in the
 evidence rules applied to them — every row in both files passes the same
 `validate-cohort --online` checks.

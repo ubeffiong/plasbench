@@ -30,7 +30,8 @@ The last column names the window's API routes (a name ending in `/` stands for e
 | Workspace & studies | Resume | `plasbench study resume NAME --dry-run`, `plasbench study resume NAME` | |
 | Storage | What takes the space | `plasbench disk-usage --study NAME` | `storage/usage` |
 | Storage | Clean | `plasbench clean --study NAME --policy reads` (add `--apply --yes`) | `storage/clean` |
-| Cohorts | List and details | `plasbench cohorts list`, `plasbench cohorts info NAME`, `plasbench cohort-summary --cohort NAME`, `plasbench validate-cohort --samples FILE` | `cohorts`, `cohorts/info`, `validate` |
+| Cohorts | List and details | `plasbench cohorts list`, `plasbench cohorts info NAME` (the About card: origin, why and how selected, independence, limits; `--json` for data), `plasbench cohort-summary --cohort NAME`, `plasbench validate-cohort --samples FILE` | `cohorts`, `cohorts/info`, `cohorts/about`, `validate` |
+| New benchmark | The About card under the cohort picker | `plasbench cohorts info NAME` | `cohorts/about` |
 | Cohorts, New benchmark | Filters and preview of the selection | `plasbench cohort-summary --cohort NAME`, then `plasbench run --cohort NAME --organism NAME --date-from 2023 --write-script run.sh` ([FILTERS.md](FILTERS.md)) | `sheet/preview` |
 | Cohorts | Add metadata to a sheet | `plasbench enrich-sheet --samples FILE` | |
 | Batches | Plan, run, status, merge | `plasbench batches plan --cohort NAME --batch-size 1000 --study S`, `plasbench run --cohort NAME --batch-size 1000 --study S`, `plasbench batches status --study S`, `plasbench batches consolidate --study S` ([BATCHES.md](BATCHES.md)) | `batches` |
@@ -44,6 +45,7 @@ The last column names the window's API routes (a name ending in `/` stands for e
 | Jobs | Start, tail, cancel | N/A: the command runs in your terminal or scheduler; `plasbench status`, `plasbench stop` | `jobs`, `jobs/` |
 | Jobs | Stop all | `plasbench stop`, `plasbench stop --runs` | `stop/plan`, `stop/run`, `shutdown`, `windows` |
 | Jobs | Session history and replay script | `plasbench run --write-script FILE`, `plasbench study show NAME` (each run's command is in `study.json`) | `sessions`, `sessions/script` |
+| Tools | Installed versions and updates | `plasbench update-tools`, `plasbench update-tools PROFILE --yes` (`--latest` for newer upstream versions) | |
 | Tools | Catalogue and installs | `plasbench tools list`, `plasbench install-tools list`, `plasbench install-tools NAME --yes` | `tools` |
 | Add your own tool | Create, check, add, remove | `plasbench tools new NAME`, `plasbench tools validate`, `plasbench tools add PATH`, `plasbench tools install NAME`, `plasbench tools remove NAME`, `plasbench tools show NAME` | `usertools`, `usertools/get`, `usertools/remove`, `usertools/save`, `usertools/upload`, `usertools/validate` |
 | Scoring decisions | List, confirm, change, lock | `plasbench analysis prereg --help`, `plasbench analysis freeze-prereg --help` | `prereg`, `prereg/set`, `prereg/lock` |
