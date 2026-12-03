@@ -39,7 +39,7 @@ check("every command has a one-line purpose", all(i["summary"] for i in items), 
 bad = []
 for command, entry in notes.NOTES.items():
     for example in entry[0].split("\n"):
-        argv = shlex.split(example.split(" > ")[0])
+        argv = shlex.split(example.split(" > ")[0], comments=True)
         if not argv or argv[0] != "plasbench":
             bad.append((example, "does not start with plasbench"))
             continue
@@ -67,7 +67,26 @@ check("every troubleshooting row is reachable from a command", not unlinked, unl
 
 document = ROOT / "docs" / "COMMANDS.md"
 current = document.read_text(encoding="utf-8").replace("\r\n", "\n") if document.is_file() else ""
-check("docs/COMMANDS.md is current (plasbench commands --write docs/COMMANDS.md)", current == cd.render_markdown(cli.build_parser()))
+built = cd.render_markdown(cli.build_parser())
+import difflib  # noqa: E402 - only to say WHICH lines differ (a page built by another Python version can differ where this one cannot show it)
+differs = [line[:200] for line in difflib.unified_diff(current.splitlines(), built.splitlines(), "committed", "built now", n=0, lineterm="")][:14]
+check("docs/COMMANDS.md is current (plasbench commands --write docs/COMMANDS.md)", current == built, differs)
+
+
+# Every option has a usage line that the command line accepts (the generated one-line example in docs/COMMANDS.md), and every command shows its --help.
+with_usage = cd.entries(cli.build_parser(), usage=True)
+no_usage = sorted(f"{i['command']} {o['name']}" for i in with_usage for o in i["options"] if not o["usage"])
+check("every option of every command has a usage line the command line accepts", not no_usage, no_usage)
+helpless = []
+for item in with_usage:
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            cli.build_parser().parse_args(item["command"].split() + ["--help"])
+    except SystemExit as exc:
+        if exc.code:
+            helpless.append(item["command"])
+check("every command answers --help", not helpless, helpless)
 
 
 def run(*args):

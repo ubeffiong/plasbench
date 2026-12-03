@@ -1252,6 +1252,29 @@ def print_validation(tool):
         print(f"    warning: {warning}")
 
 
+def shipped_addons(root=None) -> list:
+    """The add-on tools that ship under tools.d/available: written and tested with stand-ins, not on the search path until `plasbench tools add` puts them there."""
+    base = Path(root or Path(__file__).resolve().parent.parent) / "tools.d" / "available"
+    out = []
+    for manifest in sorted(base.glob("*/plasbench-tool.ini")):
+        found = {}
+        status = []
+        in_status = False
+        for line in manifest.read_text(encoding="utf-8").splitlines():
+            if line.startswith("# STATUS"):
+                in_status = True
+            if in_status and line.startswith("#"):
+                status.append(line.lstrip("# ").strip())
+            elif not line.startswith("#"):
+                in_status = False
+                key, sep, value = line.partition("=")
+                if sep and key.strip() in ("name", "display_name", "task", "description", "citation") and key.strip() not in found:
+                    found[key.strip()] = value.strip()
+        out.append(dict({"name": manifest.parent.name, "display_name": manifest.parent.name, "task": "", "description": "", "citation": ""}, **found,
+                        folder=manifest.parent.relative_to(base.parent.parent).as_posix(), status=" ".join(status)))
+    return out
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1327,6 +1350,11 @@ def main(argv=None):
             for name, tool in sorted(tools.items()):
                 print("\t".join((name, tool.display_name, ",".join(tool.tasks), tool.track, tool.get("run", "mode"),
                                  ",".join(tool.formats), tool.method, str(tool.path))))
+            waiting = [a for a in shipped_addons() if a["name"] not in tools]
+            if waiting:      # on stderr: the table above is read by programs
+                print("\nShipped add-on tools not added yet (add one with `plasbench tools add <folder>`, then `plasbench install-tools <name>`):", file=sys.stderr)
+                for a in waiting:
+                    print(f"  {a['name']}  {a['display_name']}  ({a['task']}): {a['folder']}", file=sys.stderr)
             return 0
         if args.command == "dump":
             for name, tool in sorted(tools.items()):

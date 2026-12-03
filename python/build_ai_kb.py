@@ -32,7 +32,7 @@ SCHEMA = 1
 
 GUIDES = ["README.md", "FAQ.md", "INSTALL.md", "SUPPORT.md", "docs/USER_GUIDE.md", "docs/METHODS.md", "docs/SCIENTIFIC_GUIDE.md", "docs/METAGENOMICS.md",
           "docs/ADDING_TOOLS.md", "docs/RESOURCE_ADAPTATION.md", "docs/TOOL_INSTALL_AUDIT.md", "docs/publishing/README.md", "docs/INPUT_GUIDE.md", "docs/FINDING_DATA.md",
-          "docs/COHORTS.md", "SECURITY.md", "docs/AI_HELP.md", "docs/AI_CAPABILITIES.md", "docs/TROUBLESHOOTING.md", "docs/CLI_PARITY.md", "docs/HPC.md", "docs/COMMANDS.md", "docs/CLI_RECIPES.md",
+          "docs/COHORTS.md", "SECURITY.md", "docs/AI_HELP.md", "docs/AI_CAPABILITIES.md", "docs/TROUBLESHOOTING.md", "docs/CLI_PARITY.md", "docs/HPC.md", "docs/OPERATING_RUNS.md", "docs/CLI_RECIPES.md",
           "docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md", "docs/SUBMISSION_TROUBLESHOOTING.md", "docs/METRIC_AUDIT.md",
           "docs/EXTERNAL_BENCHMARK_PROTOCOL.md", "docs/RELEASE_CHECKLIST_EXTERNAL.md", "docs/METRIC_CARDS.md", "docs/FILTERS.md", "docs/BATCHES.md", "docs/CLEANUP.md", "docs/SUPPORT_TOOLS.md"]
 MIN_WORDS, MAX_WORDS = 70, 330
@@ -446,13 +446,38 @@ def troubleshooting_chunks() -> list:
     return out
 
 
+def cohort_chunks() -> list:
+    """One short chunk per benchmark cohort (plasbench/cohort_notes.py): why it exists, where it came from, how it was chosen, independence. Kept short on purpose: long cards
+    crowded other answers out of the three excerpts the assistant gets (test/test_ai_hardening.py measures it)."""
+    from plasbench import cohort_notes
+    out = []
+    for name, e in sorted(cohort_notes.ABOUT.items()):
+        if e["kind"].split()[0] not in ("benchmark", "control", "replication", "publication", "proposed"):
+            continue
+        text = (f"Cohort {name} ({e['title']}). Why: {e['why']} Where it came from: {e['where_from']} How chosen: {e['how']} Truth independence: {e['independence']} "
+                f"Details and counts: plasbench cohorts info {name}")
+        out.append(one("plasbench/cohort_notes.py", f"Cohort: {name}", text, "cohorts"))
+    return out
+
+
+def addon_chunks() -> list:
+    """The add-on tools under tools.d/available: they ship but are not listed until added, so the assistant must know they exist."""
+    import user_tools
+    out = []
+    for a in user_tools.shipped_addons(ROOT):
+        text = (f"{a['display_name']} ({a['name']}) is an add-on tool that ships with PlasBench but is not switched on or listed until you add it. {a['description']} "
+                f"To use it: plasbench tools add {a['folder']} ; plasbench install-tools {a['name']} ; plasbench run --tool {a['name']} --cohort public-v1. {a['status'][:600]}")
+        out.append(one(f"{a['folder']}/plasbench-tool.ini", f"Add-on tool: {a['display_name']} ({a['name']})", text, "tools"))
+    return out
+
+
 def build_chunks() -> list:
     chunks = []
     for rel in GUIDES:
         p = ROOT / rel
         if p.is_file():
             chunks.extend(markdown_chunks(rel, p.read_text(encoding="utf-8", errors="replace")))
-    chunks += workflow_chunks() + tool_chunks() + support_tool_chunks() + settings_chunks() + cli_chunks() + help_chunks() + signature_chunks() + exit_chunks() + profile_chunks() + status_chunks() + troubleshooting_chunks()
+    chunks += workflow_chunks() + tool_chunks() + support_tool_chunks() + settings_chunks() + cli_chunks() + help_chunks() + signature_chunks() + exit_chunks() + cohort_chunks() + addon_chunks() + profile_chunks() + status_chunks() + troubleshooting_chunks()
     for i, c in enumerate(chunks):
         c["id"] = i
     return chunks

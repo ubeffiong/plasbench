@@ -78,6 +78,9 @@ def is_ledger(columns) -> bool:
 def kind_of(name: str, columns) -> str:
     if is_ledger(columns):
         return "ledger"
+    from .sheetcheck import is_supporting
+    if is_supporting(columns):
+        return "supporting"
     if name.startswith("metagenomics") or "community_id" in columns:
         return "example" if ".example" in name else "metagenomic"
     return "isolate"
@@ -155,6 +158,8 @@ def info(root, name: str) -> dict:
                 total_bases = sum(gb) * 1e9
                 s["read_gbases_total"] = round(sum(gb), 1)
                 s["download_estimate_gb"] = round((total_bases * BYTES_PER_BASE + REFERENCE_BYTES * len(rows)) / 1e9, 1)
+    elif kind == "supporting":
+        s = {"rows": len(rows), "columns": len(columns)}
     elif kind in ("metagenomic", "example"):
         s = {"samples": len(rows),
              "communities": len({r.get("community_id") for r in rows if r.get("community_id")})}

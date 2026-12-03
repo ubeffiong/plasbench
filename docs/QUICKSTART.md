@@ -15,6 +15,8 @@ Open `results_demo/benchmark.report.html`. **The demo data are synthetic: no num
 
 ## 2. Run three real tools on ten isolates
 
+First read where the cohort came from and what it can show: `plasbench cohorts info public-v1` (origin, why and how it was chosen, independence, limits).
+
 ```bash
 plasbench install-tools core --yes     # MOB-suite, Platon, plasmidSPAdes and their databases (several GB)
 plasbench check

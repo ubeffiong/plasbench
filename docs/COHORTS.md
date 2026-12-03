@@ -1,5 +1,30 @@
 # Open Cohorts
 
+## About this cohort: the card
+
+The **About card** answers "what is this cohort?" before you spend hours on it: why it exists, where it came from, how its isolates were chosen and by whom, what the evidence grade means,
+whether the truth is independent of the reads, what it is and is not for, and its limits. The words are curated (`plasbench/cohort_notes.py`); every number (isolates, species, BioProjects,
+plasmids, read depth, download size, how many truths are independent of the reads, independent studies per species, whether the verification lock still matches the sheet) is counted from the
+sheet and its lock when you ask, and a cohort built by a selection run also shows its numbered rules, the funnel from pool to cohort and why the others were not taken.
+
+| Field | What it says | Where it comes from |
+|---|---|---|
+| Why it exists | The purpose | `plasbench/cohort_notes.py` |
+| Where it came from | The source of the isolates and of the truth | `cohort_notes.py`; the selection report's origin |
+| How the isolates were chosen | The method, and how a miniature run (`--max-isolates N`) is chosen | `cohort_notes.py`; `cohorts/NAME.selection.json` rules |
+| Decided | When and by whom, where recorded | `cohort_notes.py` |
+| Evidence grade | What tier A or B means for this cohort | `cohort_notes.py`; the sheet's `truth_quality_tier` counted |
+| Is the truth independent? | Independent, partly independent (polished with the benchmark's reads), not independent (short-read-first), not recorded | counted from `truth_assembly_strategy` and `truth_polish_reads` by the headline's own rule |
+| What is in it | Isolates, species, BioProjects, plasmids, read depth, download size, independent studies per species | counted from the sheet and its lock |
+| Use it for / do not use it for / limits | What it can and cannot support | `cohort_notes.py`; the panel's `limitations` |
+| How it was selected | Numbered rules, the funnel from pool to cohort, why the others were not taken, caveats, the commands that rebuild it | `cohorts/NAME.selection.json` |
+| Publication | The paper, how the cohort was built from it, why published isolates are missing, the compare command | `cohorts/NAME.publication.json` |
+| Panels | The versioned panel releases that use the sheet: status, independence claim, intended use | `cohorts/panels/*/*/panel.json` |
+
+Where to see it: the window (the cohort picker of **New benchmark**, the **Cohorts** page), `plasbench cohorts info NAME` (`--json` for data), and the AI help, which has a short card for each benchmark cohort in its index (ask it, for example, where public-v4 came from or which cohort has independent truth).
+
+**Adding a cohort.** Add its sheet, then add its entry to `plasbench/cohort_notes.py` (title, kind, why, where_from, how, decided, grade, independence, use_for, not_for, limits, docs). `test/test_cohort_about.py` fails when a sheet has no entry, an entry names a cohort that is gone, a field is empty, a named document does not exist or a thousands-sized count is typed instead of computed. Rebuild the AI help index afterwards: `python python/build_ai_kb.py`.
+
 PlasBench does not prescribe a fixed organism, country, host, or sample source.
 Every user can validate and run their own cohort. A publishable cohort sheet
 requires the eight core fields in `config/accessions.tsv`; aim to include diverse

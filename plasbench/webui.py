@@ -792,7 +792,7 @@ class Project:
             header = _sheet_header(path)
         except OSError:
             header = []
-        return {"name": name, "path": str(path), "rows": max(n, 0), "ledger": cohort_info.is_ledger(header), "locked": (path.parent / f"{name}.lock.json").is_file(),
+        return {"name": name, "path": str(path), "rows": max(n, 0), "ledger": cohort_info.is_ledger(header), "supporting": cohort_info.kind_of(name, header) == "supporting", "locked": (path.parent / f"{name}.lock.json").is_file(),
                 "metagenomic": name.startswith("metagenomics"),
                 "selection": (path.parent / f"{name}.selection.json").is_file(),
                 "publication": (path.parent / f"{name}.publication.json").is_file()}
@@ -1355,17 +1355,27 @@ class Jobs:
                 return str((root / argv[i + 1]) if not os.path.isabs(argv[i + 1]) else Path(argv[i + 1]))
             if a.startswith("--results-dir="):
                 return str(root / a.split("=", 1)[1])
-        for i, a in enumerate(argv):
-            if a == "--study" and i + 1 < len(argv):
-                try:
-                    from . import studies
-                    for st in studies.list_studies(root):
-                        if st.get("name") == argv[i + 1]:
-                            return str(Path(st["results"]))
-                except Exception:  # noqa: BLE001 - an unreadable study list means no folder is named; the caller then uses its default
-                    pass
-                return ""
-        return str(root / "results_demo") if argv[0] == "demo" else str(root / "results")
+        if argv[0] == "demo":
+            return str(root / "results_demo")
+        from . import studies
+
+        def value(*flags):
+            for i, a in enumerate(argv):
+                if a in flags and i + 1 < len(argv):
+                    return argv[i + 1]
+                for flag in flags:
+                    if a.startswith(flag + "=") and flag.startswith("--"):
+                        return a.split("=", 1)[1]
+            return None
+
+        try:
+            name = value("--study")
+            if not name:      # a run with no --study names its study after the cohort or the sample sheet (studies.default_name), as the command does
+                mode = value("-m", "--mode") or ""
+                name = studies.default_name(value("-c", "--cohort"), value("-s", "--samples"), meta=mode in ("meta", "metagenomics", "beta"))
+            return str(Path(studies.study_path(root, name, value("--study-location"))) / "results")
+        except Exception:  # noqa: BLE001 - a name the command itself would refuse: no folder is named and the caller falls back to its default
+            return str(root / "results")
 
     def answer(self, job_id: str, text: str, secret: bool = False) -> dict:
         """Type one line into a running command, as if at its terminal, and record it in the log (masked if secret). Works for a run this window did not start."""
@@ -2416,8 +2426,16 @@ def make_handler(project: Project, jobs: Jobs):
                     return self.jsend(200, {"plan": None, "batches": [], "dir": "", "study": folder.name})
                 return self.jsend(200, dict(batching.status(folder / "batches"), study=folder.name))
             if route == "cohorts/info":
-                from . import cohort_info
-                return self.jsend(200, cohort_info.info(project.root, q.get("name", "")))
+                from . import cohort_about, cohort_info
+                info = cohort_info.info(project.root, q.get("name", ""))
+                info["about"] = cohort_about.about(project.root, info["name"], info)
+                return self.jsend(200, info)
+            if route == "cohorts/about":     # the About card alone (no rows): shown under the cohort picker of New benchmark
+                from . import cohort_about, cohort_info
+                name = q.get("name", "")
+                path = project.root / "cohorts" / f"{name}.tsv"
+                sig = loadcache.sig(path, path.with_name(f"{name}.lock.json"), path.with_name(f"{name}.selection.json"), path.with_name(f"{name}.publication.json"))
+                return self.jsend(200, loadcache.memo(("cohort-about", name), sig, lambda: cohort_about.about(project.root, name)))
             if route == "sheet/preview":      # the Filter isolates step: what a cohort / sheet holds (summary=1) and, with filters=<json>, how many isolates they keep
                 from . import sheet_preview
                 try:

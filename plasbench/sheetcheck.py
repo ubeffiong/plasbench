@@ -35,6 +35,12 @@ def is_ledger(columns) -> bool:
     return {"biosample", "source_cohort"} <= cols and not cols & {"organism", "truth_technology", "community_id"}
 
 
+def is_supporting(columns) -> bool:
+    """A table that sits beside a cohort (for example the isolation sources of the proposed cohort): it names isolates (sample_id, biosample) but carries no accession, run or organism, so it cannot be run."""
+    cols = set(columns)
+    return {"sample_id", "biosample"} <= cols and not cols & {"assembly_accession", "sra_run", "organism", "truth_technology", "community_id"}
+
+
 def missing_curated(columns) -> list[str]:
     cols = set(columns)
     return [c for c in CURATED_COLUMNS if c not in cols]
@@ -44,7 +50,7 @@ def looks_like_sample_sheet(columns) -> bool:
     """A file a run could use: it has a sample_id column and is neither the accession ledger nor a metagenomic table. Whether it ALSO has the curated columns is stage 0's
     business (REQUIRE_CURATED_METADATA can be switched off in config/local.env, which the command line does not read), so a minimal sheet is never refused here."""
     cols = set(columns)
-    return "sample_id" in cols and not is_ledger(cols) and "community_id" not in cols
+    return "sample_id" in cols and not is_ledger(cols) and not is_supporting(cols) and "community_id" not in cols
 
 
 def is_benchmark_sheet(path) -> bool:
@@ -64,6 +70,9 @@ def refusal(path, available=None) -> str:
         return (f"'{path.stem}' is the accession ledger, not a cohort: it lists the BioSamples that earlier cohort releases already used, "
                 f"so that a new cohort does not repeat them (columns: {', '.join(columns)}). A benchmark needs {', '.join(CURATED_COLUMNS)} for every isolate."
                 f"{use} Its source_cohort column says which cohort each row came from.")
+    if is_supporting(columns):
+        return (f"'{path.stem}' is a supporting table, not a cohort: it names isolates (columns: {', '.join(columns)}) but has no assembly_accession, sra_run or organism to run on."
+                f"{use}")
     if "sample_id" not in columns:
         return (f"'{path.stem}' is not a sample sheet: it has no sample_id column (its columns: {', '.join(columns)}). "
                 f"A run needs sample_id, assembly_accession and sra_run for every isolate (see docs/INPUT_GUIDE.md).{use}")
