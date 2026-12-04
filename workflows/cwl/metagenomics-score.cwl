@@ -16,7 +16,7 @@ requirements:
         entryname: predictions
 hints:
   DockerRequirement:
-    dockerPull: ghcr.io/ubeffiong/plasbench:v0.6.1
+    dockerPull: ghcr.io/ubeffiong/plasbench:v0.6.2
 baseCommand: python3
 arguments:
   - $(inputs.source.path)/python/metagenomics.py

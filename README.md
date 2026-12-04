@@ -6,6 +6,8 @@
 
 > **Benchmarking plasmid reconstruction and classification tools against complete reference assemblies.**
 
+> **[Open Plasmid Benchmarking Initiative (OPBI)](https://ubeffiong.github.io/plasbench/)** · the proposed programme PlasBench powers: how to take part.
+
 > **[Open the sample HTML report](https://htmlpreview.github.io/?https://github.com/ubeffiong/plasbench/blob/main/docs/sample_report/benchmark.report.html)** (opens in your browser, nothing to install; Ctrl-click, Cmd-click or middle-click to open it in a new tab). It is the report PlasBench writes, built from the offline demo; the data are synthetic (the report opens with a "Demonstration data" banner), so its numbers are not real results. To open it from a clone instead: [docs/sample_report/benchmark.report.html](docs/sample_report/benchmark.report.html).
 
 **Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:
@@ -17,7 +19,7 @@
 
 **Running and operating, by level of experience:** [every option of `plasbench run`, the stages, the arrangements and the checks](docs/RUN_GUIDE.md) · [setup, checks, and the whole life of a run, from beginner to expert, with the failure playbook](docs/OPERATING_RUNS.md) · [every tool: install, switch on, its settings, what to do when it fails](docs/TOOL_COMMANDS.md). **Choosing a cohort:** `plasbench cohorts info NAME` (or the card under the cohort picker of New benchmark) says where a cohort came from, why and how it was selected, and what it can and cannot show; see [4.1](#41-run-a-cohort-that-ships-with-plasbench) and [docs/COHORTS.md](docs/COHORTS.md#about-this-cohort-the-card).
 
-**Docs:** **[Run it: step-by-step lab guide](#3-standard-lab-workflow-from-a-new-machine-to-your-first-leaderboard)** · [FAQ](FAQ.md) · [Evaluation framework](#evaluation-framework-outcomes-metrics-and-endpoints) · [Benchmark workflow](#benchmark-workflow) · [Scoring at a glance](#how-scoring-works-at-a-glance) · [Methods](docs/METHODS.md) · [Real-data evaluation](#a-real-data-evaluation-cohort-1) · [Release notes](docs/releases/v0.5.0.md) · [QA result](docs/QA_RESULT_2026_11_18.md) · [Audit status](docs/AUDIT_2026_11_17_STATUS.md)
+**Docs:** **[Open Plasmid Benchmarking Initiative (OPBI)](https://ubeffiong.github.io/plasbench/)** · **[Run it: step-by-step lab guide](#3-standard-lab-workflow-from-a-new-machine-to-your-first-leaderboard)** · [FAQ](FAQ.md) · [Evaluation framework](#evaluation-framework-outcomes-metrics-and-endpoints) · [Benchmark workflow](#benchmark-workflow) · [Scoring at a glance](#how-scoring-works-at-a-glance) · [Methods](docs/METHODS.md) · [Real-data evaluation](#a-real-data-evaluation-cohort-1) · [Release notes](docs/releases/v0.5.0.md) · [QA result](docs/QA_RESULT_2026_11_18.md) · [Audit status](docs/AUDIT_2026_11_17_STATUS.md)
 
 > **Want to run it?** The dry-lab route is written out command by command in
 > **[Section 3: from a new machine to your first leaderboard](#3-standard-lab-workflow-from-a-new-machine-to-your-first-leaderboard)**

@@ -3,7 +3,7 @@
   "@type": "SoftwareSourceCode",
   "name": "PlasBench",
   "description": "A reproducible, evidence-calibrated framework for benchmarking plasmid reconstruction from sequence to biological function.",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "license": "https://spdx.org/licenses/GPL-3.0-only",
   "codeRepository": "https://github.com/ubeffiong/plasbench",
   "issueTracker": "https://github.com/ubeffiong/plasbench/issues",
@@ -13,7 +13,7 @@
   "applicationCategory": "Bioinformatics",
   "keywords": ["bioinformatics", "plasmid", "benchmarking", "genomics", "antimicrobial resistance", "reproducibility"],
   "author": [{"@type": "Person", "givenName": "Ubokobong", "familyName": "Effiong"}],
-  "dateModified": "2026-11-27",
+  "dateModified": "2026-12-04",
   "readme": "https://github.com/ubeffiong/plasbench/blob/main/README.md",
   "developmentStatus": "https://www.repostatus.org/#wip"
 }
