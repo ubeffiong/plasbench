@@ -1,0 +1,68 @@
+name: Publish to platforms
+
+# Brings bio.tools and the Galaxy Tool Shed up to the latest GitHub Release. Called by the Release workflow, run daily (the Galaxy wrappers can only go out once Bioconda
+# has the package, which is days after a release) and by hand. Zenodo and Bioconda update themselves: docs/publishing/README.md.
+# Secrets (a job does nothing without its own): BIOTOOLS_USERNAME, BIOTOOLS_PASSWORD, TOOLSHED_API_KEY.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  biotools:
+    if: github.repository == 'ubeffiong/plasbench'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - name: Update the bio.tools entry of the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BIOTOOLS_USERNAME: ${{ secrets.BIOTOOLS_USERNAME }}
+          BIOTOOLS_PASSWORD: ${{ secrets.BIOTOOLS_PASSWORD }}
+        run: |
+          TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          git show "$TAG:docs/publishing/biotools.json" > "$RUNNER_TEMP/biotools.json"
+          python3 python/publish_biotools.py --entry "$RUNNER_TEMP/biotools.json"
+
+  galaxy:
+    if: github.repository == 'ubeffiong/plasbench'
+    runs-on: ubuntu-latest
+    env:
+      TOOLSHED_API_KEY: ${{ secrets.TOOLSHED_API_KEY }}
+    steps:
+      - id: release
+        name: Find the latest release and check that Bioconda has it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [ -z "$TOOLSHED_API_KEY" ]; then
+            echo "TOOLSHED_API_KEY is not set: the Tool Shed was not updated"
+          elif curl -fsS https://api.anaconda.org/package/bioconda/plasbench | jq -e --arg v "${TAG#v}" '.versions | index($v)' > /dev/null; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Bioconda does not have plasbench ${TAG#v} yet: trying again tomorrow"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: steps.release.outputs.ready == 'true'
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        if: steps.release.outputs.ready == 'true'
+        with:
+          python-version: '3.11'
+      - name: Upload the wrappers that differ from the Tool Shed
+        if: steps.release.outputs.ready == 'true'
+        run: |
+          python -m pip install planemo
+          planemo lint galaxy/
+          planemo shed_update --shed_target toolshed --shed_key_from_env TOOLSHED_API_KEY --force_repository_creation --check_diff galaxy/
