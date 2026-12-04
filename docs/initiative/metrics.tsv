@@ -1,0 +1,12 @@
+# OPBI value metrics shown on the public page. Fill value, as_of (YYYY-MM-DD) and evidence (an https link) together; keep the tabs of empty cells.
+# Never add a value without evidence people can open. Do not put personal data here.
+id	promise	measure	target	value	as_of	evidence
+easy	Easy to start	New users completing the demo unaided	80%			
+cheap	Cheap to join	Median time from installation to a first scored result with your tool	under 1 day			
+responsive	Responsive	Median time from submission to private result	15 working days			
+fair	Fair	Developers offered configuration review before publication	100%			
+useful	Useful	Participants showing that a result changed what they did	at least 3			
+reproducible	Reproducible	Outside rebuilds of an archived run	at least 1			
+credit	Credit delivered	Contributors credited as agreed	100%			
+open	Open to all	Participants from under-represented settings	measure first			
+returning	Worth returning	Contributors active again within 6 months	40%			
