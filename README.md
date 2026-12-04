@@ -598,7 +598,7 @@ computed **per reference base**. Implementation: `python/score_plasmids.py`
 All three are computed from the base counts TP, FP and FN above, once per
 (sample, tool) pair. Each task has its own ranking endpoint (see the [endpoints by task](#pre-registered-endpoints-by-task)):
 base-level F1 for classification, length-weighted binning F1 for binning reconstruction, isolate-level CPRR
-for sequence reassembly. A leader is named only when the strict analyses agree.
+for sequence reassembly. A leader is named only when it also leads under strict scoring and the paired test separates it from the runner-up there too.
 
 #### Precision = TP / (TP + FP)
 

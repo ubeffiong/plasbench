@@ -1,0 +1,55 @@
+# Decision record: repeats and filtered sequence in the headline score
+
+**Date:** 4 December 2026 · **Status:** proposed for approval · **Condition 1** of [FEATURE_FREEZE.md](../FEATURE_FREEZE.md)
+
+## Question
+
+Predicted sequence that fails the alignment filters, including repeats found on both a chromosome and a plasmid, neither counts for nor against a tool in
+the headline score. Should the headline penalise it?
+
+## Decision (option A)
+
+1. **The headline scores do not change.**
+2. **A leader is named only when** it is separated from the runner-up by the paired test, it also leads under repeat-resolved strict scoring, **and the
+   paired test separates it from the runner-up under that strict scoring too**. The same rule applies to classification and binning.
+3. Smallest meaningful difference stays 0.05. An interval needs 5 independent clusters and a species result 20.
+4. **Sequence reassembly:** isolate-level CPRR has no strict form. The gap is accepted and stated; no leader is confirmed under strict scoring for it.
+
+## Reason
+
+On simulated truth the registered score can ignore a chromosomal repeat or added foreign sequence ([table](../validation/simulated_truth.tsv)); the strict
+score does not, so it is required as a check on any claim. Keeping the headline keeps the registered hypothesis about the effect of resolving repeats (H7)
+meaningful. The alternatives (a repeat-resolved or strict headline, or a range) would each need a metric card, an independent check and review.
+
+## Evidence looked at before deciding
+
+Cohort 1 ([results_real_cohort1](../../results_real_cohort1/README.md): 10 isolates, PlasBench 0.2.3, run by the IHVN Bioinformatics Team) was examined, so it
+is **exploratory** for this decision. With the mapping-quality filter off, or under strict base-level F1, the order of the tools did not change, while the gap
+between the two leading tools grew from 0.014 to about 0.05. The two do different tasks and 9 of the 10 references are the weakest tier. Its predictions
+and alignments were not kept, so repeat-resolved scores cannot be calculated for it.
+
+## Who
+
+| Part | By |
+|---|---|
+| Statistical advice and final decision | IHVN Bioinformatics Team |
+| Desk review | Ubokobong Effiong, IHVN |
+
+This records who decided. It does not state institutional endorsement ([ACKNOWLEDGMENTS.md](../../ACKNOWLEDGMENTS.md)).
+
+## Related evaluation and conflict of interest
+
+Julian Paganini (Utrecht University) is running an evaluation of about 2,000 isolates with PlasBench. Paganini is first author of PlasmidEC and gplas2
+([Paganini et al. 2024](https://doi.org/10.1099/mgen.0.001193)), which PlasBench benchmarks. Therefore:
+
+* that evaluation is **not independent** for those tools or for comparisons against them, and is reported with this declaration;
+* results involving those tools need assessment by someone with no stake in any compared tool;
+* it keeps the software commit it started with.
+
+**Not yet confirmed:** whether anyone had seen results from that evaluation, who, and which columns, before this decision. Until answered, this decision
+is not described as blind to it.
+
+## What changes in the software
+
+`leader_separated`, the report wording and the method selection now require the strict paired test. No score, rank or interval changes
+([SCORING_CHANGES.md](../SCORING_CHANGES.md)).
