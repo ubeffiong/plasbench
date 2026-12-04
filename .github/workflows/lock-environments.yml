@@ -96,8 +96,7 @@ jobs:
             [ -n "$file" ] || { echo "$pkg is not in the main lock"; exit 1; }
             rest="${file#${pkg}-}"; specs+=("${pkg}=${rest%-*}")
           done
-          printf '%s
-' "${specs[@]}" | tee out/genomad.pinned_tools.txt
+          printf '%s\n' "${specs[@]}" | tee out/genomad.pinned_tools.txt
           micromamba create -y -n gm -c conda-forge -c bioconda "${specs[@]}" genomad
           micromamba env export -n gm --explicit > out/environment.genomad.lock.yml
           comm -3 <(sed 's/#.*//' env/environment.lock.yml | grep '^https' | sed 's|.*/||' | sort) <(sed 's/#.*//' out/environment.genomad.lock.yml | grep '^https' | sed 's|.*/||' | sort) > out/genomad.differs_from_main.txt || true
