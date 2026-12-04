@@ -52,6 +52,8 @@ FILES = (("config/prereg.tsv", "the pre-registered scoring parameters"),
          ("docs/SCORING_CHANGES.md", "scoring versions and what changed in each"),
          ("docs/PROTOCOL_REGISTRATION.md", "how the protocol is registered, run and rebuilt"),
          ("docs/REGISTRATION_PLAN.md", "the registered tool set and cohort, what had been seen, and the limits"),
+         ("docs/registration/trial-isolates.tsv", "the isolates of the trial run made before registration"),
+         ("docs/COHORT_RUN.md", "how the registered run is made"),
          ("docs/decisions/2026-12-04-repeat-scoring.md", "the decision on repeats and filtered sequence, and who assesses what"))
 
 

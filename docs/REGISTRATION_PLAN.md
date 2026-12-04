@@ -23,6 +23,13 @@ Tools are compared only within a task, on short reads.
 and not polished with any reads ([selection](PROPOSED_INDEPENDENT_COHORT.md)). Its verification lock is part of the registration. *Escherichia coli*,
 *Klebsiella pneumoniae* and *Salmonella enterica*; *Salmonella* sits exactly at the 20-study minimum.
 
+### Negative controls
+
+All 136 isolates of [`cohorts/negative-controls-v1.tsv`](../cohorts/negative-controls-v1.tsv) (single-replicon complete genomes, 12 species) with its
+verification lock, run and reported as a separate study for false-positive plasmid calling. Only **26** have truth assembled from long reads alone and
+not polished with any reads: they carry the **primary** false-positive result. The other 110 (91 polished with the benchmark's reads, 19 unknown) are a
+sensitivity analysis. A single deposited replicon does not prove that a strain has no plasmid. The two sheets share no isolate but share 12 BioProjects.
+
 ## Rules fixed
 
 The parameters in `config/prereg.tsv` (frozen), the hypotheses H1 to H7 in `config/research_hypotheses.tsv` (confirmed 2 December 2026, registered
@@ -38,7 +45,10 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 * Cohort 1 (10 isolates, PlasBench 0.2.3) was examined: its results are exploratory.
 * An external, expert-led evaluation of about 2,000 isolates is running. **Whether any of its results had been seen is not yet confirmed.** It is not
   confirmatory for anything chosen after its data were seen.
-* No result of the registered cohort had been produced.
+* No result of the registered cohort or negative controls had been produced.
+* Before registration, a **trial run** of four isolates ([`registration/trial-isolates.tsv`](registration/trial-isolates.tsv), picked from `public-v4` by a fixed
+  hash) checks the setup and measures time and disk. They are in neither sheet nor their BioProjects, and their truth is short-read-first, so they could
+  never enter the headline. Their scores are not part of any registered analysis.
 
 ## Limits
 
