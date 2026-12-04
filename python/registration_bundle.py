@@ -13,7 +13,7 @@ collects them from the repository at one commit and checks, as far as a program 
 What it does NOT do: submit anything anywhere, decide anything (hypotheses stay "proposed" until a person confirms them with `plasbench analysis prereg`),
 or make a registration retroactive. An evaluation that began before registration stays exploratory for anything chosen after its data were seen.
 
-Blockers: an unfrozen or changed pre-registration file; hypotheses still "proposed"; a ranked tool with no declared developer relationship; a tool whose authors have
+Blockers: an unfrozen or changed pre-registration file; hypotheses not yet "confirmed" (they become "registered" only after the deposit); a ranked tool with no declared developer relationship; a tool whose authors have
 not reviewed its configuration (a note, not a blocker: review may follow registration); a sample sheet without a verification lock; uncommitted changes to the
 registered files; a commit that is not the one named.
 
@@ -50,7 +50,11 @@ FILES = (("config/prereg.tsv", "the pre-registered scoring parameters"),
          ("docs/RESEARCH_QUESTION.md", "the question, the claims it can and cannot support"),
          ("docs/METHODS.md", "the methods"),
          ("docs/SCORING_CHANGES.md", "scoring versions and what changed in each"),
-         ("docs/PROTOCOL_REGISTRATION.md", "how the protocol is registered, run and rebuilt"))
+         ("docs/PROTOCOL_REGISTRATION.md", "how the protocol is registered, run and rebuilt"),
+         ("docs/REGISTRATION_PLAN.md", "the registered tool set and cohort, what had been seen, and the limits"),
+         ("docs/registration/trial-isolates.tsv", "the isolates of the trial run made before registration"),
+         ("docs/COHORT_RUN.md", "how the registered run is made"),
+         ("docs/decisions/2026-12-04-repeat-scoring.md", "the decision on repeats and filtered sequence, and who assesses what"))
 
 
 from plasbench_common import sha256 as sha256_of  # noqa: E402
@@ -81,7 +85,7 @@ def readiness(cohorts=(), root=ROOT):
         blockers.append("config/prereg.tsv differs from its lock (plasbench analysis freeze-prereg --verify shows how)")
     if status["to_fix"] or status["proposed"]:
         blockers.append(f"{len(status['to_fix'])} parameter(s) still to fix and {len(status['proposed'])} proposed in config/prereg.tsv")
-    proposed = [r["id"] for r in read_table(root / "config" / "research_hypotheses.tsv") if r.get("registration_status") != "registered"]
+    proposed = [r["id"] for r in read_table(root / "config" / "research_hypotheses.tsv") if r.get("registration_status") not in ("confirmed", "registered")]      # "registered" can only follow the deposit
     if proposed:
         blockers.append("hypotheses not confirmed by the project owner: " + ", ".join(proposed) + " (a person confirms or changes them; this script never does)")
     registry = {r["tool"]: r for r in read_table(root / "config" / "tool_capabilities.tsv")}

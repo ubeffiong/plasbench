@@ -1,0 +1,67 @@
+# Registration plan: the first independent comparison
+
+**Status on 4 December 2026: not registered.** This page is part of the bundle to be deposited. Condition 4 of [FEATURE_FREEZE.md](FEATURE_FREEZE.md).
+
+## Registered tool set
+
+Tools are compared only within a task, on short reads.
+
+| Task | Tools | Ranked endpoint |
+|---|---|---|
+| Classification | `platon`, `genomad` | base-level F1 |
+| Binning reconstruction | `mob_recon`, `gplas2_mob` | length-weighted binning F1 |
+| Sequence reassembly | `plasmidspades` | isolate-level CPRR |
+
+* `gplas2_mob` is seeded by this run's MOB-recon output, so the two binning tools are **not independent of each other**.
+* Reassembly has **one** registered tool: it is reported alone, with no comparison, ranking claim or leader. Reassembly also has no strict score.
+* `plsmd` was considered and left out before registration: it cannot be installed reproducibly (unpinned Dockerfile upstream, no licence file).
+* The baselines run beside them and are not contenders.
+
+## Cohort
+
+[`cohorts/proposed-independent-v1.tsv`](../cohorts/proposed-independent-v1.tsv): 140 isolates from 82 BioProjects, references assembled from long reads alone
+and not polished with any reads ([selection](PROPOSED_INDEPENDENT_COHORT.md)). Its verification lock is part of the registration. *Escherichia coli*,
+*Klebsiella pneumoniae* and *Salmonella enterica*; *Salmonella* sits exactly at the 20-study minimum.
+
+### Negative controls
+
+All 136 isolates of [`cohorts/negative-controls-v1.tsv`](../cohorts/negative-controls-v1.tsv) (single-replicon complete genomes, 12 species) with its
+verification lock, run and reported as a separate study for false-positive plasmid calling. Only **26** have truth assembled from long reads alone and
+not polished with any reads: they carry the **primary** false-positive result. The other 110 (91 polished with the benchmark's reads, 19 unknown) are a
+sensitivity analysis. A single deposited replicon does not prove that a strain has no plasmid. The two sheets share no isolate but share 12 BioProjects.
+
+## Rules fixed
+
+The parameters in `config/prereg.tsv` (frozen), the hypotheses H1 to H7 in `config/research_hypotheses.tsv` (confirmed 2 December 2026, registered
+unchanged), and the [decision on repeats and filtered sequence](decisions/2026-12-04-repeat-scoring.md).
+
+## Relationships
+
+Declared in `config/tool_config_provenance.tsv`. PlasBench collaborates with Julian Paganini, first author of gplas2 and PlasmidEC; the IHVN Bioinformatics
+Team makes its own assessment of those tools. The maintainer and that team declare no relationship with the authors of the other tools.
+
+## What had been seen before registration
+
+* Cohort 1 (10 isolates, PlasBench 0.2.3) was examined: its results are exploratory.
+* An external, expert-led evaluation of about 2,000 isolates is running. **Whether any of its results had been seen is not yet confirmed.** It is not
+  confirmatory for anything chosen after its data were seen.
+* No result of the registered cohort or negative controls had been produced.
+* Before registration, a **trial run** of four isolates ([`registration/trial-isolates.tsv`](registration/trial-isolates.tsv), picked from `public-v4` by a fixed
+  hash) checks the setup and measures time and disk. They are in neither sheet nor their BioProjects, and their truth is short-read-first, so they could
+  never enter the headline. Their scores are not part of any registered analysis.
+
+## Limits
+
+* No tool's authors have reviewed its PlasBench configuration.
+* Environments are locked (linux-64) for all five tools: `env/environment.lock.yml` (Platon, plasmidSPAdes), `env/mobsuite.lock.yml`,
+  `env/environment.genomad.lock.yml` and `env/gplas2.lock.yml` with `env/gplas2.pip.txt`. The geNomad database (1.9) is identified file by file in
+  `env/genomad_db.files.sha256`; the MOB-suite and Platon databases are pinned in `config/download_checksums.tsv`.
+* geNomad runs from the main environment and cannot be added to the locked one without changing libraries. The cohort run therefore builds its main
+  environment from `env/environment.genomad.lock.yml` (same core tool versions, different libraries), for Platon and plasmidSPAdes too.
+* gplas2's environment draws some packages from Anaconda's default channels, whose terms of use an institution should check.
+* The real-tool checks behind the release gate did not run inside these locks.
+
+## Deposit
+
+OSF Registries (the pre-registration record) and Zenodo (an archived copy with a DOI), by the project owner. The links are recorded in
+[PROTOCOL_REGISTRATION.md](PROTOCOL_REGISTRATION.md), and the hypotheses then change from `confirmed` to `registered`.

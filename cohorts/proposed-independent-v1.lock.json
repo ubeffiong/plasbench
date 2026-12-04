@@ -1,0 +1,4885 @@
+{
+  "schema_version": "1.1",
+  "sample_sheet": "proposed-independent-v1.tsv",
+  "sample_sheet_sha256": "dca2851c2d604d95660b5a48cbcd94633c319d6f2eb25ea961f695249f5ad188",
+  "evidence": [
+    {
+      "sample_id": "escherichia_coli_samd00855527",
+      "assembly": {
+        "accession": "GCF_055390215.1",
+        "biosample": "SAMD00855527",
+        "bioprojects": [
+          "PRJDB19807"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Nanopore MinION",
+        "assembly_method": "Flye v. 2.9",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Japan",
+        "isolation_source": "feces",
+        "host": "Homo sapiens",
+        "collection_date": "2018",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "DRR628062",
+        "biosample": "SAMD00855527",
+        "bioproject": "PRJDB19807",
+        "sample_name": "SAMD00855527",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "396723577",
+        "spots": "778194",
+        "avg_length": "509"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samd00855728",
+      "assembly": {
+        "accession": "GCF_055389055.1",
+        "biosample": "SAMD00855728",
+        "bioprojects": [
+          "PRJDB19807"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Nanopore MinION",
+        "assembly_method": "Flye v. 2.9",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Japan",
+        "isolation_source": "feces",
+        "host": "Homo sapiens",
+        "collection_date": "2016",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "DRR628263",
+        "biosample": "SAMD00855728",
+        "bioproject": "PRJDB19807",
+        "sample_name": "SAMD00855728",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "287518100",
+        "spots": "545381",
+        "avg_length": "527"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samd01706134",
+      "assembly": {
+        "accession": "GCF_055661385.1",
+        "biosample": "SAMD01706134",
+        "bioprojects": [
+          "PRJDB37405"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "MinION",
+        "assembly_method": "hybracter v. 0.11.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Japan",
+        "isolation_source": "clinical",
+        "host": "Homo sapiens",
+        "collection_date": "2023",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "DRR794474",
+        "biosample": "SAMD01706134",
+        "bioproject": "PRJDB37405",
+        "sample_name": "SAMD01706134",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "936096112",
+        "spots": "3099656",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samea6471236",
+      "assembly": {
+        "accession": "GCF_013201525.1",
+        "biosample": "SAMEA6471236",
+        "bioprojects": [
+          "PRJEB36175",
+          "PRJNA224116"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MiniION",
+        "assembly_method": "flye v. 2.7.1",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Portugal",
+        "isolation_source": "Wild boar",
+        "host": "Wild boar",
+        "collection_date": "2006",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "ERR3931062",
+        "biosample": "SAMEA6471236",
+        "bioproject": "PRJEB36175",
+        "sample_name": "SAMEA6471236",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "456334876",
+        "spots": "1523770",
+        "avg_length": "299"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samea6471229",
+      "assembly": {
+        "accession": "GCF_013201505.1",
+        "biosample": "SAMEA6471229",
+        "bioprojects": [
+          "PRJEB36175",
+          "PRJNA224116"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MiniION",
+        "assembly_method": "flye v. 2.7.1",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Portugal",
+        "isolation_source": "Bird of prey",
+        "host": "Bird of prey",
+        "collection_date": "2008",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "ERR3931055",
+        "biosample": "SAMEA6471229",
+        "bioproject": "PRJEB36175",
+        "sample_name": "SAMEA6471229",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "281228267",
+        "spots": "501807",
+        "avg_length": "560"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samea118770088",
+      "assembly": {
+        "accession": "GCF_988243535.1",
+        "biosample": "SAMEA118770088",
+        "bioprojects": [
+          "PRJEB93885"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PromethION",
+        "assembly_method": "Autocycler",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "United Kingdom",
+        "isolation_source": "blood culture",
+        "host": "Homo sapiens",
+        "collection_date": "2024-02-08",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "ERR15422888",
+        "biosample": "SAMEA118770088",
+        "bioproject": "PRJEB93885",
+        "sample_name": "SAMEA118770088",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1267154400",
+        "spots": "4223848",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samea118770135",
+      "assembly": {
+        "accession": "GCF_988243325.1",
+        "biosample": "SAMEA118770135",
+        "bioprojects": [
+          "PRJEB93885"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PromethION",
+        "assembly_method": "Autocycler",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "United Kingdom",
+        "isolation_source": "rectal swab",
+        "host": "Homo sapiens",
+        "collection_date": "2024-01-17",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "ERR15422822",
+        "biosample": "SAMEA118770135",
+        "bioproject": "PRJEB93885",
+        "sample_name": "SAMEA118770135",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1696178400",
+        "spots": "5653928",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn41168789",
+      "assembly": {
+        "accession": "GCF_046272065.1",
+        "biosample": "SAMN41168789",
+        "bioprojects": [
+          "PRJNA1101017"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:MD",
+        "isolation_source": "laboratory control strain",
+        "host": "",
+        "collection_date": "2015",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR28565970",
+        "biosample": "SAMN41168789",
+        "bioproject": "PRJNA1101017",
+        "sample_name": "CFSAN137058",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "546305579",
+        "spots": "1165765",
+        "avg_length": "468"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn41071119",
+      "assembly": {
+        "accession": "GCF_046272025.1",
+        "biosample": "SAMN41071119",
+        "bioprojects": [
+          "PRJNA1101017"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:MO",
+        "isolation_source": "all-purpose wheat flour",
+        "host": "",
+        "collection_date": "2016-04-12",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR11508024",
+        "biosample": "SAMN41071119",
+        "bioproject": "PRJNA1101017",
+        "sample_name": "CFSAN137055",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "586383721",
+        "spots": "1274494",
+        "avg_length": "460"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn50685454",
+      "assembly": {
+        "accession": "GCF_054047705.1",
+        "biosample": "SAMN50685454",
+        "bioprojects": [
+          "PRJNA1308153",
+          "PRJNA224116"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Flye v. 2.9.3-b1797",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Houston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2024-09-14",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR40502613",
+        "biosample": "SAMN50685454",
+        "bioproject": "PRJNA1308153",
+        "sample_name": "MB18359",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "410609008",
+        "spots": "753961",
+        "avg_length": "544"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn50685448",
+      "assembly": {
+        "accession": "GCF_054048085.1",
+        "biosample": "SAMN50685448",
+        "bioprojects": [
+          "PRJNA1308153",
+          "PRJNA224116"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Flye v. 2.9.3-b1797",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Houston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2024-03-19",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR40502615",
+        "biosample": "SAMN50685448",
+        "bioproject": "PRJNA1308153",
+        "sample_name": "MB17512",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "351000442",
+        "spots": "639154",
+        "avg_length": "549"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn54198427",
+      "assembly": {
+        "accession": "GCF_055790915.1",
+        "biosample": "SAMN54198427",
+        "bioprojects": [
+          "PRJNA1390743",
+          "PRJNA224116"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Autocycler v. 0.5.2",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Germany",
+        "isolation_source": "feces",
+        "host": "Homo sapiens",
+        "collection_date": "2025",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR36506195",
+        "biosample": "SAMN54198427",
+        "bioproject": "PRJNA1390743",
+        "sample_name": "25-07233",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2601159822",
+        "spots": "8781319",
+        "avg_length": "296"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn54198424",
+      "assembly": {
+        "accession": "GCF_055790905.1",
+        "biosample": "SAMN54198424",
+        "bioprojects": [
+          "PRJNA1390743",
+          "PRJNA224116"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Autocycler v. 0.5.2",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Germany",
+        "isolation_source": "feces",
+        "host": "Homo sapiens",
+        "collection_date": "2025",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR36506198",
+        "biosample": "SAMN54198424",
+        "bioproject": "PRJNA1390743",
+        "sample_name": "25-06685",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "415834136",
+        "spots": "1449033",
+        "avg_length": "286"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn56542579",
+      "assembly": {
+        "accession": "GCF_061271975.1",
+        "biosample": "SAMN56542579",
+        "bioprojects": [
+          "PRJNA1438619",
+          "PRJNA224116"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore PromethION",
+        "assembly_method": "Flye v. 2.9 OR AUGUST-2025",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "feces",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR37659224",
+        "biosample": "SAMN56542579",
+        "bioproject": "PRJNA1438619",
+        "sample_name": "E-coli-man",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1955123100",
+        "spots": "6517077",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn59192668",
+      "assembly": {
+        "accession": "GCF_057587655.1",
+        "biosample": "SAMN59192668",
+        "bioprojects": [
+          "PRJNA1463007",
+          "PRJNA224116"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 2.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "China",
+        "isolation_source": "",
+        "host": "donkey",
+        "collection_date": "2021-03-13",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR38560246",
+        "biosample": "SAMN59192668",
+        "bioproject": "PRJNA1463007",
+        "sample_name": "Escherichia coli E5",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1186224000",
+        "spots": "3954080",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04482320",
+      "assembly": {
+        "accession": "GCF_003018035.1",
+        "biosample": "SAMN04482320",
+        "bioprojects": [
+          "PRJNA218110",
+          "PRJNA224116"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3158400",
+        "biosample": "SAMN04482320",
+        "bioproject": "PRJNA218110",
+        "sample_name": "2015C-4944",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "708497737",
+        "spots": "1611265",
+        "avg_length": "439"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04498549",
+      "assembly": {
+        "accession": "GCF_003018795.1",
+        "biosample": "SAMN04498549",
+        "bioprojects": [
+          "PRJNA218110",
+          "PRJNA224116"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "stool",
+        "host": "missing",
+        "collection_date": "2012-11",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3178026",
+        "biosample": "SAMN04498549",
+        "bioproject": "PRJNA218110",
+        "sample_name": "2012C-4606",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "920295516",
+        "spots": "1833258",
+        "avg_length": "502"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn10604454",
+      "assembly": {
+        "accession": "GCF_004358405.1",
+        "biosample": "SAMN10604454",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA230969"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "stool",
+        "host": "Homo sapiens",
+        "collection_date": "1999",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR8333591",
+        "biosample": "SAMN10604454",
+        "bioproject": "PRJNA230969",
+        "sample_name": "99_085",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "482117300",
+        "spots": "1185531",
+        "avg_length": "406"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn06909729",
+      "assembly": {
+        "accession": "GCF_003400045.2",
+        "biosample": "SAMN06909729",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA230969"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Egypt",
+        "isolation_source": "raw milk cheese",
+        "host": "missing",
+        "collection_date": "2016",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR5688554",
+        "biosample": "SAMN06909729",
+        "bioproject": "PRJNA230969",
+        "sample_name": "CFSAN061771",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "322949225",
+        "spots": "783515",
+        "avg_length": "412"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn05194389",
+      "assembly": {
+        "accession": "GCF_003031775.1",
+        "biosample": "SAMN05194389",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA278886"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Boston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2016",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3615372",
+        "biosample": "SAMN05194389",
+        "bioproject": "PRJNA278886",
+        "sample_name": "0000-0058-7850",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "389933970",
+        "spots": "830726",
+        "avg_length": "469"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04393397",
+      "assembly": {
+        "accession": "GCF_003031735.1",
+        "biosample": "SAMN04393397",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA278886"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Boston",
+        "isolation_source": "abdominal",
+        "host": "Homo sapiens",
+        "collection_date": "2015",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3095381",
+        "biosample": "SAMN04393397",
+        "bioproject": "PRJNA278886",
+        "sample_name": "0000-0055-8761",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "591786006",
+        "spots": "1259905",
+        "avg_length": "469"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04447629",
+      "assembly": {
+        "accession": "GCF_001753465.1",
+        "biosample": "SAMN04447629",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA291880"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "RS_HGAP_Assembly v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Nebraska",
+        "isolation_source": "Cattle Hide",
+        "host": "",
+        "collection_date": "2003-06",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3195839",
+        "biosample": "SAMN04447629",
+        "bioproject": "PRJNA291880",
+        "sample_name": "2149-Regions",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "221191656",
+        "spots": "367428",
+        "avg_length": "602"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04447635",
+      "assembly": {
+        "accession": "GCF_001753445.1",
+        "biosample": "SAMN04447635",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA291880"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "RS_HGAP_Assembly v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Kansas",
+        "isolation_source": "Cattle Hide",
+        "host": "",
+        "collection_date": "2003-06",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3195851",
+        "biosample": "SAMN04447635",
+        "bioproject": "PRJNA291880",
+        "sample_name": "1130-Regions",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "248114300",
+        "spots": "412150",
+        "avg_length": "602"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04014858",
+      "assembly": {
+        "accession": "GCF_002796585.1",
+        "biosample": "SAMN04014858",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292901"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 2.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3112268",
+        "biosample": "SAMN04014858",
+        "bioproject": "PRJNA292901",
+        "sample_name": "FDA-CDC-AR_0017",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "471484766",
+        "spots": "2334083",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04014852",
+      "assembly": {
+        "accession": "GCF_002788295.1",
+        "biosample": "SAMN04014852",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292901"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "canu v. 1.6",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3112262",
+        "biosample": "SAMN04014852",
+        "bioproject": "PRJNA292901",
+        "sample_name": "FDA-CDC-AR_0011",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "536861056",
+        "spots": "2657728",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04014955",
+      "assembly": {
+        "accession": "GCF_002192275.1",
+        "biosample": "SAMN04014955",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292902"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 2.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR4025978",
+        "biosample": "SAMN04014955",
+        "bioproject": "PRJNA292902",
+        "sample_name": "FDA-CDC-AR_0114",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "399679956",
+        "spots": "857922",
+        "avg_length": "465"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04015003",
+      "assembly": {
+        "accession": "GCF_002180135.1",
+        "biosample": "SAMN04015003",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292902"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "canu v. 1.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR4026005",
+        "biosample": "SAMN04015003",
+        "bioproject": "PRJNA292902",
+        "sample_name": "FDA-CDC-AR_0162",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "518738508",
+        "spots": "1146617",
+        "avg_length": "452"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04014930",
+      "assembly": {
+        "accession": "GCF_003571825.1",
+        "biosample": "SAMN04014930",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292904"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "canu v. 1.6",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3112334",
+        "biosample": "SAMN04014930",
+        "bioproject": "PRJNA292904",
+        "sample_name": "FDA-CDC-AR_0089",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "492818996",
+        "spots": "2439698",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04014902",
+      "assembly": {
+        "accession": "GCF_002056065.1",
+        "biosample": "SAMN04014902",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292904"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 2.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR4025857",
+        "biosample": "SAMN04014902",
+        "bioproject": "PRJNA292904",
+        "sample_name": "FDA-CDC-AR_0061",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "414518605",
+        "spots": "875683",
+        "avg_length": "473"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn12261986",
+      "assembly": {
+        "accession": "GCF_007922655.1",
+        "biosample": "SAMN12261986",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA294158"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "feces",
+        "host": "Homo sapiens",
+        "collection_date": "1986",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR9694420",
+        "biosample": "SAMN12261986",
+        "bioproject": "PRJNA294158",
+        "sample_name": "E. coli O157:H7 ATCC 43888",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1772293128",
+        "spots": "3535356",
+        "avg_length": "501"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04159541",
+      "assembly": {
+        "accession": "GCF_001469815.1",
+        "biosample": "SAMN04159541",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA297860"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 27-Jun-2014",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "United Kingdom",
+        "isolation_source": "urine",
+        "host": "Homo sapiens",
+        "collection_date": "2005-01-01",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR2970646",
+        "biosample": "SAMN04159541",
+        "bioproject": "PRJNA297860",
+        "sample_name": "Escherichia coli isolate uk_P46212",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "319075000",
+        "spots": "1595375",
+        "avg_length": "200"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn04448503",
+      "assembly": {
+        "accession": "GCF_003410275.1",
+        "biosample": "SAMN04448503",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA302185"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. V3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "Rectal swab",
+        "host": "Homo sapiens",
+        "collection_date": "2015",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3305404",
+        "biosample": "SAMN04448503",
+        "bioproject": "PRJNA302185",
+        "sample_name": "DHQP1502318",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "571590964",
+        "spots": "1243588",
+        "avg_length": "459"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn05414625",
+      "assembly": {
+        "accession": "GCF_002105735.1",
+        "biosample": "SAMN05414625",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA312475"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. v.3.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "blue cheese in wax",
+        "host": "",
+        "collection_date": "2014",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3931165",
+        "biosample": "SAMN05414625",
+        "bioproject": "PRJNA312475",
+        "sample_name": "CFSAN051542",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "473974259",
+        "spots": "1249243",
+        "avg_length": "379"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn11230749",
+      "assembly": {
+        "accession": "GCF_007012305.1",
+        "biosample": "SAMN11230749",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA324573"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio Sequel",
+        "assembly_method": "HGAP v. 4.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:PA",
+        "isolation_source": "tracheal wash",
+        "host": "missing",
+        "collection_date": "2018-07-09",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR8767398",
+        "biosample": "SAMN11230749",
+        "bioproject": "PRJNA324573",
+        "sample_name": "CFSAN091403",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "312623036",
+        "spots": "687632",
+        "avg_length": "454"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn06808253",
+      "assembly": {
+        "accession": "GCF_002157245.1",
+        "biosample": "SAMN06808253",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA383781"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "Celera Assembler v. HGAP4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "United Arab Emirates: Tawam Hospital, Al Ain",
+        "isolation_source": "urine",
+        "host": "Homo sapiens",
+        "collection_date": "2009-10-25",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR5482170",
+        "biosample": "SAMN06808253",
+        "bioproject": "PRJNA383781",
+        "sample_name": "81009",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "4903573000",
+        "spots": "19614292",
+        "avg_length": "250"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn07162922",
+      "assembly": {
+        "accession": "GCF_002193095.1",
+        "biosample": "SAMN07162922",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA387731"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 2.3.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Germany",
+        "isolation_source": "vaginal swab",
+        "host": "Homo sapiens; 55 year old",
+        "collection_date": "",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR8182925",
+        "biosample": "SAMN07162922",
+        "bioproject": "PRJNA387731",
+        "sample_name": "H105",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "972178220",
+        "spots": "2586514",
+        "avg_length": "375"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn03455998",
+      "assembly": {
+        "accession": "GCF_002934895.1",
+        "biosample": "SAMN03455998",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA430813"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "canu v. 1.4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "",
+        "host": "",
+        "collection_date": "2015",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR6519470",
+        "biosample": "SAMN03455998",
+        "bioproject": "PRJNA430813",
+        "sample_name": "ABFQE",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1088955600",
+        "spots": "1814926",
+        "avg_length": "600"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn11787763",
+      "assembly": {
+        "accession": "GCF_005885915.1",
+        "biosample": "SAMN11787763",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA507262"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:NY",
+        "isolation_source": "missing",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR10258231",
+        "biosample": "SAMN11787763",
+        "bioproject": "PRJNA507262",
+        "sample_name": "CFSAN059541",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "911414259",
+        "spots": "2274758",
+        "avg_length": "400"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn11786966",
+      "assembly": {
+        "accession": "GCF_005885955.1",
+        "biosample": "SAMN11786966",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA507262"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR10258122",
+        "biosample": "SAMN11786966",
+        "bioproject": "PRJNA507262",
+        "sample_name": "CFSAN059540",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1253453359",
+        "spots": "2644329",
+        "avg_length": "474"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn05360242",
+      "assembly": {
+        "accession": "GCF_013167195.1",
+        "biosample": "SAMN05360242",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA528413"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Texas",
+        "isolation_source": "cattle feces",
+        "host": "cattle",
+        "collection_date": "2000",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR15415571",
+        "biosample": "SAMN05360242",
+        "bioproject": "PRJNA528413",
+        "sample_name": "TX 265-1",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "395463432",
+        "spots": "656916",
+        "avg_length": "602"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn05360232",
+      "assembly": {
+        "accession": "GCF_013167435.1",
+        "biosample": "SAMN05360232",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA528413"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Nebraska",
+        "isolation_source": "cattle feces",
+        "host": "cattle",
+        "collection_date": "2000",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR15415612",
+        "biosample": "SAMN05360232",
+        "bioproject": "PRJNA528413",
+        "sample_name": "NE 1169-1",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "417520712",
+        "spots": "693556",
+        "avg_length": "602"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn13613895",
+      "assembly": {
+        "accession": "GCF_014170735.1",
+        "biosample": "SAMN13613895",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA596173"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Flye v. 2.6",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Canada",
+        "isolation_source": "",
+        "host": "Turkey",
+        "collection_date": "2016/2017",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR10834214",
+        "biosample": "SAMN13613895",
+        "bioproject": "PRJNA596173",
+        "sample_name": "T162",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "395273635",
+        "spots": "1314272",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn13948684",
+      "assembly": {
+        "accession": "GCF_011330935.2",
+        "biosample": "SAMN13948684",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA603908"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Flye v. v2.6",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Houston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2015-01/2016-07",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR11148636",
+        "biosample": "SAMN13948684",
+        "bioproject": "PRJNA603908",
+        "sample_name": "EC215",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1206708113",
+        "spots": "8002571",
+        "avg_length": "150"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn13948681",
+      "assembly": {
+        "accession": "GCF_011331065.1",
+        "biosample": "SAMN13948681",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA603908"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Flye v. 2.6",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Houston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2015-01/2016-07",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR11148639",
+        "biosample": "SAMN13948681",
+        "bioproject": "PRJNA603908",
+        "sample_name": "MB2315",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "318035178",
+        "spots": "2113133",
+        "avg_length": "150"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn22896043",
+      "assembly": {
+        "accession": "GCF_020868245.1",
+        "biosample": "SAMN22896043",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA630096"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio Sequel",
+        "assembly_method": "HGAP v. JULY-2019",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Australia: Five Islands",
+        "isolation_source": "island",
+        "host": "Chroicocephalus novaehollandiae",
+        "collection_date": "2012",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR16777110",
+        "biosample": "SAMN22896043",
+        "bioproject": "PRJNA630096",
+        "sample_name": "1585m1",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "627222592",
+        "spots": "2076896",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn16327593",
+      "assembly": {
+        "accession": "GCF_017165255.1",
+        "biosample": "SAMN16327593",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA666790"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "United Kingdom",
+        "isolation_source": "Bovine Faeces",
+        "host": "",
+        "collection_date": "2002",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR15376146",
+        "biosample": "SAMN16327593",
+        "bioproject": "PRJNA666790",
+        "sample_name": "Z1486",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "413198352",
+        "spots": "686376",
+        "avg_length": "602"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn16327584",
+      "assembly": {
+        "accession": "GCF_017165435.1",
+        "biosample": "SAMN16327584",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA666790"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "United Kingdom",
+        "isolation_source": "Bovine Faeces",
+        "host": "",
+        "collection_date": "2002",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR15376153",
+        "biosample": "SAMN16327584",
+        "bioproject": "PRJNA666790",
+        "sample_name": "Z570",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "408458806",
+        "spots": "678503",
+        "avg_length": "602"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn18446037",
+      "assembly": {
+        "accession": "GCF_019970995.1",
+        "biosample": "SAMN18446037",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA716667"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MiniION",
+        "assembly_method": "flye v. 2.8.2",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Canada: Alberta",
+        "isolation_source": "",
+        "host": "",
+        "collection_date": "2013",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR14347973",
+        "biosample": "SAMN18446037",
+        "bioproject": "PRJNA716667",
+        "sample_name": "AH21",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "657765966",
+        "spots": "2178033",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn18446034",
+      "assembly": {
+        "accession": "GCF_019969625.1",
+        "biosample": "SAMN18446034",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA716667"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MiniION",
+        "assembly_method": "flye v. 2.8.2",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Canada: Alberta",
+        "isolation_source": "",
+        "host": "",
+        "collection_date": "2013",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR14347951",
+        "biosample": "SAMN18446034",
+        "bioproject": "PRJNA716667",
+        "sample_name": "CT02",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1079849622",
+        "spots": "3575661",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn19101808",
+      "assembly": {
+        "accession": "GCF_049265295.1",
+        "biosample": "SAMN19101808",
+        "bioprojects": [
+          "PRJNA728709"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "human",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR14509563",
+        "biosample": "SAMN19101808",
+        "bioproject": "PRJNA728709",
+        "sample_name": "SJ3",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "417255230",
+        "spots": "693115",
+        "avg_length": "602"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn19101750",
+      "assembly": {
+        "accession": "GCF_048571605.1",
+        "biosample": "SAMN19101750",
+        "bioprojects": [
+          "PRJNA728709"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR14509643",
+        "biosample": "SAMN19101750",
+        "bioproject": "PRJNA728709",
+        "sample_name": "03_3503",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "612044972",
+        "spots": "1016686",
+        "avg_length": "602"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn19645613",
+      "assembly": {
+        "accession": "GCF_050703615.1",
+        "biosample": "SAMN19645613",
+        "bioprojects": [
+          "PRJNA736395"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Nebraska",
+        "isolation_source": "bovine feces",
+        "host": "",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR14865931",
+        "biosample": "SAMN19645613",
+        "bioproject": "PRJNA736395",
+        "sample_name": "1074-2",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2600015576",
+        "spots": "4409188",
+        "avg_length": "589"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn19645617",
+      "assembly": {
+        "accession": "GCF_050703585.1",
+        "biosample": "SAMN19645617",
+        "bioprojects": [
+          "PRJNA736395"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Nebraska",
+        "isolation_source": "bovine feces",
+        "host": "",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR14865956",
+        "biosample": "SAMN19645617",
+        "bioproject": "PRJNA736395",
+        "sample_name": "7-16 37A",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "689937752",
+        "spots": "1146076",
+        "avg_length": "602"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn21841571",
+      "assembly": {
+        "accession": "GCF_021535005.1",
+        "biosample": "SAMN21841571",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA755469"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio Sequel",
+        "assembly_method": "HGAP v. v.4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "China: Beijing",
+        "isolation_source": "pig",
+        "host": "",
+        "collection_date": "2014-04-09",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR16071833",
+        "biosample": "SAMN21841571",
+        "bioproject": "PRJNA755469",
+        "sample_name": "STEC383",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1707397500",
+        "spots": "5691325",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn21841563",
+      "assembly": {
+        "accession": "GCF_021534945.1",
+        "biosample": "SAMN21841563",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA755469"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio Sequel",
+        "assembly_method": "HGAP v. v.4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "China: Beijing",
+        "isolation_source": "pork",
+        "host": "",
+        "collection_date": "2014-03-02",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR16071821",
+        "biosample": "SAMN21841563",
+        "bioproject": "PRJNA755469",
+        "sample_name": "STEC346",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1228032300",
+        "spots": "4093441",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn20934293",
+      "assembly": {
+        "accession": "GCF_030515475.1",
+        "biosample": "SAMN20934293",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA757133"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MiniION",
+        "assembly_method": "flye v. 2.5",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Finland",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR21979952",
+        "biosample": "SAMN20934293",
+        "bioproject": "PRJNA757133",
+        "sample_name": "MS20654",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1018773724",
+        "spots": "3553027",
+        "avg_length": "286"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn20934287",
+      "assembly": {
+        "accession": "GCF_030515595.1",
+        "biosample": "SAMN20934287",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA757133"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MiniION",
+        "assembly_method": "flye v. 2.5",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Sweden",
+        "isolation_source": "CSF",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR21979984",
+        "biosample": "SAMN20934287",
+        "bioproject": "PRJNA757133",
+        "sample_name": "MS15047",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "304537945",
+        "spots": "1044440",
+        "avg_length": "291"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn21154453",
+      "assembly": {
+        "accession": "GCF_025809255.1",
+        "biosample": "SAMN21154453",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA759000"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "CANU v. v2.1.1; pepper v. v0.1.5; Homopolish v. v0.2.1",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "South Korea: Seoul",
+        "isolation_source": "",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR15674630",
+        "biosample": "SAMN21154453",
+        "bioproject": "PRJNA759000",
+        "sample_name": "E-coli",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "341804926",
+        "spots": "1151329",
+        "avg_length": "296"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn40323367",
+      "assembly": {
+        "accession": "GCF_055814355.1",
+        "biosample": "SAMN40323367",
+        "bioprojects": [
+          "PRJNA779404"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Trycycler v. 0.5.4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Canada:Lacombe",
+        "isolation_source": "feces",
+        "host": "Sus scrofa domesticus",
+        "collection_date": "2020-03-02",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR30712547",
+        "biosample": "SAMN40323367",
+        "bioproject": "PRJNA779404",
+        "sample_name": "E_coli_1802D011",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "189303414",
+        "spots": "635518",
+        "avg_length": "297"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn40323366",
+      "assembly": {
+        "accession": "GCF_055814365.1",
+        "biosample": "SAMN40323366",
+        "bioprojects": [
+          "PRJNA779404"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Trycycler v. 0.5.4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Canada:Lacombe",
+        "isolation_source": "feces",
+        "host": "Sus scrofa domesticus",
+        "collection_date": "2020-03-02",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR30712548",
+        "biosample": "SAMN40323366",
+        "bioproject": "PRJNA779404",
+        "sample_name": "E_coli_1604D011",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "241118447",
+        "spots": "809848",
+        "avg_length": "297"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn27988043",
+      "assembly": {
+        "accession": "GCF_023277345.1",
+        "biosample": "SAMN27988043",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA833419"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. July 2019",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Germany",
+        "isolation_source": "feces",
+        "host": "Homo sapiens",
+        "collection_date": "2017",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR18972738",
+        "biosample": "SAMN27988043",
+        "bioproject": "PRJNA833419",
+        "sample_name": "17-07187",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "419217404",
+        "spots": "911654",
+        "avg_length": "459"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn28173996",
+      "assembly": {
+        "accession": "GCF_024918815.1",
+        "biosample": "SAMN28173996",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA836696"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Flye v. 2.8.3-b1695",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Houston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2017-01-13",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR19165523",
+        "biosample": "SAMN28173996",
+        "bioproject": "PRJNA836696",
+        "sample_name": "MB3176",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1065677719",
+        "spots": "3624066",
+        "avg_length": "294"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn28174065",
+      "assembly": {
+        "accession": "GCF_024917715.1",
+        "biosample": "SAMN28174065",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA836696"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Flye v. 2.8.3-b1695",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Houston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2019-12-22",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR19165538",
+        "biosample": "SAMN28174065",
+        "bioproject": "PRJNA836696",
+        "sample_name": "MB9635",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1066007992",
+        "spots": "3626211",
+        "avg_length": "293"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn31023065",
+      "assembly": {
+        "accession": "GCF_033970845.1",
+        "biosample": "SAMN31023065",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA884395"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Flye v. 2.7",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "",
+        "host": "Spinacia oleracea",
+        "collection_date": "2006",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR21714163",
+        "biosample": "SAMN31023065",
+        "bioproject": "PRJNA884395",
+        "sample_name": "RM6067",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "532794186",
+        "spots": "1061343",
+        "avg_length": "502"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn31023064",
+      "assembly": {
+        "accession": "GCF_033971045.1",
+        "biosample": "SAMN31023064",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA884395"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Flye v. 2.7",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "",
+        "host": "Bos taurus",
+        "collection_date": "1991",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR21714164",
+        "biosample": "SAMN31023064",
+        "bioproject": "PRJNA884395",
+        "sample_name": "FRIK1989",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "410039122",
+        "spots": "816811",
+        "avg_length": "502"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn32977680",
+      "assembly": {
+        "accession": "GCF_029855145.1",
+        "biosample": "SAMN32977680",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA924946"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Flye v. 2.9.1-b1780",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Houston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2020-10-02",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR24782055",
+        "biosample": "SAMN32977680",
+        "bioproject": "PRJNA924946",
+        "sample_name": "MB11100",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1147650231",
+        "spots": "3864769",
+        "avg_length": "296"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn32977832",
+      "assembly": {
+        "accession": "GCF_029855165.1",
+        "biosample": "SAMN32977832",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA924946"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Flye v. 2.9.1-b1780",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Houston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2018-12-21",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR24782006",
+        "biosample": "SAMN32977832",
+        "bioproject": "PRJNA924946",
+        "sample_name": "MB7355",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1252661502",
+        "spots": "4183380",
+        "avg_length": "299"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn33425318",
+      "assembly": {
+        "accession": "GCF_030419065.1",
+        "biosample": "SAMN33425318",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA938096"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Flye v. 2.9",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "New Zealand",
+        "isolation_source": "feces",
+        "host": "Bos taurus",
+        "collection_date": "2014-09-17",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR23601483",
+        "biosample": "SAMN33425318",
+        "bioproject": "PRJNA938096",
+        "sample_name": "CE0026a",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "312797417",
+        "spots": "1042605",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "escherichia_coli_samn33425303",
+      "assembly": {
+        "accession": "GCF_030419125.1",
+        "biosample": "SAMN33425303",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA938096"
+        ],
+        "organism": "Escherichia coli",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Flye v. 2.9",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "New Zealand",
+        "isolation_source": "feces",
+        "host": "Bos taurus",
+        "collection_date": "2014-09-11",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR23601480",
+        "biosample": "SAMN33425303",
+        "bioproject": "PRJNA938096",
+        "sample_name": "CE0007a",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "328635278",
+        "spots": "1056121",
+        "avg_length": "311"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samea117996173",
+      "assembly": {
+        "accession": "GCF_965244935.1",
+        "biosample": "SAMEA117996173",
+        "bioprojects": [
+          "PRJEB88497"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Pacbio SEQUEL II",
+        "assembly_method": "canu 2.1",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "France",
+        "isolation_source": "",
+        "host": "",
+        "collection_date": "2018",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "ERR14846376",
+        "biosample": "SAMEA117996173",
+        "bioproject": "PRJEB88497",
+        "sample_name": "SAMEA117996173",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "810337808",
+        "spots": "5453235",
+        "avg_length": "148"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samea118770099",
+      "assembly": {
+        "accession": "GCF_988242905.1",
+        "biosample": "SAMEA118770099",
+        "bioprojects": [
+          "PRJEB93885"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PromethION",
+        "assembly_method": "Autocycler",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "United Kingdom",
+        "isolation_source": "blood culture",
+        "host": "Homo sapiens",
+        "collection_date": "2024-02-26",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "ERR15422784",
+        "biosample": "SAMEA118770099",
+        "bioproject": "PRJEB93885",
+        "sample_name": "SAMEA118770099",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1351405800",
+        "spots": "4504686",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samea118770144",
+      "assembly": {
+        "accession": "GCF_988243115.1",
+        "biosample": "SAMEA118770144",
+        "bioprojects": [
+          "PRJEB93885"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PromethION",
+        "assembly_method": "Autocycler",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "United Kingdom",
+        "isolation_source": "blood culture",
+        "host": "Homo sapiens",
+        "collection_date": "2024-02-16",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "ERR15422842",
+        "biosample": "SAMEA118770144",
+        "bioproject": "PRJEB93885",
+        "sample_name": "SAMEA118770144",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1712673300",
+        "spots": "5708911",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn37684971",
+      "assembly": {
+        "accession": "GCF_032759475.1",
+        "biosample": "SAMN37684971",
+        "bioprojects": [
+          "PRJNA1023934",
+          "PRJNA224116"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 2018",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Pittsburgh",
+        "isolation_source": "clinical",
+        "host": "Homo sapiens",
+        "collection_date": "2012",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR26280620",
+        "biosample": "SAMN37684971",
+        "bioproject": "PRJNA1023934",
+        "sample_name": "KLP1",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2709297870",
+        "spots": "8971185",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn38194382",
+      "assembly": {
+        "accession": "GCF_054693465.1",
+        "biosample": "SAMN38194382",
+        "bioprojects": [
+          "PRJNA1037605"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio Sequel",
+        "assembly_method": "canu v. 2.2",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "China: Yunnan",
+        "isolation_source": "not collected",
+        "host": "Homo sapiens",
+        "collection_date": "2023-05",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR26779474",
+        "biosample": "SAMN38194382",
+        "bioproject": "PRJNA1037605",
+        "sample_name": "K.pneumoniae-KP144",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1325912100",
+        "spots": "4419707",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn46778009",
+      "assembly": {
+        "accession": "GCF_051414835.1",
+        "biosample": "SAMN46778009",
+        "bioprojects": [
+          "PRJNA1084250"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Raven v. v1.8.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "United Kingdom: England",
+        "isolation_source": "respiratory",
+        "host": "Homo sapiens",
+        "collection_date": "2021",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR32399096",
+        "biosample": "SAMN46778009",
+        "bioproject": "PRJNA1084250",
+        "sample_name": "KpMVS1",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "201926689",
+        "spots": "1021138",
+        "avg_length": "197"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn46778011",
+      "assembly": {
+        "accession": "GCF_051414815.1",
+        "biosample": "SAMN46778011",
+        "bioprojects": [
+          "PRJNA1084250"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "hybracter v. v0.5.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "United Kingdom: England",
+        "isolation_source": "rectal swab",
+        "host": "Homo sapiens",
+        "collection_date": "2020",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR32399094",
+        "biosample": "SAMN46778011",
+        "bioproject": "PRJNA1084250",
+        "sample_name": "KpMVS2",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "309554732",
+        "spots": "1558406",
+        "avg_length": "198"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn42440391",
+      "assembly": {
+        "accession": "GCF_041004885.1",
+        "biosample": "SAMN42440391",
+        "bioprojects": [
+          "PRJNA1135755"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore",
+        "assembly_method": "HGAP v. V4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "China:Kunming",
+        "isolation_source": "secretion",
+        "host": "Homo sapiens",
+        "collection_date": "2015-12",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR39926708",
+        "biosample": "SAMN42440391",
+        "bioproject": "PRJNA1135755",
+        "sample_name": "W61",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1735849492",
+        "spots": "5747846",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn42440385",
+      "assembly": {
+        "accession": "GCF_041006285.1",
+        "biosample": "SAMN42440385",
+        "bioprojects": [
+          "PRJNA1135755"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore",
+        "assembly_method": "HGAP v. V4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "China:Kunming",
+        "isolation_source": "secretion",
+        "host": "Homo sapiens",
+        "collection_date": "2015-10",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR39926721",
+        "biosample": "SAMN42440385",
+        "bioproject": "PRJNA1135755",
+        "sample_name": "W15",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1691971308",
+        "spots": "5602554",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn53681261",
+      "assembly": {
+        "accession": "GCF_054900435.1",
+        "biosample": "SAMN53681261",
+        "bioprojects": [
+          "PRJNA1374223",
+          "PRJNA224116"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Autocycler v. 0.2.1",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR36316114",
+        "biosample": "SAMN53681261",
+        "bioproject": "PRJNA1374223",
+        "sample_name": "AR-1049-GC",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "379989300",
+        "spots": "1266631",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn53681262",
+      "assembly": {
+        "accession": "GCF_054900415.1",
+        "biosample": "SAMN53681262",
+        "bioprojects": [
+          "PRJNA1374223",
+          "PRJNA224116"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Autocycler v. 0.2.1",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR36316113",
+        "biosample": "SAMN53681262",
+        "bioproject": "PRJNA1374223",
+        "sample_name": "AR-1049-MV",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "429293400",
+        "spots": "1430978",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn02141981",
+      "assembly": {
+        "accession": "GCF_000417225.2",
+        "biosample": "SAMN02141981",
+        "bioprojects": [
+          "PRJNA187290",
+          "PRJNA224116"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RS",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "",
+        "isolation_source": "",
+        "host": "",
+        "collection_date": "",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR849542",
+        "biosample": "SAMN02141981",
+        "bioproject": "PRJNA187290",
+        "sample_name": "1134709401413 Klebsiella pneumoniae DMC1097 DMC1097-PE-IL12-1 Sample",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1551609066",
+        "spots": "7681233",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn02141972",
+      "assembly": {
+        "accession": "GCF_000417265.2",
+        "biosample": "SAMN02141972",
+        "bioprojects": [
+          "PRJNA187296",
+          "PRJNA224116"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RS",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "",
+        "isolation_source": "",
+        "host": "",
+        "collection_date": "",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR849533",
+        "biosample": "SAMN02141972",
+        "bioproject": "PRJNA187296",
+        "sample_name": "1134709401431 Klebsiella pneumoniae UHKPC06 UHKPC07-PE-IL20-1 Sample",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1463865114",
+        "spots": "7246857",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn02141993",
+      "assembly": {
+        "accession": "GCF_000406765.2",
+        "biosample": "SAMN02141993",
+        "bioprojects": [
+          "PRJNA193167",
+          "PRJNA224116"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RS",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "",
+        "isolation_source": "",
+        "host": "",
+        "collection_date": "",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR849554",
+        "biosample": "SAMN02141993",
+        "bioproject": "PRJNA193167",
+        "sample_name": "1134709401403 Klebsiella pneumoniae 500_1420 5001420-PE-IL30-1 Sample",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1581802006",
+        "spots": "7830703",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn03024576",
+      "assembly": {
+        "accession": "GCF_001908515.1",
+        "biosample": "SAMN03024576",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA246471"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. unspecified",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Virginia",
+        "isolation_source": "urine",
+        "host": "Homo sapiens",
+        "collection_date": "2008-04",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR1582861",
+        "biosample": "SAMN03024576",
+        "bioproject": "PRJNA246471",
+        "sample_name": "Klebsiella pneumoniae KPC-producing clinical isolate CAV1042",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "332749640",
+        "spots": "1101820",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn03024610",
+      "assembly": {
+        "accession": "GCF_001022035.1",
+        "biosample": "SAMN03024610",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA246471"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP3 v. 2.2.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Virginia",
+        "isolation_source": "sputum",
+        "host": "Homo sapiens",
+        "collection_date": "2011-03",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR1582895",
+        "biosample": "SAMN03024610",
+        "bioproject": "PRJNA246471",
+        "sample_name": "Klebsiella pneumoniae KPC-producing clinical isolate CAV1392",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "561059828",
+        "spots": "1857814",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn03657213",
+      "assembly": {
+        "accession": "GCF_003031505.1",
+        "biosample": "SAMN03657213",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA278886"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Boston",
+        "isolation_source": "urine",
+        "host": "Homo sapiens",
+        "collection_date": "2012-05-12",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR2033747",
+        "biosample": "SAMN03657213",
+        "bioproject": "PRJNA278886",
+        "sample_name": "BWHC1",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "248190000",
+        "spots": "827300",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn05774083",
+      "assembly": {
+        "accession": "GCF_003186535.1",
+        "biosample": "SAMN05774083",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA278886"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. v.3.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:Boston",
+        "isolation_source": "urine",
+        "host": "Homo sapiens",
+        "collection_date": "2016",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR4245476",
+        "biosample": "SAMN05774083",
+        "bioproject": "PRJNA278886",
+        "sample_name": "0000-0057-1773",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "506589508",
+        "spots": "1299795",
+        "avg_length": "389"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn03455930",
+      "assembly": {
+        "accession": "GCF_001663295.1",
+        "biosample": "SAMN03455930",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA279611"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 2",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "",
+        "host": "",
+        "collection_date": "2014",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3217430",
+        "biosample": "SAMN03455930",
+        "bioproject": "PRJNA279611",
+        "sample_name": "KPNIH39",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2400000000",
+        "spots": "4000000",
+        "avg_length": "600"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn03455989",
+      "assembly": {
+        "accession": "GCF_004322955.1",
+        "biosample": "SAMN03455989",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA279669"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "canu v. 1.8",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "2014",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR8778550",
+        "biosample": "SAMN03455989",
+        "bioproject": "PRJNA279669",
+        "sample_name": "ABFPV",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2394561000",
+        "spots": "3990935",
+        "avg_length": "600"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn04014954",
+      "assembly": {
+        "accession": "GCF_002192335.1",
+        "biosample": "SAMN04014954",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292902"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 2.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR4025977",
+        "biosample": "SAMN04014954",
+        "bioproject": "PRJNA292902",
+        "sample_name": "FDA-CDC-AR_0113",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "479362939",
+        "spots": "1027248",
+        "avg_length": "466"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn04014981",
+      "assembly": {
+        "accession": "GCF_003204465.1",
+        "biosample": "SAMN04014981",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292902"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 2.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3112293",
+        "biosample": "SAMN04014981",
+        "bioproject": "PRJNA292902",
+        "sample_name": "FDA-CDC-AR_0140",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "565933300",
+        "spots": "2801650",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn04014887",
+      "assembly": {
+        "accession": "GCF_003571745.1",
+        "biosample": "SAMN04014887",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292904"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 2.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3112314",
+        "biosample": "SAMN04014887",
+        "bioproject": "PRJNA292904",
+        "sample_name": "FDA-CDC-AR_0046",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "596477518",
+        "spots": "2952859",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn04014920",
+      "assembly": {
+        "accession": "GCF_003073335.1",
+        "biosample": "SAMN04014920",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292904"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "canu v. 1.6",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3112327",
+        "biosample": "SAMN04014920",
+        "bioproject": "PRJNA292904",
+        "sample_name": "FDA-CDC-AR_0079",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "502180282",
+        "spots": "2486041",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn04448241",
+      "assembly": {
+        "accession": "GCF_001709295.1",
+        "biosample": "SAMN04448241",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA296771"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Minnesota",
+        "isolation_source": "tracheal aspirate",
+        "host": "Homo sapiens",
+        "collection_date": "2014-03-08",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3222213",
+        "biosample": "SAMN04448241",
+        "bioproject": "PRJNA296771",
+        "sample_name": "DHQP1400954",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "890217774",
+        "spots": "1880719",
+        "avg_length": "473"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn04448229",
+      "assembly": {
+        "accession": "GCF_001709275.1",
+        "biosample": "SAMN04448229",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA296771"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Pennsylvania",
+        "isolation_source": "urine",
+        "host": "Homo sapiens",
+        "collection_date": "2013-03-14",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3221674",
+        "biosample": "SAMN04448229",
+        "bioproject": "PRJNA296771",
+        "sample_name": "DHQP1300920",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "219704883",
+        "spots": "465333",
+        "avg_length": "472"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn04448505",
+      "assembly": {
+        "accession": "GCF_003408615.1",
+        "biosample": "SAMN04448505",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA302185"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. V3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "Rectal swab",
+        "host": "Homo sapiens",
+        "collection_date": "2015",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3305477",
+        "biosample": "SAMN04448505",
+        "bioproject": "PRJNA302185",
+        "sample_name": "DHQP1502320",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "481960581",
+        "spots": "1029050",
+        "avg_length": "468"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn06437491",
+      "assembly": {
+        "accession": "GCF_002156785.1",
+        "biosample": "SAMN06437491",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA376414"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. v2",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Houston",
+        "isolation_source": "respiratory",
+        "host": "Homo sapiens",
+        "collection_date": "2012-12-02",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR5385492",
+        "biosample": "SAMN06437491",
+        "bioproject": "PRJNA376414",
+        "sample_name": "KPN528",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2031668508",
+        "spots": "7735361",
+        "avg_length": "262"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn06438459",
+      "assembly": {
+        "accession": "GCF_002156745.1",
+        "biosample": "SAMN06438459",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA376414"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. v2",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Houston",
+        "isolation_source": "respiratory",
+        "host": "Homo sapiens",
+        "collection_date": "2014-06-11",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR5386689",
+        "biosample": "SAMN06438459",
+        "bioproject": "PRJNA376414",
+        "sample_name": "KPN1482",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "357354378",
+        "spots": "1891450",
+        "avg_length": "188"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn07265011",
+      "assembly": {
+        "accession": "GCF_002211905.1",
+        "biosample": "SAMN07265011",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA391323"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "other v. HGAP 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Nevada",
+        "isolation_source": "wound",
+        "host": "Homo sapiens",
+        "collection_date": "2016-08-19",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR6317420",
+        "biosample": "SAMN07265011",
+        "bioproject": "PRJNA391323",
+        "sample_name": "DHQP1605752_NV",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "622727555",
+        "spots": "1377583",
+        "avg_length": "452"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn07503096",
+      "assembly": {
+        "accession": "GCF_002812365.1",
+        "biosample": "SAMN07503096",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA397262"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "Canu v. v1.5",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Australia: Victoria",
+        "isolation_source": "Sacral swab",
+        "host": "Homo sapiens",
+        "collection_date": "2014-01-13",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR5931376",
+        "biosample": "SAMN07503096",
+        "bioproject": "PRJNA397262",
+        "sample_name": "AUSMDU00003562",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "673051017",
+        "spots": "1418143",
+        "avg_length": "474"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn07503088",
+      "assembly": {
+        "accession": "GCF_002812385.1",
+        "biosample": "SAMN07503088",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA397262"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "Canu v. v1.5",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Australia: Victoria",
+        "isolation_source": "urine",
+        "host": "Homo sapiens",
+        "collection_date": "2014-09-24",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR5931343",
+        "biosample": "SAMN07503088",
+        "bioproject": "PRJNA397262",
+        "sample_name": "AUSMDU00008119",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "682229415",
+        "spots": "1380276",
+        "avg_length": "494"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn03455990",
+      "assembly": {
+        "accession": "GCF_002918585.2",
+        "biosample": "SAMN03455990",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA430813"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "canu v. 1.6",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "2014",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR6675860",
+        "biosample": "SAMN03455990",
+        "bioproject": "PRJNA430813",
+        "sample_name": "ABFPW",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2395647000",
+        "spots": "3992745",
+        "avg_length": "600"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn11618737",
+      "assembly": {
+        "accession": "GCF_010586985.1",
+        "biosample": "SAMN11618737",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA542320"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio Sequel",
+        "assembly_method": "canu v. 1.8",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "",
+        "host": "",
+        "collection_date": "not collected",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR9861757",
+        "biosample": "SAMN11618737",
+        "bioproject": "PRJNA542320",
+        "sample_name": "acfqb",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2400419216",
+        "spots": "7948408",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn13324146",
+      "assembly": {
+        "accession": "GCF_058119555.1",
+        "biosample": "SAMN13324146",
+        "bioprojects": [
+          "PRJNA590288"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. APR-2019",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "China: Shanghai",
+        "isolation_source": "",
+        "host": "Homo sapiens",
+        "collection_date": "2018-01-26",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR10491331",
+        "biosample": "SAMN13324146",
+        "bioproject": "PRJNA590288",
+        "sample_name": "1231",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2524782900",
+        "spots": "8415943",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn13874936",
+      "assembly": {
+        "accession": "GCF_021497265.1",
+        "biosample": "SAMN13874936",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA601835"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio Sequel",
+        "assembly_method": "FALCON v. v0.3.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "China:Hefei",
+        "isolation_source": "",
+        "host": "Homo sapiens",
+        "collection_date": "2018-09-18",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR11747685",
+        "biosample": "SAMN13874936",
+        "bioproject": "PRJNA601835",
+        "sample_name": "KP-Zhen",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1265940600",
+        "spots": "4219802",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn16197931",
+      "assembly": {
+        "accession": "GCF_014788765.1",
+        "biosample": "SAMN16197931",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA664089"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Flye v. 2.7",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Chile",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2017",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR12662231",
+        "biosample": "SAMN16197931",
+        "bioproject": "PRJNA664089",
+        "sample_name": "1423",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "440606745",
+        "spots": "949663",
+        "avg_length": "463"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn18487814",
+      "assembly": {
+        "accession": "GCF_020172745.1",
+        "biosample": "SAMN18487814",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA717148"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Canu v. v1.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "China:Guangxi",
+        "isolation_source": "",
+        "host": "swine",
+        "collection_date": "2019-05-11",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR20215787",
+        "biosample": "SAMN18487814",
+        "bioproject": "PRJNA717148",
+        "sample_name": "b1-2L",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1759000800",
+        "spots": "5863336",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn18913844",
+      "assembly": {
+        "accession": "GCF_018283505.2",
+        "biosample": "SAMN18913844",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA725484"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "Trycycler v. 0.4.1",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Italy: Siena",
+        "isolation_source": "Surveillance",
+        "host": "Homo sapiens",
+        "collection_date": "2019-05-26",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR14348061",
+        "biosample": "SAMN18913844",
+        "bioproject": "PRJNA725484",
+        "sample_name": "MRSN752019",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "317023103",
+        "spots": "1053021",
+        "avg_length": "301"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn21399028",
+      "assembly": {
+        "accession": "GCF_020080145.1",
+        "biosample": "SAMN21399028",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA757181"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore PromethION",
+        "assembly_method": "canu v. 1.6",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "China:Yongchuan District, Chongqing",
+        "isolation_source": "secretion",
+        "host": "Homo sapiens",
+        "collection_date": "2020-05-30",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR16069088",
+        "biosample": "SAMN21399028",
+        "bioproject": "PRJNA757181",
+        "sample_name": "KP294",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2070683400",
+        "spots": "6902278",
+        "avg_length": "300"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn28174104",
+      "assembly": {
+        "accession": "GCF_024917755.1",
+        "biosample": "SAMN28174104",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA836696"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Flye v. 2.8.3-b1695",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Houston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2019-12-03",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR19165541",
+        "biosample": "SAMN28174104",
+        "bioproject": "PRJNA836696",
+        "sample_name": "MB9509",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1032176765",
+        "spots": "3518699",
+        "avg_length": "293"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "klebsiella_pneumoniae_samn28173983",
+      "assembly": {
+        "accession": "GCF_024918855.1",
+        "biosample": "SAMN28173983",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA836696"
+        ],
+        "organism": "Klebsiella pneumoniae",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore GridION",
+        "assembly_method": "Flye v. 2.8.3-b1695",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA: Houston",
+        "isolation_source": "blood",
+        "host": "Homo sapiens",
+        "collection_date": "2016-12-03",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR19165527",
+        "biosample": "SAMN28173983",
+        "bioproject": "PRJNA836696",
+        "sample_name": "MB2966",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1079751390",
+        "spots": "3681503",
+        "avg_length": "293"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn40577691",
+      "assembly": {
+        "accession": "GCF_059100645.1",
+        "biosample": "SAMN40577691",
+        "bioprojects": [
+          "PRJNA1090884",
+          "PRJNA224116"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore",
+        "assembly_method": "Flye v. 2.9.5-b1801",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Germany",
+        "isolation_source": "foodstuff",
+        "host": "",
+        "collection_date": "2020",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR31567514",
+        "biosample": "SAMN40577691",
+        "bioproject": "PRJNA1090884",
+        "sample_name": "20-SA00142-0",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "181300299",
+        "spots": "620160",
+        "avg_length": "292"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn56333551",
+      "assembly": {
+        "accession": "GCF_055900995.1",
+        "biosample": "SAMN56333551",
+        "bioprojects": [
+          "PRJNA1431981",
+          "PRJNA224116"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore PromethION",
+        "assembly_method": "Autocycler v. 0.5.2",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Philippines",
+        "isolation_source": "Eggshell",
+        "host": "",
+        "collection_date": "2025",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR37503340",
+        "biosample": "SAMN56333551",
+        "bioproject": "PRJNA1431981",
+        "sample_name": "E3Era1",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "4667845484",
+        "spots": "15456442",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn56333549",
+      "assembly": {
+        "accession": "GCF_055901035.1",
+        "biosample": "SAMN56333549",
+        "bioprojects": [
+          "PRJNA1431981",
+          "PRJNA224116"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore PromethION",
+        "assembly_method": "Autocycler v. 0.5.2",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Philippines",
+        "isolation_source": "Eggshell",
+        "host": "",
+        "collection_date": "2024",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR37503344",
+        "biosample": "SAMN56333549",
+        "bioproject": "PRJNA1431981",
+        "sample_name": "A7Era1",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2491747640",
+        "spots": "8250820",
+        "avg_length": "302"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn02568587",
+      "assembly": {
+        "accession": "GCF_001612515.1",
+        "biosample": "SAMN02568587",
+        "bioprojects": [
+          "PRJNA161807",
+          "PRJNA224116"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RS",
+        "assembly_method": "SMRT Portal HGAP v. 2.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:VA",
+        "isolation_source": "tuna",
+        "host": "",
+        "collection_date": "2005-02-10",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3173804",
+        "biosample": "SAMN02568587",
+        "bioproject": "PRJNA161807",
+        "sample_name": "CFSAN001415",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "526272803",
+        "spots": "1121370",
+        "avg_length": "469"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn02261218",
+      "assembly": {
+        "accession": "GCF_001535315.2",
+        "biosample": "SAMN02261218",
+        "bioprojects": [
+          "PRJNA183850",
+          "PRJNA224116"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RS",
+        "assembly_method": "SMRT Portal HGAP v. 2.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:GA",
+        "isolation_source": "peanut butter",
+        "host": "",
+        "collection_date": "2007-02-27",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR965704",
+        "biosample": "SAMN02261218",
+        "bioproject": "PRJNA183850",
+        "sample_name": "CFSAN001387",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "456625580",
+        "spots": "967535",
+        "avg_length": "471"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn04961988",
+      "assembly": {
+        "accession": "GCF_001833255.2",
+        "biosample": "SAMN04961988",
+        "bioprojects": [
+          "PRJNA186035",
+          "PRJNA224116"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "pond",
+        "host": "missing",
+        "collection_date": "2013-02-18",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR4012688",
+        "biosample": "SAMN04961988",
+        "bioproject": "PRJNA186035",
+        "sample_name": "CFSAN044921",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "394032870",
+        "spots": "1328105",
+        "avg_length": "296"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn10272908",
+      "assembly": {
+        "accession": "GCF_003710185.1",
+        "biosample": "SAMN10272908",
+        "bioprojects": [
+          "PRJNA186035",
+          "PRJNA224116"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "patient in 2006 peanut associated outbreak",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR16301620",
+        "biosample": "SAMN10272908",
+        "bioproject": "PRJNA186035",
+        "sample_name": "CFSAN076210",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "408658949",
+        "spots": "858578",
+        "avg_length": "475"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn03702839",
+      "assembly": {
+        "accession": "GCF_002128365.1",
+        "biosample": "SAMN03702839",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA242847"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. v.3.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:OH",
+        "isolation_source": "egg raw whole",
+        "host": "",
+        "collection_date": "2012",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR2074998",
+        "biosample": "SAMN03702839",
+        "bioproject": "PRJNA242847",
+        "sample_name": "CFSAN033543",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "393248699",
+        "spots": "1316870",
+        "avg_length": "298"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn03702837",
+      "assembly": {
+        "accession": "GCF_002128385.1",
+        "biosample": "SAMN03702837",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA242847"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. v.3.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:PA",
+        "isolation_source": "product egg raw white",
+        "host": "",
+        "collection_date": "2013",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR2075005",
+        "biosample": "SAMN03702837",
+        "bioproject": "PRJNA242847",
+        "sample_name": "CFSAN033541",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "173572781",
+        "spots": "581230",
+        "avg_length": "298"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn03988471",
+      "assembly": {
+        "accession": "GCF_001931595.1",
+        "biosample": "SAMN03988471",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292661"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:TN",
+        "isolation_source": "chicken breast",
+        "host": "",
+        "collection_date": "2014",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR2407791",
+        "biosample": "SAMN03988471",
+        "bioproject": "PRJNA292661",
+        "sample_name": "CVM N55391-R",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "412591748",
+        "spots": "755939",
+        "avg_length": "545"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn04285042",
+      "assembly": {
+        "accession": "GCF_001931555.1",
+        "biosample": "SAMN04285042",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292666"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:NC",
+        "isolation_source": "missing",
+        "host": "Gallus gallus",
+        "collection_date": "2015",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR2939562",
+        "biosample": "SAMN04285042",
+        "bioproject": "PRJNA292666",
+        "sample_name": "FSIS1502169",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "271499668",
+        "spots": "1011106",
+        "avg_length": "268"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn04014872",
+      "assembly": {
+        "accession": "GCF_002947135.1",
+        "biosample": "SAMN04014872",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292901"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. 2.3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3112281",
+        "biosample": "SAMN04014872",
+        "bioproject": "PRJNA292901",
+        "sample_name": "FDA-CDC-AR_0031",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "564919462",
+        "spots": "2796631",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn04014968",
+      "assembly": {
+        "accession": "GCF_003571625.1",
+        "biosample": "SAMN04014968",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA292902"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "canu v. 1.6",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "missing",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR3112287",
+        "biosample": "SAMN04014968",
+        "bioproject": "PRJNA292902",
+        "sample_name": "FDA-CDC-AR_0127",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "659537272",
+        "spots": "3265036",
+        "avg_length": "202"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn11030399",
+      "assembly": {
+        "accession": "GCF_030863765.1",
+        "biosample": "SAMN11030399",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA417863"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RSII",
+        "assembly_method": "HGAP v. March-2017",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Canada",
+        "isolation_source": "food",
+        "host": "",
+        "collection_date": "2016",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR22858477",
+        "biosample": "SAMN11030399",
+        "bioproject": "PRJNA417863",
+        "sample_name": "CFIAFB20160237",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "628360238",
+        "spots": "1189003",
+        "avg_length": "528"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn01041085",
+      "assembly": {
+        "accession": "GCF_000335875.2",
+        "biosample": "SAMN01041085",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA41929"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio RS",
+        "assembly_method": "SMRT Portal HGAP v. 2.1.1",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Mexico",
+        "isolation_source": "poultry",
+        "host": "",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR2544673",
+        "biosample": "SAMN01041085",
+        "bioproject": "PRJNA41929",
+        "sample_name": "18569",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "615243401",
+        "spots": "1473164",
+        "avg_length": "417"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn08125531",
+      "assembly": {
+        "accession": "GCF_003032015.1",
+        "biosample": "SAMN08125531",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA420913"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR6347369",
+        "biosample": "SAMN08125531",
+        "bioproject": "PRJNA420913",
+        "sample_name": "PIR00538",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1758923041",
+        "spots": "3790173",
+        "avg_length": "464"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn08125525",
+      "assembly": {
+        "accession": "GCF_003032035.1",
+        "biosample": "SAMN08125525",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA420913"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "missing",
+        "isolation_source": "missing",
+        "host": "",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR6347377",
+        "biosample": "SAMN08125525",
+        "bioproject": "PRJNA420913",
+        "sample_name": "PIR00532",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "2579042374",
+        "spots": "6048073",
+        "avg_length": "426"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn08868674",
+      "assembly": {
+        "accession": "GCF_003589865.1",
+        "biosample": "SAMN08868674",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA448882"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:AZ",
+        "isolation_source": "missing",
+        "host": "cattle",
+        "collection_date": "not collected",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR6952655",
+        "biosample": "SAMN08868674",
+        "bioproject": "PRJNA448882",
+        "sample_name": "CVM 22429",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "431244974",
+        "spots": "850490",
+        "avg_length": "507"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn08868685",
+      "assembly": {
+        "accession": "GCF_003589845.1",
+        "biosample": "SAMN08868685",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA448882"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:AZ",
+        "isolation_source": "missing",
+        "host": "cattle",
+        "collection_date": "not collected",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR6952646",
+        "biosample": "SAMN08868685",
+        "bioproject": "PRJNA448882",
+        "sample_name": "CVM 22453",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "407407382",
+        "spots": "799483",
+        "avg_length": "509"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn26567210",
+      "assembly": {
+        "accession": "GCF_022670675.1",
+        "biosample": "SAMN26567210",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA478278"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore MinION",
+        "assembly_method": "flye v. 2.9",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Taiwan",
+        "isolation_source": "not collected",
+        "host": "Homo sapiens",
+        "collection_date": "2021",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR18297517",
+        "biosample": "SAMN26567210",
+        "bioproject": "PRJNA478278",
+        "sample_name": "R21.1147",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "467942327",
+        "spots": "843952",
+        "avg_length": "554"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn11787765",
+      "assembly": {
+        "accession": "GCF_005885875.1",
+        "biosample": "SAMN11787765",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA507262"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:WA",
+        "isolation_source": "stool",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR10491672",
+        "biosample": "SAMN11787765",
+        "bioproject": "PRJNA507262",
+        "sample_name": "CFSAN059544",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1225517447",
+        "spots": "2839803",
+        "avg_length": "431"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn11786967",
+      "assembly": {
+        "accession": "GCF_005885935.1",
+        "biosample": "SAMN11786967",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA507262"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:NM",
+        "isolation_source": "stool",
+        "host": "Homo sapiens",
+        "collection_date": "missing",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR10253186",
+        "biosample": "SAMN11786967",
+        "bioproject": "PRJNA507262",
+        "sample_name": "CFSAN059542",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "835068963",
+        "spots": "1716199",
+        "avg_length": "486"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn09943626",
+      "assembly": {
+        "accession": "GCF_004224885.1",
+        "biosample": "SAMN09943626",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA507264"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "not provided",
+        "host": "",
+        "collection_date": "2018",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR10254741",
+        "biosample": "SAMN09943626",
+        "bioproject": "PRJNA507264",
+        "sample_name": "CFSAN074384",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1030880332",
+        "spots": "2115244",
+        "avg_length": "487"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn09943628",
+      "assembly": {
+        "accession": "GCF_005889975.1",
+        "biosample": "SAMN09943628",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA507264"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. 3",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA",
+        "isolation_source": "stool",
+        "host": "not provided",
+        "collection_date": "2018",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR8509140",
+        "biosample": "SAMN09943628",
+        "bioproject": "PRJNA507264",
+        "sample_name": "CFSAN074385",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "1175519646",
+        "spots": "2456133",
+        "avg_length": "478"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn14504656",
+      "assembly": {
+        "accession": "GCF_016454465.1",
+        "biosample": "SAMN14504656",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA622256"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio Sequel",
+        "assembly_method": "HGAP v. 4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:NC",
+        "isolation_source": "swine",
+        "host": "",
+        "collection_date": "2002",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR11457688",
+        "biosample": "SAMN14504656",
+        "bioproject": "PRJNA622256",
+        "sample_name": "CVM 22536",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "329067046",
+        "spots": "591179",
+        "avg_length": "556"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn14504894",
+      "assembly": {
+        "accession": "GCF_016452065.1",
+        "biosample": "SAMN14504894",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA622256"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio Sequel",
+        "assembly_method": "HGAP v. 4",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:NC",
+        "isolation_source": "bovine",
+        "host": "",
+        "collection_date": "2004",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR11457431",
+        "biosample": "SAMN14504894",
+        "bioproject": "PRJNA622256",
+        "sample_name": "CVM 34530",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "206023582",
+        "spots": "370670",
+        "avg_length": "555"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn01805332",
+      "assembly": {
+        "accession": "GCF_000487035.2",
+        "biosample": "SAMN01805332",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA78397"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "PacBio",
+        "assembly_method": "HGAP v. v. 3.0",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "USA:NC",
+        "isolation_source": "Fecal Sample from Dairy Farm",
+        "host": "Bos taurus",
+        "collection_date": "2001-07-24",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR5819474",
+        "biosample": "SAMN01805332",
+        "bioproject": "PRJNA78397",
+        "sample_name": "Sal  Muenster str. 0315",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "391737894",
+        "spots": "842602",
+        "avg_length": "464"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn51025005",
+      "assembly": {
+        "accession": "GCF_059094565.1",
+        "biosample": "SAMN51025005",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA937468"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore",
+        "assembly_method": "Flye v. 2.9.5-b1801",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Germany",
+        "isolation_source": "missing",
+        "host": "",
+        "collection_date": "2020",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR35250019",
+        "biosample": "SAMN51025005",
+        "bioproject": "PRJNA937468",
+        "sample_name": "20-SA01640-0",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "287082778",
+        "spots": "976021",
+        "avg_length": "294"
+      },
+      "errors": []
+    },
+    {
+      "sample_id": "salmonella_enterica_samn51025228",
+      "assembly": {
+        "accession": "GCF_059094365.1",
+        "biosample": "SAMN51025228",
+        "bioprojects": [
+          "PRJNA224116",
+          "PRJNA937468"
+        ],
+        "organism": "Salmonella enterica",
+        "assembly_status": "Complete Genome",
+        "has_plasmid": true,
+        "sequencing_tech": "Oxford Nanopore",
+        "assembly_method": "Flye v. 2.9.5-b1801",
+        "datasets_assembly_level": "Complete Genome",
+        "derived_truth_technology": "long_read",
+        "geo_loc_name": "Germany",
+        "isolation_source": "Pork",
+        "host": "",
+        "collection_date": "2022",
+        "derived_truth_quality_tier": "B"
+      },
+      "run": {
+        "run": "SRR35250212",
+        "biosample": "SAMN51025228",
+        "bioproject": "PRJNA937468",
+        "sample_name": "22-SA02074-0",
+        "platform": "ILLUMINA",
+        "layout": "PAIRED",
+        "bases": "484559086",
+        "spots": "1647494",
+        "avg_length": "294"
+      },
+      "errors": []
+    }
+  ]
+}

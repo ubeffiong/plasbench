@@ -33,8 +33,7 @@ def write_table(path, rows):
 print("this repository")
 blockers, notes = rb.readiness()
 text = "\n".join(blockers)
-check("the proposed hypotheses block registration, by name", "hypotheses not confirmed" in text and "H1" in text, blockers)
-check("undeclared developer relationships block it", "developer relationship not declared" in text, blockers)
+check("confirmed hypotheses and declared relationships no longer block", "hypotheses not confirmed" not in text and "developer relationship not declared" not in text, blockers)
 check("missing author review is a note, not a blocker", any("authors have not reviewed" in n for n in notes) and not any("reviewed" in b for b in blockers))
 
 print("a clean copy of the registered files")
@@ -68,6 +67,11 @@ with tempfile.TemporaryDirectory() as tmp:
     with zipfile.ZipFile(draft) as bundle:
         check("a draft is marked as one inside the bundle and on the status page", json.loads(bundle.read("INDEX.json"))["draft"] is True
               and "Draft: not ready" in (Path(tmp) / "out3" / "REGISTRATION_STATUS.md").read_text(encoding="utf-8"))
+    write_table(root / "config" / "research_hypotheses.tsv", [dict(h, registration_status="confirmed") for h in hypotheses])
+    check("confirmed hypotheses are ready to deposit", not any("hypotheses" in b for b in rb.readiness((), root)[0]))
+    write_table(root / "config" / "tool_config_provenance.tsv", [dict(r, developer_relationship="not_declared") for r in provenance])
+    check("an undeclared developer relationship blocks", any("developer relationship not declared" in b for b in rb.readiness((), root)[0]))
+    write_table(root / "config" / "tool_config_provenance.tsv", provenance)
     write_table(root / "config" / "research_hypotheses.tsv", [dict(h, registration_status="proposed") for h in hypotheses])
     check("hypotheses reverted to proposed block again", any("hypotheses not confirmed" in b for b in rb.readiness((), root)[0]))
     check("a cohort sheet without a verification lock blocks", any("no verification lock" in b for b in rb.readiness(["cohorts/none.tsv"], root)[0]) is False

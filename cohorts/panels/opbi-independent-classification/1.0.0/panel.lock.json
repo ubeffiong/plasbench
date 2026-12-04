@@ -1,0 +1,12 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "cohorts/panels/opbi-independent-classification/1.0.0/limitations.md": "9ea36f7a15d1c085a3e8ccef26e6993bc697b14ddd5fabc71c69a8d4d97cfbea",
+    "cohorts/panels/opbi-independent-classification/1.0.0/selection.json": "c3b63ca0e0fce5c8baac21631b8e9cbe1a29c2c78c081e9dd1b22c5976793a1d",
+    "cohorts/proposed-independent-v1.tsv": "dca2851c2d604d95660b5a48cbcd94633c319d6f2eb25ea961f695249f5ad188",
+    "panel.json": "2baa5654b46db2f2ae675d600d87505f726db169805fdf29eb2cb2d989b96d44"
+  },
+  "lock_schema_version": "1.0",
+  "panel_id": "opbi-independent-classification",
+  "release": "1.0.0"
+}
