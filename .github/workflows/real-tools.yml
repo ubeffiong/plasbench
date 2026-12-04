@@ -110,9 +110,20 @@ jobs:
           # plasmidSPAdes picks plasmids by copy number against a chromosome, so it needs real whole-isolate reads: synthetic ones (a lone plasmid, or a random
           # background) assembled but were never called plasmid. SRR11905452 is E. coli EcPF14 (cohorts/public-v1.tsv, upec_ecpf14), a hybrid-assembled
           # genome with one 7,154 bp plasmid, NZ_CP054231.1 (the fixture). The first 600,000 read pairs (about 35x) are enough and keep the job short.
+          # ENA first. GitHub's runners sometimes cannot reach ftp.sra.ebi.ac.uk at all, so the same run is then read from NCBI's SRA with sra-tools,
+          # in an environment of its own: the tool environment, which is recorded, stays unchanged.
+          complete() { [ -f work/r1.fq ] && [ -f work/r2.fq ] && [ "$(wc -l < work/r1.fq)" -eq 2400000 ] && [ "$(wc -l < work/r2.fq)" -eq 2400000 ]; }
           for i in 1 2; do
-            curl -fsS "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR119/052/SRR11905452/SRR11905452_${i}.fastq.gz" | gzip -dc | head -n 2400000 > "work/r${i}.fq" || true
+            curl -fsS --retry 3 --retry-all-errors --connect-timeout 30 "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR119/052/SRR11905452/SRR11905452_${i}.fastq.gz" | gzip -dc | head -n 2400000 > "work/r${i}.fq" || true
           done
+          if ! complete; then
+            echo "::warning::ENA could not be read; taking the reads from NCBI SRA"
+            rm -f work/r1.fq work/r2.fq
+            micromamba create -y -n sra -c conda-forge -c bioconda sra-tools
+            micromamba run -n sra fastq-dump -X 600000 --split-files --outdir work/sra SRR11905452
+            mv work/sra/SRR11905452_1.fastq work/r1.fq
+            mv work/sra/SRR11905452_2.fastq work/r2.fq
+          fi
           lines1=$(wc -l < work/r1.fq); lines2=$(wc -l < work/r2.fq)
           echo "reads: ${lines1} and ${lines2} lines"
           [ "$lines1" -eq 2400000 ] && [ "$lines2" -eq 2400000 ] || { echo "the read download was incomplete"; exit 1; }
