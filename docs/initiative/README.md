@@ -64,17 +64,6 @@ Companion document: [Partner and contributor brief](PARTNER_CONTRIBUTOR_BRIEF.md
 | Open source, runnable on a user's own computer or cluster | A hosted service that participants must depend on |
 | A place to test **new** tools, not only established ones | A new reconstruction algorithm |
 
-### 2.2 Relation to existing work
-
-| Work | What it provides | What OPBI adds (aim, to be demonstrated) |
-|---|---|---|
-| Teixeira et al., *Brief Bioinform* 2025 ([record](https://repository.tudelft.nl/record/uuid:7e5f14a3-569a-4786-bd73-10bf97cf05ab), [preprint](https://www.biorxiv.org/content/10.1101/2025.07.28.667252v2)) | A strong study: 12 detection and 4 reconstruction tools, 93 Enterobacterales and 157 *Enterococcus* isolates, 475 plasmids, hybrid-assembly truth | A standing, re-runnable test that new tools can join. In the text we read, no route for adding tools was described |
-| [PlasEval](https://link.springer.com/article/10.1186/s12859-024-05941-0) (Mane et al. 2024; known to us from summaries and the repository's replication panel) | A bin dissimilarity measure and a 53-isolate *E. coli* comparison | PlasBench ships a replication panel; its limits (one species, same-read truth) are disclosed |
-| Tool papers (MOB-suite, plsMD and others) | Evaluation by each tool's authors | Neutral, common conditions, with tool authors invited to review their configuration |
-| [CAMI](https://cami-challenge.org/) | Community assessment for metagenomics, including plasmids in profiling | An isolate-focused plasmid reconstruction programme. OPBI should collaborate with, not duplicate, metagenomic efforts |
-
-OPBI does not claim to be first or larger. Its intended difference is **evidence calibration**: reference quality and independence, failure accounting, study-aware uncertainty, and refusal to rank when the data cannot.
-
 ---
 
 ## 3. Evidence baseline
