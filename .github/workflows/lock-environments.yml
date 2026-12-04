@@ -82,19 +82,27 @@ jobs:
       - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39  # v3
         with:
           micromamba-version: latest
-      - name: Main lock plus geNomad (nothing locked may change)
+      - name: The main environment's tools at their locked versions, plus geNomad
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p out
-          grep -E '^https://' env/environment.lock.yml > old.urls
-          micromamba create -y -n gm -c conda-forge -c bioconda $(cat old.urls)
-          micromamba install -y -n gm -c conda-forge -c bioconda --freeze-installed genomad
+          # geNomad cannot be added without changing locked libraries, so this lock pins every tool of environment.yml to its locked version
+          # and lets the libraries resolve. What differs from the main lock is written beside it.
+          grep -E '^https://' env/environment.lock.yml | sed 's/#.*//; s|.*/||; s/\.conda$//; s/\.tar\.bz2$//' > locked.files
+          specs=()
+          for pkg in ncbi-datasets-cli sra-tools fastp spades unicycler platon minimap2 samtools barrnap mash python; do
+            file="$(grep -E "^${pkg}-[0-9][^-]*-[^-]+$" locked.files | head -1)"
+            [ -n "$file" ] || { echo "$pkg is not in the main lock"; exit 1; }
+            rest="${file#${pkg}-}"; specs+=("${pkg}=${rest%-*}")
+          done
+          printf '%s
+' "${specs[@]}" | tee out/genomad.pinned_tools.txt
+          micromamba create -y -n gm -c conda-forge -c bioconda "${specs[@]}" genomad
           micromamba env export -n gm --explicit > out/environment.genomad.lock.yml
-          missing="$(comm -23 <(sed 's/#.*//' old.urls | sort) <(grep -E '^https://' out/environment.genomad.lock.yml | sed 's/#.*//' | sort))"
-          if [ -n "$missing" ]; then echo "these locked packages changed:"; echo "$missing"; exit 1; fi
+          comm -3 <(sed 's/#.*//' env/environment.lock.yml | grep '^https' | sed 's|.*/||' | sort) <(sed 's/#.*//' out/environment.genomad.lock.yml | grep '^https' | sed 's|.*/||' | sort) > out/genomad.differs_from_main.txt || true
           micromamba create -y -n verify -c conda-forge -c bioconda $(grep -E '^https://' out/environment.genomad.lock.yml)
-          micromamba run -n verify genomad --version | tee out/genomad.version.txt
+          for cmd in "genomad --version" "platon --version" "spades.py --version" "minimap2 --version"; do micromamba run -n verify $cmd 2>&1 | head -1; done | tee out/genomad.version.txt
       - name: geNomad database identity
         shell: bash
         run: |
@@ -132,8 +140,11 @@ jobs:
           mkdir -p out proof
           python python/tool_install_proof.py run gplas2 --out proof/gplas2.json
           python -c "import json,sys; r=json.load(open('proof/gplas2.json')); print(r['status'], r.get('problem')); sys.exit(0 if r['status']=='pass' else 1)"
-          conda list -n gplas2 --explicit --md5 > out/gplas2.lock.yml
-          conda run -n gplas2 pip freeze > out/gplas2.pip.txt
+          # the runner also has its own conda: ask the one that installed the environment
+          CONDA="$HOME/miniforge3/bin/conda"
+          "$CONDA" env list
+          "$CONDA" list -n gplas2 --explicit --md5 > out/gplas2.lock.yml
+          "$CONDA" run -n gplas2 pip freeze > out/gplas2.pip.txt
           cp proof/gplas2.json out/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
