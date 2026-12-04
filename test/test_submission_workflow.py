@@ -103,7 +103,7 @@ with tempfile.TemporaryDirectory() as t:
     first = bundle.package(out / "submission.json", DETECTION, t / "a.zip")
     second = bundle.package(out / "submission.json", DETECTION, t / "b.zip")
     names = zipfile.ZipFile(t / "a.zip").namelist()
-    check("the archive holds the listed files, the manifest and the verdict", "submission.json" in names and "validation.json" in names and len(names) == 4, names)
+    check("the archive holds the listed files, the manifest and the verdict", "submission.json" in names and "validation.json" in names and len(names) == 6 and sum(n.endswith("/run_metrics.tsv") for n in names) == 2, names)
     check("the same bundle gives the same archive", first["sha256"] == second["sha256"])
     check("an existing archive is not overwritten", refused(lambda: bundle.package(out / "submission.json", DETECTION, t / "a.zip"), "already exists"))
     check("the archive may not go inside the bundle", refused(lambda: bundle.package(out / "submission.json", DETECTION, out / "c.zip"), "outside"))
@@ -179,7 +179,7 @@ with tempfile.TemporaryDirectory() as t:
     url = bundle.publish(bundle.plan_submission(out / "submission.json", DETECTION, "owner/subs"), run=stand_in, gh="gh", git="git")
     verbs = [" ".join(c[1:3]) for c in calls]
     check("a contributor's submission goes through a fork to a pull request", url.endswith("/pull/1") and "repo fork" in verbs and verbs[-1] == "pr create", verbs)
-    check("the pushed files are the bundle's, in the submission's folder", len(copied) == 3 and all(c.startswith("submissions/teixeira2025-detection/1.0.1/") for c in copied), copied)
+    check("the pushed files are the bundle's, in the submission's folder", len(copied) == 5 and all(c.startswith("submissions/teixeira2025-detection/1.0.1/") for c in copied), copied)
     check("nothing is force-pushed and no global git setting is changed", not any("--force" in c and "push" in c for c in calls) and not any("config" in c or "setup-git" in c for c in calls), calls)
     check("a failing step is reported", refused(lambda: bundle.publish(bundle.plan_submission(out / "submission.json", DETECTION, "owner/subs"),
                                                                         run=lambda argv, cwd=None: (1, "", "not signed in"), gh="gh", git="git"), "not signed in"))
