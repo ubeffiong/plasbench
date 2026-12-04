@@ -1196,6 +1196,11 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
   <section class="view" id="v_submit" hidden>
    <div class="vhead"><div class="ttl"><div class="crumbs">Results</div><h1>Submit results<span data-tipid="p_submit"></span></h1>
     <p>Check a tool's results against a benchmark panel, then package or share them.</p></div></div>
+   <div class="card" style="margin-bottom:14px"><div class="hd"><h3>Share your results, if you wish</h3></div><div class="bd">
+     <p id="sb_invite">Would you like to contribute a run? It is optional, and credit goes to you.</p>
+     <div class="note info"><div><b>Data protection</b><ul class="flow" id="sb_protect"></ul></div></div>
+     <div id="sb_route" class="small" aria-live="polite"></div>
+     <div id="sb_match" class="small" aria-live="polite"></div></div></div>
    <div class="card"><div class="hd"><h3>1. Benchmark panel</h3></div><div class="bd">
      <div class="field"><label for="sb_panel">Panel <span class="req">*</span></label><div class="ctl"><select id="sb_panel"></select></div></div>
      <div class="small mut" id="sb_panelnote" aria-live="polite"></div></div></div>
@@ -1230,6 +1235,7 @@ select[data-st=on]{border-left:4px solid var(--on)}select[data-st=off]{border-le
        <div class="small" id="sb_ingestnote" aria-live="polite"></div></div></div></div>
    <div class="card" style="margin-top:14px" id="sb_pubcard" hidden><div class="hd"><h3>4. Share on GitHub (optional)</h3></div><div class="bd">
      <div class="field"><label for="sb_repo">Submissions repository</label><div class="ctl"><input type="text" id="sb_repo" placeholder="owner/name"></div></div>
+     <label class="row small" style="gap:8px;margin-bottom:8px"><input type="checkbox" id="sb_consent"> I have read the files. I may share them, and they hold no patient or personal data and nothing restricted.</label>
      <div class="row"><button type="button" class="btn sec" id="sb_preview">Show what would become public</button><button type="button" class="btn" id="sb_publish" hidden>Open pull request…</button></div>
      <pre class="small" id="sb_plan" hidden style="white-space:pre-wrap;margin-top:10px"></pre></div></div>
   </section>
@@ -5816,6 +5822,7 @@ async function loadCohorts() {
 const SB = {mode: "create", opts: null, last: null, argv: null};
 async function loadSubmit() {
   sbMode(SB.mode);
+  sbOffer($("#sb_results").value.trim());
   try {
     const [opts, runs] = await Promise.all([api("submission/options"), getRuns()]);
     SB.opts = opts;
@@ -5871,7 +5878,7 @@ function sbShow(done) {
   $("#sb_resultcard").scrollIntoView({behavior: "smooth", block: "nearest"});
 }
 $("#sb_panel").onchange = () => { sbPanelNote(); $("#sb_resultcard").hidden = true; $("#sb_pubcard").hidden = true; };
-$("#sb_results").onchange = sbRunTools;
+$("#sb_results").onchange = () => { sbRunTools(); sbOffer($("#sb_results").value.trim()); };
 $$("[data-sbmode]").forEach(b => b.onclick = () => sbMode(b.dataset.sbmode));
 $("#sb_make").onclick = async e => {
   const done = await sbAct(e.currentTarget, "create", {results: $("#sb_results").value, tool: $("#sb_tool").value, tool_source: $("#sb_source").value, tool_version: $("#sb_version").value,
@@ -5896,7 +5903,22 @@ $("#sb_preview").onclick = async e => {
   if (done) $("#sb_plan").textContent = done.text;
 };
 $("#sb_repo").oninput = () => { SB.argv = null; $("#sb_publish").hidden = true; $("#sb_plan").hidden = true; };
-$("#sb_publish").onclick = () => { if (SB.argv) confirmRun(SB.argv, "Publish the submission (a public pull request)"); };
+$("#sb_publish").onclick = () => {
+  if (!$("#sb_consent").checked) { toast("Please confirm the data protection statement first", "bad"); $("#sb_consent").focus(); return; }
+  if (SB.argv) confirmRun(SB.argv, "Publish the submission (a public pull request)"); };
+/* The invitation, the data protection notice, the route (GitHub when signed in, else Zenodo) and the panels a run fits (python/submission_offer.py). */
+async function sbOffer(results) {
+  try {
+    const o = await api("submission/offer?results=" + encodeURIComponent(results || ""));
+    $("#sb_invite").textContent = o.invitation;
+    $("#sb_protect").innerHTML = o.data_protection.map(x => `<li>${esc(x)}</li>`).join("");
+    $("#sb_route").innerHTML = `<p><b>${o.route.via === "github" ? "Signed in to GitHub as " + esc(o.route.account) + ": you can submit directly." : "Not signed in to GitHub: submit through Zenodo."}</b></p><ol class="flow">${o.route.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`
+      + (o.route.via === "github" ? "" : `<p><a href="https://zenodo.org/uploads/new" target="_blank" rel="noopener noreferrer">Open Zenodo</a></p>`);
+    $("#sb_match").innerHTML = !results ? "" : o.matches.length ? `<p>This run fits: ${o.matches.map(m => `<button type="button" class="btn sec sm" data-sbpanel="${esc(m.panel)}" data-sbtool="${esc(m.tool)}">${esc(m.tool)} → ${esc(m.panel_id)} (${m.covered} of ${m.samples})</button>`).join(" ")}</p>` : `<p>${esc(o.reason)}</p>`;
+    $$("[data-sbpanel]").forEach(b => b.onclick = async () => { $("#sb_panel").value = b.dataset.sbpanel; sbPanelNote(); await sbRunTools(); $("#sb_tool").value = b.dataset.sbtool; });
+  } catch (e) { $("#sb_match").textContent = e.message; }
+}
+window.submitRun = async path => { go("submit"); sbMode("create"); $("#sb_results").value = path; await sbRunTools(); await sbOffer(path); };
 
 /* cohort details: what is in it, from the sheet, its lock and cohorts/README.md (nothing is downloaded) */
 const NCBI = [[/^GC[AF]_\d+\.\d+$/, "https://www.ncbi.nlm.nih.gov/datasets/genome/"], [/^[SED]RR\d+$/, "https://www.ncbi.nlm.nih.gov/sra/"],
@@ -8395,6 +8417,7 @@ function runRow(r, i) {
     <div class="leaders">${r.leaders.map(l => `<div class="leader" title="Rank 1 for this task and track (see How to read a rank, above)"><span class="mut">${esc([l.task, l.track.replace("_", " ")].filter(Boolean).join(" · ") || "leader")}</span><b>${esc(l.display || l.tool)}</b><span class="mut">${l.lw ? "lw-F1 " + (+l.lw).toFixed(3) : "F1 " + (+l.f1 || 0).toFixed(3)}</span></div>`).join("")}</div></div>
     <div class="row wrap" style="justify-content:flex-end;align-content:flex-start">${r.report ? `<a class="btn sec" href="/view/${idx}/${r.report_file || "benchmark.report.html"}" title="Open the report in a tab (Ctrl+click: in your browser)">${icon("chart")}Open report</a>` : ""}
       ${r.pdf ? `<a class="btn sec" href="/view/${idx}/${(r.report_file || "benchmark.report.html").replace(".html", ".pdf")}" target="_blank">PDF</a>` : `<button class="btn sec" data-run="${dattr(["report-pdf", "--results-dir", r.path])}" data-label="Export ${esc(r.name)} to PDF">${icon("down")}Export PDF</button>`}
+      ${r.report && r.kind !== "metagenomic" ? `<button class="btn sec" title="Optional: see what this run could contribute. Nothing is sent without your confirmation." onclick="submitRun(${jsq(r.path)})">${icon("check")}Submit…</button>` : ""}
       <button class="btn ghost" data-run="${dattr(["report", "--results-dir", r.path, "--no-report-prompt"])}" data-label="Rebuild the report of ${esc(r.name)}">${icon("refresh")}Rebuild</button>
       <button class="btn ghost icon" title="Open the folder in your file manager" aria-label="Open the folder" onclick="reveal(${jsq(r.path)})">${icon("folder")}</button>
       ${r.leaderboard ? `<a class="btn ghost" href="/view/${idx}/benchmark.leaderboard.tsv" download="${esc(r.name)}.leaderboard.tsv" title="Download the leaderboard of this run as a TSV table">${icon("down")}Leaderboard</a>` : ""}

@@ -234,6 +234,11 @@ def submission_command(args) -> list:
             if getattr(args, name, None):
                 command += [f"--{name}", path(getattr(args, name))]
         return command + (["--write-doc"] if getattr(args, "write_doc", False) else [])
+    if args.submission_action == "offer":
+        command = [sys.executable, "python/submission_offer.py"]
+        if args.results_dir:
+            command += ["--results-dir", str(args.results_dir.expanduser().resolve())]
+        return command + (["--json"] if args.json else [])
     if args.submission_action == "validate":          # the validator itself takes no subcommand
         command = [sys.executable, "python/benchmark_submission.py", path(args.manifest)]
     else:
@@ -481,6 +486,14 @@ def open_report_in_browser(report):
         print(f"[plasbench] No browser could be started. Report file: {report}")
         return False
     return True
+
+
+def invite_submission(results_dir):
+    """After a completed run: an optional, no-pressure invitation. Prints only; nothing is read from the run or sent."""
+    results = Path(results_dir).resolve()
+    print("\n[plasbench] Would you like to contribute this run? It is optional, you keep the credit, and nothing is sent unless you choose to.")
+    print("[plasbench] Shared results are public: never include patient or personal data, or sequences you may not share.")
+    print(f"[plasbench] See what can be submitted and how: plasbench submission offer --results-dir {shlex.quote(str(results))}")
 
 
 def announce_report(report, open_now=False, prompt=True):
@@ -919,6 +932,9 @@ def build_parser():
     submission_create.add_argument("--panel", type=Path, required=True, help="The panel.json release the run evaluated.")
     submission_create.add_argument("--out", type=Path, help="New bundle folder (default: submissions/<tool>-<panel>-<time>).")
     add_submission_profile(submission_create)
+    submission_offering = submission_sub.add_parser("offer", help="What a finished run could contribute, how to protect data, and how to submit it. Sends nothing.")
+    submission_offering.add_argument("--results-dir", type=Path, help="The run's results folder (default: results).")
+    submission_offering.add_argument("--json", action="store_true", help="Print the answer as JSON.")
     submission_package = submission_sub.add_parser("package", help="Zip an accepted bundle. Nothing is sent anywhere.")
     submission_package.add_argument("manifest", type=Path, help="submission.json inside the bundle directory")
     submission_package.add_argument("--panel", type=Path, required=True, help="The matching versioned panel.json release.")
@@ -2433,6 +2449,8 @@ def main(argv=None):
                    + (["--yes"] if args.submit_yes else []), root)
         if code:
             print(f"[plasbench] The run's results are complete in {results_dir}; only the submission step stopped (see above).")
+    if code == 0 and args.command == "run" and not args.write_script and getattr(args, "mode", "isolate") == "isolate" and not getattr(args, "submit_profile", None):
+        invite_submission(args.results_dir or Path(os.environ.get("RESULTS_DIR") or root / "results"))
     if code == 0 and args.command == "run" and getattr(args, "cleanup", None) and not args.write_script and getattr(args, "mode", "isolate") == "isolate":
         from . import cleanup
         code = cleanup.after_run(root, args, args.data_dir or configured_data_dir(root), args.results_dir or (root / "results"), args.log_dir, args.cleanup)

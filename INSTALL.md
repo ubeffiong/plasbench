@@ -541,6 +541,10 @@ sudo apt-get install -y git
 
 ## 11. Lock your versions (for reproducibility)
 
+Committed linux-64 locks: `env/environment.lock.yml` (main environment), `env/mobsuite.lock.yml`, `env/environment.genomad.lock.yml` (main environment with
+geNomad: same tool versions, different libraries) and `env/gplas2.lock.yml`. Create one with `conda create -n NAME --file <lock>`.
+[docs/COHORT_RUN.md](docs/COHORT_RUN.md) builds the registered tool set from them. To regenerate them, run the *Lock core environments* workflow.
+
 After a successful install:
 ```bash
 bash env/lock_environment.sh

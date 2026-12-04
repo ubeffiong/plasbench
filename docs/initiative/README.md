@@ -89,13 +89,13 @@ Four levels, so that no statement runs ahead of its support.
 | Scoring on simulated truth | ✔ | Simulated | ✘ | Inversions and depth variation still to add |
 | Bin metrics | ✔ | Partly | ✘ | Length-weighted binning F1 is **provisional**; all audited bin metrics await review |
 | Pre-specified scoring decisions and hypotheses H1 to H7 | ✔ | n/a | ✘ | Locked in the repository; **not externally registered** |
-| Panels | ✔ | Public regression | ✘ | See 7.1 |
+| Panels | ✔ | Public regression (7 panels) | ✘ | See 7.1 |
 | Submission contract, intake, rescoring | ✔ | Tests and fixtures | ✘ | [submissions repository](https://github.com/ubeffiong/plasbench-submissions) set up; no submissions yet |
 | Blind holdout | Audit tool only | ✘ | ✘ | Not operational |
 | External users | n/a | ✘ | ✘ | External pilot not started |
 | Metagenomic track | ✔ | Limited | ✘ | Experimental |
 
-**Open before any scientific claim** ([review status](https://github.com/ubeffiong/plasbench/blob/main/docs/REVIEW_STATUS.md)): external registration; real-run records, version pins and environment locks so the release gate passes; an independent-truth cohort with five or more tools and negative controls; an archive with a DOI rebuilt by an outsider; an external pilot; curated AMR truth; a co-maintainer and domain curator.
+**Progress on the conditions** ([record](https://github.com/ubeffiong/plasbench/blob/main/docs/FEATURE_FREEZE.md)): the repeat-scoring decision is recorded and met. Prepared but not met: release-gate records to review, environment locks (to be used by the real-tool checks), the [registration plan](https://github.com/ubeffiong/plasbench/blob/main/docs/REGISTRATION_PLAN.md), the [cohort run](https://github.com/ubeffiong/plasbench/blob/main/docs/COHORT_RUN.md) and the [outside rebuild](https://github.com/ubeffiong/plasbench/blob/main/docs/OUTSIDE_REBUILD.md). Also open: an external pilot, curated AMR truth, a co-maintainer and domain curator.
 
 **Under way:** a larger external evaluation (about 2,000 isolates) run separately from the repository. This document anticipates nothing from it. Because it began before registration, it is not confirmatory for any choice made after its data were seen.
 
@@ -225,6 +225,10 @@ The "OPBI-" names are **programme labels over versioned releases**, not new copi
 | `teixeira2025-detection` | Classification | 5 / 250 | Availability-selected subset, not representative |
 | `teixeira2025-reconstruction` | Sequence reassembly | 5 / 250 | Same five isolates |
 | `plaseval-ecoli53-binning` | Binning | 53 / 53 | One species |
+| `opbi-independent-classification` | Classification | 140 / 140 | Truth independent of the reads; three species |
+| `opbi-independent-binning` | Binning | 140 / 140 | Same isolates |
+| `opbi-independent-reassembly` | Sequence reassembly | 140 / 140 | Same isolates |
+| `opbi-negative-controls` | Classification | 136 / 136 | Plasmid-free controls |
 
 Row counts are not counts of eligible or independent samples. `plasbench cohorts info NAME` gives the evidence for each.
 </details>
@@ -491,7 +495,7 @@ A host is **not yet agreed**. The project lead's professional context is the Ins
 - a public contact or a citation;
 - no file over 50 MiB, and no programs, scripts or containers.
 
-Without a GitHub account, send a zip or Zenodo version DOI to the curator with written permission to publish. Accepted means complete and traceable, not correct or ranked. Public panels cover short reads only, and two of the three have five isolates each.
+Without a GitHub account, send a zip or Zenodo version DOI to the curator with written permission to publish. Accepted means complete and traceable, not correct or ranked. Public panels cover short reads only. Two older panels have five isolates each. After a run, `plasbench submission offer` (or **Submit…** in the window) shows what fits and how to send it; nothing is sent without your confirmation.
 
 **Other roles** (proposed criteria):
 

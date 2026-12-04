@@ -8,14 +8,14 @@ met. **Open** needs work or people that code cannot replace.
 
 | Item | Status | What exists | What is still needed | Who |
 |---|---|---|---|---|
-| P0.1 Score multi-mapping bases; report bounds | Done | `repeat_resolution.py`; `*_resolved_lower`, `_upper`, `_strict` columns; simulated truth | Decide whether a resolved value becomes the headline | Owner |
-| P0.2 Unscored sequence must affect the headline or require strict agreement | Done (strict agreement) | Leaderboard `leader_confirmed_strict`; the claim `leader_separated` requires it; leaderboard note | The endpoint itself is unchanged by choice | Owner |
+| P0.1 Score multi-mapping bases; report bounds | Done | `repeat_resolution.py`; `*_resolved_lower`, `_upper`, `_strict` columns; simulated truth; [decision of 4 December 2026](decisions/2026-12-04-repeat-scoring.md): the headline is unchanged | | |
+| P0.2 Unscored sequence must affect the headline or require strict agreement | Done (strict agreement) | A leader also has to be separated by the paired test under strict scoring | | |
 | P0.3 Validate headline metrics on simulated truth | Done | `test_simulated_truth.py`; published table `validation/simulated_truth.tsv` | Add inversions and depth variation | Maintainer |
-| P0.4 Per-organism configuration; database records | Done | RFPlasmid model per organism; MOB-suite record and date corrected; consistency test; configuration provenance table | Tool authors' review; developer relationships declared | Owner, tool authors |
-| P0.5 Re-freeze and register externally | Open | Steps and decisions in `PROTOCOL_REGISTRATION.md`; proposed hypotheses | Decisions, then public registration | Owner |
-| P0.6 Real-run records, pins, locks; pass the gate | Partly | Four database checksums pinned; accuracy floors on real-tool checks; releases run the gate and the test suite | Real-run records (run the workflow, review, commit); locks for secondary environments. **The gate still blocks** | Owner |
-| P0.7 Independent-truth cohort with 5 or more tools and negative controls | Open | Cohorts and batching exist | Compute; an external evaluation of about 2,000 isolates is separate and under way | Owner, evaluator |
-| P0.8 Archive and one-command rebuild | Partly | `archive-run create`, `verify`, `rebuild` | A real archive with a DOI, rebuilt by an outsider | Owner, outsider |
+| P0.4 Per-organism configuration; database records | Done | RFPlasmid model per organism; MOB-suite record and date corrected; consistency test; developer relationships declared | Tool authors' review | Tool authors |
+| P0.5 Re-freeze and register externally | Partly | [Registration plan](REGISTRATION_PLAN.md), cohort verification lock, bundle with no blocker | The trial run, then the deposit on OSF and Zenodo | Owner |
+| P0.6 Real-run records, pins, locks; pass the gate | Partly | `plasbench benchmark gate` passes without a waiver (plasmidSPAdes is a smoke test only); the five registered tools and the geNomad database are locked | Review and commit the 4 December records; run the real-tool checks inside the locks | Owner |
+| P0.7 Independent-truth cohort with 5 or more tools and negative controls | Partly | [Run instructions](COHORT_RUN.md), panels, 140 isolates and 136 negative controls | The run itself, after registration; an external evaluation of about 2,000 isolates is separate and under way | Whoever runs it |
+| P0.8 Archive and one-command rebuild | Partly | `archive-run create`, `verify`, `rebuild`; [instructions for an outside rebuild](OUTSIDE_REBUILD.md) | A real archive with a DOI, rebuilt by an outsider | Owner, outsider |
 | P0.9 Correct documentation contradictions | Done | Three conflicts fixed; `test_review_documentation.py` | | |
 
 ## P1 to P3
@@ -90,7 +90,7 @@ as a whole after these changes.
 | 9 | Strict versus permissive endpoint | Open | Strict value beside every score; leader needs strict agreement | A cohort result, then a registered rule |
 | 10 | PlasEval equivalence | Open | Own implementation | Permission to run the original |
 | 11 | Truth quality fields | Done | Base QV, long-read depth, who validated it; the review was wrong that circularity evidence, read support, structural integrity and independent validation were missing (they were recorded per isolate) | Per-replicon circularity evidence is not recorded |
-| 12 | Lock secondary environments | Open | Main lock and image digest | A conda solver and network; not available where this was written |
+| 12 | Lock secondary environments | Partly | Locks for MOB-suite, geNomad and gplas2 (linux-64) | The other optional tools |  |
 | 13 | Filter sweeps for the binning headline | Done | `headline:<setting>` rows | Real data |
 | 14 | Decision page | Done | `benchmark.decision.md/.tsv` | A new user's timing |
 | 15 | Pilot | Open | `EXTERNAL_PILOT.md` | 3 to 5 people |
