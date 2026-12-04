@@ -45,8 +45,9 @@ evaluation of about 2,000 isolates with PlasBench. Paganini is also first author
 tools. Therefore:
 
 * the evaluation is described as **external, expert-led**, with this declaration, not as independent;
-* for PlasmidEC and gplas2, including comparisons against them, someone with no stake in any compared tool assesses the results before a claim is made
-  (that person is not yet named);
+* the **IHVN Bioinformatics Team**, which ran cohort 1, makes its own assessment of PlasmidEC and gplas2, including comparisons against them, and does not
+  depend on Paganini's assessment. No claim about those tools is made without it. Each assessor first declares any interest in a compared tool. The team
+  belongs to the project lead's institution, so this is independent of the tools' authors and not an assessment from outside the project;
 * Paganini's knowledge of those two tools counts as tool-author review of their configuration only once it is recorded as such;
 * the evaluation keeps the software commit it started with.
 
