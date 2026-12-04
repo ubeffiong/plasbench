@@ -26,6 +26,8 @@ ROWS = [["1", "good<tool>", "no", "0.90", "0.85", "0.94", "f1", "10", "0", "True
 TODAY = datetime.date(2027, 6, 1)
 ALL_MET = [("a", True), ("b", True)]
 IDS = {"s1", "s2"}
+RENDER = board.render
+board.render = lambda root, items, ids, today, allowed=frozenset(IDS): RENDER(root, items, ids, today, allowed)
 
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -108,7 +110,8 @@ with tempfile.TemporaryDirectory() as tmp:
     (sub / "submission.json").write_text(json.dumps({"submission_id": "s1", "tool": {"version": "1", "source": "release:v1"}, "results": results, "license": "CC0-1.0"}), encoding="utf-8")
     rows = [{"tool_id": "sampletool", "tool_version": "1", "panel_id": "opbi-independent-classification", "panel_release": "1.0.0", "folder": "submissions/opbi-independent-classification/1.0.0/s1",
              "added": "2027-01-01", "submission_id": "s1"}]
-    names = dashboards.build(ROOT, Path(tmp) / "subs", rows, [("a", False)], Path(tmp) / "site")
+    check("without the submitter's consent there is no tool page", dashboards.build(ROOT, Path(tmp) / "subs", rows, [("a", False)], Path(tmp) / "none") == {})
+    names = dashboards.build(ROOT, Path(tmp) / "subs", rows, [("a", False)], Path(tmp) / "site", allowed={"s1"})
     page = (Path(tmp) / "site" / "tools" / names["sampletool"]).read_text(encoding="utf-8")
     check("a tool page shows coverage, reasons, species, run time and provenance", all(x in page for x in ("Every isolate", "Why isolates have no result", "Completion by species", "Run time per isolate", "Immutable source")), page[:200])
     check("a submitter's text is escaped on the tool page", "<b>out of memory" not in page and "&lt;b&gt;out of memory" in page)
@@ -129,6 +132,55 @@ positions = [{"sample": "i1", "tool": "a", "plasmid": "p</script>", "length": "1
 drawn = visuals.maps(positions, species, "a")
 check("the maps carry the positions, ignore impossible ones, and cannot break out of their script", "[[0, 400], [600, 900]]" in drawn and "p</script>" not in drawn and '"bad"' not in drawn, drawn[:300])
 check("no positions, no map", visuals.maps([], species) == "")
+
+import explorer  # noqa: E402
+sys.path.insert(0, str(ROOT / "python"))
+import opbi_consent  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    (root / "docs" / "leaderboard").mkdir(parents=True)
+
+    def consent(*rows):
+        (root / "docs" / "leaderboard" / "consents.tsv").write_text(chr(9).join(opbi_consent.COLUMNS) + chr(10) + "".join(chr(9).join(r) + chr(10) for r in rows), encoding="utf-8")
+
+    check("no record means no consent", opbi_consent.may_display(root) == set())
+    yes = ("s1", "yes", "no", "A Person", "2027-01-01", "https://example.org/pr/1")
+    consent(yes)
+    check("a recorded agreement counts", opbi_consent.may_display(root) == {"s1"})
+    consent(yes, ("s1", "no", "no", "", "", ""))
+    check("a later row withdraws it", opbi_consent.may_display(root) == set())
+    consent(("s1", "yes", "no", "", "2027-01-01", ""))
+    try:
+        opbi_consent.may_display(root)
+    except opbi_consent.ConsentError:
+        check("a consent without who and where stops the build", True)
+    else:
+        check("a consent without who and where stops the build", False)
+    signoff_root = root / "docs" / "leaderboard"
+    (signoff_root / "signoffs.tsv").write_text(chr(9).join(board.SIGNOFF_COLUMNS) + chr(10), encoding="utf-8")
+    (signoff_root / "p").mkdir()
+    (signoff_root / "p" / "leaderboard.tsv").write_bytes(b"tool")
+    (signoff_root / "p" / "meta.json").write_text(json.dumps({"panel_id": "p", "title": "P", "panel_samples": 0, "leaderboard_sha256": hashlib.sha256(b"tool").hexdigest(), "submissions": [{"id": "s9"}]}), encoding="utf-8")
+    text = RENDER(root, [("a", True)], {"s9"}, TODAY, set())[0]
+    check("a board holding a submission without consent is hidden", "has not consented" in text, text[:300])
+
+payload = explorer.data([{"sample": "i1", "tool": "a", "plasmid": "p</script>", "length": "1000", "intervals": "0-960"},
+                         {"sample": "i1", "tool": "b", "plasmid": "p</script>", "length": "1000", "intervals": ""}], {"i1": "Escherichia coli"})
+html_page = explorer.page("Panel", payload, "")
+check("the explorer holds the three levels and cannot be broken out of", payload["plasmids"][0]["share"] == {"a": 0.96, "b": 0.0} and "By species" in html_page
+      and "One isolate, plasmid by plasmid" in html_page and "p</script>" not in html_page)
+if len(sys.argv) > 2:
+    import random
+    rng, rows = random.Random(5), []
+    species = {f"iso{i}": ("Escherichia coli", "Klebsiella pneumoniae", "Salmonella enterica")[i % 3] for i in range(60)}
+    for sample in species:
+        for k in range(rng.randint(1, 4)):
+            length = int(10 ** rng.uniform(3.2, 5.4))
+            for tool, share in (("tool_a", .8), ("tool_b", .55)):
+                end = int(length * min(1, max(0, rng.gauss(share, .3))))
+                rows.append({"sample": sample, "tool": tool, "plasmid": f"sample_p{k}", "length": str(length), "intervals": f"0-{end}" if end else ""})
+    Path(sys.argv[2]).write_text(explorer.page("SAMPLE ONLY, invented numbers", explorer.data(rows, species), dashboards.CSS), encoding="utf-8")
 
 if failures:
     print("FAILED: " + ", ".join(failures))

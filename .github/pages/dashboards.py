@@ -174,7 +174,7 @@ def performance(root, tool, panel_id, species, open_panels):
     return "".join(out) or "<p>No per-isolate scores were saved with this board.</p>"
 
 
-def published_panels(root, items, accepted_ids, today=None):
+def published_panels(root, items, accepted_ids, today=None, allowed=frozenset()):
     """Panel ids whose board passes every gate."""
     found = set()
     if sum(done for _t, done in items) < len(items):
@@ -182,15 +182,16 @@ def published_panels(root, items, accepted_ids, today=None):
     import datetime
     rows = board.signoffs(root)
     for meta, table, problem in board.boards(root):
-        if not problem and not [s for s in meta["submissions"] if s["id"] not in accepted_ids]:
+        if not problem and not [s for s in meta["submissions"] if s["id"] not in accepted_ids or s["id"] not in allowed]:
             if board.signed(meta["panel_id"], meta["leaderboard_sha256"], rows, today or datetime.date.today())[0]:
                 found.add(meta["panel_id"])
     return found
 
 
-def build(root, checkout, rows, items, site, today=None):
+def build(root, checkout, rows, items, site, today=None, allowed=frozenset()):
     """Write tools/<tool>.html for every tool with an accepted submission; returns {tool: file name}."""
-    open_panels = published_panels(root, items, {r["submission_id"] for r in rows}, today)
+    open_panels = published_panels(root, items, {r["submission_id"] for r in rows}, today, allowed)
+    rows = [r for r in rows if r["submission_id"] in allowed]      # no page for a submitter who has not agreed to it
     by_tool = {}
     for row in rows:
         if SAFE.fullmatch(row["tool_id"]):

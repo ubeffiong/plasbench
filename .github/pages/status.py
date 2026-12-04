@@ -204,18 +204,33 @@ def landing(root, template, checkout, repository, issues=(), today=None, site=No
     frozen = freeze_in_force(root)
     rows, left_out = submissions(root, checkout)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(0, str(Path(root) / "python"))
     import board
+    import dashboards
+    import explorer
+    import opbi_consent
     import reviews
     try:
-        leaderboard, waiting = board.render(root, items, {r["submission_id"] for r in rows}, today)
+        allowed = opbi_consent.may_display(root)
+    except opbi_consent.ConsentError as exc:
+        raise StatusError(str(exc)) from exc
+    links = {}
+    if site is not None:
+        accepted = {r["submission_id"] for r in rows}
+        try:
+            open_ids = dashboards.published_panels(root, items, accepted, today, allowed)
+            links = explorer.build(root, [m for m, _r, _p in board.boards(root) if m["panel_id"] in open_ids], lambda r, m: board.panel_species(r, m)[0], site, dashboards.CSS)
+        except (OSError, ValueError, KeyError, board.BoardError) as exc:
+            raise StatusError(f"the plasmid explorer could not be built: {exc}") from exc
+    try:
+        leaderboard, waiting = board.render(root, items, {r["submission_id"] for r in rows}, today, allowed, links)
     except (board.BoardError, OSError, ValueError, KeyError) as exc:
         raise StatusError(f"the leaderboard could not be read: {exc}") from exc
     landing.needs_review = waiting
     pages = {}
     if site is not None:
-        import dashboards
         try:
-            pages = dashboards.build(root, checkout, rows, items, site, today)
+            pages = dashboards.build(root, checkout, rows, items, site, today, allowed)
         except (OSError, ValueError, KeyError, board.BoardError) as exc:
             raise StatusError(f"the tool pages could not be built: {exc}") from exc
     return fill(template, {

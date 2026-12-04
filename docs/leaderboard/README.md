@@ -24,3 +24,18 @@ board passes every gate. New bundles carry a small `run_metrics.tsv` per complet
 
 A published board also shows a **matrix by species** (measures against species, one colour per tool) and, on tool pages, **plasmid maps**: each reference
 plasmid as a circle with one ring per tool for the positions it recovered, taken from the alignment the scorer used. Both pass the same gates as the board.
+
+## Consent comes first
+
+Publishing a submission is not consent to chart, rank or write about it. The submitter agrees separately (the submission pull request asks), and the
+curator records it in [`consents.tsv`](consents.tsv) with the link where they said so. Without `display = yes` a submission has no tool page, is not
+re-scored and cannot appear on a board or in the plasmid explorer. A later row withdraws consent, and the board hides itself until recomputed without
+that submission. `publication = yes` only means they may be contacted: authorship and wording are agreed then.
+
+OPBI cannot stop others from reusing what a submitter has published under CC0 or CC BY; the notices say so before anyone submits.
+
+## Plasmid explorer
+
+A published panel has an explorer (`plasmids/<panel>.html`): by species (fully, partly or not recovered; recovery against length; every plasmid), then one
+isolate, then one plasmid's circular map. Plasmids are never overlaid: they do not share coordinates.
+

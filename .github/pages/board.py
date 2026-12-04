@@ -157,7 +157,7 @@ def panel_species(root, meta):
     return species, list(species)
 
 
-def render(root, items, accepted_ids, today=None):
+def render(root, items, accepted_ids, today=None, allowed=frozenset(), links=None):
     """(html of the box, [panels whose computed table still needs a sign-off]). items: the conditions [(text, met)]."""
     today = today or datetime.date.today()
     met = sum(done for _text, done in items)
@@ -171,6 +171,8 @@ def render(root, items, accepted_ids, today=None):
         withdrawn = [s["id"] for s in meta["submissions"] if s["id"] not in accepted_ids]
         if not reason and withdrawn:
             reason = "a submission in this table was withdrawn: compute it again"
+        if not reason and [s["id"] for s in meta["submissions"] if s["id"] not in allowed]:
+            reason = "a submitter in this table has not consented to display, or has withdrawn consent: compute it again"
         if not reason:
             ok, reason = signed(meta["panel_id"], meta["leaderboard_sha256"], rows_signed, today)
             if not ok and "no sign-off" in reason:
@@ -180,7 +182,10 @@ def render(root, items, accepted_ids, today=None):
         else:
             folder = Path(root) / "docs" / "leaderboard" / meta["panel_id"]
             species, samples = panel_species(root, meta)
-            published.append(board_html(meta, rows, visuals.matrix(meta["task"], visuals.read_tsv(folder / "per_isolate.tsv"), species, samples)))
+            detail = visuals.matrix(meta["task"], visuals.read_tsv(folder / "per_isolate.tsv"), species, samples)
+            if meta["panel_id"] in (links or {}):
+                detail += f'<p><a class="btn" href="{links[meta["panel_id"]]}">Explore plasmids by species, isolate and plasmid</a></p>'
+            published.append(board_html(meta, rows, detail))
     if published:
         text = "".join(published) + "<p>Public data: reproducible comparisons, not blind or independent performance claims.</p>"
         return text, needs_review

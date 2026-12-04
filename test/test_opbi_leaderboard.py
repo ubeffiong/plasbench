@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("the columns the board reads exist", {"rank", "is_baseline", "ranking_ci_low", "ranking_ci_high", "significant_vs_runner_up", "leader_confirmed_strict",
                                                  "strict_significant_vs_runner_up"} <= set(got["platon"]), sorted(got["platon"])[:10])
     try:
-        lb.build(work, work, work / "out")
+        lb.build(work, work, work / "out", allowed=set())
     except (lb.LeaderboardError, ValueError, OSError):
         check("a folder that is not a submissions repository is refused", True)
     else:

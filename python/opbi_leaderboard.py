@@ -27,6 +27,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import opbi_consent  # noqa: E402
 import score_plasmids  # noqa: E402
 import sync_submissions  # noqa: E402
 from benchmark_panels import ROOT, read_tsv  # noqa: E402
@@ -135,9 +136,11 @@ def aggregate(work, sheet, extra):
     return table
 
 
-def build(submissions, data_dir, out_dir, scorer=score_with_plasbench, root=ROOT, provenance=None):
+def build(submissions, data_dir, out_dir, scorer=score_with_plasbench, root=ROOT, provenance=None, allowed=None):
     """Write one leaderboard folder per panel that has accepted submissions; returns {panel_id: meta}."""
     rows, _skipped = sync_submissions.collect(submissions)
+    allowed = opbi_consent.may_display(root) if allowed is None else allowed
+    rows = [r for r in rows if r["submission_id"] in allowed]      # published is not consented: docs/leaderboard/consents.tsv
     done = {}
     for panel_id, (manifest, panel, samples) in sorted(panels(root).items()):
         used, unused = choose(rows, panel_id, panel["release"])
@@ -196,11 +199,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         done = build(args.submissions, args.data_dir.resolve(), args.out)
-    except (LeaderboardError, OSError, ValueError, KeyError) as exc:
+    except (LeaderboardError, opbi_consent.ConsentError, OSError, ValueError, KeyError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     if not done:
-        print("No accepted submission on an OPBI panel yet: nothing to compute.")
+        print("No accepted submission with consent to display on an OPBI panel: nothing to compute (docs/leaderboard/consents.tsv).")
     for panel_id, meta in done.items():
         print(f"{panel_id}: {len(meta['submissions'])} tool(s) re-scored on {meta['panel_samples']} isolates; sha256 {meta['leaderboard_sha256']}")
     return 0
