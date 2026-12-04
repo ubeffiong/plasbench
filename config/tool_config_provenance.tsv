@@ -7,8 +7,8 @@ tool	configuration	species_scope	known_limit_of_this_setup	developer_relationshi
 mob_recon	tool defaults; managed MOB-suite database	all organisms	registry and checksum tables name different database records	not_declared	no
 platon	tool defaults; managed Platon database	all organisms		not_declared	no
 plasmidspades	tool defaults on the trimmed reads; threads and memory set	all organisms	each contig is its own bin	not_declared	no
-gplas2_mob	seeded by this run's MOB-recon output; minimum contig 1000	all organisms	differs from setups that seed gplas2 with a classifier ensemble; not independent of mob_recon	not_declared	no
-gplas2_external	labels supplied by the user	depends on the labels	scores the classifier and the binner together	not_declared	no
+gplas2_mob	seeded by this run's MOB-recon output; minimum contig 1000	all organisms	differs from setups that seed gplas2 with a classifier ensemble; not independent of mob_recon	declared 2026-12-04: PlasBench collaborates with Julian Paganini (Utrecht University), first author of this tool, who is running an evaluation of about 2000 isolates with PlasBench	no
+gplas2_external	labels supplied by the user	depends on the labels	scores the classifier and the binner together	declared 2026-12-04: PlasBench collaborates with Julian Paganini (Utrecht University), first author of this tool, who is running an evaluation of about 2000 isolates with PlasBench	no
 flye_mob_recon	PlasBench pipeline: Flye then MOB-recon	all organisms	assembler and binner effects are confounded	not_declared	no
 plassembler	chromosome length 1000000	all organisms	no real-binary run recorded	not_declared	no
 hybracter_long	chromosome length 1000000	all organisms		not_declared	no
@@ -23,4 +23,4 @@ plascope	database chosen from the isolate's organism; others skipped with the re
 plasgraph2	shipped pretrained model	all organisms		not_declared	no
 plsmd	PLSDB index supplied by the user	all organisms	reference-guided: database containment must be assessed	not_declared	no
 plasbin_flow	the tool's own output is imported	depends on the supplied scores	PlasBench does not control its parameters	not_declared	no
-plasmidec	species model chosen from the organism; minimum length 1000	eight species	ensemble of RFPlasmid, PlaScope and Platon, so not independent of them	not_declared	no
+plasmidec	species model chosen from the organism; minimum length 1000	eight species	ensemble of RFPlasmid, PlaScope and Platon, so not independent of them	declared 2026-12-04: PlasBench collaborates with Julian Paganini (Utrecht University), first author of this tool, who is running an evaluation of about 2000 isolates with PlasBench	no

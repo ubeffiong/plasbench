@@ -26,6 +26,7 @@ from tool_capabilities import read_capabilities
 from recommendation_model import (DEFAULT_DECISION_PROFILE, DECISION_PROFILES, attach_assembly_stats,
                                   decision_score, load_assembly_stats, load_model)
 from plasbench_common import merge_intervals as _merge_intervals, interval_overlap_bp as interval_overlap  # noqa: E402
+import strict_agreement
 
 
 NUMERIC = ("precision", "recall", "f1", "plasmid_recall", "bin_f1", "unmapped_pred_bp",
@@ -283,6 +284,8 @@ def leader_confirmations(leaderboard_path):
     states = {}
     for row in read_tsv(leaderboard_path):
         state = (row.get("leader_confirmed_strict") or "").strip()
+        if state == strict_agreement.CONFIRMED:
+            state = strict_agreement.effective_state(row)
         if state:
             previous = states.get(row.get("tool"))
             if previous is None or previous == "yes":

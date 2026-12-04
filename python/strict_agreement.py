@@ -15,6 +15,9 @@ charged for unaligned sequence) it is still shown as the strict rank, but the le
 confirmed: the weak form does not resolve repeats and so can disagree with the resolved one. A leader that shares the top
 strict score with another tool is `unconfirmed (tie)`, because the alphabetical tie-break is not evidence.
 
+Leading under strict scoring is not enough either (decision of 4 December 2026, docs/decisions/2026-12-04-repeat-scoring.md): the leader must also be separated from
+the runner-up by the registered paired test on the strict endpoint. Until then it is described, never named as best.
+
 Leaderboard columns added: strict_metric, strict_score, strict_rank, leader_confirmed_strict (on the leader's row:
 yes, no, weak_strict, unconfirmed (tie) or not_assessed), strict_significant_vs_runner_up (the registered paired test, run on the
 strict endpoint, for the strict leader) and strict_note. No registered score, rank or interval changes. A leader that is not confirmed must not be named
@@ -31,6 +34,7 @@ from rank_sensitivity import strict_f1
 
 COLUMNS = ["strict_metric", "strict_score", "strict_rank", "leader_confirmed_strict", "strict_significant_vs_runner_up", "strict_note"]
 CONFIRMED, NOT_CONFIRMED, WEAK, TIE, NOT_ASSESSED = "yes", "no", "weak_strict", "unconfirmed (tie)", "not_assessed"
+NOT_SEPARATED, NOT_TESTED = "not separated", "strict test not run"     # first under strict scoring, but the strict paired test does not (or cannot) separate it
 TIE_TOLERANCE = 1e-9
 NO_STRICT_NOTE = {"sample_cprr": "not assessable: isolate-level CPRR counts a plasmid as recovered by a rule on aligned bases and has no "
                                   "strict form that charges unaligned sequence"}
@@ -41,14 +45,30 @@ def confirmation_state(row):
     return (row.get("leader_confirmed_strict") or "").strip().lower() or NOT_ASSESSED
 
 
+def strict_separation(row):
+    """yes, no or not_assessed: the registered paired test on the strict endpoint, for the strict leader's row."""
+    value = str(row.get("strict_significant_vs_runner_up") if row.get("strict_significant_vs_runner_up") is not None else "").strip().lower()
+    return "yes" if value in ("true", "yes", "1") else "no" if value in ("false", "no", "0") else NOT_ASSESSED
+
+
+def effective_state(row):
+    """What may be claimed: CONFIRMED only when the leader is also separated from the runner-up under strict scoring."""
+    state = confirmation_state(row)
+    if state != CONFIRMED:
+        return state
+    return {"yes": CONFIRMED, "no": NOT_SEPARATED}.get(strict_separation(row), NOT_TESTED)
+
+
 def is_confirmed(row):
-    return confirmation_state(row) == CONFIRMED
+    return effective_state(row) == CONFIRMED
 
 
 def confirmation_text(row):
     """One clause saying why a leader must not be called best, or '' when it is confirmed."""
-    state = confirmation_state(row)
+    state = effective_state(row)
     return {CONFIRMED: "",
+            NOT_SEPARATED: "it leads under strict scoring but is not separated from the runner-up there by the paired test",
+            NOT_TESTED: "the paired test could not be run under strict scoring",
             NOT_CONFIRMED: "it does not lead under strict scoring (sequence the endpoint ignores is charged)",
             WEAK: "only the weak strict form was available (repeats unresolved), so strict confirmation is incomplete",
             TIE: "it ties another tool under strict scoring",
@@ -144,15 +164,18 @@ def annotate(per_track, scores_path, failed, design, plasmid_samples, compare=No
             NOT_CONFIRMED: f"strict leader is {strict_contenders[0]['tool']}",
             TIE: "tied at the top under strict scoring: " + ", ".join(sorted(tied)),
             WEAK: f"only the weak strict form ({name}) is available; the resolved strict metric is missing"}[state]
-        if compare is not None and ranked:
+        if compare is not None and strict_contenders:
             comparisons = compare(strict, group_failed, clusters, metric, design, plasmid_samples=plasmid_samples)
-            first = ranked[0]
+            first = strict_contenders[0]      # the strict leader among real tools: a baseline is not a contender
             first["strict_significant_vs_runner_up"] = NOT_ASSESSED
-            if len(ranked) > 1:
-                pair = next((c for c in comparisons if {c["tool_a"], c["tool_b"]} == {first["tool"], ranked[1]["tool"]}), None)
+            if len(strict_contenders) > 1:
+                pair = next((c for c in comparisons if {c["tool_a"], c["tool_b"]} == {first["tool"], strict_contenders[1]["tool"]}), None)
                 if pair is not None and pair.get("permutation_p_value_holm") is not None:
                     first["strict_significant_vs_runner_up"] = pair["permutation_p_value_holm"] < 0.05
-        if state == NOT_CONFIRMED:
+        if state == CONFIRMED and not is_confirmed(leader):
+            notes.append(f"{track} / {task}: the leader ({leader['tool']}) also leads under strict scoring, but {confirmation_text(leader)}. "
+                         "Do not name a best tool for this group.")
+        elif state == NOT_CONFIRMED:
             notes.append(f"{track} / {task}: the leader on the registered endpoint ({leader['tool']}) is NOT the leader under strict scoring "
                          f"({name}: {strict_contenders[0]['tool']}). Do not name a best tool for this group.")
         elif state == TIE:

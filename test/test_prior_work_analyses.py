@@ -222,12 +222,13 @@ def test_evidence_status():
         check("a readable summary is written", "What this run's evidence supports" in
               (results / "benchmark.evidence_status.md").read_text(encoding="utf-8"))
         # A separated leader that strict scoring does not confirm is not claimed; a confirmed one is.
-        for confirmed, expected in (("no", "no"), ("yes", "yes")):
-            board[0].update(significant_vs_runner_up="True", leader_confirmed_strict=confirmed)
+        # first under strict scoring is not enough: the strict paired test must separate the leader too (docs/decisions/2026-12-04-repeat-scoring.md)
+        for confirmed, strict, expected in (("no", "True", "no"), ("yes", "True", "yes"), ("yes", "False", "no"), ("yes", "not_assessed", "not_assessable"), ("yes", "", "not_assessable")):
+            board[0].update(significant_vs_runner_up="True", leader_confirmed_strict=confirmed, strict_significant_vs_runner_up=strict)
             table(results / "benchmark.leaderboard.tsv", list(board[0]), board)
             run("evidence_status.py", "--results-dir", results, "--data-dir", data)
             claims = {(c["claim"], c["scope"]): c for c in read(results / "benchmark.evidence_status.tsv")}
-            check(f"leader separated, strict confirmation {confirmed}: claim {expected}", claims[("leader_separated", scope)]["supported"] == expected,
+            check(f"leader separated, strict confirmation {confirmed}, strict test {strict or 'blank'}: claim {expected}", claims[("leader_separated", scope)]["supported"] == expected,
                   claims[("leader_separated", scope)])
 
 

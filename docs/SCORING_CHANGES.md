@@ -13,6 +13,15 @@ the software. Results are comparable only within one major version.
 | Reconstruction precision is blank when nothing was predicted | `bin_precision` | Re-score |
 | A plasmid truth row with an empty `truth_bin_id` is refused (it could score F1 1.0) | any result built on such a table | Fix the truth table and re-score |
 
+## Naming a leader (4 December 2026); `SCORING_VERSION` stays 2.0
+
+No score, rank or interval changes. Decision: [docs/decisions/2026-12-04-repeat-scoring.md](decisions/2026-12-04-repeat-scoring.md).
+
+| Change | Values affected | Action for earlier results |
+|---|---|---|
+| A leader is claimed only when the paired test on the strict endpoint also separates it from the runner-up | Claim `leader_separated`, report and selection wording. A leader named before may no longer be | Re-run stage 6 |
+| The strict paired test compares the two best real tools, never a baseline | `strict_significant_vs_runner_up` when a baseline ranked in the first two under strict scoring | Re-run stage 6 |
+
 ## 2.0 (1 December 2026)
 
 | Change | Registered values affected | Action for earlier results |
