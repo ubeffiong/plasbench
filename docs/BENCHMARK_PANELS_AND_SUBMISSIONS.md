@@ -102,6 +102,9 @@ The **Submit results** page of the setup window (`plasbench ui`) does the same s
 
    For binning panels the main output is `pred_<tool>.bins.tsv`; otherwise it is `pred_<tool>.plasmid.fasta`. A tool you added yourself also needs `--output-unit`. Databases are not filled in for you, because a run records no content checksum for them: add `--database ID=version=SHA256`.
 
+   Each completed sample also carries `run_metrics.tsv` (role `run_metrics`): run time, peak memory, and the number and total length of predicted records.
+   Numbers only. The website shows them on the tool's page; hardware differs between submitters, so they are not comparable.
+
 2. **Package** it as a zip, if you want to send it by hand. Only an accepted bundle is packaged, and nothing is sent.
 
    ```text
