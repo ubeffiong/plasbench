@@ -27,7 +27,7 @@ evaluation.
 
 ## Exit conditions
 
-- [ ] The headline treatment of repeats and filtered sequence is decided and recorded
+- [x] The headline treatment of repeats and filtered sequence is decided and recorded ([4 December 2026](decisions/2026-12-04-repeat-scoring.md))
 - [ ] The release gate passes for the core tools without a waiver
 - [ ] Every environment used for the core tools is locked and database checksums are pinned
 - [ ] The protocol is registered externally
