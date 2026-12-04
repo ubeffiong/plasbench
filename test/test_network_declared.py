@@ -38,6 +38,7 @@ GUARDS = ("require_internet", "net_require", "net_explain", "netcheck", "PLASBEN
 
 # file -> why a network-looking word there is not an unguarded network call.
 ALLOWED = {
+    "python/submission_offer.py": "asks plasbench.ghsignin which account `gh auth status` reports (the window's own sign-in check) to pick the route; offline it answers not signed in; no run data is sent",
     "install.sh": "delegates every download to guarded scripts (env/bootstrap_conda.sh, env/setup_conda.sh, plasbench install-tools); its pip install is a local --no-deps install of this checkout",
     "python/make_submissions_repo.py": "prints the `gh repo create` command for the curator to run; it makes no request",
     "plasbench/roots.py": "builds the local `pip install --no-deps <this folder>` command (cli.py's upgrade repair runs it) and prints it as advice; no download",

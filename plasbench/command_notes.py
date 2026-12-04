@@ -156,6 +156,7 @@ NOTES = {
     "panels draft": ("plasbench panels draft panel.json v2", "Start from a released manifest.", "panels lock"),
     "panels lock": ("plasbench panels lock panel.json", "A released lock is written once only.", "panels validate"),
     "submission": ("plasbench submission list", "See docs/SUBMISSION_TROUBLESHOOTING.md.", "submission create"),
+    "submission offer": ("plasbench submission offer --results-dir results", "It only reads: a run that fits no panel is told so, and nothing is sent.", "submission create"),
     "submission create": ("plasbench submission create --panel panel.json --help", "The run must cover the panel's isolates.", "submission validate"),
     "submission validate": ("plasbench submission validate bundle/manifest.json --panel panel.json", "Each code is explained in docs/SUBMISSION_TROUBLESHOOTING.md.", "submission package"),
     "submission package": ("plasbench submission package bundle/manifest.json --panel panel.json", "Validate first.", "submission submit"),

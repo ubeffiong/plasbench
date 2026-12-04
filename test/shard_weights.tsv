@@ -602,3 +602,4 @@ test_metagenomic_hardening.py	30
 test_metagenomic_truth_and_adapters.py	4
 test_metagenomic_workflow.py	300
 test_metagenomic_validation.py	20
+test_submission_offer.py	5.0

@@ -42,3 +42,5 @@ Add a dated line here naming who approved it and why.
   inputs gave wrong scores, and it had no statistics, no plasmid-positive truth and no workflow. The exception covers new metrics, tool integrations, command line,
   window and assistant changes **for the metagenomic track**. It does not cover the isolate track: isolate scores, ranks and `scores.tsv` do not change, and the
   track stays labelled experimental until its own evidence exists.
+* **2026-12-04 — inviting submissions — approved by UbEffiong.** Every completed run may be offered for submission, in the window and on the command
+  line (`plasbench submission offer`), with a data protection notice. It changes no score, rank or run, and nothing is sent without confirmation.

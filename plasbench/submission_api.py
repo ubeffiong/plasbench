@@ -77,6 +77,13 @@ def get(root: Path, route: str, query: dict) -> dict:
         return options(root)
     if what == "run":
         return run_tools(root, query.get("results", ""))
+    if what == "offer":                   # reads the run and the panels, and who is signed in to GitHub; sends nothing
+        _modules()
+        import submission_offer
+        results = str(query.get("results", "")).strip()
+        if not results:
+            return dict(submission_offer.notice(), matches=[], reason="", route=submission_offer.route(submission_offer.github_account(root)))
+        return submission_offer.offer(_path(root, results, "a results folder"), root)
     raise KeyError(f"unknown request '{route}'")
 
 

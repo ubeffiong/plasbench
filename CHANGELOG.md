@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added
+
+- Every completed run is offered for submission, optionally: `plasbench submission offer`, a *Submit…* button on each run in the window, a data protection
+  notice, and the route that fits (a pull request when signed in to GitHub, otherwise Zenodo).
+
 ### Changed
 
 - Naming a leader now also requires the paired test on the strict score to separate it from the runner-up (decision of 4 December 2026). No score,
