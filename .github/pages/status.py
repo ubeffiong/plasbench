@@ -197,11 +197,21 @@ def fill(page, blocks):
     return page
 
 
-def landing(root, template, checkout, repository):
+def landing(root, template, checkout, repository, issues=(), today=None):
     items = conditions(root)
     frozen = freeze_in_force(root)
     rows, left_out = submissions(root, checkout)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import board
+    import reviews
+    try:
+        leaderboard, waiting = board.render(root, items, {r["submission_id"] for r in rows}, today)
+    except (board.BoardError, OSError, ValueError, KeyError) as exc:
+        raise StatusError(f"the leaderboard could not be read: {exc}") from exc
+    landing.needs_review = waiting
     return fill(template, {
+        "leaderboard": leaderboard,
+        "reviews": reviews.render(list(issues)),
         "ring": ring(items),
         "standing": standing(items, frozen, comparison_claim(root), facts(root)),
         "built-in": "A pull request with adapter and tests. " + ("Opens after the feature freeze." if frozen else "Open now; review capacity is limited."),

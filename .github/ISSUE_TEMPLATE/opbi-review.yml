@@ -1,0 +1,54 @@
+name: OPBI review
+description: Review and rate the Open Plasmid Benchmarking Initiative (programme, protocol, datasets, methods or website)
+title: "Review: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is **public**. A maintainer checks it before it appears on the OPBI page. Do not include patient, personal or confidential information.
+        Reviews rate the programme and its methods, not individual tools.
+  - type: dropdown
+    id: subject
+    attributes:
+      label: What did you review?
+      options: ["Programme and governance", "Protocol and registration", "Datasets and panels", "Evaluation methods", "Website and documentation"]
+    validations:
+      required: true
+  - type: dropdown
+    id: rating
+    attributes:
+      label: Rating
+      options: ["5 - strong", "4 - good", "3 - adequate", "2 - weak", "1 - serious problems"]
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Your review
+      description: What is sound, what is not, and what you would change. The first 900 characters are shown on the page.
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Your name
+    validations:
+      required: true
+  - type: input
+    id: affiliation
+    attributes:
+      label: Affiliation
+  - type: input
+    id: interest
+    attributes:
+      label: Relationship to PlasBench or a benchmarked tool
+      description: Write "none" or describe it (collaboration, authorship, funding, same institution).
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I agree that this review, my name and affiliation may be published on the OPBI page.
+          required: true
