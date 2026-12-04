@@ -43,6 +43,6 @@ Add a dated line here naming who approved it and why.
   window and assistant changes **for the metagenomic track**. It does not cover the isolate track: isolate scores, ranks and `scores.tsv` do not change, and the
   track stays labelled experimental until its own evidence exists.
 * **2026-12-04 — gated leaderboard and expert reviews — approved by UbEffiong.** A re-scorer that reuses the existing scorer and statistics (no new metric), a
-  leaderboard shown only when every gate in docs/leaderboard/README.md is met, and moderated expert reviews on the website. No isolate score or rank changes.
+  leaderboard shown only when every gate in docs/leaderboard/README.md is met, moderated expert reviews, per-tool dashboards on the website, and run time, memory and output size in submissions. No isolate score or rank changes.
 * **2026-12-04 — inviting submissions — approved by UbEffiong.** Every completed run may be offered for submission, in the window and on the command
   line (`plasbench submission offer`), with a data protection notice. It changes no score, rank or run, and nothing is sent without confirmation.
