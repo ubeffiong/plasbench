@@ -106,6 +106,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/db"
           micromamba run -n verify genomad download-database "$RUNNER_TEMP/db"
           cd "$RUNNER_TEMP/db"
           find . -type f -print0 | sort -z | xargs -0 sha256sum > "$GITHUB_WORKSPACE/out/genomad_db.files.sha256"
@@ -140,10 +141,10 @@ jobs:
           python python/tool_install_proof.py run gplas2 --out proof/gplas2.json
           python -c "import json,sys; r=json.load(open('proof/gplas2.json')); print(r['status'], r.get('problem')); sys.exit(0 if r['status']=='pass' else 1)"
           # the runner also has its own conda: ask the one that installed the environment
-          CONDA="$HOME/miniforge3/bin/conda"
+          CONDA="$(command -v conda || echo "$HOME/miniforge3/bin/conda")"      # PlasBench names a source tool's environment plasbench-<profile>
           "$CONDA" env list
-          "$CONDA" list -n gplas2 --explicit --md5 > out/gplas2.lock.yml
-          "$CONDA" run -n gplas2 pip freeze > out/gplas2.pip.txt
+          "$CONDA" list -n plasbench-gplas2 --explicit --md5 > out/gplas2.lock.yml
+          "$CONDA" run -n plasbench-gplas2 pip freeze > out/gplas2.pip.txt
           cp proof/gplas2.json out/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
