@@ -46,8 +46,8 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 * Environments are locked (linux-64) for all five tools: `env/environment.lock.yml` (Platon, plasmidSPAdes), `env/mobsuite.lock.yml`,
   `env/environment.genomad.lock.yml` and `env/gplas2.lock.yml` with `env/gplas2.pip.txt`. The geNomad database (1.9) is identified file by file in
   `env/genomad_db.files.sha256`; the MOB-suite and Platon databases are pinned in `config/download_checksums.tsv`.
-* geNomad could not be added to the main environment without changing libraries: its lock keeps every core tool version and differs in libraries, so
-  the cohort run uses one declared environment per tool group.
+* geNomad runs from the main environment and cannot be added to the locked one without changing libraries. The cohort run therefore builds its main
+  environment from `env/environment.genomad.lock.yml` (same core tool versions, different libraries), for Platon and plasmidSPAdes too.
 * gplas2's environment draws some packages from Anaconda's default channels, whose terms of use an institution should check.
 * The real-tool checks behind the release gate did not run inside these locks.
 
