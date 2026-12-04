@@ -54,7 +54,11 @@ pre.mermaid{background:#fff;color:#122033;text-align:center}
 code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
 blockquote{margin:1rem 0;padding:.4rem 1rem;border-left:4px solid var(--accent);background:var(--soft)}
 hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
-details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem}"""
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem}
+.brand{display:inline-block;background:#fff;border-radius:8px;padding:.35rem .7rem;margin-bottom:1rem;line-height:0}
+.brand img{width:min(14rem,60vw);height:auto}"""
+# the white plate behind the logo keeps its dark lettering readable in a dark theme
+BRAND = '<a class="brand" href="./"><img src="plasbench-logo.png" width="1600" height="320" alt="PlasBench"></a>'
 
 
 def slug(text):
@@ -99,7 +103,7 @@ for source, (name, title) in PAGES.items():
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{title} · Open Plasmid Benchmarking Initiative</title>\n"
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap">\n'
-        f"<style>\n{CSS}\n</style>\n</head>\n<body>\n<main class=\"wrap\">\n<nav>{''.join(links)}</nav>\n"
+        f"<style>\n{CSS}\n</style>\n</head>\n<body>\n<main class=\"wrap\">\n{BRAND}\n<nav>{''.join(links)}</nav>\n"
         '<div class="draft">Draft for review. Everything here is a proposal.</div>\n'
         f"{body}\n</main>\n{script}\n</body>\n</html>\n", encoding="utf-8", newline="\n")
     problems += [f"{name}: broken anchor {h}" for h in re.findall(r'href="(#[^"]+)"', body) if f'id="{h[1:]}"' not in body]
@@ -120,6 +124,7 @@ except status.StatusError as exc:
     sys.exit(f"ERROR: {exc}")
 (site / "index.html").write_text(landing, encoding="utf-8", newline="\n")
 shutil.copyfile(pathlib.Path(__file__).with_name("zoom.js"), site / "zoom.js")
+shutil.copyfile(ROOT / "docs" / "images" / "plasbench-logo.png", site / "plasbench-logo.png")
 (site / ".nojekyll").write_text("", encoding="utf-8")
 if problems:
     sys.exit("\n".join(problems))

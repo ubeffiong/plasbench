@@ -8,9 +8,9 @@ on:
     - cron: '23 5 * * *'
   push:
     branches: [main]
-    paths: ['docs/initiative/**', '.github/pages/**', '.github/workflows/opbi-site.yml', 'docs/FEATURE_FREEZE.md', 'docs/RESEARCH_QUESTION.md', 'config/tool_capabilities.tsv', 'cohorts/panels/**', 'pyproject.toml', 'python/sync_submissions.py', 'python/check_submission_pr.py', 'python/submission_intake.py', 'python/benchmark_panels.py']
+    paths: ['docs/initiative/**', '.github/pages/**', 'docs/images/plasbench-logo.png', '.github/workflows/opbi-site.yml', 'docs/FEATURE_FREEZE.md', 'docs/RESEARCH_QUESTION.md', 'config/tool_capabilities.tsv', 'cohorts/panels/**', 'pyproject.toml', 'python/sync_submissions.py', 'python/check_submission_pr.py', 'python/submission_intake.py', 'python/benchmark_panels.py']
   pull_request:
-    paths: ['docs/initiative/**', '.github/pages/**', '.github/workflows/opbi-site.yml', 'docs/FEATURE_FREEZE.md', 'docs/RESEARCH_QUESTION.md', 'config/tool_capabilities.tsv', 'cohorts/panels/**', 'pyproject.toml', 'python/sync_submissions.py', 'python/check_submission_pr.py', 'python/submission_intake.py', 'python/benchmark_panels.py']
+    paths: ['docs/initiative/**', '.github/pages/**', 'docs/images/plasbench-logo.png', '.github/workflows/opbi-site.yml', 'docs/FEATURE_FREEZE.md', 'docs/RESEARCH_QUESTION.md', 'config/tool_capabilities.tsv', 'cohorts/panels/**', 'pyproject.toml', 'python/sync_submissions.py', 'python/check_submission_pr.py', 'python/submission_intake.py', 'python/benchmark_panels.py']
   workflow_dispatch:
 
 permissions:
@@ -70,10 +70,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git rm -q --ignore-unmatch '*.html' '*.js'
-          cp "$RUNNER_TEMP/site/"*.html "$RUNNER_TEMP/site/"*.js .
+          git rm -q --ignore-unmatch '*.html' '*.js' '*.png'
+          cp "$RUNNER_TEMP/site/"*.html "$RUNNER_TEMP/site/"*.js "$RUNNER_TEMP/site/"*.png .
           touch .nojekyll
-          git add -A -- '*.html' '*.js' .nojekyll
+          git add -A -- '*.html' '*.js' '*.png' .nojekyll
           if git diff --cached --quiet; then
             echo "the site is unchanged"; exit 0
           fi
