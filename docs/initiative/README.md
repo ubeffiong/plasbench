@@ -1,0 +1,677 @@
+# Open Plasmid Benchmarking Initiative (OPBI)
+
+*Testing how far plasmid tool comparisons can be trusted. Powered by PlasBench.*
+
+**Programme specification v1.0 · Proposed, for scientific, technical and institutional review · 4 December 2026**
+
+An open programme to establish **how far a comparison between plasmid reconstruction tools can be trusted**, built on the open-source [PlasBench](https://github.com/ubeffiong/plasbench) framework (v0.6.1, GPL-3.0-only).
+
+> **Status in one line.** The software exists. The evidence does not yet: **no result in the repository supports saying that one tool is better than another** ([research question](https://github.com/ubeffiong/plasbench/blob/main/docs/RESEARCH_QUESTION.md)). This programme is the plan to produce that evidence openly, with others.
+
+Companion documents: [Funder concept note](FUNDER_CONCEPT_NOTE.md) · [Partner and contributor brief](PARTNER_CONTRIBUTOR_BRIEF.md)
+
+## Contents
+
+1. [Summary](#1-summary)
+2. [Positioning](#2-positioning)
+3. [Evidence baseline](#3-evidence-baseline)
+4. [Theory of change and results framework](#4-theory-of-change-and-results-framework)
+5. [Objectives](#5-objectives)
+6. [Scope](#6-scope)
+7. [Approach and workflows](#7-approach-and-workflows)
+8. [Bring your own tool](#8-bring-your-own-tool)
+9. [Work packages](#9-work-packages)
+10. [Timeline and stage gates](#10-timeline-and-stage-gates)
+11. [Governance and institutional approach](#11-governance-and-institutional-approach)
+12. [Partnership model](#12-partnership-model)
+13. [Open-source participation](#13-open-source-participation)
+14. [Equity and capacity strengthening](#14-equity-and-capacity-strengthening)
+15. [Resources](#15-resources)
+16. [Sustainability, risks, monitoring and publication](#16-sustainability-risks-monitoring-and-publication)
+17. [First 90 days and open decisions](#17-first-90-days-and-open-decisions)
+18. [Appendices](#18-appendices)
+
+---
+
+## 1. Summary
+
+**Problem.** Plasmids carry resistance and virulence genes between bacteria. Many tools claim to find or reconstruct them from sequencing data, but published comparisons differ in datasets, reference quality, metrics and handling of failures. A user cannot easily tell whether a reported difference is real.
+
+**Question the programme answers** (from the repository):
+
+> When tools that reconstruct or classify plasmids are compared, how much of the apparent difference between them survives independent truth, accounting for failed runs, non-independent isolates, species balance and stricter scoring, and which conclusions can the evidence support?
+
+**Proposition.** A neutral, reproducible, openly governed programme in which datasets carry their evidence, every sample is accounted for, claims are limited to what the data support, and anyone can bring a tool.
+
+**What exists.** A working framework: 20 tool integrations, three trivial baselines, short-read, long-read and hybrid tracks, cohort and panel management, pre-registered scoring decisions, reports, and a submission contract with intake and rescoring.
+
+**What is missing.** Independent evidence, external users, external registration, a second maintainer, filled governance roles, a first external submission, a blind holdout.
+
+**What is asked.** Time, compute, curators, independent assessors and a host institution, released in stages against published go/no-go gates.
+
+**What changes if it succeeds.** Researchers can choose a method knowing the strength of the evidence; developers get a fair, repeatable test of new tools; laboratories in under-represented settings can run, audit and contribute to that test.
+
+---
+
+## 2. Positioning
+
+### 2.1 What OPBI is and is not
+
+| OPBI is | OPBI is not |
+|---|---|
+| A benchmarking **instrument and community** for plasmid identification, reassembly and binning | An AMR surveillance, outbreak or transmission platform |
+| A way to state how strong a comparison is | A promise of one "best tool" |
+| Open source, runnable on a user's own computer or cluster | A hosted service that participants must depend on |
+| A place to test **new** tools, not only established ones | A new reconstruction algorithm |
+
+### 2.2 Relation to existing work
+
+| Work | What it provides | What OPBI adds (aim, to be demonstrated) |
+|---|---|---|
+| Teixeira et al., *Brief Bioinform* 2025 ([record](https://repository.tudelft.nl/record/uuid:7e5f14a3-569a-4786-bd73-10bf97cf05ab), [preprint](https://www.biorxiv.org/content/10.1101/2025.07.28.667252v2)) | A strong study: 12 detection and 4 reconstruction tools, 93 Enterobacterales and 157 *Enterococcus* isolates, 475 plasmids, hybrid-assembly truth | A standing, re-runnable test that new tools can join. In the text we read, no route for adding tools was described |
+| [PlasEval](https://link.springer.com/article/10.1186/s12859-024-05941-0) (Mane et al. 2024; known to us from summaries and the repository's replication panel) | A bin dissimilarity measure and a 53-isolate *E. coli* comparison | PlasBench ships a replication panel; its limits (one species, same-read truth) are disclosed |
+| Tool papers (MOB-suite, plsMD and others) | Evaluation by each tool's authors | Neutral, common conditions, with tool authors invited to review their configuration |
+| [CAMI](https://cami-challenge.org/) | Community assessment for metagenomics, including plasmids in profiling | An isolate-focused plasmid reconstruction programme. OPBI should collaborate with, not duplicate, metagenomic efforts |
+
+OPBI does not claim to be first or larger. Its intended difference is **evidence calibration**: reference quality and independence, failure accounting, study-aware uncertainty, and refusal to rank when the data cannot.
+
+### 2.3 What we adopt from other programmes
+
+| Source | Their practice | Adopted here |
+|---|---|---|
+| [CAMI III](https://cami-challenge.org/cami-iii-toy-dataset-release/) and its [schedule](https://cami-challenge.org/schedule) | Toy release months before the challenge; separate challenge data; dated closes; results reproduced from submitted versions, parameters and databases; warning that public data inflates reference-based tools | Toy, familiarisation window, challenge; reproduction metadata; database cut-off date; inflation warning |
+| [Ten Simple Rules for a Community Computational Challenge](https://pmc.ncbi.nlm.nih.gov/articles/PMC4408123/) | Separate data providers, assessors, organisers and participants; steering committee with no stake; metrics published early; rules fixed per round; withdrawal allowed | Sections 7.5 and 11 |
+| [Open Problems](https://openproblems.bio/documentation/advanced_topics/safeguards/) | Strict component interfaces; positive and negative controls on every task | Controls become a release gate |
+| [Genome in a Bottle](https://www.nist.gov/programs-projects/genome-bottle) | Versioned reference sets with visible deprecation | Truth is versioned and retired in the open |
+| [GA4GH product process](https://www.ga4gh.org/our-products/development-and-approval-process/) | Problem statement, independent implementations, public comment, ethics and security review | Same path for dataset and submission specifications |
+| [PHA4GE](https://pha4ge.org/membership/) | Working groups, a secretariat, simple onboarding, institutions joining through projects | Working groups and four-step onboarding |
+| [Africa PGI](https://africacdc.org/institutes/africa-pathogen-genomics-initiative/) | Continental policy, workforce and data-sharing aims | Alignment aim only; **no affiliation exists or is implied** |
+| [nf-core](https://nf-co.re/governance), [Bioconductor review](https://contributions.bioconductor.org/review-expectation.html), [Galaxy](https://galaxyproject.org/community/governance/), [Open Source Guides](https://opensource.guide/leadership-and-governance/) | Published path from newcomer to maintainer; paired review; review time limits; backup administrator | Section 13 |
+| [NumFOCUS](https://numfocus.org/projects-overview) | Sponsorship needs more than one contributor and public governance (applications paused when read) | A readiness checklist, not a current plan |
+| [Wellcome outputs policy](https://wellcome.org/research-funding/guidance/policies-grant-conditions/data-software-materials-management-and-sharing-policy), [Magenta Book](https://www.gov.uk/government/publications/the-magenta-book/magenta-book-central-government-guidance-on-evaluation-html), [FAIR](https://www.gofair.foundation/fair-principles/), [Digital Public Goods](https://www.digitalpublicgoods.net/standard) | Outputs plan, theory of change, SMART objectives, FAIR outputs, open licensing | Sections 4, 5, 16 and Appendix B |
+
+---
+
+## 3. Evidence baseline
+
+Four levels, so that no statement runs ahead of its support.
+
+| Capability | Built | Demonstrated on real data | Independently validated | Notes |
+|---|:-:|:-:|:-:|---|
+| End-to-end isolate pipeline | ✔ | Once, 10 isolates, v0.2.3 | ✘ | Not rebuildable from the repository as it stands |
+| 20 tool integrations | ✔ | Partly | ✘ | Real-binary checks cover three: MOB-recon, Platon, plasmidSPAdes |
+| Short, long and hybrid tracks | ✔ | Short-read only to any extent | ✘ | No public long-read or hybrid panel |
+| Scoring on simulated truth | ✔ | Simulated | ✘ | Inversions and depth variation still to add |
+| Bin metrics | ✔ | Partly | ✘ | Length-weighted binning F1 is **provisional**; all audited bin metrics await review |
+| Pre-specified scoring decisions and hypotheses H1 to H7 | ✔ | n/a | ✘ | Locked in the repository; **not externally registered** |
+| Panels | ✔ | Public regression | ✘ | See 7.1 |
+| Submission contract, intake, rescoring | ✔ | Tests and fixtures | ✘ | [submissions repository](https://github.com/ubeffiong/plasbench-submissions) set up; no submissions yet |
+| Blind holdout | Audit tool only | ✘ | ✘ | Not operational |
+| External users | n/a | ✘ | ✘ | External pilot not started |
+| Metagenomic track | ✔ | Limited | ✘ | Experimental |
+
+**Open before any scientific claim** ([review status](https://github.com/ubeffiong/plasbench/blob/main/docs/REVIEW_STATUS.md)): external registration; real-run records, version pins and environment locks so the release gate passes; an independent-truth cohort with five or more tools and negative controls; an archive with a DOI rebuilt by an outsider; an external pilot; curated AMR truth; a co-maintainer and domain curator.
+
+**Under way:** a larger external evaluation (about 2,000 isolates) run separately from the repository. This document anticipates nothing from it. Because it began before registration, it is not confirmatory for any choice made after its data were seen.
+
+**Feature freeze in force** ([details](https://github.com/ubeffiong/plasbench/blob/main/docs/FEATURE_FREEZE.md)): fixes, evidence, tests and documentation only, until the exit conditions are met (one dated exception for the metagenomic track). **This programme respects it.** No portal, new metric or new integration is scheduled before the freeze lifts. Bringing your own tool by routes A and B needs no change to PlasBench.
+
+---
+
+## 4. Theory of change and results framework
+
+```mermaid
+flowchart LR
+  subgraph I["Inputs"]
+    a["Open framework"]
+    b["Curators, assessors, maintainers"]
+    c["Public data and compute"]
+  end
+  subgraph A["Activities"]
+    d["Evidence-graded datasets"]
+    e["Pre-registered evaluation"]
+    f["Open participation"]
+  end
+  subgraph O["Outputs"]
+    g["Versioned panels"]
+    h["Archived, rebuildable results"]
+    i["Trained contributors"]
+  end
+  subgraph C["Outcomes"]
+    j["Method choice follows evidence"]
+    k["New tools tested fairly"]
+    l["Wider capacity to run and audit"]
+  end
+  m["Impact: more trustworthy plasmid genomics for AMR research"]
+  I --> A --> O --> C --> m
+```
+
+**Assumptions, each to be tested:** (1) independent truth can be assembled for enough species and studies; (2) tool developers and independent assessors will take part; (3) users change method choice when shown evidence strength; (4) a host provides administration and compute.
+**What could do harm:** a leaderboard read as clinical advice; a weak result damaging a developer; extraction of data from under-resourced settings without credit. Sections 11 and 14 address these.
+
+### Results framework (targets are proposals)
+
+| Level | Indicator | Baseline (Dec 2026) | Month 12 | Month 36 | Verified by |
+|---|---|---|---|---|---|
+| Outcome: evidence | Pre-registered comparisons published with archive | 0 | 0 | 2 | DOI, rebuild report |
+| Outcome: reproducibility | Outside rebuilds of an archived run | 0 | 1 | 3 | External review log |
+| Outcome: participation | Tools brought by external developers | 0 | 2 | 8 | Submission archive |
+| Output: datasets | Dataset releases with rights, curator and selection report | 0 under the new rules | 1 | 4 | Release register |
+| Output: people | External people completing the pilot or training | 0 | 5 | 40 | Pilot and training records |
+| Output: maintainers | People able to review and release | 1 | 2 | 4 | Governance file |
+
+---
+
+## 5. Objectives
+
+| # | Objective (by month) | Measure | Accountable role | Depends on |
+|---|---|---|---|---|
+| O1 | **Meet all six freeze exit conditions** (M9) | Each condition checked off with a record | Maintainer | Compute, outside rebuilder |
+| O2 | **Publish the first independent comparison** of at least five tools with negative controls (M15) | Registered protocol, archive DOI, outside rebuild | Scientific lead | O1, assessor |
+| O3 | **Show that outsiders can use it** (M6, repeated M18) | 3 to 5 pilot participants, at least 80% finish unaided | Community lead | Participants |
+| O4 | **Open a route for new tools** (M12) | Two external tools submitted and scored | Intake curator | Rules ratified |
+| O5 | **Release governed datasets** (M24) | Toy, core, complex and diversity releases, each locked with curator and rights | Dataset curator | Rights review |
+| O6 | **Run one independently assessed challenge round** (M36) | Protocol, holdout, assessor report, joint paper | Steering committee | O2, O4, funding |
+| O7 | **Remove single-person dependence** (M18) | Co-maintainer and domain curator named; second repository administrator | Host and maintainer | Recruitment |
+
+---
+
+## 6. Scope
+
+### 6.1 Three tasks, never merged into one ranking
+
+| Task | Question | Ranked endpoint today | Does not tell you |
+|---|---|---|---|
+| Classification | Which sequence is plasmid? | Base-level F1 | Which contigs belong to the same plasmid |
+| Sequence reassembly | How much of each plasmid is rebuilt? | Isolate-level CPRR | That structure is correct in every respect |
+| Binning reconstruction | Which contigs form each plasmid? | Length-weighted binning F1 (provisional) | Closed, circular plasmids |
+
+Completeness, accuracy, matching, structure and feature preservation are **measures within a task**, shown beside the endpoint. Robustness is examined through strata and ladders (species, depth, plasmid size, complexity). Runtime and memory are reported, not mixed into accuracy.
+
+### 6.2 Tracks
+
+Short-read, long-read and hybrid results are ranked separately. Long-read and hybrid evaluation requires truth independent of the reads under test, otherwise the sample is skipped with the reason.
+
+### 6.3 Metagenomics
+
+A separate, **experimental** track with its own truth, scoring and report. It names no overall winner and is never combined with isolate results. Its expansion needs mock or independently characterised communities and its own validation.
+
+### 6.4 Outside scope
+
+Transmission and outbreak inference; general AMR surveillance; clinical treatment advice; drug discovery; taxonomic profiling; building a new reconstruction algorithm as a condition of the programme.
+
+### 6.5 Later options, only with evidence and funding
+
+Characterisation tasks (AMR genes, replicon and mobility types) once two curators have established truth; relatedness between plasmids; further bacterial groups.
+
+---
+
+## 7. Approach and workflows
+
+### 7.1 Datasets: extend what exists
+
+The "OPBI-" names are **programme labels over versioned releases**, not new copies of data.
+
+| Series | Purpose | Built from | State |
+|---|---|---|---|
+| **OPBI-Toy** | Learn formats, test installs and new tools | The offline `plasbench demo` (synthetic) and `public-v1` (10 isolates) | Inputs exist; packaged release to be made |
+| **OPBI-Core** | Public comparison and regression | `public-v2`, `public-v3`, `public-v4`, publication cohorts, panels | Sheets exist; task-specific releases to be curated |
+| **OPBI-Controls** | False-positive behaviour | `negative-controls-v1` (136 isolates) | Exists; to be released as a panel |
+| **OPBI-Independent** | First fair comparison | `proposed-independent-v1`: 140 isolates, 82 BioProjects, long-read-only truth without polishing | Proposed, not run |
+| **OPBI-Complex** | Repeats, many or large and small plasmids, shared regions | Strata drawn from the above, plus curated additions | Proposed |
+| **OPBI-Diversity** | Human, animal, food, environmental and under-represented settings | Contributed data with rights | Proposed |
+| **OPBI-Holdout** | Blind evaluation | Unpublished data held outside the repository | Not operational |
+
+<details>
+<summary>Cohort sheets and panels in the repository today</summary>
+
+| Cohort sheet | Rows | | Cohort sheet | Rows |
+|---|--:|---|---|--:|
+| public-v1 | 10 | | publication-v1 | 168 |
+| public-v2 | 32 | | pub-mobsuite | 95 |
+| public-v3 | 98 | | pub-plsmd-filtered | 63 |
+| public-v4 | 7,227 | | pub-plsmd-novel | 68 |
+| plaseval-ecoli53 | 53 | | pub-connor2025 | 487 |
+| negative-controls-v1 | 136 | | pub-teixeira2025 | 5 |
+| proposed-independent-v1 | 140 | | pub-teixeira2025-selfbuild | 232 |
+
+| Panel (public regression) | Task | Evaluable / source | Reading |
+|---|---|--:|---|
+| `teixeira2025-detection` | Classification | 5 / 250 | Availability-selected subset, not representative |
+| `teixeira2025-reconstruction` | Sequence reassembly | 5 / 250 | Same five isolates |
+| `plaseval-ecoli53-binning` | Binning | 53 / 53 | One species |
+
+Row counts are not counts of eligible or independent samples. `plasbench cohorts info NAME` gives the evidence for each.
+</details>
+
+**Release lifecycle**
+
+```mermaid
+flowchart LR
+  a["Candidate sheet"] --> b["Online verification"] --> c["Curation: rights, selection report, limitations"] --> d["Two reviewers"] --> e["Locked release with digests"] --> f["Use"]
+  f --> g["Correction: new version"]
+  f --> h["Retired, shown openly"]
+```
+
+```text
+plasbench curate-cohort --candidates candidates.tsv --out-dir curation --email <your NCBI contact>
+plasbench validate-cohort --samples curation/accepted.tsv --online --write-lock curation/accepted.lock.json
+plasbench panels draft <panel.json> 1.1.0
+plasbench panels lock <panel.json>
+plasbench panels validate
+```
+
+**Release package (proposed):** manifest; sample sheet and lock; per-sample metadata; accessions and download instructions rather than copies of large public files; truth tables with evidence; expected outputs; example report; checksums; licence; citation; DOI; and a statement that reference-based tools whose databases contain these genomes will look better than they are.
+
+**Specification process:** problem statement → draft → at least two independent implementations or users → public comment of at least one month → ethics and security review → approved version.
+
+### 7.2 Truth, independence and eligibility
+
+- Reference **quality tier** and **independence from the reads under test** are separate properties. A complete accession alone is not independent truth.
+- Primary analysis uses the pre-specified tiers and independence classes. Everything else is labelled exploratory.
+- Unknown stays unknown and forms its own stratum. Nothing is inferred to fill a gap.
+- Disclose database leakage: truth plasmids public before a tool's database date are flagged.
+- Positive and negative controls run with each release. A score outside the control range stops publication until explained.
+
+### 7.3 Evaluation
+
+```mermaid
+flowchart LR
+  p["Register protocol"] --> r["Freeze versions, databases, budget"] --> x["Run all tools on all samples"] --> s["Score; account for every failure"] --> u["Study and clone aware uncertainty"] --> g{"Evidence enough?"}
+  g -- yes --> y["Claim, with limits"]
+  g -- no --> n["Report, but name no leader"]
+  y --> a["Archive with DOI; outside rebuild"]
+  n --> a
+```
+
+Every report states dataset release, task, track, denominators, tool and database versions, parameters, environment, per-sample outcomes, failures, evidence tiers, uncertainty and limits. **Not run, failed, skipped, not applicable and not assessable are different from zero.** Means over strata smaller than the policy minimum (proposed: 5) are withheld.
+
+An underpowered comparison is not evidence of equivalence. A new or changed primary metric needs a metric card, an independently written oracle, edge-case tests, review by someone who did not write it, and a new identifier.
+
+```text
+plasbench run --cohort public-v1 --threads 8
+plasbench run --cohort pub-teixeira2025 --panel-manifest cohorts/panels/teixeira2025-detection/1.0.1/panel.json
+plasbench analysis archive-run create --results-dir results --data-dir data --sample-sheet samples.tsv --out run-archive
+```
+
+### 7.4 Submissions
+
+```mermaid
+stateDiagram-v2
+  [*] --> received
+  received --> schema_valid
+  received --> provenance_incomplete
+  schema_valid --> scored_private: curator, with name and reason
+  provenance_incomplete --> scored_private: curator
+  scored_private --> published: complete provenance only
+  published --> [*]
+```
+
+A refused intake is recorded under a rejected folder without its content. Withdrawal follows the repository rules. **Accepted means complete and traceable, not correct and not ranked.** Submitted software is never executed at intake. Details: [panels and submissions](https://github.com/ubeffiong/plasbench/blob/main/docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md).
+
+### 7.5 Challenge rounds (later stage)
+
+| Phase | What happens |
+|---|---|
+| Familiarisation | Toy and public data; at least 3 months before opening |
+| Open | Rules, metrics and evaluation code frozen; database cut-off date declared; blind inputs released |
+| Close | Dated per task; predictions with versions, parameters and databases |
+| Assessment | Independent assessor reproduces and scores |
+| Reporting | Developers see their results first; may withdraw from named reporting; joint paper |
+
+Rounds are spaced at least two years apart. A round is not called "blind" until the holdout, steward and access controls are real.
+
+### 7.6 Portal (later, gated)
+
+Start with static, versioned web pages generated from repository files: dataset catalogue, submission guide, published listing. A hosted service is considered only after submission volume shows the need. Any service must keep the engine independent, keep local use fully supported, isolate workers and never run submitted code on upload. Technology is chosen then, not now.
+
+---
+
+## 8. Bring your own tool
+
+**Yes. Participants can bring a new tool**, in any of the routes below.
+
+| Route | You do | Available today | Limits |
+|---|---|---|---|
+| **A. Submit predictions** | Run your tool yourself; send a bundle | Contract, validation, intake, scoring, and a public [submissions repository](https://github.com/ubeffiong/plasbench-submissions) (none received yet); Zenodo DOI or zip for people without GitHub | Scored from predicted FASTA (plus bins). A table-only classification needs its contigs attached. Scores do not prove which tool made the files. Public panels are short-read only. Nothing is ranked |
+| **B. Plug the tool in** | Write one manifest; PlasBench installs, runs and scores it like a built-in | Yes, locally, for short, long and hybrid tracks ([guide](https://github.com/ubeffiong/plasbench/blob/main/docs/ADDING_TOOLS.md)) | Lives on your installation until shared |
+| **C. Contribute a built-in** | Pull request with adapter, registry rows, tests, real-binary check | After the feature freeze lifts | Review capacity |
+| **D. Controlled execution of your container** | Hand over an image for an isolated worker | Not available (proposed) | Needs security and compute work first |
+
+```mermaid
+flowchart LR
+  a["Try OPBI-Toy"] --> b["Write manifest (B) or produce predictions (A)"] --> c["Check on public panels"] --> d["Declare version, databases, interests"] --> e["Submit"] --> f["Intake and rescoring"] --> g["Private result and right of reply"] --> h["Public listing, or withdraw"]
+```
+
+```text
+# Route B
+plasbench tools new my_tool
+plasbench tools validate my_tool
+plasbench install-tools my_tool
+plasbench run --cohort public-v1 --tool my_tool
+
+# Route A (or to share a Route B result)
+# <unit> is what your tool outputs, for example plasmid_bins or contig_labels
+plasbench submission create --panel <panel.json> --results-dir results --tool my_tool \
+  --tool-source release:v1.0 --output-unit <unit> --license CC-BY-4.0
+plasbench submission package submissions/<bundle>/submission.json --panel <panel.json>
+```
+
+**Eligibility:** an immutable version (commit, release tag or image digest); a licence for the submitted files (proposed: CC0-1.0 or CC-BY-4.0); databases with version and checksum; every panel sample accounted for; no patient-identifying data.
+**Developer rights:** review how the tool is configured, see results before publication, correct errors on the record, withdraw from named reporting before a round's publication freeze.
+**Developer duties:** declare conflicts of interest and any training or database overlap with benchmark data.
+
+---
+
+## 9. Work packages
+
+| WP | Purpose | Main activities | Deliverables | Exit gate |
+|---|---|---|---|---|
+| **WP0 Foundations** (M1-9) | Make results trustworthy | Decide repeat handling; pin and lock; pass release gate; register; independent cohort; archive | D0.1 registration; D0.2 gate record; D0.3 archive DOI; D0.4 outside rebuild | All six freeze conditions met |
+| **WP1 Datasets** (M2-24) | Governed releases | Specification; OPBI-Toy; Controls; Core; Complex; Diversity | D1.1 specification; D1.2 OPBI-Toy 1.0; D1.3 Core and Controls; D1.4 Complex and Diversity | Each release: curator, rights, selection report, two reviewers, lock |
+| **WP2 Participation** (M3-18) | Outsiders can take part | External pilot; tool-author review; ratify the remaining submission policy values; announce the submissions repository | D2.1 pilot report; D2.2 first accepted submission; D2.3 two external tools | 80% unaided; intake check running |
+| **WP3 Evaluation and holdout** (M6-30) | Independent assessment | First comparison; appoint assessor and steward; holdout custody; exposure audit | D3.1 comparison paper; D3.2 holdout plan; D3.3 operational holdout | Steward, storage, access log, audit with dispositions |
+| **WP4 Community and capacity** (M1-36) | Grow people | Working groups; training; mentoring; documentation; co-maintainer | D4.1 governance file; D4.2 training pack; D4.3 contributor report | Second administrator and co-maintainer named |
+| **WP5 Catalogue and access** (M12-30) | Find and use outputs | Static catalogue and listings; review need for a hosted service | D5.1 catalogue; D5.2 build-or-not decision paper | Evidence of demand and funded operation |
+| **WP6 Challenge** (M24-36) | One assessed round | Protocol, familiarisation, round, report | D6.1 protocol; D6.2 results and paper | Holdout operational; assessor independent |
+
+**Key risks by package:** WP0 compute and decisions delayed; WP1 rights unclear or truth scarce; WP2 no participants; WP3 no independent assessor; WP4 no recruit; WP5 premature service building; WP6 low entry.
+
+**WP0 comes first.** If funding is small, fund WP0 and WP2 only.
+
+---
+
+## 10. Timeline and stage gates
+
+```mermaid
+gantt
+  title Proposed schedule in months from start
+  dateFormat YYYY-MM-DD
+  axisFormat %m
+  section Foundations
+  WP0 foundations            :a, 2027-01-01, 270d
+  section Datasets
+  WP1 datasets               :b, 2027-02-01, 690d
+  section Participation
+  WP2 pilot and submissions  :c, 2027-03-01, 480d
+  section Evaluation
+  WP3 evaluation and holdout :d, 2027-06-01, 750d
+  section Community
+  WP4 community              :e, 2027-01-01, 1080d
+  section Later
+  WP5 catalogue              :f, 2027-12-01, 570d
+  WP6 challenge              :g, 2028-12-01, 360d
+```
+
+*Calendar dates only let the chart draw: month 1 is whenever funding and a host are agreed.*
+
+| Gate | When | Go if | If not |
+|---|---|---|---|
+| G1 | M9 | Freeze conditions met | Extend WP0; start no new feature |
+| G2 | M12 | Pilot passed; at least one external developer engaged | Fix usability before inviting more |
+| G3 | M18 | First comparison published; second maintainer in place | Narrow scope to maintenance and datasets |
+| G4 | M24 | Holdout operational; round participants confirmed | Run an open (not blind) exercise and say so |
+| G5 | M30 | Demand and operating funds for a service | Keep static pages |
+
+---
+
+## 11. Governance and institutional approach
+
+### 11.1 Bodies
+
+```mermaid
+flowchart TB
+  sc["Steering committee: majority with no stake in any benchmarked tool"]
+  sc --> sci["Scientific working group"]
+  sc --> data["Datasets and ethics working group"]
+  sc --> soft["Software and infrastructure"]
+  sc --> com["Community and training"]
+  ass["Independent assessors"] -.reports to.-> sc
+  sec["Secretariat at host institution"] --- sc
+```
+
+### 11.2 Roles
+
+| Role | Responsibility | Filled? |
+|---|---|---|
+| Programme lead | Direction, delivery, reporting | To be agreed |
+| Maintainer | Releases, protocol changes | One person today |
+| Scientific lead | Question, methods, claims | Open |
+| Dataset (panel) curator | Selection, provenance, rights | Open |
+| Domain curator | Isolate identity and truth suitability | Open |
+| Intake curator | Accepts, rejects, withdraws submissions | Open |
+| Metric reviewer | Signs off metric cards; not the metric's author | Open |
+| Independent assessor | Scores rounds; neither developer nor entrant | Open |
+| Holdout steward | Custody, access log, incidents | Open |
+| Community lead | Onboarding, training, conduct reports | Open |
+
+**Conflict to manage openly:** the maintainer builds the instrument, so must not be the sole assessor of any comparison, and any relationship with a benchmarked tool is declared and recorded.
+
+### 11.3 Decisions
+
+| Decision | Who | How |
+|---|---|---|
+| Code fixes and documentation | Maintainers | Pull request review |
+| Scoring change | Scientific group | Public request for comment (14 days), changelog, test, affected results, dated amendment |
+| Dataset release | Curator plus second reviewer | Release checklist |
+| Policy values | Steering committee | Ratified with name and date; all are "proposed" today |
+| Sponsorship | Steering committee | **Funding buys no say over tasks, metrics, tools or results** |
+
+### 11.4 Host institution: agreement checklist
+
+A host is **not yet agreed**. The project lead's professional context is the Institute of Human Virology Nigeria; this does not imply its ownership, funding or endorsement ([acknowledgements](https://github.com/ubeffiong/plasbench/blob/main/ACKNOWLEDGMENTS.md)). A written agreement should cover: authorisation to name the institution; intellectual property and the continued GPL-3.0 licence; [name and branding](https://github.com/ubeffiong/plasbench/blob/main/TRADEMARKS.md); data custody; ethics and biosafety review; protected staff time; compute and storage; financial administration; publication freedom, including unfavourable results; exit and continuity.
+
+**What a host gains:** a visible research platform, methods papers and datasets, training and student projects, a base for grant consortia. None is guaranteed.
+
+### 11.5 Ethics, law and security
+
+- Public benchmark data must carry no patient-identifying information; data about people follows the law and approvals of the place of collection.
+- Contributed data needs documented permission, licence and any benefit-sharing condition, and respects national genetic-resource rules.
+- Misuse risk is low but not zero: do not present rankings as clinical validation.
+- Security: no execution of submitted code at intake; archive and path checks; least-privilege access; a published route to report vulnerabilities ([security policy](https://github.com/ubeffiong/plasbench/blob/main/SECURITY.md)); security review before any hosted worker.
+
+---
+
+## 12. Partnership model
+
+| Partner type | Gives | Gets | Entry |
+|---|---|---|---|
+| Tool developers | A tool, configuration review | Fair test, right of reply, credit | Section 8 |
+| Data contributors | Isolates with truth and rights | Authorship or citation, control over terms | Data agreement |
+| Public health and reference laboratories | Realistic questions, isolates, users | Method evidence, training | Project agreement |
+| Universities and research institutes | Students, curators, assessors, compute | Projects, publications | Letter of collaboration |
+| Compute providers | Cluster or cloud time | Acknowledgement, a real workload | Written offer |
+| Standards and community networks | Alignment, review, reach | A plasmid test resource | Working group membership |
+| Funders | Resources, strategic advice | Open outputs, staged reporting | Grant; no control of results |
+
+**Driver projects:** two or three partners who use the specifications on real work and shape them.
+**Onboarding:** read the brief → state interest and conflicts → join one working group call → take a first task. Individuals join freely; institutions join through a named project.
+**Credit:** contributor roles recorded per release; authorship agreed **before** work starts using standard contributor-role statements; data providers and assessors are credited as well as developers; accession-only reuse of public data is cited.
+
+---
+
+### Why participate
+
+> **Bring your tool or your isolates. We test fairly, show you the result first, credit your work, and say plainly what the evidence cannot support.**
+
+What we can offer today is **a fair, repeatable test and a say in the rules while they are still being set**, not prestige, funding or a proven ranking.
+
+| Participant | Why join | What it costs you | What you do not get |
+|---|---|---|---|
+| Tool developer | Test on common data, find failure cases, reply before publication | Packaging the tool, a few days (estimate, not yet measured) | A promise of ranking well, or of any ranking yet |
+| Data contributor | Your isolates become a cited reference; your settings are represented | Curation and rights paperwork | Control over results |
+| Laboratory or user | Know which method suits your data and how sure that is | Compute and staff time | Clinical validation |
+| Researcher or student | Authorship where earned, skills, a public record | Hours, unpaid unless funded | Automatic authorship |
+| Institution | A research platform, training, a base for grants | Staff, compute, administration | Guaranteed funding |
+| Funder | Open, reusable evidence released in stages | Money | Influence over results |
+
+### Value metrics
+
+All are unmeasured today. They are reported with the indicators in [section 4](#4-theory-of-change-and-results-framework), misses as well as hits.
+
+| Value promised | Metric | Month 12 target (proposed) |
+|---|---|---|
+| Easy to start | New users completing the demo unaided | 80% |
+| Cheap to join | Median time from installation to first scored result with your own tool | Under 1 day |
+| Responsive | Median time from submission to private result | 15 working days |
+| Fair | Developers offered configuration review before publication | 100% |
+| Useful | Participants reporting, with an example, that a result changed what they did | At least 3 |
+| Reproducible | Outside rebuilds of an archived run | At least 1 |
+| Credit delivered | Contributors credited as agreed | 100% |
+| Open to all | Participants from under-represented settings | Measure first, then set |
+| Worth returning | Contributors active again within 6 months | 40% |
+
+Usage comes first: if people cannot complete the demo, the other targets do not matter. The turnaround and review commitments depend on maintainer time, which today is one person, so they begin with two or three invited participants and are reset from measured effort.
+
+## 13. Open-source participation
+
+| Step | You can | Typical time | Recognition |
+|---|---|---|---|
+| 1 User | Run the demo, report what confused you | 1-2 hours | Review log, with consent |
+| 2 Tester | Pilot tasks, test on a new computer or cluster | Half a day | Named in pilot report |
+| 3 Contributor | Fix, document, verify a cohort entry, review your tool's configuration | A few days | Release notes |
+| 4 Reviewer | Paired review first, then own reviews | 2-4 hours a month | Listed reviewer |
+| 5 Maintainer or curator | Own an area, release | 10% of time or more | Governance file, authorship |
+
+**Good first tasks**
+
+- Complete the [external pilot](https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md).
+- Check that your tool is configured fairly.
+- Verify isolates and truth evidence for one species.
+- Review one metric card with hand-worked examples.
+- Rebuild an archived run on another machine.
+- Add curated AMR truth with a second curator.
+
+**Rules.** GPL-3.0-only; [contributing guide](https://github.com/ubeffiong/plasbench/blob/main/CONTRIBUTING.md); [code of conduct](https://github.com/ubeffiong/plasbench/blob/main/CODE_OF_CONDUCT.md); feature freeze; people, not AI assistants, are credited in commits.
+**Proposed service standards:** acknowledge a contribution within 5 working days; first review within 3 weeks; stale submissions closed with an explanation and an invitation to return.
+**To add:** a `GOVERNANCE` path from contributor to maintainer, labelled starter issues, a discussion space, regular open calls, and a second repository administrator.
+
+---
+
+## 14. Equity and capacity strengthening
+
+African and other under-represented settings are a **priority, not a current claim of coverage**.
+
+- Local installation, offline demo and resumable runs matter where bandwidth and compute are limited; measure and publish what a standard laptop can do.
+- Training in pairs: run → interpret → audit → contribute.
+- Contributors keep authorship, credit and say over their data's terms.
+- Report results by source and setting, with unknowns visible; geography is not proof of independence.
+- Budget for stipends, connectivity and compute for contributors, not only for central staff.
+- Seek alignment with continental and national genomics strategies through their own processes.
+
+---
+
+## 15. Resources
+
+Effort figures are **planning assumptions for discussion**, in person-months (PM) over 36 months. No currency figures are given until a pilot measures real compute and storage.
+
+| Role | Minimum (WP0, WP2) | Core (WP0-WP4) | Expanded (all) |
+|---|--:|--:|--:|
+| Lead maintainer / research software engineer | 9 | 24 | 30 |
+| Bioinformatician (evaluation) | 4 | 18 | 24 |
+| Dataset and domain curator | 2 | 12 | 18 |
+| Statistician / assessor | 1 | 4 | 8 |
+| Community and training | 1 | 8 | 12 |
+| Programme management | 1 | 6 | 10 |
+| Web and infrastructure | 0 | 0 | 8 |
+| **Total PM** | **18** | **72** | **110** |
+
+**Other cost categories:** compute; sequencing-data storage and transfer; new long-read sequencing for independent truth (often the largest scientific cost); archiving; training and travel; contributor stipends; open-access publication; ethics and legal review; security review; institutional overheads.
+
+**Compute note:** plan from measured runs. PlasBench plans parallel work from available memory and CPUs ([resources guide](https://github.com/ubeffiong/plasbench/blob/main/docs/RESOURCES_AND_PARALLEL.md)), but most tool memory figures are still assumptions.
+
+---
+
+## 16. Sustainability, risks, monitoring and publication
+
+### 16.1 Sustainability
+
+Keep the engine usable without any service; automate gates; archive releases with DOIs; share maintenance; mix sources (research grants, institutional time, in-kind compute, training income where allowed); readiness checklist for fiscal sponsorship (more than one contributor, public governance and roadmap). **If funding ends:** publish final releases and archives, mark the project's maintenance state honestly.
+
+### 16.2 Risks
+
+| Risk | Early sign | Response | Owner |
+|---|---|---|---|
+| One maintainer | Reviews stall | Recruit early; second administrator | Host |
+| Little independent truth | Species fall below minimum studies | Fund sequencing; report not assessable | Scientific lead |
+| No participants | No enquiries by M9 | Developer-led pilot, driver projects | Community lead |
+| Perceived bias | Disputed configurations | Independent assessor; author review; public record | Steering |
+| Data leakage | Truth in tool databases | Cut-off dates, flags, exposure audit | Assessor |
+| Results misread as clinical | Out-of-context citation | Claim limits in every report | Scientific lead |
+| Unclear rights | Missing licence | No release without rights statement | Curator |
+| Scope creep | Features before evidence | Feature freeze and gates | Steering |
+| Compute shortfall | Queues, partial runs | Batching, partners, smaller declared panels | Programme lead |
+| Poor result harms a developer | Complaint | Right of reply and withdrawal | Intake curator |
+
+### 16.3 Monitoring and evaluation
+
+Quarterly review of indicators (Section 4) and gates; yearly public report including failures; external review at M18. Questions: Did conclusions change under the safeguards (H1 to H7)? Could outsiders reproduce them? Did participants change how they choose or build methods? What did the programme cost per usable result?
+
+### 16.4 Publications (directions, not promises)
+
+1. Instrument and evidence framework, with the registered protocol.
+2. First independent comparison, including what could not be concluded.
+3. Dataset descriptors for governed releases.
+4. Challenge round report.
+
+---
+
+## 17. First 90 days and open decisions
+
+**Actions**
+
+1. Review this document with two or three outside readers.
+2. Decide the headline treatment of repeated and filtered sequence.
+3. Register the protocol externally.
+4. Run the release-gate real-tool records and pin remaining versions.
+5. Confirm the proposed independent cohort and its compute.
+6. Invite three pilot users and two tool developers.
+7. Draft the OPBI-Toy specification and package.
+8. Approach a host institution with the checklist in 11.4.
+9. Name at least a domain curator and a metric reviewer.
+10. Publish a governance file and starter issues.
+
+**Decisions only the owner (or a future steering committee) can make:** host; steering membership; submission policy values; authorship rules; which funding scenario to pursue; whether and when to name collaborators.
+
+---
+
+## 18. Appendices
+
+### A. Tool integrations today
+
+| Group | Registry names |
+|---|---|
+| Binning | `mob_recon`, `gplas2_mob`, `gplas2_external`, `plasbin_flow`, `flye_mob_recon`, `trycycler_mob_recon` |
+| Reassembly | `plasmidspades`, `plsmd`, `plassembler`, `hybracter_long`, `hybracter_hybrid` |
+| Classification | `platon`, `plascope`, `plasmidec`, `genomad`, `plasme`, `rfplasmid`, `plasmidhunter`, `plasmer`, `plasgraph2` |
+| Baselines | `baseline_coverage`, `baseline_reference`, `baseline_replicon` |
+
+Registration means an integration exists, not that it has been validated with the real tool. Check each tool's recorded `validation_status` in [tool_capabilities.tsv](https://github.com/ubeffiong/plasbench/blob/main/config/tool_capabilities.tsv); `adapter_tested` does not mean validated on real data.
+
+### B. Outputs management
+
+| Output | Licence (proposed) | Where | Findable and reusable by |
+|---|---|---|---|
+| Software | GPL-3.0-only | GitHub, release archives | Versioned releases, citation file |
+| Dataset releases (manifests, truth, labels) | CC-BY-4.0 where source terms allow | Public repository with DOI | Identifiers, metadata, checksums |
+| Raw reads and assemblies | Source terms | Public sequence archives | Accessions |
+| Results and archives | CC-BY-4.0 | DOI repository | Manifest and rebuild command |
+| Documentation and training | CC-BY-4.0 | Repository | Plain, versioned |
+| Holdout truth | Restricted | Steward's storage | Metadata public, release after retirement |
+
+Self-check against the [Digital Public Goods](https://www.digitalpublicgoods.net/standard) indicators (relevance, open licence, ownership, platform independence, documentation, data extraction, privacy, standards, do-no-harm) is a Month 12 task; **no certification is claimed**.
+
+### C. Glossary
+
+| Term | Meaning |
+|---|---|
+| Panel | A locked, versioned dataset and task definition |
+| Public regression | Reproducible comparison on public data; not independent evaluation |
+| Blind evaluation | Against truth participants cannot access |
+| Truth independence | The reference was not built from the reads being tested |
+| Track | Short-read, long-read or hybrid |
+| Feature freeze | Only fixes, evidence, tests and documentation |
+
+### D. Sources and limits of this document
+
+Repository facts were read from the `main` branch on 4 December 2026 (commit `97198af`). External programme pages were read the same day; several could not be read (including H3ABioNet, the Fleming Fund, the CARE principles page, the NIH sharing policy, OpenEBench, precisionFDA, Quest for Orthologs and the published Teixeira article), so nothing here relies on them beyond what is cited. Effort, targets, timings and governance arrangements are proposals.
