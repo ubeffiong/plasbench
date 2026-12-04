@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        This issue is **public**. A maintainer checks it before it appears on the OPBI page. Do not include patient, personal or confidential information.
+        This issue is **public**, and your GitHub account name is recorded and shown with your review. A maintainer checks it before it appears on the OPBI page. Do not include patient, personal or confidential information.
         Reviews rate the programme and its methods, not individual tools.
   - type: dropdown
     id: subject
@@ -50,5 +50,5 @@ body:
     attributes:
       label: Consent
       options:
-        - label: I agree that this review, my name and affiliation may be published on the OPBI page.
+        - label: I agree that this review, my name, affiliation and GitHub account may be published on the OPBI page.
           required: true

@@ -39,3 +39,14 @@ OPBI cannot stop others from reusing what a submitter has published under CC0 or
 A published panel has an explorer (`plasmids/<panel>.html`): by species (fully, partly or not recovered; recovery against length; every plasmid), then one
 isolate, then one plasmid's circular map. Plasmids are never overlaid: they do not share coordinates.
 
+## Who can see the drill-down pages
+
+The tool pages and the plasmid explorer are **off**. This website is static GitHub Pages and cannot check who is visiting: a "sign in" button made of
+browser code would not protect anything, because the pages and their data would still be downloadable by anyone. Restricting them to GitHub accounts needs a
+host that signs visitors in before serving the files. Until that exists they are not built. Setting the repository variable `OPBI_DRILLDOWN` to `public`
+publishes them for everyone.
+
+## Reviewers
+
+Only a person signed in to GitHub can write a review. The issue is the record: account, date and edit history. The account name is shown with the review.
+

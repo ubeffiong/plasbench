@@ -47,8 +47,9 @@ jobs:
       - name: Build the pages
         env:
           GH_TOKEN: ${{ github.token }}
+          OPBI_DRILLDOWN: ${{ vars.OPBI_DRILLDOWN || 'off' }}
           SUBMISSIONS_REPOSITORY: ${{ vars.PLASBENCH_SUBMISSION_REPO || 'ubeffiong/plasbench-submissions' }}
-        run: python .github/pages/build.py --out "$RUNNER_TEMP/site" --submissions .submissions --repository "$SUBMISSIONS_REPOSITORY" --needs-review "$RUNNER_TEMP/site/needs-review.txt"
+        run: python .github/pages/build.py --out "$RUNNER_TEMP/site" --submissions .submissions --repository "$SUBMISSIONS_REPOSITORY" --needs-review "$RUNNER_TEMP/site/needs-review.txt" --drilldown "$OPBI_DRILLDOWN"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: opbi-site

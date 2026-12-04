@@ -79,11 +79,14 @@ def issue(**over):
     answers = {"What did you review?": "Evaluation methods", "Rating": "4 - good", "Your review": "<script>x</script> sound", "Your name": "A Person",
                "Affiliation": "_No response_", "Relationship to PlasBench or a benchmarked tool": "none", "Consent": "- [X] I agree"}
     answers.update(over)
-    return {"body": "".join(f"### {k}\n\n{v}\n\n" for k, v in answers.items()), "created_at": "2027-01-02T00:00:00Z", "html_url": "https://github.com/o/r/issues/1"}
+    return {"user": {"login": "a-person", "type": "User"}, "body": "".join(f"### {k}\n\n{v}\n\n" for k, v in answers.items()), "created_at": "2027-01-02T00:00:00Z", "html_url": "https://github.com/o/r/issues/1"}
 
 
 text = reviews.render([issue()])
 check("an approved review is shown, escaped, with its declared interest", "<script>" not in text and "&lt;script&gt;" in text and "Declared interest: none" in text and "4.0 / 5" in text, text[:200])
+check("the reviewer's GitHub account is shown", "@a-person" in text)
+for who in ({}, {"login": "robot", "type": "Bot"}):
+    check(f"a review without a person's account is not shown {who}", "No expert review" in reviews.render([dict(issue(), user=who)]))
 for label, bad in (("without consent", {"Consent": "- [ ] I agree"}), ("about a tool", {"What did you review?": "My favourite tool"}),
                    ("without a declared interest", {"Relationship to PlasBench or a benchmarked tool": "_No response_"})):
     check(f"a review {label} is not shown", "No expert review" in reviews.render([issue(**bad)]))

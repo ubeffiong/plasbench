@@ -122,7 +122,8 @@ try:
     saved = option("--reviews")
     issues = json.loads(pathlib.Path(saved).read_text(encoding="utf-8")) if saved else reviews.fetch(option("--review-repository", "ubeffiong/plasbench"))
     landing = status.landing(ROOT, pathlib.Path(__file__).with_name("index.html").read_text(encoding="utf-8"), pathlib.Path(checkout),
-                             option("--repository", "ubeffiong/plasbench-submissions"), issues, site=site)
+                             option("--repository", "ubeffiong/plasbench-submissions"), issues,
+                             site=site if option("--drilldown") == "public" else None)      # tool pages and plasmid explorer: off unless asked for
 except (status.StatusError, reviews.ReviewError) as exc:
     sys.exit(f"ERROR: {exc}")
 (site / "index.html").write_text(landing, encoding="utf-8", newline="\n")
