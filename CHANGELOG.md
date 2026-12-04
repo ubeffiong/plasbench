@@ -15,8 +15,14 @@ history is lost, only the numbering is cleaner. See
 
 ### Added
 
+- Preparation of the first registered comparison: `docs/REGISTRATION_PLAN.md`, `docs/COHORT_RUN.md` with `docs/registration/opbi_run.sh`, four locked panels
+  (`opbi-independent-classification`, `-binning`, `-reassembly`, `opbi-negative-controls`) and `docs/OUTSIDE_REBUILD.md`. Nothing is registered or run.
 - Every completed run is offered for submission, optionally: `plasbench submission offer`, a *Submit…* button on each run in the window, a data protection
   notice, and the route that fits (a pull request when signed in to GitHub, otherwise Zenodo).
+- Explicit linux-64 locks of the core tools' environments: `env/environment.lock.yml` now includes barrnap (every package already locked is unchanged), and
+  `env/mobsuite.lock.yml` locks MOB-suite's own environment. The *Lock core environments* workflow writes them and proves each installs from nothing.
+- Locks for the other registered tools: `env/environment.genomad.lock.yml` (core tool versions kept, libraries differ from the main lock), `env/gplas2.lock.yml`
+  with `env/gplas2.pip.txt`, and the geNomad database 1.9 identified file by file in `env/genomad_db.files.sha256`.
 
 ### Changed
 

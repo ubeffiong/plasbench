@@ -98,10 +98,7 @@ MANUAL = {
               "downloads byte ranges itself, so nothing needs installing",
 }
 # Gaps that cannot be closed in software here. Strict: remove the entry when the gap is fixed.
-KNOWN_GAPS = {
-    ("barrnap", "lock"): "barrnap is in env/environment.yml but not env/environment.lock.yml; regenerate the "
-                         "lock with env/lock_environment.sh on a machine with conda",
-}
+KNOWN_GAPS = {}
 
 
 def json_load(*parts):

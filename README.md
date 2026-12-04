@@ -78,6 +78,22 @@ every run states which claims its evidence supports (`benchmark.evidence_status.
 ranking (`benchmark.safeguard_ablation.tsv`). What was adopted from earlier benchmarks, and what is still missing, is in
 [prior work](docs/PRIOR_WORK_ADOPTION.md).
 
+## Take part: contribute a run
+
+PlasBench is the engine of the proposed **[Open Plasmid Benchmarking Initiative](https://ubeffiong.github.io/plasbench/)** (OPBI). Anyone can take part.
+
+* **After a run**, see what you could contribute and how. It is optional, and nothing is sent unless you choose to:
+
+  ```bash
+  plasbench submission offer --results-dir results
+  ```
+
+  In the window: **Runs & reports**, then **Submit…** on the run. Signed in to GitHub, a checked bundle can go straight to the
+  [submissions repository](https://github.com/ubeffiong/plasbench-submissions); otherwise it goes through Zenodo.
+* **Data protection:** a submission is public and should be treated as permanent. Never include patient or personal data, or sequences you may not share.
+* **The registered comparison** (not yet registered or run): [plan](docs/REGISTRATION_PLAN.md), [how to run it](docs/COHORT_RUN.md),
+  [outside rebuild](docs/OUTSIDE_REBUILD.md). Where the project stands: [conditions](docs/FEATURE_FREEZE.md).
+
 ## Why PlasBench: merits over ad-hoc tool comparisons
 
 PlasBench does not compete with plasmid-reconstruction tools; it is the common

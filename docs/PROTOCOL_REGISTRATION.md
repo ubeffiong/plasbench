@@ -1,6 +1,6 @@
 # Registering the protocol, running the cohort, archiving it and having it rebuilt
 
-**Status on 1 December 2026: not registered.** `config/prereg.tsv` is frozen inside the repository, confirmed by the project
+**Status on 4 December 2026: not registered.** The [registration plan](REGISTRATION_PLAN.md) is prepared. `config/prereg.tsv` is frozen inside the repository, confirmed by the project
 owner. That is a lock, not an external registration. Nothing in this page has been submitted anywhere.
 
 ## Decisions to make before registering

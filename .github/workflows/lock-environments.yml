@@ -1,0 +1,152 @@
+name: Lock core environments
+
+# Writes the explicit linux-64 locks of the core tools' environments and proves each installs from nothing:
+#   env/environment.lock.yml   the main environment: every package already locked is KEPT; only what environment.yml lists and the lock lacks is added
+#   env/mobsuite.lock.yml      MOB-suite's own environment, from the specification env/install_tools.sh installs (MOBSUITE_SPEC)
+# The locks are workflow artifacts: review them, then commit them. Nothing is committed by this workflow.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/lock-environments.yml', 'env/install_tools.sh', 'env/environment.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39  # v3
+        with:
+          micromamba-version: latest
+      - name: Main environment (keep every locked package, add what is missing)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          grep -E '^https://' env/environment.lock.yml > out/old.urls
+          micromamba create -y -n main -c conda-forge -c bioconda $(cat out/old.urls)   # the channels, as in the Dockerfile
+          micromamba install -y -n main -c conda-forge -c bioconda --freeze-installed barrnap
+          micromamba env export -n main --explicit > out/environment.lock.yml
+          grep -E '^https://' out/environment.lock.yml > out/new.urls
+          # nothing already locked may change or disappear
+          missing="$(comm -23 <(sed 's/#.*//' out/old.urls | sort) <(sed 's/#.*//' out/new.urls | sort))"
+          if [ -n "$missing" ]; then echo "these locked packages changed:"; echo "$missing"; exit 1; fi
+          echo "added:"; comm -13 <(sed 's/#.*//' out/old.urls | sort) <(sed 's/#.*//' out/new.urls | sort) | sed 's|.*/||' | tee out/main.added.txt
+      - name: MOB-suite environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          spec_line="$(grep -E '^MOBSUITE_SPEC=\(' env/install_tools.sh)"
+          eval "$spec_line"
+          printf '%s\n' "${MOBSUITE_SPEC[@]}" | tee out/mobsuite.spec.txt
+          micromamba create -y -n mob -c conda-forge -c bioconda "${MOBSUITE_SPEC[@]}"
+          micromamba env export -n mob --explicit > out/mobsuite.lock.yml
+      - name: Reinstall each lock from nothing and check the tools start
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q '^@EXPLICIT$' out/environment.lock.yml && grep -q '^@EXPLICIT$' out/mobsuite.lock.yml
+          micromamba create -y -n verify-main -c conda-forge -c bioconda $(grep -E '^https://' out/environment.lock.yml)
+          micromamba create -y -n verify-mob -c conda-forge -c bioconda $(grep -E '^https://' out/mobsuite.lock.yml)
+          : > out/versions.txt
+          for cmd in "platon --version" "spades.py --version" "minimap2 --version" "mash --version" "barrnap --version" "fastp --version" "samtools --version"; do
+            printf '%s: ' "$cmd" >> out/versions.txt
+            micromamba run -n verify-main $cmd > out/one.txt 2>&1 || { cat out/one.txt; echo "failed: $cmd"; exit 1; }
+            head -1 out/one.txt >> out/versions.txt
+          done
+          micromamba run -n verify-main plasmidspades.py --help > /dev/null
+          printf 'mob_recon: ' >> out/versions.txt
+          micromamba run -n verify-mob mob_recon --version | tail -1 >> out/versions.txt
+          grep -q 'mob_recon: .*3\.1\.9' out/versions.txt
+          cat out/versions.txt
+          rm out/old.urls out/new.urls out/one.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: core-environment-locks
+          path: out/
+
+  # The other tools of the registered set (docs/REGISTRATION_PLAN.md): geNomad runs in the main environment, so its lock is the main lock plus geNomad;
+  # gplas2 is installed by PlasBench from a pinned commit into its own environment. The geNomad database is identified by a checksum of every file.
+  genomad:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39  # v3
+        with:
+          micromamba-version: latest
+      - name: The main environment's tools at their locked versions, plus geNomad
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          # geNomad cannot be added without changing locked libraries, so this lock pins every tool of environment.yml to its locked version
+          # and lets the libraries resolve. What differs from the main lock is written beside it.
+          grep -E '^https://' env/environment.lock.yml | sed 's/#.*//; s|.*/||; s/\.conda$//; s/\.tar\.bz2$//' > locked.files
+          specs=()
+          for pkg in ncbi-datasets-cli sra-tools fastp spades unicycler platon minimap2 samtools barrnap mash python; do
+            file="$(grep -E "^${pkg}-[0-9][^-]*-[^-]+$" locked.files | head -1)"
+            [ -n "$file" ] || { echo "$pkg is not in the main lock"; exit 1; }
+            rest="${file#${pkg}-}"; specs+=("${pkg}=${rest%-*}")
+          done
+          printf '%s\n' "${specs[@]}" | tee out/genomad.pinned_tools.txt
+          micromamba create -y -n gm -c conda-forge -c bioconda "${specs[@]}" genomad
+          micromamba env export -n gm --explicit > out/environment.genomad.lock.yml
+          comm -3 <(sed 's/#.*//' env/environment.lock.yml | grep '^https' | sed 's|.*/||' | sort) <(sed 's/#.*//' out/environment.genomad.lock.yml | grep '^https' | sed 's|.*/||' | sort) > out/genomad.differs_from_main.txt || true
+          micromamba create -y -n verify -c conda-forge -c bioconda $(grep -E '^https://' out/environment.genomad.lock.yml)
+          for cmd in "genomad --version" "platon --version" "spades.py --version" "minimap2 --version"; do micromamba run -n verify $cmd 2>&1 | head -1; done | tee out/genomad.version.txt
+      - name: geNomad database identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/db"
+          micromamba run -n verify genomad download-database "$RUNNER_TEMP/db"
+          cd "$RUNNER_TEMP/db"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > "$GITHUB_WORKSPACE/out/genomad_db.files.sha256"
+          cp genomad_db/version.txt "$GITHUB_WORKSPACE/out/genomad_db.version.txt"
+          sha256sum "$GITHUB_WORKSPACE/out/genomad_db.files.sha256" | awk '{print $1}' > "$GITHUB_WORKSPACE/out/genomad_db.manifest.sha256"
+          cat "$GITHUB_WORKSPACE/out/genomad_db.version.txt" "$GITHUB_WORKSPACE/out/genomad_db.manifest.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: genomad-locks
+          path: out/
+
+  gplas2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --no-deps .
+      - name: Conda (env/bootstrap_conda.sh)
+        run: |
+          bash env/bootstrap_conda.sh --yes
+          echo "$HOME/miniforge3/bin" >> "$GITHUB_PATH"
+      - name: Main environment
+        run: conda create -y -n plasbench -c conda-forge python=3.12 pip
+      - name: Install gplas2 as PlasBench does, then record its environment
+        run: |
+          mkdir -p out proof
+          python python/tool_install_proof.py run gplas2 --out proof/gplas2.json
+          python -c "import json,sys; r=json.load(open('proof/gplas2.json')); print(r['status'], r.get('problem')); sys.exit(0 if r['status']=='pass' else 1)"
+          # the runner also has its own conda: ask the one that installed the environment
+          CONDA="$(command -v conda || echo "$HOME/miniforge3/bin/conda")"      # PlasBench names a source tool's environment plasbench-<profile>
+          "$CONDA" env list
+          "$CONDA" list -n plasbench-gplas2 --explicit --md5 > out/gplas2.lock.yml
+          "$CONDA" run -n plasbench-gplas2 pip freeze > out/gplas2.pip.txt
+          cp proof/gplas2.json out/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: gplas2-locks
+          path: out/

@@ -24,7 +24,7 @@ We are building a fair, open test of tools that find and reconstruct bacterial p
 - a public contact or a citation;
 - no file over 50 MiB, and no programs, scripts or containers.
 
-Without a GitHub account, send a zip or Zenodo version DOI to the curator with written permission to publish. Accepted means complete and traceable, not correct or ranked. Public panels cover short reads only, and two of the three have five isolates each.
+Without a GitHub account, send a zip or Zenodo version DOI to the curator with written permission to publish. Accepted means complete and traceable, not correct or ranked. Public panels cover short reads only. Two older panels have five isolates each. After a run, `plasbench submission offer` (or **Submit…** in the window) shows what fits and how to send it; nothing is sent without your confirmation.
 
 **Other roles** (proposed criteria):
 
