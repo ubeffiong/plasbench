@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Proposed Open Plasmid Benchmarking Initiative, powered by PlasBench: testing how far plasmid tool comparisons can be trusted.">
+<title>Open Plasmid Benchmarking Initiative</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light}
+body{margin:0}
+/* Layout: single column of bands; hero pairs the thesis with a plasmid map whose six segments are the six open evidence conditions */
+:root{--bg:#f6f8fb;--panel:#ffffff;--fg:#122033;--muted:#52627a;--line:#d5deea;--accent:#0b6e99;--open:#b4620a;--soft:#e7f2f8;
+--d:"Space Grotesk",system-ui,sans-serif;--b:"Inter",system-ui,sans-serif;--m:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1624;--panel:#131f31;--fg:#e8eef7;--muted:#9fb0c8;--line:#26364f;--accent:#5cc3ec;--open:#f0a54a;--soft:#16293d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1624;--panel:#131f31;--fg:#e8eef7;--muted:#9fb0c8;--line:#26364f;--accent:#5cc3ec;--open:#f0a54a;--soft:#16293d;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--b)}
+.wrap{max-width:62rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2rem}
+h1,h2,h3{font-family:var(--d);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,5.5vw,3.3rem);letter-spacing:-.02em}
+h2{font-size:1.55rem;margin-bottom:.75rem}
+h3{font-size:1.05rem;margin-bottom:.3rem}
+p{margin:.5rem 0;max-width:65ch}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.draft{border:1px solid var(--open);color:var(--open);padding:.5rem .8rem;border-radius:6px;font-size:.9rem;margin-bottom:2rem}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:2rem;align-items:center}
+.hero>*{min-width:0}
+.tag{font-size:1.15rem;color:var(--muted)}
+.kicker{font:500 .78rem var(--m);letter-spacing:.06em;color:var(--accent);margin-bottom:.6rem}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}
+.btn{display:inline-block;padding:.6rem 1rem;border-radius:6px;border:1px solid var(--accent);text-decoration:none;font-weight:600}
+.btn.main{background:var(--accent);color:var(--bg)}
+figure{margin:0;text-align:center}
+figure svg{width:100%;max-width:19rem;height:auto}
+figcaption{font-size:.85rem;color:var(--muted)}
+section{margin-top:3.5rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--soft)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.roles{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+.roles button{font:500 .9rem var(--b);padding:.45rem .8rem;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.roles button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.offer{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1.1rem 1.2rem}
+.offer dl{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin:0}
+.offer dt{font:500 .78rem var(--m);color:var(--muted)}
+.offer dd{margin:.3rem 0 0}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.cols>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;min-width:0}
+pre{font:.86rem/1.7 var(--m);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto}
+ol.steps{padding-left:1.2rem}
+ol.steps li{margin:.4rem 0}
+footer{margin-top:3.5rem;border-top:1px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.87rem}
+@media (max-width:46rem){.hero,.cols,.offer dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="draft">Draft for review. Everything here is a proposal; targets and timings are not commitments yet.</div>
+
+<header class="hero">
+  <div>
+    <div class="kicker">OPBI · powered by PlasBench</div>
+    <h1>Open Plasmid Benchmarking Initiative</h1>
+    <p class="tag">Testing how far plasmid tool comparisons can be trusted.</p>
+    <p>Bring your tool or your isolates. We test fairly, show you the result first, credit your work, and say plainly what the evidence cannot support.</p>
+    <div class="btns"><a class="btn main" href="#join">How to join</a><a class="btn" href="#tool">Bring a tool</a></div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 240 240" role="img" aria-label="Plasmid map with six open evidence conditions; none is met yet">
+      <g fill="none" stroke="var(--open)" stroke-width="16" stroke-dasharray="3 3" id="ring">
+        <path d="M125.2 30.1A90 90 0 0 1 195.4 70.7"/><path d="M200.6 79.7A90 90 0 0 1 200.6 160.3"/><path d="M195.4 169.3A90 90 0 0 1 125.2 209.9"/>
+        <path d="M114.8 209.9A90 90 0 0 1 44.6 169.3"/><path d="M39.4 160.3A90 90 0 0 1 39.4 79.7"/><path d="M44.6 70.7A90 90 0 0 1 114.8 30.1"/>
+      </g>
+      <g font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--fg)" text-anchor="middle">
+        <text x="153" y="67">1</text><text x="186" y="124">2</text><text x="153" y="181">3</text><text x="87" y="181">4</text><text x="54" y="124">5</text><text x="87" y="67">6</text>
+      </g>
+      <text x="120" y="118" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="34" font-weight="700" fill="var(--fg)">0 / 6</text>
+      <text x="120" y="140" text-anchor="middle" font-size="11" fill="var(--muted)">conditions met</text>
+    </svg>
+    <figcaption>What must be true before any scientific claim, listed below.</figcaption>
+  </figure>
+</header>
+
+<section>
+  <h2>Where we stand</h2>
+  <p>The software exists. <strong>No result yet supports saying one tool is better than another.</strong> Development is under a feature freeze until these six conditions are met:</p>
+  <ol>
+    <li>The scoring of repeated and filtered sequence is decided and recorded.</li>
+    <li>The release gate passes for the core tools without a waiver.</li>
+    <li>Tool environments are locked and database checksums pinned.</li>
+    <li>The protocol is registered externally.</li>
+    <li>A cohort with independent truth is run and archived with a DOI.</li>
+    <li>Someone outside the project has rebuilt it.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>The question</h2>
+  <p>When plasmid tools are compared, how much of the difference survives independent truth, honest failure counting, related isolates, species balance and stricter scoring?</p>
+  <div class="cols">
+    <div><h3>Classification</h3><p>Which sequence is plasmid?</p></div>
+    <div><h3>Reassembly</h3><p>How much of each plasmid is rebuilt?</p></div>
+    <div><h3>Binning</h3><p>Which contigs form each plasmid?</p></div>
+  </div>
+  <p>Each is scored on its own, and short-read, long-read and hybrid results are never merged into one ranking.</p>
+</section>
+
+<section>
+  <h2>Who can take part</h2>
+  <p><strong>Anyone.</strong> There is no requirement of degree, affiliation, country or career stage. Students, early-career researchers and people without an institution are welcome. Requirements apply to what you contribute.</p>
+  <div class="cols">
+    <div><h3>Everyone</h3><p>Follow the code of conduct, declare any interest in a benchmarked tool, and share no patient-identifying or restricted data.</p></div>
+    <div><h3>Submitting results</h3><p>One fixed tool version on a public panel, databases with checksums, every sample accounted for, a CC0 or CC BY 4.0 licence, and a public contact or citation. <a href="https://github.com/ubeffiong/plasbench-submissions/blob/main/RULES.md">Full rules</a>.</p></div>
+    <div><h3>No GitHub account</h3><p>Send a zip or Zenodo version DOI to the curator, with written permission to publish.</p></div>
+  </div>
+  <p>Proposed criteria for other roles:</p>
+  <div class="scroll"><table>
+    <tr><th>Role</th><th>What you need</th></tr>
+    <tr><td>Pilot tester</td><td>A computer that can run the demo. No expertise needed.</td></tr>
+    <tr><td>Data contributor</td><td>Isolates with a complete reference and matching reads, how the reference was built, and rights to share.</td></tr>
+    <tr><td>Curator</td><td>Microbiology or genomics knowledge of the organisms.</td></tr>
+    <tr><td>Metric reviewer</td><td>Statistics or bioinformatics skill; not the metric's author.</td></tr>
+    <tr><td>Independent assessor</td><td>No stake in any entered tool.</td></tr>
+    <tr><td>Institution</td><td>A named contact and a written agreement.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Why participate?</h2>
+  <p>We offer a fair, repeatable test and a say in the rules while they are being set. We do not offer prestige, funding or a proven ranking. Choose who you are.</p>
+  <div class="roles" id="roles"></div>
+  <div class="offer" aria-live="polite"><dl>
+    <div><dt>Why join</dt><dd id="why">Test on common data, find failure cases, and reply before publication.</dd></div>
+    <div><dt>What it costs you</dt><dd id="cost">Packaging the tool: a few days, an estimate not yet measured.</dd></div>
+    <div><dt>What you do not get</dt><dd id="not">A promise of ranking well, or of any ranking yet.</dd></div>
+  </dl></div>
+</section>
+
+<section id="tool">
+  <h2>Bring a new tool</h2>
+  <div class="cols">
+    <div><h3>Send predictions</h3><p>Run it yourself, then open a pull request on the <a href="https://github.com/ubeffiong/plasbench-submissions">submissions repository</a>, or send a zip or Zenodo DOI. Scored from predicted FASTA on short-read panels.</p></div>
+    <div><h3>Plug it in</h3><p>Write one manifest and PlasBench installs, runs and scores it. Works on your own computer today.</p></div>
+    <div><h3>Make it built-in</h3><p>A pull request with adapter and tests. Opens after the feature freeze.</p></div>
+  </div>
+<pre>plasbench tools new my_tool
+plasbench tools validate my_tool
+plasbench install-tools my_tool
+plasbench run --cohort public-v1 --tool my_tool</pre>
+</section>
+
+<section>
+  <h2>How we will know it was worth your time</h2>
+  <div class="scroll"><table>
+    <tr><th>Promise</th><th>Measure</th><th>Month 12 target</th></tr>
+    <tr><td>Easy to start</td><td>New users completing the demo unaided</td><td class="num">80%</td></tr>
+    <tr><td>Cheap to join</td><td>Median time from installation to a first scored result with your tool</td><td class="num">under 1 day</td></tr>
+    <tr><td>Responsive</td><td>Median time from submission to private result</td><td class="num">15 working days</td></tr>
+    <tr><td>Fair</td><td>Developers offered configuration review before publication</td><td class="num">100%</td></tr>
+    <tr><td>Useful</td><td>Participants showing that a result changed what they did</td><td class="num">at least 3</td></tr>
+    <tr><td>Reproducible</td><td>Outside rebuilds of an archived run</td><td class="num">at least 1</td></tr>
+    <tr><td>Credit delivered</td><td>Contributors credited as agreed</td><td class="num">100%</td></tr>
+    <tr><td>Open to all</td><td>Participants from under-represented settings</td><td class="num">measure first</td></tr>
+    <tr><td>Worth returning</td><td>Contributors active again within 6 months</td><td class="num">40%</td></tr>
+  </table></div>
+  <p>None is measured yet. Misses will be reported with hits.</p>
+</section>
+
+<section>
+  <h2>Roadmap</h2>
+  <div class="scroll"><table>
+    <tr><th>By month</th><th>Goal</th></tr>
+    <tr><td class="num">6</td><td>Pilot users finish unaided</td></tr>
+    <tr><td class="num">9</td><td>All six conditions met</td></tr>
+    <tr><td class="num">12</td><td>Two external tools submitted and scored</td></tr>
+    <tr><td class="num">15</td><td>First independent comparison: five or more tools, with negative controls</td></tr>
+    <tr><td class="num">18</td><td>Co-maintainer and domain curator in place</td></tr>
+    <tr><td class="num">24</td><td>Governed dataset releases</td></tr>
+    <tr><td class="num">36</td><td>One independently assessed challenge round</td></tr>
+  </table></div>
+</section>
+
+<section id="join">
+  <h2>How to join</h2>
+  <ol class="steps">
+    <li>Read the <a href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/PARTNER_CONTRIBUTOR_BRIEF.md">partner and contributor brief</a>.</li>
+    <li>Install and run the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/QUICKSTART.md">demo</a>, and note where you needed help.</li>
+    <li><a href="https://github.com/ubeffiong/plasbench/issues/new/choose">Open an issue</a> saying who you are, what you want to do, and any interest in a benchmarked tool.</li>
+    <li>Take one task: the pilot, a tool configuration review, a cohort check or an archive rebuild.</li>
+  </ol>
+  <p>Full documents: <a href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/README.md">programme specification</a> · <a href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/FUNDER_CONCEPT_NOTE.md">funder concept note</a></p>
+</section>
+
+<footer>Proposed programme, 4 December 2026. No host institution, funder or partner is committed, and none is implied. PlasBench is open source under GPL-3.0.</footer>
+</main>
+<script>
+const R=[
+["Tool developer","Test on common data, find failure cases, and reply before publication.","Packaging the tool: a few days, an estimate not yet measured.","A promise of ranking well, or of any ranking yet."],
+["Data contributor","Your isolates become a cited reference and your settings are represented.","Curation and rights paperwork.","Control over results."],
+["Laboratory or user","Know which method suits your data and how sure that is.","Compute and staff time.","Clinical validation."],
+["Researcher or student","Authorship where earned, skills and a public record.","Hours, unpaid unless funded.","Automatic authorship."],
+["Institution","A research platform, training and a base for grants.","Staff, compute and administration.","Guaranteed funding."],
+["Funder","Open, reusable evidence released in stages.","Money.","Influence over results."]];
+const box=document.getElementById("roles");
+R.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.textContent=r[0];b.setAttribute("aria-pressed",i===0);
+b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));["why","cost","not"].forEach((id,k)=>document.getElementById(id).textContent=r[k+1]);};box.appendChild(b);});
+</script>
+</body>
+</html>
