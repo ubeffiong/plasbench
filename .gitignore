@@ -93,3 +93,6 @@ huggingface.json
 *.pyc
 # Submission bundles made by `plasbench submission create` (may hold results you have not published).
 /submissions/
+# OPBI funder concept note: shared directly with funders, never committed (it must stay after the !docs/** re-include above).
+FUNDER_CONCEPT_NOTE.*
+OPBI_Funder_Concept_Note.*

@@ -8,7 +8,7 @@ An open programme to establish **how far a comparison between plasmid reconstruc
 
 > **Status in one line.** The software exists. The evidence does not yet: **no result in the repository supports saying that one tool is better than another** ([research question](https://github.com/ubeffiong/plasbench/blob/main/docs/RESEARCH_QUESTION.md)). This programme is the plan to produce that evidence openly, with others.
 
-Companion documents: [Funder concept note](FUNDER_CONCEPT_NOTE.md) · [Partner and contributor brief](PARTNER_CONTRIBUTOR_BRIEF.md)
+Companion document: [Partner and contributor brief](PARTNER_CONTRIBUTOR_BRIEF.md)
 
 ## Contents
 

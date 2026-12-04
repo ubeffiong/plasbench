@@ -4,7 +4,7 @@
 
 **For tool developers, data holders, laboratories, researchers, students and institutions · Proposed · 4 December 2026**
 
-[Full specification](README.md) · [Funder concept note](FUNDER_CONCEPT_NOTE.md) · [Software](https://github.com/ubeffiong/plasbench)
+[Full specification](README.md) · [Software](https://github.com/ubeffiong/plasbench)
 
 We are building a fair, open test of tools that find and reconstruct bacterial plasmids. **It is early.** The software works; no result yet supports saying one tool beats another. Joining now means shaping how that is decided.
 
