@@ -39,12 +39,16 @@ This records who decided. It does not state institutional endorsement ([ACKNOWLE
 
 ## Related evaluation and conflict of interest
 
-Julian Paganini (Utrecht University) is running an evaluation of about 2,000 isolates with PlasBench. Paganini is first author of PlasmidEC and gplas2
-([Paganini et al. 2024](https://doi.org/10.1099/mgen.0.001193)), which PlasBench benchmarks. Therefore:
+Julian Paganini (Utrecht University) was brought in as an **external evaluator for deep domain knowledge** of plasmid reconstruction, and is running an
+evaluation of about 2,000 isolates with PlasBench. Paganini is also first author of PlasmidEC and gplas2
+([Paganini et al. 2024](https://doi.org/10.1099/mgen.0.001193)), which PlasBench benchmarks. External to the project is not the same as independent of the
+tools. Therefore:
 
-* that evaluation is **not independent** for those tools or for comparisons against them, and is reported with this declaration;
-* results involving those tools need assessment by someone with no stake in any compared tool;
-* it keeps the software commit it started with.
+* the evaluation is described as **external, expert-led**, with this declaration, not as independent;
+* for PlasmidEC and gplas2, including comparisons against them, someone with no stake in any compared tool assesses the results before a claim is made
+  (that person is not yet named);
+* Paganini's knowledge of those two tools counts as tool-author review of their configuration only once it is recorded as such;
+* the evaluation keeps the software commit it started with.
 
 **Not yet confirmed:** whether anyone had seen results from that evaluation, who, and which columns, before this decision. Until answered, this decision
 is not described as blind to it.
