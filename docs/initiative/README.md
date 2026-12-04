@@ -623,10 +623,17 @@ Quarterly review of indicators (Section 4) and gates; yearly public report inclu
 
 ### 16.4 Publications (directions, not promises)
 
-1. Instrument and evidence framework, with the registered protocol.
-2. First independent comparison, including what could not be concluded.
-3. Dataset descriptors for governed releases.
-4. Challenge round report.
+**Proposed research papers** (working titles):
+
+| Working title | Question it would answer | Needs first | Stage |
+|---|---|---|---|
+| *PlasBench: an evidence-calibrated framework for benchmarking plasmid reconstruction tools* | Do the safeguards change which conclusions can be drawn (hypotheses H1 to H7)? | Registration; independent cohort; outside rebuild | WP0 |
+| *Dataset-dependent performance and generalisability of bacterial plasmid reconstruction tools* | How does performance change with species, source, depth, plasmid size and complexity? | Governed datasets; enough independent studies per stratum; pre-specified strata | WP1, WP3 |
+| *Predictive, evidence-based selection of plasmid reconstruction tools for AMR genomic investigations* | Can the best tool for a new dataset be predicted from its characteristics? | Results from the two studies above; curated AMR truth; validation on data not used to build the prediction | After WP3 |
+
+Titles are claims to be earned. "Evidence-calibrated" and "predictive" are not yet demonstrated properties, and the third paper would not give clinical or treatment advice. If the evidence does not support a title, the title changes.
+
+**Also planned:** dataset descriptors for governed releases; a challenge round report.
 
 ---
 
