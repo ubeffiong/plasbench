@@ -236,6 +236,10 @@ plasbench benchmark rehearsal --out rehearsal.json
 | `teixeira2025-detection` | 1.0.1 | public regression | classification | 5 / 250 | Public paper comparison subset |
 | `teixeira2025-reconstruction` | 1.0.1 | public regression | sequence reassembly | 5 / 250 | Separate task panel, same evaluable samples |
 | `plaseval-ecoli53-binning` | 1.0.1 | public regression | binning reconstruction | 53 / 53 | Single-species paper replication |
+| `opbi-independent-classification` | 1.0.0 | public regression | classification | 140 / 140 | OPBI cohort, truth independent of the reads |
+| `opbi-independent-binning` | 1.0.0 | public regression | binning reconstruction | 140 / 140 | Same isolates |
+| `opbi-independent-reassembly` | 1.0.0 | public regression | sequence reassembly | 140 / 140 | Same isolates |
+| `opbi-negative-controls` | 1.0.0 | public regression | classification | 136 / 136 | Plasmid-free controls; false positives |
 
 Each panel also keeps its locked 1.0.0 release, which covers only the manifest and cohort sheet. Use 1.0.1, which also locks the listed evidence files; the samples are the same.
 

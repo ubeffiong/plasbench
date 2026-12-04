@@ -1,0 +1,12 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "cohorts/panels/opbi-independent-reassembly/1.0.0/limitations.md": "9ea36f7a15d1c085a3e8ccef26e6993bc697b14ddd5fabc71c69a8d4d97cfbea",
+    "cohorts/panels/opbi-independent-reassembly/1.0.0/selection.json": "c3b63ca0e0fce5c8baac21631b8e9cbe1a29c2c78c081e9dd1b22c5976793a1d",
+    "cohorts/proposed-independent-v1.tsv": "dca2851c2d604d95660b5a48cbcd94633c319d6f2eb25ea961f695249f5ad188",
+    "panel.json": "0b96676204c8a373e4ca6789e9e0c1771cf22c78dc6595e9403999e8699481b7"
+  },
+  "lock_schema_version": "1.0",
+  "panel_id": "opbi-independent-reassembly",
+  "release": "1.0.0"
+}

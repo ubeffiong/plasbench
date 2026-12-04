@@ -1,0 +1,12 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "cohorts/negative-controls-v1.tsv": "067317a1770d0a8bbcec09143a3a4a0dae66229a04537e6bccd0d1f407707bc1",
+    "cohorts/panels/opbi-negative-controls/1.0.0/limitations.md": "20276a286df54e372c364181079e3a11b8f6e6d0128f980b9d2f211aaa84e641",
+    "cohorts/panels/opbi-negative-controls/1.0.0/selection.json": "299342976a9299eac8906ec2c8c5fabca69b2ea41e5bea840838bf1f06ee877f",
+    "panel.json": "ea616136867c5d4fcf2d780c5a3e70d49b7f01307976588b1bff598734039920"
+  },
+  "lock_schema_version": "1.0",
+  "panel_id": "opbi-negative-controls",
+  "release": "1.0.0"
+}

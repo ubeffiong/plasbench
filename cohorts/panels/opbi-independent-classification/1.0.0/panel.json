@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "panel_id": "opbi-independent-classification",
+  "release": "1.0.0",
+  "title": "OPBI independent cohort: plasmid classification",
+  "status": "public_regression",
+  "evaluation_task": "classification",
+  "analysis_track": "short_read",
+  "cohort_sheet": "cohorts/proposed-independent-v1.tsv",
+  "source_population": 140,
+  "intended_use": "Submissions to the Open Plasmid Benchmarking Initiative on public data. Results are reproducible comparisons on named public data, never blind or independent performance claims by themselves.",
+  "released_at": "2026-12-04",
+  "citation": {
+    "title": "Open Plasmid Benchmarking Initiative: registration plan",
+    "url": "https://github.com/ubeffiong/plasbench/blob/main/docs/REGISTRATION_PLAN.md"
+  },
+  "limitations": [
+    "Three Gram-negative Enterobacterales species only (Escherichia coli, Klebsiella pneumoniae, Salmonella enterica).",
+    "Escherichia coli is 69 of 140 isolates.",
+    "Salmonella enterica sits exactly at the 20-study minimum for a species result.",
+    "Public data: tool developers and database curators can see every isolate. This is a public regression panel, not a blind evaluation.",
+    "Truth quality tier B; a complete deposited assembly is evidence, not proof, of the plasmid content.",
+    "Short reads only; no long-read or hybrid input."
+  ],
+  "strata": [
+    "organism",
+    "bioproject",
+    "truth_assembly_strategy",
+    "truth_quality_tier"
+  ],
+  "independence_claim": "none",
+  "curator": "IHVN Bioinformatics Team",
+  "rights": "Public NCBI records (complete assemblies and sequence read runs) referenced by accession only; no sequence data is redistributed by this panel. The panel files themselves are offered under CC-BY-4.0; the terms of each source record apply to its data.",
+  "selection_report": "cohorts/panels/opbi-independent-classification/1.0.0/selection.json",
+  "limitations_report": "cohorts/panels/opbi-independent-classification/1.0.0/limitations.md",
+  "source_files": [
+    "cohorts/panels/opbi-independent-classification/1.0.0/selection.json",
+    "cohorts/panels/opbi-independent-classification/1.0.0/limitations.md"
+  ]
+}
