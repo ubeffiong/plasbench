@@ -20,6 +20,12 @@ history is lost, only the numbering is cleaner. See
 - Locks for the other registered tools: `env/environment.genomad.lock.yml` (core tool versions kept, libraries differ from the main lock), `env/gplas2.lock.yml`
   with `env/gplas2.pip.txt`, and the geNomad database 1.9 identified file by file in `env/genomad_db.files.sha256`.
 
+### Changed
+
+- Naming a leader now also requires the paired test on the strict score to separate it from the runner-up (decision of 4 December 2026). No score,
+  rank or interval changes.
+- The strict paired test compares the two best real tools; a baseline can no longer take the place of one of them.
+
 Release tooling: bio.tools and the Galaxy Tool Shed are updated automatically after a release (`.github/workflows/publish-platforms.yml`), and
 `python/sync_publishing_versions.py` now bumps the Galaxy version token. No change to scoring or results.
 

@@ -75,7 +75,8 @@ def test_strict_states():
             check(f"{label}: {expected}", leader["tool"] == "mob_recon" and leader["leader_confirmed_strict"] == expected and leader["strict_metric"] == metric,
                   (leader["tool"], leader["leader_confirmed_strict"], leader["strict_metric"]))
             note = "Do not name a best tool" in (results / "benchmark.leaderboard.md").read_text(encoding="utf-8")
-            check(f"{label}: the leaderboard note is {'present' if expected != 'yes' else 'absent'}", note == (expected != "yes"))
+            claimable = expected == "yes" and leader.get("strict_significant_vs_runner_up") == "True"
+            check(f"{label}: the leaderboard note is {'absent' if claimable else 'present'}", note == (not claimable))
             check(f"{label}: the strict columns exist", "strict_significant_vs_runner_up" in leader and "strict_note" in leader)
             if expected in ("yes", "no"):
                 top = next(r for r in board.values() if r["strict_rank"] == "1")
@@ -100,7 +101,7 @@ def test_report_wording():
     import build_html_report as report
     import select_operational_method as som
     base = {"tool": "A", "ranking_score": "0.9", "significant_vs_runner_up": "True", "primary_status": "available", "ranking_metric": "lw_bin_f1",
-            "mean_precision": "0.9", "mean_recall": "0.9", "mean_f1": "0.9"}
+            "mean_precision": "0.9", "mean_recall": "0.9", "mean_f1": "0.9", "strict_significant_vs_runner_up": "True"}
     runner = {"tool": "B", "ranking_score": "0.5", "mean_precision": "0.5", "mean_recall": "0.5", "mean_f1": "0.5", "ranking_metric": "lw_bin_f1"}
     counts = {"failed": 0, "skipped": 0}
     for state, confirmed in (("yes", True), ("no", False), ("weak_strict", False), ("unconfirmed (tie)", False), ("", False)):
@@ -108,6 +109,12 @@ def test_report_wording():
         notes, tone = report.interpretation([leader, runner], counts)
         text = " ".join(notes)
         check(f"interpretation, state '{state or 'blank'}'", ("not confirmed as the best tool" not in text) == confirmed and (tone == "positive") == confirmed, text)
+    import strict_agreement as sa
+    for value, state in (("False", "not separated"), ("not_assessed", "strict test not run"), ("", "strict test not run")):
+        leader = dict(base, leader_confirmed_strict="yes", strict_significant_vs_runner_up=value)
+        notes, tone = report.interpretation([leader, runner], counts)
+        check(f"first under strict scoring but test '{value or 'blank'}': not named best", not sa.is_confirmed(leader) and sa.effective_state(leader) == state
+              and "not confirmed as the best tool" in " ".join(notes) and tone == "caution", (sa.effective_state(leader), notes))
     leader = dict(base, leader_confirmed_strict="no")
     findings = report.guided_findings([leader, runner], [], [], counts)
     top = [f for f in findings if f["label"].startswith("Highest") or "Highest" in f["label"]]

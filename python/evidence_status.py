@@ -39,7 +39,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import data_nature  # noqa: E402
-import headline_design as hd  # noqa: E402
+import headline_design as hd
+import strict_agreement  # noqa: E402
 import run_inputs  # noqa: E402
 from resampling import MIN_CLUSTERS_TEST  # noqa: E402
 
@@ -130,16 +131,18 @@ def assess(run, data_dir=None):
         separated = (leader.get("significant_vs_runner_up") or "").strip().lower()
         # Leading on the registered endpoint is not enough: the leader must also lead when ignored sequence is charged.
         confirmed = (leader.get("leader_confirmed_strict") or "").strip().lower()
-        if ranked_ok and separated in ("yes", "true") and confirmed == "yes":
+        strict_separated = strict_agreement.strict_separation(leader)
+        if ranked_ok and separated in ("yes", "true") and confirmed == "yes" and strict_separated == "yes":
             state = SUPPORTED
-        elif separated in ("", "not_assessed") or confirmed in ("", "not_assessed"):
+        elif separated in ("", "not_assessed") or confirmed in ("", "not_assessed") or (separated in ("yes", "true") and confirmed == "yes" and strict_separated == "not_assessed"):
             state = UNKNOWN
         else:
             state = UNSUPPORTED
         claims.append(claim("leader_separated", state,
-                            f"leader {leader.get('tool')}; significant_vs_runner_up: {separated or 'blank'}; confirmed under strict scoring: {confirmed or 'not recorded'}",
+                            f"leader {leader.get('tool')}; significant_vs_runner_up: {separated or 'blank'}; confirmed under strict scoring: {confirmed or 'not recorded'}; "
+                            f"separated under strict scoring: {strict_separated}",
                             f"a supported ranking and a paired test over at least {MIN_CLUSTERS_TEST} independent clusters that "
-                            "separates the leader, and the same leader under strict scoring", scope))
+                            "separates the leader, and the same leader under strict scoring, separated there by the same test", scope))
 
     primary_samples = sorted({r["sample"] for r in run.selection.rows}) if available else []
     species = {}
