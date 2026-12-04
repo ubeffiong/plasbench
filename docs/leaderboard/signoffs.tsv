@@ -1,0 +1,3 @@
+# Sign-off of a computed leaderboard by a reviewer with NO stake in any entered tool. Developers must have been told at least 14 days before it shows.
+# panel_id and leaderboard_sha256 from the panel's meta.json; no_stake: yes; dates YYYY-MM-DD; evidence: an https link to the written review.
+panel_id	leaderboard_sha256	reviewer	affiliation	no_stake	developers_notified	reviewed	evidence

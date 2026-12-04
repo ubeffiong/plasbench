@@ -14,6 +14,9 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "python"))
+import opbi_consent  # noqa: E402
+import reviews  # noqa: E402
 import status  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -118,11 +121,22 @@ try:
     checkout = option("--submissions")
     if not checkout:
         raise status.StatusError("--submissions PATH is required")
+    def consent_issues():
+        kept = option("--consents")
+        if kept:
+            return json.loads(pathlib.Path(kept).read_text(encoding="utf-8"))
+        return opbi_consent.fetch_issues(option("--repository", "ubeffiong/plasbench-submissions"))
+
+    saved = option("--reviews")
+    issues = json.loads(pathlib.Path(saved).read_text(encoding="utf-8")) if saved else reviews.fetch(option("--review-repository", "ubeffiong/plasbench"))
     landing = status.landing(ROOT, pathlib.Path(__file__).with_name("index.html").read_text(encoding="utf-8"), pathlib.Path(checkout),
-                             option("--repository", "ubeffiong/plasbench-submissions"))
-except status.StatusError as exc:
+                             option("--repository", "ubeffiong/plasbench-submissions"), issues,
+                             site=site if option("--drilldown") == "public" else None, consent_issues=consent_issues())      # tool pages and plasmid explorer: off unless asked for
+except (status.StatusError, reviews.ReviewError, opbi_consent.ConsentError) as exc:
     sys.exit(f"ERROR: {exc}")
 (site / "index.html").write_text(landing, encoding="utf-8", newline="\n")
+if option("--needs-review"):
+    pathlib.Path(option("--needs-review")).write_text("".join(f"{x}\n" for x in status.landing.needs_review), encoding="utf-8")
 shutil.copyfile(pathlib.Path(__file__).with_name("zoom.js"), site / "zoom.js")
 shutil.copyfile(ROOT / "docs" / "images" / "plasbench-logo.png", site / "plasbench-logo.png")
 (site / ".nojekyll").write_text("", encoding="utf-8")

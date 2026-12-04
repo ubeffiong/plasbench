@@ -1129,9 +1129,14 @@ After a run you may share its results with the community, through the [Open Plas
 It is optional, you keep the credit, and nothing is sent unless you choose to send it.
 
 **Protect people and data.** A submission is public and should be treated as permanent. It holds the predicted plasmid files, tool and database versions,
-parameters, the run environment, and the licence and contact you give. Never include patient or personal data, clinical information, restricted or
+parameters, the run environment, run time, memory and output size per isolate, and the licence and contact you give. Never include patient or personal data, clinical information, restricted or
 unpublished sequences, or anything you have no right to share. Publication is refused when a file holds a local path or an e-mail address other than your
 contact, but that check is a safety net: read the files yourself.
+
+**Reuse and consent.** The licence you choose lets others reuse what you publish: CC0 without even credit, CC BY with credit. If you need to control
+reuse, or plan your own paper first, wait. Separately from that licence, OPBI shows your results on dashboards or leaderboards, or contacts you about a
+paper, only if you agree. You agree from your own GitHub account with an *OPBI consent* issue in the submissions repository, and withdraw by closing it.
+(Without GitHub, tell the curator in writing.)
 
 **What can be submitted:** the results of one tool on the isolates of a published panel (`plasbench panels list`). A run on your own isolates only fits no
 panel. Isolates that did not complete are listed with the reason, not hidden.

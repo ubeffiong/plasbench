@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 304 analysis modules, 28 registered tools and baselines (20 real tools), 266 registered
-outputs, 57 run switches, 603 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 306 analysis modules, 28 registered tools and baselines (20 real tools), 266 registered
+outputs, 57 run switches, 604 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -384,7 +384,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-304 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+306 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -678,6 +678,8 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `multiqc_note.py` | The one plain-language note on MultiQC versus PlasBench's own QC panel, shared by every place that shows it. |
 | `ncbi_client.py` | one retry/pacing helper for every NCBI (E-utilities, Datasets) and ENA-portal client in PlasBench. |
 | `net_bench.py` | plasbench net-bench: how fast does ENA deliver to THIS computer with 1, 4, 8 and 16 connections, and what should ENA_MAX_CONNECTIONS be? |
+| `opbi_consent.py` | may OPBI show or use a submission beyond listing it? |
+| `opbi_leaderboard.py` | re-score accepted submissions on one footing and compute the leaderboard tables of each OPBI panel. |
 | `panel_baseline.py` | Baseline snapshots of a panel run, and what differs between two of them. |
 | `panel_cards.py` | a dataset card for every released benchmark panel: what is in it, what it can show and what it cannot, in one page. |
 | `panel_exposure_audit.py` | Leakage controls for a blind holdout: an exposure audit, a tamper-evident access log, and retirement. |

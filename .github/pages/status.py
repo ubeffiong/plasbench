@@ -155,12 +155,14 @@ def standing(items, frozen, claim, found):
             '<p>Read from <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/FEATURE_FREEZE.md">the condition record</a>.</p>')
 
 
-def submission_block(rows, left_out, repository):
+def submission_block(rows, left_out, repository, pages=None):
     link = f'<a href="https://github.com/{esc(repository)}">submissions repository</a>'
     if not rows:
         text = f"<p>No submission has been accepted yet. The {link} is open.</p>"
     else:
-        body = "".join(f"<tr><td>{esc(r['tool_id'], 60)}</td><td>{esc(r['tool_version'], 40)}</td><td>{esc(r['panel_id'], 60)} {esc(r['panel_release'], 20)}</td>"
+        pages = pages or {}
+        name = lambda t: f'<a href="tools/{esc(pages[t], 80)}">{esc(t, 60)}</a>' if t in pages else esc(t, 60)
+        body = "".join(f"<tr><td>{name(r['tool_id'])}</td><td>{esc(r['tool_version'], 40)}</td><td>{esc(r['panel_id'], 60)} {esc(r['panel_release'], 20)}</td>"
                        f"<td>{esc(r['samples'], 20)}</td><td>{esc(r['added'], 20)}</td></tr>"
                        for r in sorted(rows, key=lambda r: (r["panel_id"], r["tool_id"], r["submission_id"])))
         tools = len({r["tool_id"] for r in rows})
@@ -197,14 +199,47 @@ def fill(page, blocks):
     return page
 
 
-def landing(root, template, checkout, repository):
+def landing(root, template, checkout, repository, issues=(), today=None, site=None, consent_issues=(), author_of=None):
     items = conditions(root)
     frozen = freeze_in_force(root)
     rows, left_out = submissions(root, checkout)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(0, str(Path(root) / "python"))
+    import board
+    import dashboards
+    import explorer
+    import opbi_consent
+    import reviews
+    try:
+        who = author_of or (lambda folder: opbi_consent.submitter(checkout, repository, folder))
+        allowed = opbi_consent.resolve(root, rows, checkout, list(consent_issues), who)["display"]
+    except opbi_consent.ConsentError as exc:
+        raise StatusError(str(exc)) from exc
+    links = {}
+    if site is not None:
+        accepted = {r["submission_id"] for r in rows}
+        try:
+            open_ids = dashboards.published_panels(root, items, accepted, today, allowed)
+            links = explorer.build(root, [m for m, _r, _p in board.boards(root) if m["panel_id"] in open_ids], lambda r, m: board.panel_species(r, m)[0], site, dashboards.CSS)
+        except (OSError, ValueError, KeyError, board.BoardError) as exc:
+            raise StatusError(f"the plasmid explorer could not be built: {exc}") from exc
+    try:
+        leaderboard, waiting = board.render(root, items, {r["submission_id"] for r in rows}, today, allowed, links)
+    except (board.BoardError, OSError, ValueError, KeyError) as exc:
+        raise StatusError(f"the leaderboard could not be read: {exc}") from exc
+    landing.needs_review = waiting
+    pages = {}
+    if site is not None:
+        try:
+            pages = dashboards.build(root, checkout, rows, items, site, today, allowed)
+        except (OSError, ValueError, KeyError, board.BoardError) as exc:
+            raise StatusError(f"the tool pages could not be built: {exc}") from exc
     return fill(template, {
+        "leaderboard": leaderboard,
+        "reviews": reviews.render(list(issues)),
         "ring": ring(items),
         "standing": standing(items, frozen, comparison_claim(root), facts(root)),
         "built-in": "A pull request with adapter and tests. " + ("Opens after the feature freeze." if frozen else "Open now; review capacity is limited."),
-        "submissions": submission_block(rows, left_out, repository),
+        "submissions": submission_block(rows, left_out, repository, pages),
         "metrics": metric_block(metrics(root)),
     })

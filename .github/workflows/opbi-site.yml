@@ -4,17 +4,20 @@ name: OPBI site
 # A pull request only tests and builds. A push to main, the daily run (for new submissions) or a manual run also publishes to the gh-pages branch,
 # which GitHub Pages serves. If anything cannot be read the build fails and the site stays as it was. The funder concept note is never published.
 on:
+  issues:
+    types: [labeled, unlabeled, edited, deleted]
   schedule:
     - cron: '23 5 * * *'
   push:
     branches: [main]
-    paths: ['docs/initiative/**', '.github/pages/**', 'docs/images/plasbench-logo.png', '.github/workflows/opbi-site.yml', 'docs/FEATURE_FREEZE.md', 'docs/RESEARCH_QUESTION.md', 'config/tool_capabilities.tsv', 'cohorts/panels/**', 'pyproject.toml', 'python/sync_submissions.py', 'python/check_submission_pr.py', 'python/submission_intake.py', 'python/benchmark_panels.py']
+    paths: ['docs/initiative/**', '.github/pages/**', 'docs/images/plasbench-logo.png', '.github/workflows/opbi-site.yml', 'docs/FEATURE_FREEZE.md', 'docs/RESEARCH_QUESTION.md', 'config/tool_capabilities.tsv', 'cohorts/panels/**', 'pyproject.toml', 'python/sync_submissions.py', 'python/check_submission_pr.py', 'python/submission_intake.py', 'python/benchmark_panels.py', 'docs/leaderboard/**', 'python/opbi_consent.py', '.github/ISSUE_TEMPLATE/opbi-review.yml']
   pull_request:
-    paths: ['docs/initiative/**', '.github/pages/**', 'docs/images/plasbench-logo.png', '.github/workflows/opbi-site.yml', 'docs/FEATURE_FREEZE.md', 'docs/RESEARCH_QUESTION.md', 'config/tool_capabilities.tsv', 'cohorts/panels/**', 'pyproject.toml', 'python/sync_submissions.py', 'python/check_submission_pr.py', 'python/submission_intake.py', 'python/benchmark_panels.py']
+    paths: ['docs/initiative/**', '.github/pages/**', 'docs/images/plasbench-logo.png', '.github/workflows/opbi-site.yml', 'docs/FEATURE_FREEZE.md', 'docs/RESEARCH_QUESTION.md', 'config/tool_capabilities.tsv', 'cohorts/panels/**', 'pyproject.toml', 'python/sync_submissions.py', 'python/check_submission_pr.py', 'python/submission_intake.py', 'python/benchmark_panels.py', 'docs/leaderboard/**', 'python/opbi_consent.py', '.github/ISSUE_TEMPLATE/opbi-review.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: opbi-site-${{ github.ref }}
@@ -38,12 +41,15 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Test the automated parts
-        run: python .github/pages/test_status.py
+        run: |
+          python .github/pages/test_status.py
+          python .github/pages/test_board.py
       - name: Build the pages
         env:
           GH_TOKEN: ${{ github.token }}
+          OPBI_DRILLDOWN: ${{ vars.OPBI_DRILLDOWN || 'off' }}
           SUBMISSIONS_REPOSITORY: ${{ vars.PLASBENCH_SUBMISSION_REPO || 'ubeffiong/plasbench-submissions' }}
-        run: python .github/pages/build.py --out "$RUNNER_TEMP/site" --submissions .submissions --repository "$SUBMISSIONS_REPOSITORY"
+        run: python .github/pages/build.py --out "$RUNNER_TEMP/site" --submissions .submissions --repository "$SUBMISSIONS_REPOSITORY" --needs-review "$RUNNER_TEMP/site/needs-review.txt" --drilldown "$OPBI_DRILLDOWN"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: opbi-site
@@ -58,6 +64,7 @@ jobs:
     permissions:
       contents: write
       pages: write
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -70,10 +77,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git rm -q --ignore-unmatch '*.html' '*.js' '*.png'
+          git rm -q -r --ignore-unmatch '*.html' '*.js' '*.png' tools plasmids
           cp "$RUNNER_TEMP/site/"*.html "$RUNNER_TEMP/site/"*.js "$RUNNER_TEMP/site/"*.png .
+          mkdir -p tools
+          if compgen -G "$RUNNER_TEMP/site/tools/*.html" >/dev/null; then cp "$RUNNER_TEMP/site/tools/"*.html tools/; fi
+          if [ -d "$RUNNER_TEMP/site/plasmids" ]; then mkdir -p plasmids && cp "$RUNNER_TEMP/site/plasmids/"*.html plasmids/; fi
           touch .nojekyll
-          git add -A -- '*.html' '*.js' '*.png' .nojekyll
+          git add -A
           if git diff --cached --quiet; then
             echo "the site is unchanged"; exit 0
           fi
@@ -83,3 +93,15 @@ jobs:
           git push -q origin gh-pages
           # a push made with the workflow token does not start a Pages build by itself
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Ask for the independent review of a computed leaderboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          list="$RUNNER_TEMP/site/needs-review.txt"
+          [ -s "$list" ] || { echo "no leaderboard waits for a review"; exit 0; }
+          title="Leaderboard waiting for an independent review"
+          if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
+            { echo "These computed tables (panel and SHA-256) wait for a reviewer with no stake in any entered tool:"; echo; sed 's/^/- /' "$list"; echo
+              echo "Steps: docs/leaderboard/README.md. Tell the developers first; the board can show 14 days later."; } > "$RUNNER_TEMP/body.md"
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi

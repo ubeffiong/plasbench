@@ -15,6 +15,11 @@ history is lost, only the numbering is cleaner. See
 
 ### Added
 
+- OPBI leaderboard, not yet published: `python/opbi_leaderboard.py` re-scores submissions and counts every isolate; the website shows a board only when
+  every gate is met (`docs/leaderboard/README.md`). Moderated expert reviews on the website. No score or rank changes.
+
+### Added
+
 - Preparation of the first registered comparison: `docs/REGISTRATION_PLAN.md`, `docs/COHORT_RUN.md` with `docs/registration/opbi_run.sh`, four locked panels
   (`opbi-independent-classification`, `-binning`, `-reassembly`, `opbi-negative-controls`) and `docs/OUTSIDE_REBUILD.md`. Nothing is registered or run.
 - Every completed run is offered for submission, optionally: `plasbench submission offer`, a *Submit…* button on each run in the window, a data protection

@@ -23,10 +23,12 @@ INVITATION = ("Would you like to contribute this run? Shared results help everyo
 DATA_PROTECTION = (
     "Nothing is sent unless you choose to send it, and you can read every file first.",
     "A submission is public and should be treated as permanent. It holds the predicted plasmid files, tool and database versions, parameters, "
-    "the run environment, and the licence and contact you give.",
+    "the run environment, run time and memory per isolate, and the licence and contact you give.",
     "Do not submit patient or personal data, clinical information, restricted or unpublished sequences, or anything you have no right to share.",
     "Reads are not part of a submission. Publication is refused when a file holds a local path or an e-mail address other than your contact, "
     "but that check is a safety net: you are responsible for what you share.",
+    "The licence you choose lets others reuse what you publish: CC0 without even credit, CC BY with credit. If you need to control reuse, or plan your own paper first, do not submit yet.",
+    "OPBI lists an accepted submission. It charts, ranks or writes about it only if you separately agree, from your own account, and you can withdraw that agreement.",
     "You can ask for a submission to be withdrawn from the listing; copies already made cannot be recalled.",
 )
 
