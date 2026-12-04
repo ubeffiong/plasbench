@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           mkdir -p out
           grep -E '^https://' env/environment.lock.yml > out/old.urls
-          micromamba create -y -n main $(cat out/old.urls)
+          micromamba create -y -n main -c conda-forge -c bioconda $(cat out/old.urls)   # the channels, as in the Dockerfile
           micromamba install -y -n main -c conda-forge -c bioconda --freeze-installed barrnap
           micromamba env export -n main --explicit > out/environment.lock.yml
           grep -E '^https://' out/environment.lock.yml > out/new.urls
@@ -51,8 +51,8 @@ jobs:
         run: |
           set -euo pipefail
           grep -q '^@EXPLICIT$' out/environment.lock.yml && grep -q '^@EXPLICIT$' out/mobsuite.lock.yml
-          micromamba create -y -n verify-main $(grep -E '^https://' out/environment.lock.yml)
-          micromamba create -y -n verify-mob $(grep -E '^https://' out/mobsuite.lock.yml)
+          micromamba create -y -n verify-main -c conda-forge -c bioconda $(grep -E '^https://' out/environment.lock.yml)
+          micromamba create -y -n verify-mob -c conda-forge -c bioconda $(grep -E '^https://' out/mobsuite.lock.yml)
           : > out/versions.txt
           for cmd in "platon --version" "spades.py --version" "minimap2 --version" "mash --version" "barrnap --version" "fastp --version" "samtools --version"; do
             printf '%s: ' "$cmd" >> out/versions.txt
