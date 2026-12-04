@@ -1,13 +1,16 @@
 name: OPBI site
 
-# Builds the public OPBI pages from docs/initiative/ and .github/pages/. A pull request only builds them (a check); a push to main also publishes them
-# to the gh-pages branch, which GitHub Pages serves. The funder concept note is not published (see .github/pages/build.py).
+# Builds the public OPBI pages from docs/initiative/, .github/pages/ and the status the repositories record (.github/pages/status.py).
+# A pull request only tests and builds. A push to main, the daily run (for new submissions) or a manual run also publishes to the gh-pages branch,
+# which GitHub Pages serves. If anything cannot be read the build fails and the site stays as it was. The funder concept note is never published.
 on:
+  schedule:
+    - cron: '23 5 * * *'
   push:
     branches: [main]
-    paths: ['docs/initiative/**', '.github/pages/**', '.github/workflows/opbi-site.yml']
+    paths: ['docs/initiative/**', '.github/pages/**', '.github/workflows/opbi-site.yml', 'docs/FEATURE_FREEZE.md', 'docs/RESEARCH_QUESTION.md', 'config/tool_capabilities.tsv', 'cohorts/panels/**', 'pyproject.toml', 'python/sync_submissions.py', 'python/check_submission_pr.py', 'python/submission_intake.py', 'python/benchmark_panels.py']
   pull_request:
-    paths: ['docs/initiative/**', '.github/pages/**', '.github/workflows/opbi-site.yml']
+    paths: ['docs/initiative/**', '.github/pages/**', '.github/workflows/opbi-site.yml', 'docs/FEATURE_FREEZE.md', 'docs/RESEARCH_QUESTION.md', 'config/tool_capabilities.tsv', 'cohorts/panels/**', 'pyproject.toml', 'python/sync_submissions.py', 'python/check_submission_pr.py', 'python/submission_intake.py', 'python/benchmark_panels.py']
   workflow_dispatch:
 
 permissions:
@@ -28,10 +31,19 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: ${{ vars.PLASBENCH_SUBMISSION_REPO || 'ubeffiong/plasbench-submissions' }}
+          path: .submissions
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test the automated parts
+        run: python .github/pages/test_status.py
       - name: Build the pages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python .github/pages/build.py --out "$RUNNER_TEMP/site"
+          SUBMISSIONS_REPOSITORY: ${{ vars.PLASBENCH_SUBMISSION_REPO || 'ubeffiong/plasbench-submissions' }}
+        run: python .github/pages/build.py --out "$RUNNER_TEMP/site" --submissions .submissions --repository "$SUBMISSIONS_REPOSITORY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: opbi-site

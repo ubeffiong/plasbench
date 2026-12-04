@@ -1,8 +1,8 @@
 """Build the public OPBI site from docs/initiative/ (.github/workflows/opbi-site.yml publishes it to the gh-pages branch).
 
-    python .github/pages/build.py --out site
+    python .github/pages/build.py --out site --submissions PATH_TO_CHECKOUT [--repository owner/name]
 
-index.html is copied from this folder; the documents listed in PAGES are rendered with GitHub's Markdown API (needs `gh`, signed in or GH_TOKEN).
+index.html is filled from the repositories (status.py); the documents listed in PAGES are rendered with GitHub's Markdown API (needs `gh`, signed in or GH_TOKEN).
 A document that is not listed in PAGES is never published, and links to it are removed from the pages that are.
 """
 import html
@@ -12,6 +12,9 @@ import re
 import shutil
 import subprocess
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import status  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 md_dir = ROOT / "docs" / "initiative"
@@ -103,8 +106,20 @@ for source, (name, title) in PAGES.items():
     problems += [f"{name}: unrewritten link {h}" for h in re.findall(r'href="([^"]*\.md)"', body) if not h.startswith("http")]
     print("built", name, "with", len(diagrams), "diagrams")
 
-for extra in ("index.html", "zoom.js"):
-    shutil.copyfile(pathlib.Path(__file__).with_name(extra), site / extra)
+def option(name, default=None):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+try:
+    checkout = option("--submissions")
+    if not checkout:
+        raise status.StatusError("--submissions PATH is required")
+    landing = status.landing(ROOT, pathlib.Path(__file__).with_name("index.html").read_text(encoding="utf-8"), pathlib.Path(checkout),
+                             option("--repository", "ubeffiong/plasbench-submissions"))
+except status.StatusError as exc:
+    sys.exit(f"ERROR: {exc}")
+(site / "index.html").write_text(landing, encoding="utf-8", newline="\n")
+shutil.copyfile(pathlib.Path(__file__).with_name("zoom.js"), site / "zoom.js")
 (site / ".nojekyll").write_text("", encoding="utf-8")
 if problems:
     sys.exit("\n".join(problems))
