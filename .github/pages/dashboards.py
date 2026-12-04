@@ -13,6 +13,7 @@ import statistics
 from pathlib import Path
 
 import board
+import visuals
 
 SAFE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$")
 STATE = {"completed": ("var(--accent)", "completed"), "failed": ("var(--open)", "failed"), "skipped": ("var(--line)", "skipped"),
@@ -32,6 +33,7 @@ figure{margin:1rem 0}figure svg{max-width:100%;width:100%;height:auto}
 .grid{display:flex;flex-wrap:wrap;gap:3px}.grid i{width:14px;height:14px;border-radius:3px;display:block;border:1px solid var(--line)}
 .keys button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:.2rem .7rem;cursor:pointer;margin:0 .3rem .5rem 0}
 .keys button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.maps figure{width:19rem;max-width:100%;margin:0}.maps figcaption{font-size:.82rem;color:var(--muted)}select{font:inherit;max-width:100%}
 .note{border:1px solid var(--open);border-radius:6px;padding:.6rem .9rem;font-size:.92rem}"""
 
 SCRIPT = """document.querySelectorAll("table").forEach(t=>t.querySelectorAll("th").forEach((h,i)=>h.addEventListener("click",()=>{
@@ -168,6 +170,7 @@ def performance(root, tool, panel_id, species, open_panels):
     if rows:
         body = "".join(f"<tr><td>{esc(r['sample'], 60)}</td><td>{esc(species.get(r['sample'], ''), 40)}</td><td>{esc(r.get('precision'), 12)}</td><td>{esc(r.get('recall'), 12)}</td><td>{esc(r.get('f1'), 12)}</td></tr>" for r in rows)
         out.append(f'<details><summary>All scored isolates (click a heading to sort)</summary><div class="scroll"><table><tr><th>Isolate</th><th>Species</th><th>Precision</th><th>Recall</th><th>F1</th></tr>{body}</table></div></details>')
+    out.append(visuals.maps(visuals.read_tsv(Path(root) / "docs" / "leaderboard" / panel_id / "coverage.tsv"), species, tool))
     return "".join(out) or "<p>No per-isolate scores were saved with this board.</p>"
 
 

@@ -118,6 +118,18 @@ with tempfile.TemporaryDirectory() as tmp:
         import shutil
         shutil.copytree(Path(tmp) / "site", sys.argv[1], dirs_exist_ok=True)
 
+import visuals  # noqa: E402
+
+species = {"i1": "Escherichia coli", "i2": "Klebsiella pneumoniae"}
+per = [{"tool": t, "sample": s, "f1": v, "precision": v, "recall": v} for t, s, v in (("a", "i1", "0.9"), ("a", "i2", "0.8"), ("b", "i1", "0.6"))]
+grid = visuals.matrix("classification", per, species, ["i1", "i2"])
+check("the matrix has a column per species and counts a missing result as zero", "Klebsiella pneumoniae" in grid and "0.300" in grid and "not a ranking claim" in grid, grid[:200])
+positions = [{"sample": "i1", "tool": "a", "plasmid": "p</script>", "length": "1000", "intervals": "0-400;600-900"},
+             {"sample": "i1", "tool": "b", "plasmid": "bad", "length": "100", "intervals": "0-900"}]
+drawn = visuals.maps(positions, species, "a")
+check("the maps carry the positions, ignore impossible ones, and cannot break out of their script", "[[0, 400], [600, 900]]" in drawn and "p</script>" not in drawn and '"bad"' not in drawn, drawn[:300])
+check("no positions, no map", visuals.maps([], species) == "")
+
 if failures:
     print("FAILED: " + ", ".join(failures))
     sys.exit(1)

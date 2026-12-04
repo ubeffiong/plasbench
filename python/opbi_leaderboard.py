@@ -27,6 +27,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import score_plasmids  # noqa: E402
 import sync_submissions  # noqa: E402
 from benchmark_panels import ROOT, read_tsv  # noqa: E402
 
@@ -100,6 +101,30 @@ def merge(panel_samples, scored):
     return columns, scores, status
 
 
+FILTERS = {"min_length": 200, "min_identity": 0.90, "min_mapq": 20, "min_query_coverage": 0.20}      # config/prereg.tsv
+
+
+def coverage(results, tool, data_dir, samples):
+    """The reference positions of each truth plasmid that the tool recovered, from the alignment stage 5 scored. A sample without one has no positions."""
+    rows = []
+    for sample in samples:
+        truth_file = Path(data_dir) / sample / "truth.tsv"
+        paf = Path(results) / sample / f"{tool}.pred_vs_ref.paf"
+        prediction = Path(results) / sample / f"pred_{tool}.plasmid.fasta"
+        if not truth_file.is_file():
+            continue
+        truth = {r["sequence_id"]: (r["molecule_type"], int(r["length"])) for r in read_tsv(truth_file)[0]}
+        covered = {}
+        if paf.is_file() and prediction.is_file():
+            covered = score_plasmids.parse_paf_intervals(str(paf), truth, score_plasmids.read_fasta_lengths(str(prediction)), **FILTERS)[0]
+        for name, (kind, length) in sorted(truth.items()):
+            if kind.upper() != "PLASMID":
+                continue
+            merged = score_plasmids.merge_intervals(covered.get(name, []))[0]
+            rows.append({"sample": sample, "tool": tool, "plasmid": name, "length": length, "intervals": ";".join(f"{a}-{b}" for a, b in merged)})
+    return rows
+
+
 def aggregate(work, sheet, extra):
     command = [sys.executable, str(ROOT / "python" / "aggregate_results.py"), "--scores", str(work / "scores.tsv"), "--tool-status", str(work / "tool_status.tsv"),
                "--sample-sheet", str(sheet), "--out-prefix", str(work / "benchmark")] + extra
@@ -148,9 +173,13 @@ def build(submissions, data_dir, out_dir, scorer=score_with_plasbench, root=ROOT
             shutil.copyfile(table, target / "leaderboard.tsv")
             keep = [c for c in ("sample", "tool", "precision", "recall", "f1", "lw_bin_f1", "sample_cprr", "plasmid_recall", "chromosome_fp_bp") if c in columns]
             write_table(target / "per_isolate.tsv", keep, scores)
+            positions = []
+            for tool, results in sorted(scored.items()):
+                positions += coverage(results, tool, data_dir, samples)
+            write_table(target / "coverage.tsv", ["sample", "tool", "plasmid", "length", "intervals"], positions)
             commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
             meta = {"panel_id": panel_id, "release": panel["release"], "task": panel["evaluation_task"], "title": panel["title"], "panel_samples": len(samples),
-                    "computed": date.today().isoformat(), "plasbench_commit": commit, "leaderboard_sha256": digest(target / "leaderboard.tsv"), "per_isolate_sha256": digest(target / "per_isolate.tsv"),
+                    "computed": date.today().isoformat(), "plasbench_commit": commit, "leaderboard_sha256": digest(target / "leaderboard.tsv"), "per_isolate_sha256": digest(target / "per_isolate.tsv"), "coverage_sha256": digest(target / "coverage.tsv"),
                     "submissions": [{"id": r["submission_id"], "tool": r["tool_id"], "version": r["tool_version"], "digest": r["digest"]} for r in used],
                     "not_used": [r["submission_id"] for r in unused],
                     "failures_counted": {tool: sum(1 for s in status if s["tool"] == tool and s["status"] == "failed") for tool in sorted(scored)}}

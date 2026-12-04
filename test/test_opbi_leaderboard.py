@@ -59,6 +59,18 @@ with tempfile.TemporaryDirectory() as tmp:
     else:
         check("a folder that is not a submissions repository is refused", False)
 
+with tempfile.TemporaryDirectory() as tmp:
+    base = Path(tmp)
+    (base / "data" / "s1").mkdir(parents=True)
+    (base / "results" / "s1").mkdir(parents=True)
+    (base / "data" / "s1" / "truth.tsv").write_text("sequence_id\tmolecule_type\tlength\nchr\tCHROMOSOME\t5000\np1\tPLASMID\t2000\np2\tPLASMID\t1000\n", encoding="utf-8")
+    (base / "results" / "s1" / "pred_t.plasmid.fasta").write_text(">c1\n" + "A" * 800 + "\n", encoding="utf-8")
+    hit = ["c1", "800", "0", "800", "+", "p1", "2000", "100", "900", "800", "800", "60"]
+    (base / "results" / "s1" / "t.pred_vs_ref.paf").write_text("\t".join(hit) + "\n", encoding="utf-8")
+    got = lb.coverage(base / "results", "t", base / "data", ["s1", "s2"])
+    check("recovered positions come from the scored alignment; a missed plasmid has none; chromosomes are left out",
+          [(r["plasmid"], r["intervals"]) for r in got] == [("p1", "100-900"), ("p2", "")], got)
+
 if failures:
     print("FAILED: " + ", ".join(failures))
     sys.exit(1)

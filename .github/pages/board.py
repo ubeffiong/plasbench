@@ -15,6 +15,8 @@ import html
 import json
 from pathlib import Path
 
+import visuals
+
 NOTICE_DAYS = 14
 SIGNOFF_COLUMNS = ["panel_id", "leaderboard_sha256", "reviewer", "affiliation", "no_stake", "developers_notified", "reviewed", "evidence"]
 
@@ -76,6 +78,10 @@ def boards(root):
         kept = detail.read_bytes().replace(b"\r\n", b"\n") if detail.is_file() else b""
         if meta.get("per_isolate_sha256") and hashlib.sha256(kept).hexdigest() != meta["per_isolate_sha256"]:
             problem = "the per-isolate scores are not the ones that were computed: compute them again"
+        positions = meta_path.with_name("coverage.tsv")
+        held = positions.read_bytes().replace(b"\r\n", b"\n") if positions.is_file() else b""
+        if meta.get("coverage_sha256") and hashlib.sha256(held).hexdigest() != meta["coverage_sha256"]:
+            problem = "the recovered positions are not the ones that were computed: compute them again"
         found.append((meta, rows, problem))
     return found
 
@@ -124,7 +130,7 @@ def chart(rows, named, total):
     return "".join(parts) + "</svg>"
 
 
-def board_html(meta, rows):
+def board_html(meta, rows, detail=""):
     named = leader(rows)
     ordered = sorted(rows, key=lambda r: int(r.get("rank") or 10 ** 6))
     if named:
@@ -137,7 +143,18 @@ def board_html(meta, rows):
                    f"<td class=\"num\">{esc(r.get('n_completed'))}</td><td class=\"num\">{esc(r.get('n_failed'))}</td></tr>" for r in ordered)
     return (f"<h3>{esc(meta['title'])}</h3><p>{esc(meta['task'].replace('_', ' '))} · {meta['panel_samples']} isolates · measure: {esc(ordered[0].get('ranking_metric', ''))} · computed {esc(meta['computed'])}</p>"
             f"{verdict}<figure class=\"zoom-me board\">{chart(ordered, named, meta['panel_samples'])}</figure>"
-            f'<div class="scroll"><table><tr><th>Tool</th><th>Score</th><th>Interval</th><th>Completed</th><th>Failed (scored zero)</th></tr>{body}</table></div>')
+            f'<div class="scroll"><table><tr><th>Tool</th><th>Score</th><th>Interval</th><th>Completed</th><th>Failed (scored zero)</th></tr>{body}</table></div>{detail}')
+
+
+def panel_species(root, meta):
+    """({isolate: species}, [every isolate]) of a panel."""
+    try:
+        panel = json.loads((Path(root) / "cohorts" / "panels" / meta["panel_id"] / meta["release"] / "panel.json").read_text(encoding="utf-8"))
+        lines = [x for x in (Path(root) / panel["cohort_sheet"]).read_text(encoding="utf-8-sig").splitlines() if not x.startswith("#")]
+        species = {r["sample_id"]: " ".join((r.get("organism") or "unknown").split()[:2]) for r in csv.DictReader(lines, delimiter="\t")}
+    except (OSError, ValueError, KeyError):
+        return {}, []
+    return species, list(species)
 
 
 def render(root, items, accepted_ids, today=None):
@@ -161,7 +178,9 @@ def render(root, items, accepted_ids, today=None):
         if reason:
             waiting.append((meta, reason))
         else:
-            published.append(board_html(meta, rows))
+            folder = Path(root) / "docs" / "leaderboard" / meta["panel_id"]
+            species, samples = panel_species(root, meta)
+            published.append(board_html(meta, rows, visuals.matrix(meta["task"], visuals.read_tsv(folder / "per_isolate.tsv"), species, samples)))
     if published:
         text = "".join(published) + "<p>Public data: reproducible comparisons, not blind or independent performance claims.</p>"
         return text, needs_review

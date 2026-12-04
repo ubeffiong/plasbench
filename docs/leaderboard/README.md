@@ -21,3 +21,6 @@ Then the board appears by itself at the next site build. Editing a table by hand
 Every tool with an accepted submission has a page (`tools/<tool>.html` on the website): coverage isolate by isolate and by species, why isolates have no
 result, run time, memory and output size where the submission carries them, and provenance. Accuracy views on those pages stay hidden until that panel's
 board passes every gate. New bundles carry a small `run_metrics.tsv` per completed isolate (numbers only) so the pages have something to show.
+
+A published board also shows a **matrix by species** (measures against species, one colour per tool) and, on tool pages, **plasmid maps**: each reference
+plasmid as a circle with one ring per tool for the positions it recovered, taken from the alignment the scorer used. Both pass the same gates as the board.
