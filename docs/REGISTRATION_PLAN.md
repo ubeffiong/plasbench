@@ -10,10 +10,11 @@ Tools are compared only within a task, on short reads.
 |---|---|---|
 | Classification | `platon`, `genomad` | base-level F1 |
 | Binning reconstruction | `mob_recon`, `gplas2_mob` | length-weighted binning F1 |
-| Sequence reassembly | `plasmidspades`, `plsmd` | isolate-level CPRR |
+| Sequence reassembly | `plasmidspades` | isolate-level CPRR |
 
 * `gplas2_mob` is seeded by this run's MOB-recon output, so the two binning tools are **not independent of each other**.
-* Reassembly has no strict score, so no reassembly leader is confirmed under strict scoring.
+* Reassembly has **one** registered tool: it is reported alone, with no comparison, ranking claim or leader. Reassembly also has no strict score.
+* `plsmd` was considered and left out before registration: it cannot be installed reproducibly (unpinned Dockerfile upstream, no licence file).
 * The baselines run beside them and are not contenders.
 
 ## Cohort
@@ -42,9 +43,8 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 ## Limits
 
 * No tool's authors have reviewed its PlasBench configuration.
-* Environments are locked for MOB-recon, Platon and plasmidSPAdes. Those of geNomad, gplas2 and plsMD are locked, and the geNomad database and PLSDB
-  sequences identified by checksum, **before the cohort is run**; until then results for them are not rebuildable to the same standard.
-* plsMD searches PLSDB, so database leakage must be screened with the release actually used.
+* Environments are locked for MOB-recon, Platon and plasmidSPAdes. Those of geNomad and gplas2 are locked, and the geNomad database identified by
+  checksum, **before registration**.
 
 ## Deposit
 
