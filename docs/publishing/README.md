@@ -8,7 +8,7 @@ submission, a DOI). Nothing here has been submitted anywhere. BioBuntu is the ex
 | --- | --- | --- | --- |
 | **Galaxy** (Tool Shed) | three tool wrappers (`galaxy/`), `.shed.yml`, test data | `planemo lint` on all three: no warnings or errors (planemo 0.75.48) | Bioconda must carry `plasbench` first (the wrappers require it); then `planemo test`, and `planemo shed_update` with your Tool Shed account and API key |
 | **bio.tools** | `docs/publishing/biotools.json` | validates against the official biotoolsSchema JSON schema (draft 4); every EDAM term was looked up in the current EDAM release and is not deprecated | register it (bio.tools account; paste the JSON or use the API); the ID `plasbench` is the one the Bioconda recipe already declares |
-| **Bioconda / BioContainers** | `recipes/bioconda/meta.yaml` for v0.5.6 with the real SHA-256 of the release archive | the recipe's build script and test commands were run on the v0.5.6 archive in an emulated prefix: build succeeds, `plasbench --version`, `plasbench-score --help`, `plasbench-aggregate --help` and the file checks pass | open the pull request to `bioconda/bioconda-recipes` from your fork; BioContainers then builds `quay.io/biocontainers/plasbench` from the merged recipe by itself |
+| **Bioconda / BioContainers** | `recipes/bioconda/meta.yaml` for v0.6.1 with the real SHA-256 of the release archive | `conda-build` on Linux builds the package and its test commands pass; it installs with Python 3.9, 3.11 and 3.13 | open the pull request to `bioconda/bioconda-recipes` from your fork; BioContainers then builds `quay.io/biocontainers/plasbench` from the merged recipe by itself |
 | **WorkflowHub** | CWL workflow `workflows/cwl/plasbench-score.cwl` (+ four tools, a job file, test data), `python/make_workflow_crate.py` builds `dist/plasbench-score.crate.zip` | `cwltool --validate` passes; the workflow ran end to end in containers (minimap2 biocontainer and the PlasBench v0.5.6 image) and scored the synthetic isolate with precision, recall and F1 of 1.0 | register on workflowhub.eu (account and a project/team): upload the crate or import the Git repository |
 | **F1000Research** | draft Software Tool Article `docs/publishing/f1000research-software-tool-article.md` | every claim traced to the repository (the PlasEval agreement numbers, tool counts, requirements, limits) | an archived copy with a DOI (Zenodo), your ORCID and approved affiliation, competing interests, funding, references; optionally a worked real-data example |
 | **BioBuntu** | nothing: not applicable | read the project's site, README and pipeline documentation (see below) | nothing, unless the project documents a way to add a tool |
@@ -40,9 +40,8 @@ value in bio.tools' list (the repository's licence is GPL-3.0-only); the tool ty
 collection is claimed; no publication is listed because there is no DOI yet; no e-mail address is included.
 
 ### Bioconda and BioContainers
-Copy `recipes/bioconda/` to `recipes/plasbench/` in your fork of `bioconda-recipes` and open the pull request. Bioconda's reviewers will run their own linter and a real `conda-build`,
-which were not available here: the build was emulated with `pip --prefix` on Linux, so a layout difference in a real conda prefix is possible. The recipe is `noarch: generic` and
-installs the pipeline under `$PREFIX/share/plasbench` (`recipes/bioconda/build.sh`).
+Copy `recipes/bioconda/` to `recipes/plasbench/` in your fork of `bioconda-recipes` and open the pull request. Bioconda's reviewers will run their own linter and build. The recipe was built with `conda-build` 26.9.1 on Linux (conda-forge and bioconda channels) and the package installed with Python 3.9, 3.11 and 3.13.
+It is `noarch: python`, and `build.sh` also installs the pipeline under `$PREFIX/share/plasbench` (`recipes/bioconda/build.sh`).
 
 ### WorkflowHub
 Run `python3 python/make_workflow_crate.py` to write `dist/plasbench-score.crate.zip` (a Workflow RO-Crate: the CWL workflow, its tools, a job file, test data, licence, README and
