@@ -28,7 +28,7 @@ DATA_PROTECTION = (
     "Reads are not part of a submission. Publication is refused when a file holds a local path or an e-mail address other than your contact, "
     "but that check is a safety net: you are responsible for what you share.",
     "The licence you choose lets others reuse what you publish: CC0 without even credit, CC BY with credit. If you need to control reuse, or plan your own paper first, do not submit yet.",
-    "OPBI lists an accepted submission. It charts, ranks or writes about it only if you separately agree, and you can withdraw that agreement.",
+    "OPBI lists an accepted submission. It charts, ranks or writes about it only if you separately agree, from your own account, and you can withdraw that agreement.",
     "You can ask for a submission to be withdrawn from the listing; copies already made cannot be recalled.",
 )
 

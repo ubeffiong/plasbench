@@ -136,10 +136,12 @@ def aggregate(work, sheet, extra):
     return table
 
 
-def build(submissions, data_dir, out_dir, scorer=score_with_plasbench, root=ROOT, provenance=None, allowed=None):
+def build(submissions, data_dir, out_dir, scorer=score_with_plasbench, root=ROOT, provenance=None, allowed=None, repository="ubeffiong/plasbench-submissions"):
     """Write one leaderboard folder per panel that has accepted submissions; returns {panel_id: meta}."""
     rows, _skipped = sync_submissions.collect(submissions)
-    allowed = opbi_consent.may_display(root) if allowed is None else allowed
+    if allowed is None:
+        allowed = opbi_consent.resolve(root, rows, submissions, opbi_consent.fetch_issues(repository),
+                                       lambda folder: opbi_consent.submitter(submissions, repository, folder))["display"]
     rows = [r for r in rows if r["submission_id"] in allowed]      # published is not consented: docs/leaderboard/consents.tsv
     done = {}
     for panel_id, (manifest, panel, samples) in sorted(panels(root).items()):

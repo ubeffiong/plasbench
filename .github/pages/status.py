@@ -199,7 +199,7 @@ def fill(page, blocks):
     return page
 
 
-def landing(root, template, checkout, repository, issues=(), today=None, site=None):
+def landing(root, template, checkout, repository, issues=(), today=None, site=None, consent_issues=(), author_of=None):
     items = conditions(root)
     frozen = freeze_in_force(root)
     rows, left_out = submissions(root, checkout)
@@ -211,7 +211,8 @@ def landing(root, template, checkout, repository, issues=(), today=None, site=No
     import opbi_consent
     import reviews
     try:
-        allowed = opbi_consent.may_display(root)
+        who = author_of or (lambda folder: opbi_consent.submitter(checkout, repository, folder))
+        allowed = opbi_consent.resolve(root, rows, checkout, list(consent_issues), who)["display"]
     except opbi_consent.ConsentError as exc:
         raise StatusError(str(exc)) from exc
     links = {}

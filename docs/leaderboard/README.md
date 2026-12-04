@@ -27,10 +27,12 @@ plasmid as a circle with one ring per tool for the positions it recovered, taken
 
 ## Consent comes first
 
-Publishing a submission is not consent to chart, rank or write about it. The submitter agrees separately (the submission pull request asks), and the
-curator records it in [`consents.tsv`](consents.tsv) with the link where they said so. Without `display = yes` a submission has no tool page, is not
-re-scored and cannot appear on a board or in the plasmid explorer. A later row withdraws consent, and the board hides itself until recomputed without
-that submission. `publication = yes` only means they may be contacted: authorship and wording are agreed then.
+Publishing a submission is not consent to chart, rank or write about it. The submitter agrees separately, **from their own GitHub account**, by opening an
+[OPBI consent](https://github.com/ubeffiong/plasbench-submissions/issues/new?template=consent.yml) issue. It counts only when its author is the account
+that opened the pull request which added the submission. The issue is the record; editing it changes the answer, closing it withdraws it, and the board
+hides itself until recomputed. The curator cannot agree on their behalf: for them, [`consents.tsv`](consents.tsv) can only record a withdrawal. Only for a
+submission the curator added for someone without GitHub (it has an `origins/` record) does that file give consent, with their permission linked.
+`publication = yes` only means they may be contacted: authorship and wording are agreed then.
 
 OPBI cannot stop others from reusing what a submitter has published under CC0 or CC BY; the notices say so before anyone submits.
 

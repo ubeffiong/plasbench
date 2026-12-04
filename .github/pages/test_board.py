@@ -147,15 +147,34 @@ with tempfile.TemporaryDirectory() as tmp:
     def consent(*rows):
         (root / "docs" / "leaderboard" / "consents.tsv").write_text(chr(9).join(opbi_consent.COLUMNS) + chr(10) + "".join(chr(9).join(r) + chr(10) for r in rows), encoding="utf-8")
 
-    check("no record means no consent", opbi_consent.may_display(root) == set())
-    yes = ("s1", "yes", "no", "A Person", "2027-01-01", "https://example.org/pr/1")
-    consent(yes)
-    check("a recorded agreement counts", opbi_consent.may_display(root) == {"s1"})
-    consent(yes, ("s1", "no", "no", "", "", ""))
-    check("a later row withdraws it", opbi_consent.may_display(root) == set())
+    rows = [{"submission_id": "s1", "folder": "submissions/p/1.0.0/s1"}]
+
+    def issue_by(login, display="yes", state="open", confirmed="- [X] I confirm", updated="2027-01-02", kind="User"):
+        answers = {"Submission ID": "s1", "Display on OPBI dashboards and leaderboards": display, "Contact me about use in a paper": "no", "Confirmation": confirmed}
+        return {"user": {"login": login, "type": kind}, "state": state, "updated_at": updated, "html_url": "https://github.com/o/r/issues/2",
+                "body": "".join(f"### {k}" + chr(10) + chr(10) + v + chr(10) + chr(10) for k, v in answers.items())}
+
+    def shown(*issues):
+        return opbi_consent.resolve(root, rows, root, list(issues), lambda folder: "Submitter")["display"]
+
+    consent()
+    check("no record means no consent", shown() == set())
+    check("the submitter's own open issue gives consent", shown(issue_by("submitter")) == {"s1"})
+    for label, bad in (("somebody else", issue_by("stranger")), ("a closed issue (withdrawn)", issue_by("submitter", state="closed")),
+                       ("an unconfirmed one", issue_by("submitter", confirmed="- [ ] I confirm")), ("a bot", issue_by("submitter", kind="Bot"))):
+        check(f"{label} gives no consent", shown(bad) == set())
+    check("the latest answer wins", shown(issue_by("submitter"), issue_by("submitter", display="no", updated="2027-02-01")) == set())
+    consent(("s1", "yes", "no", "Curator", "2027-01-01", "https://example.org/x"))
+    check("the curator cannot consent for a GitHub submitter", shown() == set())
+    consent(("s1", "no", "no", "", "", ""))
+    check("a recorded withdrawal still counts", shown(issue_by("submitter")) == set())
+    (root / "origins").mkdir()
+    (root / "origins" / "s1.json").write_text("{}", encoding="utf-8")
+    consent(("s1", "yes", "no", "A Person", "2027-01-01", "https://example.org/permission"))
+    check("a submission the curator added takes its consent from the record", shown() == {"s1"})
     consent(("s1", "yes", "no", "", "2027-01-01", ""))
     try:
-        opbi_consent.may_display(root)
+        shown()
     except opbi_consent.ConsentError:
         check("a consent without who and where stops the build", True)
     else:
