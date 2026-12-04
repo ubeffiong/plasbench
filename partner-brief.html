@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partner and contributor brief · Open Plasmid Benchmarking Initiative</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f8fb;--panel:#fff;--fg:#122033;--muted:#52627a;--line:#d5deea;--accent:#0b6e99;--open:#b4620a;--soft:#e7f2f8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1624;--panel:#131f31;--fg:#e8eef7;--muted:#9fb0c8;--line:#26364f;--accent:#5cc3ec;--open:#f0a54a;--soft:#16293d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 3rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.93rem}
+nav a[aria-current]{font-weight:700;color:var(--fg);text-decoration:none}
+a{color:var(--accent)}
+.draft{border:1px solid var(--open);color:var(--open);padding:.5rem .8rem;border-radius:6px;font-size:.9rem;margin:1rem 0}
+h1,h2,h3,h4{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.2;margin:2rem 0 .6rem}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);margin-top:1rem}
+h2{border-bottom:1px solid var(--line);padding-bottom:.3rem}
+table{display:block;overflow-x:auto;border-collapse:collapse;font-size:.92rem;max-width:100%}
+th,td{border:1px solid var(--line);padding:.45rem .65rem;text-align:left;vertical-align:top;background:var(--panel)}
+th{background:var(--soft)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;font-size:.85rem}
+pre.mermaid{background:#fff;color:#122033;text-align:center}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
+blockquote{margin:1rem 0;padding:.4rem 1rem;border-left:4px solid var(--accent);background:var(--soft)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+<nav><a href="./">OPBI home</a><a href="specification.html">Programme specification</a><a href="partner-brief.html" aria-current="page">Partner and contributor brief</a><a href="funder-concept-note.html">Funder concept note</a></nav>
+<div class="draft">Draft for review. Everything here is a proposal.</div>
+<div class="markdown-heading"><h1 id="join-the-open-plasmid-benchmarking-initiative-opbi">Join the Open Plasmid Benchmarking Initiative (OPBI)</h1><a id="user-content-join-the-open-plasmid-benchmarking-initiative-opbi" class="anchor" aria-label="Permalink: Join the Open Plasmid Benchmarking Initiative (OPBI)" href="#join-the-open-plasmid-benchmarking-initiative-opbi"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><em>Testing how far plasmid tool comparisons can be trusted. Powered by PlasBench.</em></p>
+<p><strong>For tool developers, data holders, laboratories, researchers, students and institutions · Proposed · 4 December 2026</strong></p>
+<p><a href="specification.html">Full specification</a> · <a href="funder-concept-note.html">Funder concept note</a> · <a href="https://github.com/ubeffiong/plasbench" target="_blank" rel="noopener">Software</a></p>
+<p>We are building a fair, open test of tools that find and reconstruct bacterial plasmids. <strong>It is early.</strong> The software works; no result yet supports saying one tool beats another. Joining now means shaping how that is decided.</p>
+<div class="markdown-heading"><h2 id="who-can-take-part">Who can take part</h2><a id="user-content-who-can-take-part" class="anchor" aria-label="Permalink: Who can take part" href="#who-can-take-part"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>Anyone can take part.</strong> There is no requirement of degree, affiliation, country or career stage. Students, early-career researchers and people without an institution are welcome. Requirements apply to what you contribute.</p>
+<p><strong>Everyone</strong> (proposed): follow the code of conduct; declare any interest in a benchmarked tool (building, maintaining or being paid for it); share no patient-identifying or restricted data. A GitHub account is needed only for some routes.</p>
+<p><strong>To submit tool results</strong> (<a href="https://github.com/ubeffiong/plasbench-submissions/blob/main/RULES.md" target="_blank" rel="noopener">submission rules</a>):</p>
+<ul>
+<li>one tool and version per submission, on a public regression panel;</li>
+<li>a fixed version (commit, version tag or container digest);</li>
+<li>parameters, and every reference database with version and checksum;</li>
+<li>every panel sample accounted for as completed, failed, skipped or not applicable, with reasons for the last three;</li>
+<li>a CC0-1.0 or CC-BY-4.0 licence and the right to publish;</li>
+<li>a public contact or a citation;</li>
+<li>no file over 50 MiB, and no programs, scripts or containers.</li>
+</ul>
+<p>Without a GitHub account, send a zip or Zenodo version DOI to the curator with written permission to publish. Accepted means complete and traceable, not correct or ranked. Public panels cover short reads only, and two of the three have five isolates each.</p>
+<p><strong>Other roles</strong> (proposed criteria):</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>What you need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pilot tester</td>
+<td>A computer that can run the demo and willingness to record where you got stuck; no expertise</td>
+</tr>
+<tr>
+<td>Data contributor</td>
+<td>Isolates with a complete reference assembly and matching reads, how the reference was built, and documented rights to share</td>
+</tr>
+<tr>
+<td>Cohort or domain curator</td>
+<td>Microbiology or genomics knowledge of the organisms</td>
+</tr>
+<tr>
+<td>Metric reviewer</td>
+<td>Statistics or bioinformatics skill; not the metric's author</td>
+</tr>
+<tr>
+<td>Independent assessor</td>
+<td>No stake in any entered tool, and not its developer</td>
+</tr>
+<tr>
+<td>Institution</td>
+<td>A named contact and a written collaboration agreement</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h2 id="why-participate">Why participate?</h2><a id="user-content-why-participate" class="anchor" aria-label="Permalink: Why participate?" href="#why-participate"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<blockquote>
+<p><strong>Bring your tool or your isolates. We test fairly, show you the result first, credit your work, and say plainly what the evidence cannot support.</strong></p>
+</blockquote>
+<p>What we can offer today is <strong>a fair, repeatable test and a say in the rules while they are still being set</strong>, not prestige, funding or a proven ranking.</p>
+<table>
+<thead>
+<tr>
+<th>Participant</th>
+<th>Why join</th>
+<th>What it costs you</th>
+<th>What you do not get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tool developer</td>
+<td>Test on common data, find failure cases, reply before publication</td>
+<td>Packaging the tool, a few days (estimate, not yet measured)</td>
+<td>A promise of ranking well, or of any ranking yet</td>
+</tr>
+<tr>
+<td>Data contributor</td>
+<td>Your isolates become a cited reference; your settings are represented</td>
+<td>Curation and rights paperwork</td>
+<td>Control over results</td>
+</tr>
+<tr>
+<td>Laboratory or user</td>
+<td>Know which method suits your data and how sure that is</td>
+<td>Compute and staff time</td>
+<td>Clinical validation</td>
+</tr>
+<tr>
+<td>Researcher or student</td>
+<td>Authorship where earned, skills, a public record</td>
+<td>Hours, unpaid unless funded</td>
+<td>Automatic authorship</td>
+</tr>
+<tr>
+<td>Institution</td>
+<td>A research platform, training, a base for grants</td>
+<td>Staff, compute, administration</td>
+<td>Guaranteed funding</td>
+</tr>
+<tr>
+<td>Funder</td>
+<td>Open, reusable evidence released in stages</td>
+<td>Money</td>
+<td>Influence over results</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h3 id="how-we-will-know-it-was-worth-your-time">How we will know it was worth your time</h3><a id="user-content-how-we-will-know-it-was-worth-your-time" class="anchor" aria-label="Permalink: How we will know it was worth your time" href="#how-we-will-know-it-was-worth-your-time"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Value promised</th>
+<th>Metric</th>
+<th>Month 12 target (proposed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Easy to start</td>
+<td>New users completing the demo unaided</td>
+<td>80%</td>
+</tr>
+<tr>
+<td>Cheap to join</td>
+<td>Median time from installation to first scored result with your own tool</td>
+<td>Under 1 day</td>
+</tr>
+<tr>
+<td>Responsive</td>
+<td>Median time from submission to private result</td>
+<td>15 working days</td>
+</tr>
+<tr>
+<td>Fair</td>
+<td>Developers offered configuration review before publication</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>Useful</td>
+<td>Participants reporting, with an example, that a result changed what they did</td>
+<td>At least 3</td>
+</tr>
+<tr>
+<td>Reproducible</td>
+<td>Outside rebuilds of an archived run</td>
+<td>At least 1</td>
+</tr>
+<tr>
+<td>Credit delivered</td>
+<td>Contributors credited as agreed</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>Open to all</td>
+<td>Participants from under-represented settings</td>
+<td>Measure first, then set</td>
+</tr>
+<tr>
+<td>Worth returning</td>
+<td>Contributors active again within 6 months</td>
+<td>40%</td>
+</tr>
+</tbody>
+</table>
+<p>These are commitments we intend to measure and publish, including misses. We start small, because there is one maintainer today.</p>
+<div class="markdown-heading"><h2 id="bring-a-new-tool">Bring a new tool</h2><a id="user-content-bring-a-new-tool" class="anchor" aria-label="Permalink: Bring a new tool" href="#bring-a-new-tool"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>Yes, you can.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>How</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Send predictions</td>
+<td>Run your tool yourself and build a submission bundle</td>
+<td>Open a pull request on the <a href="https://github.com/ubeffiong/plasbench-submissions" target="_blank" rel="noopener">submissions repository</a>, or send a zip or Zenodo DOI. Scored from predicted FASTA; short-read public panels only</td>
+</tr>
+<tr>
+<td>Plug it in</td>
+<td>One manifest file; PlasBench installs, runs and scores it</td>
+<td>Works today, locally, for short, long and hybrid reads</td>
+</tr>
+<tr>
+<td>Make it built-in</td>
+<td>Pull request with adapter and tests</td>
+<td>After the current feature freeze</td>
+</tr>
+</tbody>
+</table>
+<pre lang="text"><code>plasbench tools new my_tool
+plasbench tools validate my_tool
+plasbench install-tools my_tool
+plasbench run --cohort public-v1 --tool my_tool
+</code></pre>
+<p>Guides: <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/ADDING_TOOLS.md" target="_blank" rel="noopener">adding a tool</a> · <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md" target="_blank" rel="noopener">panels and submissions</a></p>
+<p><strong>You can</strong> review your tool's configuration, see results first, correct errors on the record and withdraw from named reporting before publication.
+<strong>We ask</strong> for an immutable version, database versions and checksums, a licence for your files, every sample accounted for, and your conflicts of interest.</p>
+<div class="markdown-heading"><h2 id="other-ways-in">Other ways in</h2><a id="user-content-other-ways-in" class="anchor" aria-label="Permalink: Other ways in" href="#other-ways-in"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>You are</th>
+<th>You can</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A bioinformatics user</td>
+<td>Try the demo, join the pilot, report problems</td>
+<td>Early access, named credit with consent</td>
+</tr>
+<tr>
+<td>A microbiologist or AMR researcher</td>
+<td>Check isolate identity and truth; shape questions</td>
+<td>Curator credit, publications where earned</td>
+</tr>
+<tr>
+<td>A laboratory with isolates</td>
+<td>Contribute data with documented rights</td>
+<td>Authorship or citation; terms you agree</td>
+</tr>
+<tr>
+<td>A statistician or methodologist</td>
+<td>Review metrics; assess independently</td>
+<td>Reviewer or assessor role</td>
+</tr>
+<tr>
+<td>A student or early-career researcher</td>
+<td>Starter tasks, mentoring, training</td>
+<td>Experience and a public record</td>
+</tr>
+<tr>
+<td>An institution</td>
+<td>Host, supply curators or compute, run a driver project</td>
+<td>Research platform and training base</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h2 id="your-first-week">Your first week</h2><a id="user-content-your-first-week" class="anchor" aria-label="Permalink: Your first week" href="#your-first-week"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>Read this page and the <a href="https://github.com/ubeffiong/plasbench/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">code of conduct</a>.</li>
+<li>Install and run the demo (<a href="https://github.com/ubeffiong/plasbench/blob/main/docs/QUICKSTART.md" target="_blank" rel="noopener">quick start</a>); note every point where you needed help.</li>
+<li>Open an <a href="https://github.com/ubeffiong/plasbench/issues/new/choose" target="_blank" rel="noopener">issue</a> saying who you are, what you want to do and any interest in a benchmarked tool.</li>
+<li>Take one task: the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md" target="_blank" rel="noopener">external pilot</a>, a configuration review, a cohort check, a metric review or an archive rebuild.</li>
+</ol>
+<div class="markdown-heading"><h2 id="time-and-recognition">Time and recognition</h2><a id="user-content-time-and-recognition" class="anchor" aria-label="Permalink: Time and recognition" href="#time-and-recognition"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Time</th>
+<th>Recognition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Try and report</td>
+<td>1-2 hours</td>
+<td>Review log</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>Half a day</td>
+<td>Pilot report</td>
+</tr>
+<tr>
+<td>Contribute</td>
+<td>A few days</td>
+<td>Release notes</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>2-4 hours a month</td>
+<td>Listed reviewer</td>
+</tr>
+<tr>
+<td>Maintain or curate</td>
+<td>10% or more</td>
+<td>Governance role, authorship</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h2 id="ground-rules">Ground rules</h2><a id="user-content-ground-rules" class="anchor" aria-label="Permalink: Ground rules" href="#ground-rules"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>Open source (GPL-3.0-only). See <a href="https://github.com/ubeffiong/plasbench/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">contributing</a>.</li>
+<li>Evidence before features: a feature freeze is in force. You can still bring a tool by the first two routes.</li>
+<li>Never share patient-identifying or restricted data; use accessions.</li>
+<li>Argue with evidence. Credit others.</li>
+<li>No funder or partner controls results.</li>
+<li>Using the PlasBench name for modified or hosted versions follows the <a href="https://github.com/ubeffiong/plasbench/blob/main/TRADEMARKS.md" target="_blank" rel="noopener">branding policy</a>.</li>
+</ul>
+
+</main>
+
+</body>
+</html>
