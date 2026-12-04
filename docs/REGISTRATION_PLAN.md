@@ -43,8 +43,13 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 ## Limits
 
 * No tool's authors have reviewed its PlasBench configuration.
-* Environments are locked for MOB-recon, Platon and plasmidSPAdes. Those of geNomad and gplas2 **are not locked yet**, and the geNomad database is not
-  yet identified by checksum. Both are to be done **before registration**.
+* Environments are locked (linux-64) for all five tools: `env/environment.lock.yml` (Platon, plasmidSPAdes), `env/mobsuite.lock.yml`,
+  `env/environment.genomad.lock.yml` and `env/gplas2.lock.yml` with `env/gplas2.pip.txt`. The geNomad database (1.9) is identified file by file in
+  `env/genomad_db.files.sha256`; the MOB-suite and Platon databases are pinned in `config/download_checksums.tsv`.
+* geNomad could not be added to the main environment without changing libraries: its lock keeps every core tool version and differs in libraries, so
+  the cohort run uses one declared environment per tool group.
+* gplas2's environment draws some packages from Anaconda's default channels, whose terms of use an institution should check.
+* The real-tool checks behind the release gate did not run inside these locks.
 
 ## Deposit
 
