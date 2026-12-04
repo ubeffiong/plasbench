@@ -74,7 +74,7 @@ footer{margin-top:3.5rem;border-top:1px solid var(--line);padding-top:1rem;color
     <p>Bring your tool or your isolates. We test fairly, show you the result first, credit your work, and say plainly what the evidence cannot support.</p>
     <div class="btns"><a class="btn" href="#join">How to join</a><a class="btn" href="#tool">Bring a tool</a></div>
   </div>
-  <figure>
+  <figure class="zoom-me">
     <svg viewBox="0 0 240 240" role="img" aria-label="Plasmid map with six open evidence conditions; none is met yet">
       <g fill="none" stroke="var(--open)" stroke-width="16" stroke-dasharray="3 3" id="ring">
         <path d="M125.2 30.1A90 90 0 0 1 195.4 70.7"/><path d="M200.6 79.7A90 90 0 0 1 200.6 160.3"/><path d="M195.4 169.3A90 90 0 0 1 125.2 209.9"/>
@@ -95,7 +95,7 @@ footer{margin-top:3.5rem;border-top:1px solid var(--line);padding-top:1rem;color
     <h2 id="start-top">Start here: programme specification</h2>
     <p>Read this to understand the programme and what to do: scope, workflows, how to bring a tool, who can take part, roles and roadmap.</p>
   </div>
-  <a class="btn main big" href="specification.html" target="_blank" rel="noopener">Read the programme specification</a>
+  <a class="btn main big" href="specification.html">Read the programme specification</a>
 </aside>
 
 <section>
@@ -200,9 +200,9 @@ plasbench run --cohort public-v1 --tool my_tool</pre>
 <section id="join">
   <h2>How to join</h2>
   <ol class="steps">
-    <li>Read the <a href="specification.html" target="_blank" rel="noopener">programme specification</a>. For a shorter version, read the <a href="partner-brief.html" target="_blank" rel="noopener">partner and contributor brief</a>.</li>
-    <li>Install and run the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/QUICKSTART.md" target="_blank" rel="noopener">demo</a>, and note where you needed help.</li>
-    <li><a href="https://github.com/ubeffiong/plasbench/issues/new/choose" target="_blank" rel="noopener">Open an issue</a> saying who you are, what you want to do, and any interest in a benchmarked tool.</li>
+    <li>Read the <a href="specification.html">programme specification</a>. For a shorter version, read the <a href="partner-brief.html">partner and contributor brief</a>.</li>
+    <li>Install and run the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/QUICKSTART.md">demo</a>, and note where you needed help.</li>
+    <li><a href="https://github.com/ubeffiong/plasbench/issues/new/choose">Open an issue</a> saying who you are, what you want to do, and any interest in a benchmarked tool.</li>
     <li>Take one task: the pilot, a tool configuration review, a cohort check or an archive rebuild.</li>
   </ol>
   <aside class="start" aria-labelledby="start-end">
@@ -210,7 +210,7 @@ plasbench run --cohort public-v1 --tool my_tool</pre>
       <h2 id="start-end">Start here: programme specification</h2>
       <p>Read this to understand the programme and what to do: scope, workflows, how to bring a tool, who can take part, roles and roadmap.</p>
     </div>
-    <a class="btn main big" href="specification.html" target="_blank" rel="noopener">Read the programme specification</a>
+    <a class="btn main big" href="specification.html">Read the programme specification</a>
   </aside>
 </section>
 
@@ -228,5 +228,6 @@ const box=document.getElementById("roles");
 R.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.textContent=r[0];b.setAttribute("aria-pressed",i===0);
 b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));["why","cost","not"].forEach((id,k)=>document.getElementById(id).textContent=r[k+1]);};box.appendChild(b);});
 </script>
+<script src="zoom.js"></script>
 </body>
 </html>
