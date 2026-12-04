@@ -128,7 +128,7 @@ plasbench run --cohort pub-teixeira2025 \
   --submit-profile my_submission.json
 ```
 
-**No submissions repository is provided yet.** Until the project names one, use `package` and send the archive, or point `--repo` at a repository you control. Before a public repository accepts submissions it needs rules on licensing and permission to publish, a size policy, and an intake check that validates each pull request with a pinned PlasBench release and never runs submitted code.
+**The project's submissions repository is [`ubeffiong/plasbench-submissions`](https://github.com/ubeffiong/plasbench-submissions)** (`--repo ubeffiong/plasbench-submissions`). Its `RULES.md` sets the accepted licences, the size limit and the permission to publish, and its intake check validates each pull request with a pinned PlasBench commit and never runs submitted code. Without a GitHub account, use `package` and send the archive or a Zenodo version DOI.
 
 ## Intake and scoring
 
