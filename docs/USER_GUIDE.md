@@ -1123,6 +1123,38 @@ PlasBench does **not** use MultiQC to make its QC: read quality is measured by f
 - **Setting.** `MULTIQC_REPORT=auto|on|off` (default `auto`: run it only when `multiqc` is installed; `on` warns when it is missing; `off` never). `MULTIQC_TIMEOUT_SECONDS` (600) limits it. A MultiQC problem never fails a run: it is a warning in `run_events.jsonl` and a note in the panel.
 - **If they differ.** Both read the same files, so a figure both show should agree closely; the panel measures the first read pairs of the raw files, fastp reports every read it processed, so small differences are expected. If they differ a lot, check they were made from the same run and sample, then read `results/short_read_qc.tsv` and the sample's `fastp.json`: the files are the record.
 
+## Contributing a run (optional)
+
+After a run you may share its results with the community, through the [Open Plasmid Benchmarking Initiative](https://ubeffiong.github.io/plasbench/).
+It is optional, you keep the credit, and nothing is sent unless you choose to send it.
+
+**Protect people and data.** A submission is public and should be treated as permanent. It holds the predicted plasmid files, tool and database versions,
+parameters, the run environment, and the licence and contact you give. Never include patient or personal data, clinical information, restricted or
+unpublished sequences, or anything you have no right to share. Publication is refused when a file holds a local path or an e-mail address other than your
+contact, but that check is a safety net: read the files yourself.
+
+**What can be submitted:** the results of one tool on the isolates of a published panel (`plasbench panels list`). A run on your own isolates only fits no
+panel. Isolates that did not complete are listed with the reason, not hidden.
+
+**In the window:** **Runs & reports**, then **Submit…** on the run. The page shows the notice, whether you are signed in to GitHub, and which panels the run
+fits. Make and check the bundle, preview what would be public, tick the consent box, and only then publish.
+
+**On the command line:**
+
+```text
+plasbench submission offer --results-dir results          # the notice, the panels this run fits, and your route; sends nothing
+plasbench submission create --panel <panel.json> --results-dir results --tool <tool> --tool-source release:<version> --license CC-BY-4.0 --contact "<public contact>"
+plasbench submission package <bundle>/submission.json --panel <panel.json>
+plasbench submission submit <bundle>/submission.json --panel <panel.json> --repo ubeffiong/plasbench-submissions --dry-run
+```
+
+**Two routes.** Signed in to GitHub (window: *Version control*; terminal: `gh auth login`), PlasBench opens a pull request from your account after you
+confirm. Without GitHub, upload the zip to [Zenodo](https://zenodo.org/uploads/new) with the same licence (it is public at once) and send the version DOI to
+the curator, as the [submissions repository](https://github.com/ubeffiong/plasbench-submissions#without-a-github-account) describes.
+
+Accepted means complete and traceable. It does not mean the results are correct, and nothing is ranked. Details:
+[panels and submissions](BENCHMARK_PANELS_AND_SUBMISSIONS.md).
+
 ## Outputs
 
 The main outputs are written under `results/` unless `--results-dir` is set.

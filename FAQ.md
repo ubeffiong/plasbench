@@ -1129,6 +1129,13 @@ The scheme and its reasons are in the User Guide, "Console colours".
 ### Q82. How do I run 7,000 isolates without filling the disk or losing a day to a crash?
 Run them in batches: `plasbench run --cohort public-v4 --batch-size 1000 --all-batches`. Each batch has its own results folder, finished batches are skipped when you run the command again, and one consolidated report is built at the end. See `docs/BATCHES.md`.
 
+### Q83. How do I share my results, and what happens to my data?
+Sharing is optional. After a run, `plasbench submission offer --results-dir results` (in the window: **Runs & reports**, then **Submit…**) shows which panels the
+run fits and how to send it; it sends nothing. Signed in to GitHub you can submit directly after a preview and your confirmation; otherwise you upload the
+checked zip to Zenodo and send its DOI to the curator. A submission is public and should be treated as permanent: it holds predicted plasmid files,
+versions, parameters, the run environment, the licence and your contact, not your reads. Never include patient or personal data, or sequences you may not
+share. You can ask for it to be withdrawn from the listing, but copies already made cannot be recalled. See the User Guide, "Contributing a run".
+
 ## Using PlasBench without the window
 
 Everything the window does has a command: [docs/CLI_PARITY.md](docs/CLI_PARITY.md). When a run fails, `plasbench explain --last` names the cause and the commands to try, offline; the longer guide is [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
