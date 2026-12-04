@@ -1129,7 +1129,7 @@ After a run you may share its results with the community, through the [Open Plas
 It is optional, you keep the credit, and nothing is sent unless you choose to send it.
 
 **Protect people and data.** A submission is public and should be treated as permanent. It holds the predicted plasmid files, tool and database versions,
-parameters, the run environment, and the licence and contact you give. Never include patient or personal data, clinical information, restricted or
+parameters, the run environment, run time, memory and output size per isolate, and the licence and contact you give. Never include patient or personal data, clinical information, restricted or
 unpublished sequences, or anything you have no right to share. Publication is refused when a file holds a local path or an e-mail address other than your
 contact, but that check is a safety net: read the files yourself.
 

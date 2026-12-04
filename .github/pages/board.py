@@ -71,7 +71,12 @@ def boards(root):
             continue
         rows = list(csv.DictReader(data.decode("utf-8").splitlines(), delimiter="\t"))
         short = [r["tool"] for r in rows if r.get("is_baseline") not in ("yes", "True") and int(r.get("n_completed") or 0) + int(r.get("n_failed") or 0) < meta["panel_samples"]]
-        found.append((meta, rows, f"not every isolate is counted for: {', '.join(short)}" if short else ""))
+        problem = f"not every isolate is counted for: {', '.join(short)}" if short else ""
+        detail = meta_path.with_name("per_isolate.tsv")
+        kept = detail.read_bytes().replace(b"\r\n", b"\n") if detail.is_file() else b""
+        if meta.get("per_isolate_sha256") and hashlib.sha256(kept).hexdigest() != meta["per_isolate_sha256"]:
+            problem = "the per-isolate scores are not the ones that were computed: compute them again"
+        found.append((meta, rows, problem))
     return found
 
 

@@ -76,10 +76,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git rm -q --ignore-unmatch '*.html' '*.js' '*.png'
+          git rm -q -r --ignore-unmatch '*.html' '*.js' '*.png' tools
           cp "$RUNNER_TEMP/site/"*.html "$RUNNER_TEMP/site/"*.js "$RUNNER_TEMP/site/"*.png .
+          mkdir -p tools
+          if compgen -G "$RUNNER_TEMP/site/tools/*.html" >/dev/null; then cp "$RUNNER_TEMP/site/tools/"*.html tools/; fi
           touch .nojekyll
-          git add -A -- '*.html' '*.js' '*.png' .nojekyll
+          git add -A -- '*.html' '*.js' '*.png' .nojekyll tools 2>/dev/null || git add -A -- '*.html' '*.js' '*.png' .nojekyll
           if git diff --cached --quiet; then
             echo "the site is unchanged"; exit 0
           fi

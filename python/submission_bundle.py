@@ -127,6 +127,22 @@ def link_run(results_dir, payload, manifest_path, report, notes):
         notes.append(f"the run folder could not record this bundle: {exc}")
 
 
+def run_metrics(staging, sample, tool, version, row, fasta):
+    """What the run cost and produced for one isolate: run time, peak memory, predicted records and bases. Numbers only, no paths or reads."""
+    records = bases = ""
+    if fasta.is_file():
+        lines = fasta.read_text(encoding="utf-8", errors="replace").splitlines()
+        records = sum(line.startswith(">") for line in lines)
+        bases = sum(len(line.strip()) for line in lines if not line.startswith(">"))
+    whole = lambda value: str(value).strip() if str(value or "").strip().isdigit() else ""
+    target = staging / "outputs" / sample / "run_metrics.tsv"
+    names = ["runtime_seconds", "peak_rss_kb", "predicted_records", "predicted_bp"]
+    values = [whole((row or {}).get("runtime_seconds")), whole((row or {}).get("peak_rss_kb")), str(records), str(bases)]
+    target.write_bytes((chr(9).join(names) + chr(10) + chr(9).join(values) + chr(10)).encode("utf-8"))
+    return {"path": target.relative_to(staging).as_posix(), "role": "run_metrics", "media_type": "text/tab-separated-values",
+            "producer": f"{tool} {version} (PlasBench run record)", "sha256": contract.sha256(target), "size_bytes": target.stat().st_size}
+
+
 def create(panel_path, results_dir, out, profile):
     """Write a bundle to `out` (new or empty folder). Returns {"manifest", "report", "notes"}."""
     panel_path, panel, ids = panel_release(panel_path)
@@ -195,6 +211,7 @@ def create(panel_path, results_dir, out, profile):
                 if not size:
                     entry["empty_prediction"] = True
                 outputs.append(entry)
+            outputs.append(run_metrics(staging, sample, tool, version, row, fasta))
             results.append({"sample_id": sample, "status": "completed", "outputs": outputs})
         completed = sum(r["status"] == "completed" for r in results)
         if not completed:

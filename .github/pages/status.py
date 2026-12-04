@@ -155,12 +155,14 @@ def standing(items, frozen, claim, found):
             '<p>Read from <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/FEATURE_FREEZE.md">the condition record</a>.</p>')
 
 
-def submission_block(rows, left_out, repository):
+def submission_block(rows, left_out, repository, pages=None):
     link = f'<a href="https://github.com/{esc(repository)}">submissions repository</a>'
     if not rows:
         text = f"<p>No submission has been accepted yet. The {link} is open.</p>"
     else:
-        body = "".join(f"<tr><td>{esc(r['tool_id'], 60)}</td><td>{esc(r['tool_version'], 40)}</td><td>{esc(r['panel_id'], 60)} {esc(r['panel_release'], 20)}</td>"
+        pages = pages or {}
+        name = lambda t: f'<a href="tools/{esc(pages[t], 80)}">{esc(t, 60)}</a>' if t in pages else esc(t, 60)
+        body = "".join(f"<tr><td>{name(r['tool_id'])}</td><td>{esc(r['tool_version'], 40)}</td><td>{esc(r['panel_id'], 60)} {esc(r['panel_release'], 20)}</td>"
                        f"<td>{esc(r['samples'], 20)}</td><td>{esc(r['added'], 20)}</td></tr>"
                        for r in sorted(rows, key=lambda r: (r["panel_id"], r["tool_id"], r["submission_id"])))
         tools = len({r["tool_id"] for r in rows})
@@ -197,7 +199,7 @@ def fill(page, blocks):
     return page
 
 
-def landing(root, template, checkout, repository, issues=(), today=None):
+def landing(root, template, checkout, repository, issues=(), today=None, site=None):
     items = conditions(root)
     frozen = freeze_in_force(root)
     rows, left_out = submissions(root, checkout)
@@ -209,12 +211,19 @@ def landing(root, template, checkout, repository, issues=(), today=None):
     except (board.BoardError, OSError, ValueError, KeyError) as exc:
         raise StatusError(f"the leaderboard could not be read: {exc}") from exc
     landing.needs_review = waiting
+    pages = {}
+    if site is not None:
+        import dashboards
+        try:
+            pages = dashboards.build(root, checkout, rows, items, site, today)
+        except (OSError, ValueError, KeyError, board.BoardError) as exc:
+            raise StatusError(f"the tool pages could not be built: {exc}") from exc
     return fill(template, {
         "leaderboard": leaderboard,
         "reviews": reviews.render(list(issues)),
         "ring": ring(items),
         "standing": standing(items, frozen, comparison_claim(root), facts(root)),
         "built-in": "A pull request with adapter and tests. " + ("Opens after the feature freeze." if frozen else "Open now; review capacity is limited."),
-        "submissions": submission_block(rows, left_out, repository),
+        "submissions": submission_block(rows, left_out, repository, pages),
         "metrics": metric_block(metrics(root)),
     })

@@ -146,9 +146,11 @@ def build(submissions, data_dir, out_dir, scorer=score_with_plasbench, root=ROOT
             target = Path(out_dir) / panel_id
             target.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(table, target / "leaderboard.tsv")
+            keep = [c for c in ("sample", "tool", "precision", "recall", "f1", "lw_bin_f1", "sample_cprr", "plasmid_recall", "chromosome_fp_bp") if c in columns]
+            write_table(target / "per_isolate.tsv", keep, scores)
             commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
             meta = {"panel_id": panel_id, "release": panel["release"], "task": panel["evaluation_task"], "title": panel["title"], "panel_samples": len(samples),
-                    "computed": date.today().isoformat(), "plasbench_commit": commit, "leaderboard_sha256": digest(target / "leaderboard.tsv"),
+                    "computed": date.today().isoformat(), "plasbench_commit": commit, "leaderboard_sha256": digest(target / "leaderboard.tsv"), "per_isolate_sha256": digest(target / "per_isolate.tsv"),
                     "submissions": [{"id": r["submission_id"], "tool": r["tool_id"], "version": r["tool_version"], "digest": r["digest"]} for r in used],
                     "not_used": [r["submission_id"] for r in unused],
                     "failures_counted": {tool: sum(1 for s in status if s["tool"] == tool and s["status"] == "failed") for tool in sorted(scored)}}

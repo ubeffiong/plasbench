@@ -15,3 +15,9 @@ No board is published. The [OPBI page](https://ubeffiong.github.io/plasbench/) s
    that exact table. The website opens an issue asking for the review when a table waits for one.
 
 Then the board appears by itself at the next site build. Editing a table by hand, or withdrawing a submission in it, hides it again.
+
+## Tool pages
+
+Every tool with an accepted submission has a page (`tools/<tool>.html` on the website): coverage isolate by isolate and by species, why isolates have no
+result, run time, memory and output size where the submission carries them, and provenance. Accuracy views on those pages stay hidden until that panel's
+board passes every gate. New bundles carry a small `run_metrics.tsv` per completed isolate (numbers only) so the pages have something to show.

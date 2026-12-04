@@ -86,6 +86,38 @@ for label, bad in (("without consent", {"Consent": "- [ ] I agree"}), ("about a 
                    ("without a declared interest", {"Relationship to PlasBench or a benchmarked tool": "_No response_"})):
     check(f"a review {label} is not shown", "No expert review" in reviews.render([issue(**bad)]))
 
+import csv, io, random  # noqa: E402
+import dashboards  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+with tempfile.TemporaryDirectory() as tmp:
+    sheet = [x for x in (ROOT / "cohorts" / "proposed-independent-v1.tsv").read_text(encoding="utf-8").splitlines() if not x.startswith("#")]
+    ids = [r["sample_id"] for r in csv.DictReader(sheet, delimiter=chr(9))]
+    sub = Path(tmp) / "subs" / "submissions" / "opbi-independent-classification" / "1.0.0" / "s1"
+    sub.mkdir(parents=True)
+    rng, results = random.Random(1), []
+    for n, sample in enumerate(ids):
+        if n % 11 == 0:
+            results.append({"sample_id": sample, "status": "failed", "reason": "<b>out of memory</b>", "outputs": []})
+            continue
+        (sub / "m").mkdir(exist_ok=True)
+        figures = [rng.randint(40, 400), rng.randint(2000000, 5000000), rng.randint(1, 30), rng.randint(5000, 300000)]
+        names_row = ["runtime_seconds", "peak_rss_kb", "predicted_records", "predicted_bp"]
+        (sub / "m" / f"{n}.tsv").write_text(chr(9).join(names_row) + chr(10) + chr(9).join(map(str, figures)) + chr(10), encoding="utf-8")
+        results.append({"sample_id": sample, "status": "completed", "outputs": [{"role": "run_metrics", "path": f"m/{n}.tsv"}]})
+    (sub / "submission.json").write_text(json.dumps({"submission_id": "s1", "tool": {"version": "1", "source": "release:v1"}, "results": results, "license": "CC0-1.0"}), encoding="utf-8")
+    rows = [{"tool_id": "sampletool", "tool_version": "1", "panel_id": "opbi-independent-classification", "panel_release": "1.0.0", "folder": "submissions/opbi-independent-classification/1.0.0/s1",
+             "added": "2027-01-01", "submission_id": "s1"}]
+    names = dashboards.build(ROOT, Path(tmp) / "subs", rows, [("a", False)], Path(tmp) / "site")
+    page = (Path(tmp) / "site" / "tools" / names["sampletool"]).read_text(encoding="utf-8")
+    check("a tool page shows coverage, reasons, species, run time and provenance", all(x in page for x in ("Every isolate", "Why isolates have no result", "Completion by species", "Run time per isolate", "Immutable source")), page[:200])
+    check("a submitter's text is escaped on the tool page", "<b>out of memory" not in page and "&lt;b&gt;out of memory" in page)
+    check("no accuracy before the gates are met", "Accuracy is not shown yet" in page and "Precision against recall" not in page)
+    check("one square for every panel isolate", page.count("data-iso=") == len(ids), (page.count("data-iso="), len(ids)))
+    if len(sys.argv) > 1:
+        import shutil
+        shutil.copytree(Path(tmp) / "site", sys.argv[1], dirs_exist_ok=True)
+
 if failures:
     print("FAILED: " + ", ".join(failures))
     sys.exit(1)
