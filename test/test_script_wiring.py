@@ -35,6 +35,7 @@ ONE_OFF = {
     "refresh_sample_report",       # called at the end of test/run_demo.sh (the demo is not a pipeline stage); test_refresh_sample_report.py covers it
     "make_workflow_crate",         # builds the WorkflowHub package (dist/plasbench-score.crate.zip) on a maintainer's request; test_publishing.py runs it with --check
     "sync_publishing_versions",    # run in the version-bump commit of a release (docs/RELEASING.md); test_publishing.py checks what it rewrites
+    "publish_biotools",              # run by .github/workflows/publish-platforms.yml (outside the scanned folders); test_publishing.py covers it
 }
 
 

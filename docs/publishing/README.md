@@ -51,6 +51,7 @@ After a release (not a pre-release):
 | WorkflowHub | not automated | rebuild and upload the crate |
 
 Set a secret with `gh secret set NAME` (it prompts for the value). Without its secret a job does nothing and still passes, so read the job log after the first release.
+bio.tools is sent only when its listed version differs; after a text-only correction run `python3 python/publish_biotools.py --force` with the two variables set.
 GitHub pauses scheduled workflows after 60 days without repository activity; run it by hand with `gh workflow run publish-platforms.yml`.
 
 ### Bioconda and BioContainers

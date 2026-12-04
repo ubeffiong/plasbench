@@ -2,6 +2,7 @@ name: Publish to platforms
 
 # Brings bio.tools and the Galaxy Tool Shed up to the latest GitHub Release. Called by the Release workflow, run daily (the Galaxy wrappers can only go out once Bioconda
 # has the package, which is days after a release) and by hand. Zenodo and Bioconda update themselves: docs/publishing/README.md.
+# Runs only from the default branch or a release tag, one run at a time.
 # Secrets (a job does nothing without its own): BIOTOOLS_USERNAME, BIOTOOLS_PASSWORD, TOOLSHED_API_KEY.
 
 on:
@@ -13,9 +14,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: publish-platforms
+  cancel-in-progress: false
+
 jobs:
   biotools:
-    if: github.repository == 'ubeffiong/plasbench'
+    if: github.repository == 'ubeffiong/plasbench' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -33,21 +38,28 @@ jobs:
           python3 python/publish_biotools.py --entry "$RUNNER_TEMP/biotools.json"
 
   galaxy:
-    if: github.repository == 'ubeffiong/plasbench'
+    if: github.repository == 'ubeffiong/plasbench' && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
-    env:
-      TOOLSHED_API_KEY: ${{ secrets.TOOLSHED_API_KEY }}
     steps:
       - id: release
         name: Find the latest release and check that Bioconda has it
         env:
           GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.TOOLSHED_API_KEY != '' }}
         run: |
           TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          if [ -z "$TOOLSHED_API_KEY" ]; then
+          if [ "$HAS_KEY" != "true" ]; then
             echo "TOOLSHED_API_KEY is not set: the Tool Shed was not updated"
-          elif curl -fsS https://api.anaconda.org/package/bioconda/plasbench | jq -e --arg v "${TAG#v}" '.versions | index($v)' > /dev/null; then
+            exit 0
+          fi
+          # 404 means Bioconda has no such package yet; any other failure fails the job, so an outage is not read as "not published".
+          CODE="$(curl -sS --connect-timeout 20 --max-time 60 -o package.json -w '%{http_code}' https://api.anaconda.org/package/bioconda/plasbench)"
+          if [ "$CODE" != "200" ] && [ "$CODE" != "404" ]; then
+            echo "api.anaconda.org answered HTTP $CODE"
+            exit 1
+          fi
+          if [ "$CODE" = "200" ] && jq -e --arg v "${TAG#v}" '.versions | index($v)' package.json > /dev/null; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "Bioconda does not have plasbench ${TAG#v} yet: trying again tomorrow"
@@ -60,9 +72,14 @@ jobs:
         if: steps.release.outputs.ready == 'true'
         with:
           python-version: '3.11'
+      # Installed before the step that holds the key.
+      - name: Install planemo
+        if: steps.release.outputs.ready == 'true'
+        run: python -m pip install planemo==0.75.48
       - name: Upload the wrappers that differ from the Tool Shed
         if: steps.release.outputs.ready == 'true'
+        env:
+          TOOLSHED_API_KEY: ${{ secrets.TOOLSHED_API_KEY }}
         run: |
-          python -m pip install planemo
           planemo lint galaxy/
           planemo shed_update --shed_target toolshed --shed_key_from_env TOOLSHED_API_KEY --force_repository_creation --check_diff galaxy/
