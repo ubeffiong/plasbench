@@ -1,6 +1,6 @@
 # Decision record: repeats and filtered sequence in the headline score
 
-**Date:** 4 December 2026 · **Status:** proposed for approval · **Condition 1** of [FEATURE_FREEZE.md](../FEATURE_FREEZE.md)
+**Date:** 4 December 2026 · **Status:** approved by the project owner on 4 December 2026 (pull request 209) · **Condition 1** of [FEATURE_FREEZE.md](../FEATURE_FREEZE.md)
 
 ## Question
 
