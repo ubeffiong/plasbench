@@ -39,6 +39,21 @@ classification, Read binning, Sequence assembly, Genome annotation, Aggregation)
 value in bio.tools' list (the repository's licence is GPL-3.0-only); the tool types are Command-line tool, Web application (the local window) and Workflow; no ELIXIR platform or
 collection is claimed; no publication is listed because there is no DOI yet; no e-mail address is included.
 
+### Automatic updates
+After a release (not a pre-release):
+
+| Platform | How it updates | What you still do |
+|---|---|---|
+| Zenodo | its GitHub integration archives every published Release | nothing |
+| Bioconda, BioContainers | Bioconda's bot opens a version-update pull request once the first recipe is merged; the image follows the merge | check that pull request; change the recipe there by hand if dependencies or entry points changed |
+| bio.tools | `.github/workflows/publish-platforms.yml` sends `docs/publishing/biotools.json` | set the secrets `BIOTOOLS_USERNAME` and `BIOTOOLS_PASSWORD` once; edit the file, not the website |
+| Galaxy Tool Shed | the same workflow, daily, once Bioconda has the new version | set the secret `TOOLSHED_API_KEY` once |
+| WorkflowHub | not automated | rebuild and upload the crate |
+
+Set a secret with `gh secret set NAME` (it prompts for the value). Without its secret a job does nothing and still passes, so read the job log after the first release.
+bio.tools is sent only when its listed version differs; after a text-only correction run `python3 python/publish_biotools.py --force` with the two variables set.
+GitHub pauses scheduled workflows after 60 days without repository activity; run it by hand with `gh workflow run publish-platforms.yml`.
+
 ### Bioconda and BioContainers
 Copy `recipes/bioconda/` to `recipes/plasbench/` in your fork of `bioconda-recipes` and open the pull request. Bioconda's reviewers will run their own linter and build. The recipe was built with `conda-build` 26.9.1 on Linux (conda-forge and bioconda channels) and the package installed with Python 3.9, 3.11 and 3.13.
 It is `noarch: python`, and `build.sh` also installs the pipeline under `$PREFIX/share/plasbench` (`recipes/bioconda/build.sh`).

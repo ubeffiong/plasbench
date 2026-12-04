@@ -8,7 +8,7 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 302 analysis modules, 28 registered tools and baselines (20 real tools), 266 registered
+**Size at the time of writing:** 303 analysis modules, 28 registered tools and baselines (20 real tools), 266 registered
 outputs, 57 run switches, 602 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
@@ -384,7 +384,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-302 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+303 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -691,6 +691,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `preflight_resources.py` | Check, before the heavy stages, that the computer has what they need: disk, memory, CPUs and writable folders. |
 | `prereg_admin.py` | read, confirm and change PlasBench's pre-registered scoring decisions, and keep a record of who decided what and when. |
 | `propose_independent_cohort.py` | a proposed cohort of isolates whose truth does not depend on the reads the tools are tested on. |
+| `publish_biotools.py` | Update the bio.tools entry from docs/publishing/biotools.json (.github/workflows/publish-platforms.yml runs this after a release). |
 | `qc_pilot.py` | A short-read QC pilot on real reads: the first part of each run's paired FASTQ files, measured with short_read_qc.py. |
 | `regenerate_visuals.py` | say which report sections a finished results folder can draw, and rebuild the cheap missing inputs in place. |
 | `registration_bundle.py` | everything a public registration of the protocol needs, in one file, and an honest list of what still blocks it. |

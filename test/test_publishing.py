@@ -86,5 +86,37 @@ check("WorkflowHub: the Workflow RO-Crate builds and passes its own checks (prof
 # ---- container and Galaxy -----------------------------------------------------------------------------------------------------------------------------------------
 check("Container: the Dockerfile sets PLASBENCH_HOME so the entry points find the pipeline from any directory", re.search(r"^ENV PLASBENCH_HOME=/opt/plasbench\s*$", read("Dockerfile"), re.M) is not None)
 check("Galaxy: the wrappers' version token is this release", re.search(r'name="@TOOL_VERSION@">' + re.escape(VERSION) + "<", read("galaxy", "macros.xml")) is not None)
+# ---- automatic updates --------------------------------------------------------------------------------------------------------------------------------------------
+sys.path.insert(0, os.path.join(ROOT, "python"))
+import publish_biotools  # noqa: E402
+import sync_publishing_versions  # noqa: E402
+
+bumped = sync_publishing_versions.rewrite('name="@TOOL_VERSION@">1.0.0<  name="@VERSION_SUFFIX@">3<', "1.0.0", "1.1.0", "galaxy")
+check("Sync: a new version bumps the Galaxy token and restarts the wrapper revision", bumped == 'name="@TOOL_VERSION@">1.1.0<  name="@VERSION_SUFFIX@">0<', bumped)
+
+
+def fake(listed, calls):
+    def send(method, url, body=None, token=""):
+        calls.append((method, url.rsplit("/api/", 1)[1], token))
+        return {"version": listed} if method == "GET" else {"key": "k"}
+    return send
+
+
+entry = {"biotoolsID": "plasbench", "version": ["2.0.0"]}
+calls = []
+publish_biotools.publish(entry, "u", "p", send=fake(["1.0.0"], calls))
+check("bio.tools update: logs in, validates, then saves", [c[:2] for c in calls[1:]] == [("POST", "rest-auth/login/"), ("PUT", "tool/plasbench/validate/"), ("PUT", "tool/plasbench/")]
+      and calls[-1][2] == "k", calls)
+calls = []
+publish_biotools.publish(entry, "u", "p", send=fake(["2.0.0"], calls))
+check("bio.tools update: nothing is sent when the version is already listed", len(calls) == 1, calls)
+calls = []
+publish_biotools.publish(entry, "", "", send=fake(["1.0.0"], calls))
+check("bio.tools update: without credentials nothing is sent", len(calls) == 1, calls)
+calls = []
+publish_biotools.publish(entry, "u", "p", check_only=True, send=fake(["1.0.0"], calls))
+check("bio.tools update: --check-only never saves", ("PUT", "tool/plasbench/") not in [c[:2] for c in calls], calls)
+check("Release: calls the platform workflow, and not for a pre-release",
+      "uses: ./.github/workflows/publish-platforms.yml" in read(".github", "workflows", "release.yml") and "!contains(github.ref_name, '-')" in read(".github", "workflows", "release.yml"))
 print("ALL PUBLISHING TESTS PASSED" if OK else "PUBLISHING TESTS FAILED")
 sys.exit(0 if OK else 1)

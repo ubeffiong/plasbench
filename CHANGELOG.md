@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+Release tooling: bio.tools and the Galaxy Tool Shed are updated automatically after a release (`.github/workflows/publish-platforms.yml`), and
+`python/sync_publishing_versions.py` now bumps the Galaxy version token. No change to scoring or results.
+
 ## [0.6.1] - 2026-12-03
 No release candidate: isolate scoring (SCORING_VERSION 2.0) and the registered settings are unchanged since 0.6.0. **Metagenomic numbers do change** (see
 below and docs/SCORING_CHANGES.md): re-score earlier community results. The metagenomic track is experimental.

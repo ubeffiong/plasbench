@@ -138,3 +138,12 @@ jobs:
             dist/plasbench-${{ steps.version.outputs.version }}.tar.gz.sha256
             dist/plasbench-${{ steps.version.outputs.version }}.sbom.cdx.json
           fail_on_unmatched_files: true
+
+  # bio.tools and the Galaxy Tool Shed (a release made with the workflow's token starts no other workflow, so it is called from here).
+  platforms:
+    needs: publish
+    if: ${{ !contains(github.ref_name, '-') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/publish-platforms.yml
+    secrets: inherit

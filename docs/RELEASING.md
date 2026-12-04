@@ -46,7 +46,7 @@ The package version in `pyproject.toml` stays the plain `x.y.z`; the suffix live
 ## Release sequence
 
 1. Update `plasbench/__init__.py` and `pyproject.toml` to the same version.
-   Then run `python3 python/sync_publishing_versions.py` (bio.tools entry and the CWL workflow's image tags) and bump the Galaxy token in `galaxy/macros.xml`;
+   Then run `python3 python/sync_publishing_versions.py` (bio.tools entry, the CWL workflow's image tags and the Galaxy version token);
    `test/test_publishing.py` fails if any of them names another version.
 2. When dependencies change, regenerate and review the committed explicit lock:
    `bash env/lock_environment.sh`. Docker builds consume this lock and do not
@@ -55,7 +55,8 @@ The package version in `pyproject.toml` stays the plain `x.y.z`; the suffix live
 4. Build locally with `docker build -t plasbench:<version> .`.
 5. Commit, tag `v<version>`, and push the tag. The GitHub release workflow builds and
    pushes the GHCR image, then publishes the GitHub Release.
-6. Create or update the Bioconda and Galaxy Tool Shed submissions from that immutable tag.
+6. Zenodo, Bioconda (after the first recipe is merged), bio.tools and the Galaxy Tool Shed then update as described in
+   [Automatic updates](publishing/README.md#automatic-updates). The first submissions are made from that immutable tag.
    Put the release archive's SHA-256 (`plasbench-<version>.tar.gz.sha256` on the GitHub Release) into `recipes/bioconda/meta.yaml`, rebuild the WorkflowHub package with
    `python3 python/make_workflow_crate.py` (writes `dist/plasbench-score.crate.zip`) and update the bio.tools entry from `docs/publishing/biotools.json`.
    Each platform, what is ready and what only the maintainer can do: `docs/publishing/README.md`.
