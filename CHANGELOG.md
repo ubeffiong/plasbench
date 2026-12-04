@@ -17,6 +17,8 @@ history is lost, only the numbering is cleaner. See
 
 - Explicit linux-64 locks of the core tools' environments: `env/environment.lock.yml` now includes barrnap (every package already locked is unchanged), and
   `env/mobsuite.lock.yml` locks MOB-suite's own environment. The *Lock core environments* workflow writes them and proves each installs from nothing.
+- Locks for the other registered tools: `env/environment.genomad.lock.yml` (core tool versions kept, libraries differ from the main lock), `env/gplas2.lock.yml`
+  with `env/gplas2.pip.txt`, and the geNomad database 1.9 identified file by file in `env/genomad_db.files.sha256`.
 
 Release tooling: bio.tools and the Galaxy Tool Shed are updated automatically after a release (`.github/workflows/publish-platforms.yml`), and
 `python/sync_publishing_versions.py` now bumps the Galaxy version token. No change to scoring or results.
