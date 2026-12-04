@@ -1,9 +1,8 @@
 # Contributing to PlasBench
 
-## Scoring and running evaluations
+## Feature freeze
 
-The [feature freeze](docs/FEATURE_FREEZE.md) was lifted on 4 December 2026. A change that can alter a score or a rank still needs a changelog entry,
-a test and a statement of which earlier results it affects.
+A [feature freeze](docs/FEATURE_FREEZE.md) is in force: fixes, evidence, tests and documentation only.
 
 ## Commit attribution: no AI co-authors
 

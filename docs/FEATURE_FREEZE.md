@@ -1,20 +1,31 @@
 # Feature freeze
 
-**Lifted on 4 December 2026, approved by UbEffiong.** New features, tool integrations, analyses and metrics are accepted again.
+**In force from the merge of this page** until every exit condition below is met.
 
-Lifting the freeze changes what may be developed. It does **not** change what has been shown: no result in this repository supports comparing tools
-([research question](RESEARCH_QUESTION.md)). The freeze was lifted before its exit conditions were met.
+## Why
 
-## Rules that stay
+The software is far ahead of its evidence. New features move the target that testers, the external evaluation and any
+registration depend on.
 
-* **Scoring changes.** A change that can alter a number in `scores.tsv` or a rank needs: a changelog entry that says so, a test, a statement of
-  which earlier results it affects, and, once registered, a dated protocol amendment.
-* **Running evaluations.** Do not change the software of a running evaluation: it stays on the commit it started with.
-* **Metrics.** A new primary metric still needs a metric card, an independently written oracle and a review.
+## Allowed
 
-## Still open before any scientific claim
+* Fixes for wrong, misleading or unreproducible results, each with a test that fails without the fix.
+* Fixes for installation, crashes, data loss and security.
+* Real-run records, database checksums, environment locks, cohorts and archived results.
+* Tests and corrections to documentation.
 
-These were the exit conditions of the freeze.
+## Not allowed
+
+New analyses, report sections, interface or assistant features, tool integrations, cloud, web or desktop work, and new
+metrics. Record ideas as issues.
+
+## Scoring changes
+
+A change that can alter a number in `scores.tsv` or a rank needs: a changelog entry that says so, a test, a statement of
+which earlier results it affects, and, once registered, a dated protocol amendment. Do not change the software of a running
+evaluation.
+
+## Exit conditions
 
 - [ ] The headline treatment of repeats and filtered sequence is decided and recorded
 - [ ] The release gate passes for the core tools without a waiver
@@ -23,9 +34,9 @@ These were the exit conditions of the freeze.
 - [ ] An independent-truth cohort is run and archived with a DOI
 - [ ] Someone outside the project has rebuilt it
 
-## History
+## Exceptions
 
-The freeze limited work to fixes, evidence, tests and documentation, with this exception:
+Add a dated line here naming who approved it and why.
 
 * **2026-12-03 — metagenomic track only — approved by UbEffiong.** A review found the track's report script did not parse, bundled sheets could not be scored, some
   inputs gave wrong scores, and it had no statistics, no plasmid-positive truth and no workflow. The exception covers new metrics, tool integrations, command line,

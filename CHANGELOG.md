@@ -18,7 +18,6 @@ Release tooling: bio.tools and the Galaxy Tool Shed are updated automatically af
 
 ### Changed
 
-- The feature freeze is lifted (4 December 2026, approved by the project owner). Its exit conditions stay listed as open work before any scientific claim; no score or rank changes.
 - The documentation names the submissions repository, `ubeffiong/plasbench-submissions`.
 
 ## [0.6.1] - 2026-12-03
