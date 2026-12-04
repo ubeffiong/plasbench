@@ -43,8 +43,8 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 ## Limits
 
 * No tool's authors have reviewed its PlasBench configuration.
-* Environments are locked for MOB-recon, Platon and plasmidSPAdes. Those of geNomad and gplas2 are locked, and the geNomad database identified by
-  checksum, **before registration**.
+* Environments are locked for MOB-recon, Platon and plasmidSPAdes. Those of geNomad and gplas2 **are not locked yet**, and the geNomad database is not
+  yet identified by checksum. Both are to be done **before registration**.
 
 ## Deposit
 
