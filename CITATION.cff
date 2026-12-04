@@ -8,5 +8,5 @@ license: "GPL-3.0-only"
 repository-code: "https://github.com/ubeffiong/plasbench"
 # The Zenodo concept DOI always resolves to the latest archived release; each release also has its own version DOI on that record.
 doi: "10.5281/zenodo.22549345"
-version: "0.6.1"
-date-released: "2026-12-03"
+version: "0.7.0"
+date-released: "2026-12-04"

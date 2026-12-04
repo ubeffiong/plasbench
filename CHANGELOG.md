@@ -13,34 +13,38 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-04
+No release candidate: scoring (SCORING_VERSION 2.0) is unchanged and nothing has been registered yet. **The rule for naming a leader is stricter** (below):
+no score, rank or interval changes, but a run whose leader is not separated on the strict score no longer names one.
+
+### Changed
+
+- Naming a leader now also requires the paired test on the strict score to separate it from the runner-up (decision of 4 December 2026).
+- The strict paired test compares the two best real tools; a baseline can no longer take the place of one of them.
+- The documentation names the submissions repository, `ubeffiong/plasbench-submissions`.
+
 ### Added
 
-- OPBI leaderboard, not yet published: `python/opbi_leaderboard.py` re-scores submissions and counts every isolate; the website shows a board only when
-  every gate is met (`docs/leaderboard/README.md`). Moderated expert reviews on the website. No score or rank changes.
-
-### Added
-
+- Every completed run is offered for submission, optionally: `plasbench submission offer`, a *Submit...* button on each run in the window, a data protection
+  notice, and the route that fits (a pull request when signed in to GitHub, otherwise Zenodo). Submissions now carry per-isolate run figures
+  (`run_metrics.tsv`: wall time, memory, output size).
+- Open Plasmid Benchmarking Initiative (proposed): programme documents and website. The leaderboard is built but not published: it appears only when every
+  gate is met and only for submitters who consent from their own GitHub account (`docs/leaderboard/README.md`). Moderated expert reviews.
 - Preparation of the first registered comparison: `docs/REGISTRATION_PLAN.md`, `docs/COHORT_RUN.md` with `docs/registration/opbi_run.sh`, four locked panels
   (`opbi-independent-classification`, `-binning`, `-reassembly`, `opbi-negative-controls`) and `docs/OUTSIDE_REBUILD.md`. Nothing is registered or run.
-- Every completed run is offered for submission, optionally: `plasbench submission offer`, a *Submit…* button on each run in the window, a data protection
-  notice, and the route that fits (a pull request when signed in to GitHub, otherwise Zenodo).
-- Explicit linux-64 locks of the core tools' environments: `env/environment.lock.yml` now includes barrnap (every package already locked is unchanged), and
-  `env/mobsuite.lock.yml` locks MOB-suite's own environment. The *Lock core environments* workflow writes them and proves each installs from nothing.
-- Locks for the other registered tools: `env/environment.genomad.lock.yml` (core tool versions kept, libraries differ from the main lock), `env/gplas2.lock.yml`
-  with `env/gplas2.pip.txt`, and the geNomad database 1.9 identified file by file in `env/genomad_db.files.sha256`.
+- Explicit linux-64 locks: `env/environment.lock.yml` now includes barrnap (every package already locked is unchanged), `env/mobsuite.lock.yml`,
+  `env/environment.genomad.lock.yml` (core tool versions kept, libraries differ from the main lock), `env/gplas2.lock.yml` with `env/gplas2.pip.txt`, and
+  the geNomad database 1.9 identified file by file in `env/genomad_db.files.sha256`.
 
-### Changed
+### Fixed
 
-- Naming a leader now also requires the paired test on the strict score to separate it from the runner-up (decision of 4 December 2026). No score,
-  rank or interval changes.
-- The strict paired test compares the two best real tools; a baseline can no longer take the place of one of them.
+- The real-tool check of plasmidSPAdes reads its isolate from NCBI SRA when ENA cannot be reached.
+- Bioconda recipe: builds with conda-build and installs on any supported Python.
 
-Release tooling: bio.tools and the Galaxy Tool Shed are updated automatically after a release (`.github/workflows/publish-platforms.yml`), and
-`python/sync_publishing_versions.py` now bumps the Galaxy version token. No change to scoring or results.
+### Release tooling
 
-### Changed
-
-- The documentation names the submissions repository, `ubeffiong/plasbench-submissions`.
+- bio.tools and the Galaxy Tool Shed are updated automatically after a release (`.github/workflows/publish-platforms.yml`), and
+  `python/sync_publishing_versions.py` now bumps the Galaxy version token.
 
 ## [0.6.1] - 2026-12-03
 No release candidate: isolate scoring (SCORING_VERSION 2.0) and the registered settings are unchanged since 0.6.0. **Metagenomic numbers do change** (see
