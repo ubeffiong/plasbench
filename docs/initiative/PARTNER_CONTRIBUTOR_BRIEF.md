@@ -8,6 +8,35 @@
 
 We are building a fair, open test of tools that find and reconstruct bacterial plasmids. **It is early.** The software works; no result yet supports saying one tool beats another. Joining now means shaping how that is decided.
 
+## Who can take part
+
+**Anyone can take part.** There is no requirement of degree, affiliation, country or career stage. Students, early-career researchers and people without an institution are welcome. Requirements apply to what you contribute.
+
+**Everyone** (proposed): follow the code of conduct; declare any interest in a benchmarked tool (building, maintaining or being paid for it); share no patient-identifying or restricted data. A GitHub account is needed only for some routes.
+
+**To submit tool results** ([submission rules](https://github.com/ubeffiong/plasbench-submissions/blob/main/RULES.md)):
+
+- one tool and version per submission, on a public regression panel;
+- a fixed version (commit, version tag or container digest);
+- parameters, and every reference database with version and checksum;
+- every panel sample accounted for as completed, failed, skipped or not applicable, with reasons for the last three;
+- a CC0-1.0 or CC-BY-4.0 licence and the right to publish;
+- a public contact or a citation;
+- no file over 50 MiB, and no programs, scripts or containers.
+
+Without a GitHub account, send a zip or Zenodo version DOI to the curator with written permission to publish. Accepted means complete and traceable, not correct or ranked. Public panels cover short reads only, and two of the three have five isolates each.
+
+**Other roles** (proposed criteria):
+
+| Role | What you need |
+|---|---|
+| Pilot tester | A computer that can run the demo and willingness to record where you got stuck; no expertise |
+| Data contributor | Isolates with a complete reference assembly and matching reads, how the reference was built, and documented rights to share |
+| Cohort or domain curator | Microbiology or genomics knowledge of the organisms |
+| Metric reviewer | Statistics or bioinformatics skill; not the metric's author |
+| Independent assessor | No stake in any entered tool, and not its developer |
+| Institution | A named contact and a written collaboration agreement |
+
 ## Why participate?
 
 > **Bring your tool or your isolates. We test fairly, show you the result first, credit your work, and say plainly what the evidence cannot support.**

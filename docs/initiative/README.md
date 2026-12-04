@@ -75,21 +75,6 @@ Companion documents: [Funder concept note](FUNDER_CONCEPT_NOTE.md) · [Partner a
 
 OPBI does not claim to be first or larger. Its intended difference is **evidence calibration**: reference quality and independence, failure accounting, study-aware uncertainty, and refusal to rank when the data cannot.
 
-### 2.3 What we adopt from other programmes
-
-| Source | Their practice | Adopted here |
-|---|---|---|
-| [CAMI III](https://cami-challenge.org/cami-iii-toy-dataset-release/) and its [schedule](https://cami-challenge.org/schedule) | Toy release months before the challenge; separate challenge data; dated closes; results reproduced from submitted versions, parameters and databases; warning that public data inflates reference-based tools | Toy, familiarisation window, challenge; reproduction metadata; database cut-off date; inflation warning |
-| [Ten Simple Rules for a Community Computational Challenge](https://pmc.ncbi.nlm.nih.gov/articles/PMC4408123/) | Separate data providers, assessors, organisers and participants; steering committee with no stake; metrics published early; rules fixed per round; withdrawal allowed | Sections 7.5 and 11 |
-| [Open Problems](https://openproblems.bio/documentation/advanced_topics/safeguards/) | Strict component interfaces; positive and negative controls on every task | Controls become a release gate |
-| [Genome in a Bottle](https://www.nist.gov/programs-projects/genome-bottle) | Versioned reference sets with visible deprecation | Truth is versioned and retired in the open |
-| [GA4GH product process](https://www.ga4gh.org/our-products/development-and-approval-process/) | Problem statement, independent implementations, public comment, ethics and security review | Same path for dataset and submission specifications |
-| [PHA4GE](https://pha4ge.org/membership/) | Working groups, a secretariat, simple onboarding, institutions joining through projects | Working groups and four-step onboarding |
-| [Africa PGI](https://africacdc.org/institutes/africa-pathogen-genomics-initiative/) | Continental policy, workforce and data-sharing aims | Alignment aim only; **no affiliation exists or is implied** |
-| [nf-core](https://nf-co.re/governance), [Bioconductor review](https://contributions.bioconductor.org/review-expectation.html), [Galaxy](https://galaxyproject.org/community/governance/), [Open Source Guides](https://opensource.guide/leadership-and-governance/) | Published path from newcomer to maintainer; paired review; review time limits; backup administrator | Section 13 |
-| [NumFOCUS](https://numfocus.org/projects-overview) | Sponsorship needs more than one contributor and public governance (applications paused when read) | A readiness checklist, not a current plan |
-| [Wellcome outputs policy](https://wellcome.org/research-funding/guidance/policies-grant-conditions/data-software-materials-management-and-sharing-policy), [Magenta Book](https://www.gov.uk/government/publications/the-magenta-book/magenta-book-central-government-guidance-on-evaluation-html), [FAIR](https://www.gofair.foundation/fair-principles/), [Digital Public Goods](https://www.digitalpublicgoods.net/standard) | Outputs plan, theory of change, SMART objectives, FAIR outputs, open licensing | Sections 4, 5, 16 and Appendix B |
-
 ---
 
 ## 3. Evidence baseline
@@ -489,6 +474,35 @@ A host is **not yet agreed**. The project lead's professional context is the Ins
 **Credit:** contributor roles recorded per release; authorship agreed **before** work starts using standard contributor-role statements; data providers and assessors are credited as well as developers; accession-only reuse of public data is cited.
 
 ---
+
+### Who can take part
+
+**Anyone can take part.** There is no requirement of degree, affiliation, country or career stage. Students, early-career researchers and people without an institution are welcome. Requirements apply to what you contribute.
+
+**Everyone** (proposed): follow the code of conduct; declare any interest in a benchmarked tool (building, maintaining or being paid for it); share no patient-identifying or restricted data. A GitHub account is needed only for some routes.
+
+**To submit tool results** ([submission rules](https://github.com/ubeffiong/plasbench-submissions/blob/main/RULES.md)):
+
+- one tool and version per submission, on a public regression panel;
+- a fixed version (commit, version tag or container digest);
+- parameters, and every reference database with version and checksum;
+- every panel sample accounted for as completed, failed, skipped or not applicable, with reasons for the last three;
+- a CC0-1.0 or CC-BY-4.0 licence and the right to publish;
+- a public contact or a citation;
+- no file over 50 MiB, and no programs, scripts or containers.
+
+Without a GitHub account, send a zip or Zenodo version DOI to the curator with written permission to publish. Accepted means complete and traceable, not correct or ranked. Public panels cover short reads only, and two of the three have five isolates each.
+
+**Other roles** (proposed criteria):
+
+| Role | What you need |
+|---|---|
+| Pilot tester | A computer that can run the demo and willingness to record where you got stuck; no expertise |
+| Data contributor | Isolates with a complete reference assembly and matching reads, how the reference was built, and documented rights to share |
+| Cohort or domain curator | Microbiology or genomics knowledge of the organisms |
+| Metric reviewer | Statistics or bioinformatics skill; not the metric's author |
+| Independent assessor | No stake in any entered tool, and not its developer |
+| Institution | A named contact and a written collaboration agreement |
 
 ### Why participate
 
