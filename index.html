@@ -53,6 +53,11 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 pre{font:.86rem/1.7 var(--m);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto}
 ol.steps{padding-left:1.2rem}
 ol.steps li{margin:.4rem 0}
+.start{margin-top:2.5rem;display:flex;flex-wrap:wrap;gap:1.2rem;align-items:center;justify-content:space-between;background:var(--soft);border:2px solid var(--accent);border-radius:10px;padding:1.3rem 1.4rem}
+.start>div{flex:1 1 20rem;min-width:0}
+.start h2{font-size:1.3rem;margin-bottom:.3rem}
+.start p{margin:0}
+.btn.big{font-size:1.05rem;padding:.85rem 1.3rem;text-align:center}
 footer{margin-top:3.5rem;border-top:1px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.87rem}
 @media (max-width:46rem){.hero,.cols,.offer dl{grid-template-columns:1fr}}
 </style>
@@ -67,7 +72,7 @@ footer{margin-top:3.5rem;border-top:1px solid var(--line);padding-top:1rem;color
     <h1>Open Plasmid Benchmarking Initiative</h1>
     <p class="tag">Testing how far plasmid tool comparisons can be trusted.</p>
     <p>Bring your tool or your isolates. We test fairly, show you the result first, credit your work, and say plainly what the evidence cannot support.</p>
-    <div class="btns"><a class="btn main" href="#join">How to join</a><a class="btn" href="#tool">Bring a tool</a></div>
+    <div class="btns"><a class="btn" href="#join">How to join</a><a class="btn" href="#tool">Bring a tool</a></div>
   </div>
   <figure>
     <svg viewBox="0 0 240 240" role="img" aria-label="Plasmid map with six open evidence conditions; none is met yet">
@@ -84,6 +89,14 @@ footer{margin-top:3.5rem;border-top:1px solid var(--line);padding-top:1rem;color
     <figcaption>What must be true before any scientific claim, listed below.</figcaption>
   </figure>
 </header>
+
+<aside class="start" aria-labelledby="start-top">
+  <div>
+    <h2 id="start-top">Start here: programme specification</h2>
+    <p>Read this to understand the programme and what to do: scope, workflows, how to bring a tool, who can take part, roles and roadmap.</p>
+  </div>
+  <a class="btn main big" href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/README.md">Read the programme specification</a>
+</aside>
 
 <section>
   <h2>Where we stand</h2>
@@ -187,12 +200,19 @@ plasbench run --cohort public-v1 --tool my_tool</pre>
 <section id="join">
   <h2>How to join</h2>
   <ol class="steps">
-    <li>Read the <a href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/PARTNER_CONTRIBUTOR_BRIEF.md">partner and contributor brief</a>.</li>
+    <li>Read the <a href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/README.md">programme specification</a>. For a shorter version, read the <a href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/PARTNER_CONTRIBUTOR_BRIEF.md">partner and contributor brief</a>.</li>
     <li>Install and run the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/QUICKSTART.md">demo</a>, and note where you needed help.</li>
     <li><a href="https://github.com/ubeffiong/plasbench/issues/new/choose">Open an issue</a> saying who you are, what you want to do, and any interest in a benchmarked tool.</li>
     <li>Take one task: the pilot, a tool configuration review, a cohort check or an archive rebuild.</li>
   </ol>
-  <p>Full documents: <a href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/README.md">programme specification</a> · <a href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/FUNDER_CONCEPT_NOTE.md">funder concept note</a></p>
+  <aside class="start" aria-labelledby="start-end">
+    <div>
+      <h2 id="start-end">Start here: programme specification</h2>
+      <p>Read this to understand the programme and what to do: scope, workflows, how to bring a tool, who can take part, roles and roadmap.</p>
+    </div>
+    <a class="btn main big" href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/README.md">Read the programme specification</a>
+  </aside>
+  <p>Also available: <a href="https://github.com/ubeffiong/plasbench/blob/docs/opbi-initiative/docs/initiative/FUNDER_CONCEPT_NOTE.md">funder concept note</a></p>
 </section>
 
 <footer>Proposed programme, 4 December 2026. No host institution, funder or partner is committed, and none is implied. PlasBench is open source under GPL-3.0.</footer>
