@@ -623,17 +623,18 @@ Quarterly review of indicators (Section 4) and gates; yearly public report inclu
 
 ### 16.4 Publications (directions, not promises)
 
-**Proposed research papers** (working titles):
+In the order they depend on each other. Titles are working titles; months are proposed.
 
-| Working title | Question it would answer | Needs first | Stage |
-|---|---|---|---|
-| *PlasBench: an evidence-calibrated framework for benchmarking plasmid reconstruction tools* | Do the safeguards change which conclusions can be drawn (hypotheses H1 to H7)? | Registration; independent cohort; outside rebuild | WP0 |
-| *Dataset-dependent performance and generalisability of bacterial plasmid reconstruction tools* | How does performance change with species, source, depth, plasmid size and complexity? | Governed datasets; enough independent studies per stratum; pre-specified strata | WP1, WP3 |
-| *Predictive, evidence-based selection of plasmid reconstruction tools for AMR genomic investigations* | Can the best tool for a new dataset be predicted from its characteristics? | Results from the two studies above; curated AMR truth; validation on data not used to build the prediction | After WP3 |
+| # | Working title | Content | Needs first | Stage, month |
+|---|---|---|---|---|
+| 1 | *PlasBench: an evidence-calibrated framework for benchmarking plasmid reconstruction tools* | Motivation, architecture, dataset standard, reference evidence, metrics, submission contract, safeguards, registered protocol; which conclusions the safeguards change (H1 to H7) | Registration; independent cohort; outside rebuild | WP0, M9-12 |
+| 2 | *Comparative evaluation of bacterial plasmid reconstruction methods across diverse genomic datasets* | First independent comparison: tools, reference quality, sequencing technologies, complexity, statistical robustness, and what could not be concluded | Paper 1; five or more tools; negative controls | WP3, M15 |
+| 3 | *Versioned benchmark datasets for bacterial plasmid reconstruction* (dataset descriptors) | Selection, provenance, truth evidence, independence, rights and limits of each governed release | Locked releases with curator, rights and two reviewers | WP1, M24 |
+| 4 | *Dataset-dependent performance and generalisability of bacterial plasmid reconstruction tools* | How performance changes with species, source, depth, plasmid size and complexity | Papers 2 and 3; enough independent studies per stratum; pre-specified strata | WP1 and WP3, M24-30 |
+| 5 | *An international community benchmark of computational methods for bacterial plasmid reconstruction* | Challenge design, participating methods, datasets, independent evaluation, results and lessons | Operational holdout; independent assessor | WP6, M36 |
+| 6 | *Predictive, evidence-based selection of plasmid reconstruction tools for AMR genomic investigations* | Whether the best tool for a new dataset can be predicted from its characteristics | Papers 4 and 5; curated AMR truth; validation on data not used to build the prediction | After M36 |
 
-Titles are claims to be earned. "Evidence-calibrated" and "predictive" are not yet demonstrated properties, and the third paper would not give clinical or treatment advice. If the evidence does not support a title, the title changes.
-
-**Also planned:** dataset descriptors for governed releases; a challenge round report.
+Titles are claims to be earned. "Evidence-calibrated" and "predictive" are not yet demonstrated properties, and paper 6 would not give clinical or treatment advice. If the evidence does not support a title, the title changes.
 
 ---
 
