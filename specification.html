@@ -200,7 +200,7 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 <tr>
 <td>Panels</td>
 <td align="center">✔</td>
-<td align="center">Public regression</td>
+<td align="center">Public regression (7 panels)</td>
 <td align="center">✘</td>
 <td>See 7.1</td>
 </tr>
@@ -235,7 +235,7 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 </tr>
 </tbody>
 </table>
-<p><strong>Open before any scientific claim</strong> (<a href="https://github.com/ubeffiong/plasbench/blob/main/docs/REVIEW_STATUS.md">review status</a>): external registration; real-run records, version pins and environment locks so the release gate passes; an independent-truth cohort with five or more tools and negative controls; an archive with a DOI rebuilt by an outsider; an external pilot; curated AMR truth; a co-maintainer and domain curator.</p>
+<p><strong>Progress on the conditions</strong> (<a href="https://github.com/ubeffiong/plasbench/blob/main/docs/FEATURE_FREEZE.md">record</a>): the repeat-scoring decision is recorded and met. Prepared but not met: release-gate records to review, environment locks (to be used by the real-tool checks), the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/REGISTRATION_PLAN.md">registration plan</a>, the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/COHORT_RUN.md">cohort run</a> and the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/OUTSIDE_REBUILD.md">outside rebuild</a>. Also open: an external pilot, curated AMR truth, a co-maintainer and domain curator.</p>
 <p><strong>Under way:</strong> a larger external evaluation (about 2,000 isolates) run separately from the repository. This document anticipates nothing from it. Because it began before registration, it is not confirmatory for any choice made after its data were seen.</p>
 <p><strong>Feature freeze in force</strong> (<a href="https://github.com/ubeffiong/plasbench/blob/main/docs/FEATURE_FREEZE.md">details</a>): fixes, evidence, tests and documentation only, until the exit conditions are met (one dated exception for the metagenomic track). <strong>This programme respects it.</strong> No portal, new metric or new integration is scheduled before the freeze lifts. Bringing your own tool by routes A and B needs no change to PlasBench.</p>
 <hr>
@@ -594,6 +594,30 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 <td>Binning</td>
 <td align="right">53 / 53</td>
 <td>One species</td>
+</tr>
+<tr>
+<td><code>opbi-independent-classification</code></td>
+<td>Classification</td>
+<td align="right">140 / 140</td>
+<td>Truth independent of the reads; three species</td>
+</tr>
+<tr>
+<td><code>opbi-independent-binning</code></td>
+<td>Binning</td>
+<td align="right">140 / 140</td>
+<td>Same isolates</td>
+</tr>
+<tr>
+<td><code>opbi-independent-reassembly</code></td>
+<td>Sequence reassembly</td>
+<td align="right">140 / 140</td>
+<td>Same isolates</td>
+</tr>
+<tr>
+<td><code>opbi-negative-controls</code></td>
+<td>Classification</td>
+<td align="right">136 / 136</td>
+<td>Plasmid-free controls</td>
 </tr>
 </tbody>
 </table>
@@ -1068,7 +1092,7 @@ plasbench submission package submissions/&lt;bundle&gt;/submission.json --panel 
 <li>a public contact or a citation;</li>
 <li>no file over 50 MiB, and no programs, scripts or containers.</li>
 </ul>
-<p>Without a GitHub account, send a zip or Zenodo version DOI to the curator with written permission to publish. Accepted means complete and traceable, not correct or ranked. Public panels cover short reads only, and two of the three have five isolates each.</p>
+<p>Without a GitHub account, send a zip or Zenodo version DOI to the curator with written permission to publish. Accepted means complete and traceable, not correct or ranked. Public panels cover short reads only. Two older panels have five isolates each. After a run, <code>plasbench submission offer</code> (or <strong>Submit…</strong> in the window) shows what fits and how to send it; nothing is sent without your confirmation.</p>
 <p><strong>Other roles</strong> (proposed criteria):</p>
 <table>
 <thead>
