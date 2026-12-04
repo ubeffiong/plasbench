@@ -69,3 +69,73 @@ jobs:
         with:
           name: core-environment-locks
           path: out/
+
+  # The other tools of the registered set (docs/REGISTRATION_PLAN.md): geNomad runs in the main environment, so its lock is the main lock plus geNomad;
+  # gplas2 is installed by PlasBench from a pinned commit into its own environment. The geNomad database is identified by a checksum of every file.
+  genomad:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39  # v3
+        with:
+          micromamba-version: latest
+      - name: Main lock plus geNomad (nothing locked may change)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          grep -E '^https://' env/environment.lock.yml > old.urls
+          micromamba create -y -n gm -c conda-forge -c bioconda $(cat old.urls)
+          micromamba install -y -n gm -c conda-forge -c bioconda --freeze-installed genomad
+          micromamba env export -n gm --explicit > out/environment.genomad.lock.yml
+          missing="$(comm -23 <(sed 's/#.*//' old.urls | sort) <(grep -E '^https://' out/environment.genomad.lock.yml | sed 's/#.*//' | sort))"
+          if [ -n "$missing" ]; then echo "these locked packages changed:"; echo "$missing"; exit 1; fi
+          micromamba create -y -n verify -c conda-forge -c bioconda $(grep -E '^https://' out/environment.genomad.lock.yml)
+          micromamba run -n verify genomad --version | tee out/genomad.version.txt
+      - name: geNomad database identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          micromamba run -n verify genomad download-database "$RUNNER_TEMP/db"
+          cd "$RUNNER_TEMP/db"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > "$GITHUB_WORKSPACE/out/genomad_db.files.sha256"
+          cp genomad_db/version.txt "$GITHUB_WORKSPACE/out/genomad_db.version.txt"
+          sha256sum "$GITHUB_WORKSPACE/out/genomad_db.files.sha256" | awk '{print $1}' > "$GITHUB_WORKSPACE/out/genomad_db.manifest.sha256"
+          cat "$GITHUB_WORKSPACE/out/genomad_db.version.txt" "$GITHUB_WORKSPACE/out/genomad_db.manifest.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: genomad-locks
+          path: out/
+
+  gplas2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --no-deps .
+      - name: Conda (env/bootstrap_conda.sh)
+        run: |
+          bash env/bootstrap_conda.sh --yes
+          echo "$HOME/miniforge3/bin" >> "$GITHUB_PATH"
+      - name: Main environment
+        run: conda create -y -n plasbench -c conda-forge python=3.12 pip
+      - name: Install gplas2 as PlasBench does, then record its environment
+        run: |
+          mkdir -p out proof
+          python python/tool_install_proof.py run gplas2 --out proof/gplas2.json
+          python -c "import json,sys; r=json.load(open('proof/gplas2.json')); print(r['status'], r.get('problem')); sys.exit(0 if r['status']=='pass' else 1)"
+          conda list -n gplas2 --explicit --md5 > out/gplas2.lock.yml
+          conda run -n gplas2 pip freeze > out/gplas2.pip.txt
+          cp proof/gplas2.json out/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: gplas2-locks
+          path: out/
