@@ -641,9 +641,11 @@ In the order they depend on each other. Titles are working titles; months are pr
 
 | # | Working title | Content | Needs first | Stage, month |
 |---|---|---|---|---|
+| R | *Do evaluation safeguards change the conclusions of a plasmid reconstruction benchmark? An independent-truth comparison with PlasBench* (preregistration on OSF; not a paper) | Questions, hypotheses H1 to H7, the 140 isolates and 136 negative controls, scoring and analysis rules | Contributors have read and agreed the text | WP0, month 0: before any registered isolate is run. **Not yet registered**; the link is added when it exists |
 | 0 | *PlasBench: software for benchmarking plasmid reconstruction tools* (preprint, software note) | Design, dataset and submission contracts, safeguards; **no result from the registered isolates**; not peer reviewed as a preprint | Registration | WP0, proposed |
-| 1 | *PlasBench: an evidence-calibrated framework for benchmarking plasmid reconstruction tools* | Motivation, architecture, dataset standard, reference evidence, metrics, submission contract, safeguards, registered protocol; which conclusions the safeguards change (H1 to H7) | Registration; independent cohort; outside rebuild | WP0, M9-12 |
-| 2 | *Comparative evaluation of bacterial plasmid reconstruction methods across diverse genomic datasets* | First independent comparison: tools, reference quality, sequencing technologies, complexity, statistical robustness, and what could not be concluded | Paper 1; five or more tools; negative controls | WP3, M15 |
+| 1 | *PlasBench: an evidence-calibrated framework for benchmarking plasmid reconstruction tools* | The registered study on 140 isolates and 136 negative controls (tool results by task, and which conclusions the safeguards change, H1 to H7), with motivation, architecture, dataset standard, reference evidence, metrics and submission contract | Registration; the registered run complete; outside rebuild | WP0, M9-12; preprint first. Later if computing is limited (the registration allows up to 36 months) |
+| E | *Expert-led evaluation of plasmid reconstruction tools on about 2,000 bacterial isolates* (working title) | `evaluation-study-v1`: 2,000 isolates, none in the registered set; exploratory, not confirmatory | Its run complete; publication 1 public as a preprint; title, authorship, venue and timing agreed with the expert lead; tool authors on the team do not assess their own tools | Proposed M12-18, after publication 1 |
+| 2 | *Comparative evaluation of bacterial plasmid reconstruction methods across diverse genomic datasets* | A wider independent comparison, not repeating publication 1: tools, reference quality, sequencing technologies, complexity, statistical robustness, and what could not be concluded | Paper 1; five or more tools; negative controls | WP3, M15 |
 | 3 | *Versioned benchmark datasets for bacterial plasmid reconstruction* (dataset descriptors) | Selection, provenance, truth evidence, independence, rights and limits of each governed release | Locked releases with curator, rights and two reviewers | WP1, M24 |
 | 4 | *Dataset-dependent performance and generalisability of bacterial plasmid reconstruction tools* | How performance changes with species, source, depth, plasmid size and complexity | Papers 2 and 3; enough independent studies per stratum; pre-specified strata | WP1 and WP3, M24-30 |
 | 5 | *An international community benchmark of computational methods for bacterial plasmid reconstruction* | Challenge design, participating methods, datasets, independent evaluation, results and lessons | Operational holdout; independent assessor | WP6, M36 |
@@ -652,6 +654,9 @@ In the order they depend on each other. Titles are working titles; months are pr
 **Software update papers (proposed).** At a major release, a short paper may describe what changed since the last one, co-authored with contributors. Authorship
 criteria are published before the work for that release starts: a substantial contribution to design, code, data or validation, plus review and approval of
 the manuscript and accountability for it. A single merged pull request does not by itself qualify; every contribution is still recorded in the release notes.
+
+**Order.** The registration comes first. Publication 1 reports the registered study and is public before the expert-led evaluation (E), so that exploratory results
+cannot shape the registered analysis or be read as confirming it. Months are proposals, counted from the start of the programme.
 
 Titles are claims to be earned. "Evidence-calibrated" and "predictive" are not yet demonstrated properties, and paper 6 would not give clinical or treatment advice. If the evidence does not support a title, the title changes.
 
