@@ -118,6 +118,8 @@ plasmid-level recovery and alignment diagnostics. Concatenate rows from several
 runs and feed them to **PlasBench aggregate** for a leaderboard.
 
 @METRIC_HELP@
+
+PlasBench powers the proposed Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/
     ]]></help>
     <expand macro="citations" />
 </tool>

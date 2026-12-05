@@ -48,6 +48,7 @@
   ],
   "link": [
     {"url": "https://github.com/ubeffiong/plasbench", "type": ["Repository"]},
+    {"url": "https://ubeffiong.github.io/plasbench/", "type": ["Other"], "note": "PlasBench powers the proposed Open Plasmid Benchmarking Initiative (OPBI)."},
     {"url": "https://github.com/ubeffiong/plasbench/issues", "type": ["Issue tracker"]}
   ],
   "download": [

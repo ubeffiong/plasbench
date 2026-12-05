@@ -31,3 +31,5 @@ tool/database versions, and execution-health table. Read the report’s
 confidence and long-read-confirmation flags before downstream interpretation.
 
 ---
+
+PlasBench powers the proposed Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/
