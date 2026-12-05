@@ -28,6 +28,7 @@ from urllib.parse import unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import amr_truth_store as store_mod  # noqa: E402
+import derive_amr_truth as dat  # noqa: E402
 import validate_amr_truth as vat  # noqa: E402
 from plasbench_common import iter_fasta, read_tsv_rows, sha256  # noqa: E402
 
@@ -93,15 +94,10 @@ def read_amr_calls(features, provenance):
         with open(provenance, encoding="utf-8") as handle:
             record = json.load(handle)
 
-    def key(row):
-        return (row.get("sequence_id"), str(row.get("start")), str(row.get("end")), row.get("label"), row.get("source"))
-
-    stored = record.get("amr_calls")
-    if stored is not None and {key(r) for r in rows} <= {key(r) for r in stored}:
-        rows = stored
-    else:
+    rows, recorded = dat.source_calls(rows, provenance or "")
+    if not recorded:
         warnings.append("the annotation record does not list the calls of each source (annotated by an earlier version, or not given): where two sources "
-                        "made an identical call only one is in truth_features.tsv, so agreement is understated. Remove truth_features.tsv and re-run stage 2.")
+                        "made an identical call only one is in truth_features.tsv, so agreement is understated. " + dat.REANNOTATE)
     calls, other = [], 0
     for row in rows:
         source = FEATURE_SOURCES.get(row.get("source"))

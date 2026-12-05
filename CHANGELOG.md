@@ -21,6 +21,8 @@ history is lost, only the numbering is cleaner. See
   curated; your own file is never overwritten. `AMR_TRUTH_PICKUP=0` switches it off. The manifest and report state tier and curators.
 - Fixed: AMR gene names with an apostrophe (`aac(6')-Ib`) were rejected by the AMR truth validator and left out of drafts. AMR tables only; no score or rank.
 - `annotation_provenance.json` lists each source's AMR calls (`amr_calls`). No score or rank changes; with the empty store no result changes.
+- Fixed: `derive-amr-truth` (and `DERIVE_AMR_TRUTH_DRAFT`) silently left out a gene when abricate made the identical call as AMRFinderPlus. It now reads the
+  per-source calls; for an annotation made earlier it warns that genes may be missing. Drafts only; no score or rank.
 
 ### Fixed -- four tools failed on a real isolate (found by running every installed tool on one isolate)
 

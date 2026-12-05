@@ -30,6 +30,8 @@ Standard library only.
 
 import argparse
 import csv
+import json
+import os
 import re
 import sys
 
@@ -43,42 +45,67 @@ def read_truth(path):
         return {row["sequence_id"]: row for row in csv.DictReader(handle, delimiter="\t")}
 
 
-def derive(features_path, truth, sources):
+# How to get the calls of each source for an annotation that did not record them. The cache is switched off for that run: it would give the old record back.
+REANNOTATE = "To record them, remove truth_features.tsv and re-run stage 2 with ANNOTATION_CACHE_DIR set to empty."
+
+
+def source_calls(rows, provenance_path):
+    """(AMR rows of every source, recorded). truth_features.tsv keeps one row when two sources make an identical call (the survivor names only one of
+    them), so the calls recorded in annotation_provenance.json (amr_calls) are used when they belong to these features; otherwise the rows given."""
+    try:
+        with open(provenance_path, encoding="utf-8") as handle:
+            stored = json.load(handle)["amr_calls"]
+        def key(row):
+            return tuple(str(row.get(k)) for k in ("sequence_id", "start", "end", "label", "source"))
+        if {key(r) for r in rows} <= {key(r) for r in stored}:
+            return stored, True
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return rows, False
+
+
+def derive(features_path, truth, sources, provenance_path=None):
     rows, skipped = [], {"not_plasmid": 0, "bad_gene_name": 0, "bad_coordinates": 0, "other_source": 0}
     seen = set()
+    if provenance_path is None:
+        provenance_path = os.path.join(os.path.dirname(os.path.abspath(features_path)), "annotation_provenance.json")
     with open(features_path, newline="", encoding="utf-8") as handle:
-        for feature in csv.DictReader(handle, delimiter="\t"):
-            if feature.get("feature_type") != "amr":
-                continue
-            if sources and feature.get("source") not in sources:
-                skipped["other_source"] += 1
-                continue
-            sequence = feature["sequence_id"]
-            record = truth.get(sequence)
-            if record is None or record["molecule_type"].strip().upper() != "PLASMID":
-                skipped["not_plasmid"] += 1
-                continue
-            gene = re.sub(r"\s+", "_", (feature.get("label") or "").strip())
-            if not GENE.match(gene):
-                skipped["bad_gene_name"] += 1
-                continue
-            try:
-                start, end = int(feature["start"]), int(feature["end"])
-            except (TypeError, ValueError):
-                skipped["bad_coordinates"] += 1
-                continue
-            if not 0 <= start < end <= int(record["length"]):
-                skipped["bad_coordinates"] += 1
-                continue
-            copy_id = f"{sequence}:{start}-{end}:{gene}"
-            if copy_id in seen:
-                continue
-            seen.add(copy_id)
-            rows.append({"sequence_id": sequence, "start": start, "end": end,
-                         "gene_name": gene, "gene_id": gene, "copy_id": copy_id,
-                         "database": feature.get("source") or "unknown",
-                         "database_version": feature.get("version") or "unreported",
-                         "evidence_tier": "auto_derived"})
+        found = [row for row in csv.DictReader(handle, delimiter="\t") if row.get("feature_type") == "amr"]
+    found, recorded = source_calls(found, provenance_path)
+    hiding = sum(bool(sources) and row.get("source") not in sources for row in found)
+    if not recorded and hiding:      # only a row of another source can stand for a wanted call that was dropped as identical
+        sys.stderr.write(f"[derive_amr_truth] WARNING: no per-source AMR calls recorded for these features: {hiding} row(s) of other sources may each hide an "
+                         f"identical call of {', '.join(sorted(sources))}, so genes may be missing from this draft. {REANNOTATE}\n")
+    for feature in found:
+        if sources and feature.get("source") not in sources:
+            skipped["other_source"] += 1
+            continue
+        sequence = feature["sequence_id"]
+        record = truth.get(sequence)
+        if record is None or record["molecule_type"].strip().upper() != "PLASMID":
+            skipped["not_plasmid"] += 1
+            continue
+        gene = re.sub(r"\s+", "_", (feature.get("label") or "").strip())
+        if not GENE.match(gene):
+            skipped["bad_gene_name"] += 1
+            continue
+        try:
+            start, end = int(feature["start"]), int(feature["end"])
+        except (TypeError, ValueError):
+            skipped["bad_coordinates"] += 1
+            continue
+        if not 0 <= start < end <= int(record["length"]):
+            skipped["bad_coordinates"] += 1
+            continue
+        copy_id = f"{sequence}:{start}-{end}:{gene}"
+        if copy_id in seen:
+            continue
+        seen.add(copy_id)
+        rows.append({"sequence_id": sequence, "start": start, "end": end,
+                     "gene_name": gene, "gene_id": gene, "copy_id": copy_id,
+                     "database": feature.get("source") or "unknown",
+                     "database_version": feature.get("version") or "unreported",
+                     "evidence_tier": "auto_derived"})
     rows.sort(key=lambda r: (r["sequence_id"], r["start"], r["end"], r["gene_name"]))
     return rows, skipped
 
