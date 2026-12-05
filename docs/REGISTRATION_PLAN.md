@@ -42,7 +42,9 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 
 ## What had been seen before registration
 
-* Cohort 1 (10 isolates, PlasBench 0.2.3) was examined: its results are exploratory.
+* Cohort 1 (10 isolates, PlasBench 0.2.3, run by the IHVN Bioinformatics Team on 14 November 2026; [results](../results_real_cohort1/README.md)) was examined,
+  including before the 4 December decision on repeats and filtered sequence: its results are exploratory. None of its isolates or their studies is in the
+  registered cohort or the negative controls.
 * An external, expert-led evaluation of about 2,000 isolates is running. **Whether any of its results had been seen is not yet confirmed.** It is not
   confirmatory for anything chosen after its data were seen.
 * No result of the registered cohort or negative controls had been produced.
