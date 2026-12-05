@@ -129,6 +129,7 @@ def main():
     triggers = text.split("\non:", 1)[1].split("\npermissions:", 1)[0]
     check("it runs on a schedule, on request and on version tags, never on a pull request or a branch push",
           "schedule:" in triggers and "workflow_dispatch:" in triggers and "pull_request" not in text and "tags:" in triggers and "branches" not in triggers)
+    check("a manual run keeps each tool's own known plasmid (a non-empty default would replace it for every tool)", "default: ''" in triggers and "NZ_CP054231.1" in text)
     check("it covers the three tools", all(tool in text for tool in ("mob_recon", "platon", "plasmidspades")))
     check("it has no write permission and every third-party action is pinned to a commit, with its version noted", "contents: read" in text and all(re.search(r"uses: [^@\s]+@[0-9a-f]{40}\s+# v\d+", line) for line in text.splitlines() if "uses:" in line))
     check("a tool failure does not cancel the others", "fail-fast: false" in text)
