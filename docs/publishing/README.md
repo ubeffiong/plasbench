@@ -40,7 +40,9 @@ value in bio.tools' list (the repository's licence is GPL-3.0-only); the tool ty
 collection is claimed; no publication is listed because there is no DOI yet; no e-mail address is included.
 
 ### Automatic updates
-After a release (not a pre-release):
+After a release (not a pre-release). `.github/workflows/verify-platforms.yml` then reads every platform's own listing, again daily, and keeps an issue
+"Platforms behind v<version>" open until all have it (by hand: `python3 python/verify_platforms.py --version <version>`).
+
 
 | Platform | How it updates | What you still do |
 |---|---|---|

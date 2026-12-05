@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Documented one-off / hand-run scripts (each states this in its own docstring or docs).
 ONE_OFF = {
+    "verify_platforms",      # run by .github/workflows/verify-platforms.yml after each release and daily; test_verify_platforms.py checks it
     "opbi_leaderboard",      # run by the OPBI curator on the computer holding the panels' truth (docs/leaderboard/README.md)
     "compare_scoring_methods",     # BLASTN-vs-minimap2 cross-check, "never wired into any stage script"
     "audit_three_class_scoring",   # imported by compare_scoring_methods; METHODS.md documents it
