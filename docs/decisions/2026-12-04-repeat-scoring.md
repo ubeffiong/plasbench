@@ -51,8 +51,8 @@ tools. Therefore:
 * Paganini's knowledge of those two tools counts as tool-author review of their configuration only once it is recorded as such;
 * the evaluation keeps the software commit it started with.
 
-**Not yet confirmed:** whether anyone had seen results from that evaluation, who, and which columns, before this decision. Until answered, this decision
-is not described as blind to it.
+**Seen before this decision:** no results from that evaluation were seen (as reported by the project lead on 5 December 2026). The run was cancelled so that the registered isolates could be
+separated from it. Cohort 1 results had been seen.
 
 ## What changes in the software
 
