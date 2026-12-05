@@ -62,6 +62,7 @@ TABLE = {
     # isolated environment (install_isolated), so it is deliberately NOT in environment.yml or the lock: the main environment must not carry its plotting stack.
     "multiqc": ("multiqc", {"profile", "check"}),
     "genomad": ("genomad", {"profile"}),
+    "rfplasmid": ("rfplasmid", {"profile"}),
     "flye": ("flye", {"profile"}),
     "trycycler": ("trycycler", {"profile"}),
     "medaka_consensus": ("medaka", {"profile"}),
@@ -75,6 +76,7 @@ TABLE = {
 RUNTIME = {"docker": "optional container engine: install-tools profile `docker`, registry runtime row, an optional (never required) check line in 00_setup.sh, INSTALL.md section"}
 # Used by code but deliberately not installed through PlasBench. Each says why.
 MANUAL = {
+    "plasmidhunter": "a pip package in its own environment (install-tools plasmidhunter); stage 4 and the installer look it up to find its database",
     "pigz": "optional: measure_depth.py decompresses reads with it when installed (faster), else with gzip",
     # the PlasBench window, its desktop icon and its terminal: each is looked up first and optional
     "conda": "the window's platform check and the desktop launcher look for it; plasbench install-conda installs it",

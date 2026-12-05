@@ -235,12 +235,11 @@ def call_amrfinder(reference, timeout, sequences, threads=1):
     text, error = run([executable, "--threads", str(threads), "-n", str(reference)] + (["-d", db] if db else []), timeout)
     if text is None:
         return [], _failed(error, version)
-    features = parse_tabular(text, {"sequence": "Contig id", "start": "Start", "end": "Stop",
-                                    "label": "Element symbol"}, "amr", "amrfinderplus", version, sequences)
-    if not features:
-        # AMRFinderPlus renamed these columns between releases.
-        features = parse_tabular(text, {"sequence": "Contig id", "start": "Start", "end": "Stop",
-                                        "label": "Gene symbol"}, "amr", "amrfinderplus", version, sequences)
+    # AMRFinderPlus renamed the gene column between releases ("Gene symbol" in 3.x, "Element symbol" in 4.x). The column is chosen from the header: asking for the
+    # missing one gives rows all the same, each named just "amr", so an empty result can never be the signal to try the other name.
+    header = next((line for line in text.splitlines() if line.strip()), "").split("	")
+    label = "Element symbol" if "Element symbol" in header else "Gene symbol"
+    features = parse_tabular(text, {"sequence": "Contig id", "start": "Start", "end": "Stop", "label": label}, "amr", "amrfinderplus", version, sequences)
     return features, {"status": "ok", "version": version, "features": len(features)}
 
 
@@ -456,6 +455,7 @@ def call_mob_typer(reference, timeout, sequences, threads=1):
 
 
 CACHE_SCHEMA = "1"
+PARSER_REVISION = 2          # 2: AMRFinderPlus 3.x gene names were read as "amr"
 
 
 from plasbench_common import sha256 as file_sha256  # noqa: E402
@@ -487,7 +487,8 @@ def caller_fingerprint(amr_database, replicon_database, isfinder_fasta):
 
 
 def cache_key(reference, fingerprint):
-    payload = json.dumps({"schema": CACHE_SCHEMA, "reference_sha256": file_sha256(reference), "callers": fingerprint}, sort_keys=True)
+    """PARSER_REVISION invalidates annotations cached by a release that read a caller's output differently."""
+    payload = json.dumps({"schema": CACHE_SCHEMA, "parser": PARSER_REVISION, "reference_sha256": file_sha256(reference), "callers": fingerprint}, sort_keys=True)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 

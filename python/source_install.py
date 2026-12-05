@@ -153,7 +153,7 @@ def _argv(argv: list[str], path: str | None = None) -> list[str]:
 def run(argv: list[str], env: dict | None = None, cwd: Path | None = None, capture: bool = False):
     merged = dict(os.environ)
     merged.update(env or {})
-    return subprocess.run(_argv([str(a) for a in argv], merged.get("PATH")), cwd=str(cwd) if cwd else None, env=merged, check=False,
+    return subprocess.run(_argv([str(a) for a in argv], merged.get("PATH")), cwd=str(cwd) if cwd else None, env=merged, check=False, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE if capture else None, stderr=subprocess.STDOUT if capture else None, text=True if capture else None)
 
 
@@ -522,7 +522,8 @@ def _do_install(name: str, entry: dict, layout: Layout, solver: str, env_name: s
                     else [solver, "env", "create", "-p", str(layout.install), "-f", str(file)]
             print(f"[PlasBench] creating the isolated environment {layout.install}")
             created_install = True
-            made = run(command)
+            # The user already agreed to this install: conda and mamba must not stop at "Confirm changes: [Y/n]" (mamba asks for `env create -f`).
+            made = run(command, env={"CONDA_ALWAYS_YES": "true", "MAMBA_ALWAYS_YES": "true"})
             if made.returncode != 0:
                 return fail(f"the conda step failed (exit {made.returncode}).", "The messages above say which package could not be solved; run the same command again once that is fixed.")
         else:

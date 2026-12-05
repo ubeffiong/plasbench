@@ -13,6 +13,15 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- tool setup problems and lost AMR gene names
+
+- AMRFinderPlus 3.x gene names were all read as `amr` (the 4.x column name was asked for first). Cached annotations are remade. AMR tables made with
+  AMRFinderPlus 3.x by earlier releases name no gene; rankings and scores are unaffected.
+- RFPlasmid or PlasmidHunter without their own database are an infrastructure failure (never scored); before, RFPlasmid was ranked with 0 and PlasmidHunter
+  downloaded its database in the middle of a run, unverified. `install-tools` now fetches both with `--yes` (checksum for PlasmidHunter).
+- Source-built installs no longer stop at "Confirm changes?" (mamba), and installer commands get no terminal to wait on.
+- A PlaScope database installed as Centrifuge index files is no longer reported missing.
+
 ### Fixed -- no isolate leaves a run without being named
 
 - Stage 1 records every isolate of the sheet: one its loop never handled is listed as not attempted, and the summary no longer reads as complete.

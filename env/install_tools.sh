@@ -125,6 +125,20 @@ in_container() {
 docker_mode() { in_container && [[ -n "${PLASBENCH_EXTRA_HOME:-}" ]]; }
 
 # A failed install step names the profile and the cause, once (the ERR trap's "`return "$rc"` failed" line says nothing a person can act on).
+# The database a tool keeps inside its own installation is fetched when the tool is installed with --yes, so no run has to download it. PLASBENCH_SKIP_TOOL_DB=1
+# skips it (offline). A tool whose package cannot be found is left alone; stage 4 reports a missing database as an infrastructure failure, never a score.
+fetch_bundled_database() {
+    local tool="$1" exe
+    [[ "$ASSUME_YES" -eq 1 && "${PLASBENCH_SKIP_TOOL_DB:-0}" != "1" ]] || return 0
+    exe="$(PATH="${TARGET_PREFIX:+$TARGET_PREFIX/bin:}$PATH" command -v "$tool" || true)"
+    [[ -n "$exe" ]] || return 0
+    [[ -n "$(python3 -I "$HERE/../python/bundled_database.py" missing "$tool" "$exe" 2>/dev/null)" ]] || return 0
+    echo "[plasbench] fetching the $tool database (needs the internet) ..."
+    PATH="$(dirname "$exe"):$PATH" python3 -I "$HERE/../python/bundled_database.py" fetch "$tool" "$exe" && return 0
+    echo "[plasbench] ERROR: $tool is installed but its database could not be fetched. Run the same install command again." >&2
+    return 1
+}
+
 install_step() {
     local rc=0
     run_with_heartbeat "$@" || rc=$?
@@ -465,6 +479,8 @@ EOF
     # install is proven by actually starting the program.
     install_isolated plasmidhunter PlasmidHunter "plasmidhunter" "plasmidhunter==1.4" "plasmidhunter --help" \
         -c conda-forge -c bioconda -- "python=3.10" diamond prodigal pip "setuptools<81"
+    status=$?
+    [[ $status -eq 0 ]] && fetch_bundled_database plasmidhunter
     exit $?
     ;;
  plasmer)
@@ -621,6 +637,7 @@ fi
 # AMRFinderPlus needs its reference database once per machine (about 100 MB, from the internet). Without it every annotation fails in 0 s. Fetched here, after the
 # package install the user already agreed to, never in Docker mode's image: there it goes to the persistent databases folder (PLASBENCH_DB_DIR/amrfinder), which
 # annotate_reference.py then passes to amrfinder with -d. PLASBENCH_SKIP_AMRFINDER_DB=1 skips it (an offline machine).
+if [[ "$PROFILE" == "rfplasmid" ]]; then fetch_bundled_database rfplasmid || exit 1; fi
 if [[ "${AMRFINDER_DB_AFTER:-0}" -eq 1 ]]; then
     ENVBIN=""
     [[ -n "${TARGET_PREFIX:-}" ]] && ENVBIN="$TARGET_PREFIX/bin"

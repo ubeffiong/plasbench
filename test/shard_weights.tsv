@@ -608,3 +608,5 @@ test_verify_platforms.py	1.0
 test_evaluation_study_cohort.py	3.0
 test_isolate_accounting.py	2.0
 test_no_isolate_drops.sh	20.0
+test_bundled_database.py	2.0
+test_amrfinder_gene_names.py	2.0
