@@ -96,6 +96,31 @@ whole report_only LIST_EATER=1 STAGE_REPAIR=0
 grep -q "DONE (completed with warnings)" "$LOG" || fail "STAGE_REPAIR=0 still reports"
 echo "run_all with STAGE_REPAIR=0: reported, not retried -> PASS"
 
+# ---- a real stop: run_all.sh is sent SIGTERM mid-stage, and the NEXT run must say why ----
+if command -v setsid > /dev/null 2>&1; then
+    cat > "$TMP/bin/python3" <<'EOS'
+#!/usr/bin/env bash
+if [[ "${SLOW:-0}" == "1" && " $* " == *"cleanup_state.py clear"* ]]; then : > "$STARTED"; sleep 60; fi
+exec "$REAL_PY" "$@"
+EOS
+    R="$TMP/run_stop"; mkdir -p "$R/results" "$R/logs" "$R/tmp"; export STARTED="$R/started"; LOG="$R/run.log"
+    stoppable() {
+        env PATH="$TMP/bin:$PATH" DATA_DIR="$TMP/data" RESULTS_DIR="$R/results" LOG_DIR="$R/logs" TMP_DIR="$R/tmp" SAMPLE_SHEET="$TMP/sheet.tsv" REQUIRE_CURATED_METADATA=0           PLASBENCH_SKIP_RESOURCE_CHECK=1 KEEP_AWAKE=0 AUTO_PARALLEL=0 NO_COLOR=1 PLASBENCH_NO_TRAPS=0 "$@"
+    }
+    ( unset PLASBENCH_NO_TRAPS; stoppable SLOW=1 setsid bash "$ROOT/scripts/run_all.sh" 1 > "$LOG" 2>&1 < /dev/null ) &
+    for _ in $(seq 1 200); do [[ -e "$STARTED" ]] && break; sleep 0.1; done
+    [[ -e "$STARTED" ]] || fail "the slow stage did not start"
+    leader="$(sed -n '1s/.*pid \([0-9][0-9]*\).*/\1/p' "$R/results/.run_in_progress")"
+    group="$(ps -o pgid= -p "$leader" | tr -d ' ')"
+    kill -TERM -- "-$group"
+    for _ in $(seq 1 200); do kill -0 "$leader" 2>/dev/null || break; sleep 0.1; done
+    grep -q '^ended: .*SIGTERM' "$R/results/.run_in_progress" || fail "a real SIGTERM must leave its reason in the marker: $(cat "$R/results/.run_in_progress" 2>/dev/null)"
+    stoppable SLOW=0 bash "$ROOT/scripts/run_all.sh" 1 > "$LOG" 2>&1 < /dev/null || fail "the next run must succeed"
+    grep -q "was stopped before it finished.*SIGTERM" "$LOG" || fail "the next run must report the recorded reason"
+    ! grep -q "without a chance to report why" "$LOG" || fail "the next run must not claim there was no reason"
+    echo "a real SIGTERM is recorded and reported by the next run -> PASS"
+fi
+
 # the message after a stopped run
 export RESULTS_DIR="$TMP/results" LOG_DIR="$TMP/logs" PLASBENCH_NO_TRAPS=1
 # shellcheck source=/dev/null

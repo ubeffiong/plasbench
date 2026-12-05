@@ -1433,7 +1433,7 @@ explain_exit() {
 
 _plasbench_record_error() {
     local line="$1"
-    printf '%s%s%s\n' "${_C_ERR:-}" "$line" "${_C_OFF:-}" >&2
+    printf '%s%s%s\n' "${_C_ERR:-}" "$line" "${_C_OFF:-}" >&2 || true
     if [[ -n "${LOG_DIR:-}" ]]; then
         { mkdir -p "$LOG_DIR" && printf '%s\n' "$line" >> "$LOG_DIR/run_errors.log"; } 2>/dev/null || true
     fi
@@ -1501,8 +1501,10 @@ interrupted_run_message() {
 _plasbench_on_signal() {
     local sig="$1" code="$2"
     trap - "$sig"
-    _plasbench_record_error "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: $(basename "$0") $(explain_exit "$code")"
+    # The same signal usually ends the `tee` that writes the console log first: writing to it would kill this script (SIGPIPE) before it saved anything.
+    trap '' PIPE
     note_run_interrupted "$code"
+    _plasbench_record_error "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: $(basename "$0") $(explain_exit "$code")" || true
     _plasbench_stop_children
     exit "$code"
 }
