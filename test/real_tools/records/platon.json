@@ -42,15 +42,15 @@
     "plasmid_share": 1.0,
     "standard": "accuracy"
   },
-  "observed_at": "2026-12-02T23:14:30.513327+00:00",
-  "plasbench_revision": "9475822b0e0ca0348f7d544a65fc3b1f0b8fa746",
+  "observed_at": "2026-12-05T05:13:14.659653+00:00",
+  "plasbench_revision": "8ad2206b5127effca4ac83a0d3fb2eb3fe39556b",
   "problems": "",
   "runtime": {
     "container_digest": null,
     "container_image": null,
-    "explicit_environment_lock_sha256": "370518956c622fad43eb752b41d6dd00ba37d84dfee3e718d54e2497ac20a08e",
+    "explicit_environment_lock_sha256": "b54a4b1663908b926038e3d0548e7807ac404cd414e79e7dcb050133c9b5517c",
     "platform": "linux",
-    "python": "3.10.22"
+    "python": "3.12.14"
   },
   "schema_version": "1.0",
   "status": "pass",

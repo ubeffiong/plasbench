@@ -1,0 +1,5 @@
+# Who reviewed each committed record. The record files are the tool's own output and are not edited.
+tool	record_observed	workflow_run	reviewed_by	approved_by	approval_date	note
+mob_recon	2026-12-05	47482002139	IHVN Bioinformatics Team	Ubokobong Effiong	2026-12-05	locked environment env/mobsuite.lock.yml
+platon	2026-12-05	47482002139	IHVN Bioinformatics Team	Ubokobong Effiong	2026-12-05	locked environment env/environment.lock.yml
+plasmidspades	2026-12-05	47491425772	not yet recorded for this run	Ubokobong Effiong	2026-12-05	locked environment env/environment.lock.yml; SMOKE ONLY; committed once the run passed, as the project owner instructed

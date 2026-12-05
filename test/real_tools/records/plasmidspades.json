@@ -19,7 +19,7 @@
       "verified": false
     }
   },
-  "duration_seconds": "550",
+  "duration_seconds": "433",
   "evidence_type": "real_tool_run",
   "fixture": {
     "assembly_path": "fixture.fasta",
@@ -36,15 +36,15 @@
     "plasmid_share": 4.2743,
     "standard": "smoke_only"
   },
-  "observed_at": "2026-12-02T23:09:21.205822+00:00",
-  "plasbench_revision": "9475822b0e0ca0348f7d544a65fc3b1f0b8fa746",
+  "observed_at": "2026-12-05T07:05:00.596280+00:00",
+  "plasbench_revision": "78d802000c2a3cfa4ab8119adac5684e591f1b13",
   "problems": "",
   "runtime": {
     "container_digest": null,
     "container_image": null,
-    "explicit_environment_lock_sha256": "370518956c622fad43eb752b41d6dd00ba37d84dfee3e718d54e2497ac20a08e",
+    "explicit_environment_lock_sha256": "b54a4b1663908b926038e3d0548e7807ac404cd414e79e7dcb050133c9b5517c",
     "platform": "linux",
-    "python": "3.10.22"
+    "python": "3.12.14"
   },
   "schema_version": "1.0",
   "status": "pass",

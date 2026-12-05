@@ -28,8 +28,8 @@ evaluation.
 ## Exit conditions
 
 - [x] The headline treatment of repeats and filtered sequence is decided and recorded ([4 December 2026](decisions/2026-12-04-repeat-scoring.md))
-- [ ] The release gate passes for the core tools without a waiver
-- [ ] Every environment used for the core tools is locked and database checksums are pinned
+- [x] The release gate passes for the core tools without a waiver ([records and reviewers](../test/real_tools/records/REVIEWS.tsv), 5 December 2026; the plasmidSPAdes check is smoke only)
+- [x] Every environment used for the core tools is locked and database checksums are pinned (the records were produced inside the committed locks, 5 December 2026)
 - [ ] The protocol is registered externally
 - [ ] An independent-truth cohort is run and archived with a DOI
 - [ ] Someone outside the project has rebuilt it
