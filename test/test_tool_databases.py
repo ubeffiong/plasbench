@@ -37,6 +37,7 @@ check("a profile without a database does nothing", td.builtin("quast", run=ran, 
 for profile, names in td.PROFILE_DATABASES.items():
     assert all(n in td.DATABASES and (ROOT / "env" / td.DATABASES[n][0]).is_file() for n in names), profile
 check("every mapped database has its script", True)
+check("a profile only fetches a database its own packages can set up: gplas2 installs no MOB-suite", "gplas2" not in td.PROFILE_DATABASES)
 os.environ["PLASBENCH_SKIP_TOOL_DB"] = "1"
 check("PLASBENCH_SKIP_TOOL_DB=1 skips", td.after_install("genomad", tools={}, run=ran, log=quiet) == 0 and calls == [])
 del os.environ["PLASBENCH_SKIP_TOOL_DB"]
