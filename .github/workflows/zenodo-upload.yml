@@ -84,7 +84,7 @@ jobs:
           curl -sSf -X PUT "${auth[@]}" "$(jq -r .links.bucket draft.json)/$asset" --upload-file "$asset" > /dev/null
           jq -n --arg title "$TITLE" --arg tag "$TAG" --arg today "$(date -u +%F)" --arg repo "$GITHUB_REPOSITORY" '{metadata: {
             title: $title, version: $tag, publication_date: $today, upload_type: "dataset",
-            description: ("Public cohort metadata (sample sheets and NCBI verification locks) shipped with PlasBench release " + $tag + ". See https://github.com/" + $repo + " for the benchmarking pipeline itself. PlasBench powers the proposed Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/"),
+            description: ("Public cohort metadata (sample sheets and NCBI verification locks) shipped with PlasBench release " + $tag + ". See https://github.com/" + $repo + " for the benchmarking pipeline itself. PlasBench powers the Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/"),
             creators: [{name: "Effiong, Ubokobong"}], license: "cc-by-4.0"}}' > metadata.json
           curl -sSf -X PUT "${auth[@]}" -H "Content-Type: application/json" "$API/deposit/depositions/$id" -d @metadata.json > /dev/null
           curl -sSf -X POST "${auth[@]}" "$API/deposit/depositions/$id/actions/publish" -o published.json

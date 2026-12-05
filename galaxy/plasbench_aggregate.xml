@@ -80,7 +80,7 @@ which matters when a tool fails on some samples.
 
 @METRIC_HELP@
 
-PlasBench powers the proposed Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/
+PlasBench powers the Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/
     ]]></help>
     <expand macro="citations" />
 </tool>

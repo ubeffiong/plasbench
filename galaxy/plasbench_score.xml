@@ -119,7 +119,7 @@ runs and feed them to **PlasBench aggregate** for a leaderboard.
 
 @METRIC_HELP@
 
-PlasBench powers the proposed Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/
+PlasBench powers the Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/
     ]]></help>
     <expand macro="citations" />
 </tool>

@@ -32,4 +32,4 @@ confidence and long-read-confirmation flags before downstream interpretation.
 
 ---
 
-PlasBench powers the proposed Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/
+PlasBench powers the Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/

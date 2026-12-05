@@ -51,7 +51,7 @@ def metadata(version: str, date: str) -> dict:
         {"@id": "./", "@type": "Dataset", "name": "PlasBench: align, score and aggregate predicted plasmids",
          "description": "Scores the predicted-plasmid FASTA of one or more plasmid-reconstruction tools for one isolate against its complete reference (base-level precision, recall and F1, "
                         "plasmid-level recovery and structural measures) and ranks the tools. The PlasBench Galaxy tools as a CWL workflow: minimap2 alignment, scoring, aggregation. "
-                        "The stages that download isolates, assemble reads or run the reconstruction tools are not part of it. PlasBench powers the proposed Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/",
+                        "The stages that download isolates, assemble reads or run the reconstruction tools are not part of it. PlasBench powers the Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/",
          "version": version, "datePublished": date, "license": {"@id": "https://spdx.org/licenses/GPL-3.0-only"},
          "author": {"@id": "https://github.com/ubeffiong"}, "creator": {"@id": "https://github.com/ubeffiong"},
          "url": "https://github.com/ubeffiong/plasbench", "isBasedOn": {"@id": "https://github.com/ubeffiong/plasbench"},
