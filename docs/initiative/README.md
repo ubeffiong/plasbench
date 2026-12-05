@@ -70,6 +70,9 @@ Companion document: [Partner and contributor brief](PARTNER_CONTRIBUTOR_BRIEF.md
 
 Four levels, so that no statement runs ahead of its support.
 
+**What exists on real data.** **Cohort 1**, the first real-data run: 10 public isolates, run by the IHVN Bioinformatics Team with PlasBench 0.2.3 on 14 November 2026 (MOB-recon, Platon, plasmidSPAdes and a coverage baseline); [results](https://github.com/ubeffiong/plasbench/blob/main/results_real_cohort1/README.md). It shows that the pipeline runs end to end on real reads and gives a descriptive comparison. It is **not a
+ranking**: 9 of its 10 references are provisional. It is exploratory, and none of its isolates is in the planned registered study.
+
 | Capability | Built | Demonstrated on real data | Independently validated | Notes |
 |---|:-:|:-:|:-:|---|
 | End-to-end isolate pipeline | ✔ | Once, 10 isolates, v0.2.3 | ✘ | Not rebuildable from the repository as it stands |

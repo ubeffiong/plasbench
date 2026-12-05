@@ -16,6 +16,11 @@ Only the project owner (with any panel) can make these. Record each with `plasbe
 | Time and memory budget | One declared budget per hardware profile | Decided on 2 December 2026: 172800 s (two days) per tool per isolate by default (`config/prereg_decisions.tsv`); memory is not limited |
 | Scorer version | The commit the cohort is scored with | The multi-chromosome fix and added columns are listed in the changelog |
 
+## A run already examined: cohort 1
+
+Cohort 1, the first real-data run: 10 public isolates, run by the IHVN Bioinformatics Team with PlasBench 0.2.3 on 14 November 2026 (MOB-recon, Platon, plasmidSPAdes and a coverage baseline) was examined before any registration ([results](../results_real_cohort1/README.md)). It is exploratory, informed the
+[decision on repeats](decisions/2026-12-04-repeat-scoring.md), and shares no isolate or study with the proposed cohort or the negative controls. Declare it in the registration.
+
 ## An evaluation already under way
 
 An external evaluation started before registration is **not confirmatory** for anything chosen after its data were seen. State

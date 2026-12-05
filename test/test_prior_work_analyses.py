@@ -190,6 +190,13 @@ def test_ablation():
         run("safeguard_ablation.py", "--results-dir", results)
         judged = read(results / "benchmark.hypothesis_outcomes.tsv")
         check("too few clusters: nothing is judged", judged and all(r["outcome"] == "not_assessable" for r in judged), judged[:2])
+    with tempfile.TemporaryDirectory() as tmp:
+        results, _ = make_run(Path(tmp), n_independent=24, n_dependent=0)
+        run("safeguard_ablation.py", "--results-dir", results)
+        judged = {(r["hypothesis"], r["task"]): r for r in read(results / "benchmark.hypothesis_outcomes.tsv")}
+        h2 = judged[("H2", "binning_reconstruction")]
+        check("every reference qualifies: H2 is not assessable, never not supported",
+              h2["outcome"] == "not_assessable" and "already_qualifies" in h2["observed"], h2)
 
 
 def test_evidence_status():

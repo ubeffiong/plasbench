@@ -21,6 +21,10 @@ history is lost, only the numbering is cleaner. See
 - At the end every isolate is followed through the stages that ran; `isolate_accounting.tsv` names the stage that lost each one, and such a run ends
   "completed with warnings" (so it also fails under `PLASBENCH_FAIL_ON_WARNINGS=1`).
 - A run stopped by a signal keeps the reason, and the next run reports it instead of saying it stopped without one.
+### Fixed
+
+- Hypothesis H2 is reported as not assessable, not as "not supported", when every reference already qualifies for the headline and there is therefore no
+  filter to remove. No score or rank changes; no earlier committed result is affected.
 
 ## [0.6.2] - 2026-12-04
 No release candidate: scoring (SCORING_VERSION 2.0) is unchanged and nothing has been registered yet. **The rule for naming a leader is stricter** (below):

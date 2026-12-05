@@ -2,6 +2,8 @@
 
 **Status: proposed, not run, not registered.** Nothing here has been downloaded or scored. The owner confirms the sheet before any run.
 
+None of the 10 isolates of [cohort 1](../results_real_cohort1/README.md), the first real-data run, nor any of their studies, is in this sheet.
+
 ## What it is
 
 `cohorts/proposed-independent-v1.tsv` has **140 isolates from 82 BioProjects**, picked from `public-v4` by `python python/propose_independent_cohort.py`:
