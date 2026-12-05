@@ -1,0 +1,57 @@
+name: Verify publishing platforms
+
+# Reads every platform's own listing for the latest stable release (python/verify_platforms.py): after each release, daily, and by hand.
+# While a platform is behind, one issue "Platforms behind v<version>" holds the table; it is closed when all have the release.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 8 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-platforms
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'ubeffiong/plasbench'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Check every platform and keep the issue up to date
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)" || exit 1
+          # Just after a release the archives take a few minutes to appear.
+          for attempt in 1 2 3; do
+            code=0
+            python3 python/verify_platforms.py --version "$TAG" --issue-body "$RUNNER_TEMP/platforms.md" || code=$?
+            [ "$code" -ne 1 ] && break
+            [ "$attempt" -lt 3 ] && sleep 300
+          done
+          cat "$RUNNER_TEMP/platforms.md" >> "$GITHUB_STEP_SUMMARY"
+          title="Platforms behind $TAG"
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")"
+          if [ "$code" -eq 0 ]; then
+            [ -n "$number" ] && gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Every platform now has $TAG."
+          elif [ -n "$number" ]; then
+            gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/platforms.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/platforms.md"
+          fi
+          # Waiting for Bioconda is expected; something missing fails the run.
+          if [ "$code" -eq 1 ]; then echo "::error::a platform is missing $TAG"; exit 1; fi

@@ -183,3 +183,12 @@ jobs:
             exit 0
           fi
           curl -sSf -X POST -H "Authorization: Token $TOKEN" -F ro_crate=@dist/plasbench-score.crate.zip "https://workflowhub.eu/workflows/$WORKFLOW_ID/create_version" -o /dev/null
+
+  # Did every platform receive the release? Runs even when one of the publishing jobs failed.
+  verify-platforms:
+    needs: [publish, platforms, data-deposit, workflowhub]
+    if: ${{ always() && needs.publish.result == 'success' && !contains(github.ref_name, '-') }}
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/verify-platforms.yml

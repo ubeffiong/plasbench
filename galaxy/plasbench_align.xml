@@ -95,6 +95,8 @@ is a diagnostic only — it never alters precision, recall or F1.
 
 Feed the PAF, the same predicted FASTA, and the truth labels to
 **PlasBench score**.
+
+PlasBench powers the Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/
     ]]></help>
     <expand macro="citations">
         <expand macro="minimap2_citation" />
