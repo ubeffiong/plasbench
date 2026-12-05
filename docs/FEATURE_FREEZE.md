@@ -52,3 +52,6 @@ Add a dated line here naming who approved it and why.
   tool's manifest may declare a verified download. No score, rank or run changes.
 * **2026-12-05 — reuse of finished tool results — approved by UbEffiong.** Across PlasBench versions when nothing that decides a result changed, and from another
   results folder when asked. No score changes; a registered run reuses nothing produced before registration.
+* **2026-12-05 — AMR truth curation with automatic pickup — approved by UbEffiong.** Drafts from several automated sources, curator tiers, a shipped store (empty) and its
+  pickup by a run. It changes no isolate score (precision, recall, F1) or rank, and AMR is not a registered endpoint. Where a curated entry matches a reference, the AMR
+  columns and tables are filled, as with a user's own `truth_amr.tsv`; the opt-in `amr_context` decision profile reads `amr_gene_recall`. The store is empty, so no earlier result changes.

@@ -1200,3 +1200,8 @@ export REUSE_ACROSS_VERSIONS="${REUSE_ACROSS_VERSIONS:-1}"
 export REUSE_FROM="${REUSE_FROM:-}"
 # geNomad: how many parts its database search is split into, to fit in memory (same hits, more time). auto (default) chooses from the memory available when it starts.
 export GENOMAD_SPLITS="${GENOMAD_SPLITS:-auto}"
+# Curated AMR truth (python/amr_truth_store.py, docs/AMR_CURATION.md). 1 (default): when a reference matches a curated entry of the store by accession and SHA-256,
+# stages 2 and 5 use it as <sample>/truth_amr.tsv (your own file is never overwritten); 0 switches this off and withdraws copies installed earlier.
+export AMR_TRUTH_PICKUP="${AMR_TRUTH_PICKUP:-1}"
+# The AMR truth store folder. Empty means cohorts/amr_truth of this installation.
+export AMR_TRUTH_STORE="${AMR_TRUTH_STORE:-}"

@@ -13,6 +13,15 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- AMR truth curation (feature freeze exception of 5 December 2026)
+
+- `plasbench amr-truth draft|compare|promote|check`: AMRFinderPlus, abricate NCBI and an optional local PGAP GFF compared locus by locus into a review table;
+  tiers `draft`, `curated` and `curated_double` (two different named curators). Agreement between automated sources is not curation.
+- An AMR truth store, `cohorts/amr_truth/` (empty). Stages 2 and 5 use an entry as `truth_amr.tsv` when accession and reference SHA-256 match and the tier is
+  curated; your own file is never overwritten. `AMR_TRUTH_PICKUP=0` switches it off. The manifest and report state tier and curators.
+- Fixed: AMR gene names with an apostrophe (`aac(6')-Ib`) were rejected by the AMR truth validator and left out of drafts. AMR tables only; no score or rank.
+- `annotation_provenance.json` lists each source's AMR calls (`amr_calls`). No score or rank changes; with the empty store no result changes.
+
 ### Fixed -- four tools failed on a real isolate (found by running every installed tool on one isolate)
 
 - **gplas2 (MOB-seeded)** stopped with "MOB plasmid FASTA identifiers do not match graph nodes": gplas2 labels graph segments (SPAdes: `15`, `17`), MOB-recon had been run on

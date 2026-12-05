@@ -58,7 +58,7 @@ GROUPS = [
      r"simulate_reads|make_depth|make_read_quality|summarize_)"),
     ("Input control and assembly", r"^(short_read_qc|assembly_|assembler_|run_quast)"),
     ("Scoring (per sample and tool)", r"^(score_|alignment_accuracy|mask_accuracy|feature_preservation|bin_quality|bin_agreement|candidate_multiplicity|contig_|matching|call_structural|"
-     r"copy_number|baseline_predictors|plasbin_flow_adapter|mob_to_gplas|validate_gplas|normalize_metagenomic|derive_amr|promote_amr|validate_amr|validate_structural|validate_orthogonal|"
+     r"copy_number|baseline_predictors|plasbin_flow_adapter|mob_to_gplas|validate_gplas|normalize_metagenomic|derive_amr|promote_amr|amr_truth|validate_amr|validate_structural|validate_orthogonal|"
      r"import_mobilome|plaseval_)"),
     ("Aggregation, statistics and robustness", r"^(aggregate_|headline_design|resampling|simulate_validation|power_analysis|rank_|ranking_|study_groups|clonal_groups|merge_|composite_|"
      r"performance_summary|stratify_|scenario_tags|metric_registry|freeze_prereg|compare_|flag_|database_|evaluate_warnings|leave_taxon|plasbench_common|tool_capabilities|tool_installer|"

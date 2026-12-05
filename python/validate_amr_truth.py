@@ -14,7 +14,7 @@ import sys
 
 REQUIRED = ("sequence_id", "start", "end", "gene_name", "gene_id", "copy_id",
             "database", "database_version")
-GENE = re.compile(r"^[A-Za-z0-9_.:+()/-]+$")
+GENE = re.compile(r"^[A-Za-z0-9_.:+()'/-]+$")      # ' for aminoglycoside enzymes such as aac(6')-Ib
 
 
 def validate(amr_truth, truth_path):

@@ -1280,6 +1280,10 @@ half-open intervals) and `data/<sample>/truth_circular.tsv` (`sequence_id`) to
 activate AMR-gene and circular-plasmid recovery metrics. PlasBench validates
 that these entries refer to labelled plasmid reference sequences.
 
+**Curated AMR truth.** `plasbench amr-truth` drafts truth for one reference from several automated sources, records one or two curators and keeps the result
+in a store that runs pick up automatically when the reference matches exactly (`AMR_TRUTH_PICKUP`, default 1; your own `truth_amr.tsv` is never
+overwritten). The store ships empty. Curators: [`docs/AMR_CURATION.md`](AMR_CURATION.md).
+
 For AMR truth used in recommendations, use the stricter versioned schema:
 `sequence_id`, `start`, `end`, `gene_name`, `gene_id`, `copy_id`, `database`,
 and `database_version`. Validate it before a run with:

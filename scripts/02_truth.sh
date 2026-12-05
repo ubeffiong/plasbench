@@ -110,6 +110,7 @@ truth_sample() {
         die "truth table for $SAMPLE is not usable; fix it and re-run (nothing was scored)"
     fi
     step_mark validate
+    amr_truth_pickup "$SDIR" "$(sample_column "$SAMPLE_SHEET" "$SAMPLE" assembly_accession)"
     # Cohort QC anomaly flagging (advisory-only, see flag_cohort_outliers.sh's
     # invocation at stage 6): stats computed fresh from the actually-downloaded
     # reference, not sourced from NCBI's self-reported assembly metadata.

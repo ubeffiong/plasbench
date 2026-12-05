@@ -1011,6 +1011,15 @@ sample_column() {
     ' "$sheet"
 }
 
+# Curated AMR truth from the store (python/amr_truth_store.py, docs/AMR_CURATION.md): installs it as <sample>/truth_amr.tsv when the reference matches,
+# never over your own file, and withdraws an installed copy that no longer belongs.
+amr_truth_pickup() {
+    local sdir="$1" accession="$2" enabled=1
+    [[ "${AMR_TRUTH_PICKUP:-1}" == "0" ]] && enabled=0
+    python3 "$(dirname "${BASH_SOURCE[0]}")/../python/amr_truth_store.py" pickup --sample-dir "$sdir" --accession "$accession" \
+        --store "${AMR_TRUTH_STORE:-}" --enabled "$enabled" || warn "AMR truth pickup failed for $(basename "$sdir")"
+}
+
 # -------- tool-capability registry, read once per process --------
 # config/tool_capabilities.tsv is static for a run, but it used to be queried by
 # launching python3 per question (up to five times per sample x tool in stage 5:

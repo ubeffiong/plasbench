@@ -453,6 +453,8 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | Module | What it does |
 |---|---|
 | `alignment_accuracy.py` | Nucleotide-level accuracy and missing-region counts for one (sample, tool). |
+| `amr_truth_curation.py` | Draft AMR truth for one reference genome from several automated sources, and promote a reviewed table into the store. See docs/AMR_CURATION.md. |
+| `amr_truth_store.py` | The shipped AMR truth store (cohorts/amr_truth/) and its automatic pickup by a run. See docs/AMR_CURATION.md. |
 | `baseline_predictors.py` | trivial reference points that every benchmarked |
 | `bin_agreement.py` | Contig-level bin agreement in the spirit of PlasEval (BMC Bioinformatics 2024). |
 | `bin_quality.py` | Quality-tier bin yield and homogeneity / completeness for one (sample, tool). |

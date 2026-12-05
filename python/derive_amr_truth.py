@@ -33,7 +33,7 @@ import csv
 import re
 import sys
 
-GENE = re.compile(r"^[A-Za-z0-9_.:+()/-]+$")
+GENE = re.compile(r"^[A-Za-z0-9_.:+()'/-]+$")      # ' for aminoglycoside enzymes such as aac(6')-Ib
 OUT_FIELDS = ("sequence_id", "start", "end", "gene_name", "gene_id", "copy_id",
               "database", "database_version", "evidence_tier")
 
