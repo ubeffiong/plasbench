@@ -992,7 +992,7 @@ run_plascope() {
             rm -rf "$OUT" "$PRED" "$DONE"
             log "  plascope ($SAMPLE, organism=$organism) ..."
             local START; START=$(profile_start)
-            if profile_exec plaScope.sh --fasta "$CONTIGS" -a "$ASSEMBLER" -o "$OUT" --sample "$SAMPLE" \
+            if profile_exec plaScope.sh --fasta "$CONTIGS" -o "$OUT" --sample "$SAMPLE" \
                     --db_dir "$(dirname "$db")" --db_name "$(basename "$db")" -t "$PLASCOPE_THREADS" \
                     > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 run_adapter adapt_plascope.sh "$OUT/${SAMPLE}_PlaScope" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log" && tool_local_finish; then

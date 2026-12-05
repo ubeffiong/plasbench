@@ -37,4 +37,14 @@ from plasbench import webui  # noqa: E402
 parsed = {row["key"] for row in webui.Project(ROOT).settings()} if hasattr(webui, "Project") else set()
 if parsed:
     check("the window's settings page reads them", {"STAGE_REPAIR", "REUSE_ACROSS_VERSIONS", "REUSE_FROM"} <= parsed)
+
+# PlaScope 1.3.1 declares: getopts ":1:2:o:t:-:h:v:n" (long options: --fasta --sample --db_dir --db_name). Anything else makes it print its usage and fail.
+stage4 = (ROOT / "scripts" / "04_run_tools.sh").read_text(encoding="utf-8")
+call = stage4[stage4.index("profile_exec plaScope.sh"):]
+call = call[:call.index("run_adapter adapt_plascope.sh")].split(" > ")[0]
+used = re.findall(r"(?<=\s)(--?[A-Za-z_0-9]+)(?=\s)", call)
+unknown = [o for o in used if o not in ("-1", "-2", "-o", "-t", "-h", "-v", "-n", "--fasta", "--sample", "--db_dir", "--db_name")]
+assert used and not unknown, f"plaScope.sh is passed options it does not accept: {unknown}"
+print("  ok    plaScope.sh gets only options it accepts")
+
 print("FEATURE WIRING TESTS PASSED")
