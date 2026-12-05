@@ -14,21 +14,20 @@ import argparse
 import csv
 import os
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plasbench_common import read_tsv_rows  # noqa: E402
 
 FIELDS = ["sample", "outcome", "stage", "reason"]
 
 
 def table(path):
-    if not os.path.isfile(path):
-        return None
-    with open(path, newline="", encoding="utf-8", errors="replace") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+    return read_tsv_rows(path, comments=False) if os.path.isfile(path) else None
 
 
 def sheet_rows(path):
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return [row for row in csv.DictReader(lines, delimiter="\t") if (row.get("sample_id") or "").strip()]
+    return [row for row in read_tsv_rows(path) if (row.get("sample_id") or "").strip()]
 
 
 def by_sample(rows):
