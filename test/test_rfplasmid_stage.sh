@@ -77,6 +77,18 @@ grep -q -- "--input" "$TMP/rfplasmid_calls.log" || { echo "FAIL: expected rfplas
 [[ ! -d "$TMP/results/s1/rfplasmid_input" ]] || { echo "FAIL: expected the per-sample staging directory to be cleaned up" >&2; exit 1; }
 echo "RUN_RFPLASMID=1 stages a per-sample *.fasta dir, invokes rfplasmid, and records a completed prediction with scores/candidates -> PASS"
 
+# the database inside the tool's own installation is missing: infrastructure failure, the tool is not started, nothing is scored
+mkdir -p "$TMP/lib/python3.11/site-packages/RFPlasmid"
+: > "$TMP/rfplasmid_calls.log"
+run_stage env RUN_RFPLASMID=1 RFPLASMID_SPECIES=Generic || true      # the only tool cannot run: stage 4 rightly stops with nothing to score
+[[ "$(status_field 3)" == "infrastructure_failure" ]] || { echo "FAIL: a missing database must be an infrastructure failure, got: $(status_field 3)" >&2; cat "$TMP/stage.log" >&2; exit 1; }
+[[ ! -s "$TMP/rfplasmid_calls.log" ]] || { echo "FAIL: the tool must not be started without its database" >&2; exit 1; }
+printf 'x' > "$TMP/lib/python3.11/site-packages/RFPlasmid/plasmiddb_cge.dmnd"
+run_stage env RUN_RFPLASMID=1 RFPLASMID_SPECIES=Generic || { echo "FAIL: stage should succeed" >&2; exit 1; }
+[[ "$(status_field 3)" == "completed" ]] || { echo "FAIL: with the database it runs, got: $(status_field 3)" >&2; cat "$TMP/stage.log" >&2; exit 1; }
+rm -rf "${TMP:?}/lib"
+echo "rfplasmid without its database: infrastructure failure, not started; with it: runs -> PASS"
+
 # auto (the default) chooses the model from each isolate's organism, and falls back to Generic.
 for pair in "Staphylococcus aureus:Staphylococcus" "Klebsiella pneumoniae:Enterobacteriaceae" "Acinetobacter baumannii:Generic" ":Generic"; do
     printf 'sample_id	assembly_accession	sra_run	organism

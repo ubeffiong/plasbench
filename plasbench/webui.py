@@ -663,7 +663,11 @@ class Project:
     def installed(path: Path) -> bool:
         """A database folder that exists and is not empty, or a database file that is not empty."""
         try:
-            return (path.is_dir() and any(path.iterdir())) or (path.is_file() and path.stat().st_size > 0)
+            if (path.is_dir() and any(path.iterdir())) or (path.is_file() and path.stat().st_size > 0):
+                return True
+            # a Centrifuge database (PlaScope) is named by the prefix of its index files, NAME.1.cf, NAME.2.cf, ...: no file has the name itself
+            first = path.parent / (path.name + ".1.cf")
+            return first.is_file() and first.stat().st_size > 0
         except OSError:
             return False
 

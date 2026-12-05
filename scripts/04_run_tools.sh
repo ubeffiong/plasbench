@@ -809,6 +809,7 @@ run_plasme() {
 
 run_rfplasmid() {
     local SAMPLE="$1" RDIR="$2" CONTIGS="$3"
+    local RF_DB_MISSING=""
     if tool_enabled RUN_RFPLASMID rfplasmid && have rfplasmid; then
         local TOOL="rfplasmid" OUT="$RDIR/rfplasmid" PRED="$RDIR/pred_rfplasmid.plasmid.fasta" DONE="$RDIR/.rfplasmid.complete"
         local OUT_FINAL=""; tool_local_out      # a local work folder when the results folder is on a slow mount (WORK_DIR)
@@ -828,6 +829,8 @@ run_rfplasmid() {
         [[ -n "$RF_NOTE" ]] || RF_NOTE="model: $RFPLASMID_MODEL"
         if is_complete "$DONE" "$PRED"; then
             log "  rfplasmid: reusing completed result"; record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "completed result reused; $RF_NOTE"
+        elif RF_DB_MISSING="$(python3 -I "$HERE/../python/bundled_database.py" missing rfplasmid "$(command -v rfplasmid)" 2>/dev/null || true)" && [[ -n "$RF_DB_MISSING" ]] && db_preflight_fail "$SAMPLE" "$TOOL" "$RF_DB_MISSING"; then
+            :
         else
             # RFPlasmid takes a DIRECTORY of *.fasta files as --input (not a
             # single file, unlike geNomad/PLASMe), and auto-appends a
@@ -857,11 +860,14 @@ run_rfplasmid() {
 
 run_plasmidhunter() {
     local SAMPLE="$1" RDIR="$2" CONTIGS="$3"
+    local PH_DB_MISSING=""
     if tool_enabled RUN_PLASMIDHUNTER plasmidhunter && have plasmidhunter; then
         local TOOL="plasmidhunter" OUT="$RDIR/plasmidhunter" PRED="$RDIR/pred_plasmidhunter.plasmid.fasta" DONE="$RDIR/.plasmidhunter.complete"
         local OUT_FINAL=""; tool_local_out      # a local work folder when the results folder is on a slow mount (WORK_DIR)
         if is_complete "$DONE" "$PRED"; then
             log "  plasmidhunter: reusing completed result"; record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "completed result reused"
+        elif PH_DB_MISSING="$(python3 -I "$HERE/../python/bundled_database.py" missing plasmidhunter "$(command -v plasmidhunter)" 2>/dev/null || true)" && [[ -n "$PH_DB_MISSING" ]] && db_preflight_fail "$SAMPLE" "$TOOL" "$PH_DB_MISSING"; then
+            :
         else
             # plasmidhunter errors if -o already exists, like PLASMe/RFPlasmid.
             rm -rf "$OUT" "$PRED" "$DONE"
