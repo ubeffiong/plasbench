@@ -30,7 +30,7 @@ DATABASES = {
 }
 PROFILE_DATABASES = {
     "reconstruction": ("mobsuite", "platon"), "mobsuite": ("mobsuite",), "long-read": ("mobsuite",), "genomad": ("genomad",), "metagenomics": ("genomad",),
-    "plasme": ("plasme",), "plassembler": ("plassembler",), "hybracter": ("plassembler",), "plascope": ("plascope",), "gplas2": ("mobsuite",),
+    "plasme": ("plasme",), "plassembler": ("plassembler",), "hybracter": ("plassembler",), "plascope": ("plascope",),
     "all": ("mobsuite", "platon", "genomad", "plassembler", "plascope"),
 }
 
