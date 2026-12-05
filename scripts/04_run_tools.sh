@@ -1075,7 +1075,7 @@ run_plasgraph2() {
             gzip -c "$GRAPH" > "$GRAPH_GZ"
             [[ "$PLASGRAPH2_CPU_ONLY" == "1" ]] && export CUDA_VISIBLE_DEVICES=""
             if profile_exec plASgraph2_classify.py gfa "$GRAPH_GZ" "$PLASGRAPH2_MODEL_DIR" "$CSV" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
-                bash "$ADAPT/adapt_plasgraph2.sh" "$CSV" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log"; then
+                bash "$ADAPT/adapt_plasgraph2.sh" "$CSV" "$GRAPH" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log"; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "" "$(profile_elapsed "$START")"
             else
                 rm -f "$PRED" "$DONE"; warn "$TOOL failed for $SAMPLE; excluded from scoring"; record_status "$SAMPLE" "$TOOL" "failed" "" "see $LOG_DIR/${SAMPLE}.${TOOL}.log" "$(profile_elapsed "$START")"

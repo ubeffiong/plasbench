@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- plASgraph2 predictions were silently empty
+
+- plASgraph2 labels assembly-graph segments, but PlasBench looked the identifiers up in the contigs FASTA, found none and recorded a completed run with no
+  plasmid sequence (recall 0). Sequences are now taken from the graph, and an identifier that cannot be found fails the run. **Any earlier plASgraph2 score
+  from PlasBench is wrong: rerun it.**
+
 ### Fixed -- PlaScope could not run
 
 - PlasBench passed `-a <assembler>` to `plaScope.sh`; PlaScope 1.3.1 has no such option, printed its usage and exited, so every PlaScope run was recorded as

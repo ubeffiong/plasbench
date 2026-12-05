@@ -20,7 +20,10 @@
 # config/tool_capabilities.tsv's binning_capable=no is what actually decides
 # "not applicable", not this adapter.
 #
-# Usage: adapt_plasgraph2.sh <plasgraph2_output_csv> <base_assembly_fasta> <out_fasta>
+# plASgraph2 names its rows by GRAPH SEGMENT, not by contig, so the sequence source is the assembly graph (GFA) it classified; a FASTA with the same
+# identifiers is also accepted. A row whose sequence cannot be found is a failed run, never a silently shorter (or empty) prediction.
+#
+# Usage: adapt_plasgraph2.sh <plasgraph2_output_csv> <assembly_graph.gfa | fasta> <out_fasta>
 set -euo pipefail
 OUT_CSV="$1"; BASE_ASM="$2"; OUT_FASTA="$3"
 : > "$OUT_FASTA"
@@ -31,6 +34,13 @@ SCORES="${OUT_FASTA%.plasmid.fasta}.scores.tsv"; printf 'record_id\tprobability\
 if [[ ! -s "$OUT_CSV" ]]; then
     echo "[adapt_plasgraph2] $OUT_CSV missing or empty (adapter failure)" >&2
     exit 1
+fi
+
+SOURCE_FASTA="$BASE_ASM"
+if grep -qm1 $'^S	' "$BASE_ASM"; then        # a GFA: its segments are the records
+    SOURCE_FASTA="$(mktemp)"
+    trap 'rm -f "$SOURCE_FASTA"' EXIT
+    awk -F'	' '$1 == "S" && $3 != "*" { print ">" $2; print $3 }' "$BASE_ASM" > "$SOURCE_FASTA"
 fi
 
 # Column position is looked up by header name, not assumed fixed. plASgraph2's
@@ -65,7 +75,15 @@ awk -F',' -v scores_out="$SCORES" -v candidates_out="$CANDIDATES" -v plasmid_out
             exit 3
         }
     }
-' "$OUT_CSV" "$BASE_ASM"
+' "$OUT_CSV" "$SOURCE_FASTA"
+
+scored="$(tail -n +2 "$SCORES" | wc -l | tr -d ' ')"
+found="$(awk '/^>/{n++} END{print n+0}' "$CANDIDATES")"
+if [[ "$scored" != "$found" ]]; then
+    echo "[adapt_plasgraph2] only $found of $scored scored identifiers are in $BASE_ASM: this is a failed run, not a run that found no plasmids" >&2
+    : > "$OUT_FASTA"; : > "$CANDIDATES"
+    exit 3
+fi
 
 echo "[adapt_plasgraph2] wrote $OUT_FASTA ($(awk '/^>/{n++} END{print n+0}' "$OUT_FASTA") plasmid record(s))" >&2
 echo "[adapt_plasgraph2] wrote $SCORES and $CANDIDATES ($(tail -n +2 "$SCORES" | wc -l | tr -d ' ') scored record(s))" >&2
