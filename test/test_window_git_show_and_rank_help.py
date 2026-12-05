@@ -41,7 +41,7 @@ from plasbench import ui_help  # noqa: E402  (UI cleanup: the rank explanation i
 _rk = " ".join([ui_help.PAGE["rank_help"]["summary"]] + ui_help.PAGE["rank_help"]["bullets"])
 check("the Runs page explains a rank in a (?) tooltip", 'data-tipid="rank_help" id="rankhelp"' in html and all(x in _rk for x in ("task", "track", "tied", "CPRR", "Leaderboard")))
 check("the leaders carry a rank tooltip", 'class="leader" title="Rank 1' in html)
-check("exit 0 with failed tool runs is worded, not 'done'", "WARN_EXPLAIN" in html and "exited normally, exit 0" in html and "finished, but some tool runs failed" in html)
+check("exit 0 with failed tool runs is worded, not 'done'", "WARN_EXPLAIN" in html and "exited normally, exit 0" in html and "finished with warnings" in html)
 check("the toast uses the derived state", "const shown = j.display_state || j.state" in html)
 
 node = shutil.which("node")

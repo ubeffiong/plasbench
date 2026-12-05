@@ -48,3 +48,5 @@ Add a dated line here naming who approved it and why.
   line (`plasbench submission offer`), with a data protection notice. It changes no score, rank or run, and nothing is sent without confirmation.
 * **2026-12-05 — databases set up at install, including user-added tools — approved by UbEffiong.** `install-tools --yes` fetches the tool's database; a user
   tool's manifest may declare a verified download. No score, rank or run changes.
+* **2026-12-05 — reuse of finished tool results — approved by UbEffiong.** Across PlasBench versions when nothing that decides a result changed, and from another
+  results folder when asked. No score changes; a registered run reuses nothing produced before registration.

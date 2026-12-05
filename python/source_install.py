@@ -150,9 +150,14 @@ def _argv(argv: list[str], path: str | None = None) -> list[str]:
     return argv
 
 
+LEAKED_FROM_ACTIVATION = ("_CONDA_PYTHON_SYSCONFIGDATA_NAME", "PYTHONHOME", "PYTHONPATH")
+
+
 def run(argv: list[str], env: dict | None = None, cwd: Path | None = None, capture: bool = False):
     merged = dict(os.environ)
     merged.update(env or {})
+    for name in LEAKED_FROM_ACTIVATION:        # another environment's Python must not read them
+        merged.pop(name, None)
     return subprocess.run(_argv([str(a) for a in argv], merged.get("PATH")), cwd=str(cwd) if cwd else None, env=merged, check=False, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE if capture else None, stderr=subprocess.STDOUT if capture else None, text=True if capture else None)
 

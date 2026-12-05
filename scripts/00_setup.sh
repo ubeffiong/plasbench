@@ -538,6 +538,7 @@ for profile in "${!NEEDED_PROFILES[@]}"; do
     profile_status=0
     # The consent was given above (the plan of a source-built tool was shown), so the installer is told --yes.
     bash "$HERE/../env/install_tools.sh" --yes "$profile" || profile_status=$?
+    if [[ "$profile_status" -eq 0 ]]; then python3 "$HERE/../python/tool_databases.py" after-install "$profile" --user-only || profile_status=$?; fi
     if [[ "$profile_status" -eq 20 ]]; then
         log "install-tools $profile needs a manual step (nothing failed, this is a verified limit); the steps are above"
         setup_note MANUAL "$profile" "a manual step is needed"

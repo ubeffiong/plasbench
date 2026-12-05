@@ -112,7 +112,7 @@ def user_tool(tool, fetch=None, log=print, free=free_gb):
             download.unlink()
 
 
-def after_install(profile, dry_run=False, tools=None, run=subprocess.run, log=print):
+def after_install(profile, dry_run=False, tools=None, run=subprocess.run, log=print, user_only=False):
     if os.environ.get("PLASBENCH_SKIP_TOOL_DB") == "1":
         log("[plasbench] PLASBENCH_SKIP_TOOL_DB=1: databases were not set up")
         return 0
@@ -124,6 +124,8 @@ def after_install(profile, dry_run=False, tools=None, run=subprocess.run, log=pr
             log(f"[plasbench] would fetch the database of {profile}" if tools[profile].get("database", "url") else f"[plasbench] {profile} declares no database download")
             return 0
         return 0 if user_tool(tools[profile], log=log) else 1
+    if user_only:
+        return 0
     if dry_run:
         log(f"[plasbench] databases for {profile}: {', '.join(PROFILE_DATABASES.get(profile, ())) or 'none managed'}")
         return 0
@@ -135,8 +137,9 @@ def main(argv=None):
     parser.add_argument("command", choices=["after-install"])
     parser.add_argument("profile")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--user-only", action="store_true", help="only a tool you added (plasbench check --yes sets up the built-in databases itself)")
     args = parser.parse_args(argv)
-    return after_install(args.profile, args.dry_run)
+    return after_install(args.profile, args.dry_run, user_only=args.user_only)
 
 
 if __name__ == "__main__":
