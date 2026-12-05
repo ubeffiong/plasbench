@@ -2048,7 +2048,11 @@ def main(argv=None):
     elif args.command == "tools":
         if args.tools_command == "install":
             command = [bash_command(), "env/install_tools.sh", "--env", args.env, args.name]
-            code = run_in_runtime(chosen_runtime(args, root), command, ["bash"] + command[1:], root, None, False, "plasbench tools install")
+            runtime = chosen_runtime(args, root)
+            code = run_in_runtime(runtime, command, ["bash"] + command[1:], root, None, False, "plasbench tools install")
+            if code == 0:
+                db_command = [sys.executable, "python/tool_databases.py", "after-install", args.name]
+                code = run_in_runtime(runtime, db_command, ["python3"] + db_command[1:], root, None, False, "plasbench tools install")
         else:
             command = [sys.executable, "python/user_tools.py", args.tools_command]
             if args.tools_command in ("validate", "show", "new", "remove") and getattr(args, "name", None):

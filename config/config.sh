@@ -1192,3 +1192,9 @@ export AI_LOCAL_ALLOW_REMOTE="${AI_LOCAL_ALLOW_REMOTE:-0}"
 
 # After stages 1, 3, 4 and 5, run the stage once more for isolates it left without any outcome (0 = only report them). Real failures are never retried here.
 export STAGE_REPAIR="${STAGE_REPAIR:-1}"
+
+# A finished tool result made by another PlasBench version is reused when the tool, the command PlasBench runs, its settings, database and inputs are all unchanged
+# (0 = a new version reruns every tool).
+export REUSE_ACROSS_VERSIONS="${REUSE_ACROSS_VERSIONS:-1}"
+# Another results folder to take matching finished results from (off). Do not set it for a registered or confirmatory run: nothing run beforehand may be reused.
+export REUSE_FROM="${REUSE_FROM:-}"
