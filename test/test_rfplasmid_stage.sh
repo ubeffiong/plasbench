@@ -86,7 +86,7 @@ run_stage env RUN_RFPLASMID=1 RFPLASMID_SPECIES=Generic || true      # the only 
 printf 'x' > "$TMP/lib/python3.11/site-packages/RFPlasmid/plasmiddb_cge.dmnd"
 run_stage env RUN_RFPLASMID=1 RFPLASMID_SPECIES=Generic || { echo "FAIL: stage should succeed" >&2; exit 1; }
 [[ "$(status_field 3)" == "completed" ]] || { echo "FAIL: with the database it runs, got: $(status_field 3)" >&2; cat "$TMP/stage.log" >&2; exit 1; }
-rm -rf "$TMP/lib"
+rm -rf "${TMP:?}/lib"
 echo "rfplasmid without its database: infrastructure failure, not started; with it: runs -> PASS"
 
 # auto (the default) chooses the model from each isolate's organism, and falls back to Generic.
