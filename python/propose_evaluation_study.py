@@ -15,14 +15,11 @@ import csv
 import sys
 from pathlib import Path
 
+from propose_independent_cohort import read_sheet
+
 ROOT = Path(__file__).resolve().parent.parent
 SIZE = 2000
 KEYS = ("assembly_accession", "biosample", "sra_run")
-
-
-def read_sheet(path):
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"))
 
 
 def propose(rows, reserved_ids, size=SIZE):
