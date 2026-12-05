@@ -1189,3 +1189,6 @@ export AI_HF_HUB="${AI_HF_HUB:-}"
 # The address of the local model server (empty: Ollama http://localhost:11434/v1, then LM Studio http://localhost:1234/v1). Only addresses on this computer are used unless AI_LOCAL_ALLOW_REMOTE is 1.
 export AI_LOCAL_BASE="${AI_LOCAL_BASE:-}"
 export AI_LOCAL_ALLOW_REMOTE="${AI_LOCAL_ALLOW_REMOTE:-0}"
+
+# After stages 1, 3, 4 and 5, run the stage once more for isolates it left without any outcome (0 = only report them). Real failures are never retried here.
+export STAGE_REPAIR="${STAGE_REPAIR:-1}"

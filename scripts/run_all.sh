@@ -71,7 +71,7 @@ fi
 _pb_sentinel_start          # keeps the computer awake while this run is active (KEEP_AWAKE=0 turns that off) and records any time it was asleep
 rm -f "$RESULTS_DIR/.completed_with_warnings"
 if [[ -s "$RUN_MARK" ]]; then
-    warn "the previous run stopped before it finished, without a chance to report why ($(head -1 "$RUN_MARK")): the terminal, WSL or the computer ended it, or it ran out of memory. Finished work is reused; see $LOG_DIR for its last messages."
+    warn "$(interrupted_run_message "$RUN_MARK" "$LOG_DIR")"
 fi
 for s in "${STAGES[@]}"; do
     # Stages 1-5 operate on individual samples. Aggregation/reporting can be
@@ -114,6 +114,23 @@ for s in "${STAGES[@]}"; do
         fi
         rm -rf "$_PB_OVERLAP_WORK"
     fi
+    # Check the stage at once: an isolate it left without any outcome would otherwise be noticed only at the end, or not at all. Finished work is reused,
+    # so running the stage once more handles just those isolates (STAGE_REPAIR=0 only reports them). Real failures are outcomes and are never retried here.
+    if [[ "$rc" -eq 0 && "$s" =~ ^[1345]$ && -f "${SAMPLE_SHEET:-}" ]]; then
+        _pb_missing="$(python3 -I "$HERE/../python/isolate_accounting.py" --sheet "$SAMPLE_SHEET" --results-dir "$RESULTS_DIR" --unreached "$s" || echo 0)"
+        if [[ "$_pb_missing" =~ ^[0-9]+$ && "$_pb_missing" -gt 0 ]]; then
+            if [[ "${STAGE_REPAIR:-1}" == "1" ]]; then
+                warn "stage $s left $_pb_missing isolate(s) without an outcome; running it once more for them (finished work is reused)"
+                run_event stage_repair "stage=$s" "isolates=$_pb_missing"
+                bash "$HERE/$scr" || rc=$?
+                _pb_missing="$(python3 -I "$HERE/../python/isolate_accounting.py" --sheet "$SAMPLE_SHEET" --results-dir "$RESULTS_DIR" --unreached "$s" || echo 0)"
+                if [[ "$rc" -eq 0 && "$_pb_missing" == "0" ]]; then log "stage $s repaired: every isolate now has an outcome"; fi
+            fi
+            if [[ "$_pb_missing" =~ ^[0-9]+$ && "$_pb_missing" -gt 0 ]]; then
+                warn "stage $s: $_pb_missing isolate(s) still have no outcome; they are listed in isolate_accounting.tsv at the end of the run"
+            fi
+        fi
+    fi
     if [[ "$rc" -ne 0 ]]; then
         rm -f "$RUN_MARK"
         _plasbench_record_error "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: the run stopped in stage $s ($scr): $(explain_exit "$rc") (exit $rc). The messages above say why; logs are in $LOG_DIR."
@@ -126,9 +143,23 @@ run_event run_end "status=finished"
 # A run that finished but in which some tool runs failed is "completed with warnings": exit 0 (the other tools' results are valid), but never a plain DONE.
 n_failed=0
 [[ -f "$RESULTS_DIR/tool_status.tsv" ]] && n_failed="$(awk -F'\t' 'NR > 1 && ($3 == "failed" || $3 == "infrastructure_failure") { n++ } END { print n + 0 }' "$RESULTS_DIR/tool_status.tsv")"
+# Every isolate of the sheet is followed through the stages that ran (python/isolate_accounting.py): none may drop out without being named.
+n_dropped=0
+if [[ -f "${SAMPLE_SHEET:-}" ]]; then
+    n_dropped="$(python3 -I "$HERE/../python/isolate_accounting.py" --sheet "$SAMPLE_SHEET" --results-dir "$RESULTS_DIR" --stages "${STAGES[*]}" || echo unknown)"
+fi
+if [[ "$n_dropped" == "unknown" ]]; then
+    warn "the isolate accounting could not run; check by hand that every isolate of the sheet is in the status tables"
+    printf 'isolate accounting could not run\n' >> "$RESULTS_DIR/.completed_with_warnings"
+elif [[ "$n_dropped" -gt 0 ]]; then
+    printf '%s isolate(s) did not get through the run; see isolate_accounting.tsv\n' "$n_dropped" >> "$RESULTS_DIR/.completed_with_warnings"
+    warn "$n_dropped isolate(s) of the sample sheet did not get through the run (see $RESULTS_DIR/isolate_accounting.tsv)"
+fi
 if [[ "$n_failed" -gt 0 ]]; then
-    printf '%s tool run(s) failed; see tool_status.tsv\n' "$n_failed" > "$RESULTS_DIR/.completed_with_warnings"
+    printf '%s tool run(s) failed; see tool_status.tsv\n' "$n_failed" >> "$RESULTS_DIR/.completed_with_warnings"
     warn "the run finished WITH WARNINGS: $n_failed tool run(s) failed and are excluded from scoring (see $RESULTS_DIR/tool_status.tsv)"
+fi
+if [[ -f "$RESULTS_DIR/.completed_with_warnings" ]]; then
     log "############ DONE (completed with warnings) ############"
 else
     log "############ DONE ############"

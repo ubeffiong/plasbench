@@ -1433,7 +1433,7 @@ explain_exit() {
 
 _plasbench_record_error() {
     local line="$1"
-    printf '%s%s%s\n' "${_C_ERR:-}" "$line" "${_C_OFF:-}" >&2
+    printf '%s%s%s\n' "${_C_ERR:-}" "$line" "${_C_OFF:-}" >&2 || true
     if [[ -n "${LOG_DIR:-}" ]]; then
         { mkdir -p "$LOG_DIR" && printf '%s\n' "$line" >> "$LOG_DIR/run_errors.log"; } 2>/dev/null || true
     fi
@@ -1477,10 +1477,34 @@ _plasbench_stop_children() {
     kill -KILL $pids 2>/dev/null || true
 }
 
+# note_run_interrupted CODE: keep, in the run's "in progress" marker, why it was stopped. A signal can end run_all.sh before it removes the marker, and the next run
+# must then report this reason instead of saying the run stopped without a chance to report why.
+note_run_interrupted() {
+    local mark="${RESULTS_DIR:-}/.run_in_progress"
+    [[ -n "${RESULTS_DIR:-}" && -s "$mark" ]] || return 0
+    grep -q '^ended: ' "$mark" 2>/dev/null && return 0
+    { printf 'ended: %s, at %s\n' "$(explain_exit "$1")" "$(date '+%Y-%m-%d %H:%M:%S')" >> "$mark"; } 2>/dev/null || true
+}
+
+# interrupted_run_message MARKER LOG_DIR: what to say about a run that left its marker behind.
+interrupted_run_message() {
+    local started ended
+    started="$(head -1 "$1")"
+    ended="$(sed -n 's/^ended: //p' "$1" | head -1)"
+    if [[ -n "$ended" ]]; then
+        printf 'the previous run was stopped before it finished (%s): %s. Finished work is reused; see %s for its last messages.' "$started" "$ended" "$2"
+    else
+        printf 'the previous run stopped before it finished, without a chance to report why (%s): the terminal, WSL or the computer ended it, or it ran out of memory. Finished work is reused; see %s for its last messages.' "$started" "$2"
+    fi
+}
+
 _plasbench_on_signal() {
     local sig="$1" code="$2"
     trap - "$sig"
-    _plasbench_record_error "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: $(basename "$0") $(explain_exit "$code")"
+    # The same signal usually ends the `tee` that writes the console log first: writing to it would kill this script (SIGPIPE) before it saved anything.
+    trap '' PIPE
+    note_run_interrupted "$code"
+    _plasbench_record_error "[$(date '+%Y-%m-%d %H:%M:%S')] ERROR: $(basename "$0") $(explain_exit "$code")" || true
     _plasbench_stop_children
     exit "$code"
 }

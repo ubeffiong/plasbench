@@ -336,6 +336,11 @@ def summarize(results_dir, log_dir=None, data_dir=None, now=None, procs=None, ma
         state = "finished"
     elif lock or os.path.exists(os.path.join(results_dir, ".run_in_progress")):
         state = "stopped"      # it left its markers and nothing is alive: the run was cut off
+        try:
+            with open(os.path.join(results_dir, ".run_in_progress"), encoding="utf-8", errors="replace") as handle:
+                summary["ended_reason"] = next((line[7:].strip() for line in handle if line.startswith("ended: ")), "")
+        except OSError:
+            summary["ended_reason"] = ""
     elif events:
         state = "idle"
     else:
@@ -493,7 +498,9 @@ def hints(s):
     secs = s.get("step_seconds")
     for gap in (s.get("suspends") or [])[-2:]:
         out.append(gap["sentence"])
-    if state == "stopped":
+    if state == "stopped" and s.get("ended_reason"):
+        out.append(f"The run was stopped before it finished: {s['ended_reason']}. Re-running resumes: finished isolates and tool results are reused.")
+    elif state == "stopped":
         out.append("The run left its markers (.run.lock or .run_in_progress) but no process of it is alive: it was cut off (the terminal, WSL or the computer ended it, or it was "
                    "killed) without a chance to say why. Re-running resumes: finished isolates and tool results are reused.")
     if state == "running":
