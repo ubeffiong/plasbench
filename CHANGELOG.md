@@ -13,6 +13,15 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- no isolate leaves a run without being named
+
+- Stage 1 records every isolate of the sheet: one its loop never handled is listed as not attempted, and the summary no longer reads as complete.
+- After stages 1, 3, 4 and 5 the run checks that every isolate has an outcome and, once, runs the stage again for those without one (`STAGE_REPAIR=0` only
+  reports them). Real failures are not retried by this check. No scientific setting changes.
+- At the end every isolate is followed through the stages that ran; `isolate_accounting.tsv` names the stage that lost each one, and such a run ends
+  "completed with warnings" (so it also fails under `PLASBENCH_FAIL_ON_WARNINGS=1`).
+- A run stopped by a signal keeps the reason, and the next run reports it instead of saying it stopped without one.
+
 ## [0.6.2] - 2026-12-04
 No release candidate: scoring (SCORING_VERSION 2.0) is unchanged and nothing has been registered yet. **The rule for naming a leader is stricter** (below):
 no score, rank or interval changes, but a run whose leader is not separated on the strict score no longer names one.

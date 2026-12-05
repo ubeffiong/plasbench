@@ -668,8 +668,15 @@ fi
 # Assemble the status table in sample-sheet order, so its rows read the same
 # however the parallel jobs happened to interleave.
 shards=()
+N_NOT_TRIED=0
 while IFS=$'\t' read -r -u 3 SAMPLE _ _; do
     [[ -z "${SAMPLE:-}" ]] && continue
+    if [[ ! -s "$STATUS_SHARDS/$SAMPLE.tsv" ]]; then
+        # Never silent: an isolate of the sheet with no outcome (the loop was cut short, or its job ended without reporting) is recorded, so "complete" cannot hide it.
+        record_download "$SAMPLE" "failed" "not attempted: stage 1 recorded no outcome for it; run the same plasbench run command again"
+        N_NOT_TRIED=$((N_NOT_TRIED + 1))
+        warn "stage 1 recorded no outcome for $SAMPLE; it is listed as not attempted"
+    fi
     shards+=("$STATUS_SHARDS/$SAMPLE.tsv")
 done 3< <(read_samples "$SAMPLE_SHEET")
 merge_shards "$STATUS" "$(printf 'sample\tstatus\treason')" "${shards[@]}"

@@ -52,6 +52,8 @@ export TMP_DIR="${TMP_DIR:-${SLURM_TMPDIR:+$SLURM_TMPDIR/plasbench-tmp}}"
 export TMP_DIR="${TMP_DIR:-$PROJECT_ROOT/tmp}"
 # 1 = a run that finished with failed tool runs exits 1 instead of 0, so a scheduler dependency (afterok) does not treat it as clean.
 export PLASBENCH_FAIL_ON_WARNINGS="${PLASBENCH_FAIL_ON_WARNINGS:-0}"
+# After stages 1, 3, 4 and 5, run the stage once more for isolates it left without any outcome (0 = only report them). Real failures are never retried here.
+export STAGE_REPAIR="${STAGE_REPAIR:-1}"
 # The four folders are absolute from here on: a stage that changes directory (a tool run in its own folder, a `cd "$sdir" && ...`) must not re-read a relative
 # DATA_DIR=data or RESULTS_DIR=out against a different working directory. A relative setting is taken relative to where the command was started.
 _pb_absolute_dir() {
