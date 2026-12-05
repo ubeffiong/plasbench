@@ -279,6 +279,46 @@ dir_digest() {
     local tmp; tmp="$(mktemp)"; printf '%s' "$lines" > "$tmp"; pb_sha256 "$tmp" 2>/dev/null || printf 'unavailable'; rm -f "$tmp"
 }
 
+# What PlasBench itself runs for this tool: a checksum of its run function (flags and all). With it, a result made by another PlasBench version can be
+# reused when nothing that decides it has changed; without it (a marker from an earlier release) the version must match, as before.
+tool_command_digest() {
+    local fn="run_${TOOL}"
+    declare -F "$fn" > /dev/null || { [[ "$TOOL" == baseline_* ]] && fn="run_baseline"; }
+    declare -F "$fn" > /dev/null || return 0
+    declare -f "$fn" | cksum | tr ' \t' '--'
+}
+
+# same_result STORED FRESH: do two fingerprints describe the same result? Sets PB_REUSE_NOTE when only the PlasBench version differs.
+same_result() {
+    local stored="$1" fresh="$2"
+    PB_REUSE_NOTE=""
+    grep -q '^command=' <<< "$stored" || fresh="$(grep -v '^command=' <<< "$fresh" || true)"
+    [[ "$stored" == "$fresh" ]] && return 0
+    [[ "${REUSE_ACROSS_VERSIONS:-1}" == "1" ]] || return 1
+    grep -q '^command=.' <<< "$stored" || return 1
+    [[ "$(grep -v '^plasbench=' <<< "$stored")" == "$(grep -v '^plasbench=' <<< "$fresh")" ]] || return 1
+    PB_REUSE_NOTE="made by PlasBench $(sed -n 's/^plasbench=//p' <<< "$stored"); the tool, command, settings, database and inputs are unchanged"
+}
+
+# REUSE_FROM=<another results folder>: bring over a result for this isolate and tool, only when its fingerprint matches what this run would do. Off by default.
+import_earlier_result() {
+    local done_mark="$1" pred="$2" from source stored
+    [[ -n "${REUSE_FROM:-}" && ! -e "$done_mark" && -n "${SAMPLE:-}" ]] || return 0
+    from="$REUSE_FROM/$SAMPLE"
+    source="$from/$(basename "$done_mark")"
+    [[ -s "$source" && -f "$from/$(basename "$pred")" ]] || return 0
+    stored="$(cat "$source")"
+    same_result "$stored" "$(tool_fingerprint)" || { log "  $TOOL: the result in $REUSE_FROM was made with other inputs, settings or versions; not reused"; return 0; }
+    mkdir -p "$(dirname "$pred")"
+    cp "$from/$(basename "$pred")" "$pred"
+    local extra
+    for extra in "$from/pred_${TOOL}."*; do [[ -f "$extra" ]] && cp "$extra" "$(dirname "$pred")/"; done
+    [[ -d "$from/$TOOL" ]] && cp -R "$from/$TOOL" "$(dirname "$pred")/" 2>/dev/null
+    cp "$source" "$done_mark"
+    log "  $TOOL: result brought from $from (REUSE_FROM)"
+    run_event result_imported "sample=$SAMPLE" "tool=$TOOL" "from=$from"
+}
+
 tool_fingerprint() {
     local upper exe adapter params
     upper="$(printf '%s' "$TOOL" | tr '[:lower:]' '[:upper:]')"
@@ -312,6 +352,7 @@ tool_fingerprint() {
     fi
     for v in $extra_files; do params+="file=$(file_digest "$v");"; done
     printf 'plasbench_fingerprint=1\n'
+    printf 'command=%s\n' "$(tool_command_digest)"
     printf 'tool=%s\n' "$TOOL"
     printf 'plasbench=%s\n' "$(sed -n 's/^__version__ *= *["'"'"']\([^"'"'"']*\).*/\1/p' "$PROJECT_ROOT/plasbench/__init__.py" 2>/dev/null)"
     printf 'adapter=%s\n' "$(file_digest "$adapter")"
@@ -334,7 +375,9 @@ tool_fingerprint() {
 }
 
 is_complete() {
-    [[ -e "$1" && -f "$2" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]] || return 1
+    [[ "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]] || return 1
+    import_earlier_result "$1" "$2"
+    [[ -e "$1" && -f "$2" ]] || return 1
     if [[ ! -s "$1" ]]; then
         # Marker from a release before fingerprints: its inputs cannot be checked.
         if [[ "${REUSE_UNFINGERPRINTED:-0}" -eq 1 ]]; then
@@ -350,7 +393,8 @@ is_complete() {
     if [[ -n "${T1:-}" && ! -f "${T1:-}" ]] && python3 -I "$PROJECT_ROOT/python/cleanup_state.py" reads-removed "$(dirname "$T1")" 2>/dev/null < /dev/null; then
         fresh="$(grep -v '^reads=' <<< "$fresh" || true)"; stored="$(grep -v '^reads=' <<< "$stored" || true)"
     fi
-    if [[ "$stored" == "$fresh" ]]; then
+    if same_result "$stored" "$fresh"; then
+        [[ -z "$PB_REUSE_NOTE" ]] || log "  $TOOL: reusing a result $PB_REUSE_NOTE"
         return 0
     fi
     log "  $TOOL: version, database, parameters or inputs changed since the last run; re-running"

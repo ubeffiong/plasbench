@@ -2337,7 +2337,7 @@ async function refreshJobs() {
   const nrun = S.jobs.filter(j => j.state === "running" || j.state === "cancelling").length;
   if ($("#pjbadge")) { $("#pjbadge").hidden = !nrun; $("#pjbadge").textContent = nrun; }
 }
-const WARN_EXPLAIN = "The run finished (the process exited normally, exit 0) but at least one tool run failed. Scores and the report cover only the tools that worked; the failed ones and their reasons are listed in tool_status.tsv and the console output.";
+const WARN_EXPLAIN = "The run finished (the process exited normally, exit 0) but something did not complete: a tool run failed, or an isolate of the sheet did not get through. Scores and the report cover only what worked; the reasons are in tool_status.tsv, isolate_accounting.tsv and the console output.";
 /* ---- Run status panel: what a run is doing now (from the server's run_status summary), with plain-words hints and their evidence ---- */
 S.rs = S.rs || {};   // results folder -> {t, data, sig}
 const rsPick = (o, ...keys) => { for (const k of keys) if (o && o[k] != null && o[k] !== "") return o[k]; return null; };
@@ -2725,7 +2725,7 @@ async function pollConsole(force) {
     const shown = j.display_state || j.state;
     if (shown === "completed_with_warnings") st.title = WARN_EXPLAIN;
     if (wasRunning && j.state !== "running") {
-      if (shown === "completed_with_warnings") toast(`${j.label}: finished, but some tool runs failed. ${WARN_EXPLAIN}`, "bad");
+      if (shown === "completed_with_warnings") toast(`${j.label}: finished with warnings. ${WARN_EXPLAIN}`, "bad");
       else if (shown === "consent_needed") toast(`${j.label}: consent needed. Nothing was changed; confirm the install to go ahead.`, "");
       else if (shown === "waiting_for_you") toast(`${j.label}: waiting for you to finish in ${j.waiting_place || "Docker"}. Nothing failed; the console lists the steps. Press Re-check afterwards.`, "");
       else if (shown === "manual_step") toast(`${j.label}: manual step needed. Nothing failed; the console lists the steps.`, "");

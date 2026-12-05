@@ -1516,3 +1516,7 @@ if [[ "${PLASBENCH_NO_TRAPS:-0}" != "1" ]]; then
     trap '_plasbench_on_signal TERM 143' TERM
     trap '_plasbench_on_signal HUP 129' HUP
 fi
+
+# An activated conda environment exports _CONDA_PYTHON_SYSCONFIGDATA_NAME (its compiler packages do). Another environment's Python then looks for a build
+# settings module it does not have and cannot even run pip (gplas2's Python 3.7). It only matters for compiling inside that one activation, so it is dropped.
+unset _CONDA_PYTHON_SYSCONFIGDATA_NAME

@@ -71,4 +71,17 @@ finally:
 check("installer commands get no terminal to wait on", seen.get("stdin") == source_install.subprocess.DEVNULL and seen["env"]["MAMBA_ALWAYS_YES"] == "true", seen.keys())
 text = (ROOT / "python" / "source_install.py").read_text(encoding="utf-8")
 check("the conda step says yes for conda and mamba", '"CONDA_ALWAYS_YES": "true", "MAMBA_ALWAYS_YES": "true"' in text)
+import os  # noqa: E402
+
+os.environ["_CONDA_PYTHON_SYSCONFIGDATA_NAME"] = "_sysconfigdata_x86_64_conda_linux_gnu"
+seen.clear()
+source_install.subprocess.run = lambda argv, **kw: seen.update(kw)
+try:
+    source_install.run(["true"])
+finally:
+    source_install.subprocess.run = real_run
+    del os.environ["_CONDA_PYTHON_SYSCONFIGDATA_NAME"]
+check("an activated environment's Python build setting is not passed to another environment", "_CONDA_PYTHON_SYSCONFIGDATA_NAME" not in seen["env"])
+for script in ("env/install_tools.sh", "scripts/lib.sh"):
+    check(f"{script} drops it too", "unset _CONDA_PYTHON_SYSCONFIGDATA_NAME" in (ROOT / script).read_text(encoding="utf-8"))
 print("BUNDLED DATABASE TESTS PASSED")

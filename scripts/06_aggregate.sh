@@ -504,6 +504,12 @@ if [ "${REPORT_EMBED_DASHBOARD:-0}" = "1" ]; then REPORT_FLAGS+=(--embed-dashboa
 # Build the report even when the leaderboard was ranked from a different score table or tool set (audit AU-012); the mismatch is still printed.
 if [ "${ALLOW_INPUT_MISMATCH:-0}" = "1" ]; then REPORT_FLAGS+=(--allow-input-mismatch); fi
 
+# Which isolates of the sheet did not get through, written now so that the report can name them (run_all writes it again at the end of the run).
+if [[ -f "${SAMPLE_SHEET:-}" ]]; then
+    python3 -I "$HERE/../python/isolate_accounting.py" --sheet "$SAMPLE_SHEET" --results-dir "$RESULTS_DIR" --stages "1 3 4 5" > /dev/null 2>&1 \
+        || warn "the isolate accounting could not be written; the report does not list dropped isolates"
+fi
+
 python3 "$HERE/../python/build_html_report.py" \
     ${REPORT_FLAGS[@]+"${REPORT_FLAGS[@]}"} \
     --project-root "$PROJECT_ROOT" \
