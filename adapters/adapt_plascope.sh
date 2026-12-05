@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Adapter: PlaScope -> standardized predicted-plasmid FASTA.
 #
-# `plaScope.sh --fasta <assembly> -a <spades|unicycler> -o <out> --sample
+# `plaScope.sh --fasta <assembly> -o <out> --sample
 # <prefix> --db_dir ... --db_name ...` writes, under <out>/<prefix>_PlaScope/:
 #   PlaScope_predictions/<prefix>_plasmid.fasta
 #       -- PlaScope's own hard call (Centrifuge classification filtered by

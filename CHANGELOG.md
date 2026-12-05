@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- PlaScope could not run
+
+- PlasBench passed `-a <assembler>` to `plaScope.sh`; PlaScope 1.3.1 has no such option, printed its usage and exited, so every PlaScope run was recorded as
+  failed. The option is no longer passed. Results from other tools are unaffected.
+
 ### Fixed -- installing or running a tool from an activated environment
 
 - `_CONDA_PYTHON_SYSCONFIGDATA_NAME`, exported by an activated environment, is no longer passed on to another environment's Python: `install-tools gplas2`
