@@ -610,3 +610,4 @@ test_isolate_accounting.py	2.0
 test_no_isolate_drops.sh	20.0
 test_bundled_database.py	2.0
 test_amrfinder_gene_names.py	2.0
+test_tool_databases.py	3.0

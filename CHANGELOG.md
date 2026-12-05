@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- installing a tool sets up its database
+
+- `install-tools PROFILE --yes` fetches the profile's managed database, with a free-space check; `PLASBENCH_SKIP_TOOL_DB=1` skips it. A tool you added may
+  declare `[database] url` and `sha256` (verified before use). A user tool whose `{db}` is missing is an infrastructure failure, never started or scored.
+
 ### Fixed -- tool setup problems and lost AMR gene names
 
 - AMRFinderPlus 3.x gene names were all read as `amr` (the 4.x column name was asked for first). Cached annotations are remade. AMR tables made with
