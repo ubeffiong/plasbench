@@ -341,6 +341,10 @@ plasbench submission package submissions/<bundle>/submission.json --panel <panel
 **Eligibility:** an immutable version (commit, release tag or image digest); a licence for the submitted files (proposed: CC0-1.0 or CC-BY-4.0); databases with version and checksum; every panel sample accounted for; no patient-identifying data.
 **Developer rights:** review how the tool is configured, see results before publication, correct errors on the record, withdraw from named reporting before a round's publication freeze.
 **Developer duties:** declare conflicts of interest and any training or database overlap with benchmark data.
+**Reaching tool authors (proposed):** before a comparison is published, invite the authors of every compared tool to review its configuration, with the same
+material and the same deadline for all. For the first registered comparison these are the authors of MOB-suite, Platon, geNomad, gplas2 and plasmidSPAdes.
+Authors of long-read tools such as Plassembler follow once a long-read panel exists. Each invitation and reply, or the lack of one, is recorded. An invitation
+is not a partnership or an endorsement.
 
 ---
 
@@ -465,6 +469,9 @@ A host is **not yet agreed**. The project lead's professional context is the Ins
 | Standards and community networks | Alignment, review, reach | A plasmid test resource | Working group membership |
 | Funders | Resources, strategic advice | Open outputs, staged reporting | Grant; no control of results |
 
+**Offer to laboratories (proposed):** run PlasBench on your own isolates and truth to check the pipeline you use. The run is local, so your data stays with you
+unless you choose to submit something. It is a method check, not clinical validation, accreditation or surveillance.
+
 **Driver projects:** two or three partners who use the specifications on real work and shape them.
 **Onboarding:** read the brief → state interest and conflicts → join one working group call → take a first task. Individuals join freely; institutions join through a named project.
 **Credit:** contributor roles recorded per release; authorship agreed **before** work starts using standard contributor-role statements; data providers and assessors are credited as well as developers; accession-only reuse of public data is cited.
@@ -542,6 +549,13 @@ Usage comes first: if people cannot complete the demo, the other targets do not 
 | 3 Contributor | Fix, document, verify a cohort entry, review your tool's configuration | A few days | Release notes |
 | 4 Reviewer | Paired review first, then own reviews | 2-4 hours a month | Listed reviewer |
 | 5 Maintainer or curator | Own an area, release | 10% of time or more | Governance file, authorship |
+
+**Ask for a feature:** open a [feature request](https://github.com/ubeffiong/plasbench/issues/new?template=feature_request.yml), for example for support for a tool or a kind of dataset. The feature freeze still decides when it
+can be built.
+
+**Metagenomic data (experimental track):** useful offers are public, redistributable metagenomes, mock communities or simulations whose plasmid content is
+known independently of the reads being scored. Describe the data and its rights in an issue first. These results are kept separate and are not ranked with
+isolate results.
 
 **Good first tasks**
 
@@ -629,6 +643,10 @@ In the order they depend on each other. Titles are working titles; months are pr
 | 4 | *Dataset-dependent performance and generalisability of bacterial plasmid reconstruction tools* | How performance changes with species, source, depth, plasmid size and complexity | Papers 2 and 3; enough independent studies per stratum; pre-specified strata | WP1 and WP3, M24-30 |
 | 5 | *An international community benchmark of computational methods for bacterial plasmid reconstruction* | Challenge design, participating methods, datasets, independent evaluation, results and lessons | Operational holdout; independent assessor | WP6, M36 |
 | 6 | *Predictive, evidence-based selection of plasmid reconstruction tools for AMR genomic investigations* | Whether the best tool for a new dataset can be predicted from its characteristics | Papers 4 and 5; curated AMR truth; validation on data not used to build the prediction | After M36 |
+
+**Software update papers (proposed).** At a major release, a short paper may describe what changed since the last one, co-authored with contributors. Authorship
+criteria are published before the work for that release starts: a substantial contribution to design, code, data or validation, plus review and approval of
+the manuscript and accountability for it. A single merged pull request does not by itself qualify; every contribution is still recorded in the release notes.
 
 Titles are claims to be earned. "Evidence-calibrated" and "predictive" are not yet demonstrated properties, and paper 6 would not give clinical or treatment advice. If the evidence does not support a title, the title changes.
 

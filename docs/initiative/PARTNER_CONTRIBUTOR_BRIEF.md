@@ -90,6 +90,8 @@ Guides: [adding a tool](https://github.com/ubeffiong/plasbench/blob/main/docs/AD
 **You can** review your tool's configuration, see results first, correct errors on the record and withdraw from named reporting before publication.
 **We ask** for an immutable version, database versions and checksums, a licence for your files, every sample accounted for, and your conflicts of interest.
 
+**Tool authors:** we plan to invite the authors of every compared tool to review its configuration before a comparison is published, on equal terms.
+
 ## Other ways in
 
 | You are | You can | You get |
@@ -100,6 +102,14 @@ Guides: [adding a tool](https://github.com/ubeffiong/plasbench/blob/main/docs/AD
 | A statistician or methodologist | Review metrics; assess independently | Reviewer or assessor role |
 | A student or early-career researcher | Starter tasks, mentoring, training | Experience and a public record |
 | An institution | Host, supply curators or compute, run a driver project | Research platform and training base |
+
+**Laboratories:** you can run PlasBench on your own isolates to check the pipeline you use, and your data stays with you. This is not clinical validation or
+accreditation.
+
+**Ideas and data:** open a [feature request](https://github.com/ubeffiong/plasbench/issues/new?template=feature_request.yml). For the experimental metagenomic track, offer public, redistributable data whose plasmid content is
+known independently of the scored reads.
+
+**Software papers:** a major release may have an update paper, with authorship under criteria published in advance. One pull request does not by itself qualify.
 
 ## Your first week
 
