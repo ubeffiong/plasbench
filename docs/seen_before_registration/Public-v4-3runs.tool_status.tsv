@@ -1,0 +1,16 @@
+sample	tool	status	reason	runtime_seconds	peak_rss_kb
+escherichia_coli_samn50713113	mob_recon	completed		105	1517644
+escherichia_coli_samn50713113	platon	completed		1261	4070996
+escherichia_coli_samn50713113	plasmidspades	completed		1685	1677828
+escherichia_coli_samn50713113	baseline_coverage	completed	trivial baseline	1	
+escherichia_coli_samn50713113	baseline_reference	skipped	plasmid reference set not built (build_plasmid_reference_set.py)		
+klebsiella_pneumoniae_samn53300893	mob_recon	skipped	assembly contigs unavailable		
+klebsiella_pneumoniae_samn53300893	platon	skipped	assembly contigs unavailable		
+klebsiella_pneumoniae_samn53300893	plasmidspades	skipped	assembly contigs unavailable		
+klebsiella_pneumoniae_samn53300893	baseline_coverage	skipped	assembly contigs unavailable		
+klebsiella_pneumoniae_samn53300893	baseline_reference	skipped	assembly contigs unavailable		
+salmonella_enterica_samn51024918	mob_recon	skipped	assembly contigs unavailable		
+salmonella_enterica_samn51024918	platon	skipped	assembly contigs unavailable		
+salmonella_enterica_samn51024918	plasmidspades	skipped	assembly contigs unavailable		
+salmonella_enterica_samn51024918	baseline_coverage	skipped	assembly contigs unavailable		
+salmonella_enterica_samn51024918	baseline_reference	skipped	assembly contigs unavailable		

@@ -1,0 +1,26 @@
+sample	tool	status	reason	runtime_seconds	peak_rss_kb
+escherichia_coli_samn50713113	mob_recon	completed		76	1517528
+escherichia_coli_samn50713113	platon	completed		109	4070456
+escherichia_coli_samn50713113	plasmidspades	completed		1084	2026820
+escherichia_coli_samn50713113	baseline_coverage	completed	trivial baseline	0	
+escherichia_coli_samn50713113	baseline_reference	skipped	plasmid reference set not built (build_plasmid_reference_set.py)		
+klebsiella_pneumoniae_samn53300893	mob_recon	completed		91	1911484
+klebsiella_pneumoniae_samn53300893	platon	completed		208	5280068
+klebsiella_pneumoniae_samn53300893	plasmidspades	completed		1252	2742056
+klebsiella_pneumoniae_samn53300893	baseline_coverage	completed	trivial baseline	0	
+klebsiella_pneumoniae_samn53300893	baseline_reference	skipped	plasmid reference set not built (build_plasmid_reference_set.py)		
+salmonella_enterica_samn51024918	mob_recon	completed		64	1722564
+salmonella_enterica_samn51024918	platon	completed		122	3700276
+salmonella_enterica_samn51024918	plasmidspades	completed		769	2002220
+salmonella_enterica_samn51024918	baseline_coverage	completed	trivial baseline	1	
+salmonella_enterica_samn51024918	baseline_reference	skipped	plasmid reference set not built (build_plasmid_reference_set.py)		
+staphylococcus_aureus_samea122657418	mob_recon	completed		36	623600
+staphylococcus_aureus_samea122657418	platon	completed		97	4627696
+staphylococcus_aureus_samea122657418	plasmidspades	completed		447	2029340
+staphylococcus_aureus_samea122657418	baseline_coverage	completed	trivial baseline	0	
+staphylococcus_aureus_samea122657418	baseline_reference	skipped	plasmid reference set not built (build_plasmid_reference_set.py)		
+streptomyces_sp_samn53096257	mob_recon	skipped	assembly contigs unavailable		
+streptomyces_sp_samn53096257	platon	skipped	assembly contigs unavailable		
+streptomyces_sp_samn53096257	plasmidspades	skipped	assembly contigs unavailable		
+streptomyces_sp_samn53096257	baseline_coverage	skipped	assembly contigs unavailable		
+streptomyces_sp_samn53096257	baseline_reference	skipped	assembly contigs unavailable		

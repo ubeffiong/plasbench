@@ -48,7 +48,10 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 * An external, expert-led evaluation of about 2,000 isolates was started on an earlier selection of `public-v4` and **cancelled** so that the registered isolates
   could first be separated from it. No results from it were seen (as reported by the project lead on 5 December 2026). It will run on `evaluation-study-v1`, which holds none of
   the registered isolates, and its results will be provided when complete. It is not confirmatory.
-* No result of the registered cohort or negative controls had been produced.
+* Other small real-data runs on four `public-v4` isolates (MOB-recon, Platon, plasmidSPAdes, baseline) were seen: [tables](seen_before_registration/README.md).
+  None is registered; one shares a BioProject with registered isolates and negative controls.
+* No result of the registered cohort or negative controls had been produced. Four negative-control isolates had been downloaded and pre-processed on
+  21 November 2026; no tool was run on them.
 * Before registration, a **trial run** of four isolates ([`registration/trial-isolates.tsv`](registration/trial-isolates.tsv), picked from `public-v4` by a fixed
   hash) checks the setup and measures time and disk. They are in neither sheet nor their BioProjects, and their truth is short-read-first, so they could
   never enter the headline. Their scores are not part of any registered analysis.
