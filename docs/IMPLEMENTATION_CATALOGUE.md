@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 311 analysis modules, 28 registered tools and baselines (20 real tools), 267 registered
-outputs, 57 run switches, 613 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 312 analysis modules, 28 registered tools and baselines (20 real tools), 267 registered
+outputs, 57 run switches, 614 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -384,7 +384,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-311 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+312 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -617,6 +617,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 | Module | What it does |
 |---|---|
+| `adoption_snapshot.py` | Save today's public usage figures of PlasBench to a folder: release downloads, stars, forks, repository traffic, Zenodo and citation counts. |
 | `archive_run.py` | keep everything a finished run's scores rest on, and let someone else rebuild them. |
 | `audit_three_class_scoring.py` | One-off three-class scoring audit (Phase E, Part 14 of the sibling-repo |
 | `awake_clock.py` | Computer sleep (suspend) bookkeeping: find the time a computer was asleep during a run and take it out of every "how long did this take" figure. |

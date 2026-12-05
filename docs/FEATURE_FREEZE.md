@@ -46,6 +46,8 @@ Add a dated line here naming who approved it and why.
   leaderboard shown only when every gate in docs/leaderboard/README.md is met, moderated expert reviews, per-tool dashboards on the website, and run time, memory and output size in submissions. No isolate score or rank changes.
 * **2026-12-04 — inviting submissions — approved by UbEffiong.** Every completed run may be offered for submission, in the window and on the command
   line (`plasbench submission offer`), with a data protection notice. It changes no score, rank or run, and nothing is sent without confirmation.
+* **2026-12-05 — weekly record of usage figures — approved by UbEffiong.** A repository workflow saves public download, traffic and citation counts to a private
+  repository. Nothing in a run, score or rank changes.
 * **2026-12-05 — databases set up at install, including user-added tools — approved by UbEffiong.** `install-tools --yes` fetches the tool's database; a user
   tool's manifest may declare a verified download. No score, rank or run changes.
 * **2026-12-05 — reuse of finished tool results — approved by UbEffiong.** Across PlasBench versions when nothing that decides a result changed, and from another

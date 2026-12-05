@@ -38,6 +38,7 @@ ONE_OFF = {
     "make_workflow_crate",         # builds the WorkflowHub package (dist/plasbench-score.crate.zip) on a maintainer's request; test_publishing.py runs it with --check
     "sync_publishing_versions",    # run in the version-bump commit of a release (docs/RELEASING.md); test_publishing.py checks what it rewrites
     "publish_biotools",              # run by .github/workflows/publish-platforms.yml (outside the scanned folders); test_publishing.py covers it
+    "adoption_snapshot",             # run weekly by .github/workflows/adoption-snapshot.yml (outside the scanned folders); test_adoption_snapshot.py covers it
 }
 
 

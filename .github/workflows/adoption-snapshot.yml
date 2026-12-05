@@ -1,0 +1,38 @@
+name: Adoption snapshot
+
+# Weekly: saves public usage figures (python/adoption_snapshot.py) to a PRIVATE repository, because GitHub drops traffic after 14 days.
+# Needs the secret ADOPTION_TOKEN: a fine-grained token with "Administration: read" on this repository (traffic) and "Contents: read and write"
+# on the private repository. Without it the job FAILS, so that a missing record is noticed.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 7 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    if: github.repository == 'ubeffiong/plasbench'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Save the figures to the private record
+        env:
+          GH_TOKEN: ${{ secrets.ADOPTION_TOKEN }}
+          RECORD: ubeffiong/plasbench-metrics
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then echo "::error::The secret ADOPTION_TOKEN is not set; nothing was saved."; exit 1; fi
+          if [ "$(gh repo view "$RECORD" --json isPrivate --jq .isPrivate)" != "true" ]; then echo "::error::$RECORD is not private; nothing was saved."; exit 1; fi
+          gh auth setup-git
+          git clone --depth 1 "https://github.com/$RECORD.git" "$RUNNER_TEMP/record"
+          python3 python/adoption_snapshot.py --out "$RUNNER_TEMP/record"
+          cd "$RUNNER_TEMP/record"
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Usage figures $(date -u +%F)" || exit 0
+          git push -q origin HEAD

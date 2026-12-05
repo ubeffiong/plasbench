@@ -39,6 +39,7 @@ GUARDS = ("require_internet", "net_require", "net_explain", "netcheck", "PLASBEN
 # file -> why a network-looking word there is not an unguarded network call.
 ALLOWED = {
     "python/bundled_database.py": "downloads a tool's own database when the tool is installed with --yes (PlasmidHunter, Zenodo record 10431696, checksum verified); never during a run",
+    "python/adoption_snapshot.py": "reads public usage figures of the project (GitHub, Zenodo, DataCite) weekly (.github/workflows/adoption-snapshot.yml); sends no run data",
     "python/verify_platforms.py": "reads the public listings of the publishing platforms after a release (.github/workflows/verify-platforms.yml); sends no data",
     "python/submission_offer.py": "asks plasbench.ghsignin which account `gh auth status` reports (the window's own sign-in check) to pick the route; offline it answers not signed in; no run data is sent",
     "install.sh": "delegates every download to guarded scripts (env/bootstrap_conda.sh, env/setup_conda.sh, plasbench install-tools); its pip install is a local --no-deps install of this checkout",
