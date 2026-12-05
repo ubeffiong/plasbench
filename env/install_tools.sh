@@ -2,6 +2,9 @@
 # Install an optional PlasBench dependency profile into an existing conda env.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# An activated conda environment exports _CONDA_PYTHON_SYSCONFIGDATA_NAME (its compiler packages do). Another environment's Python then looks for a build
+# settings module it does not have and cannot even run pip (gplas2's Python 3.7). It only matters for compiling inside that one activation, so it is dropped.
+unset _CONDA_PYTHON_SYSCONFIGDATA_NAME
 source "$HERE/../scripts/lib.sh"
 ENV_NAME="plasbench"; PROFILE="core"; ASSUME_YES=0
 [[ "${1:-}" == "--env" ]] && { ENV_NAME="$2"; shift 2; }

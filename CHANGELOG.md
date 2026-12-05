@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- installing or running a tool from an activated environment
+
+- `_CONDA_PYTHON_SYSCONFIGDATA_NAME`, exported by an activated environment, is no longer passed on to another environment's Python: `install-tools gplas2`
+  failed in `pip install` because of it.
+
 ### Added -- finished tool results are reused when nothing that decides them changed
 
 - A new PlasBench version number alone no longer reruns a tool: the result is reused when the tool, the command PlasBench runs, settings, database and inputs
