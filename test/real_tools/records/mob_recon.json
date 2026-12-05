@@ -16,7 +16,7 @@
       "available": true,
       "file_count": 44,
       "identity_kind": "relative-path-size-mtime inventory; not content-hashed",
-      "identity_sha256": "f1a1062d4400e001148568dd1e598a21d60908734a98e7818942f608af5047be",
+      "identity_sha256": "48a6cc965687af73f82873691dd2f6036b4982661918691cdbd3f4f7488a26e3",
       "path": "/home/runner/work/plasbench/plasbench/work/mob-db-store/mob_suite"
     },
     "platon": null,
@@ -41,13 +41,13 @@
     "plasmid_share": 1.0,
     "standard": "accuracy"
   },
-  "observed_at": "2026-12-02T23:37:59.216389+00:00",
-  "plasbench_revision": "473c9fd3f66c86a8036020e1d8310c795b8dbabd",
+  "observed_at": "2026-12-05T05:15:12.151391+00:00",
+  "plasbench_revision": "8ad2206b5127effca4ac83a0d3fb2eb3fe39556b",
   "problems": "",
   "runtime": {
     "container_digest": null,
     "container_image": null,
-    "explicit_environment_lock_sha256": "0aa06e35191b1f1cacfc95f4ef709a0edb6b082ab29e2467c572fcdeea0eb743",
+    "explicit_environment_lock_sha256": "5949403e08335f8329ed924688c41066aae9def122b21171173800da614cfc28",
     "platform": "linux",
     "python": "3.10.14"
   },

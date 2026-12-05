@@ -59,7 +59,7 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 * geNomad runs from the main environment and cannot be added to the locked one without changing libraries. The cohort run therefore builds its main
   environment from `env/environment.genomad.lock.yml` (same core tool versions, different libraries), for Platon and plasmidSPAdes too.
 * gplas2's environment draws some packages from Anaconda's default channels, whose terms of use an institution should check.
-* The real-tool checks behind the release gate did not run inside these locks.
+* The real-tool checks behind the release gate (MOB-suite, Platon, plasmidSPAdes) ran inside these locks on 5 December 2026; geNomad and gplas2 have no such check.
 
 ## Deposit
 

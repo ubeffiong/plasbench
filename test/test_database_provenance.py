@@ -77,7 +77,7 @@ def main():
     import write_manifest as wm
     recorded = wm.database_registry(ROOT)
     check("the manifest writer records the registries: every tool with its provenance status and validation tier (the demo's own manifest is synthetic, made by the demo generator)",
-          "unavailable" not in recorded and recorded["platon"]["provenance_status"] == "partly" and recorded["platon"]["validation_status"] == "adapter_tested", list(recorded)[:3])
+          "unavailable" not in recorded and recorded["platon"]["provenance_status"] == "partly" and recorded["platon"]["validation_status"] == "real_binary_checked", list(recorded)[:3])
     check("a malformed registry is reported in the manifest, not raised", "unavailable" in wm.database_registry(ROOT / "no_such_project"))
     print()
     if not ok:

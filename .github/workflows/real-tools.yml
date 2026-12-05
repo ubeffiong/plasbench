@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       accession:
-        description: 'NCBI nuccore accession of the known plasmid used as the input (default: pBR322; check the record before relying on it)'
+        description: 'NCBI nuccore accession to use for EVERY tool; leave empty for each tool''s own known plasmid (check the record before relying on it)'
         required: false
-        default: 'J01749.1'
+        default: ''
 
 permissions:
   contents: read
