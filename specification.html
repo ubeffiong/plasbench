@@ -453,8 +453,8 @@ ranking</strong>: 9 of its 10 references are provisional. It is exploratory, and
 </tr>
 <tr>
 <td><strong>OPBI-Complex</strong></td>
-<td>Repeats, many or large and small plasmids, shared regions</td>
-<td>Strata drawn from the above, plus curated additions</td>
+<td>Repeats, many or large and small plasmids, shared regions such as insertion sequences, high-copy plasmids, AMR-carrying plasmids</td>
+<td>Strata drawn from the above, plus curated additions. High copy needs a stated definition; the AMR stratum needs curated AMR truth</td>
 <td>Proposed</td>
 </tr>
 <tr>
@@ -585,7 +585,7 @@ ranking</strong>: 9 of its 10 references are provisional. It is exploratory, and
 <td><code>opbi-negative-controls</code></td>
 <td>Classification</td>
 <td align="right">136 / 136</td>
-<td>Plasmid-free controls</td>
+<td>Single-replicon controls; one deposited replicon does not prove a strain has no plasmid</td>
 </tr>
 </tbody>
 </table>
@@ -670,6 +670,9 @@ plasbench analysis archive-run create --results-dir results --data-dir data --sa
 </tbody>
 </table>
 <p>Rounds are spaced at least two years apart. A round is not called "blind" until the holdout, steward and access controls are real.</p>
+<p><strong>Between rounds (proposed):</strong> the public panels stay open, so a new tool or version can be submitted and scored under the same rules. Such results are listed
+apart from a round's results, with the date and versions, and are never merged into its ranking. Holdout data is never used between rounds. A change to a panel,
+metric or rule makes a new version, and results of different versions are not compared as one.</p>
 <div class="markdown-heading"><h3 id="76-portal-later-gated">7.6 Portal (later, gated)</h3><a id="user-content-76-portal-later-gated" class="anchor" aria-label="Permalink: 7.6 Portal (later, gated)" href="#76-portal-later-gated"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>Start with static, versioned web pages generated from repository files: dataset catalogue, submission guide, published listing. A hosted service is considered only after submission volume shows the need. Any service must keep the engine independent, keep local use fully supported, isolate workers and never run submitted code on upload. Technology is chosen then, not now.</p>
 <hr>
