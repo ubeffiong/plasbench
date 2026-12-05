@@ -48,7 +48,8 @@ After a release (not a pre-release):
 | Bioconda, BioContainers | Bioconda's bot opens a version-update pull request once the first recipe is merged; the image follows the merge | check that pull request; change the recipe there by hand if dependencies or entry points changed |
 | bio.tools | `.github/workflows/publish-platforms.yml` sends `docs/publishing/biotools.json` | set the secrets `BIOTOOLS_USERNAME` and `BIOTOOLS_PASSWORD` once; edit the file, not the website |
 | Galaxy Tool Shed | the same workflow, daily, once Bioconda has the new version | set the secret `TOOLSHED_API_KEY` once |
-| WorkflowHub | not automated | rebuild and upload the crate |
+| Zenodo cohort data | the Release workflow adds a version to the data record (`zenodo-upload.yml`) | keep the secret `ZENODO_TOKEN` |
+| WorkflowHub | the Release workflow adds a version, once the entry exists | register it once and set `WORKFLOWHUB_API_TOKEN` and `WORKFLOWHUB_WORKFLOW_ID` |
 
 Set a secret with `gh secret set NAME` (it prompts for the value). Without its secret a job does nothing and still passes, so read the job log after the first release.
 bio.tools is sent only when its listed version differs; after a text-only correction run `python3 python/publish_biotools.py --force` with the two variables set.
@@ -59,7 +60,9 @@ Copy `recipes/bioconda/` to `recipes/plasbench/` in your fork of `bioconda-recip
 It is `noarch: python`, and `build.sh` also installs the pipeline under `$PREFIX/share/plasbench` (`recipes/bioconda/build.sh`).
 
 ### WorkflowHub
-Run `python3 python/make_workflow_crate.py` to write `dist/plasbench-score.crate.zip` (a Workflow RO-Crate: the CWL workflow, its tools, a job file, test data, licence, README and
+Once: sign up at https://workflowhub.eu/signup, join or create a Team, and register the crate (built as below) on the website. Create an API token
+in your account, then run `gh secret set WORKFLOWHUB_API_TOKEN` and `gh variable set WORKFLOWHUB_WORKFLOW_ID --body <number in the entry's address>`.
+From then on each stable release adds a version. To build the crate by hand: run `python3 python/make_workflow_crate.py` to write `dist/plasbench-score.crate.zip` (a Workflow RO-Crate: the CWL workflow, its tools, a job file, test data, licence, README and
 `ro-crate-metadata.json` following the WorkflowHub profile; the crate is checked by `--check` and by the tests). Test it yourself with
 `cwltool workflows/cwl/plasbench-score.cwl workflows/cwl/plasbench-score.job.yml`. WorkflowHub's own registration form decides the project and team. Only the scoring steps are a
 workflow: the full pipeline downloads data and runs for hours, which a workflow registry is a poor home for.

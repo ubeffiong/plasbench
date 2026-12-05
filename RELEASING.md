@@ -55,9 +55,8 @@ purely a GitHub-side and Zenodo-side toggle.
 
 Separate from the software mirror above: `.github/workflows/zenodo-upload.yml`
 uploads a tarball of the released `cohorts/*.tsv` and `*.lock.json` files as
-its own citable Zenodo deposition (its own DOI, tagged `dataset` rather than
-`software`), on every published GitHub Release. This is opt-in and requires
-one repository secret:
+a new version of one Zenodo `dataset` record, for every stable release (the Release
+workflow calls it). This needs one repository secret:
 
 1. At [zenodo.org/account/settings/applications/tokens/new](https://zenodo.org/account/settings/applications/tokens/new),
    create a personal access token with the `deposit:write` and
@@ -65,11 +64,8 @@ one repository secret:
 2. In this repository's GitHub settings, add it as a secret named
    `ZENODO_TOKEN` (Settings → Secrets and variables → Actions → New
    repository secret).
-3. From then on, every published release triggers `zenodo-upload.yml`,
-   which creates a new deposition, uploads the cohort archive, sets its
-   metadata, and publishes it. If `ZENODO_TOKEN` is missing, the job fails
-   with a clear error rather than silently skipping — remove the workflow
-   file entirely if you don't want data archival on releases.
+3. To deposit a release by hand: `gh workflow run zenodo-upload.yml -f tag=v<version>`. A tag already deposited is
+   skipped; a missing `ZENODO_TOKEN` fails the job.
 
 This is unrelated to (and does not replace) the anonymous-contributor
 intake system some past design discussion considered — see

@@ -10,9 +10,23 @@ name: Zenodo data archival
 # themselves (see RELEASING.md). Never silently skipped -- if the secret is
 # absent, this job fails with a clear message.
 
+# Called by the Release workflow (a release made with the workflow's token starts no other workflow, which is why `on: release` stopped firing after v0.2.3),
+# or by hand: gh workflow run zenodo-upload.yml -f tag=v0.6.2
+# Each deposit is a new VERSION of one record, so the data has one concept DOI. A tag that is already deposited is skipped.
 on:
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+    secrets:
+      ZENODO_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Released tag to deposit, for example v0.6.2
+        required: true
 
 permissions:
   contents: read
@@ -24,71 +38,54 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.11'
       - name: Release gate on the released commit
-        run: python python/release_gate.py
-        env:
-          RELEASE_COMMIT: ${{ github.sha }}
+        run: RELEASE_COMMIT="$(git rev-parse HEAD)" python python/release_gate.py
   upload:
     needs: [gate]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-      - name: Require ZENODO_TOKEN
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - name: Deposit the released cohort data on Zenodo
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          # The existing data record that new versions are added to (its concept record).
+          CONCEPT: '24206633'
         run: |
-          if [ -z "${{ secrets.ZENODO_TOKEN }}" ]; then
-            echo "::error::ZENODO_TOKEN repository secret is not set. This job archives" \
-                 "cohort data to Zenodo and must not run silently without it. See" \
-                 "RELEASING.md for the one-time setup, or remove this workflow if you" \
-                 "do not want data archival on releases."
+          set -euo pipefail
+          if [ -z "$ZENODO_TOKEN" ]; then
+            echo "::error::ZENODO_TOKEN repository secret is not set, so the cohort data was not deposited (RELEASING.md)."
             exit 1
           fi
-
-      - name: Package released cohort data
-        run: |
-          mkdir -p dist_data
-          tar -czf "dist_data/plasbench-cohorts-${{ github.ref_name }}.tar.gz" \
-            cohorts/*.tsv cohorts/*.lock.json cohorts/README.md
-
-      - name: Create Zenodo deposition
-        id: create
-        run: |
-          response=$(curl -sf -X POST "https://zenodo.org/api/deposit/depositions" \
-            -H "Authorization: Bearer ${{ secrets.ZENODO_TOKEN }}" \
-            -H "Content-Type: application/json" -d '{}')
-          echo "$response" > deposition.json
-          deposition_id=$(python3 -c "import json; print(json.load(open('deposition.json'))['id'])")
-          bucket_url=$(python3 -c "import json; print(json.load(open('deposition.json'))['links']['bucket'])")
-          echo "deposition_id=$deposition_id" >> "$GITHUB_OUTPUT"
-          echo "bucket_url=$bucket_url" >> "$GITHUB_OUTPUT"
-
-      - name: Upload cohort archive
-        run: |
-          asset="dist_data/plasbench-cohorts-${{ github.ref_name }}.tar.gz"
-          curl -sf -X PUT "${{ steps.create.outputs.bucket_url }}/$(basename "$asset")" \
-            -H "Authorization: Bearer ${{ secrets.ZENODO_TOKEN }}" \
-            --upload-file "$asset"
-
-      - name: Set deposition metadata
-        run: |
-          curl -sf -X PUT "https://zenodo.org/api/deposit/depositions/${{ steps.create.outputs.deposition_id }}" \
-            -H "Authorization: Bearer ${{ secrets.ZENODO_TOKEN }}" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "metadata": {
-                "title": "PlasBench released cohort data: ${{ github.ref_name }}",
-                "upload_type": "dataset",
-                "description": "Public cohort metadata (sample sheets and NCBI verification locks) shipped with PlasBench release ${{ github.ref_name }}. See https://github.com/${{ github.repository }} for the benchmarking pipeline itself.",
-                "creators": [{"name": "Effiong, Ubokobong"}],
-                "license": "cc-by-4.0"
-              }
-            }'
-
-      - name: Publish deposition
-        run: |
-          curl -sf -X POST "https://zenodo.org/api/deposit/depositions/${{ steps.create.outputs.deposition_id }}/actions/publish" \
-            -H "Authorization: Bearer ${{ secrets.ZENODO_TOKEN }}"
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a stable release tag: $TAG"; exit 1; }
+          API=https://zenodo.org/api
+          TITLE="PlasBench released cohort data: $TAG"
+          auth=(-H "Authorization: Bearer $ZENODO_TOKEN")
+          curl -sSfL "$API/records/$CONCEPT" -o latest.json
+          if [ "$(jq -r .metadata.title latest.json)" = "$TITLE" ]; then
+            echo "$TITLE is already deposited: $(jq -r .doi latest.json)"
+            exit 0
+          fi
+          asset="plasbench-cohorts-$TAG.tar.gz"
+          tar -czf "$asset" cohorts/*.tsv cohorts/*.lock.json cohorts/README.md
+          draft_url="$(curl -sSf -X POST "${auth[@]}" "$API/deposit/depositions/$(jq -r .id latest.json)/actions/newversion" | jq -r .links.latest_draft)"
+          curl -sSf "${auth[@]}" "$draft_url" -o draft.json
+          id="$(jq -r .id draft.json)"
+          for file in $(jq -r '.files[].id' draft.json); do
+            curl -sSf -X DELETE "${auth[@]}" "$API/deposit/depositions/$id/files/$file"
+          done
+          curl -sSf -X PUT "${auth[@]}" "$(jq -r .links.bucket draft.json)/$asset" --upload-file "$asset" > /dev/null
+          jq -n --arg title "$TITLE" --arg tag "$TAG" --arg today "$(date -u +%F)" --arg repo "$GITHUB_REPOSITORY" '{metadata: {
+            title: $title, version: $tag, publication_date: $today, upload_type: "dataset",
+            description: ("Public cohort metadata (sample sheets and NCBI verification locks) shipped with PlasBench release " + $tag + ". See https://github.com/" + $repo + " for the benchmarking pipeline itself."),
+            creators: [{name: "Effiong, Ubokobong"}], license: "cc-by-4.0"}}' > metadata.json
+          curl -sSf -X PUT "${auth[@]}" -H "Content-Type: application/json" "$API/deposit/depositions/$id" -d @metadata.json > /dev/null
+          curl -sSf -X POST "${auth[@]}" "$API/deposit/depositions/$id/actions/publish" -o published.json
+          echo "deposited: $(jq -r .doi published.json)" | tee -a "$GITHUB_STEP_SUMMARY"
