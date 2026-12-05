@@ -195,7 +195,7 @@ The "OPBI-" names are **programme labels over versioned releases**, not new copi
 | **OPBI-Core** | Public comparison and regression | `public-v2`, `public-v3`, `public-v4`, publication cohorts, panels | Sheets exist; task-specific releases to be curated |
 | **OPBI-Controls** | False-positive behaviour | `negative-controls-v1` (136 isolates) | Exists; to be released as a panel |
 | **OPBI-Independent** | First fair comparison | `proposed-independent-v1`: 140 isolates, 82 BioProjects, long-read-only truth without polishing | Proposed, not run |
-| **OPBI-Complex** | Repeats, many or large and small plasmids, shared regions | Strata drawn from the above, plus curated additions | Proposed |
+| **OPBI-Complex** | Repeats, many or large and small plasmids, shared regions such as insertion sequences, high-copy plasmids, AMR-carrying plasmids | Strata drawn from the above, plus curated additions. High copy needs a stated definition; the AMR stratum needs curated AMR truth | Proposed |
 | **OPBI-Diversity** | Human, animal, food, environmental and under-represented settings | Contributed data with rights | Proposed |
 | **OPBI-Holdout** | Blind evaluation | Unpublished data held outside the repository | Not operational |
 
@@ -220,7 +220,7 @@ The "OPBI-" names are **programme labels over versioned releases**, not new copi
 | `opbi-independent-classification` | Classification | 140 / 140 | Truth independent of the reads; three species |
 | `opbi-independent-binning` | Binning | 140 / 140 | Same isolates |
 | `opbi-independent-reassembly` | Sequence reassembly | 140 / 140 | Same isolates |
-| `opbi-negative-controls` | Classification | 136 / 136 | Plasmid-free controls |
+| `opbi-negative-controls` | Classification | 136 / 136 | Single-replicon controls; one deposited replicon does not prove a strain has no plasmid |
 
 Row counts are not counts of eligible or independent samples. `plasbench cohorts info NAME` gives the evidence for each.
 </details>
@@ -301,6 +301,10 @@ A refused intake is recorded under a rejected folder without its content. Withdr
 | Reporting | Developers see their results first; may withdraw from named reporting; joint paper |
 
 Rounds are spaced at least two years apart. A round is not called "blind" until the holdout, steward and access controls are real.
+
+**Between rounds (proposed):** the public panels stay open, so a new tool or version can be submitted and scored under the same rules. Such results are listed
+apart from a round's results, with the date and versions, and are never merged into its ranking. Holdout data is never used between rounds. A change to a panel,
+metric or rule makes a new version, and results of different versions are not compared as one.
 
 ### 7.6 Portal (later, gated)
 
