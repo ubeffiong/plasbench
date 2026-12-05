@@ -1147,7 +1147,7 @@ def build_parser():
     install_parser = sub.add_parser("install-tools", help="Install, inspect, or verify registered bioinformatics tool profiles.")
     install_parser.add_argument("profile", nargs="?", default="core", help="list, plan, validate, locked, core, assembly, metagenomics, reconstruction, simulate, quast, multiqc, long-read, annotation, annotation-prokka, ppr-meta, plsmd, mobilome-map, gplas, gplas2, plassembler, hybracter, trycycler, genomad, plasme, plasgraph2, plasbin_flow, plasmidec, baseline, rfplasmid, plasmidhunter, plasmer, plascope, docker, all, or a conda package name. docker is the container engine: winget or Homebrew with --yes, else the exact steps, never sudo. Exit codes: 0 installed or nothing to do (docker: verified working), 20 a manual install is needed or steps were handed to you (nothing failed), 21 consent needed (add --yes), 2 unknown name or wrong option, 1 the install failed.")
     install_parser.add_argument("--env", default="plasbench", help="Conda/mamba environment name (default: plasbench).")
-    install_parser.add_argument("--yes", action="store_true", help="Use non-interactive mode for supported installer profiles; database setup remains explicit in 'plasbench check --yes'.")
+    install_parser.add_argument("--yes", action="store_true", help="Use non-interactive mode for supported installer profiles; the tool's database is then set up too (PLASBENCH_SKIP_TOOL_DB=1 skips it).")
     install_parser.add_argument("--dry-run", action="store_true", help="Say what the profile is (automatic, built in, or a manual install) and stop: no conda, no network, nothing installed.")
     install_parser.add_argument("--hello-world", action="store_true", help="docker profile only: after Docker answers, also run `docker run --rm hello-world` (pulls a small image; needs the internet; off by default).")
     install_parser.add_argument("--start", action="store_true", help="docker profile only: start Docker Desktop when it is installed but not running (Windows, WSL 2, macOS), then poll the engine. It never accepts the licence for you.")
@@ -2038,6 +2038,10 @@ def main(argv=None):
         if getattr(args, "wait", None) is not None:
             extra["PLASBENCH_DOCKER_WAIT"] = str(args.wait)
         code = run_in_runtime(runtime, command, ["bash"] + command[1:], root, extra or None, args.yes, "plasbench install-tools")
+        # Installing a tool sets up its database too (python/tool_databases.py); each download script skips what is already there.
+        if code == 0 and args.yes and not host_only:
+            db_command = [sys.executable, "python/tool_databases.py", "after-install", args.profile]
+            code = run_in_runtime(runtime, db_command, ["python3"] + db_command[1:], root, None, args.yes, "plasbench install-tools")
 
     elif args.command == "support-tools":
         code = run([sys.executable, "python/support_tools.py"] + list(args.rest), root)

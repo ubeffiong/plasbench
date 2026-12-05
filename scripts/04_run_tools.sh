@@ -1144,6 +1144,10 @@ run_user_tool() {
         user_tool_status_all "skipped" "truth is not independent of the long reads this tool would be given ($why)"
         return 0
     fi
+    if [[ -n "${SPEC[db_missing]:-}" ]]; then
+        for pair in ${IDS[@]+"${IDS[@]}"}; do db_preflight_fail "$SAMPLE" "${pair%%=*}" "${SPEC[db_missing]}" || true; done
+        return 0
+    fi
     if [[ -n "${SPEC[missing]:-}" ]]; then
         warn "$TOOL skipped for $SAMPLE: ${SPEC[missing]}"
         user_tool_status_all "skipped" "${SPEC[missing]}"; return 0

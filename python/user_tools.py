@@ -107,7 +107,7 @@ SCHEMA = {
     "install": {"method", "packages", "channels", "pip_packages", "python", "script", "env_name", "verify_command",
                 "url", "sha256", "kind", "ref", "submodules", "build_command", "max_download_mb", "download_timeout_seconds",
                 "path", "mode"},
-    "database": {"uses_reference_database", "database", "release_date", "path", "note"},
+    "database": {"uses_reference_database", "database", "release_date", "path", "note", "url", "sha256"},
     "run": {"mode", "command", "requires", "threads", "timeout_seconds", "dir", "pattern", "env"},
     "output": FORMAT_KEYS | {"format", "candidates"},
 }
@@ -512,6 +512,14 @@ class Manifest:
         uses_db = self.get("database", "uses_reference_database", "no")
         if uses_db not in ("yes", "no"):
             problems.append("[database] uses_reference_database must be yes or no")
+        db_url = self.get("database", "url")
+        if db_url:
+            import user_tool_source
+            problems.extend(f"[database] url: {text}" for text in user_tool_source.url_problems(db_url))
+            if not re.fullmatch(r"[0-9a-fA-F]{64}", self.get("database", "sha256")):
+                problems.append("[database] url needs sha256 (64 hexadecimal characters): a database is verified before it is used")
+            if not self.get("database", "path"):
+                problems.append("[database] url needs path: where the database is put")
         date = self.get("database", "release_date")
         if date and not re.match(r"^\d{4}-\d{2}-\d{2}$", date):
             problems.append("[database] release_date must be YYYY-MM-DD")
@@ -683,6 +691,14 @@ class Manifest:
                 "checksum": hashlib.sha256((self.checksum() + "|" + signature).encode()).hexdigest(),
                 "task_ids": " ".join(f"{i}={t}" for i, t in self.task_ids()),
                 "src": str(src) if src else "", "source": json.dumps(self.source_summary(), sort_keys=True)}
+        # A command that reads {db} cannot run without it: stage 4 records an infrastructure failure instead of starting the tool (never a score).
+        db = os.path.expandvars(os.path.expanduser(self.get("database", "path")))
+        spec["db_missing"] = ""
+        if mode != "import" and "db" in _placeholders(self.get("run", "command")) and db:
+            there = os.path.isfile(db) and os.path.getsize(db) > 0 or os.path.isdir(db) and bool(os.listdir(db))
+            prefix_files = os.path.isdir(os.path.dirname(db) or ".") and any(n.startswith(os.path.basename(db) + ".") for n in os.listdir(os.path.dirname(db) or "."))
+            if not there and not prefix_files:
+                spec["db_missing"] = db
         values = dict(inputs)
         values.update({"outdir": outdir, "threads": str(self.get("run", "threads") or threads), "sample": sample,
                        "tool_dir": str(self.folder), "db": os.path.expandvars(self.get("database", "path")),

@@ -89,6 +89,12 @@ If the tool searches a plasmid database, set `uses_reference_database = yes`, `d
 `release_date` (YYYY-MM-DD). PlasBench then flags truth plasmids that were public before the database was built,
 exactly as for the built-in tools. `path` is substituted for `{db}` in the command.
 
+**Download at install.** Add `url` (https) and `sha256`, with `path` saying where the database goes, and `plasbench install-tools NAME --yes` fetches it,
+verifies the checksum and unpacks `.tar.*`, `.zip` and `.gz` files. A mismatch installs nothing. A database already at `path` is not fetched again.
+`PLASBENCH_SKIP_TOOL_DB=1` skips the download. If your command uses `{db}` and the database is not there when a run starts, the tool is not started and is
+recorded as an infrastructure failure: rerun after installing it, and never scored.
+
+
 ### `[run]` – how it runs
 
 **`mode = command`**: PlasBench runs `command` once per sample, in an empty working folder, with these placeholders
