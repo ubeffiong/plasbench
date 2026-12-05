@@ -637,6 +637,7 @@ In the order they depend on each other. Titles are working titles; months are pr
 
 | # | Working title | Content | Needs first | Stage, month |
 |---|---|---|---|---|
+| 0 | *PlasBench: software for benchmarking plasmid reconstruction tools* (preprint, software note) | Design, dataset and submission contracts, safeguards; **no result from the registered isolates**; not peer reviewed as a preprint | Registration | WP0, proposed |
 | 1 | *PlasBench: an evidence-calibrated framework for benchmarking plasmid reconstruction tools* | Motivation, architecture, dataset standard, reference evidence, metrics, submission contract, safeguards, registered protocol; which conclusions the safeguards change (H1 to H7) | Registration; independent cohort; outside rebuild | WP0, M9-12 |
 | 2 | *Comparative evaluation of bacterial plasmid reconstruction methods across diverse genomic datasets* | First independent comparison: tools, reference quality, sequencing technologies, complexity, statistical robustness, and what could not be concluded | Paper 1; five or more tools; negative controls | WP3, M15 |
 | 3 | *Versioned benchmark datasets for bacterial plasmid reconstruction* (dataset descriptors) | Selection, provenance, truth evidence, independence, rights and limits of each governed release | Locked releases with curator, rights and two reviewers | WP1, M24 |

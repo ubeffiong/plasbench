@@ -613,3 +613,4 @@ test_amrfinder_gene_names.py	2.0
 test_tool_databases.py	3.0
 test_reuse_results.sh	30.0
 test_feature_wiring.py	2.0
+test_adoption_snapshot.py	2.0

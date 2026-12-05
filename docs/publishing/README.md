@@ -92,3 +92,8 @@ to 0.1.0; the repository showed 3 stars, 2 forks and 35 commits; the PyPI page c
 * The CWL workflow was run with `cwltool` in Docker on one synthetic isolate; its zero-failure result says the plumbing works, not that any tool is good.
 * The F1000Research guidelines and the Zenodo licence behaviour were checked from public pages and Zenodo's public vocabulary, not by a submission or a deposit.
 * Nothing was checked in a browser.
+
+## Adoption record
+
+Public usage figures are saved weekly to a private repository (`.github/workflows/adoption-snapshot.yml`). It needs the secret `ADOPTION_TOKEN`; without it
+the job fails. The figures show reach, not quality.
