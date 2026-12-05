@@ -67,6 +67,23 @@ assembly, graph and gold standard (not its ~64 Gbp of reads). It is chromosome-o
 
 **Start here:** [quick start](docs/QUICKSTART.md) · [what an external review found and what is fixed](docs/REVIEW_STATUS.md) · [architecture](docs/ARCHITECTURE.md) · [settings](docs/SETTINGS.md) · [tool compatibility](docs/COMPATIBILITY.md)
 
+## Where PlasBench is published
+
+| Place | What it gives you | Status on 6 December 2026 |
+|---|---|---|
+| [GitHub Releases](https://github.com/ubeffiong/plasbench/releases) | Source archive with checksum and component list; the primary download | Current release |
+| [Container image (GHCR)](https://github.com/ubeffiong/plasbench/pkgs/container/plasbench) | The same environment on any machine with Docker | Current release |
+| [Zenodo (software)](https://doi.org/10.5281/zenodo.22549345) | A permanent DOI to cite; each version has its own | Current release |
+| Zenodo (cohort data) | A DOI for the benchmark cohort files | Current release |
+| [bio.tools](https://bio.tools/plasbench) | A searchable, standard description | Current release |
+| [WorkflowHub](https://workflowhub.eu/workflows/2418) | The scoring workflow as a citable package | Current release |
+| Bioconda | One-command installation | Not yet available: [awaiting review](https://github.com/bioconda/bioconda-recipes/pull/72811) |
+| BioContainers | Containers built from the Bioconda package, for Nextflow, Snakemake and HPC | Follows Bioconda |
+| Galaxy Tool Shed | Align, score and aggregate steps in a web interface | Lists an earlier version; the tools need the Bioconda package |
+| OSF Registries | Time-stamped preregistration of the study protocol (not a software download) | **Not yet registered** |
+
+Being listed is not evidence of use, quality or endorsement by these services.
+
 ## Research question and what is established
 
 > **How much of the apparent difference between plasmid tools survives independent truth, accounting for failed runs,
