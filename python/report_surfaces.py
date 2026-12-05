@@ -278,7 +278,7 @@ def _file_entries():
         S("benchmark.input_consistency.tsv", ag, "Run tables that disagree", "run_consistency.py", "leaderboard", "partly", "Empty when the tables agree; otherwise a banner above the ranking and this list.", expected=True),
         S("assembly_status.tsv", ag, "How each assembly ended", "03_assemble.sh", "health", "partly", "Failures are counted in the health summary."),
         S("resource_profile.tsv", ag, "Resources each isolate needed (learned)", "03_assemble.sh / resource_adapt.py", "health", "partly", "Memory and threads used, the memory a tool said it needed, attempts and assembly mode; also listed in the run metadata."),
-        S("isolate_accounting.tsv", ag, "Which isolates got through the run, and where one stopped", "06_aggregate.sh", "health", "yes", "Dropped isolates are listed in the report."),
+        S("isolate_accounting.tsv", ag, "Which isolates got through the run, and where one stopped", "06_aggregate.sh", "health", "shown", "Dropped isolates are listed in the report."),
         S("download_status.tsv", ag, "How each download ended", "01_download.sh", "health", "partly", "Failures are counted in the health summary."),
         S("quast_diagnostics.tsv", ag, "QUAST diagnostics, merged", "run_quast_diagnostics.py", "quast-diagnostics", "shown", "Table."),
         S("disk_usage.tsv", ag, "Disk held at each stage boundary", "disk_usage_record.py", "method", "partly", "Recorded while the stages ran; the decision summary reads it for the disk each tool keeps."),

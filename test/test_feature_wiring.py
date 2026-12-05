@@ -20,6 +20,7 @@ aggregate, report, run_all = text("scripts/06_aggregate.sh"), text("python/build
 check("the accounting is written before the report is built", aggregate.index("isolate_accounting.py") < aggregate.index("build_html_report.py\" "))
 check("the report reads it and names dropped isolates", "isolate_accounting.tsv" in report and "{accounting_html}" in report)
 check("the end of a run writes it and marks the run", "isolate_accounting.py" in run_all and ".completed_with_warnings" in run_all)
+check("a new run removes the previous accounting before it starts", 'rm -f "$RESULTS_DIR/isolate_accounting.tsv"' in run_all.split("for s in", 1)[0])
 check("the report's input registry lists it", "isolate_accounting.tsv" in text("python/report_surfaces.py") and "isolate_accounting.tsv" in text("config/report_inputs.tsv"))
 ui = text("plasbench/data/ui.html")
 check("the window says a warnings run may have dropped an isolate", "isolate_accounting.tsv" in ui and "some tool runs failed." not in ui)

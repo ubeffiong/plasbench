@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (152 files)
+## Per run (results folder top level) (153 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -123,6 +123,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.input_fingerprint.json` | aggregate_results.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `leaderboard` |
 | `benchmark.input_consistency.tsv` | run_consistency.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `leaderboard` |
 | `assembly_status.tsv` | 03_assemble.sh | 3 assembly | reads (and the assembler or QC tool) | re-run stage 3 (scripts/03_assemble.sh) from the reads | none | enriches | `health` |
+| `isolate_accounting.tsv` | 06_aggregate.sh | 6 aggregation | the status tables of the run | re-run stage 6 (scripts/06_aggregate.sh) | none | enriches | `health` |
 | `resource_profile.tsv` | 03_assemble.sh / resource_adapt.py | 3 assembly | the memory, threads and attempts of each tool run (AUTO_RESOURCES) | re-run stage 3 (scripts/03_assemble.sh); optional | none | enriches | `health` |
 | `download_status.tsv` | 01_download.sh | 1 download | network access (ENA/NCBI) and the sample sheet | re-download with stage 1 (scripts/01_download.sh) | none | enriches | `health` |
 | `quast_diagnostics.tsv` | run_quast_diagnostics.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `quast-diagnostics` |

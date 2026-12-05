@@ -70,6 +70,8 @@ if [[ "${AUTO_PARALLEL:-1}" == "1" && "${PLASBENCH_SAMPLES_EXPLICIT:-0}" != "1" 
 fi
 _pb_sentinel_start          # keeps the computer awake while this run is active (KEEP_AWAKE=0 turns that off) and records any time it was asleep
 rm -f "$RESULTS_DIR/.completed_with_warnings"
+# An earlier run's isolate accounting must not stay behind: a run that stops early would otherwise look as if every isolate got through.
+rm -f "$RESULTS_DIR/isolate_accounting.tsv"
 if [[ -s "$RUN_MARK" ]]; then
     warn "$(interrupted_run_message "$RUN_MARK" "$LOG_DIR")"
 fi

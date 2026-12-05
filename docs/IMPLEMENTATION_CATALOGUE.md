@@ -882,7 +882,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | `benchmark.{track}.leaderboard.tsv` | aggregate_results.py | leaderboard | shown | Per-track leaderboard: One table per track. |
 | `disk_usage.tsv` | disk_usage_record.py | method | partly | Disk held at each stage boundary: Recorded while the stages ran; the decision summary reads it for the disk each tool keeps. |
 | `download_status.tsv` | 01_download.sh | health | partly | How each download ended: Failures are counted in the health summary. |
-| `isolate_accounting.tsv` | 06_aggregate.sh | health | yes | Which isolates got through the run, and where one stopped: Dropped isolates are listed in the report. |
+| `isolate_accounting.tsv` | 06_aggregate.sh | health | shown | Which isolates got through the run, and where one stopped: Dropped isolates are listed in the report. |
 | `multiqc/multiqc_data/{any}` | run_multiqc.py | learn-readqc | partly | MultiQC data folder: MultiQC's own parsed data, kept beside its report and listed in the Artifact explorer. |
 | `multiqc/multiqc_report.html` | run_multiqc.py | learn-readqc | shown | MultiQC report (optional companion): Linked from the QC panel as the Full MultiQC report (never embedded); written only when multiqc is installed and MULTIQC_REPORT is not off. |
 | `multiqc/multiqc_run.json` | run_multiqc.py | learn-readqc | shown | MultiQC step status: Whether the optional MultiQC step ran, its version and any failure; the QC panel's MultiQC note reads it. |
