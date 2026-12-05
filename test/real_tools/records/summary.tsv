@@ -1,0 +1,4 @@
+tool	version	database	tool_exit	adapter_exit	seconds	plasmid_share	expected_min_share	problems	status	plasmid_recovered	expected_min_recovered
+mob_recon	mob_recon 3.1.9	MOB-suite database (checksum-gated download)	0	0	11	1.0000	0.9000		pass	1.0000	0.9000
+platon	platon 1.8	/home/runner/work/plasbench/plasbench/platon_db/db	0	0	25	1.0000	0.9000		pass	1.0000	0.9000
+plasmidspades	SPAdes genome assembler v4.3.0 [plasmidSPAdes mode]	none required	0	0	433	4.2743	1.0000		pass	1.0000	0.0500

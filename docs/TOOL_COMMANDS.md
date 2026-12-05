@@ -42,9 +42,9 @@ Switch a default tool off the same way (`--set RUN_PLATON=0`). most tools also h
 
 | Tool | On by default | Task / track | Evidence | Install route | Database |
 |---|---|---|---|---|---|
-| `mob_recon` | yes | binning_reconstruction / short_read | adapter_tested | conda (plasbench) | automated |
-| `platon` | yes | classification / short_read | adapter_tested | conda (plasbench) | automated |
-| `plasmidspades` | yes | sequence_reassembly / short_read | adapter_tested | conda (plasbench) | none |
+| `mob_recon` | yes | binning_reconstruction / short_read | real_binary_checked | conda (plasbench) | automated |
+| `platon` | yes | classification / short_read | real_binary_checked | conda (plasbench) | automated |
+| `plasmidspades` | yes | sequence_reassembly / short_read | real_binary_checked | conda (plasbench) | none |
 | `gplas2_mob` | no | binning_reconstruction / short_read | adapter_tested | isolated_source (gplas2) | none |
 | `gplas2_external` | no | binning_reconstruction / short_read | adapter_tested | isolated_source (gplas2) | none |
 | `flye_mob_recon` | no | binning_reconstruction / long_read | adapter_tested | conda (plasbench) | automated |
@@ -75,7 +75,7 @@ Groups contigs into MOB plasmid reconstructions.
 | | |
 |---|---|
 | Task / track | binning_reconstruction / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `reconstruction`, conda, environment `plasbench` |
 | Database | automated; MOB-suite database v3.1.8 (Zenodo 10.5281/zenodo.10304948) |
 | Switch | `RUN_MOB_RECON` (default 1); flag `--mob-recon on\|off` |
@@ -117,7 +117,7 @@ Classifies individual assembly contigs.
 | | |
 |---|---|
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `reconstruction`, conda, environment `plasbench` |
 | Database | automated; Platon database v1.5.0 (Zenodo 10.5281/zenodo.4066768) |
 | Switch | `RUN_PLATON` (default 1); flag `--platon on\|off` |
@@ -161,7 +161,7 @@ Reassembles plasmid-enriched contigs; contigs are not bins.
 | | |
 |---|---|
 | Task / track | sequence_reassembly / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `assembly`, conda, environment `plasbench` |
 | Database | none; none (de novo assembly, coverage-based) |
 | Switch | `RUN_PLASMIDSPADES` (default 1); flag `--plasmidspades on\|off` |

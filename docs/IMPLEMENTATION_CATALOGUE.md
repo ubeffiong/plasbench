@@ -353,9 +353,9 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 | Tool | Method class | Track | Evaluation task | Validation status |
 |---|---|---|---|---|
-| `mob_recon` | binning | short_read | binning_reconstruction | adapter_tested |
-| `platon` | classification | short_read | classification | adapter_tested |
-| `plasmidspades` | reassembly | short_read | sequence_reassembly | adapter_tested |
+| `mob_recon` | binning | short_read | binning_reconstruction | real_binary_checked |
+| `platon` | classification | short_read | classification | real_binary_checked |
+| `plasmidspades` | reassembly | short_read | sequence_reassembly | real_binary_checked |
 | `gplas2_mob` | binning | short_read | binning_reconstruction | adapter_tested |
 | `gplas2_external` | binning | short_read | binning_reconstruction | adapter_tested |
 | `flye_mob_recon` | binning | long_read | binning_reconstruction | adapter_tested |

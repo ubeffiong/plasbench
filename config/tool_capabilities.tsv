@@ -1,7 +1,7 @@
 tool	method_class	binning_capable	primary_input	description	analysis_track	requires_independent_long_read_truth	validation_status	validation_evidence	evaluation_task	output_unit
-mob_recon	binning	yes	assembly	Groups contigs into MOB plasmid reconstructions.	short_read	no	adapter_tested	test/test_real_tool_checks.py	binning_reconstruction	plasmid_bins
-platon	classification	no	assembly	Classifies individual assembly contigs.	short_read	no	adapter_tested	test/test_real_tool_checks.py	classification	contig_labels
-plasmidspades	reassembly	yes	paired_reads	Reassembles plasmid-enriched contigs; contigs are not bins.	short_read	no	adapter_tested	test/test_real_tool_checks.py	sequence_reassembly	enriched_contigs
+mob_recon	binning	yes	assembly	Groups contigs into MOB plasmid reconstructions.	short_read	no	real_binary_checked	test/real_tools/records/mob_recon.json	binning_reconstruction	plasmid_bins
+platon	classification	no	assembly	Classifies individual assembly contigs.	short_read	no	real_binary_checked	test/real_tools/records/platon.json	classification	contig_labels
+plasmidspades	reassembly	yes	paired_reads	Reassembles plasmid-enriched contigs; contigs are not bins.	short_read	no	real_binary_checked	test/real_tools/records/plasmidspades.json	sequence_reassembly	enriched_contigs
 gplas2_mob	binning	yes	assembly_graph	Graph binning seeded from validated MOB membership.	short_read	no	adapter_tested	test/test_gplas_adapter.sh	binning_reconstruction	plasmid_bins
 gplas2_external	binning	yes	assembly_graph	Graph binning with externally validated classifier labels.	short_read	no	adapter_tested	test/test_gplas_adapter.sh	binning_reconstruction	plasmid_bins
 flye_mob_recon	binning	yes	long_reads	Flye long-read assembly followed by MOB-Recon plasmid bins.	long_read	yes	adapter_tested	test/test_real_tool_checks.py	binning_reconstruction	plasmid_bins
