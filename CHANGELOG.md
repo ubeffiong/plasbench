@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed
+
+- Hypothesis H2 is reported as not assessable, not as "not supported", when every reference already qualifies for the headline and there is therefore no
+  filter to remove. No score or rank changes; no earlier committed result is affected.
+
 ## [0.6.2] - 2026-12-04
 No release candidate: scoring (SCORING_VERSION 2.0) is unchanged and nothing has been registered yet. **The rule for naming a leader is stricter** (below):
 no score, rank or interval changes, but a run whose leader is not separated on the strict score no longer names one.
