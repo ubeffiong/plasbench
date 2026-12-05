@@ -188,7 +188,7 @@ ABOUT = {
         "independence": "Mostly not independent: most references used the benchmark's reads (counts below).",
         "use_for": ["a large descriptive evaluation across many species"],
         "not_for": ["confirmatory claims of the registered study", "an independent-truth ranking beyond the few isolates that qualify"],
-        "limits": ["No verification lock of its own", "Most isolation sources are unclassified", "The expert leading the evaluation is an author of two benchmarked tools and had seen results of an earlier selection"],
+        "limits": ["No verification lock of its own", "Most isolation sources are unclassified", "The expert leading the evaluation is an author of two benchmarked tools"],
         "docs": ["docs/EVALUATION_STUDY_COHORT.md"]},
     "proposed-independent-v1.sources": {
         "title": "Isolation sources for the proposed independent cohort", "kind": "supporting table",

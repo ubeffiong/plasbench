@@ -6,7 +6,7 @@
 
 [Full specification](README.md) · [Software](https://github.com/ubeffiong/plasbench)
 
-We are building a fair, open test of tools that find and reconstruct bacterial plasmids. **It is early.** The software works; no result yet supports saying one tool beats another. Joining now means shaping how that is decided.
+We are building a fair, open test of tools that find and reconstruct bacterial plasmids. **It is early.** The software works; no result yet supports saying one tool beats another. A first small run on real data exists ([cohort 1](https://github.com/ubeffiong/plasbench/blob/main/results_real_cohort1/README.md): 10 isolates, exploratory, not a ranking). Joining now means shaping how that is decided.
 
 ## Who can take part
 

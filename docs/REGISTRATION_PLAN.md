@@ -42,13 +42,25 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 
 ## What had been seen before registration
 
-* Cohort 1 (10 isolates, PlasBench 0.2.3) was examined: its results are exploratory.
-* An external, expert-led evaluation of about 2,000 isolates is running. **Whether any of its results had been seen is not yet confirmed.** It is not
-  confirmatory for anything chosen after its data were seen.
-* No result of the registered cohort or negative controls had been produced.
+* Cohort 1 (10 isolates, PlasBench 0.2.3, run by the IHVN Bioinformatics Team on 14 November 2026; [results](../results_real_cohort1/README.md)) was examined,
+  including before the 4 December decision on repeats and filtered sequence: its results are exploratory. None of its isolates or their studies is in the
+  registered cohort or the negative controls.
+* An external, expert-led evaluation of about 2,000 isolates was started on an earlier selection of `public-v4` and **cancelled** so that the registered isolates
+  could first be separated from it. No results from it were seen (as reported by the project lead on 5 December 2026). It will run on `evaluation-study-v1`, which holds none of
+  the registered isolates, and its results will be provided when complete. It is not confirmatory.
+* Other small real-data runs on four `public-v4` isolates (MOB-recon, Platon, plasmidSPAdes, baseline) were seen: [tables](seen_before_registration/README.md).
+  None is registered; one shares a BioProject with registered isolates and negative controls.
+* No result of the registered cohort or negative controls had been produced. Four negative-control isolates had been downloaded and pre-processed on
+  21 November 2026; no tool was run on them.
 * Before registration, a **trial run** of four isolates ([`registration/trial-isolates.tsv`](registration/trial-isolates.tsv), picked from `public-v4` by a fixed
   hash) checks the setup and measures time and disk. They are in neither sheet nor their BioProjects, and their truth is short-read-first, so they could
   never enter the headline. Their scores are not part of any registered analysis.
+
+## What cannot be assessed, and missing data
+
+* H2 (restricting to independent, headline-tier references) is **not assessable** on the registered cohort: every one of its references already qualifies
+  (confirmed with the statistician, 5 December 2026). The software reports it as not assessable.
+* An isolate whose public data cannot be obtained after repeated attempts is reported with the reason, left out for all tools and not replaced.
 
 ## Limits
 

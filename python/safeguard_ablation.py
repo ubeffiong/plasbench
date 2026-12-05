@@ -129,7 +129,11 @@ def ablate(run):
             everything = [g for g in run_inputs.groups(run, run.rows) if g[:2] == (track, task)]
             if everything:
                 _, _, all_rows, all_failed, all_plasmid = everything[0]
-                results["without_reference_filter"] = evaluate(run, all_rows, all_failed, all_plasmid, metric)
+                if {r["sample"] for r in all_rows} <= {r["sample"] for r in rows} and set().union(*all_failed.values()) <= set().union(*failed.values()):
+                    # Every reference already qualifies, so there is no filter to remove: identical sides would read as "no effect" when nothing was compared.
+                    reasons["without_reference_filter"] = "not_assessable_every_reference_already_qualifies"
+                else:
+                    results["without_reference_filter"] = evaluate(run, all_rows, all_failed, all_plasmid, metric)
         else:
             reasons["without_reference_filter"] = "not_assessable_primary_analysis_unavailable"
         full = results[FULL]

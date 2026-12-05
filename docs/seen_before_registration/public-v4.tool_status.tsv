@@ -1,0 +1,11 @@
+sample	tool	status	reason	runtime_seconds	peak_rss_kb
+escherichia_coli_samn50713113	mob_recon	completed		135	1518052
+escherichia_coli_samn50713113	platon	completed		392	4071832
+escherichia_coli_samn50713113	plasmidspades	completed		5320	2026680
+escherichia_coli_samn50713113	baseline_coverage	completed	trivial baseline	1	
+escherichia_coli_samn50713113	baseline_reference	skipped	plasmid reference set not built (build_plasmid_reference_set.py)		
+klebsiella_pneumoniae_samn53300893	mob_recon	completed		339	1908328
+klebsiella_pneumoniae_samn53300893	platon	completed		1241	5280408
+klebsiella_pneumoniae_samn53300893	plasmidspades	completed		4881	2741716
+klebsiella_pneumoniae_samn53300893	baseline_coverage	completed	trivial baseline	1	
+klebsiella_pneumoniae_samn53300893	baseline_reference	skipped	plasmid reference set not built (build_plasmid_reference_set.py)		

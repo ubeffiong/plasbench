@@ -3,6 +3,10 @@
 `SCORING_VERSION` (`python/plasbench_common.py`, written to `run_manifest.json`) versions the scoring rules separately from
 the software. Results are comparable only within one major version.
 
+## 5 December 2026: how H2 is judged when nothing can be filtered
+
+No number in `scores.tsv` and no rank changes. When every reference already qualifies, H2 is now `not_assessable` (it read `not_supported`).
+
 ## Metagenomic track in 0.6.1 (3 December 2026); `SCORING_VERSION` stays 2.0
 
 `SCORING_VERSION` versions the isolate rules, which did not change. The separate, experimental metagenomic scorer did:

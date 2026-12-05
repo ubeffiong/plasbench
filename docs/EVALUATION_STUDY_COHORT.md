@@ -52,8 +52,8 @@ independent rule of the registered study. A headline restricted to independent t
 
 ## Interests and what had been seen
 
-The evaluation is external and expert-led. The expert, Julian Paganini, is first author of PlasmidEC and gplas2, two tools PlasBench benchmarks, and had seen
-results of the earlier selection before registration. External to the project is not the same as independent of the tools. The IHVN Bioinformatics Team makes its own assessment of those
+The evaluation is external and expert-led. The expert, Julian Paganini, is first author of PlasmidEC and gplas2, two tools PlasBench benchmarks. The run on the earlier
+selection was cancelled to separate the registered isolates, and no results from it were seen (as reported by the project lead on 5 December 2026). External to the project is not the same as independent of the tools. The IHVN Bioinformatics Team makes its own assessment of those
 two tools ([decision record](decisions/2026-12-04-repeat-scoring.md)).
 
 ## How to run it
