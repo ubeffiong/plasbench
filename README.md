@@ -3171,6 +3171,7 @@ plasbench run --cohort public-v2
 | `pub-teixeira2025-selfbuild` | 232 | no | Teixeira et al. isolates without a deposited assembly: PlasBench builds the truth from the reads; sensitivity analysis only |
 | `pub-connor2025` | 487 | no | *Klebsiella pneumoniae* complex (Connor et al. 2025 preprint): one study, truth polished with the reads; descriptive comparison only |
 | `publication-v1` | 168 | yes | The four publication cohorts together, each isolate once; never pool the studies into one leaderboard |
+| `evaluation-study-v1` | 2000 | no | The external Evaluation Study, not run on this sheet: recent public-v4 isolates, none of them registered; mostly not independent truth ([about](docs/EVALUATION_STUDY_COHORT.md)) |
 | `proposed-independent-v1` | 140 | no | Proposed, not yet run: public-v4 isolates with independent long-read-only truth from species with enough studies; the first real comparison |
 
 The metagenomic sheets (`metagenomics-physical-mock-v1`, `metagenomics-real-v1` and its accession list, three schema examples) belong to the metagenomics track, and `accepted_accessions` is the accession ledger, not a cohort: it cannot be run. Supporting table: `proposed-independent-v1.sources`.

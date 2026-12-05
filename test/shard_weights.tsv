@@ -605,3 +605,4 @@ test_metagenomic_validation.py	20
 test_submission_offer.py	5.0
 test_opbi_leaderboard.py	15.0
 test_verify_platforms.py	1.0
+test_evaluation_study_cohort.py	3.0

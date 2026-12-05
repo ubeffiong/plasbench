@@ -178,6 +178,18 @@ ABOUT = {
         "not_for": ["other genera: no other species reaches the 20-study threshold", "claims before it has been run and confirmed"],
         "limits": ["Nothing has been downloaded or scored", "Salmonella sits exactly at the 20-study minimum", "Most isolation sources are unclassified in the sheet (see the .sources.tsv)", "Older isolates are more likely to be in tool databases"],
         "docs": ["docs/PROPOSED_INDEPENDENT_COHORT.md"]},
+    "evaluation-study-v1": {
+        "title": "Evaluation Study (not part of the registered comparison)", "kind": "proposed cohort (isolates, short reads)",
+        "why": "For the external, expert-led evaluation on a large set that holds none of the registered isolates.",
+        "where_from": "public-v4; the contributed genome pool behind it was curated for the expert-led evaluation and added to PlasBench by the project lead.",
+        "how": "python/propose_evaluation_study.py: registered and trial isolates removed; reads first seen in 2025 or 2026, then 2024 isolates with assemblies released from July 2024, up to the planned size in balance order. Nothing was chosen by how any tool performs.",
+        "decided": "Rule set by the project owner on 2026-12-05; not run on this sheet.",
+        "grade": "Truth grade B: public assemblies, not re-verified.",
+        "independence": "Mostly not independent: most references used the benchmark's reads (counts below).",
+        "use_for": ["a large descriptive evaluation across many species"],
+        "not_for": ["confirmatory claims of the registered study", "an independent-truth ranking beyond the few isolates that qualify"],
+        "limits": ["No verification lock of its own", "Most isolation sources are unclassified", "The expert leading the evaluation is an author of two benchmarked tools and had seen results of an earlier selection"],
+        "docs": ["docs/EVALUATION_STUDY_COHORT.md"]},
     "proposed-independent-v1.sources": {
         "title": "Isolation sources for the proposed independent cohort", "kind": "supporting table",
         "why": "Classifies the isolation source of the proposed cohort's isolates from their NCBI BioSample records.",
