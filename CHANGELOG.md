@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed
+
+- The WorkflowHub upload is its own workflow (`workflowhub-upload.yml`), called by the Release workflow and runnable by hand for any tag. It now prints WorkflowHub's answer instead of discarding it, so a refusal (the 0.6.3 upload returned HTTP 500) names its reason.
+
 ## [0.6.3] - 2026-12-06
 
 ### Added -- AMR truth curation (feature freeze exception of 5 December 2026)

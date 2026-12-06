@@ -1,0 +1,51 @@
+name: WorkflowHub upload
+
+# Sends the CWL crate of one release to the WorkflowHub entry as a new version. Called by the Release workflow, and runnable by hand for a tag that already
+# exists (Actions > WorkflowHub upload > Run workflow), for example to retry after WorkflowHub refused a release.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Released tag to send
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Released tag to send, for example v0.6.3
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Send the crate to WorkflowHub
+        env:
+          TOKEN: ${{ secrets.WORKFLOWHUB_API_TOKEN }}
+          WORKFLOW_ID: ${{ vars.WORKFLOWHUB_WORKFLOW_ID }}
+        run: |
+          python python/make_workflow_crate.py
+          if [ -z "$TOKEN" ] || [ -z "$WORKFLOW_ID" ]; then
+            echo "::warning::WorkflowHub was NOT updated: set the secret WORKFLOWHUB_API_TOKEN and the variable WORKFLOWHUB_WORKFLOW_ID"
+            exit 0
+          fi
+          # Keep WorkflowHub's answer: a bare "HTTP 500" says nothing, its body usually names the reason (for example a version that is not frozen).
+          code=$(curl -sS -o wfh_response.txt -w '%{http_code}' -X POST -H "Authorization: Token $TOKEN" -H "Accept: application/json" \
+            -F ro_crate=@dist/plasbench-score.crate.zip "https://workflowhub.eu/workflows/$WORKFLOW_ID/create_version" || true)
+          echo "WorkflowHub answered HTTP $code"
+          head -c 3000 wfh_response.txt || true
+          echo
+          case "$code" in
+            2??) echo "WorkflowHub accepted the crate." ;;
+            *) echo "::error::WorkflowHub refused the crate (HTTP $code); see the answer above. Upload dist/plasbench-score.crate.zip by hand on workflowhub.eu."; exit 1 ;;
+          esac

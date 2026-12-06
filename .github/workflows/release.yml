@@ -164,25 +164,12 @@ jobs:
   workflowhub:
     needs: publish
     if: ${{ !contains(github.ref_name, '-') }}
-    runs-on: ubuntu-latest
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
-        with:
-          python-version: '3.11'
-      - name: Send the crate to WorkflowHub
-        env:
-          TOKEN: ${{ secrets.WORKFLOWHUB_API_TOKEN }}
-          WORKFLOW_ID: ${{ vars.WORKFLOWHUB_WORKFLOW_ID }}
-        run: |
-          python python/make_workflow_crate.py
-          if [ -z "$TOKEN" ] || [ -z "$WORKFLOW_ID" ]; then
-            echo "::warning::WorkflowHub was NOT updated: set the secret WORKFLOWHUB_API_TOKEN and the variable WORKFLOWHUB_WORKFLOW_ID"
-            exit 0
-          fi
-          curl -sSf -X POST -H "Authorization: Token $TOKEN" -F ro_crate=@dist/plasbench-score.crate.zip "https://workflowhub.eu/workflows/$WORKFLOW_ID/create_version" -o /dev/null
+    uses: ./.github/workflows/workflowhub-upload.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
 
   # Did every platform receive the release? Runs even when one of the publishing jobs failed.
   verify-platforms:
