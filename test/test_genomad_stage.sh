@@ -21,10 +21,11 @@ echo "genomad $*" >> "$GENOMAD_CALLS_LOG"
 sub="$1"; shift
 [[ "$sub" == "end-to-end" ]] || { echo "unexpected subcommand: $sub" >&2; exit 1; }
 # Parse: genomad end-to-end --threads N <contigs> <out_dir> <db_dir>
-threads="" contigs="" out="" db=""
+threads="" splits="" contigs="" out="" db=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --threads) threads="$2"; shift 2 ;;
+        --splits) splits="$2"; shift 2 ;;
         *) if [[ -z "$contigs" ]]; then contigs="$1"; elif [[ -z "$out" ]]; then out="$1"; else db="$1"; fi; shift ;;
     esac
 done
@@ -52,6 +53,7 @@ printf 'sample_id\tassembly_accession\tsra_run\ns1\tGCF_1\tSRR1\n' > "$TMP/sheet
 
 : > "$TMP/genomad_calls.log"
 run_stage env RUN_GENOMAD=1 || { echo "FAIL: stage should succeed" >&2; cat "$TMP/stage.log" >&2; exit 1; }
+grep -qE -- "--splits [0-9]+ " "$TMP/genomad_calls.log" || { echo "FAIL: expected genomad end-to-end to be called with --splits" >&2; cat "$TMP/genomad_calls.log" >&2; exit 1; }
 grep -q -- "--threads" "$TMP/genomad_calls.log" || { echo "FAIL: expected genomad end-to-end to be called with --threads" >&2; cat "$TMP/genomad_calls.log" >&2; exit 1; }
 [[ "$(status_field 3)" == "completed" ]] || { echo "FAIL: expected completed, got: $(status_field 3)" >&2; cat "$TMP/results/tool_status.tsv" >&2; exit 1; }
 [[ -s "$TMP/results/s1/pred_genomad.plasmid.fasta" ]] || { echo "FAIL: expected a prediction file" >&2; exit 1; }
