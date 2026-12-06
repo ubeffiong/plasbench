@@ -3,6 +3,7 @@
 
 import csv
 import os
+import shlex
 import sys
 import tempfile
 from pathlib import Path
@@ -155,6 +156,13 @@ def main():
         check("the command is one line with every value shell-quoted",
               "\n" not in spec["command"] and "'" in spec["command"] and "graph with space.gfa'" in spec["command"]
               and spec["command"].endswith("-t 4"), spec["command"])
+        here = os.getcwd()
+        os.chdir(data)                                       # a relative database path is taken from where PlasBench runs, but the command runs elsewhere: {db} must be absolute
+        tool.sections["database"]["path"] = "graph with space.gfa"
+        spec = tool.run_spec("s1", inputs, str(base / "out"), "4")
+        check("a relative database path reaches the command as an absolute path", f"--db {shlex.quote(str(data / 'graph with space.gfa'))}" in spec["command"], spec["command"])
+        os.chdir(here)
+        tool.sections["database"]["path"] = "$MYDB"
         check("the output path is under {outdir}", spec["output"].replace("\\", "/").endswith("out/result/bins.tsv"), spec["output"])
         plan = tool.install_plan()
         check("conda install plan: env, create with packages, verify",

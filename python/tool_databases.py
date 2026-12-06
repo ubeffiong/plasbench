@@ -71,7 +71,7 @@ def user_tool(tool, fetch=None, log=print, free=free_gb):
     url, wanted = tool.get("database", "url"), tool.get("database", "sha256").lower()
     if not url:
         return True
-    target = Path(os.path.expandvars(os.path.expanduser(tool.get("database", "path"))))
+    target = Path(os.path.abspath(os.path.expandvars(os.path.expanduser(tool.get("database", "path")))))
     if target.is_file() and target.stat().st_size or target.is_dir() and any(target.iterdir()):
         log(f"[plasbench] {tool.name}: its database is already at {target}")
         return True
@@ -120,7 +120,7 @@ def hint(profile, tools=None, log=print):
     tool = tools.get(profile)
     if tool is None or not tool.get("database", "url"):
         return
-    target = Path(os.path.expandvars(os.path.expanduser(tool.get("database", "path"))))
+    target = Path(os.path.abspath(os.path.expandvars(os.path.expanduser(tool.get("database", "path")))))
     if not (target.is_file() and target.stat().st_size or target.is_dir() and any(target.iterdir())):
         log(f"[plasbench] {profile}: its database was NOT downloaded (it would go to {target}). Download it with: plasbench install-tools {profile} --yes")
 
