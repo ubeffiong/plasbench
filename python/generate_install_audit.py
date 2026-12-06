@@ -25,7 +25,7 @@ CONDA_FACTS = {
     "hybracter": ("conda: hybracter (bioconda, unpinned)", "https://bioconda.github.io/recipes/hybracter/README.html", "about 2 GB", "5-20 min (not measured)"),
     "trycycler": ("conda, own env: trycycler flye medaka (bioconda, unpinned)", "https://bioconda.github.io/recipes/trycycler/README.html", "several GB (PyTorch)", "10-30 min (not measured)"),
     "genomad": ("conda: genomad (bioconda, unpinned)", "https://bioconda.github.io/recipes/genomad/README.html", "about 1 GB", "5-15 min (not measured)"),
-    "rfplasmid": ("conda: rfplasmid, setuptools<81 (bioconda)", "https://bioconda.github.io/recipes/rfplasmid/README.html", "several GB (CheckM)", "10-30 min (not measured)"),
+    "rfplasmid": ("conda, own env: rfplasmid, pandas<2, setuptools<81 (bioconda)", "https://bioconda.github.io/recipes/rfplasmid/README.html", "several GB (CheckM)", "10-30 min (not measured)"),
     "plasmidhunter": ("conda own env python 3.10 + pip plasmidhunter==1.4", "https://pypi.org/project/plasmidhunter/1.4/", "about 1 GB", "5-15 min (not measured)"),
     "plasmer": ("conda own env python 3.10: plasmer (channel iskoldt)", "https://anaconda.org/iskoldt/plasmer", "about 1 GB", "5-15 min (not measured)"),
     "plascope": ("conda own env python 3.6: plascope=1.3.1", "https://bioconda.github.io/recipes/plascope/README.html", "about 1 GB", "5-15 min (not measured)"),

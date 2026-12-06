@@ -87,6 +87,13 @@ def fetch_checkm(executable, opener=urllib.request.urlopen, sha256=CHECKM_SHA256
         return True
     store = os.path.join(os.environ.get("PLASBENCH_DB_DIR") or os.path.join(os.path.expanduser("~"), ".plasbench", "databases"), "checkm")
     os.makedirs(store, exist_ok=True)
+    if os.path.isfile(os.path.join(store, CHECKM_MARKER_FILE)):          # downloaded earlier (for another environment): only point CheckM at it
+        with open(config, encoding="utf-8") as handle:
+            settings = json.load(handle)
+        settings["dataRoot"] = store
+        with open(config, "w", encoding="utf-8") as handle:
+            json.dump(settings, handle)
+        return True
     archive = os.path.join(store, "checkm_data.tar.gz.part")
     digest = hashlib.sha256()
     with opener(urllib.request.Request(CHECKM_URL, headers={"User-Agent": "plasbench-install"}), timeout=120) as reply, open(archive, "wb") as out:
@@ -126,7 +133,9 @@ def fetch(tool, executable, run=subprocess.run, opener=urllib.request.urlopen, m
     if tool == "rfplasmid" and not missing(tool, executable) == path and checkm_root(executable):
         return fetch_checkm(executable) and missing(tool, executable) is None      # the model is there, only CheckM's data is not
     if tool == "rfplasmid":
-        run([real_executable(executable), "--initialize"], check=False, stdin=subprocess.DEVNULL)      # exits 1 even when it worked: the file decides
+        real = real_executable(executable)
+        environment = {**os.environ, "PATH": os.path.dirname(real) + os.pathsep + os.environ.get("PATH", "")}     # its own blast, diamond, ... first
+        run([real, "--initialize"], check=False, stdin=subprocess.DEVNULL, env=environment)      # exits 1 even when it worked: the file decides
         if database_file(tool, executable) and not os.path.isfile(database_file(tool, executable)):
             return False
         return fetch_checkm(executable) and missing(tool, executable) is None

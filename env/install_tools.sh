@@ -442,25 +442,15 @@ case "$PROFILE" in
     ;;
  genomad) PKGS=(genomad);;
  rfplasmid)
-    # rfplasmid is a real bioconda package (unlike plasme/plasgraph2 below),
-    # and it pulls in CheckM and Jellyfish as transitive dependencies -- so
-    # the package install itself is a normal one-liner. CheckM, however,
-    # always needs its own ~1.4GB reference data directory configured once
-    # after install, regardless of how it was installed -- this is a CheckM
-    # prerequisite, not a PlasBench-managed database, so there is no
-    # env/download_rfplasmid_db.sh here.
-    # CheckM imports pkg_resources, which setuptools 81 removed: without the
-    # pin every `checkm` (and so every RFPlasmid run) dies at import.
-    PKGS=(rfplasmid "setuptools<81")
-    cat >&2 <<'EOF'
-NOTE: rfplasmid also requires CheckM's own reference data to be set up once
-      (a one-time step independent of this install, per CheckM's own docs):
-          checkm data setRoot /path/to/checkm_data
-      (downloading/extracting that data first if you have not already; see
-      https://github.com/Ecogenomics/CheckM/wiki for the current download
-      link). RFPlasmid will fail with a clear CheckM error if this is not
-      done. See INSTALL.md for the full walkthrough.
-EOF
+    # rfplasmid is a real bioconda package that pulls in CheckM and Jellyfish. RFPlasmid 0.0.18 calls pandas' str.split(sep, 1), which pandas 2 no longer
+    # accepts ("TypeError: StringMethods.split() takes from 1 to 2 positional arguments"; found on a real run), so it gets its own environment with pandas below 2,
+    # exposed through a wrapper like MOB-suite. CheckM imports pkg_resources, which setuptools 81 removed, hence "setuptools<81". CheckM's reference data
+    # (288 MB) and RFPlasmid's model are fetched by python/bundled_database.py after the install.
+    install_isolated rfplasmid RFPlasmid "rfplasmid" "" "rfplasmid --help" \
+        -c conda-forge -c bioconda -- rfplasmid "pandas<2" "setuptools<81"
+    status=$?
+    [[ $status -eq 0 ]] && fetch_bundled_database rfplasmid
+    exit $?
     ;;
  plascope)
     # plascope is a real bioconda package -- the species-specific Centrifuge

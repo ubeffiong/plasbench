@@ -27,6 +27,7 @@ case "\$1" in
     mk() { printf '#!/bin/sh\necho "%s from \$0 PATH=\$PATH"\n' "\$1" > "\$prefix/bin/\$1"; chmod +x "\$prefix/bin/\$1"; }
     case "\$args" in
       *plascope*) mk plaScope.sh; mk centrifuge ;;
+      *rfplasmid*) mk rfplasmid ;;
       *plasmer*) mk Plasmer ;;
       *trycycler*) mk trycycler; mk medaka; mk medaka_consensus; mk flye ;;
     esac
@@ -45,7 +46,7 @@ run() { PATH="$TMP/bin:/usr/bin:/bin" CONDA_PREFIX="" bash "$ROOT/env/install_to
 # The main environment's own flye (long-read profile) must survive the trycycler profile.
 printf '#!/bin/sh\necho main-env flye\n' > "$MAIN/bin/flye"; chmod +x "$MAIN/bin/flye"
 
-run plascope; run plasmer; run plasmidhunter; run trycycler
+run plascope; run plasmer; run plasmidhunter; run trycycler; run rfplasmid
 
 if grep -E "conda install .*(plascope|plasmer|plasmidhunter|diamond|trycycler|medaka)" "$TMP/conda.log"; then
     echo "FAIL: a tool was installed into the main environment" >&2; exit 1; fi
@@ -57,6 +58,8 @@ grep -q "conda create -y -p $BASE/envs/plasbench-plasmidhunter .*python=3.10 dia
     || { echo "FAIL: PlasmidHunter env not created with python 3.10" >&2; cat "$TMP/conda.log" >&2; exit 1; }
 grep -q "^pip install plasmidhunter==1.4" "$TMP/conda.log" \
     || { echo "FAIL: plasmidhunter not pip-installed (pinned) into its own env" >&2; cat "$TMP/conda.log" >&2; exit 1; }
+grep -q "conda create -y -p $BASE/envs/plasbench-rfplasmid .*rfplasmid pandas<2" "$TMP/conda.log" \
+    || { echo "FAIL: RFPlasmid env not created with pandas below 2" >&2; cat "$TMP/conda.log" >&2; exit 1; }
 grep -q -- "-c defaults" "$TMP/conda.log" && { echo "FAIL: the commercial defaults channel is used" >&2; exit 1; }
 echo "each tool gets its own environment with a compatible python; none touch the main env -> PASS"
 
@@ -65,7 +68,7 @@ grep -q "conda create -y -p $BASE/envs/plasbench-trycycler .*trycycler flye meda
 [[ "$("$MAIN/bin/flye")" == "main-env flye" ]] || { echo "FAIL: the trycycler profile replaced the main env's flye" >&2; exit 1; }
 echo "trycycler profile: own environment, main env's flye left alone -> PASS"
 
-for pair in plaScope.sh:plascope centrifuge:plascope Plasmer:plasmer plasmidhunter:plasmidhunter trycycler:trycycler medaka:trycycler medaka_consensus:trycycler; do
+for pair in plaScope.sh:plascope centrifuge:plascope Plasmer:plasmer plasmidhunter:plasmidhunter rfplasmid:rfplasmid trycycler:trycycler medaka:trycycler medaka_consensus:trycycler; do
     cmd="${pair%%:*}"; env="${pair##*:}"
     [[ -x "$MAIN/bin/$cmd" ]] || { echo "FAIL: no $cmd wrapper in the main env" >&2; exit 1; }
     out="$("$MAIN/bin/$cmd")"
@@ -76,7 +79,7 @@ done
 echo "wrappers in the main env run each tool from its own environment -> PASS"
 
 : > "$TMP/conda.log"
-run plascope; run plasmer; run plasmidhunter; run trycycler
+run plascope; run plasmer; run plasmidhunter; run trycycler; run rfplasmid
 if grep -q "create\|^pip" "$TMP/conda.log"; then echo "FAIL: a working isolated env was rebuilt" >&2; cat "$TMP/conda.log" >&2; exit 1; fi
 echo "re-running the profiles keeps working environments (no rebuild) -> PASS"
 echo "ALL ISOLATED TOOL ENVIRONMENT TESTS PASSED"
