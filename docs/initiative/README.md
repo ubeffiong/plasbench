@@ -660,6 +660,8 @@ cannot shape the registered analysis or be read as confirming it. Months are pro
 
 Titles are claims to be earned. "Evidence-calibrated" and "predictive" are not yet demonstrated properties, and paper 6 would not give clinical or treatment advice. If the evidence does not support a title, the title changes.
 
+**No separate protocol paper is planned.** Row R is a time-stamped preregistration, not an article. A *Registered Report* is a possible alternative to it: the protocol is peer reviewed and accepted by a journal before the data are seen, and the results paper is then published whatever they show. Nature Methods, for one, describes a Registered Report as a comprehensive comparison of established methods, which fits the registered study (rows R and 1) but not the software and framework description (row 0). It is a decision for the scientific lead, with the IHVN Bioinformatics Team, **before** the registered run starts and before registering on OSF, because it cannot be added afterwards and journal review would move the run's start. Until it is decided, the plan stays as above. A journal that accepts the format for a plasmid-tool comparison has not been confirmed.
+
 ### 16.5 Where PlasBench is published
 
 | Place | What it gives you | Status on 6 December 2026 |
