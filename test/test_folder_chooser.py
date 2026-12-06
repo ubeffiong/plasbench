@@ -61,6 +61,9 @@ def main():
     check("macOS lists /Volumes when it exists", isinstance(chooser.pc_places(platform="mac"), list))
     places = chooser.quick_places(ROOT, ROOT / "studies", tmp)
     check("quick places: Home, the PlasBench folder and the shared data folder when it exists", {"Home", "PlasBench folder", "Shared data folder"} <= {p["name"] for p in places}, places)
+    from unittest import mock
+    with mock.patch.object(Path, "is_dir", side_effect=PermissionError(13, "Permission denied")):         # a Windows profile this account may not read (Python 3.11 raises)
+        check("an unreadable folder is not a folder here, not a crash", chooser._is_dir(tmp) is False and chooser.quick_places(ROOT, ROOT / "studies", tmp) == [])
     root_view = webui.browse("", False, webui.Project(ROOT))
     check("browse('') is the root view with places, pc, help and entries", set(root_view) >= {"places", "pc", "help", "entries", "wsl"} and root_view["path"] == "" and root_view["parent"] is None)
     check("the mount help names the exact command and is never run", "sudo mkdir -p /mnt/e && sudo mount -t drvfs E: /mnt/e" in chooser.mount_help("e") and "never runs it" in chooser.mount_help("e"))
