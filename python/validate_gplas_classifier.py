@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+import re
 from pathlib import Path
 
 
@@ -44,6 +45,9 @@ def main():
         seen = set()
         for number, row in enumerate(rows, 2):
             name = row["Contig_name"]
+            match = re.match(r"S(.+?)_DP:f:", name)        # gplas 1.1 names its extracted nodes S<segment>_DP:f:<depth>_KC:i:<kmers>
+            if match and name not in graph_nodes:
+                name = match.group(1)
             if name in seen: raise ValueError(f"classifier row {number}: duplicate Contig_name {name!r}")
             seen.add(name)
             if name not in graph_nodes: raise ValueError(f"classifier row {number}: node {name!r} is not an eligible graph segment")

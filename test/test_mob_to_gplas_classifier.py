@@ -36,6 +36,26 @@ def main():
                                   "--out", out, "--provenance", provenance, "--min-contig-length", "4"],
                                  text=True, capture_output=True)
         assert invalid.returncode != 0 and "do not match graph nodes" in invalid.stderr
+        # gplas 1.1 wants the classifier file in the names `gplas -c extract` gave (S<segment>_DP:f:..._KC:i:...), and its own list of eligible nodes.
+        extracted = os.path.join(directory, "extracted.fasta")
+        open(extracted, "w").write(">Scontig_a_DP:f:10.5_KC:i:40
+AAAA
+>Scontig_b_DP:f:2_KC:i:9
+CCCCC
+")
+        open(os.path.join(mob, "plasmid_1.fasta"), "w").write(">contig_a
+AAAA
+")
+        subprocess.run([sys.executable, SCRIPT, "--graph", graph, "--mob-output", mob, "--gplas-nodes", extracted,
+                        "--out", out, "--provenance", provenance, "--min-contig-length", "4"], check=True)
+        rows = list(csv.DictReader(open(out), delimiter="	"))
+        assert [(row["Contig_name"], row["Prediction"], row["Contig_length"]) for row in rows] == [
+            ("Scontig_a_DP:f:10.5_KC:i:40", "Plasmid", "4"), ("Scontig_b_DP:f:2_KC:i:9", "Chromosome", "5")]
+        checker = os.path.join(ROOT, "python", "validate_gplas_classifier.py")
+        assert subprocess.run([sys.executable, checker, "--graph", graph, "--classifier", out, "--min-contig-length", "4"], capture_output=True).returncode == 0, "the validator must accept gplas's node names"
+        open(os.path.join(mob, "plasmid_1.fasta"), "w").write(">not_a_graph_node
+AAAA
+")
         # The graph's segments, named as gplas2 names them, are what MOB-recon must be given (SPAdes contigs have other names).
         nodes = os.path.join(directory, "nodes.fasta")
         converter = os.path.join(ROOT, "python", "gfa_nodes_to_fasta.py")
@@ -45,6 +65,7 @@ def main():
         assert empty.returncode != 0 and "no segment" in empty.stderr
     stage4 = open(os.path.join(ROOT, "scripts", "04_run_tools.sh"), encoding="utf-8").read()
     gplas = stage4[stage4.index("run_gplas2_mob()"):stage4.index("# Trivial baselines")]
+    assert '-c extract' in gplas and '-c predict -P' in gplas and '--gplas-nodes' in gplas, "gplas 1.1 needs extract first and -c predict"
     assert "gfa_nodes_to_fasta.py" in gplas and '--mob-output "$MOB_NODES_OUT"' in gplas and '--mob-output "$MOB_OUT"' not in gplas, "gplas2 must be seeded from segments"
     plasmidec = stage4[stage4.index("run_plasmidec()"):stage4.index("run_plasgraph2()")]
     call = plasmidec[plasmidec.index("profile_exec $PLASMIDEC_CMD"):plasmidec.index("adapt_plasmidec.sh")]
