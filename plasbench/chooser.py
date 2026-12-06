@@ -23,6 +23,14 @@ BAD_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
 
 
+
+def _is_dir(path):
+    """Path.is_dir(), but a folder this account may not read (a Windows profile seen from WSL) is simply not a folder here: Python 3.11 raises PermissionError instead."""
+    try:
+        return Path(path).is_dir()
+    except OSError:
+        return False
+
 def in_wsl() -> bool:
     try:
         return "microsoft" in Path("/proc/sys/kernel/osrelease").read_text(encoding="utf-8").lower()
@@ -165,7 +173,7 @@ def wsl_drives(mounts_text: str | None = None, mnt_dir: str = "/mnt", free=_free
             found[mount] = parts[2]
     try:
         for child in Path(mnt_dir).iterdir():
-            if len(child.name) == 1 and child.name.isalpha() and child.is_dir():
+            if len(child.name) == 1 and child.name.isalpha() and _is_dir(child):
                 found.setdefault(str(child), "folder")
     except OSError:
         pass
@@ -225,16 +233,16 @@ def pc_places(platform: str | None = None, wsl: bool | None = None, env=None, mo
         return [{"name": f"{d}:", "path": f"{d}:\\", "dir": True, "free": free(f"{d}:\\"), "kind": "drive"} for d in string.ascii_uppercase if Path(f"{d}:\\").exists()]
     if platform == "mac":
         base = Path("/Volumes")
-        return [{"name": c.name, "path": str(c), "dir": True, "free": free(str(c)), "kind": "drive"} for c in sorted(base.iterdir()) if c.is_dir()] if base.is_dir() else []
+        return [{"name": c.name, "path": str(c), "dir": True, "free": free(str(c)), "kind": "drive"} for c in sorted(base.iterdir()) if _is_dir(c)] if _is_dir(base) else []
     if wsl:
         return wsl_drives(mounts_text, mnt_dir, free)
     user = env.get("USER") or env.get("LOGNAME") or ""
     out = []
     for base in (mnt_dir, f"/media/{user}" if user else "", f"/run/media/{user}" if user else ""):
-        if base and Path(base).is_dir():
+        if base and _is_dir(Path(base)):
             try:
                 for c in sorted(Path(base).iterdir()):
-                    if c.is_dir() and not c.name.startswith("."):
+                    if _is_dir(c) and not c.name.startswith("."):
                         out.append({"name": c.name, "path": str(c), "dir": True, "free": free(str(c)), "kind": "drive"})
             except OSError:
                 continue
@@ -245,7 +253,7 @@ def windows_home(users_dir: str = "/mnt/c/Users", env=None) -> str:
     """WSL: the Windows user's profile folder as Ubuntu sees it (/mnt/c/Users/<name>): the folder named like $USER / $LOGNAME, else the only real profile there."""
     env = os.environ if env is None else env
     try:
-        names = [c.name for c in Path(users_dir).iterdir() if c.is_dir() and c.name.lower() not in ("public", "default", "default user", "all users", "defaultuser0") and (c / "Desktop").exists()]
+        names = [c.name for c in Path(users_dir).iterdir() if _is_dir(c) and c.name.lower() not in ("public", "default", "default user", "all users", "defaultuser0") and (c / "Desktop").exists()]
     except OSError:
         return ""
     for key in ("USER", "LOGNAME", "USERNAME"):
@@ -267,11 +275,11 @@ def quick_places(root, workspace, data_dir=None, wsl: bool = False, users_dir: s
             if wh:
                 out.append({"name": f"Windows {n}", "path": str(Path(wh) / n), "dir": True, "kind": "place"})
     out += [{"name": "Workspace (studies)", "path": str(workspace), "dir": True, "kind": "place"}, {"name": "PlasBench folder", "path": str(root), "dir": True, "kind": "place"}]
-    if data_dir and Path(data_dir).is_dir():
+    if data_dir and _is_dir(Path(data_dir)):
         out.append({"name": "Shared data folder", "path": str(data_dir), "dir": True, "kind": "place"})
     seen, res = set(), []
     for p in out:
-        if Path(p["path"]).is_dir() and p["path"] not in seen:
+        if _is_dir(Path(p["path"])) and p["path"] not in seen:
             seen.add(p["path"])
             res.append(p)
     return res
@@ -295,7 +303,7 @@ def make_folder(parent: str, name: str) -> str:
     """Create `name` directly inside the existing folder `parent` (never several levels, never outside it)."""
     name = clean_folder_name(name)
     base = Path(parent)
-    if not base.is_dir():
+    if not _is_dir(base):
         raise FileNotFoundError(f"{parent} is not a folder")
     target = base / name
     if target.exists():
