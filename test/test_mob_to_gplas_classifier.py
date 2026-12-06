@@ -38,24 +38,15 @@ def main():
         assert invalid.returncode != 0 and "do not match graph nodes" in invalid.stderr
         # gplas 1.1 wants the classifier file in the names `gplas -c extract` gave (S<segment>_DP:f:..._KC:i:...), and its own list of eligible nodes.
         extracted = os.path.join(directory, "extracted.fasta")
-        open(extracted, "w").write(">Scontig_a_DP:f:10.5_KC:i:40
-AAAA
->Scontig_b_DP:f:2_KC:i:9
-CCCCC
-")
-        open(os.path.join(mob, "plasmid_1.fasta"), "w").write(">contig_a
-AAAA
-")
+        open(extracted, "w").write(">Scontig_a_DP:f:10.5_KC:i:40\nAAAA\n>Scontig_b_DP:f:2_KC:i:9\nCCCCC\n")
+        open(os.path.join(mob, "plasmid_1.fasta"), "w").write(">contig_a\nAAAA\n")
         subprocess.run([sys.executable, SCRIPT, "--graph", graph, "--mob-output", mob, "--gplas-nodes", extracted,
                         "--out", out, "--provenance", provenance, "--min-contig-length", "4"], check=True)
-        rows = list(csv.DictReader(open(out), delimiter="	"))
+        rows = list(csv.DictReader(open(out), delimiter="\t"))
         assert [(row["Contig_name"], row["Prediction"], row["Contig_length"]) for row in rows] == [
             ("Scontig_a_DP:f:10.5_KC:i:40", "Plasmid", "4"), ("Scontig_b_DP:f:2_KC:i:9", "Chromosome", "5")]
         checker = os.path.join(ROOT, "python", "validate_gplas_classifier.py")
         assert subprocess.run([sys.executable, checker, "--graph", graph, "--classifier", out, "--min-contig-length", "4"], capture_output=True).returncode == 0, "the validator must accept gplas's node names"
-        open(os.path.join(mob, "plasmid_1.fasta"), "w").write(">not_a_graph_node
-AAAA
-")
         # The graph's segments, named as gplas2 names them, are what MOB-recon must be given (SPAdes contigs have other names).
         nodes = os.path.join(directory, "nodes.fasta")
         converter = os.path.join(ROOT, "python", "gfa_nodes_to_fasta.py")
