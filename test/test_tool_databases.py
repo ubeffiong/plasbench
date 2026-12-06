@@ -58,6 +58,18 @@ with tempfile.TemporaryDirectory() as tmp:
 
     plain = b"DATABASE"
     tool = Tool(url="https://example.org/db.bin", sha256=hashlib.sha256(plain).hexdigest(), path=str(t / "one" / "db.bin"))
+    said = []
+    td.hint("mytool", tools={"mytool": tool}, log=said.append)
+    check("an install without --yes says the database was not downloaded and how to get it", len(said) == 1 and "NOT downloaded" in said[0] and "install-tools mytool --yes" in said[0], said)
+    (t / "one").mkdir()
+    (t / "one" / "db.bin").write_bytes(plain)
+    said.clear()
+    td.hint("mytool", tools={"mytool": tool}, log=said.append)
+    check("nothing is said once the database is there", said == [])
+    (t / "one" / "db.bin").unlink()
+    (t / "one").rmdir()
+    td.hint("mytool", tools={"mytool": Tool()}, log=said.append)
+    check("nothing is said for a tool without a download", said == [])
     check("a verified file is installed", td.user_tool(tool, fetch=served(plain), log=quiet, free=lambda p: 100) and (t / "one" / "db.bin").read_bytes() == plain)
     check("a database already there is not fetched again", td.user_tool(tool, fetch=lambda *a: (_ for _ in ()).throw(AssertionError()), log=quiet, free=lambda p: 100))
     bad = Tool(url="https://example.org/db.bin", sha256="0" * 64, path=str(t / "two" / "db.bin"))

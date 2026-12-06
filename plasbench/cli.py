@@ -2042,6 +2042,8 @@ def main(argv=None):
         if code == 0 and args.yes and not host_only:
             db_command = [sys.executable, "python/tool_databases.py", "after-install", args.profile]
             code = run_in_runtime(runtime, db_command, ["python3"] + db_command[1:], root, None, args.yes, "plasbench install-tools")
+        elif code == 0 and not args.yes and not host_only:
+            run([sys.executable, "python/tool_databases.py", "hint", args.profile], root)       # a tool you added may still have a database to download
 
     elif args.command == "support-tools":
         code = run([sys.executable, "python/support_tools.py"] + list(args.rest), root)

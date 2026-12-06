@@ -112,6 +112,19 @@ def user_tool(tool, fetch=None, log=print, free=free_gb):
             download.unlink()
 
 
+def hint(profile, tools=None, log=print):
+    """After an install without --yes: say so when a tool you added still has a database to download."""
+    if tools is None:
+        import user_tools
+        tools = user_tools.discover()
+    tool = tools.get(profile)
+    if tool is None or not tool.get("database", "url"):
+        return
+    target = Path(os.path.expandvars(os.path.expanduser(tool.get("database", "path"))))
+    if not (target.is_file() and target.stat().st_size or target.is_dir() and any(target.iterdir())):
+        log(f"[plasbench] {profile}: its database was NOT downloaded (it would go to {target}). Download it with: plasbench install-tools {profile} --yes")
+
+
 def after_install(profile, dry_run=False, tools=None, run=subprocess.run, log=print, user_only=False):
     if os.environ.get("PLASBENCH_SKIP_TOOL_DB") == "1":
         log("[plasbench] PLASBENCH_SKIP_TOOL_DB=1: databases were not set up")
@@ -134,11 +147,14 @@ def after_install(profile, dry_run=False, tools=None, run=subprocess.run, log=pr
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["after-install"])
+    parser.add_argument("command", choices=["after-install", "hint"])
     parser.add_argument("profile")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--user-only", action="store_true", help="only a tool you added (plasbench check --yes sets up the built-in databases itself)")
     args = parser.parse_args(argv)
+    if args.command == "hint":
+        hint(args.profile)
+        return 0
     return after_install(args.profile, args.dry_run, user_only=args.user_only)
 
 

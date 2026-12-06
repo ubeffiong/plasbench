@@ -91,7 +91,7 @@ exactly as for the built-in tools. `path` is substituted for `{db}` in the comma
 
 **Download at install.** Add `url` (https) and `sha256`, with `path` saying where the database goes, and `plasbench install-tools NAME --yes` fetches it,
 verifies the checksum and unpacks `.tar.*`, `.zip` and `.gz` files. A mismatch installs nothing. A database already at `path` is not fetched again.
-`PLASBENCH_SKIP_TOOL_DB=1` skips the download. If your command uses `{db}` and the database is not there when a run starts, the tool is not started and is
+`PLASBENCH_SKIP_TOOL_DB=1` skips the download. Without `--yes` nothing is downloaded and the install says so. Give `path` as an absolute path (or one starting with `~` or `$HOME`): a relative one is taken from the folder you run PlasBench in. If your command uses `{db}` and the database is not there when a run starts, the tool is not started and is
 recorded as an infrastructure failure: rerun after installing it, and never scored.
 
 

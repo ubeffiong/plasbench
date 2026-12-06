@@ -23,6 +23,7 @@ history is lost, only the numbering is cleaner. See
 - **geNomad** ran out of memory in its MMseqs2 search on an 8 GB computer. `--splits` is now chosen from the memory available (`GENOMAD_SPLITS`, default `auto`); same hits.
 - **RFPlasmid** needs CheckM's reference data. `install-tools rfplasmid --yes` now downloads it (288 MB, checksum verified); without it RFPlasmid is not started and the
   isolate is an infrastructure failure, not a zero.
+- `install-tools NAME` for a tool you added now says when its database was not downloaded (without `--yes` nothing is) and how to get it; `docs/ADDING_TOOLS.md` says a relative database `path` is taken from the folder you run PlasBench in. Before, the install said "Installed" and the first run failed with "database not found".
 - `gplas2_external` without `GPLAS2_EXTERNAL_PREDICTIONS_DIR` now says so, instead of naming the file `/<sample>.tsv`.
 
 ### Fixed -- plASgraph2 predictions were silently empty
