@@ -13,6 +13,8 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-06
+
 ### Added -- AMR truth curation (feature freeze exception of 5 December 2026)
 
 - `plasbench amr-truth draft|compare|promote|check`: AMRFinderPlus, abricate NCBI and an optional local PGAP GFF compared locus by locus into a review table;
