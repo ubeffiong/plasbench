@@ -205,11 +205,10 @@ if [[ "${RUN_PLASME:-0}" -eq 1 ]]; then
 fi
 if [[ "${RUN_RFPLASMID:-0}" -eq 1 ]]; then
     check_tool rfplasmid rfplasmid
-    # CheckM's reference data is a real prerequisite (bundled as a transitive
-    # bioconda dependency, but its ~1.4GB data directory is always a separate,
-    # one-time `checkm data setRoot` step regardless of install method) --
-    # not something this project can verify from a config var, so it is
-    # documented (env/install_tools.sh, INSTALL.md) rather than checked here.
+    # CheckM's reference data (288 MB, a transitive dependency of RFPlasmid) is
+    # downloaded by `install-tools rfplasmid --yes` (python/bundled_database.py);
+    # stage 4 asks the same module whether it is there before RFPlasmid starts,
+    # so a missing copy is reported there as an infrastructure failure.
 fi
 if [[ "${RUN_PLASMIDHUNTER:-0}" -eq 1 ]]; then
     check_tool plasmidhunter plasmidhunter

@@ -536,10 +536,10 @@ export PLASGRAPH2_CPU_ONLY="${PLASGRAPH2_CPU_ONLY:-1}"
 # share), so it is also PR-curve/PR-AUC scored alongside its own hard call --
 # see adapters/SCORES.md. Bioconda package (env/install_tools.sh's rfplasmid
 # case), but bundles CheckM as a transitive dependency, and CheckM always
-# needs its own ~1.4GB reference data directory set up once regardless of how
-# it was installed (`checkm data setRoot`, see CheckM's own docs) -- a real
-# prerequisite beyond the bioconda install itself, not a PlasBench-specific
-# database this project downloads for you.
+# needs its own reference data directory (288 MB): `install-tools rfplasmid
+# --yes` downloads it, checks its checksum and points CheckM at it
+# (python/bundled_database.py). Without it RFPlasmid is not started (a
+# missing database is an infrastructure failure, never a score of zero).
 export RUN_RFPLASMID="${RUN_RFPLASMID:-0}"
 export RFPLASMID_THREADS="${RFPLASMID_THREADS:-$THREADS}"
 # auto (default): the model is chosen per isolate from its organism (python/rfplasmid_species.py). A model name applies to every isolate.
@@ -1198,3 +1198,5 @@ export STAGE_REPAIR="${STAGE_REPAIR:-1}"
 export REUSE_ACROSS_VERSIONS="${REUSE_ACROSS_VERSIONS:-1}"
 # Another results folder to take matching finished results from (off). Do not set it for a registered or confirmatory run: nothing run beforehand may be reused.
 export REUSE_FROM="${REUSE_FROM:-}"
+# geNomad: how many parts its database search is split into, to fit in memory (same hits, more time). auto (default) chooses from the memory available when it starts.
+export GENOMAD_SPLITS="${GENOMAD_SPLITS:-auto}"

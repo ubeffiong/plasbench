@@ -36,6 +36,28 @@ def main():
                                   "--out", out, "--provenance", provenance, "--min-contig-length", "4"],
                                  text=True, capture_output=True)
         assert invalid.returncode != 0 and "do not match graph nodes" in invalid.stderr
+        # The graph's segments, named as gplas2 names them, are what MOB-recon must be given (SPAdes contigs have other names).
+        nodes = os.path.join(directory, "nodes.fasta")
+        converter = os.path.join(ROOT, "python", "gfa_nodes_to_fasta.py")
+        subprocess.run([sys.executable, converter, "--graph", graph, "--min-length", "4", "--out", nodes], check=True)
+        assert open(nodes).read() == ">contig_a\nAAAA\n>contig_b\nCCCCC\n"
+        empty = subprocess.run([sys.executable, converter, "--graph", graph, "--min-length", "50", "--out", nodes], text=True, capture_output=True)
+        assert empty.returncode != 0 and "no segment" in empty.stderr
+    stage4 = open(os.path.join(ROOT, "scripts", "04_run_tools.sh"), encoding="utf-8").read()
+    gplas = stage4[stage4.index("run_gplas2_mob()"):stage4.index("# Trivial baselines")]
+    assert "gfa_nodes_to_fasta.py" in gplas and '--mob-output "$MOB_NODES_OUT"' in gplas and '--mob-output "$MOB_OUT"' not in gplas, "gplas2 must be seeded from segments"
+    plasmidec = stage4[stage4.index("run_plasmidec()"):stage4.index("run_plasgraph2()")]
+    call = plasmidec[plasmidec.index("profile_exec $PLASMIDEC_CMD"):plasmidec.index("adapt_plasmidec.sh")]
+    assert " -t " not in call, "plasmidEC.sh 1.3 declares -t without a value; passing a thread count breaks it"
+    assert '--splits "$(genomad_splits)"' in stage4, "geNomad must be given --splits"
+    function = stage4[stage4.index("genomad_splits() {"):stage4.index("run_genomad() {")]
+    for kilobytes, expected in ((64_000_000, "0"), (12_000_000, "2"), (7_600_000, "4"), (3_000_000, "8")):
+        with tempfile.TemporaryDirectory() as folder:
+            meminfo = os.path.join(folder, "meminfo")
+            open(meminfo, "w").write(f"MemTotal: 99999999 kB\nMemAvailable: {kilobytes} kB\n")
+            answer = subprocess.run(["bash", "-c", function + "\ngenomad_splits"], env={**os.environ, "MEMINFO_FILE": meminfo}, text=True, capture_output=True)
+            assert answer.stdout.strip() == expected, (kilobytes, answer.stdout, answer.stderr)
+    assert subprocess.run(["bash", "-c", function + "\ngenomad_splits"], env={**os.environ, "GENOMAD_SPLITS": "3"}, text=True, capture_output=True).stdout.strip() == "3"
     print("ALL MOB-TO-GPLAS CLASSIFIER TESTS PASSED")
 
 

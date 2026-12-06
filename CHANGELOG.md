@@ -13,6 +13,17 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- four tools failed on a real isolate (found by running every installed tool on one isolate)
+
+- **gplas2 (MOB-seeded)** stopped with "MOB plasmid FASTA identifiers do not match graph nodes": gplas2 labels graph segments (SPAdes: `15`, `17`), MOB-recon had been run on
+  contigs (`NODE_1_length_...`). It is now seeded by MOB-recon applied to the graph segments ([decision](docs/decisions/2026-12-06-gplas2-seed.md)). MOB-recon's own result is
+  unchanged. With the default assembler the old behaviour failed on every isolate with a plasmid, and a failure scores zero.
+- **PlasmidEC** failed because plasmidEC.sh 1.3 declares `-t` without a value, so a thread count made Centrifuge stop. PlasBench no longer passes it (PlasmidEC uses its own 8).
+- **geNomad** ran out of memory in its MMseqs2 search on an 8 GB computer. `--splits` is now chosen from the memory available (`GENOMAD_SPLITS`, default `auto`); same hits.
+- **RFPlasmid** needs CheckM's reference data. `install-tools rfplasmid --yes` now downloads it (288 MB, checksum verified); without it RFPlasmid is not started and the
+  isolate is an infrastructure failure, not a zero.
+- `gplas2_external` without `GPLAS2_EXTERNAL_PREDICTIONS_DIR` now says so, instead of naming the file `/<sample>.tsv`.
+
 ### Fixed -- plASgraph2 predictions were silently empty
 
 - plASgraph2 labels assembly-graph segments, but PlasBench looked the identifiers up in the contigs FASTA, found none and recorded a completed run with no

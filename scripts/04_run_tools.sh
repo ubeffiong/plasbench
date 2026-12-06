@@ -563,8 +563,14 @@ run_gplas2_mob() {
         else
             rm -rf "$OUT" "$PRED" "$DONE"; mkdir -p "$OUT"; log "  $TOOL ($SAMPLE, MOB hard-label seeds) ..."
             local START; START=$(profile_start)
-            if python3 "$HERE/../python/mob_to_gplas_classifier.py" --graph "$GRAPH" --mob-output "$MOB_OUT" \
-                --out "$CLASSIFIER" --provenance "$PROVENANCE" --min-contig-length "$GPLAS2_MIN_CONTIG_LENGTH" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+            # gplas2 labels graph SEGMENTS (SPAdes: 15, 17, ...), which are not the contigs MOB-recon named (NODE_1_length_...). Its seed is therefore MOB-recon applied to the
+            # segments themselves, in the same environment, with the same database and settings as the main MOB-recon run (docs/decisions/2026-12-06-gplas2-seed.md).
+            local NODES_FASTA="$OUT/graph_nodes.fasta" MOB_NODES_OUT="$OUT/mob_recon_on_graph_nodes" MOB_DB_ARGS=()
+            mapfile -t MOB_DB_ARGS < <(mobsuite_db_args)
+            if python3 "$HERE/../python/gfa_nodes_to_fasta.py" --graph "$GRAPH" --min-length "$GPLAS2_MIN_CONTIG_LENGTH" --out "$NODES_FASTA" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                profile_exec mob_recon ${MOB_DB_ARGS[@]+"${MOB_DB_ARGS[@]}"} --infile "$NODES_FASTA" --outdir "$MOB_NODES_OUT" --num_threads "$MOB_RECON_THREADS" --force >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                python3 "$HERE/../python/mob_to_gplas_classifier.py" --graph "$GRAPH" --mob-output "$MOB_NODES_OUT" \
+                --out "$CLASSIFIER" --provenance "$PROVENANCE" --min-contig-length "$GPLAS2_MIN_CONTIG_LENGTH" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 profile_exec_in_dir "$OUT" gplas -i "$GRAPH" -P "$CLASSIFIER" -n "$SAMPLE" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 bash "$ADAPT/adapt_gplas.sh" "$OUT/results" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log"; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "MOB hard-label classifier provenance: $PROVENANCE" "$(profile_elapsed "$START")"
@@ -779,6 +785,8 @@ run_gplas2_external() {
             log "  $TOOL: reusing completed result"; record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "completed result reused"
         elif [[ ! -s "$GRAPH" ]]; then
             warn "  $TOOL needs an assembly graph; skipped for $SAMPLE"; record_status "$SAMPLE" "$TOOL" "skipped" "" "assembly graph unavailable"
+        elif [[ -z "${GPLAS2_EXTERNAL_PREDICTIONS_DIR:-}" ]]; then
+            warn "  $TOOL needs GPLAS2_EXTERNAL_PREDICTIONS_DIR (a folder holding <sample>.tsv for each isolate); skipped for $SAMPLE"; record_status "$SAMPLE" "$TOOL" "skipped" "" "GPLAS2_EXTERNAL_PREDICTIONS_DIR is not set"
         elif [[ ! -s "$CLASSIFIER" ]]; then
             warn "  $TOOL prediction table missing: $CLASSIFIER"; record_status "$SAMPLE" "$TOOL" "skipped" "" "external classifier TSV unavailable"
         else
@@ -798,6 +806,20 @@ run_gplas2_external() {
     fi
 }
 
+# geNomad's MMseqs2 search needs memory in proportion to its database. On an 8 GB computer it stopped with "Can not allocate entries memory in IndexTable::initMemory"
+# (found on a real run). --splits N searches the database in N parts: the same hits, less memory, more time (measured here: 4 parts, 5.9 GB peak, 8 minutes).
+# GENOMAD_SPLITS=auto (default) picks N from the memory available now; a number applies as given; 0 searches in one piece. MEMINFO_FILE is for tests.
+genomad_splits() {
+    local setting="${GENOMAD_SPLITS:-auto}" kb
+    if [[ "$setting" != "auto" ]]; then echo "$setting"; return; fi
+    kb="$(awk '/^MemAvailable:/ { print $2 }' "${MEMINFO_FILE:-/proc/meminfo}" 2>/dev/null)"
+    if [[ -z "$kb" ]]; then echo 0
+    elif (( kb >= 25000000 )); then echo 0
+    elif (( kb >= 10000000 )); then echo 2
+    elif (( kb >= 6500000 )); then echo 4
+    else echo 8; fi
+}
+
 run_genomad() {
     local SAMPLE="$1" RDIR="$2" CONTIGS="$3"
     if tool_enabled RUN_GENOMAD genomad && have genomad; then
@@ -811,7 +833,7 @@ run_genomad() {
             rm -rf "$OUT" "$PRED" "$DONE"
             log "  genomad ($SAMPLE) ..."
             local START; START=$(profile_start)
-            if profile_exec genomad end-to-end --threads "$GENOMAD_THREADS" "$CONTIGS" "$OUT" "$GENOMAD_DB/genomad_db" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+            if profile_exec genomad end-to-end --threads "$GENOMAD_THREADS" --splits "$(genomad_splits)" "$CONTIGS" "$OUT" "$GENOMAD_DB/genomad_db" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 run_adapter adapt_genomad.sh "$OUT" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log" && tool_local_finish; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "" "$(profile_elapsed "$START")"
             else
@@ -1035,9 +1057,11 @@ run_plasmidec() {
             cp "$CONTIGS" "$RDIR/plasmidec_in/${SAMPLE}.fasta"
             local -a EXTRA=()
             [[ -n "$PLASMIDEC_CLASSIFIERS" ]] && EXTRA+=(-c "$PLASMIDEC_CLASSIFIERS")
+            # No -t: plasmidEC.sh 1.3 declares it as a flag WITHOUT a value (getopts ":i:c:o:d:p:s:r:l:n:fqgtvhm"), so "-t 6" sets its thread count to empty and Centrifuge
+            # stops with "-p/--threads arg must be at least 1". PlasmidEC then uses its own default of 8 threads; PLASMIDEC_THREADS cannot change it.
             log "  plasmidec ($SAMPLE, species=$species) ..."
             local START; START=$(profile_start)
-            if profile_exec $PLASMIDEC_CMD -i "$RDIR/plasmidec_in/${SAMPLE}.fasta" -o "$OUT" -s "$species" -t "$PLASMIDEC_THREADS" \
+            if profile_exec $PLASMIDEC_CMD -i "$RDIR/plasmidec_in/${SAMPLE}.fasta" -o "$OUT" -s "$species" \
                     -l "$PLASMIDEC_MIN_LENGTH" ${EXTRA[@]+"${EXTRA[@]}"} -f > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 bash "$ADAPT/adapt_plasmidec.sh" "$OUT" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log"; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "species: $species" "$(profile_elapsed "$START")"

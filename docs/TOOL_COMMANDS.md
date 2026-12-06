@@ -520,6 +520,7 @@ Its settings (`plasbench settings describe NAME`; set with `--set NAME=VALUE`):
 | `GENOMAD_THREADS` | `$THREADS` |  |
 | `RUN_GENOMAD` | `0` | ML/graph-based classifier, off by default. Exposes a per-contig plasmid_score, so it is also scored with an optional PR-curve/PR-AUC sweep alongside its own hard call -- see adapters/SCORES.md. |
 | `GENOMAD_DB` | `$(plasbench_db_path genomad)` |  |
+| `GENOMAD_SPLITS` | `auto` | geNomad: how many parts its database search is split into, to fit in memory (same hits, more time). auto (default) chooses from the memory available when it starts. |
 
 If it fails:
 
@@ -601,7 +602,7 @@ plasbench run --cohort public-v4 --set RUN_RFPLASMID=1                # the same
 plasbench hpc prestage --cohort public-v4 --enable rfplasmid            # login node: install it, download, print the compute command with RUN_ set
 ```
 
-Check it is installed: `rfplasmid --help`. CheckM reference data must be configured from its licensed upstream distribution.
+Check it is installed: `rfplasmid --help`. `install-tools rfplasmid --yes` also downloads CheckM's reference data (288 MB, checksum verified) into the PlasBench database folder.
 
 Its settings (`plasbench settings describe NAME`; set with `--set NAME=VALUE`):
 
