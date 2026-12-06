@@ -58,7 +58,8 @@ grep -q "conda create -y -p $BASE/envs/plasbench-plasmidhunter .*python=3.10 dia
     || { echo "FAIL: PlasmidHunter env not created with python 3.10" >&2; cat "$TMP/conda.log" >&2; exit 1; }
 grep -q "^pip install plasmidhunter==1.4" "$TMP/conda.log" \
     || { echo "FAIL: plasmidhunter not pip-installed (pinned) into its own env" >&2; cat "$TMP/conda.log" >&2; exit 1; }
-grep -q "conda create -y -p $BASE/envs/plasbench-rfplasmid .*rfplasmid pandas<2" "$TMP/conda.log" \n    || { echo "FAIL: RFPlasmid env not created with pandas below 2" >&2; cat "$TMP/conda.log" >&2; exit 1; }
+grep -q "conda create -y -p $BASE/envs/plasbench-rfplasmid .*rfplasmid pandas<2" "$TMP/conda.log" \
+    || { echo "FAIL: RFPlasmid env not created with pandas below 2" >&2; cat "$TMP/conda.log" >&2; exit 1; }
 grep -q -- "-c defaults" "$TMP/conda.log" && { echo "FAIL: the commercial defaults channel is used" >&2; exit 1; }
 echo "each tool gets its own environment with a compatible python; none touch the main env -> PASS"
 
