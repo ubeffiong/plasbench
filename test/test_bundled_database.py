@@ -74,6 +74,11 @@ with tempfile.TemporaryDirectory() as tmp:
     check("a verified CheckM download is installed and CheckM is pointed at it",
           bd.fetch_checkm(str(rf), opener=lambda *a, **k: io.BytesIO(payload), sha256=hashlib.sha256(payload).hexdigest()) and bd.missing("rfplasmid", str(rf)) is None
           and json.loads((checkm / "DATA_CONFIG").read_text())["dataRoot"] == str(t / "store" / "checkm"))
+    check("data already downloaded is reused: CheckM is only pointed at it",
+          (checkm / "DATA_CONFIG").write_text(json.dumps({"dataRoot": str(t / "nowhere")})) > 0
+          and bd.fetch_checkm(str(rf), opener=lambda *a, **k: (_ for _ in ()).throw(AssertionError("downloaded again")), sha256="0" * 64)
+          and json.loads((checkm / "DATA_CONFIG").read_text())["dataRoot"] == str(t / "store" / "checkm"))
+    (t / "store" / "checkm" / "taxon_marker_sets.tsv").unlink()                  # an empty store again for the next case
     evil = t / "evil.tar.gz"
     with tarfile.open(evil, "w:gz") as tar:
         entry = tarfile.TarInfo("../escaped.txt")

@@ -22,6 +22,7 @@ history is lost, only the numbering is cleaner. See
 - **geNomad** ran out of memory in its MMseqs2 search on an 8 GB computer. `--splits` is now chosen from the memory available (`GENOMAD_SPLITS`, default `auto`); same hits.
 - **RFPlasmid** needs CheckM's reference data. `install-tools rfplasmid --yes` now downloads it (288 MB, checksum verified); without it RFPlasmid is not started and the
   isolate is an infrastructure failure, not a zero.
+- **RFPlasmid** also failed on every isolate once CheckM was present: RFPlasmid 0.0.18 calls pandas' `str.split(sep, 1)`, which pandas 2 rejects. It now has its own conda environment with pandas below 2 (wrapper in the main environment, like MOB-suite); `install-tools rfplasmid --yes` creates it and fetches its model and CheckM's data. Checked on a real isolate: completed.
 - `gplas2_external` without `GPLAS2_EXTERNAL_PREDICTIONS_DIR` now says so, instead of naming the file `/<sample>.tsv`.
 
 ### Fixed -- plASgraph2 predictions were silently empty

@@ -54,7 +54,7 @@ Switch a default tool off the same way (`--set RUN_PLATON=0`). most tools also h
 | `trycycler_mob_recon` | no | binning_reconstruction / long_read | adapter_tested | conda_isolated (plasbench-trycycler) | automated |
 | `genomad` | no | classification / short_read | adapter_tested | conda (plasbench) | automated |
 | `plasme` | no | classification / short_read | adapter_tested | isolated_source (plasme) | automated |
-| `rfplasmid` | no | classification / short_read | adapter_tested | conda (plasbench) | manual |
+| `rfplasmid` | no | classification / short_read | adapter_tested | conda_isolated (plasbench-rfplasmid) | automated |
 | `plasmidhunter` | no | classification / short_read | adapter_tested | conda_isolated (plasbench-plasmidhunter) | none |
 | `plasmer` | no | classification / short_read | adapter_tested | conda_isolated (plasbench-plasmer) | manual |
 | `plascope` | no | classification / short_read | adapter_tested | conda_isolated (plasbench-plascope) | automated |
@@ -589,8 +589,8 @@ Random-forest classifier over single-copy marker genes, plasmid genes, and kmers
 |---|---|
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
 | Evidence | adapter_tested |
-| Install | profile `rfplasmid`, conda, environment `plasbench` |
-| Database | manual; RFPlasmid 0.0.18 bundled trained models |
+| Install | profile `rfplasmid`, conda_isolated, environment `plasbench-rfplasmid` |
+| Database | automated; RFPlasmid 0.0.18 bundled trained models |
 | Switch | `RUN_RFPLASMID` (default 0); flag `--rfplasmid on\|off` |
 
 ```bash
@@ -602,7 +602,7 @@ plasbench run --cohort public-v4 --set RUN_RFPLASMID=1                # the same
 plasbench hpc prestage --cohort public-v4 --enable rfplasmid            # login node: install it, download, print the compute command with RUN_ set
 ```
 
-Check it is installed: `rfplasmid --help`. `install-tools rfplasmid --yes` also downloads CheckM's reference data (288 MB, checksum verified) into the PlasBench database folder.
+Check it is installed: `rfplasmid --help`. Own environment (RFPlasmid 0.0.18 needs pandas below 2); wrapper in the main environment. `install-tools rfplasmid --yes` also downloads its model and CheckM's reference data (288 MB, checksum verified) into the PlasBench database folder.
 
 Its settings (`plasbench settings describe NAME`; set with `--set NAME=VALUE`):
 
