@@ -313,7 +313,8 @@ def wiring(tmp, sample, store):
     usable = bash and subprocess.run([bash, "-c", "command -v python3 && python3 -c 'import sys'"], capture_output=True).returncode == 0
     if usable:
         script = tmp / "run_pickup.sh"
-        script.write_text(f'set -euo pipefail\nwarn() {{ echo "WARN $*" >&2; }}\nsource "{(ROOT / "scripts" / "lib.sh").as_posix()}"\namr_truth_pickup "$1" "$2"\n', newline="\n")
+        with open(script, "w", newline="\n", encoding="utf-8") as handle:       # Path.write_text(newline=) needs Python 3.10
+            handle.write(f'set -euo pipefail\nwarn() {{ echo "WARN $*" >&2; }}\nsource "{(ROOT / "scripts" / "lib.sh").as_posix()}"\namr_truth_pickup "$1" "$2"\n')
         for enabled, expected in (("1", "installed"), ("0", "disabled")):
             target = tmp / f"shell{enabled}"
             shutil.copytree(sample, target)
