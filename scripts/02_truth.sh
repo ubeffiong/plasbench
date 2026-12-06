@@ -110,6 +110,7 @@ truth_sample() {
         die "truth table for $SAMPLE is not usable; fix it and re-run (nothing was scored)"
     fi
     step_mark validate
+    amr_truth_pickup "$SDIR" "$(sample_column "$SAMPLE_SHEET" "$SAMPLE" assembly_accession)"
     # Cohort QC anomaly flagging (advisory-only, see flag_cohort_outliers.sh's
     # invocation at stage 6): stats computed fresh from the actually-downloaded
     # reference, not sourced from NCBI's self-reported assembly metadata.
@@ -238,7 +239,10 @@ truth_sample() {
     # Written as truth_amr.draft.tsv (evidence_tier=auto_derived), never as truth_amr.tsv:
     # a person must review it and rename it before amr_gene_recall is scored.
     if [[ "${DERIVE_AMR_TRUTH_DRAFT:-0}" -eq 1 && -s "$FEATURES" && -s "$SDIR/truth.tsv" ]]; then
-        python3 "$HERE/../python/derive_amr_truth.py" --features "$FEATURES" --truth "$SDIR/truth.tsv"             --out "$SDIR/truth_amr.draft.tsv" >> "$LOG_DIR/${SAMPLE}.annotation.log" 2>&1             || warn "AMR truth draft failed for $SAMPLE; amr_gene_recall stays blank"
+        local DRAFT_SAYS
+        DRAFT_SAYS="$(python3 "$HERE/../python/derive_amr_truth.py" --features "$FEATURES" --truth "$SDIR/truth.tsv" --out "$SDIR/truth_amr.draft.tsv" 2>&1)"             || warn "AMR truth draft failed for $SAMPLE; amr_gene_recall stays blank"
+        printf '%s\n' "$DRAFT_SAYS" >> "$LOG_DIR/${SAMPLE}.annotation.log"
+        if [[ "$DRAFT_SAYS" == *"WARNING:"* ]]; then warn "$SAMPLE: the AMR truth draft may miss genes; see $LOG_DIR/${SAMPLE}.annotation.log"; fi
     fi
     step_mark amr_draft
     step_report "$SAMPLE" "$SDIR"

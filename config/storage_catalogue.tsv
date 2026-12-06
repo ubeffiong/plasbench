@@ -7,7 +7,7 @@ category	root	pattern	condition	protected	policies	description	needed_again_for
 state_markers	data	.plasbench_cleaned.json		yes	-	Bookkeeping: the record `plasbench clean` keeps, finished-step markers (.fastp.complete, .assembly_selected, .qc_rejected) and finished-tool markers with their reuse fingerprints.	Telling the pipeline that missing reads were removed on purpose.
 state_markers	data	.*		yes	-	Hidden marker files the pipeline uses to know a step finished (.fastp.complete, .assembly_selected, .qc_rejected, ...).	Skipping finished steps on a re-run.
 tool_intermediates	data	truth_reads.bam|truth_reads.bam.bai		no	minimal,reads,aggressive	Temporary working files: each tool's own output folder (<tool>/, <tool>_in/), minimap2 indexes and read alignments. Predictions are copied out to pred_<tool>.* and kept.	Re-deriving the depth anomaly tables; made again when needed.
-truth	data	truth*		yes	-	The truth tables (truth.tsv, truth_amr.tsv, truth_circular.tsv, truth_features.tsv, truth_proteins.tsv, depth and repeat tables).	Scoring every tool, now or later.
+truth	data	truth*|amr_truth_pickup.json		yes	-	The truth tables (truth.tsv, truth_amr.tsv, truth_circular.tsv, truth_features.tsv, truth_proteins.tsv, depth and repeat tables).	Scoring every tool, now or later.
 truth	data	observed_*		yes	-	Depth and read-quality measurements taken from the reads for the report.	The report's read panels.
 truth	data	label_schemes.tsv|annotation_provenance.json|simulation_provenance.json|stage2_timing.tsv		yes	-	Truth label schemes and provenance records.	Scoring and the report's provenance panel.
 reference	data	reference*		yes	-	The truth genome (reference.fna, reference.full.fna).	Re-scoring or re-deriving the truth.

@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 313 analysis modules, 28 registered tools and baselines (20 real tools), 267 registered
-outputs, 57 run switches, 614 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 315 analysis modules, 28 registered tools and baselines (20 real tools), 267 registered
+outputs, 57 run switches, 615 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -384,7 +384,7 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 
 ## 6. Every module
 
-313 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+315 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -453,6 +453,8 @@ The registry (`config/tool_capabilities.tsv`) lists 28 entries: 20 real tools an
 | Module | What it does |
 |---|---|
 | `alignment_accuracy.py` | Nucleotide-level accuracy and missing-region counts for one (sample, tool). |
+| `amr_truth_curation.py` | Draft AMR truth for one reference genome from several automated sources, and promote a reviewed table into the store. See docs/AMR_CURATION.md. |
+| `amr_truth_store.py` | The shipped AMR truth store (cohorts/amr_truth/) and its automatic pickup by a run. See docs/AMR_CURATION.md. |
 | `baseline_predictors.py` | trivial reference points that every benchmarked |
 | `bin_agreement.py` | Contig-level bin agreement in the spirit of PlasEval (BMC Bioinformatics 2024). |
 | `bin_quality.py` | Quality-tier bin yield and homogeneity / completeness for one (sample, tool). |

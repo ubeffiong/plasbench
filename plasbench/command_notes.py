@@ -133,6 +133,15 @@ NOTES = {
     "derive-amr-truth": ("plasbench derive-amr-truth --features features.tsv --truth truth.tsv --out amr.draft.tsv", "Needs the annotation and truth tables of the isolate.", "promote-amr-truth"),
     "promote-amr-truth": ("plasbench promote-amr-truth --draft amr.draft.tsv --truth truth_amr.tsv --reviewed-by NAME --database-version v1",
                           "A deliberate human step: review the draft first.", "derive-amr-truth"),
+    "amr-truth": ("plasbench amr-truth check", "See docs/AMR_CURATION.md.", "amr-truth draft"),
+    "amr-truth draft": ("plasbench amr-truth draft --features truth_features.tsv --truth truth.tsv --reference reference.fna --accession GCF_000000000.1 --out review.tsv",
+                        "Needs the annotation of stage 2; a GFF must name the sequences as truth.tsv does.", "amr-truth promote"),
+    "amr-truth compare": ("plasbench amr-truth compare --record review.tsv.record.json --review curator_a.tsv --review curator_b.tsv",
+                          "Exit 1 means the curators differ; the rows are listed.", "amr-truth promote"),
+    "amr-truth promote": ("plasbench amr-truth promote --record review.tsv.record.json --truth truth.tsv --reference reference.fna --tier curated --curator NAME --review review.tsv"
+                          " --database-version amrfinderplus=VERSION --date 2026-01-31 --confirm-reviewed",
+                          "The message names the row or option that blocks it; nothing is stored then.", "amr-truth check"),
+    "amr-truth check": ("plasbench amr-truth check", "A DAMAGED entry is never used; promote it again.", "amr-truth promote"),
     "audit-truth-labels": ("plasbench audit-truth-labels --help", "Advisory: it never changes truth.", "check-results"),
     "validate-orthogonal-evidence": ("plasbench validate-orthogonal-evidence --evidence evidence.tsv", "The message names the row and column.", "report"),
     # ------------------------------------------------------------------ cohort building

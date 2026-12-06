@@ -462,6 +462,18 @@ def tool_identity(record):
             "commit": (record.get("install_provenance") or {}).get("commit")}
 
 
+def amr_truth_records(data_dir, samples):
+    """{sample: pickup record} from each sample's amr_truth_pickup.json; samples without one are skipped."""
+    import amr_truth_store
+    found = {}
+    for sample in samples:
+        if sample.get("sample_id"):
+            record = amr_truth_store.read_record(os.path.join(data_dir, sample["sample_id"]))
+            if record:
+                found[sample["sample_id"]] = record
+    return found
+
+
 def run_identifier(manifest):
     """A content-derived identifier: the same scored inputs give the same id on any computer, and a changed score gives another.
 
@@ -526,7 +538,7 @@ def main():
                 "REQUIRE_PREREG", "PERFECT_THRESHOLD", "FRAGMENT_SHARE", "MISSED_RECALL", "TOOL_RETRIES",
                 "TOOL_TIMEOUT_SECONDS", "RUN_RECOMMENDER_EVAL", "NEAR_OPTIMAL_MARGIN", "ORACLE_GAP_FLOOR",
                 "RECOMMENDATION_FAILURE_REGRET", "RECOMMENDATION_MIN_EXPECTED_SCORE", "SMALLEST_DIFFERENCE",
-                "RUN_AMR_PLACEMENT", "RUN_ASSEMBLY_QC_GATE", "ASSEMBLY_QC_MAX_SIZE_MB", "ASSEMBLY_QC_MAX_GC_SPREAD", "TRUTH_MIN_LONG_READ_DEPTH", "TRUTH_LONG_READ_PRESET",
+                "RUN_AMR_PLACEMENT", "AMR_TRUTH_PICKUP", "AMR_TRUTH_STORE", "RUN_ASSEMBLY_QC_GATE", "ASSEMBLY_QC_MAX_SIZE_MB", "ASSEMBLY_QC_MAX_GC_SPREAD", "TRUTH_MIN_LONG_READ_DEPTH", "TRUTH_LONG_READ_PRESET",
                 "PLASMID_REFERENCE_SKETCH", "PLASMID_REFERENCE_FASTA",
                 "RUN_SCORABLE_TRUTH", "SCORABLE_WINDOW_BP", "SCORABLE_STEP_BP",
                 "EXCLUDE_DATABASE_OVERLAP", "LEAKAGE_CUTOFF_POLICY", "LEAKAGE_CUTOFF_DATE", "LEAKAGE_DATE_BASIS",
@@ -609,6 +621,8 @@ def main():
             sample_sheet, manifest_warnings, "sample sheet"), "truth_tables": truth_tables},
         "read_downloads": read_downloads(args.data_dir, samples),
         "samples": samples, "tools": {name: command_version(name) for name in TOOLS},
+        # Where each isolate's AMR truth came from (python/amr_truth_store.py): tier and curators of a store entry, or why none was used.
+        "amr_truth": amr_truth_records(args.data_dir, samples),
         # Support tools and companions (not scored): MultiQC, fastp, SPAdes, annotation callers, databases: state and version when this manifest was written.
         "support_tools": support_tools_record(args.project_root),
         # User-added tools (python/user_tools.py): their manifests, and versions the report reads by tool name.

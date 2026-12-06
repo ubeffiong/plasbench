@@ -213,6 +213,22 @@ def run(command, root, env=None):
     return code
 
 
+def amr_truth_command(args) -> list:
+    """The script and arguments behind `plasbench amr-truth ...`. Paths are the user's: resolved here, because the script runs in the PlasBench folder."""
+    script = "python/amr_truth_store.py" if args.amr_action == "check" else "python/amr_truth_curation.py"
+    command = [sys.executable, script, args.amr_action]
+    for name, value in vars(args).items():
+        if value in (None, False, []) or name not in ("features", "truth", "reference", "accession", "out", "gff", "annotation_provenance", "force", "record", "review", "tier", "date",
+                        "curator", "database_version", "store", "confirm_reviewed"):
+            continue
+        option = "--" + name.replace("_", "-")
+        for item in value if isinstance(value, list) else [value]:
+            command.append(option)
+            if item is not True:
+                command.append(str(item.expanduser().resolve()) if isinstance(item, Path) else str(item))
+    return command
+
+
 def submission_command(args) -> list:
     """The script and arguments behind `plasbench submission ...`. Paths are the user's: resolved here, because the script runs in the PlasBench folder."""
     path = lambda value: str(Path(value).expanduser().resolve())
@@ -1008,6 +1024,34 @@ def build_parser():
     amr_draft_parser.add_argument("--features", type=Path, required=True, help="truth_features.tsv from annotate_reference.py.")
     amr_draft_parser.add_argument("--truth", type=Path, required=True, help="truth.tsv for the same reference.")
     amr_draft_parser.add_argument("--out", type=Path, required=True, help="Draft TSV, e.g. data/<sample>/truth_amr.draft.tsv.")
+    store_parser = sub.add_parser("amr-truth", help="Curate AMR truth for a reference genome and manage the AMR truth store (docs/AMR_CURATION.md).")
+    store_sub = store_parser.add_subparsers(dest="amr_action", required=True)
+    at = store_sub.add_parser("draft", help="Compare automated AMR calls for one reference and write a review table for curators.")
+    at.add_argument("--features", type=Path, required=True, help="truth_features.tsv from annotate_reference.py.")
+    at.add_argument("--truth", type=Path, required=True, help="truth.tsv for the same reference.")
+    at.add_argument("--reference", type=Path, required=True, help="reference.fna the annotation was made on.")
+    at.add_argument("--accession", required=True, help="Versioned assembly accession, e.g. GCF_000000000.1.")
+    at.add_argument("--out", type=Path, required=True, help="Review table to write; its record is written beside it as <out>.record.json.")
+    at.add_argument("--gff", type=Path, help="Optional local NCBI RefSeq/PGAP GFF3 of the same assembly.")
+    at.add_argument("--annotation-provenance", type=Path, help="Default: annotation_provenance.json beside --features.")
+    at.add_argument("--force", action="store_true", help="Replace an existing review table.")
+    at = store_sub.add_parser("compare", help="Count the loci on which two curators' review tables agree.")
+    at.add_argument("--record", type=Path, required=True, help="<draft>.record.json written by draft.")
+    at.add_argument("--review", type=Path, action="append", required=True, help="A filled review table; give twice.")
+    at = store_sub.add_parser("promote", help="Put a reviewed table into the AMR truth store (a deliberate human step).")
+    at.add_argument("--record", type=Path, required=True, help="<draft>.record.json written by draft.")
+    at.add_argument("--truth", type=Path, required=True, help="truth.tsv for the same reference.")
+    at.add_argument("--reference", type=Path, required=True, help="The reference FASTA the draft was made from.")
+    at.add_argument("--tier", required=True, choices=("draft", "curated", "curated_double"), help="draft is never used as truth.")
+    at.add_argument("--date", required=True, help="Review date, YYYY-MM-DD.")
+    at.add_argument("--review", type=Path, action="append", default=[], help="Filled review table: one for curated, two for curated_double, none for draft.")
+    at.add_argument("--curator", action="append", default=[], help="Curator's name, in the order of --review.")
+    at.add_argument("--database-version", action="append", default=[], help="SOURCE=VERSION for each source with a call (amrfinderplus, abricate_ncbi, pgap).")
+    at.add_argument("--store", type=Path, help="Store folder (default: cohorts/amr_truth).")
+    at.add_argument("--confirm-reviewed", action="store_true", help="States that the rows were reviewed gene by gene.")
+    at.add_argument("--force", action="store_true", help="Replace an existing store entry.")
+    at = store_sub.add_parser("check", help="Check every entry of the AMR truth store.")
+    at.add_argument("--store", type=Path, help="Store folder (default: cohorts/amr_truth).")
     promote_parser = sub.add_parser("promote-amr-truth", help="Promote a reviewed AMR truth draft to truth_amr.tsv (a deliberate human step).")
     promote_parser.add_argument("--draft", type=Path, required=True, help="truth_amr.draft.tsv from derive-amr-truth, after you have reviewed it.")
     promote_parser.add_argument("--truth", type=Path, required=True, help="truth.tsv for the same reference.")
@@ -1882,6 +1926,8 @@ def main(argv=None):
     elif args.command == "derive-amr-truth":
         code = run([sys.executable, "python/derive_amr_truth.py", "--features", str(args.features),
                     "--truth", str(args.truth), "--out", str(args.out)], root)
+    elif args.command == "amr-truth":
+        code = run(amr_truth_command(args), root)
     elif args.command == "promote-amr-truth":
         command = [sys.executable, "python/promote_amr_truth.py", "--draft", str(args.draft), "--truth", str(args.truth), "--reviewed-by", args.reviewed_by,
                    "--database-version", args.database_version]

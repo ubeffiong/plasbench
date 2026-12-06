@@ -95,6 +95,7 @@ score_sample() {
     local SCORE_SHARD="$SCORE_SHARDS/${SAMPLE}.tsv"
     local FAILURE_SHARD="$FAILURE_SHARDS/${SAMPLE}.tsv"
     [[ -s "$REF" && -s "$TRUTH" ]] || { warn "missing reference/truth for $SAMPLE"; return 0; }
+    amr_truth_pickup "$SDIR" "$ASM"      # again here: the store or the setting may have changed since stage 2
     # One minimap2 index of the reference per sample, built with the scoring preset, instead
     # of re-indexing the FASTA in every call (up to four per tool). minimap2 reads indexing
     # parameters from the .mmi, which is built with the same -x, so alignments are unchanged

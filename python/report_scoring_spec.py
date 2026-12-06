@@ -366,10 +366,24 @@ AMR_LEAD = ("Each curated AMR gene copy is matched by position. Level 2, for a t
             "config/amr_gene_classes.tsv.")
 
 
-def amr_section(rows, data_dir=None):
+def amr_sources(manifest):
+    """Where the AMR truth came from, for the isolates where the store has something to say (python/amr_truth_store.py)."""
+    silent = ("no_entry", "no_accession")
+    shown = []
+    for sample, record in sorted(((manifest or {}).get("amr_truth") or {}).items()):
+        status = record.get("status")
+        if status in silent + ("disabled",) or (status == "user_file" and record.get("store_status") in silent):
+            continue
+        shown.append((sample, status, record.get("tier", ""), ", ".join(record.get("curators") or []), record.get("date", ""), record.get("detail", "")))
+    if not shown:
+        return ""
+    return "<h3>Where the AMR truth came from</h3>" + table(["Isolate", "Status", "Tier", "Curators", "Review date", "Detail"], shown)
+
+
+def amr_section(rows, data_dir=None, manifest=None):
     if not rows:
         return section("amr-placement", "AMR genes on the right plasmid", AMR_LEAD,
-                       not_run("AMR placement", "no curated truth_amr.tsv passed validation, or RUN_AMR_PLACEMENT=0"))
+                       not_run("AMR placement", "no curated truth_amr.tsv passed validation, or RUN_AMR_PLACEMENT=0") + amr_sources(manifest))
     na = lambda v: v if v not in ("", None) else "not evaluable"  # noqa: E731
     tables = table(["Tool", "Gene class", "Gene copies", "Recovered", "Correct plasmid", "Wrong plasmid",
                     "Shared contig", "Unassigned contig", "Correct-plasmid rate", "Replicon-type correct",
@@ -514,7 +528,7 @@ def inject(page, sources):
                               read_tsv(sources.get("warning_eval")), read_tsv(regret_path(sources)), taxon, read_tsv(arms_path(sources)),
                               read_tsv(sibling(sources, "recommender_holdouts")))
         + transfer_section(taxon, read_tsv(sources.get("comparisons")))
-        + amr_section(read_tsv(sources.get("amr_placement")), sources.get("data_dir"))
+        + amr_section(read_tsv(sources.get("amr_placement")), sources.get("data_dir"), read_json(sources.get("manifest")))
         + validity_section(leaderboard, provenance, evaluation, crosscheck))
     if "class='v3'" in html_sections:
         html_sections = report_3d.assets() + html_sections   # the 3D engine, once, before the first view

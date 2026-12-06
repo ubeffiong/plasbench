@@ -688,6 +688,10 @@ def main():
         features.extend(found)
         provenance[name] = status
 
+    # What each database called, before the deduplication below drops one of two identical calls (python/amr_truth_curation.py compares them).
+    amr_calls = sorted(({k: f[k] for k in FIELDS} for f in features if f["feature_type"] == "amr"),
+                       key=lambda f: (f["sequence_id"], f["start"], f["end"], f["label"], f["source"]))
+
     # Deduplicate identical calls from overlapping databases, keeping provenance.
     seen, unique = set(), []
     for feature in sorted(features, key=lambda f: (f["sequence_id"], f["start"], f["end"],
@@ -708,7 +712,7 @@ def main():
     evaluated = [name for name, status in provenance.items() if status.get("status") == "ok"]
     missing = [name for name, status in provenance.items() if status.get("status") == "not_evaluated"]
     record = {"schema_version": "1.0", "reference": str(args.reference),
-              "features_written": len(unique), "callers": provenance,
+              "features_written": len(unique), "callers": provenance, "amr_calls": amr_calls,
               "feature_classes_not_evaluated": missing,
               "meaning": ("Absent callers yield 'not evaluated' for their feature class. "
                           "A missing feature class is not evidence that the feature is absent.")}
