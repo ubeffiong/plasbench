@@ -63,4 +63,15 @@ if bash "$ROOT/adapters/adapt_plasgraph2.sh" "$TMP/missing.csv" "$base_asm" "$TM
 fi
 echo "a missing output CSV is a genuine adapter failure (no separate hard-call FASTA exists to fall back on) -> PASS"
 
+# plASgraph2 names rows by GRAPH SEGMENT (found on a real run: ids like 22257, while contigs.fasta says NODE_...). The sequences must come from the GFA,
+# and identifiers that cannot be found must fail the run instead of writing an empty "no plasmids" prediction.
+printf 'H\tVN:Z:1.0\nS\t22257\tACGTACGTAC\nS\t15\tTTTTGGGG\nL\t22257\t+\t15\t+\t0M\n' > "$TMP/graph.gfa"
+printf 'sample,contig,length,plasmid_score,chrom_score,label\n.,22257,10,0.9,0.1,plasmid\n.,15,8,0.1,0.9,chromosome\n' > "$TMP/graph.csv"
+bash "$ROOT/adapters/adapt_plasgraph2.sh" "$TMP/graph.csv" "$TMP/graph.gfa" "$TMP/g.plasmid.fasta" 2>/dev/null
+[[ "$(cat "$TMP/g.plasmid.fasta")" == $'>22257\nACGTACGTAC' ]] || { echo "FAIL: graph segment labelled plasmid not written" >&2; exit 1; }
+[[ "$(grep -c '^>' "$TMP/g.candidates.fasta")" == 2 ]] || { echo "FAIL: candidates from the graph" >&2; exit 1; }
+printf '>NODE_1_length_10\nACGTACGTAC\n' > "$TMP/contigs.fasta"
+if bash "$ROOT/adapters/adapt_plasgraph2.sh" "$TMP/graph.csv" "$TMP/contigs.fasta" "$TMP/m.plasmid.fasta" 2>/dev/null; then echo "FAIL: unmatched identifiers exited 0" >&2; exit 1; fi
+grep -q 'adapt_plasgraph2.sh" "$CSV" "$GRAPH"' "$ROOT/scripts/04_run_tools.sh" || { echo "FAIL: stage 4 does not give the adapter the graph" >&2; exit 1; }
+echo "  PASS: graph-segment identifiers, and a mismatch fails"
 echo "ALL PLASGRAPH2 ADAPTER TESTS PASSED"

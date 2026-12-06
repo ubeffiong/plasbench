@@ -186,7 +186,7 @@ with its own dependency set (TensorFlow, Spektral) and its pretrained model
 shipped inside the checkout -- `PLASGRAPH2_MODEL_DIR` must point at it (e.g.
 the checkout's `model/ESKAPEE_model/`) after manual setup; see INSTALL.md.
 
-    adapt_plasgraph2.sh <plasgraph2_output_csv> <base_assembly_fasta> <out_fasta>
+    adapt_plasgraph2.sh <plasgraph2_output_csv> <assembly_graph.gfa> <out_fasta>
 
 ## adapt_rfplasmid.sh (ML classifier, see adapters/SCORES.md)
 
