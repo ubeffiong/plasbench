@@ -52,6 +52,37 @@ with tempfile.TemporaryDirectory() as tmp:
         (pkg / "plasmiddb_cge.dmnd").write_bytes(b"db")
 
     check("rfplasmid is asked to initialise, and the file decides", bd.fetch("rfplasmid", str(rf), run=initialise) and calls[0][1] == "--initialize")
+    # CheckM's own reference data (found on a real run: RFPlasmid stopped with "Checkm is not working properly" because ~/.checkm was empty).
+    import json  # noqa: E402
+    import os  # noqa: E402
+    import tarfile  # noqa: E402
+    checkm = t / "rf" / "lib" / "python3.11" / "site-packages" / "checkm"
+    checkm.mkdir(parents=True)
+    (checkm / "DATA_CONFIG").write_text(json.dumps({"dataRoot": str(t / "nowhere"), "manifestType": "CheckM"}))
+    check("a model that is there but CheckM's data is not: the marker file is named",
+          (bd.missing("rfplasmid", str(rf)) or "").replace("\\", "/").endswith("nowhere/taxon_marker_sets.tsv"), bd.missing("rfplasmid", str(rf)))
+    source = t / "src"
+    (source / "hmms").mkdir(parents=True)
+    (source / "taxon_marker_sets.tsv").write_text("x")
+    archive = t / "checkm.tar.gz"
+    with tarfile.open(archive, "w:gz") as tar:
+        tar.add(source, arcname=".")
+    payload = archive.read_bytes()
+    os.environ["PLASBENCH_DB_DIR"] = str(t / "store")
+    check("a CheckM download that does not match its checksum installs nothing",
+          not bd.fetch_checkm(str(rf), opener=lambda *a, **k: io.BytesIO(payload), sha256="0" * 64) and not (t / "store" / "checkm" / "taxon_marker_sets.tsv").exists())
+    check("a verified CheckM download is installed and CheckM is pointed at it",
+          bd.fetch_checkm(str(rf), opener=lambda *a, **k: io.BytesIO(payload), sha256=hashlib.sha256(payload).hexdigest()) and bd.missing("rfplasmid", str(rf)) is None
+          and json.loads((checkm / "DATA_CONFIG").read_text())["dataRoot"] == str(t / "store" / "checkm"))
+    evil = t / "evil.tar.gz"
+    with tarfile.open(evil, "w:gz") as tar:
+        entry = tarfile.TarInfo("../escaped.txt")
+        entry.size = 1
+        tar.addfile(entry, io.BytesIO(b"x"))
+    (checkm / "DATA_CONFIG").write_text(json.dumps({"dataRoot": str(t / "nowhere")}))
+    bad = evil.read_bytes()
+    check("an archive entry that leaves the folder is refused", not bd.fetch_checkm(str(rf), opener=lambda *a, **k: io.BytesIO(bad), sha256=hashlib.sha256(bad).hexdigest()) and not (t / "store" / "escaped.txt").exists())
+    del os.environ["PLASBENCH_DB_DIR"]
     check("another tool is not judged", bd.missing("platon", str(rf)) is None)
     index = t / "plascope" / "chromosome_plasmid_db"
     index.parent.mkdir()

@@ -12,7 +12,8 @@ Tools are compared only within a task, on short reads.
 | Binning reconstruction | `mob_recon`, `gplas2_mob` | length-weighted binning F1 |
 | Sequence reassembly | `plasmidspades` | isolate-level CPRR |
 
-* `gplas2_mob` is seeded by this run's MOB-recon output, so the two binning tools are **not independent of each other**.
+* `gplas2_mob` is seeded by MOB-recon applied to the assembly-graph segments of the same isolate (a second MOB-recon run, not the one scored as its own tool), so the two binning tools are
+  **not independent of each other**. Decision record: [gplas2 seed](decisions/2026-12-06-gplas2-seed.md); to be confirmed with the gplas2 author before registration.
 * Reassembly has **one** registered tool: it is reported alone, with no comparison, ranking claim or leader. Reassembly also has no strict score.
 * `plsmd` was considered and left out before registration: it cannot be installed reproducibly (unpinned Dockerfile upstream, no licence file).
 * The baselines run beside them and are not contenders.
