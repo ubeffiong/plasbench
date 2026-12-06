@@ -1,0 +1,17 @@
+sample	tool	status	reason	runtime_seconds	peak_rss_kb
+escherichia_coli_samn50713113	mob_recon	completed		45	1517336
+escherichia_coli_samn50713113	gplas2_mob	completed	MOB hard-label classifier provenance: <study>/results/escherichia_coli_samn50713113/gplas2_mob/escherichia_coli_samn50713113.mob_classifier.provenance.json	146	548048
+escherichia_coli_samn50713113	platon	completed		83	4070980
+escherichia_coli_samn50713113	plasmidspades	completed		1026	2026904
+escherichia_coli_samn50713113	gplas2_external	skipped	GPLAS2_EXTERNAL_PREDICTIONS_DIR is not set		
+escherichia_coli_samn50713113	genomad	completed		1790	5935024
+escherichia_coli_samn50713113	rfplasmid	completed	model: Enterobacteriaceae	61	1149168
+escherichia_coli_samn50713113	plasmidhunter	completed		70	2647740
+escherichia_coli_samn50713113	plascope	completed	database: ~/.plasbench/databases/plascope/ecoli/chromosome_plasmid_db	4	911948
+escherichia_coli_samn50713113	plasmidec	completed	species: Escherichia coli	179	3979400
+escherichia_coli_samn50713113	plasgraph2	completed		9	466292
+escherichia_coli_samn50713113	baseline_coverage	completed	trivial baseline	0	
+escherichia_coli_samn50713113	baseline_reference	skipped	plasmid reference set not built (build_plasmid_reference_set.py)		
+escherichia_coli_samn50713113	baseline_replicon	completed	trivial baseline	1	
+escherichia_coli_samn50713113	flye_mob_recon	skipped	circular truth: truth_technology=hybrid derives from the supplied long reads		
+escherichia_coli_samn50713113	trycycler_mob_recon	skipped	circular truth: truth_technology=hybrid derives from the supplied long reads		
