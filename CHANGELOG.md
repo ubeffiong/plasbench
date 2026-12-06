@@ -37,6 +37,7 @@ history is lost, only the numbering is cleaner. See
 - `install-tools NAME` for a tool you added now says when its database was not downloaded (without `--yes` nothing is) and how to get it; `docs/ADDING_TOOLS.md` says a relative database `path` is taken from the folder you run PlasBench in. `{db}` is now always passed to your command as an absolute path (a relative `path` passed the pre-flight check, then broke because the command runs in another folder). Before, the install said "Installed" and the first run failed with "database not found".
 - **RFPlasmid** also failed on every isolate once CheckM was present: RFPlasmid 0.0.18 calls pandas' `str.split(sep, 1)`, which pandas 2 rejects. It now has its own conda environment with pandas below 2 (wrapper in the main environment, like MOB-suite); `install-tools rfplasmid --yes` creates it and fetches its model and CheckM's data. Checked on a real isolate: completed.
 - The folder chooser (Browse) crashed on Python 3.11 when one of its quick places, such as a Windows profile seen from WSL, could not be read (`PermissionError`). An unreadable folder is now simply not listed.
+- The registration bundle now includes the gplas2 decision record (`docs/decisions/2026-12-06-gplas2-seed.md`).
 - `gplas2_external` without `GPLAS2_EXTERNAL_PREDICTIONS_DIR` now says so, instead of naming the file `/<sample>.tsv`.
 
 ### Fixed -- plASgraph2 predictions were silently empty

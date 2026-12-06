@@ -54,7 +54,8 @@ FILES = (("config/prereg.tsv", "the pre-registered scoring parameters"),
          ("docs/REGISTRATION_PLAN.md", "the registered tool set and cohort, what had been seen, and the limits"),
          ("docs/registration/trial-isolates.tsv", "the isolates of the trial run made before registration"),
          ("docs/COHORT_RUN.md", "how the registered run is made"),
-         ("docs/decisions/2026-12-04-repeat-scoring.md", "the decision on repeats and filtered sequence, and who assesses what"))
+         ("docs/decisions/2026-12-04-repeat-scoring.md", "the decision on repeats and filtered sequence, and who assesses what"),
+         ("docs/decisions/2026-12-06-gplas2-seed.md", "the decision on how gplas2 is seeded and fed (found on a real isolate), to be confirmed with its author"))
 
 
 from plasbench_common import sha256 as sha256_of  # noqa: E402
