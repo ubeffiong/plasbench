@@ -52,6 +52,11 @@ echo "END plasmidspades" >> "$TMP/tool_events.log"
 EOF
 cat > "$TMP/bin/gplas" <<EOF
 #!/usr/bin/env bash
+# gplas 1.1: "-c extract" writes its node FASTA (S<segment>_DP:f:..._KC:i:...); "-c predict" bins.
+if [[ " \$* " == *" extract "* ]]; then
+    while [[ \$# -gt 0 ]]; do [[ "\$1" == "-n" ]] && name="\$2"; shift; done
+    mkdir -p gplas_input; printf '>Sp1_DP:f:1_KC:i:4\nACGT\n' > "gplas_input/\${name}_contigs.fasta"; exit 0
+fi
 echo "START gplas" >> "$TMP/tool_events.log"
 date +%s.%N >> "$TMP/gplas_start.log"
 sleep $DELAY

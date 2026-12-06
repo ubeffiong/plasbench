@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 from plasbench_common import sha256  # noqa: E402
 
@@ -30,6 +31,28 @@ def graph_nodes(path, minimum_length):
     return nodes
 
 
+def gplas_nodes(path):
+    """The nodes `gplas -c extract` wrote: {graph segment name: (name gplas expects in the classifier file, length)}.
+    gplas 1.1 names them S<segment>_KC:i:<kmers>_ (S<segment>_DP:f:<depth>_KC:i:<kmers> when the graph has depth tags) and rejects a classifier file that does not use those names."""
+    nodes, name, length = {}, None, 0
+    def close():
+        if name is not None:
+            match = re.match(r"S(.+?)_(?:DP:f|KC:i):", name)
+            if not match or match.group(1) in nodes:
+                raise ValueError(f"unexpected or repeated gplas node name {name!r} in {path}")
+            nodes[match.group(1)] = (name, length)
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            if line.startswith(">"):
+                close(); name, length = line[1:].strip().split()[0], 0
+            else:
+                length += len(line.strip())
+    close()
+    if not nodes:
+        raise ValueError(f"no nodes in {path}")
+    return nodes
+
+
 def fasta_ids(path):
     identifiers = set()
     with open(path, encoding="utf-8") as handle:
@@ -48,6 +71,7 @@ def main():
     parser.add_argument("--mob-output", required=True, help="successful MOB-recon output directory")
     parser.add_argument("--out", required=True, help="gplas-compatible classifier TSV")
     parser.add_argument("--provenance", required=True, help="JSON evidence record written beside the classifier")
+    parser.add_argument("--gplas-nodes", help="the contigs FASTA written by `gplas -c extract`; the classifier then uses gplas's own node names and list of eligible nodes")
     parser.add_argument("--min-contig-length", type=int, default=1000, help="gplas extraction threshold (default: 1000)")
     args = parser.parse_args()
     if args.min_contig_length < 1:
@@ -60,6 +84,11 @@ def main():
     if not mob_output.is_dir():
         raise SystemExit(f"ERROR: MOB output directory not found: {mob_output}")
     nodes = graph_nodes(graph, args.min_contig_length)
+    names = {name: name for name in nodes}                       # what the classifier file calls each node
+    if args.gplas_nodes:
+        extracted = gplas_nodes(args.gplas_nodes)
+        nodes = {segment: length for segment, (_, length) in extracted.items()}
+        names = {segment: gplas_name for segment, (gplas_name, _) in extracted.items()}
     mob_ids = set().union(*(fasta_ids(path) for path in plasmid_fastas)) if plasmid_fastas else set()
     labelled = nodes.keys() & mob_ids
     # A non-empty MOB call with zero graph-node overlap means the graph and MOB
@@ -73,7 +102,7 @@ def main():
         for name in sorted(nodes):
             plasmid = name in labelled
             handle.write(f"{0.0 if plasmid else 1.0:.1f}\t{1.0 if plasmid else 0.0:.1f}\t"
-                         f"{'Plasmid' if plasmid else 'Chromosome'}\t{name}\t{nodes[name]}\n")
+                         f"{'Plasmid' if plasmid else 'Chromosome'}\t{names[name]}\t{nodes[name]}\n")
     provenance = {
         "schema_version": "1.0", "method": "mob_recon_hard_label_transfer",
         "interpretation": "MOB-recon plasmid membership transferred as deterministic gplas seed labels; values are not calibrated probabilities.",

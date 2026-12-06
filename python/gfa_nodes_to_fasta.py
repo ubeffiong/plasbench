@@ -24,13 +24,30 @@ def segments(path):
             yield fields[1], fields[2]
 
 
+def write_gplas_graph(source, target):
+    """Copy the graph without the DP (depth) tag of its segments.
+
+    gplas 1.1 reads a node's k-mer count from the text after the second colon of the name it builds from the tags. SPAdes 4 writes `DP:f:<depth>` before `KC:i:<count>`, so
+    that text is `113.28_KC`, the count becomes NA, no coverage can be estimated and every node stays unbinned (then its repeats step stops). Only the KC tag is kept, as in
+    the graphs gplas was written for; names, sequences and links are unchanged."""
+    with open(source, encoding="utf-8") as handle, open(target, "w", encoding="utf-8", newline="\n") as out:
+        for line in handle:
+            fields = line.rstrip("\n").split("\t")
+            if fields and fields[0] == "S":
+                fields = fields[:3] + [field for field in fields[3:] if not field.startswith("DP:")]
+            out.write("\t".join(fields) + "\n")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--gplas-graph", help="also write a copy of the graph that gplas 1.1 can read (no DP tags) to this path")
     parser.add_argument("--graph", required=True, help="assembly graph, GFA")
     parser.add_argument("--min-length", type=int, default=1000, help="shortest segment to write (default 1000)")
     parser.add_argument("--out", required=True, help="FASTA to write")
     args = parser.parse_args(argv)
     try:
+        if args.gplas_graph:
+            write_gplas_graph(args.graph, args.gplas_graph)
         written = 0
         with open(args.out, "w", encoding="utf-8", newline="\n") as out:
             for name, sequence in segments(args.graph):

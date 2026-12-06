@@ -693,6 +693,7 @@ class Manifest:
                 "src": str(src) if src else "", "source": json.dumps(self.source_summary(), sort_keys=True)}
         # A command that reads {db} cannot run without it: stage 4 records an infrastructure failure instead of starting the tool (never a score).
         db = os.path.expandvars(os.path.expanduser(self.get("database", "path")))
+        db = os.path.abspath(db) if db else db          # the command runs in another folder: a relative path would no longer lead to the database
         spec["db_missing"] = ""
         if mode != "import" and "db" in _placeholders(self.get("run", "command")) and db:
             there = os.path.isfile(db) and os.path.getsize(db) > 0 or os.path.isdir(db) and bool(os.listdir(db))
@@ -701,7 +702,7 @@ class Manifest:
                 spec["db_missing"] = db
         values = dict(inputs)
         values.update({"outdir": outdir, "threads": str(self.get("run", "threads") or threads), "sample": sample,
-                       "tool_dir": str(self.folder), "db": os.path.expandvars(self.get("database", "path")),
+                       "tool_dir": str(self.folder), "db": db,
                        "src": str(src) if src else ""})
         if mode == "import":
             folder = Path(os.path.expandvars(os.path.expanduser(self.get("run", "dir"))))

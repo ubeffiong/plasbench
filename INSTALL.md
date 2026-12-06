@@ -399,18 +399,19 @@ plasbench install-tools plasgraph2 --yes
 ```
 
 RFPlasmid (random forest over marker genes, plasmid genes, and kmers) IS a
-real bioconda package, unlike the two above:
+real bioconda package, unlike the two above. It gets its own conda environment
+(RFPlasmid 0.0.18 needs pandas below 2; a wrapper in the main environment runs
+it), and the install also downloads what it needs, with checksums verified: its
+model and CheckM's reference data (288 MB), which CheckM needs once:
 
 ```bash
-plasbench install-tools rfplasmid
-# RFPlasmid bundles CheckM as a transitive dependency, and CheckM always
-# needs its own ~1.4GB reference data directory set up once, regardless of
-# how it was installed:
-checkm data setRoot /path/to/checkm_data   # download/extract the data first
-                                            # if you have not already; see
-                                            # https://github.com/Ecogenomics/CheckM/wiki
+plasbench install-tools rfplasmid --yes
 # then enable RUN_RFPLASMID=1 in config/config.sh, or --rfplasmid on
 ```
+
+Without `--yes` only the environment is created; RFPlasmid is then not started
+and the isolate is recorded as an infrastructure failure (never a zero score)
+until the data are downloaded.
 
 PlasmidHunter (a Diamond+Prodigal gene-content Naive Bayes classifier, one
 species-agnostic model) is a PyPI package, not a bioconda package -- only its
