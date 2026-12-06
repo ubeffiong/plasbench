@@ -121,7 +121,8 @@ rm -rf "$TMP/results" "$TMP/mob_recon_end.log" "$TMP/mob_recon_end.log.tmp" "$TM
 run_stage env RUN_GPLAS2_MOB=1 GPLAS2_MIN_CONTIG_LENGTH=1 MAX_PARALLEL_TOOLS=4
 [[ -s "$TMP/results/s1/pred_gplas2_mob.plasmid.fasta" ]] || {
     echo "FAIL: gplas2_mob did not produce a prediction" >&2; cat "$TMP/stage.log" >&2; exit 1; }
-mob_recon_end="$(cat "$TMP/mob_recon_end.log")"
+# mob_recon now ends twice for gplas2_mob: once on the contigs (its own result) and once on the graph segments (gplas2's seed); gplas must start after the last.
+mob_recon_end="$(tail -n 1 "$TMP/mob_recon_end.log")"
 gplas_start="$(cat "$TMP/gplas_start.log")"
 python3 -c "
 mob_end, gplas_start = float('$mob_recon_end'), float('$gplas_start')
