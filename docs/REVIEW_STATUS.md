@@ -14,7 +14,7 @@ met. **Open** needs work or people that code cannot replace.
 | P0.4 Per-organism configuration; database records | Done | RFPlasmid model per organism; MOB-suite record and date corrected; consistency test; developer relationships declared | Tool authors' review | Tool authors |
 | P0.5 Re-freeze and register externally | Partly | [Registration plan](REGISTRATION_PLAN.md), cohort verification lock, bundle with no blocker | The trial run, then the deposit on OSF and Zenodo | Owner |
 | P0.6 Real-run records, pins, locks; pass the gate | Partly | `plasbench benchmark gate` passes without a waiver (plasmidSPAdes is a smoke test only); the five registered tools and the geNomad database are locked | Review and commit the 4 December records; run the real-tool checks inside the locks | Owner |
-| P0.7 Independent-truth cohort with 5 or more tools and negative controls | Partly | [Run instructions](COHORT_RUN.md), panels, 140 isolates and 136 negative controls | The run itself, after registration; an external evaluation of about 2,000 isolates is separate and under way | Whoever runs it |
+| P0.7 Independent-truth cohort with 5 or more tools and negative controls | Partly | [Run instructions](COHORT_RUN.md), panels, 140 isolates and 136 negative controls | The run itself, after registration; an external evaluation of about 2,000 isolates is separate and has not started (its cohort sheet is prepared) | Whoever runs it |
 | P0.8 Archive and one-command rebuild | Partly | `archive-run create`, `verify`, `rebuild`; [instructions for an outside rebuild](OUTSIDE_REBUILD.md) | A real archive with a DOI, rebuilt by an outsider | Owner, outsider |
 | P0.9 Correct documentation contradictions | Done | Three conflicts fixed; `test_review_documentation.py` | | |
 

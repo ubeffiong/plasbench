@@ -46,9 +46,9 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 * Cohort 1 (10 isolates, PlasBench 0.2.3, run by the IHVN Bioinformatics Team on 14 November 2026; [results](../results_real_cohort1/README.md)) was examined,
   including before the 4 December decision on repeats and filtered sequence: its results are exploratory. None of its isolates or their studies is in the
   registered cohort or the negative controls.
-* An external, expert-led evaluation of about 2,000 isolates was started on an earlier selection of `public-v4` and **cancelled** so that the registered isolates
-  could first be separated from it. No results from it were seen (as reported by the project lead on 5 December 2026). It will run on `evaluation-study-v1`, which holds none of
-  the registered isolates, and its results will be provided when complete. It is not confirmatory.
+* An external, expert-led evaluation of about 2,000 isolates is planned. It **has not started** (project lead, 6 December 2026): its cohort, `evaluation-study-v1`, was
+  recreated on 5 December 2026 so that it holds none of the registered isolates ([sheet](EVALUATION_STUDY_COHORT.md)), and an earlier selection of `public-v4` was dropped before any run. No results from it have been seen. Whether it will be
+  exploratory or itself preregistered is to be decided before it starts: it can be confirmatory only if its cohort, tools and analysis are registered before any of its data are seen.
 * Other small real-data runs on four `public-v4` isolates (MOB-recon, Platon, plasmidSPAdes, baseline) were seen: [tables](seen_before_registration/README.md).
   None is registered; one shares a BioProject with registered isolates and negative controls.
 * No result of the registered cohort or negative controls had been produced. Four negative-control isolates had been downloaded and pre-processed on
