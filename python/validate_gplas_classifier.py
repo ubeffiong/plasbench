@@ -45,7 +45,7 @@ def main():
         seen = set()
         for number, row in enumerate(rows, 2):
             name = row["Contig_name"]
-            match = re.match(r"S(.+?)_DP:f:", name)        # gplas 1.1 names its extracted nodes S<segment>_DP:f:<depth>_KC:i:<kmers>
+            match = re.match(r"S(.+?)_(?:DP:f|KC:i):", name)        # gplas 1.1 names its extracted nodes S<segment>_DP:f:<depth>_KC:i:<kmers>
             if match and name not in graph_nodes:
                 name = match.group(1)
             if name in seen: raise ValueError(f"classifier row {number}: duplicate Contig_name {name!r}")

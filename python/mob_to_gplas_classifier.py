@@ -33,11 +33,11 @@ def graph_nodes(path, minimum_length):
 
 def gplas_nodes(path):
     """The nodes `gplas -c extract` wrote: {graph segment name: (name gplas expects in the classifier file, length)}.
-    gplas 1.1 names them S<segment>_DP:f:<depth>_KC:i:<kmers> and rejects a classifier file that does not use those names."""
+    gplas 1.1 names them S<segment>_KC:i:<kmers>_ (S<segment>_DP:f:<depth>_KC:i:<kmers> when the graph has depth tags) and rejects a classifier file that does not use those names."""
     nodes, name, length = {}, None, 0
     def close():
         if name is not None:
-            match = re.match(r"S(.+?)_DP:f:", name)
+            match = re.match(r"S(.+?)_(?:DP:f|KC:i):", name)
             if not match or match.group(1) in nodes:
                 raise ValueError(f"unexpected or repeated gplas node name {name!r} in {path}")
             nodes[match.group(1)] = (name, length)

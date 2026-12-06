@@ -52,6 +52,12 @@ def main():
         converter = os.path.join(ROOT, "python", "gfa_nodes_to_fasta.py")
         subprocess.run([sys.executable, converter, "--graph", graph, "--min-length", "4", "--out", nodes], check=True)
         assert open(nodes).read() == ">contig_a\nAAAA\n>contig_b\nCCCCC\n"
+        # gplas 1.1 cannot read SPAdes 4's depth tag in front of the k-mer count; its graph copy drops only that tag.
+        spades = os.path.join(directory, "spades.gfa")
+        copy = os.path.join(directory, "gplas.gfa")
+        open(spades, "w").write("H\tVN:Z:1.0\nS\t15\tACGTACGT\tDP:f:113.28\tKC:i:10535\nL\t15\t+\t15\t-\t77M\n")
+        subprocess.run([sys.executable, converter, "--graph", spades, "--gplas-graph", copy, "--min-length", "4", "--out", nodes], check=True)
+        assert open(copy).read() == "H\tVN:Z:1.0\nS\t15\tACGTACGT\tKC:i:10535\nL\t15\t+\t15\t-\t77M\n", open(copy).read()
         empty = subprocess.run([sys.executable, converter, "--graph", graph, "--min-length", "50", "--out", nodes], text=True, capture_output=True)
         assert empty.returncode != 0 and "no segment" in empty.stderr
     stage4 = open(os.path.join(ROOT, "scripts", "04_run_tools.sh"), encoding="utf-8").read()

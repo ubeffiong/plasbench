@@ -567,14 +567,16 @@ run_gplas2_mob() {
             # segments themselves, in the same environment, with the same database and settings as the main MOB-recon run (docs/decisions/2026-12-06-gplas2-seed.md).
             local NODES_FASTA="$OUT/graph_nodes.fasta" MOB_NODES_OUT="$OUT/mob_recon_on_graph_nodes" MOB_DB_ARGS=()
             mapfile -t MOB_DB_ARGS < <(mobsuite_db_args)
-            # gplas 1.1 wants the classifier file named after ITS extracted nodes (S15_DP:f:...), so it extracts them first and the file is written in those names.
-            if profile_exec_in_dir "$OUT" gplas -i "$GRAPH" -c extract -n "$SAMPLE" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
-                python3 "$HERE/../python/gfa_nodes_to_fasta.py" --graph "$GRAPH" --min-length "$GPLAS2_MIN_CONTIG_LENGTH" --out "$NODES_FASTA" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+            # gplas 1.1 cannot read the depth tag SPAdes 4 puts before the k-mer count (no coverage, nothing binned), so it is given a copy of the graph without DP tags. It also wants
+            # the classifier file named after ITS extracted nodes (S15_KC:i:...), so it extracts them first and the file is written in those names.
+            local GPLAS_GRAPH="$OUT/gplas_graph.gfa"
+            if python3 "$HERE/../python/gfa_nodes_to_fasta.py" --graph "$GRAPH" --gplas-graph "$GPLAS_GRAPH" --min-length "$GPLAS2_MIN_CONTIG_LENGTH" --out "$NODES_FASTA" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                profile_exec_in_dir "$OUT" gplas -i "$GPLAS_GRAPH" -c extract -n "$SAMPLE" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 profile_exec mob_recon ${MOB_DB_ARGS[@]+"${MOB_DB_ARGS[@]}"} --infile "$NODES_FASTA" --outdir "$MOB_NODES_OUT" --num_threads "$MOB_RECON_THREADS" --force >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 python3 "$HERE/../python/mob_to_gplas_classifier.py" --graph "$GRAPH" --mob-output "$MOB_NODES_OUT" \
                 --gplas-nodes "$OUT/gplas_input/${SAMPLE}_contigs.fasta" \
                 --out "$CLASSIFIER" --provenance "$PROVENANCE" --min-contig-length "$GPLAS2_MIN_CONTIG_LENGTH" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
-                profile_exec_in_dir "$OUT" gplas -i "$GRAPH" -c predict -P "$CLASSIFIER" -n "$SAMPLE" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                profile_exec_in_dir "$OUT" gplas -i "$GPLAS_GRAPH" -c predict -P "$CLASSIFIER" -n "$SAMPLE" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 bash "$ADAPT/adapt_gplas.sh" "$OUT/results" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log"; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "MOB hard-label classifier provenance: $PROVENANCE" "$(profile_elapsed "$START")"
             else
