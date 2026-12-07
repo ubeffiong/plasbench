@@ -1,0 +1,23 @@
+sample_id	biosample	organism	tier	bioproject	geo_loc_name	isolation_source	collection_date	short_runs	long_runs	long_platform	flye_mode	short_depth_x	long_depth_x	approx_sra_gb
+ng_samn07163931	SAMN07163931	Salmonella enterica subsp. enterica serovar Eastbourne	B	PRJNA186035	Nigeria	cattle stool	2012	SRR5627237	SRR8362619	PACBIO_SMRT	pacbio-raw	81.8	291.3	0.5
+ng_samn07163933	SAMN07163933	Salmonella enterica subsp. enterica serovar Dublin	B	PRJNA186035	Nigeria	cattle stool	2012	SRR5627247	SRR8306355	PACBIO_SMRT	pacbio-raw	69.4	375.1	0.57
+ng_samn07163935	SAMN07163935	Salmonella enterica subsp. enterica serovar Carno	B	PRJNA186035	Nigeria	cattle stool	2011	SRR5627235	SRR8362630	PACBIO_SMRT	pacbio-raw	71.3	265.2	0.45
+ng_samn07163940	SAMN07163940	Salmonella enterica subsp. enterica serovar Dublin	B	PRJNA186035	Nigeria	cattle stool	2012	SRR5627240	SRR8362614	PACBIO_SMRT	pacbio-raw	59.6	245.3	0.4
+ng_samn12229536	SAMN12229536	Escherichia coli	B	PRJNA553122	Nigeria	Gallus gallus domesticus	2015-08	SRR9681908	SRR9681892	OXFORD_NANOPORE	nano-raw	165.9	17.2	0.41
+ng_samn12229546	SAMN12229546	Escherichia coli	B	PRJNA553122	Nigeria	Gallus gallus domesticus	2015-11	SRR9681897	SRR9681914	OXFORD_NANOPORE	nano-raw	134.2	15.6	0.35
+ng_samn26674805	SAMN26674805	Salmonella enterica subsp. enterica serovar Abeokuta	B	PRJNA816352	Nigeria: Abeokuta North	Poultry feed	2012-02-13	SRR18503846	SRR18503845	OXFORD_NANOPORE	nano-raw	159.7	16.4	0.36
+ng_samn62266329	SAMN62266329	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-03-26	SRR41445447	SRR41445487	OXFORD_NANOPORE	nano-hq	41.7	59.5	0.42
+ng_samn62266334	SAMN62266334	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	device	2023-04-05	SRR41445407	SRR41445418	OXFORD_NANOPORE	nano-hq	44.7	22.5	0.27
+ng_samn62266335	SAMN62266335	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-04-05	SRR41445400	SRR41445401	OXFORD_NANOPORE	nano-hq	42.6	25.7	0.26
+ng_samn62266342	SAMN62266342	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	cleaning solution	2023-05-06	SRR41445384	SRR41445385	OXFORD_NANOPORE	nano-hq	24.7	55.8	0.34
+ng_samn62266347	SAMN62266347	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	cleaning solution	2023-05-10	SRR41445373	SRR41445374	OXFORD_NANOPORE	nano-hq	23.5	72.3	0.41
+ng_samn62266349	SAMN62266349	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-05-11	SRR41445369	SRR41445370	OXFORD_NANOPORE	nano-hq	49.8	73.9	0.51
+ng_samn62266350	SAMN62266350	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-05-11	SRR41445367	SRR41445368	OXFORD_NANOPORE	nano-hq	35.8	15.3	0.19
+ng_samn62266354	SAMN62266354	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-05-15	SRR41445501	SRR41445502	OXFORD_NANOPORE	nano-hq	38.8	25.1	0.25
+ng_samn62266358	SAMN62266358	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-05-17	SRR41445492	SRR41445493	OXFORD_NANOPORE	nano-hq	21.0	40.6	0.25
+ng_samn62266359	SAMN62266359	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-05-18	SRR41445490	SRR41445491	OXFORD_NANOPORE	nano-hq	28.7	41.2	0.27
+ng_samn62266362	SAMN62266362	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-05-23	SRR41445484	SRR41445485	OXFORD_NANOPORE	nano-hq	42.1	60.9	0.43
+ng_samn62266364	SAMN62266364	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-05-26	SRR41445451	SRR41445481	OXFORD_NANOPORE	nano-hq	27.3	57.6	0.36
+ng_samn62266366	SAMN62266366	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-05-26	SRR41445446	SRR41445448	OXFORD_NANOPORE	nano-hq	22.9	29.1	0.2
+ng_samn62266368	SAMN62266368	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-06-22	SRR41445442	SRR41445443	OXFORD_NANOPORE	nano-hq	21.7	51.7	0.3
+ng_samn62266379	SAMN62266379	Klebsiella pneumoniae	B	PRJNA1509477	Nigeria: Abuja	environment surface	2023-07-03	SRR41445531	SRR41445532	OXFORD_NANOPORE	nano-hq	20.9	16.4	0.14
