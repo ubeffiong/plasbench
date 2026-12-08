@@ -13,7 +13,7 @@ The name is written out ("PlasBench Early Access Pilot") in anything public, bec
 | A test of whether people outside the project can install, run, reproduce and extend PlasBench | A validation of PlasBench's science or of any tool it compares |
 | Early access to software that may still change | Production-ready software, or software for clinical or public-health decisions |
 | The first run of the [external pilot](https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md) and the [outside rebuild](https://github.com/ubeffiong/plasbench/blob/main/docs/OUTSIDE_REBUILD.md) already in the specification | Independent assessment: the developer runs it and is not independent of PlasBench |
-| Free to join during the pilot | A promise of future pricing, hosting, support or ranking |
+| No fee to take part; participants are not paid | A promise of authorship, hosting, support or ranking |
 | An invitation to give feedback | A partnership, endorsement or collaboration agreement |
 
 Joining PEAP does not make anyone an OPBI partner, collaborator or co-developer. That needs a separate, written agreement.
@@ -36,7 +36,7 @@ Joining PEAP does not make anyone an OPBI partner, collaborator or co-developer.
 
 ## 4. Terms for participants
 
-* **Cost:** free during the pilot. Nothing is promised about later terms.
+* **Cost:** none. PlasBench is open source, there is no fee, and taking part is unpaid on both sides. Nothing is promised about authorship, hosting, support or ranking.
 * **Your data stays with you.** PlasBench runs on your own computer or cluster. Nobody is asked to upload genomes, and nothing patient-identifying or restricted is used.
 * **What comes back to the project is small and opt-in:** a *pilot-return file* with PlasBench version and commit, operating system, per-task minutes, pass or fail, tool status and errors (as `plasbench issue-report` collects them), plus where you got stuck in your own words and a short survey, sent as one zip attached to a GitHub issue (or privately, if you prefer). The files and checks are in the [return file specification](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/RETURN_FILE_SPEC.md).
 * **Naming:** nobody is named in a report, funding application or list of partners without their written consent, asked separately for each use.
