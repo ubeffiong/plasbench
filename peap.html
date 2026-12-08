@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlasBench Early Access Pilot · Open Plasmid Benchmarking Initiative</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f8fb;--panel:#fff;--fg:#122033;--muted:#52627a;--line:#d5deea;--accent:#0b6e99;--open:#b4620a;--soft:#e7f2f8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1624;--panel:#131f31;--fg:#e8eef7;--muted:#9fb0c8;--line:#26364f;--accent:#5cc3ec;--open:#f0a54a;--soft:#16293d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 3rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.93rem}
+nav a[aria-current]{font-weight:700;color:var(--fg);text-decoration:none}
+a{color:var(--accent)}
+.draft{border:1px solid var(--open);color:var(--open);padding:.5rem .8rem;border-radius:6px;font-size:.9rem;margin:1rem 0}
+h1,h2,h3,h4{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.2;margin:2rem 0 .6rem}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);margin-top:1rem}
+h2{border-bottom:1px solid var(--line);padding-bottom:.3rem}
+table{display:block;overflow-x:auto;border-collapse:collapse;font-size:.92rem;max-width:100%}
+th,td{border:1px solid var(--line);padding:.45rem .65rem;text-align:left;vertical-align:top;background:var(--panel)}
+th{background:var(--soft)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;font-size:.85rem}
+pre.mermaid{background:#fff;color:#122033;text-align:center}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
+blockquote{margin:1rem 0;padding:.4rem 1rem;border-left:4px solid var(--accent);background:var(--soft)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem}
+.brand{display:inline-block;background:#fff;border-radius:8px;padding:.35rem .7rem;margin-bottom:1rem;line-height:0}
+.brand img{width:min(14rem,60vw);height:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="./"><img src="plasbench-logo.png" width="1600" height="320" alt="PlasBench"></a>
+<nav><a href="./">OPBI home</a><a href="specification.html">Programme specification</a><a href="partner-brief.html">Partner and contributor brief</a><a href="peap.html" aria-current="page">PlasBench Early Access Pilot</a></nav>
+<div class="draft">Draft for review. Everything here is a proposal.</div>
+<div class="markdown-heading"><h1 id="plasbench-early-access-pilot-peap-charter-and-terms">PlasBench Early Access Pilot (PEAP): charter and terms</h1><a id="user-content-plasbench-early-access-pilot-peap-charter-and-terms" class="anchor" aria-label="Permalink: PlasBench Early Access Pilot (PEAP): charter and terms" href="#plasbench-early-access-pilot-peap-charter-and-terms"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>Proposed · 8 December 2026 · run by the PlasBench developer · part of <a href="specification.html">OPBI</a>, not a separate initiative</strong></p>
+<p>PEAP is the small, invitation-only first stage of the Open Plasmid Benchmarking Initiative. OPBI is the larger, funded programme that needs many people; PEAP is the part one developer can run now, and the evidence it produces is what that larger programme is asked to rest on. It follows the shape of a closed software beta: an invitation, a short registration, free use while it lasts, local running, and feedback expected in return.</p>
+<p>The name is written out ("PlasBench Early Access Pilot") in anything public, because the bare acronym also names an unrelated network-authentication protocol and will not be found by search.</p>
+<div class="markdown-heading"><h2 id="1-what-peap-is-and-is-not">1. What PEAP is, and is not</h2><a id="user-content-1-what-peap-is-and-is-not" class="anchor" aria-label="Permalink: 1. What PEAP is, and is not" href="#1-what-peap-is-and-is-not"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>PEAP is</th>
+<th>PEAP is not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A test of whether people outside the project can install, run, reproduce and extend PlasBench</td>
+<td>A validation of PlasBench's science or of any tool it compares</td>
+</tr>
+<tr>
+<td>Early access to software that may still change</td>
+<td>Production-ready software, or software for clinical or public-health decisions</td>
+</tr>
+<tr>
+<td>The first run of the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md">external pilot</a> and the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/OUTSIDE_REBUILD.md">outside rebuild</a> already in the specification</td>
+<td>Independent assessment: the developer runs it and is not independent of PlasBench</td>
+</tr>
+<tr>
+<td>Free to join during the pilot</td>
+<td>A promise of future pricing, hosting, support or ranking</td>
+</tr>
+<tr>
+<td>An invitation to give feedback</td>
+<td>A partnership, endorsement or collaboration agreement</td>
+</tr>
+</tbody>
+</table>
+<p>Joining PEAP does not make anyone an OPBI partner, collaborator or co-developer. That needs a separate, written agreement.</p>
+<div class="markdown-heading"><h2 id="2-size-and-shape">2. Size and shape</h2><a id="user-content-2-size-and-shape" class="anchor" aria-label="Permalink: 2. Size and shape" href="#2-size-and-shape"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<strong>People:</strong> enrol 6 to 8 in wave 1, so that at least 5 finish. The specification's target of 3 to 5 (<a href="specification.html#5-objectives">objective O3</a>) counts people who <em>complete</em>; with only 3 to 5 enrolled, a single drop-out decides the 80% gate (4 of 5 passes, 2 of 3 does not). The expected drop-out rate is an assumption to be measured, not a known figure. A hard cap of 10 people in total, forwarded invitations included. There is one maintainer, so the limit is support time, not recruitment.</li>
+<li>
+<strong>Length:</strong> about 8 to 12 weeks from the first invitation, once the preconditions in section 3 are met. No dates are set until then.</li>
+<li>
+<strong>Wave 1, reproduce.</strong> Each participant does the six tasks of <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md">EXTERNAL_PILOT.md</a> without help from the developer (install and run the demo, read the report, run <code>public-v1</code> with the core tools, read the evidence status, interrupt and resume, rebuild an archived run) and notes every point where help would have been needed.</li>
+<li>
+<strong>Wave 2, contribute.</strong> Up to three wave-1 participants bring one tool through the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md">submission contract</a> (the "send predictions" or "plug it in" route, see <a href="specification.html#8-bring-your-own-tool">section 8</a>). This is a test of the contract, not an invitation to be ranked.</li>
+<li>
+<strong>Who:</strong> the mix <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md">EXTERNAL_PILOT.md</a> asks for: an experienced bioinformatician, an early-career user, a microbiologist or AMR researcher; at least one on a cluster and one on a machine that has never had PlasBench. Include at least one sceptic or tool author, so the pilot is not only friends.</li>
+</ul>
+<div class="markdown-heading"><h2 id="3-preconditions-before-the-first-invitation">3. Preconditions (before the first invitation)</h2><a id="user-content-3-preconditions-before-the-first-invitation" class="anchor" aria-label="Permalink: 3. Preconditions (before the first invitation)" href="#3-preconditions-before-the-first-invitation"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>One pilot release is frozen</strong> and archived with a DOI. Under the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/FEATURE_FREEZE.md">feature freeze</a> only fixes, tests and documentation change. A blocking problem is fixed in a patch release with a test, and the participant who met it re-runs the task (the exit rule of <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md">EXTERNAL_PILOT.md</a>).</li>
+<li>
+<strong>The study protocol is registered externally</strong> (OSF; see the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/REGISTRATION_PLAN.md">registration plan</a>). It is not registered yet.</li>
+<li>
+<strong>Participants never touch registered or held-out data.</strong> They use public data only: <code>public-v1</code> as the pilot tasks say, or OPBI-Toy once it exists. The registered isolates and any holdout stay out of the pilot, so that nothing a participant sees or runs can contaminate the study.</li>
+<li>
+<strong>The pilot-return file is defined</strong> (section 4) and the sign-up form and survey are written.</li>
+<li>
+<strong>A named place for problems exists</strong> (a GitHub issue template and an email address), and the developer has set aside support hours for the pilot weeks.</li>
+</ol>
+<div class="markdown-heading"><h2 id="4-terms-for-participants">4. Terms for participants</h2><a id="user-content-4-terms-for-participants" class="anchor" aria-label="Permalink: 4. Terms for participants" href="#4-terms-for-participants"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<strong>Cost:</strong> free during the pilot. Nothing is promised about later terms.</li>
+<li>
+<strong>Your data stays with you.</strong> PlasBench runs on your own computer or cluster. Nobody is asked to upload genomes, and nothing patient-identifying or restricted is used.</li>
+<li>
+<strong>What comes back to the project is small and opt-in:</strong> a <em>pilot-return file</em> with PlasBench version and commit, operating system, per-task minutes, pass or fail, tool status and errors (as <code>plasbench issue-report</code> collects them), plus where you got stuck in your own words and one short survey. The exact file is a section 3 precondition; until it is defined, the review log of <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md">EXTERNAL_PILOT.md</a> is the record.</li>
+<li>
+<strong>Naming:</strong> nobody is named in a report, funding application or list of partners without their written consent, asked separately for each use.</li>
+<li>
+<strong>Credit:</strong> acknowledgement by consent. Authorship only under criteria published in advance, never for taking part alone.</li>
+<li>
+<strong>Publishing about the pilot:</strong> the developer publishes the pilot report, including failures. A participant may publish their own experience; they are asked to share the text first, as a courtesy, not a veto.</li>
+<li>
+<strong>Your own tool:</strong> a wave-2 participant keeps all rights to their tool. Submissions follow the submissions' licence and rights rules (CC0-1.0 or CC-BY-4.0 for the files, the right to publish), and "accepted" means complete and traceable, not correct or ranked.</li>
+<li>
+<strong>No clinical use.</strong> Results from the pilot must not be used for clinical, public-health or accreditation decisions.</li>
+</ul>
+<div class="markdown-heading"><h2 id="5-interests-independence-and-bias">5. Interests, independence and bias</h2><a id="user-content-5-interests-independence-and-bias" class="anchor" aria-label="Permalink: 5. Interests, independence and bias" href="#5-interests-independence-and-bias"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>The developer wrote PlasBench and runs the pilot, so the pilot cannot show that PlasBench is independently validated. It can show that outsiders can use it and where it breaks.</li>
+<li>The developer declares any interest in a benchmarked tool, and asks participants to do the same.</li>
+<li>Every participant's route in (personal invitation, forwarded invitation, public call) is recorded, so that friendly selection is visible in the report.</li>
+<li>The pilot report states the number invited, enrolled, active and finished, including those who dropped out and why.</li>
+</ul>
+<div class="markdown-heading"><h2 id="6-how-people-are-invited">6. How people are invited</h2><a id="user-content-6-how-people-are-invited" class="anchor" aria-label="Permalink: 6. How people are invited" href="#6-how-people-are-invited"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Modelled on a closed-beta programme, within what one person can support:</p>
+<ol>
+<li>A personal invitation to people the developer knows, with one link to a short sign-up form.</li>
+<li>The form asks: name, institution and country, role, computer or cluster available, what they would use it for, interests to declare, and consent to the terms above.</li>
+<li>Each invitee may forward the invitation to <strong>one</strong> contact, so growth stays within capacity.</li>
+<li>Invitations go out in batches of about three, never faster than the developer can support; the next batch waits until the previous one has finished wave-1 task 3.</li>
+</ol>
+<div class="markdown-heading"><h2 id="7-success-measures">7. Success measures</h2><a id="user-content-7-success-measures" class="anchor" aria-label="Permalink: 7. Success measures" href="#7-success-measures"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Recorded from the first day and published at the end, including misses. The first two repeat targets already in the <a href="specification.html#4-theory-of-change-and-results-framework">specification</a> (the second is its "pilot or training" target, counted here for the pilot only).</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Target</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Participants finishing the demo and the pilot tasks unaided</td>
+<td>At least 80%</td>
+<td>Pilot-return file</td>
+</tr>
+<tr>
+<td>People completing the pilot (first results-framework target)</td>
+<td>5</td>
+<td>Pilot records</td>
+</tr>
+<tr>
+<td>Share reproducing an archived run (<code>rebuild</code>)</td>
+<td>Reported, no target set</td>
+<td>Task 6</td>
+</tr>
+<tr>
+<td>Median time from install to first report</td>
+<td>Reported</td>
+<td>Pilot-return file</td>
+</tr>
+<tr>
+<td>Blocking problems found, fixed with a test, and confirmed by a second participant</td>
+<td>All</td>
+<td>Review log</td>
+</tr>
+<tr>
+<td>Tools brought through the submission contract (wave 2)</td>
+<td>2 to 3 attempted</td>
+<td>Submissions</td>
+</tr>
+<tr>
+<td>Participants willing to give a written statement of support, if asked, with consent</td>
+<td>Reported</td>
+<td>Survey</td>
+</tr>
+<tr>
+<td>Written go/no-go outcome for the next stage</td>
+<td>One, including what failed</td>
+<td>Pilot report</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h2 id="8-what-peap-gives-opbi">8. What PEAP gives OPBI</h2><a id="user-content-8-what-peap-gives-opbi" class="anchor" aria-label="Permalink: 8. What PEAP gives OPBI" href="#8-what-peap-gives-opbi"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>PEAP output</th>
+<th>Feeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pilot report with every failure</td>
+<td>D2.1, the WP2 exit gate of <a href="specification.html#9-work-packages">section 9</a>
+</td>
+</tr>
+<tr>
+<td>Reproduction by people outside the project</td>
+<td>D0.4 (outside rebuild) and the "nobody outside the project has rebuilt it" condition of the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/FEATURE_FREEZE.md">feature freeze</a>
+</td>
+</tr>
+<tr>
+<td>First submissions through the contract</td>
+<td>D2.2 and D2.3</td>
+</tr>
+<tr>
+<td>Measured support effort and install problems</td>
+<td>The resource figures that <a href="specification.html#15-resources">section 15</a> says a pilot should replace</td>
+</tr>
+<tr>
+<td>Participants' consented statements</td>
+<td>The funding case, as evidence of demand</td>
+</tr>
+</tbody>
+</table>
+<p>If funding is small, the specification already advises funding WP0 and WP2 only; PEAP is the unfunded version of that, so a funder sees what has been done and what it cost.</p>
+<div class="markdown-heading"><h2 id="9-open-items">9. Open items</h2><a id="user-content-9-open-items" class="anchor" aria-label="Permalink: 9. Open items" href="#9-open-items"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>The date of the OSF registration, which sets when PEAP can start.</li>
+<li>The pilot-return file, sign-up form, survey and issue template.</li>
+<li>The final wave sizes, once the developer's support time is known.</li>
+<li>Whether any participant sits on a host institution's ethics or data-sharing rules that change the terms.</li>
+<li>Authorship criteria for the pilot report, to be published before the first invitation.</li>
+</ol>
+<p>Everything here is a proposal for review, in the same sense as the specification it belongs to.</p>
+
+</main>
+<script src="zoom.js"></script>
+</body>
+</html>

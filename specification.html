@@ -34,7 +34,7 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 <body>
 <main class="wrap">
 <a class="brand" href="./"><img src="plasbench-logo.png" width="1600" height="320" alt="PlasBench"></a>
-<nav><a href="./">OPBI home</a><a href="specification.html" aria-current="page">Programme specification</a><a href="partner-brief.html">Partner and contributor brief</a></nav>
+<nav><a href="./">OPBI home</a><a href="specification.html" aria-current="page">Programme specification</a><a href="partner-brief.html">Partner and contributor brief</a><a href="peap.html">PlasBench Early Access Pilot</a></nav>
 <div class="draft">Draft for review. Everything here is a proposal.</div>
 <div class="markdown-heading"><h1 id="open-plasmid-benchmarking-initiative-opbi">Open Plasmid Benchmarking Initiative (OPBI)</h1><a id="user-content-open-plasmid-benchmarking-initiative-opbi" class="anchor" aria-label="Permalink: Open Plasmid Benchmarking Initiative (OPBI)" href="#open-plasmid-benchmarking-initiative-opbi"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p><em>Testing how far plasmid tool comparisons can be trusted. Powered by PlasBench.</em></p>
@@ -51,7 +51,12 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 <li><a href="#3-evidence-baseline">Evidence baseline</a></li>
 <li><a href="#4-theory-of-change-and-results-framework">Theory of change and results framework</a></li>
 <li><a href="#5-objectives">Objectives</a></li>
-<li><a href="#6-scope">Scope</a></li>
+<li>
+<a href="#6-scope">Scope</a>
+<ul>
+<li><a href="#66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels">6.6 Planned expansion: independent long-read and hybrid benchmark panels</a></li>
+</ul>
+</li>
 <li><a href="#7-approach-and-workflows">Approach and workflows</a></li>
 <li><a href="#8-bring-your-own-tool">Bring your own tool</a></li>
 <li><a href="#9-work-packages">Work packages</a></li>
@@ -403,13 +408,22 @@ ranking</strong>: 9 of its 10 references are provisional. It is exploratory, and
 </table>
 <p>Completeness, accuracy, matching, structure and feature preservation are <strong>measures within a task</strong>, shown beside the endpoint. Robustness is examined through strata and ladders (species, depth, plasmid size, complexity). Runtime and memory are reported, not mixed into accuracy.</p>
 <div class="markdown-heading"><h3 id="62-tracks">6.2 Tracks</h3><a id="user-content-62-tracks" class="anchor" aria-label="Permalink: 6.2 Tracks" href="#62-tracks"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<p>Short-read, long-read and hybrid results are ranked separately. Long-read and hybrid evaluation requires truth independent of the reads under test, otherwise the sample is skipped with the reason.</p>
+<p>Short-read, long-read and hybrid results are ranked separately. Long-read and hybrid evaluation requires truth independent of the reads under test, otherwise the sample is skipped with the reason. The released panels are short-read only; the planned expansion to long-read and hybrid panels is in <a href="#66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels">6.6</a>.</p>
 <div class="markdown-heading"><h3 id="63-metagenomics">6.3 Metagenomics</h3><a id="user-content-63-metagenomics" class="anchor" aria-label="Permalink: 6.3 Metagenomics" href="#63-metagenomics"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>A separate, <strong>experimental</strong> track with its own truth, scoring and report. It names no overall winner and is never combined with isolate results. Its expansion needs mock or independently characterised communities and its own validation.</p>
 <div class="markdown-heading"><h3 id="64-outside-scope">6.4 Outside scope</h3><a id="user-content-64-outside-scope" class="anchor" aria-label="Permalink: 6.4 Outside scope" href="#64-outside-scope"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>Transmission and outbreak inference; general AMR surveillance; clinical treatment advice; drug discovery; taxonomic profiling; building a new reconstruction algorithm as a condition of the programme.</p>
 <div class="markdown-heading"><h3 id="65-later-options-only-with-evidence-and-funding">6.5 Later options, only with evidence and funding</h3><a id="user-content-65-later-options-only-with-evidence-and-funding" class="anchor" aria-label="Permalink: 6.5 Later options, only with evidence and funding" href="#65-later-options-only-with-evidence-and-funding"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>Characterisation tasks (AMR genes, replicon and mobility types) once two curators have established truth; relatedness between plasmids; further bacterial groups.</p>
+<div class="markdown-heading"><h3 id="66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels">6.6 Planned OPBI expansion: independent long-read and hybrid benchmark panels</h3><a id="user-content-66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels" class="anchor" aria-label="Permalink: 6.6 Planned OPBI expansion: independent long-read and hybrid benchmark panels" href="#66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><em>Planned. Proposed for review; no panel of this kind has been released.</em></p>
+<p><strong>The gap.</strong> PlasBench can run long-read and hybrid tools locally, but the released OPBI benchmark panels are short-read only, and a fair test of a long-read tool needs references that do not come from its own input reads. So long-read and hybrid tools are not yet assessed on a public panel.</p>
+<p><strong>What is planned.</strong> An OPBI Multi-Technology Benchmark Expansion, inside OPBI and not as a separate initiative or new software. It adds two tracks beside the existing short-read track: long-read (nanopore or PacBio reads to long-read tools) and hybrid (paired short and long reads to hybrid tools). The tracks are scored separately; a hybrid tool is not ranked directly against a long-read-only tool without accounting for their different inputs.</p>
+<p><strong>Reference-independence policy.</strong> A reference built from the same reads a tool is given favours the tool's own input. So references are built from independently prepared libraries and data that are not supplied to the tool being evaluated, with an orthogonal technology where possible (for example, high-accuracy PacBio references against nanopore test reads). The same isolate is used for test and reference, but the reads that built the reference are excluded from the tool's input. Each reference records its method, software versions and read provenance, and is validated for circularity, completeness, structural rearrangements, repeat regions, small plasmids and chromosomal integration, then given a quality tier, not treated as unquestionable truth. Independent sequencing does not by itself make a reference correct: plasmids can be lost or rearranged, and cultures can be mixed, between preparations. Those risks are controlled and documented.</p>
+<p><strong>Pilot panel.</strong> A feasibility pilot of about 20 to 30 isolates, starting with <em>E. coli</em> and <em>K. pneumoniae</em>, chosen for plasmid diversity (small, large, multi-replicon and repeat-rich) and clinically relevant resistance content. Raw reads, references, metadata, truth labels and validation reports are released. The size is a planning choice, not a statistically justified final panel; expansion depends on plasmid diversity, reference quality, tool coverage and the number of informative cases.</p>
+<p><strong>Scoring and reporting.</strong> The existing scoring is kept (base-level and plasmid-level recovery, complete-plasmid reconstruction, false positives, binning and assignment, fragmentation, time and memory, failures). Results are also stratified by what makes a plasmid hard (small plasmids, homopolymers, repeats, rearrangements) and are not collapsed into one ranking score.</p>
+<p><strong>Stages.</strong> (1) Define the protocol: independence rules, sequencing requirements, eligibility, quality tiers, metrics and submission requirements. (2) Build the pilot panel: find isolates with paired data, generate and validate independent references. (3) Integrate with PlasBench: configure the long-read and hybrid tracks and test end to end. (4) Release the panels, protocols and reproducible results, and open a process for outside tool submissions and updates.</p>
+<p><strong>Limits and gates.</strong> The expansion starts after the short-read evaluation and only if the independent-reference pilot passes pre-set criteria; if it cannot be built at acceptable cost, the gap is reported and not hidden. It adds no new metrics or architecture. It benchmarks tools given specified inputs and does not claim to determine which sequencing platform is best, which would need a different experimental design controlling for extraction, library preparation, coverage and chemistry. First question to settle: whether paired short- and long-read data with independently validated references already exist in public data (allowing a public-data pilot) or must be generated <strong>[CHECK before costing]</strong>. New tool integrations also wait for any development freeze to lift.</p>
 <hr>
 <div class="markdown-heading"><h2 id="7-approach-and-workflows">7. Approach and workflows</h2><a id="user-content-7-approach-and-workflows" class="anchor" aria-label="Permalink: 7. Approach and workflows" href="#7-approach-and-workflows"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <div class="markdown-heading"><h3 id="71-datasets-extend-what-exists">7.1 Datasets: extend what exists</h3><a id="user-content-71-datasets-extend-what-exists" class="anchor" aria-label="Permalink: 7.1 Datasets: extend what exists" href="#71-datasets-extend-what-exists"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
@@ -761,7 +775,7 @@ is not a partnership or an endorsement.</p>
 <td>
 <strong>WP1 Datasets</strong> (M2-24)</td>
 <td>Governed releases</td>
-<td>Specification; OPBI-Toy; Controls; Core; Complex; Diversity</td>
+<td>Specification; OPBI-Toy; Controls; Core; Complex; Diversity; design and pilot of an independent-reference method for long-read and hybrid panels (<a href="#66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels">6.6</a>)</td>
 <td>D1.1 specification; D1.2 OPBI-Toy 1.0; D1.3 Core and Controls; D1.4 Complex and Diversity</td>
 <td>Each release: curator, rights, selection report, two reviewers, lock</td>
 </tr>
@@ -769,7 +783,7 @@ is not a partnership or an endorsement.</p>
 <td>
 <strong>WP2 Participation</strong> (M3-18)</td>
 <td>Outsiders can take part</td>
-<td>External pilot; tool-author review; ratify the remaining submission policy values; announce the submissions repository</td>
+<td>External pilot (first run: the <a href="peap.html">PEAP charter</a>); tool-author review; ratify the remaining submission policy values; announce the submissions repository</td>
 <td>D2.1 pilot report; D2.2 first accepted submission; D2.3 two external tools</td>
 <td>80% unaided; intake check running</td>
 </tr>
@@ -777,7 +791,7 @@ is not a partnership or an endorsement.</p>
 <td>
 <strong>WP3 Evaluation and holdout</strong> (M6-30)</td>
 <td>Independent assessment</td>
-<td>First comparison; appoint assessor and steward; holdout custody; exposure audit</td>
+<td>First comparison; separate long-read and hybrid evaluation only after the independent-reference pilot passes; appoint assessor and steward; holdout custody; exposure audit</td>
 <td>D3.1 comparison paper; D3.2 holdout plan; D3.3 operational holdout</td>
 <td>Steward, storage, access log, audit with dispositions</td>
 </tr>
