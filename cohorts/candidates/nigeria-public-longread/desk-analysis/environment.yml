@@ -1,0 +1,18 @@
+name: nigeria-desk
+channels: [conda-forge, bioconda, defaults]
+dependencies:
+  - python=3.11
+  - flye=2.9.5
+  - medaka
+  - insilicoseq
+  - seqkit
+  - seqtk
+  - fastp
+  - minimap2
+  - samtools
+  - mash
+  - sra-tools
+  - curl
+  - pip
+  - pip:
+      - plasbench==0.6.3
