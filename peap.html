@@ -94,7 +94,7 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 <li>
 <strong>Participants never touch registered or held-out data.</strong> They use public data only: <code>public-v1</code> as the pilot tasks say, or OPBI-Toy once it exists. The registered isolates and any holdout stay out of the pilot, so that nothing a participant sees or runs can contaminate the study.</li>
 <li>
-<strong>The pilot-return file is defined</strong> (section 4) and the sign-up form and survey are written.</li>
+<strong>The return file, sign-up form and Pilot Package are ready:</strong> the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/RETURN_FILE_SPEC.md">return file specification</a>, the <a href="https://github.com/ubeffiong/plasbench/blob/main/.github/ISSUE_TEMPLATE/peap-signup.yml">sign-up form</a> and the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/PACKAGE.md">package</a> (written; the package still has to be assembled from the frozen release).</li>
 <li>
 <strong>A named place for problems exists</strong> (a GitHub issue template and an email address), and the developer has set aside support hours for the pilot weeks.</li>
 </ol>
@@ -105,7 +105,7 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 <li>
 <strong>Your data stays with you.</strong> PlasBench runs on your own computer or cluster. Nobody is asked to upload genomes, and nothing patient-identifying or restricted is used.</li>
 <li>
-<strong>What comes back to the project is small and opt-in:</strong> a <em>pilot-return file</em> with PlasBench version and commit, operating system, per-task minutes, pass or fail, tool status and errors (as <code>plasbench issue-report</code> collects them), plus where you got stuck in your own words and one short survey. The exact file is a section 3 precondition; until it is defined, the review log of <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md">EXTERNAL_PILOT.md</a> is the record.</li>
+<strong>What comes back to the project is small and opt-in:</strong> a <em>pilot-return file</em> with PlasBench version and commit, operating system, per-task minutes, pass or fail, tool status and errors (as <code>plasbench issue-report</code> collects them), plus where you got stuck in your own words and a short survey, sent as one zip attached to a GitHub issue (or privately, if you prefer). The files and checks are in the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/RETURN_FILE_SPEC.md">return file specification</a>.</li>
 <li>
 <strong>Naming:</strong> nobody is named in a report, funding application or list of partners without their written consent, asked separately for each use.</li>
 <li>
@@ -164,6 +164,16 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 <td>Pilot-return file</td>
 </tr>
 <tr>
+<td>Time, memory and disk used by the T3 run, per tool</td>
+<td>Range reported</td>
+<td>Run tables in the return</td>
+</tr>
+<tr>
+<td>Whether the same isolates gave the same scores on different computers</td>
+<td>Reported as measured, no target</td>
+<td><code>peap_scores_core.tsv</code></td>
+</tr>
+<tr>
 <td>Blocking problems found, fixed with a test, and confirmed by a second participant</td>
 <td>All</td>
 <td>Review log</td>
@@ -185,6 +195,7 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 </tr>
 </tbody>
 </table>
+<p><strong>What these can and cannot show.</strong> With 6 to 8 invited participants the results are descriptive for this group only. They cannot show which tool is better (scores are compared across computers, never across tools) or how usable PlasBench is in general. Counts are reported first, with the plausible range beside any percentage (for example 5 of 6 is 83%, range roughly 44% to 97%). Details are in the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/RETURN_FILE_SPEC.md">return file specification</a>.</p>
 <div class="markdown-heading"><h2 id="8-what-peap-gives-opbi">8. What PEAP gives OPBI</h2><a id="user-content-8-what-peap-gives-opbi" class="anchor" aria-label="Permalink: 8. What PEAP gives OPBI" href="#8-what-peap-gives-opbi"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <table>
 <thead>
@@ -219,10 +230,46 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 </tbody>
 </table>
 <p>If funding is small, the specification already advises funding WP0 and WP2 only; PEAP is the unfunded version of that, so a funder sees what has been done and what it cost.</p>
-<div class="markdown-heading"><h2 id="9-open-items">9. Open items</h2><a id="user-content-9-open-items" class="anchor" aria-label="Permalink: 9. Open items" href="#9-open-items"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h2 id="9-pilot-materials">9. Pilot materials</h2><a id="user-content-9-pilot-materials" class="anchor" aria-label="Permalink: 9. Pilot materials" href="#9-pilot-materials"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Material</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Invitation</td>
+<td><a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/INVITATION.md"><code>INVITATION.md</code></a></td>
+</tr>
+<tr>
+<td>Sign-up form (a GitHub issue form)</td>
+<td><a href="https://github.com/ubeffiong/plasbench/blob/main/.github/ISSUE_TEMPLATE/peap-signup.yml"><code>peap-signup.yml</code></a></td>
+</tr>
+<tr>
+<td>Pilot Package and how it is given out</td>
+<td><a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/PACKAGE.md"><code>PACKAGE.md</code></a></td>
+</tr>
+<tr>
+<td>Participant guide</td>
+<td><a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/PILOT_GUIDE.md"><code>PILOT_GUIDE.md</code></a></td>
+</tr>
+<tr>
+<td>Return file specification and templates</td>
+<td><a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/RETURN_FILE_SPEC.md"><code>RETURN_FILE_SPEC.md</code></a></td>
+</tr>
+<tr>
+<td>Return form (a GitHub issue form)</td>
+<td><a href="https://github.com/ubeffiong/plasbench/blob/main/.github/ISSUE_TEMPLATE/peap-return.yml"><code>peap-return.yml</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>Problems found during the pilot are reported as GitHub issues with the existing Bug report form, with the title starting "PEAP:".</p>
+<div class="markdown-heading"><h2 id="10-open-items">10. Open items</h2><a id="user-content-10-open-items" class="anchor" aria-label="Permalink: 10. Open items" href="#10-open-items"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <ol>
 <li>The date of the OSF registration, which sets when PEAP can start.</li>
-<li>The pilot-return file, sign-up form, survey and issue template.</li>
+<li>The contact address, the labels (<code>peap</code> and its variants) and where the participant-ID list is kept privately.</li>
 <li>The final wave sizes, once the developer's support time is known.</li>
 <li>Whether any participant sits on a host institution's ethics or data-sharing rules that change the terms.</li>
 <li>Authorship criteria for the pilot report, to be published before the first invitation.</li>
