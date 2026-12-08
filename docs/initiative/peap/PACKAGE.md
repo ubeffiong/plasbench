@@ -38,7 +38,7 @@ One folder, `plasbench-peap-<pilot release>/`, zipped as `plasbench-peap-<pilot 
 
 Somewhere that can be downloaded without an account, with a checksum: a **Zenodo** deposit (preferred: it gives a DOI and fixes the content), or an asset on the pilot release's GitHub page. Do not publish the manifest digest for T6 with it.
 
-**Published:** 8 December 2026 on Zenodo, as a **restricted** record (access is granted by the developer): <https://zenodo.org/records/24985921>, DOI 10.5281/zenodo.24985921. The file `plasbench-peap-0.6.3-v2.zip` has SHA-256 `c37546b2b4a6a1b52b2f6bdf9fa8c1f484ffa8088e2a094b9469fc09de729a80`. It includes the appendix of commands in `PILOT_GUIDE.md`. The record is fixed: any change to the package means a new version and a new checksum. An earlier deposit (10.5281/zenodo.24985444, without the appendix) is withdrawn and is not to be used.
+**Published:** 8 December 2026 on Zenodo, as a **restricted** record (access is granted by the developer): <https://zenodo.org/records/24985921>, DOI 10.5281/zenodo.24985921. The package zip (on Zenodo its file name ends in `-v2`; that is only a file name, and this is the package) has SHA-256 `c37546b2b4a6a1b52b2f6bdf9fa8c1f484ffa8088e2a094b9469fc09de729a80`. It includes the appendix of commands in `PILOT_GUIDE.md`. The record is fixed: any change to the package means a new version and a new checksum. An earlier deposit of the same package (10.5281/zenodo.24985444, without the appendix) is withdrawn and is not to be used.
 
 Share the link and the package checksum **only in the reply to an accepted participant**, so the pilot stays invitation-based. For someone without GitHub, send the same link in your reply by message.
 
