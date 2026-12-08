@@ -1,0 +1,147 @@
+name: PEAP sign-up
+description: "Join the PlasBench Early Access Pilot (PEAP): a small, invitation-based test of whether people outside the project can install, run and reproduce PlasBench"
+title: "PEAP sign-up: "
+labels: ["peap", "peap-signup"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Your GitHub account name and everything you write here can be read by anyone. Give only what you are comfortable sharing, and **do not write an e-mail address, phone number, patient information or anything confidential**. If you would rather not sign up in public, do not use this form: answer the same questions in a message to the person who invited you.
+
+        PEAP is an early-access pilot, **not a validation** of PlasBench or of any tool, and not for clinical or public-health decisions. It is free during the pilot, with no promise about later terms. Joining does not make you a partner or collaborator. Read the [charter and terms](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/PEAP_CHARTER.md) first.
+
+        Places are limited. After you submit, the developer reads this form, and if you are accepted replies on this issue with your participant ID and the Pilot Package. You may be asked to wait for a later group.
+  - type: input
+    id: name
+    attributes:
+      label: Your name
+      description: The name you are happy to have shown. Initials are fine.
+    validations:
+      required: true
+  - type: input
+    id: affiliation
+    attributes:
+      label: Institution and country
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your role
+      options:
+        - Bioinformatician
+        - Microbiologist or AMR researcher
+        - Public health or clinical laboratory scientist
+        - Early-career researcher or student
+        - Developer of a plasmid or genome tool
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: experience
+    attributes:
+      label: Command-line experience
+      description: There is no wrong answer. The pilot wants beginners as well as experts.
+      options:
+        - I am new to the command line
+        - I am comfortable with it
+        - I use it every day, including on clusters
+    validations:
+      required: true
+  - type: dropdown
+    id: computer
+    attributes:
+      label: The computer you would use
+      options:
+        - Linux workstation or laptop
+        - Windows with WSL2
+        - Windows (PowerShell, no WSL)
+        - macOS
+        - Cluster with SLURM
+        - Cluster with another scheduler
+        - Docker only
+        - Not sure yet
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Internet access on that computer
+      options:
+        - Unrestricted
+        - Behind a proxy or firewall
+        - No internet on the compute nodes (login node only)
+        - Offline
+    validations:
+      required: true
+  - type: dropdown
+    id: first_time
+    attributes:
+      label: Has PlasBench been on this computer before?
+      description: The pilot needs a mix of fresh and existing machines.
+      options:
+        - No, a fresh machine
+        - Yes
+    validations:
+      required: true
+  - type: textarea
+    id: setup_notes
+    attributes:
+      label: Anything about your setup we should know
+      description: For example no administrator rights, small disk, a long queue, or no conda installed.
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What would you use PlasBench for?
+    validations:
+      required: true
+  - type: input
+    id: interest
+    attributes:
+      label: Relationship to PlasBench or to a plasmid tool
+      description: Write "none", or describe it (you develop a tool, you have worked with the developer, you share an institution, you are funded by one).
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: How did you hear about the pilot?
+      description: Recorded so that the pilot report can show how participants were reached.
+      options:
+        - A personal invitation
+        - An invitation forwarded to me
+        - A public announcement
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: wave_two
+    attributes:
+      label: Would you like to bring one of your own tools in the second part of the pilot?
+      description: Wave 2 tests how a tool is submitted. It is not a ranking.
+      options:
+        - No
+        - Maybe
+        - Yes
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: The tool, if yes or maybe
+      description: Name and version, and whether it is public.
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: Agreement
+      options:
+        - label: I have read the PEAP charter and terms.
+          required: true
+        - label: I understand the pilot is not a validation and not for clinical or public-health decisions.
+          required: true
+        - label: I understand this sign-up, my name, institution and GitHub account are public.
+          required: true
+        - label: I will use only public data, and I will not post patient-identifying or restricted data.
+          required: true
+        - label: I will not run any isolate or data set that the pilot materials say is reserved (the registered study isolates and any holdout).
+          required: true

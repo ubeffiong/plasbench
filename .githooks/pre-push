@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Local CI: run the test suite before anything is pushed, so a broken branch never starts a GitHub Actions run (which costs minutes and fails the same way).
+# Enabled by the same one-time setting as the commit-msg hook:   git config core.hooksPath .githooks
+#
+#   git push                              run the full suite (about 5 minutes) and push only if it passes
+#   PLASBENCH_PREPUSH=docs git push       run only the documentation and page tests (seconds): for text-only changes
+#   PLASBENCH_PREPUSH=skip git push       push without testing (say so in the pull request)
+#   git push --no-verify                  the same, by git's own switch
+#
+# On Windows (Git Bash) the suite runs inside WSL, as it needs Linux tools; set PLASBENCH_PREPUSH_WSL=0 to run it here instead.
+# PLASBENCH_PREPUSH_CMD replaces the command that is run (it is run from the repository root; a non-zero exit stops the push).
+# Local runs cover one Python version; CI also tests 3.9, 3.11 and 3.13, and builds the container, so a green run here is not a promise about those.
+set -uo pipefail
+
+mode="${PLASBENCH_PREPUSH:-full}"
+[ "$mode" = "skip" ] && { echo "[pre-push] skipped (PLASBENCH_PREPUSH=skip)"; exit 0; }
+
+# Git passes one line per ref on stdin: <local ref> <local sha> <remote ref> <remote sha>. Pushing only deletions has nothing to test.
+zero="0000000000000000000000000000000000000000"
+anything=0
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+    [ "$local_sha" != "$zero" ] && anything=1
+done
+[ "$anything" -eq 0 ] && exit 0
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root" || exit 1
+
+if [ -n "${PLASBENCH_PREPUSH_CMD:-}" ]; then
+    cmd="$PLASBENCH_PREPUSH_CMD"
+elif [ "$mode" = "docs" ]; then
+    cmd='for t in test/test_docs_consistency.py test/test_guide_docs.py test/test_review_documentation.py .github/pages/test_status.py .github/pages/test_board.py; do echo "== $t"; python3 "$t" || exit 1; done'
+elif [ "$mode" = "full" ]; then
+    cmd='bash test/run_tests.sh'
+else
+    echo "[pre-push] PLASBENCH_PREPUSH must be full, docs or skip (got '$mode')" >&2
+    exit 2
+fi
+
+echo "[pre-push] local CI ($mode): $cmd"
+started=$SECONDS
+case "$(uname -s 2>/dev/null)" in
+    MINGW*|MSYS*|CYGWIN*)
+        if [ "${PLASBENCH_PREPUSH_WSL:-1}" = "1" ] && command -v wsl.exe >/dev/null 2>&1; then
+            # --cd takes the Windows path, so no path is converted by hand; MSYS_NO_PATHCONV stops Git Bash from rewriting the command's own arguments.
+            MSYS_NO_PATHCONV=1 wsl.exe --cd "$(cygpath -w "$root")" -e bash -lc "$cmd"
+            code=$?
+        else
+            bash -c "$cmd"
+            code=$?
+        fi ;;
+    *) bash -c "$cmd"; code=$? ;;
+esac
+
+if [ "$code" -ne 0 ]; then
+    echo "[pre-push] FAILED (exit $code) after $((SECONDS - started)) s: nothing was pushed. Fix it, or push anyway with PLASBENCH_PREPUSH=skip git push" >&2
+    exit "$code"
+fi
+echo "[pre-push] passed in $((SECONDS - started)) s"
