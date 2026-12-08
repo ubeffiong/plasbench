@@ -23,7 +23,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 md_dir = ROOT / "docs" / "initiative"
 site = pathlib.Path(sys.argv[sys.argv.index("--out") + 1]).resolve()
 PAGES = {"README.md": ("specification.html", "Programme specification"),
-         "PARTNER_CONTRIBUTOR_BRIEF.md": ("partner-brief.html", "Partner and contributor brief")}
+         "PARTNER_CONTRIBUTOR_BRIEF.md": ("partner-brief.html", "Partner and contributor brief"),
+         "PEAP_CHARTER.md": ("peap.html", "PlasBench Early Access Pilot")}
 UNPUBLISHED = ["FUNDER_CONCEPT_NOTE.md"]      # shared directly with funders, never on the site
 
 
@@ -95,7 +96,7 @@ for source, (name, title) in PAGES.items():
     body = re.sub(r"<(h[1-6])[^>]*>(.*?)</\1>", lambda m: f'<{m.group(1)} id="{slug(m.group(2))}">{m.group(2)}</{m.group(1)}>', body, flags=re.S)
     body = body.replace('href="#user-content-', 'href="#')
     for other, (target, _) in PAGES.items():
-        body = body.replace(f'href="{other}"', f'href="{target}"')
+        body = body.replace(f'href="{other}"', f'href="{target}"').replace(f'href="{other}#', f'href="{target}#')
 
     links = ['<a href="./">OPBI home</a>'] + [f'<a href="{n}"' + (' aria-current="page"' if n == name else "") + f">{t}</a>" for n, t in PAGES.values()]
     script = '<script src="zoom.js"></script>'
