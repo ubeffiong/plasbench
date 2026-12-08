@@ -18,7 +18,7 @@ Companion document: [Partner and contributor brief](PARTNER_CONTRIBUTOR_BRIEF.md
 4. [Theory of change and results framework](#4-theory-of-change-and-results-framework)
 5. [Objectives](#5-objectives)
 6. [Scope](#6-scope)
-   - [6.6 Planned expansion: independent long-read and hybrid benchmark panels](#66-planned-expansion-independent-long-read-and-hybrid-benchmark-panels)
+   - [6.6 Planned expansion: independent long-read and hybrid benchmark panels](#66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels)
 7. [Approach and workflows](#7-approach-and-workflows)
 8. [Bring your own tool](#8-bring-your-own-tool)
 9. [Work packages](#9-work-packages)
@@ -168,7 +168,7 @@ Completeness, accuracy, matching, structure and feature preservation are **measu
 
 ### 6.2 Tracks
 
-Short-read, long-read and hybrid results are ranked separately. Long-read and hybrid evaluation requires truth independent of the reads under test, otherwise the sample is skipped with the reason. The released panels are short-read only; the planned expansion to long-read and hybrid panels is in [6.6](#66-planned-expansion-independent-long-read-and-hybrid-benchmark-panels).
+Short-read, long-read and hybrid results are ranked separately. Long-read and hybrid evaluation requires truth independent of the reads under test, otherwise the sample is skipped with the reason. The released panels are short-read only; the planned expansion to long-read and hybrid panels is in [6.6](#66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels).
 
 ### 6.3 Metagenomics
 
@@ -376,8 +376,8 @@ is not a partnership or an endorsement.
 | WP | Purpose | Main activities | Deliverables | Exit gate |
 |---|---|---|---|---|
 | **WP0 Foundations** (M1-9) | Make results trustworthy | Decide repeat handling; pin and lock; pass release gate; register; independent cohort; archive | D0.1 registration; D0.2 gate record; D0.3 archive DOI; D0.4 outside rebuild | All six freeze conditions met |
-| **WP1 Datasets** (M2-24) | Governed releases | Specification; OPBI-Toy; Controls; Core; Complex; Diversity; design and pilot of an independent-reference method for long-read and hybrid panels ([6.6](#66-planned-expansion-independent-long-read-and-hybrid-benchmark-panels)) | D1.1 specification; D1.2 OPBI-Toy 1.0; D1.3 Core and Controls; D1.4 Complex and Diversity | Each release: curator, rights, selection report, two reviewers, lock |
-| **WP2 Participation** (M3-18) | Outsiders can take part | External pilot; tool-author review; ratify the remaining submission policy values; announce the submissions repository | D2.1 pilot report; D2.2 first accepted submission; D2.3 two external tools | 80% unaided; intake check running |
+| **WP1 Datasets** (M2-24) | Governed releases | Specification; OPBI-Toy; Controls; Core; Complex; Diversity; design and pilot of an independent-reference method for long-read and hybrid panels ([6.6](#66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels)) | D1.1 specification; D1.2 OPBI-Toy 1.0; D1.3 Core and Controls; D1.4 Complex and Diversity | Each release: curator, rights, selection report, two reviewers, lock |
+| **WP2 Participation** (M3-18) | Outsiders can take part | External pilot (first run: the [PEAP charter](PEAP_CHARTER.md)); tool-author review; ratify the remaining submission policy values; announce the submissions repository | D2.1 pilot report; D2.2 first accepted submission; D2.3 two external tools | 80% unaided; intake check running |
 | **WP3 Evaluation and holdout** (M6-30) | Independent assessment | First comparison; separate long-read and hybrid evaluation only after the independent-reference pilot passes; appoint assessor and steward; holdout custody; exposure audit | D3.1 comparison paper; D3.2 holdout plan; D3.3 operational holdout | Steward, storage, access log, audit with dispositions |
 | **WP4 Community and capacity** (M1-36) | Grow people | Working groups; training; mentoring; documentation; co-maintainer | D4.1 governance file; D4.2 training pack; D4.3 contributor report | Second administrator and co-maintainer named |
 | **WP5 Catalogue and access** (M12-30) | Find and use outputs | Static catalogue and listings; review need for a hosted service | D5.1 catalogue; D5.2 build-or-not decision paper | Evidence of demand and funded operation |
