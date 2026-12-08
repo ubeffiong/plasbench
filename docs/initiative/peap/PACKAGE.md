@@ -38,6 +38,8 @@ One folder, `plasbench-peap-<pilot release>/`, zipped as `plasbench-peap-<pilot 
 
 Somewhere that can be downloaded without an account, with a checksum: a **Zenodo** deposit (preferred: it gives a DOI and fixes the content), or an asset on the pilot release's GitHub page. Do not publish the manifest digest for T6 with it.
 
+**Published:** 8 December 2026 on Zenodo, as a **restricted** record (access is granted by the developer): <https://zenodo.org/records/24985444>, DOI 10.5281/zenodo.24985444. The package zip `plasbench-peap-0.6.3.zip` has SHA-256 `393d7dfbc4a83f4b3df46e2a8a3f9df8ee4cc82ffa6de95b7cbd6878137c5f1c`. The record is fixed: any change to the package means a new version and a new checksum.
+
 Share the link and the package checksum **only in the reply to an accepted participant**, so the pilot stays invitation-based. For someone without GitHub, send the same link in your reply by message.
 
 ## 4. Making the package (developer checklist)
@@ -71,7 +73,7 @@ for l in peap peap-signup peap-return peap-accepted peap-waitlist peap-declined;
 
 ## 7. Open items
 
-1. Where the package is hosted (Zenodo or the pilot release page) and the link.
+1. ~~Where the package is hosted~~ Done: Zenodo, restricted (section 3).
 2. Measured time and disk space, for the guide: the first returns will give them.
 3. ~~Confirmation of the "finished unaided" rule~~ Confirmed on 8 December 2026.
 4. Where the participant-ID list is kept privately.
