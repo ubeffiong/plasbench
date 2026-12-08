@@ -354,6 +354,13 @@ if yaml:
         check(f"{name}: every non-markdown element has a label; ids are lowercase words", all(b["type"] == "markdown" or (b.get("attributes", {}).get("label") and re.fullmatch(r"[a-z_][a-z0-9_]*", b.get("id", ""))) for b in f["body"]))
         check(f"{name}: dropdowns have options; the form is not markdown only", all(b["type"] != "dropdown" or len(b["attributes"].get("options", [])) >= 2 for b in f["body"]) and any(b["type"] != "markdown" for b in f["body"]))
         check(f"{name}: validations are only required: true/false", all(set((b.get("validations") or {})) <= {"required"} for b in f["body"]))
+    # GitHub drops a form (and shows a blank issue) if a dropdown option or checkbox label is not text. An unquoted Yes or No is a YAML boolean.
+    for path in sorted(tdir.glob("*.yml")):
+        if path.name == "config.yml":
+            continue
+        form = yaml.safe_load(path.read_text(encoding="utf-8"))
+        opts = [o.get("label") if isinstance(o, dict) else o for el in form["body"] for o in (el.get("attributes") or {}).get("options", [])]
+        check(f"{path.name}: every dropdown option and checkbox label is text (quote Yes, No, On, Off)", all(isinstance(o, str) for o in opts), [o for o in opts if not isinstance(o, str)])
     bug = {b["id"]: b for b in forms["bug_report.yml"]["body"] if b.get("id")}
     for need in ("what_happened", "expected", "steps", "command", "error_output", "version", "environment", "install_method", "diagnostics", "attachments", "checklist"):
         check(f"bug_report.yml asks for {need}", need in bug)
