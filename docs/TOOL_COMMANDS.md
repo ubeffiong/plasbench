@@ -543,7 +543,7 @@ Alignment+transformer hybrid classifier for plasmid contigs (short-read assembli
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
 | Evidence | adapter_tested |
 | Install | profile `plasme`, isolated_source, environment `plasme` |
-| Database | automated; PLASMe database (PLSDB-derived) |
+| Database | automated; PLASMe database (Zenodo 10.5281/zenodo.8046934, DB.zip) |
 | Switch | `RUN_PLASME` (default 0); flag `--plasme on\|off` |
 | Database path | `--plasme-db PATH` |
 
@@ -635,7 +635,7 @@ Diamond+Prodigal gene-content classifier (Naive Bayes) for plasmid/chromosome co
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
 | Evidence | adapter_tested |
 | Install | profile `plasmidhunter`, conda_isolated, environment `plasbench-plasmidhunter` |
-| Database | none; PlasmidHunter trained model |
+| Database | none; PlasmidHunter trained model and protein database (bundled in the pip package) |
 | Switch | `RUN_PLASMIDHUNTER` (default 0); flag `--plasmidhunter on\|off` |
 
 ```bash
@@ -675,7 +675,7 @@ Multi-tool ensemble (kmer-db/Prodigal/HMMER/BLAST/Infernal/Diamond/Kraken2) feed
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
 | Evidence | adapter_tested |
 | Install | profile `plasmer`, conda_isolated, environment `plasbench-plasmer` |
-| Database | manual; Plasmer database and model |
+| Database | manual; Plasmer database and model (built from NCBI complete genomes and PLSDB) |
 | Switch | `RUN_PLASMER` (default 0); flag `--plasmer on\|off` |
 
 ```bash
@@ -765,7 +765,7 @@ GNN per-node classifier over the assembly graph; no derived multi-contig groupin
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
 | Evidence | adapter_tested |
 | Install | profile `plasgraph2`, isolated_source, environment `plasgraph2` |
-| Database | none; plASgraph2 trained model |
+| Database | none; plASgraph2 trained model (ESKAPEE, 70 training samples, ships in the pinned v1.0.0 checkout) |
 | Switch | `RUN_PLASGRAPH2` (default 0); flag `--plasgraph2 on\|off` |
 | Database path | `--plasgraph2-model-dir PATH` |
 

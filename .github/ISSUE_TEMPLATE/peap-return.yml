@@ -1,0 +1,68 @@
+name: PEAP return
+description: "Send back your PlasBench Early Access Pilot (PEAP) results: the return files described in the pilot guide"
+title: "PEAP return: "
+labels: ["peap", "peap-return"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Use it only for your return files. They hold versions, timings, pass or fail, and your own words about where you got stuck: **no names, e-mail addresses, patient information or genomes**. Read every file before you attach it. Problems with the software go in a **Bug report** instead (title starting "PEAP:"), and you give its number in the return file.
+
+        What goes in the files, and how to make them, is in the [return file specification](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/RETURN_FILE_SPEC.md).
+  - type: input
+    id: participant_id
+    attributes:
+      label: Participant ID
+      description: The ID you were given when you were accepted, for example P03. Not your name.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PlasBench version and commit
+      description: The output of `plasbench --version`, and the commit if you installed from a checkout.
+    validations:
+      required: true
+  - type: dropdown
+    id: wave
+    attributes:
+      label: Which part are you returning?
+      options:
+        - Wave 1 (the six tasks)
+        - Wave 2 (my own tool)
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: finished
+    attributes:
+      label: Did you finish all the tasks you took on?
+      options:
+        - Yes, all of them
+        - Some of them
+        - No, I stopped early
+    validations:
+      required: true
+  - type: textarea
+    id: change_first
+    attributes:
+      label: The one thing you would change first
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Your return files
+      description: Drag the single file peap_return_<your ID>.zip into this box. Do not attach anything else.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Before you submit
+      options:
+        - label: I read every file in the zip. It contains no names, e-mail addresses, patient information, genomes, tokens or passwords.
+          required: true
+        - label: The developer may use the numbers in an anonymous summary in the pilot report.
+          required: true
+        - label: The developer may quote my words from the files, without my name.

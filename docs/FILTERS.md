@@ -24,7 +24,7 @@ first_read_year        oldest 2012  latest 2026   dated 7227, missing 0
 collection_date        oldest 1884  latest 2026   dated 6015, missing 1212   [cohort lock]
 ```
 
-and the top organisms, regions, countries, source categories, studies, technologies, each with counts. The note `[cohort lock]` means the sheet itself has
+and the top organisms, regions, countries, source categories, studies, technologies, each with counts. `cohort-summary` only describes the sheet; it takes no filters. The filters in section 2 belong to `plasbench run`, `plasbench hpc script` (after the `--`) and `plasbench report`. To leave out some values, use `--where` with `not in`, for example `--where "region not in Unknown geography, Unassigned geography"`; the run prints how many isolates each filter removed. The note `[cohort lock]` means the sheet itself has
 no such column and the value comes from the cohort's lock (see section 6).
 
 ## 2. The options
@@ -152,6 +152,37 @@ Count first, run later: `plasbench run ... --write-script go.sh` writes the filt
 *Filter isolates* card shows the same count while you type.
 
 `plasbench report` takes the same options, so a report can be rebuilt for a filtered part of a larger study.
+
+### More examples (evaluation-study-v1, 2,000 isolates)
+
+The counts below were checked by running the filters over `cohorts/evaluation-study-v1.tsv`. On a cluster, put the filters after the `--` of
+`plasbench hpc script`; they reach `plasbench run` unchanged:
+
+```bash
+plasbench hpc script --scheduler slurm --cohort evaluation-study-v1 -- --region Africa --technology illumina
+```
+
+| What you want | Filter | Keeps |
+|---|---|---|
+| Leave out unknown places (`not in`, comma list) | `--where "region not in Unknown geography, Unassigned geography"` | 1,602 |
+| Leave out one value (`!=`) | `--where "region != Unknown geography"` | 1,614 |
+| Only one region | `--region Africa` | 96 |
+| Several organisms (repeating the option means OR) | `--organism "Escherichia coli" --organism "Klebsiella pneumoniae"` | 628 |
+| A number (`>=`) | `--where "assembly_plasmid_count >= 2"` | 1,270 |
+| Text contains (`~`) / does not contain (`!~`) | `--where "plasmid_names ~ IncF"` / `--where "plasmid_names !~ IncF"` | 7 / 1,928 |
+| By platform | `--technology illumina` | 1,747 |
+| By source | `--source-category "Human clinical"` | 349 |
+| Dates, naming the column | `--date-field first_read_year --date-from 2025 --date-to 2026` | 1,710 |
+| Same, without naming it | `--date-from 2025 --date-to 2026` | 1,662 (reads `truth_release_date`, the first usable date column) |
+
+Keep these in mind:
+
+- Without `--date-field` the run reads the first date column that covers at least half the rows, and prints which one. For this sheet that is
+  `truth_release_date`, so the same years give a different count from `first_read_year`. Name the column when it matters.
+- Filters are ANDed: `--region Africa --technology illumina` keeps isolates that satisfy both.
+- Isolates with no value in a filtered column are dropped unless you add `--include-missing`; the run prints how many each filter removed.
+- `cohort-summary` takes no filters. Use it to see the values first, then filter with `plasbench run`, `plasbench hpc script ... --` or `plasbench report`.
+- `--independent-truth-only` is applied after the filters and before `--max-isolates`.
 
 ## 8. Your own sheet: `plasbench enrich-sheet`
 

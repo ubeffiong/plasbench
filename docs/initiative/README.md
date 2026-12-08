@@ -18,6 +18,7 @@ Companion document: [Partner and contributor brief](PARTNER_CONTRIBUTOR_BRIEF.md
 4. [Theory of change and results framework](#4-theory-of-change-and-results-framework)
 5. [Objectives](#5-objectives)
 6. [Scope](#6-scope)
+   - [6.6 Planned expansion: independent long-read and hybrid benchmark panels](#66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels)
 7. [Approach and workflows](#7-approach-and-workflows)
 8. [Bring your own tool](#8-bring-your-own-tool)
 9. [Work packages](#9-work-packages)
@@ -167,7 +168,7 @@ Completeness, accuracy, matching, structure and feature preservation are **measu
 
 ### 6.2 Tracks
 
-Short-read, long-read and hybrid results are ranked separately. Long-read and hybrid evaluation requires truth independent of the reads under test, otherwise the sample is skipped with the reason.
+Short-read, long-read and hybrid results are ranked separately. Long-read and hybrid evaluation requires truth independent of the reads under test, otherwise the sample is skipped with the reason. The released panels are short-read only; the planned expansion to long-read and hybrid panels is in [6.6](#66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels).
 
 ### 6.3 Metagenomics
 
@@ -180,6 +181,24 @@ Transmission and outbreak inference; general AMR surveillance; clinical treatmen
 ### 6.5 Later options, only with evidence and funding
 
 Characterisation tasks (AMR genes, replicon and mobility types) once two curators have established truth; relatedness between plasmids; further bacterial groups.
+
+### 6.6 Planned OPBI expansion: independent long-read and hybrid benchmark panels
+
+*Planned. Proposed for review; no panel of this kind has been released.*
+
+**The gap.** PlasBench can run long-read and hybrid tools locally, but the released OPBI benchmark panels are short-read only, and a fair test of a long-read tool needs references that do not come from its own input reads. So long-read and hybrid tools are not yet assessed on a public panel.
+
+**What is planned.** An OPBI Multi-Technology Benchmark Expansion, inside OPBI and not as a separate initiative or new software. It adds two tracks beside the existing short-read track: long-read (nanopore or PacBio reads to long-read tools) and hybrid (paired short and long reads to hybrid tools). The tracks are scored separately; a hybrid tool is not ranked directly against a long-read-only tool without accounting for their different inputs.
+
+**Reference-independence policy.** A reference built from the same reads a tool is given favours the tool's own input. So references are built from independently prepared libraries and data that are not supplied to the tool being evaluated, with an orthogonal technology where possible (for example, high-accuracy PacBio references against nanopore test reads). The same isolate is used for test and reference, but the reads that built the reference are excluded from the tool's input. Each reference records its method, software versions and read provenance, and is validated for circularity, completeness, structural rearrangements, repeat regions, small plasmids and chromosomal integration, then given a quality tier, not treated as unquestionable truth. Independent sequencing does not by itself make a reference correct: plasmids can be lost or rearranged, and cultures can be mixed, between preparations. Those risks are controlled and documented.
+
+**Pilot panel.** A feasibility pilot of about 20 to 30 isolates, starting with *E. coli* and *K. pneumoniae*, chosen for plasmid diversity (small, large, multi-replicon and repeat-rich) and clinically relevant resistance content. Raw reads, references, metadata, truth labels and validation reports are released. The size is a planning choice, not a statistically justified final panel; expansion depends on plasmid diversity, reference quality, tool coverage and the number of informative cases.
+
+**Scoring and reporting.** The existing scoring is kept (base-level and plasmid-level recovery, complete-plasmid reconstruction, false positives, binning and assignment, fragmentation, time and memory, failures). Results are also stratified by what makes a plasmid hard (small plasmids, homopolymers, repeats, rearrangements) and are not collapsed into one ranking score.
+
+**Stages.** (1) Define the protocol: independence rules, sequencing requirements, eligibility, quality tiers, metrics and submission requirements. (2) Build the pilot panel: find isolates with paired data, generate and validate independent references. (3) Integrate with PlasBench: configure the long-read and hybrid tracks and test end to end. (4) Release the panels, protocols and reproducible results, and open a process for outside tool submissions and updates.
+
+**Limits and gates.** The expansion starts after the short-read evaluation and only if the independent-reference pilot passes pre-set criteria; if it cannot be built at acceptable cost, the gap is reported and not hidden. It adds no new metrics or architecture. It benchmarks tools given specified inputs and does not claim to determine which sequencing platform is best, which would need a different experimental design controlling for extraction, library preparation, coverage and chemistry. First question to settle: whether paired short- and long-read data with independently validated references already exist in public data (allowing a public-data pilot) or must be generated **[CHECK before costing]**. New tool integrations also wait for any development freeze to lift.
 
 ---
 
@@ -357,9 +376,9 @@ is not a partnership or an endorsement.
 | WP | Purpose | Main activities | Deliverables | Exit gate |
 |---|---|---|---|---|
 | **WP0 Foundations** (M1-9) | Make results trustworthy | Decide repeat handling; pin and lock; pass release gate; register; independent cohort; archive | D0.1 registration; D0.2 gate record; D0.3 archive DOI; D0.4 outside rebuild | All six freeze conditions met |
-| **WP1 Datasets** (M2-24) | Governed releases | Specification; OPBI-Toy; Controls; Core; Complex; Diversity | D1.1 specification; D1.2 OPBI-Toy 1.0; D1.3 Core and Controls; D1.4 Complex and Diversity | Each release: curator, rights, selection report, two reviewers, lock |
-| **WP2 Participation** (M3-18) | Outsiders can take part | External pilot; tool-author review; ratify the remaining submission policy values; announce the submissions repository | D2.1 pilot report; D2.2 first accepted submission; D2.3 two external tools | 80% unaided; intake check running |
-| **WP3 Evaluation and holdout** (M6-30) | Independent assessment | First comparison; appoint assessor and steward; holdout custody; exposure audit | D3.1 comparison paper; D3.2 holdout plan; D3.3 operational holdout | Steward, storage, access log, audit with dispositions |
+| **WP1 Datasets** (M2-24) | Governed releases | Specification; OPBI-Toy; Controls; Core; Complex; Diversity; design and pilot of an independent-reference method for long-read and hybrid panels ([6.6](#66-planned-opbi-expansion-independent-long-read-and-hybrid-benchmark-panels)) | D1.1 specification; D1.2 OPBI-Toy 1.0; D1.3 Core and Controls; D1.4 Complex and Diversity | Each release: curator, rights, selection report, two reviewers, lock |
+| **WP2 Participation** (M3-18) | Outsiders can take part | External pilot (first run: the [PEAP charter](PEAP_CHARTER.md)); tool-author review; ratify the remaining submission policy values; announce the submissions repository | D2.1 pilot report; D2.2 first accepted submission; D2.3 two external tools | 80% unaided; intake check running |
+| **WP3 Evaluation and holdout** (M6-30) | Independent assessment | First comparison; separate long-read and hybrid evaluation only after the independent-reference pilot passes; appoint assessor and steward; holdout custody; exposure audit | D3.1 comparison paper; D3.2 holdout plan; D3.3 operational holdout | Steward, storage, access log, audit with dispositions |
 | **WP4 Community and capacity** (M1-36) | Grow people | Working groups; training; mentoring; documentation; co-maintainer | D4.1 governance file; D4.2 training pack; D4.3 contributor report | Second administrator and co-maintainer named |
 | **WP5 Catalogue and access** (M12-30) | Find and use outputs | Static catalogue and listings; review need for a hosted service | D5.1 catalogue; D5.2 build-or-not decision paper | Evidence of demand and funded operation |
 | **WP6 Challenge** (M24-36) | One assessed round | Protocol, familiarisation, round, report | D6.1 protocol; D6.2 results and paper | Holdout operational; assessor independent |

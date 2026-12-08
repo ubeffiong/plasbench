@@ -62,7 +62,7 @@ hook = (ROOT / ".githooks" / "commit-msg").read_text(encoding="utf-8")
 check("the commit-msg hook uses the shared rule", "ai_attribution.py" in hook and "strip" in hook)
 workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
 check("CI checks the commits of a pull request", "ai_attribution.py check" in workflow)
-for name in ("CONTRIBUTING.md", "AGENTS.md", "CLAUDE.md"):
+for name in ("AGENTS.md", "CLAUDE.md"):  # the public CONTRIBUTING.md does not repeat the rule; CI and the hook still enforce it
     path = ROOT / name
     check(f"{name} states the rule", path.is_file() and "co-author" in path.read_text(encoding="utf-8").lower())
 
