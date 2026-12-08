@@ -10,9 +10,9 @@ Send as a personal message (e-mail or chat). Change the first line for each pers
 
 Hi [their name],
 
-I am opening the **PlasBench Early Access Pilot (PEAP)** to a small group and would like you to take part. PlasBench is open-source software that compares plasmid-reconstruction tools fairly. It runs on your own computer or cluster, and your data stays with you.
+I am opening a small, closed pilot, the **PlasBench Early Access Pilot (PEAP)**, and would like you to take part. PlasBench is open-source software that compares plasmid-reconstruction tools fairly. It runs on your own computer or cluster, and your data stays with you.
 
-**What it is:** a test of whether someone outside the project can install it, run it and reproduce a result, then (if you wish) bring a tool of your own. The pilot starts on **15 December 2026** and runs for about 8 to 12 weeks. It is free during the pilot.
+**What it is:** a test of whether someone outside the project can install it, run it and reproduce a result, then (if you wish) bring a tool of your own. The pilot starts on **15 December 2026** and runs for about 8 to 12 weeks.
 
 **What it is not:** a validation of PlasBench or of any tool, and not for clinical or public-health decisions. Joining does not make you a partner.
 
