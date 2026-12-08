@@ -18,7 +18,9 @@ I am opening the **PlasBench Early Access Pilot (PEAP)** to a small group and wo
 
 **What I ask:** do six short tasks, note where you get stuck, report problems as GitHub issues, and send back a small file of results (no genomes). I will tell you the time it takes once someone has measured it.
 
-**To join:** fill in the sign-up form: <https://github.com/ubeffiong/plasbench/issues/new?template=peap-signup.yml>. It is a public GitHub issue. If you would rather not post publicly, reply to this message with the answers below. Places are limited. If you are accepted you receive a participant ID and the **Pilot Package** (guide, files and return templates).
+**To join:** fill in the sign-up form: <https://github.com/ubeffiong/plasbench/issues/new?template=peap-signup.yml>. It is a public GitHub issue, so it needs a GitHub account. If you would rather not post publicly, reply to this message with the answers below. Places are limited.
+
+**What happens next:** after you submit the form, open the package record on Zenodo (the form links to it), choose **Request access** and write your sign-up issue number. If you are accepted I approve your access and reply on your issue with your participant ID and the checksum for the package. The package holds the guide, the commands for each task, the files and the return templates.
 
 Read more, including the terms in full: <https://ubeffiong.github.io/plasbench/peap.html>
 
