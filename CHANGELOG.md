@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added
+
+- Replicon types of the 5,527 reference plasmids of the Evaluation Study sheet (MOB-typer 3.1.9; descriptive, no tool scored): [docs/evaluation_study_replicon_types](docs/evaluation_study_replicon_types/README.md), linked from the cohort page, the registration plan and the list of what was seen before registration. A test checks the tables against the sheet.
+
 ### Changed
 
 - The WorkflowHub upload is its own workflow (`workflowhub-upload.yml`), called by the Release workflow and runnable by hand for any tag. It now prints WorkflowHub's answer instead of discarding it, so a refusal (the 0.6.3 upload returned HTTP 500) names its reason.

@@ -31,3 +31,7 @@ cohort or the negative controls). Tables: [scores](all-tools-2026-12-06.scores.t
   MOB-recon 0.94, Platon 0.94, PlasmidHunter 0.90, gplas2 0.89, replicon baseline 0.70, plasmidSPAdes 0.45, coverage baseline 0.45, plASgraph2 0.45, geNomad 0.40.
 * **This is one isolate and a check that tools run, not a tool comparison.** Nothing is concluded from the order, and the configurations were changed during the work
   (see the changelog), so they are not the registered ones. PlasmidHunter had also been run on this isolate before; its earlier result was reused in an intermediate run.
+
+## 8 December 2026: replicon types of the Evaluation Study reference plasmids
+
+The 5,527 reference plasmid sequences of `evaluation-study-v1` were typed with MOB-typer (replicon and relaxase types): [tables, scripts and limits](../evaluation_study_replicon_types/README.md). Only reference sequences were typed. No reads were run, no tool was scored, and no isolate of the registered cohort or negative controls is in that sheet.
