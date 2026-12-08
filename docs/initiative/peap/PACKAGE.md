@@ -59,7 +59,7 @@ Share the link and the package checksum **only in the reply to an accepted parti
 1. **Read the sign-up issue.** Check the agreement boxes are ticked and the relationship to PlasBench is stated.
 2. **Decide**, within the support time you have, and add one label: `peap-accepted`, `peap-waitlist` or `peap-declined`. Aim for the mix the charter asks for (an experienced bioinformatician, an early-career user, a microbiologist or AMR researcher; one on a cluster, one on a fresh machine; at least one sceptic or tool author). Keep the cap (6 to 8 in wave 1, 10 in all).
 3. **Give the participant ID** (`P01`, `P02`, ...) in a reply on the issue, and record privately which ID is which issue. Do not post a list of names and IDs.
-4. **Reply with the package:** the ID, the link, the checksum, and a pointer to `PILOT_GUIDE.md`. Send the T6 manifest digest in a separate message when the archive exists.
+4. **Give access to the package.** The sign-up form tells the person to request access on the Zenodo record and to give their issue number. Approve that request (Zenodo e-mails you), then reply on the issue with the participant ID, the package checksum and a pointer to `PILOT_GUIDE.md`. If they chose "arrange another way", send the file or an access link privately, never in the public issue. Send the T6 manifest digest in a separate private message.
 5. **Declined or waitlisted:** say so kindly and why in one line, and that nothing about the project depends on it.
 6. **Record the route** (the form asks how they heard) and the batch, so the pilot report can show how people were reached.
 

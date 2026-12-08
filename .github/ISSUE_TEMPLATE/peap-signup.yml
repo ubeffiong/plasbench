@@ -10,7 +10,9 @@ body:
 
         PEAP is an early-access pilot, **not a validation** of PlasBench or of any tool, and not for clinical or public-health decisions. It is free during the pilot, with no promise about later terms. Joining does not make you a partner or collaborator. Read the [charter and terms](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/PEAP_CHARTER.md) first.
 
-        Places are limited. After you submit, the developer reads this form, and if you are accepted replies on this issue with your participant ID and the Pilot Package. You may be asked to wait for a later group.
+        Places are limited. After you submit, the developer reads this form. If you are accepted, the developer replies on this issue with your participant ID and the package checksum, and approves your access to the Pilot Package.
+
+        **To get the package:** the package is a restricted download on Zenodo, so it is shared only with accepted participants. After you submit this form, open the [package record](https://zenodo.org/records/24986012), choose **Request access**, and write your **GitHub issue number** in the message. You need a free Zenodo account (you can sign in with GitHub). Access is approved when you are accepted. You may be asked to wait for a later group.
   - type: input
     id: name
     attributes:
@@ -130,6 +132,16 @@ body:
     attributes:
       label: The tool, if yes or maybe
       description: Name and version, and whether it is public.
+  - type: dropdown
+    id: delivery
+    attributes:
+      label: How would you like to receive the package?
+      description: Choose the second option if you cannot or would rather not use Zenodo. Do not write an e-mail address here; the developer will arrange it in a reply to this issue or by a message to you.
+      options:
+        - I will request access on the Zenodo record
+        - Please arrange another way
+    validations:
+      required: true
   - type: checkboxes
     id: agreement
     attributes:
