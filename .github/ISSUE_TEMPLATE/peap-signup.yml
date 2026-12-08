@@ -83,7 +83,7 @@ body:
       description: The pilot needs a mix of fresh and existing machines.
       options:
         - No, a fresh machine
-        - Yes
+        - "Yes"
     validations:
       required: true
   - type: textarea
@@ -122,9 +122,9 @@ body:
       label: Would you like to bring one of your own tools in the second part of the pilot?
       description: Wave 2 tests how a tool is submitted. It is not a ranking.
       options:
-        - No
+        - "No"
         - Maybe
-        - Yes
+        - "Yes"
     validations:
       required: true
   - type: input
