@@ -51,6 +51,7 @@ Team makes its own assessment of those tools. The maintainer and that team decla
   exploratory or itself preregistered is to be decided before it starts: it can be confirmatory only if its cohort, tools and analysis are registered before any of its data are seen.
 * Other small real-data runs on four `public-v4` isolates (MOB-recon, Platon, plasmidSPAdes, baseline) were seen: [tables](seen_before_registration/README.md).
   None is registered; one shares a BioProject with registered isolates and negative controls.
+* The reference plasmid sequences of the `evaluation-study-v1` sheet were typed with MOB-typer on 8 December 2026 (descriptive; sequences only, no tool scored): [replicon typing](evaluation_study_replicon_types/README.md).
 * No result of the registered cohort or negative controls had been produced. Four negative-control isolates had been downloaded and pre-processed on
   21 November 2026; no tool was run on them.
 * Before registration, a **trial run** of four isolates ([`registration/trial-isolates.tsv`](registration/trial-isolates.tsv), picked from `public-v4` by a fixed

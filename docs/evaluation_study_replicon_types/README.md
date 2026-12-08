@@ -1,8 +1,10 @@
 # Replicon typing of the reference plasmids of evaluation-study-v1
 
-Descriptive analysis, 8 December 2026. Not part of PlasBench, not reviewed by a person, not a benchmark result. No tool was scored.
+Part of the [Evaluation Study cohort](../EVALUATION_STUDY_COHORT.md) documentation; recorded among the things seen before registration ([plan](../REGISTRATION_PLAN.md), [list](../seen_before_registration/README.md)).
 
-**What was done.** The 5,527 plasmid accessions listed in the `plasmid_accessions` column of `cohorts/evaluation-study-v1.tsv` were downloaded from NCBI (E-utilities, nuccore FASTA) and typed with MOB-typer 3.1.9 (`mob_typer -x`, replicon and relaxase types, from MOB-suite's own database), in batches of 100.
+Descriptive analysis, 8 December 2026. Not part of the PlasBench pipeline, not reviewed by a person, not a benchmark result. No tool was scored.
+
+**What was done.** The 5,527 plasmid accessions listed in the `plasmid_accessions` column of [`cohorts/evaluation-study-v1.tsv`](../../cohorts/evaluation-study-v1.tsv) were downloaded from NCBI (E-utilities, nuccore FASTA) and typed with MOB-typer 3.1.9 (`mob_typer -x`, replicon and relaxase types, from MOB-suite's own database), in batches of 100.
 
 **Size cut-off.** To save time, the second script types only sequences of 1 Mb or less. 127 records were longer (mostly Ralstonia megaplasmids and chromosome-like contigs). 64 of them were typed anyway, because the first attempt had already finished one batch containing them before it was stopped. 63 were not typed: see `not_typed.tsv`. `skipped_over_1Mb.tsv` lists all 127 with their lengths.
 

@@ -50,11 +50,15 @@ independent rule of the registered study. A headline restricted to independent t
 * 97 isolates share a BioProject with a registered isolate, though none is the same isolate.
 * No verification lock of its own yet; the rows are those of `public-v4`.
 
+## The reference plasmids: replicon types
+
+The 2,000 isolates carry **5,527 reference plasmids**. They were typed with MOB-typer 3.1.9 on 8 December 2026: 5,464 typed, 4,130 (75.6%) with a replicon type, 373 distinct types; 63 sequences over 1 Mb were not typed. This describes the references only. It says nothing about how any tool performs, and no tool was scored. Tables, scripts and limits (MOB-typer's own database only; PlasmidFinder not run; species are first-two-word labels): [replicon typing](evaluation_study_replicon_types/README.md). A test checks the tables against this sheet.
+
 ## Interests and what had been seen
 
 The evaluation is external and expert-led. The expert, Julian Paganini, is first author of PlasmidEC and gplas2, two tools PlasBench benchmarks. The run on the earlier
 selection was cancelled to separate the registered isolates, and no results from it were seen (as reported by the project lead on 5 December 2026). External to the project is not the same as independent of the tools. The IHVN Bioinformatics Team makes its own assessment of those
-two tools ([decision record](decisions/2026-12-04-repeat-scoring.md)).
+two tools ([decision record](decisions/2026-12-04-repeat-scoring.md)). On 8 December 2026 the project lead typed the reference plasmid sequences of this sheet with MOB-typer (sequences only, no reads, no tool scored): [replicon typing](evaluation_study_replicon_types/README.md).
 
 ## How to run it
 
