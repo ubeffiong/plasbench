@@ -1058,6 +1058,10 @@ These ship under `tools.d/available`. They are **not** listed by `plasbench tool
 |---|---|---|---|
 | gplasCC (`gplascc`) | binning_reconstruction | Plasmidcc classification of assembly-graph nodes and gplas binning in one step (classifier plus binner; a pipeline). | `plasbench tools add tools.d/available/gplascc` then `plasbench install-tools gplascc` and `plasbench run --tool gplascc --cohort public-v1` |
 | HyAsP (`hyasp`) | binning_reconstruction | Greedy plasmid reconstruction from an assembly graph using plasmid gene density (MIT). | `plasbench tools add tools.d/available/hyasp` then `plasbench install-tools hyasp` and `plasbench run --tool hyasp --cohort public-v1` |
+| PlasClass (`plasclass`) | classification | k-mer classifier that scores every contig for plasmid origin; no reference database (MIT). | `plasbench tools add tools.d/available/plasclass` then `plasbench install-tools plasclass` and `plasbench run --tool plasclass --cohort public-v1` |
+| PlasmidFinder (`plasmidfinder`) | classification | Replicon detection by BLAST against the PlasmidFinder database; a contig with a replicon hit is labelled plasmid (database CC licence not checked; the tool is Apache-2.0). | `plasbench tools add tools.d/available/plasmidfinder` then `plasbench install-tools plasmidfinder` and `plasbench run --tool plasmidfinder --cohort public-v1` |
+| Recycler (`recycler`) | sequence_reassembly | Circular sequences with consistent coverage found in a SPAdes assembly graph; re-assembles with SPAdes and aligns with BWA first (BSD-3-Clause). | `plasbench tools add tools.d/available/recycler` then `plasbench install-tools recycler` and `plasbench run --tool recycler --cohort public-v1` |
+| SCAPP (`scapp`) | sequence_reassembly | Plasmid cycles found in a SPAdes assembly graph (MIT). Re-assembles with SPAdes because it needs the FASTG graph. | `plasbench tools add tools.d/available/scapp` then `plasbench install-tools scapp` and `plasbench run --tool scapp --cohort public-v1` |
 
 ## Combining tools
 
