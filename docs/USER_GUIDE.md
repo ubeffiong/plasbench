@@ -1302,6 +1302,31 @@ operational method -- and is unrelated to the PR-curve/PR-AUC mechanism
 above (`adapters/SCORES.md`), which scores leaderboard rows directly and
 never reads this file.
 
+## Isolates without a reference (reads-only)
+
+A sheet row with a blank or `NA` `assembly_accession` (and no self-built truth,
+`truth_source=self_assembled_hybrid`) is **reads-only**. Its reads are assembled
+and every enabled tool reconstructs plasmids from them
+(`results/<sample>/pred_<tool>.plasmid.fasta`), but nothing is scored: there is
+nothing to score against, and no score of zero is given.
+
+Such rows can share a sheet with referenced isolates. Their runs do not count
+towards the leaderboard, comparisons, recommendations or recommendation
+coverage, the failure rates, runtime, memory and cost figures, the decision
+summary, or the failed-run counts of tool complementarity. They stay visible:
+
+- `tool_status.tsv` lists every run, and the report's Execution health shows it.
+- `benchmark.performance.tsv` gives their number and median runtime in
+  `n_reference_free_runs` and `reference_free_median_runtime_seconds`.
+- `isolate_accounting.tsv` says in `reference_status` whether a reference is
+  `available`, `not_provided` (reads-only) or `missing` (the row names one that
+  is not on disk).
+
+A batch counts a reads-only isolate with a completed tool as done. A sheet made
+only of reads-only isolates finishes without a leaderboard and says so. To score
+an isolate you sequenced yourself, give it a closed hybrid assembly of its own
+(`truth_source=self_assembled_hybrid`).
+
 ## Operational Selection
 
 Stage 6 automatically retains the best already-generated candidate for every
