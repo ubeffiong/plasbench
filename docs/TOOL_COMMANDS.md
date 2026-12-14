@@ -1058,6 +1058,7 @@ These ship under `tools.d/available`. They are **not** listed by `plasbench tool
 |---|---|---|---|
 | gplasCC (`gplascc`) | binning_reconstruction | Plasmidcc classification of assembly-graph nodes and gplas binning in one step (classifier plus binner; a pipeline). | `plasbench tools add tools.d/available/gplascc` then `plasbench install-tools gplascc` and `plasbench run --tool gplascc --cohort public-v1` |
 | HyAsP (`hyasp`) | binning_reconstruction | Greedy plasmid reconstruction from an assembly graph using plasmid gene density (MIT). | `plasbench tools add tools.d/available/hyasp` then `plasbench install-tools hyasp` and `plasbench run --tool hyasp --cohort public-v1` |
+| SCAPP (`scapp`) | sequence_reassembly | Plasmid cycles found in a SPAdes assembly graph (MIT). Re-assembles with SPAdes because it needs the FASTG graph. | `plasbench tools add tools.d/available/scapp` then `plasbench install-tools scapp` and `plasbench run --tool scapp --cohort public-v1` |
 
 ## Combining tools
 
