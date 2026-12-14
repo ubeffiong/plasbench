@@ -54,7 +54,7 @@ FIELDS = ["analysis_track", "evaluation_task", "tool", "is_baseline", "rank", "e
 PROFILE_FIELDS = ["analysis_track", "evaluation_task", "endpoint", "tool", "margin_below_best", "share_of_isolates", "isolates"]
 
 
-from plasbench_common import linear_quantile as quantile  # noqa: E402
+from plasbench_common import reference_free_samples, linear_quantile as quantile  # noqa: E402
 
 
 def retained_kb(sample_dir, tool):
@@ -146,6 +146,9 @@ def build(run):
     claims = run_inputs.read_table(results / "benchmark.evidence_status.tsv")
     outcomes = run_inputs.read_table(results / "tool_outcomes.tsv")
     status = run_inputs.read_table(results / "tool_status.tsv")
+    reads_only = reference_free_samples(run.sheet_rows, {r["sample"] for r in run.rows})   # their runs say nothing about the tools
+    status = [r for r in status if r.get("sample") not in reads_only]
+    outcomes = [r for r in outcomes if r.get("sample") not in reads_only]
     strata = [r for r in run_inputs.read_table(results / "benchmark.recovery_by_replicon.tsv") if r.get("feature_type") == "size_band"]
     primary = run.selection.status == hd.PRIMARY_AVAILABLE
     population = run.selection.rows if primary else run.rows

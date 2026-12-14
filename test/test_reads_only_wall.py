@@ -79,13 +79,18 @@ def the_wall():
                 "--data-dir", out, "--out", out / "performance.tsv")
             run("select_operational_method.py", "--scores", out / "scores.tsv", "--sample-sheet", out / "samples.tsv", "--results-dir", out,
                 "--tool-status", view, "--out-prefix", out / "benchmark", "--min-samples", "3")
+            # these two read the full tool_status.tsv and leave the reads-only runs out themselves
+            run("decision_summary.py", "--results-dir", out, "--sample-sheet", out / "samples.tsv", "--out-prefix", out / "benchmark")
+            run("tool_complementarity.py", "--results-dir", out, "--sample-sheet", out / "samples.tsv", "--out-prefix", out / "benchmark")
             return out
 
         def tables(out):
             keep = lambda name, drop=(): [{k: v for k, v in r.items() if k not in drop} for r in read(out / name)]
             return {"leaderboard": keep("benchmark.leaderboard.tsv", ("configuration_id",)),
                     "recommendations": keep("benchmark.recommendations.tsv"),
-                    "performance": keep("performance.tsv", ("n_reference_free_runs", "reference_free_median_runtime_seconds"))}
+                    "performance": keep("performance.tsv", ("n_reference_free_runs", "reference_free_median_runtime_seconds")),
+                    "decision summary": keep("benchmark.decision.tsv", ("configuration_id",)),
+                    "complementarity": keep("benchmark.complementarity_summary.tsv") if (out / "benchmark.complementarity_summary.tsv").is_file() else []}
 
         sheet_plus = sheet + [{"sample_id": s, "assembly_accession": "", "sra_run": "SRR1"} for s in EXTRA]
         base = tables(aggregate("base", sheet, status))
