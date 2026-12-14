@@ -12,4 +12,4 @@
 
 **Reading it.** "Built in" does not mean validated: only MOB-recon, Platon and plasmidSPAdes have a real-binary check. A repository with no push for years may no longer install; check before adding. A tool with no licence file should not be added without reading its terms.
 
-**Feature freeze.** Adding any of the missing tools to PlasBench is a tool integration, which `docs/FEATURE_FREEZE.md` does not allow until its exit conditions are met or an exception is recorded there. This inventory is documentation only.
+**Feature freeze.** Tool integrations are barred by `docs/FEATURE_FREEZE.md` except where it records an exception. The exception dated 2026-12-14 allows optional add-ons under `tools.d/available/<tool>/` only; built-in tools, scores, ranks and registered cohorts are unchanged. Tools that could not be built, and why, are in the `next_step` column; real runs are in [RUNS.md](RUNS.md).
