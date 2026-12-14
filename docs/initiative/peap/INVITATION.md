@@ -33,7 +33,7 @@ Ubokobong Effiong
 
 ## If someone replies instead of using the form
 
-Ask for these, and record them in the same way as the form (the form is [`peap-signup.yml`](https://github.com/ubeffiong/plasbench/blob/main/.github/ISSUE_TEMPLATE/peap-signup.yml)):
+Ask for these, and record them in the same way as the form (the form is [`peap-signup.yml`](https://github.com/ubeffiong/plasbench/issues/new?template=peap-signup.yml)):
 
 1. Name and institution (and country)
 2. Role, and command-line experience
