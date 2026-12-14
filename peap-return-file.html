@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEAP return file specification · Open Plasmid Benchmarking Initiative</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f8fb;--panel:#fff;--fg:#122033;--muted:#52627a;--line:#d5deea;--accent:#0b6e99;--open:#b4620a;--soft:#e7f2f8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1624;--panel:#131f31;--fg:#e8eef7;--muted:#9fb0c8;--line:#26364f;--accent:#5cc3ec;--open:#f0a54a;--soft:#16293d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 3rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.93rem}
+nav a[aria-current]{font-weight:700;color:var(--fg);text-decoration:none}
+a{color:var(--accent)}
+.draft{border:1px solid var(--open);color:var(--open);padding:.5rem .8rem;border-radius:6px;font-size:.9rem;margin:1rem 0}
+h1,h2,h3,h4{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.2;margin:2rem 0 .6rem}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);margin-top:1rem}
+h2{border-bottom:1px solid var(--line);padding-bottom:.3rem}
+table{display:block;overflow-x:auto;border-collapse:collapse;font-size:.92rem;max-width:100%}
+th,td{border:1px solid var(--line);padding:.45rem .65rem;text-align:left;vertical-align:top;background:var(--panel)}
+th{background:var(--soft)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;font-size:.85rem}
+pre.mermaid{background:#fff;color:#122033;text-align:center}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
+blockquote{margin:1rem 0;padding:.4rem 1rem;border-left:4px solid var(--accent);background:var(--soft)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem}
+.brand{display:inline-block;background:#fff;border-radius:8px;padding:.35rem .7rem;margin-bottom:1rem;line-height:0}
+.brand img{width:min(14rem,60vw);height:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="./"><img src="plasbench-logo.png" width="1600" height="320" alt="PlasBench"></a>
+<nav><a href="./">OPBI home</a><a href="specification.html">Programme specification</a><a href="partner-brief.html">Partner and contributor brief</a><a href="peap.html">PlasBench Early Access Pilot</a></nav>
+<div class="draft">Draft for review. Everything here is a proposal.</div>
+<div class="markdown-heading"><h1 id="peap-return-file-specification">PEAP return file specification</h1><a id="user-content-peap-return-file-specification" class="anchor" aria-label="Permalink: PEAP return file specification" href="#peap-return-file-specification"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>Proposed · December 2026 · part of the <a href="peap.html">PEAP charter</a></strong></p>
+<p>What a participant sends back at the end of the PlasBench Early Access Pilot, how it is made, where it goes, and what happens to it. It is small on purpose: versions, timings, pass or fail, and your own words. <strong>No genomes, no run folders, no names or e-mail addresses.</strong></p>
+<div class="markdown-heading"><h2 id="1-what-you-send-one-zip">1. What you send: one zip</h2><a id="user-content-1-what-you-send-one-zip" class="anchor" aria-label="Permalink: 1. What you send: one zip" href="#1-what-you-send-one-zip"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>peap_return_&lt;ID&gt;.zip</code> (for example <code>peap_return_P03.zip</code>), at most 5 MiB, holding:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Required</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>peap_return.tsv</code></td>
+<td>yes</td>
+<td>One row per task: result, time, whether you needed help, where you got stuck (<a href="#2-peap_returntsv">section 2</a>)</td>
+</tr>
+<tr>
+<td><code>peap_survey.tsv</code></td>
+<td>yes</td>
+<td>Six short answers (<a href="#3-peap_surveytsv">section 3</a>)</td>
+</tr>
+<tr>
+<td><code>peap_environment.md</code></td>
+<td>yes</td>
+<td>Your computer and PlasBench version, made by one command (<a href="#4-peap_environmentmd-and-the-run-tables">section 4</a>)</td>
+</tr>
+<tr>
+<td><code>peap_tool_status.tsv</code></td>
+<td>if you did T3</td>
+<td>Time and memory each tool used, made from the run's <code>tool_status.tsv</code> with the path columns removed (<a href="#4-peap_environmentmd-and-the-run-tables">section 4</a>)</td>
+</tr>
+<tr>
+<td><code>peap_disk_usage.tsv</code></td>
+<td>if you did T3</td>
+<td>The disk the run used, copied unchanged from the run's <code>disk_usage.tsv</code>
+</td>
+</tr>
+<tr>
+<td><code>peap_hardware.tsv</code></td>
+<td>if you did T3</td>
+<td>The CPUs and memory the run was allowed to use, and the scheduler, taken from the run's own record. This is what lets the pilot relate time and memory to the computer (<a href="#9-what-the-returns-can-and-cannot-show">section 9</a>)</td>
+</tr>
+<tr>
+<td><code>peap_scores_core.tsv</code></td>
+<td>if you did T3</td>
+<td>The run's per-isolate, per-tool scores, copied unchanged from <code>benchmark.scores.core.tsv</code>. Used only to compare scores across computers (<a href="#9-what-the-returns-can-and-cannot-show">section 9</a>)</td>
+</tr>
+<tr>
+<td>
+<code>rebuild_report.tsv</code> and <code>rebuild_report.txt</code>
+</td>
+<td>if you did task T6</td>
+<td>The two files the rebuild script writes, unchanged</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing else goes in the zip. Templates for the two TSV files are in the Pilot Package: <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_return.tsv"><code>peap_return.tsv</code></a> and <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_survey.tsv"><code>peap_survey.tsv</code></a>.</p>
+<p>Your <strong>participant ID</strong> (<code>P</code> and two digits) is given to you when you are accepted. Use it in every file and in the zip's name, not your name.</p>
+<div class="markdown-heading"><h2 id="2-peap_returntsv">2. <code>peap_return.tsv</code>
+</h2><a id="user-content-2-peap_returntsv" class="anchor" aria-label="Permalink: 2. peap_return.tsv" href="#2-peap_returntsv"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>UTF-8, tab-separated, one header line, these columns in this order. Keep the template's rows: T1 to T6, and W1 if you took part in wave 2.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+<th>Allowed values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>participant_id</code></td>
+<td>Your ID</td>
+<td>
+<code>P</code> and two digits, the same on every row</td>
+</tr>
+<tr>
+<td><code>task</code></td>
+<td>The task</td>
+<td>
+<code>T1</code> to <code>T6</code>, <code>W1</code>
+</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>What happened</td>
+<td>
+<code>pass</code>, <code>partial</code>, <code>fail</code>, <code>blocked</code>, <code>not_attempted</code>
+</td>
+</tr>
+<tr>
+<td><code>minutes</code></td>
+<td>Your own working time on the task, not time spent waiting for a run</td>
+<td>Whole number, blank if <code>not_attempted</code> or <code>blocked</code>
+</td>
+</tr>
+<tr>
+<td><code>needed_help</code></td>
+<td>Did you go outside the guide to get past it: ask anyone, search the web for the fix, or open an issue</td>
+<td>
+<code>yes</code> or <code>no</code>
+</td>
+</tr>
+<tr>
+<td><code>stuck_at</code></td>
+<td>Where you got stuck, in your own words</td>
+<td>Up to 300 characters, blank if you did not</td>
+</tr>
+<tr>
+<td><code>issue</code></td>
+<td>The number of the GitHub issue you opened for it</td>
+<td>Numbers separated by commas, blank if none</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>Anything else about the task</td>
+<td>Up to 300 characters</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tasks and what "pass" means</strong> (the six tasks of <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md">EXTERNAL_PILOT.md</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>What you did</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>Installed PlasBench and ran the demo</td>
+<td>The report opened within one hour</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>Said what the demo report shows and does not show</td>
+<td>You named that the data are synthetic</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>Ran <code>public-v1</code> with the core tools</td>
+<td>The run finished, or resumed to the end</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>Read <code>benchmark.evidence_status.md</code> and said which tool is best</td>
+<td>You correctly said whether any claim is supported</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>Interrupted a run and resumed it</td>
+<td>No finished work was repeated</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>Rebuilt an archived run</td>
+<td>
+<code>rebuild</code> reported every row reproduced</td>
+</tr>
+<tr>
+<td>W1</td>
+<td>(wave 2) Built a submission bundle for your tool</td>
+<td>
+<code>plasbench submission validate</code> accepted it</td>
+</tr>
+</tbody>
+</table>
+<p><code>blocked</code> means the task could not be done for a reason outside you, for example the archive for T6 did not exist. Say why in <code>note</code>.</p>
+<p><strong>Finished unaided</strong> (the pilot's 80% measure): T1 to T5 are all <code>pass</code> with <code>needed_help</code> = <code>no</code>. T6 and W1 are reported separately. <em>This counting rule was confirmed by the developer on 8 December 2026 (the specification does not define it).</em></p>
+<div class="markdown-heading"><h2 id="3-peap_surveytsv">3. <code>peap_survey.tsv</code>
+</h2><a id="user-content-3-peap_surveytsv" class="anchor" aria-label="Permalink: 3. peap_survey.tsv" href="#3-peap_surveytsv"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Two columns, <code>key</code> and <code>value</code>, UTF-8, tab-separated, one answer per row, these nine keys:</p>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>participant_id</code></td>
+<td>Your ID</td>
+</tr>
+<tr>
+<td><code>total_hours</code></td>
+<td>Whole hours you spent in all, as best you remember</td>
+</tr>
+<tr>
+<td><code>would_use_again</code></td>
+<td>
+<code>yes</code>, <code>maybe</code> or <code>no</code>: would you run PlasBench again on your own data</td>
+</tr>
+<tr>
+<td><code>clearest</code></td>
+<td>What was clearest (up to 300 characters)</td>
+</tr>
+<tr>
+<td><code>most_confusing</code></td>
+<td>What was most confusing (up to 300 characters)</td>
+</tr>
+<tr>
+<td><code>storage_type</code></td>
+<td>Where the study folder was: <code>local_ssd</code>, <code>local_hdd</code>, <code>network_or_shared</code> or <code>not_sure</code>
+</td>
+</tr>
+<tr>
+<td><code>internet_mbps</code></td>
+<td>Roughly how fast your internet was while T3 downloaded reads, in megabits per second, or <code>not_sure</code>
+</td>
+</tr>
+<tr>
+<td><code>threads_setting</code></td>
+<td>The <code>--threads</code> value if you set one, otherwise <code>default</code>
+</td>
+</tr>
+<tr>
+<td><code>may_be_asked_for_support</code></td>
+<td>
+<code>yes</code> or <code>no</code>: may the developer ask you for a written statement of support. Saying yes is not that statement; you are asked separately, and you decide then.</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h2 id="4-peap_environmentmd-and-the-run-tables">4. <code>peap_environment.md</code> and the run tables</h2><a id="user-content-4-peap_environmentmd-and-the-run-tables" class="anchor" aria-label="Permalink: 4. peap_environment.md and the run tables" href="#4-peap_environmentmd-and-the-run-tables"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong><code>peap_environment.md</code></strong> is made by PlasBench itself, so you do not type it:</p>
+<div class="highlight highlight-source-shell"><pre>plasbench issue-report --out peap_environment.md</pre></div>
+<p>It records the PlasBench version, your computer, and tool versions, and removes tokens, e-mail and IP addresses and your user name. <strong>Read it once before you send it</strong> and delete anything else you do not want shared.</p>
+<p><strong>The run tables</strong> are how the pilot measures time, memory and disk. The run writes them itself; you copy two of them from the study folder after T3 (the folder <code>plasbench status</code> names; the files are in its <code>results/</code> folder):</p>
+<div class="highlight highlight-source-shell"><pre>cut -f1,2,3,6,7 results/tool_status.tsv <span class="pl-k">&gt;</span> peap_tool_status.tsv   <span class="pl-c"><span class="pl-c">#</span> sample, tool, status, runtime_seconds, peak_rss_kb</span>
+cp results/disk_usage.tsv peap_disk_usage.tsv
+cp results/benchmark.scores.core.tsv peap_scores_core.tsv
+python3 -c <span class="pl-s"><span class="pl-pds">"</span>import json;h=json.load(open('results/run_manifest.json'))['platform']['hardware'];print('key	value');[print(k+'	'+str(v)) for k,v in h.items()]<span class="pl-pds">"</span></span> <span class="pl-k">&gt;</span> peap_hardware.tsv</pre></div>
+<p>The <code>cut</code> leaves out the columns that hold file paths (and so your user name) and the free-text reason. Open both files once to check. <code>disk_usage.tsv</code> has sizes in kilobytes and holds no paths. <code>benchmark.scores.core.tsv</code> holds isolate accessions and scores, no paths. <code>peap_hardware.tsv</code> holds only the numbers the run recorded about the computer it used (<code>cpus</code>, <code>memory_mb</code>, <code>scheduler</code> and where each figure came from): on a cluster these are what the job was given, not the whole node. These are copies of the run's own records, not a benchmark submission: wave 1 does <strong>not</strong> use <code>plasbench submission</code>. Only wave 2 does, for the tool a participant brings (task W1).</p>
+<div class="markdown-heading"><h2 id="5-checks-before-you-send">5. Checks before you send</h2><a id="user-content-5-checks-before-you-send" class="anchor" aria-label="Permalink: 5. Checks before you send" href="#5-checks-before-you-send"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>The zip has exactly the files in the table (the run tables only if you did T3), and the TSV files open with the right headers (the templates do).</li>
+<li>No cell contains a tab or a line break, or more than 300 characters.</li>
+<li>No names, e-mail addresses, phone numbers, patient information, tokens or passwords anywhere, including in <code>note</code> and <code>stuck_at</code>.</li>
+<li>No genome, read, assembly or run folder.</li>
+<li>The participant ID is the same in every file.</li>
+</ul>
+<div class="markdown-heading"><h2 id="6-where-and-how-you-send-it">6. Where and how you send it</h2><a id="user-content-6-where-and-how-you-send-it" class="anchor" aria-label="Permalink: 6. Where and how you send it" href="#6-where-and-how-you-send-it"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>Open a <a href="https://github.com/ubeffiong/plasbench/issues/new?template=peap-return.yml">PEAP return</a> issue.</li>
+<li>Fill in the form and drag <code>peap_return_&lt;ID&gt;.zip</code> into the box.</li>
+<li>Submit. The issue is <strong>public</strong>, so the checks above matter.</li>
+</ol>
+<p>Problems with the software are not sent this way. Open a <strong>Bug report</strong> (title starting <code>PEAP:</code>) when it happens, and put its number in the <code>issue</code> column. The guide says how.</p>
+<p>If you cannot or would rather not post publicly, send the zip privately to Ubokobong Effiong at <a href="mailto:ubokobongokon@gmail.com">ubokobongokon@gmail.com</a> or <a href="mailto:ueffiong@uhvnigeria.org">ueffiong@uhvnigeria.org</a>. A private return is counted the same way and is not published.</p>
+<div class="markdown-heading"><h2 id="7-what-the-developer-does-with-it">7. What the developer does with it</h2><a id="user-content-7-what-the-developer-does-with-it" class="anchor" aria-label="Permalink: 7. What the developer does with it" href="#7-what-the-developer-does-with-it"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>Checks the files against section 5 and notes any rule that was broken. A file that breaks it is not published; the participant is asked to resend.</li>
+<li>Records the result of each task and the counts for the success measures in the charter (finished unaided, reproduced, time to first report, problems found and fixed, tools brought, willing to give support).</li>
+<li>Writes the pilot report from these numbers, with every failure, and <strong>without names</strong> unless a participant has agreed to be named for that use.</li>
+<li>Keeps the returned files with the issue (or privately, for a private return). They are not copied into the repository, and genomes are never requested.</li>
+</ol>
+<p>A participant's words are quoted only if they ticked that box on the form, and without their name.</p>
+<div class="markdown-heading"><h2 id="8-if-a-tool-failed">8. If a tool failed</h2><a id="user-content-8-if-a-tool-failed" class="anchor" aria-label="Permalink: 8. If a tool failed" href="#8-if-a-tool-failed"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>A failed tool is a result, not a mistake. Because the reason column is left out of <code>peap_tool_status.tsv</code>, <strong>open a Bug report</strong> (title starting <code>PEAP:</code>) for each failure you are willing to look into, and put its number in the <code>issue</code> column of T3. Without it the pilot knows only that the tool failed, not why.</p>
+<div class="markdown-heading"><h2 id="9-what-the-returns-can-and-cannot-show">9. What the returns can and cannot show</h2><a id="user-content-9-what-the-returns-can-and-cannot-show" class="anchor" aria-label="Permalink: 9. What the returns can and cannot show" href="#9-what-the-returns-can-and-cannot-show"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>They can show</strong> (descriptive, for this group only): how many participants finished unaided, which tasks failed and where people got stuck, which problems were found and fixed, the range of time, memory and disk a run used <strong>next to the computer it ran on</strong> (CPUs, memory, storage, internet speed and thread setting, so that a slow run can be read against a small machine), and whether the same isolates gave the same scores on different computers.</p>
+<p><strong>They cannot show:</strong></p>
+<ul>
+<li>
+<strong>Which tool is better.</strong> <code>peap_scores_core.tsv</code> is used to compare <em>computers</em>, never tools. The pilot report does not rank tools from it.</li>
+<li>
+<strong>A formula for time or memory.</strong> With 6 to 8 runs on different computers the pilot can show ranges and rough patterns (for example, runs on fewer CPUs took longer), not a fitted prediction. Download time is mixed into T3, so <code>internet_mbps</code> is recorded to let it be set aside.</li>
+<li>
+<strong>How usable PlasBench is in general.</strong> The group is 6 to 8 people who were invited and chose to join, so it is small and not random.</li>
+<li>
+<strong>Anything precise from a percentage.</strong> With so few people, report the counts and the range. For example 5 of 6 finishing unaided is 83%, but the plausible range is roughly 44% to 97% (a 95% Wilson interval). Counts are stated first, the percentage second, and the range with it.</li>
+</ul>
+<p>Differences in scores between computers are expected for some tools (assembly can depend on threads and versions). They are reported as measured, with the versions from <code>peap_environment.md</code>, and are not read as errors by either side.</p>
+<div class="markdown-heading"><h2 id="10-not-yet-built">10. Not yet built</h2><a id="user-content-10-not-yet-built" class="anchor" aria-label="Permalink: 10. Not yet built" href="#10-not-yet-built"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>There is no command that makes or checks these files. During the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/FEATURE_FREEZE.md">feature freeze</a> only documentation, tests and fixes change, so the files are filled in by hand from the templates and checked with the list in section 5. A <code>plasbench</code> command that collects the timings and checks the files, and a script that turns the returns into a one-page summary of totals (no names), are candidates for after the freeze, if the pilot shows they are wanted.</p>
+
+</main>
+<script src="zoom.js"></script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEAP participant guide · Open Plasmid Benchmarking Initiative</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f8fb;--panel:#fff;--fg:#122033;--muted:#52627a;--line:#d5deea;--accent:#0b6e99;--open:#b4620a;--soft:#e7f2f8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1624;--panel:#131f31;--fg:#e8eef7;--muted:#9fb0c8;--line:#26364f;--accent:#5cc3ec;--open:#f0a54a;--soft:#16293d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 3rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.93rem}
+nav a[aria-current]{font-weight:700;color:var(--fg);text-decoration:none}
+a{color:var(--accent)}
+.draft{border:1px solid var(--open);color:var(--open);padding:.5rem .8rem;border-radius:6px;font-size:.9rem;margin:1rem 0}
+h1,h2,h3,h4{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.2;margin:2rem 0 .6rem}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);margin-top:1rem}
+h2{border-bottom:1px solid var(--line);padding-bottom:.3rem}
+table{display:block;overflow-x:auto;border-collapse:collapse;font-size:.92rem;max-width:100%}
+th,td{border:1px solid var(--line);padding:.45rem .65rem;text-align:left;vertical-align:top;background:var(--panel)}
+th{background:var(--soft)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;font-size:.85rem}
+pre.mermaid{background:#fff;color:#122033;text-align:center}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
+blockquote{margin:1rem 0;padding:.4rem 1rem;border-left:4px solid var(--accent);background:var(--soft)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem}
+.brand{display:inline-block;background:#fff;border-radius:8px;padding:.35rem .7rem;margin-bottom:1rem;line-height:0}
+.brand img{width:min(14rem,60vw);height:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="./"><img src="plasbench-logo.png" width="1600" height="320" alt="PlasBench"></a>
+<nav><a href="./">OPBI home</a><a href="specification.html">Programme specification</a><a href="partner-brief.html">Partner and contributor brief</a><a href="peap.html">PlasBench Early Access Pilot</a></nav>
+<div class="draft">Draft for review. Everything here is a proposal.</div>
+<div class="markdown-heading"><h1 id="plasbench-early-access-pilot-guide-for-participants">PlasBench Early Access Pilot: guide for participants</h1><a id="user-content-plasbench-early-access-pilot-guide-for-participants" class="anchor" aria-label="Permalink: PlasBench Early Access Pilot: guide for participants" href="#plasbench-early-access-pilot-guide-for-participants"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>Proposed · December 2026 · the main file of the Pilot Package · the pilot starts on 15 December 2026 · <a href="https://ubeffiong.github.io/plasbench/peap.html" rel="nofollow">pilot page</a></strong></p>
+<p>Thank you for taking part. This guide says what to do, how to ask for help, and what to send back. Your participant ID is <strong>P__</strong> (given when you were accepted). Use it, not your name, in every file.</p>
+<div class="markdown-heading"><h2 id="1-what-you-are-testing">1. What you are testing</h2><a id="user-content-1-what-you-are-testing" class="anchor" aria-label="Permalink: 1. What you are testing" href="#1-what-you-are-testing"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Whether a person outside the project can install PlasBench, run it, reproduce a result and (in wave 2) bring a tool. <strong>You are testing the software, not yourself.</strong> Every place you get stuck is useful, so write it down.</p>
+<p>PEAP is <strong>not a validation</strong> of PlasBench or of any tool, and nothing from it is for clinical or public-health decisions. The full terms are in <code>PEAP_CHARTER.md</code> in this package.</p>
+<div class="markdown-heading"><h2 id="2-rules">2. Rules</h2><a id="user-content-2-rules" class="anchor" aria-label="Permalink: 2. Rules" href="#2-rules"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<strong>Public data only.</strong> Use the demo, <code>public-v1</code>, and the archive in this package. <strong>Never run the reserved data</strong>: the registered study isolates and any holdout. The package does not contain them; if anyone gives you them, do not run them.</li>
+<li>
+<strong>Try on your own first.</strong> Read this guide, the quick start and the troubleshooting pages. If you still cannot continue, ask (section 5). Asking is fine: it is recorded as "needed help", which is exactly the information the pilot wants.</li>
+<li>
+<strong>Nothing patient-identifying or restricted</strong>, anywhere: not in files, issues or notes.</li>
+<li>
+<strong>Your data stays on your computer.</strong> You are not asked to upload genomes.</li>
+</ul>
+<div class="markdown-heading"><h2 id="3-before-you-start">3. Before you start</h2><a id="user-content-3-before-you-start" class="anchor" aria-label="Permalink: 3. Before you start" href="#3-before-you-start"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>A computer you will use for all the tasks. How much disk space and time the tasks need has <strong>not been measured yet</strong>: the run tables you send back (section 6) are how it will be.</li>
+<li>The PlasBench <strong>pilot release</strong> named in <code>PACKAGE_MANIFEST.md</code>. Check the file against its <code>.sha256</code> before you install it.</li>
+<li>Install from the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/QUICKSTART.md">quick start</a>. On a cluster, follow the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/HPC.md">HPC guide</a> instead.</li>
+<li>Make a note of the time when you start each task. The return file asks for your own working time, not time spent waiting for a run.</li>
+</ul>
+<div class="markdown-heading"><h2 id="4-the-tasks">4. The tasks</h2><a id="user-content-4-the-tasks" class="anchor" aria-label="Permalink: 4. The tasks" href="#4-the-tasks"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Do them in order. Each has what counts as a pass. Record the result as you go in <code>peap_return.tsv</code> (the template is in <code>return_template/</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Do</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>T1</strong></td>
+<td>Install PlasBench and run the demo (<code>plasbench demo</code>).</td>
+<td>The report opens within one hour</td>
+</tr>
+<tr>
+<td><strong>T2</strong></td>
+<td>Say what the demo report shows and does not show.</td>
+<td>You name that the data are synthetic</td>
+</tr>
+<tr>
+<td><strong>T3</strong></td>
+<td>Run <code>public-v1</code> with the core tools: <code>plasbench run --cohort public-v1</code>. It downloads public reads, so it needs internet; a cluster login node can do that step (<a href="https://github.com/ubeffiong/plasbench/blob/main/docs/HPC.md">HPC guide</a>). Keep the run's own tables for section 6: they hold the time, memory and disk it used.</td>
+<td>The run finishes, or resumes to the end</td>
+</tr>
+<tr>
+<td><strong>T4</strong></td>
+<td>Open <code>benchmark.evidence_status.md</code> from the run and say which tool is best.</td>
+<td>You correctly say whether any claim is supported (it may be that none is)</td>
+</tr>
+<tr>
+<td><strong>T5</strong></td>
+<td>Interrupt a run partway, then resume it. See the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/RUN_GUIDE.md">run guide</a>.</td>
+<td>No finished work is repeated</td>
+</tr>
+<tr>
+<td><strong>T6</strong></td>
+<td>Rebuild the archived run in this package (<a href="https://github.com/ubeffiong/plasbench/blob/main/docs/OUTSIDE_REBUILD.md">outside rebuild</a>).</td>
+<td>The rebuild reports every row reproduced</td>
+</tr>
+<tr>
+<td><strong>W1</strong></td>
+<td>
+<em>Wave 2 only.</em> Bring one tool through the submission contract (<a href="https://github.com/ubeffiong/plasbench/blob/main/docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md">guide</a>); finish with <code>plasbench submission validate</code>.</td>
+<td>The validator accepts your bundle</td>
+</tr>
+</tbody>
+</table>
+<p><strong>T6 uses the archive in this package</strong>: a rebuild of the PlasBench <strong>demo run</strong> (synthetic data), made for the pilot. It shows that you can rebuild scores from archived files with the manifest digest you are sent separately. It is not the registered study. If <code>PACKAGE_MANIFEST.md</code> says the archive is not yet available, mark T6 <code>blocked</code> and carry on.</p>
+<p><strong>The exact commands for every task are in the Appendix at the end of this guide.</strong> Use them in order.</p>
+<p><strong>T2 and T4 are questions, not commands.</strong> Write your answer in <code>note</code> and mark pass or fail honestly; do not look up the answer from the developer.</p>
+<div class="markdown-heading"><h2 id="5-when-something-goes-wrong">5. When something goes wrong</h2><a id="user-content-5-when-something-goes-wrong" class="anchor" aria-label="Permalink: 5. When something goes wrong" href="#5-when-something-goes-wrong"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Problems are reported as <strong>GitHub issues</strong>, so the developer, and you, can see them in one place.</p>
+<ol>
+<li>
+<strong>Try first:</strong> <code>plasbench explain --last</code> and the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/TROUBLESHOOTING.md">troubleshooting page</a>.</li>
+<li>
+<strong>Search</strong> the <a href="https://github.com/ubeffiong/plasbench/issues?q=is%3Aissue">existing issues</a> for a word from your error.</li>
+<li>
+<strong>Open a <a href="https://github.com/ubeffiong/plasbench/issues/new?template=bug_report.yml">Bug report</a></strong> with the title starting <strong><code>PEAP:</code></strong>, for example <code>PEAP: demo fails with "no space left" on WSL2</code>. The form asks for the exact command, the complete error text and the output of <code>plasbench issue-report</code>, which removes secrets for you. One problem per issue.</li>
+<li>For a <strong>question</strong> or something confusing that is not a bug, use the <a href="https://github.com/ubeffiong/plasbench/issues/new?template=question.yml">Question</a> form, also starting <code>PEAP:</code>.</li>
+<li>
+<strong>Put the issue number in your return file</strong>, in the <code>issue</code> column of the task, and mark <code>needed_help</code> as <code>yes</code>.</li>
+</ol>
+<p>Issues are <strong>public</strong>. Never paste tokens, passwords, patient data or genomes. Do not write your name or e-mail in the text.</p>
+<p>The developer answers as time allows and promises no response time. If you wait, write that in <code>note</code>. If you are blocked for more than a few days, say so in the issue and carry on with the next task.</p>
+<div class="markdown-heading"><h2 id="6-sending-your-results">6. Sending your results</h2><a id="user-content-6-sending-your-results" class="anchor" aria-label="Permalink: 6. Sending your results" href="#6-sending-your-results"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>When you have done what you can (you need not finish everything):</p>
+<ol>
+<li>Fill in <code>peap_return.tsv</code> and <code>peap_survey.tsv</code>.</li>
+<li>Make <code>peap_environment.md</code>: <code>plasbench issue-report --out peap_environment.md</code>, and read it once.</li>
+<li>If you did T3, copy the run's own time, memory and disk tables from the study folder's <code>results/</code> (the exact commands are in <code>RETURN_FILE_SPEC.md</code>, section 4): <code>peap_tool_status.tsv</code>, <code>peap_disk_usage.tsv</code>, <code>peap_scores_core.tsv</code> and <code>peap_hardware.tsv</code>. If a tool failed, open a Bug report for it so the reason is on record.</li>
+<li>Zip the files as <code>peap_return_&lt;ID&gt;.zip</code>.</li>
+<li>Open a <a href="https://github.com/ubeffiong/plasbench/issues/new?template=peap-return.yml">PEAP return</a> issue and drag the zip in.</li>
+</ol>
+<p>Exact columns, allowed values, the checks to do before sending and how to send privately are in <code>RETURN_FILE_SPEC.md</code>.</p>
+<div class="markdown-heading"><h2 id="7-what-happens-next">7. What happens next</h2><a id="user-content-7-what-happens-next" class="anchor" aria-label="Permalink: 7. What happens next" href="#7-what-happens-next"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The developer counts the results (how many finished unaided, how many reproduced a result, what broke and what was fixed) and writes a <strong>pilot report that includes every failure</strong>. You are named only if you agree, for each use. You may be asked, and you may refuse, for a written statement of support. Anything you report that is a bug and is fixed is credited in the release notes if you agree.</p>
+<p>If you find a problem the developer must fix, you may be asked to run the affected task again on the fixed release.</p>
+<div class="markdown-heading"><h2 id="8-contact">8. Contact</h2><a id="user-content-8-contact" class="anchor" aria-label="Permalink: 8. Contact" href="#8-contact"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Problems and questions: the GitHub issue forms above. Anything private: Ubokobong Effiong, <a href="mailto:ubokobongokon@gmail.com">ubokobongokon@gmail.com</a> or <a href="mailto:ueffiong@uhvnigeria.org">ueffiong@uhvnigeria.org</a>.</p>
+<div class="markdown-heading"><h2 id="appendix-the-commands-task-by-task">Appendix. The commands, task by task</h2><a id="user-content-appendix-the-commands-task-by-task" class="anchor" aria-label="Permalink: Appendix. The commands, task by task" href="#appendix-the-commands-task-by-task"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Read this once from top to bottom before you start. Commands are for <strong>Linux, WSL2 (Ubuntu) or a cluster login shell</strong>; they are written so you can copy them. Anything in <code>&lt;angle brackets&gt;</code> you replace. <strong>The study name <code>pilot</code> is used below; keep the same name throughout.</strong> Write the time you start and finish each task in your notes.</p>
+<p><code>PKG</code> means the folder you unzipped this package into, for example <code>~/plasbench-peap-0.6.3</code>.</p>
+<div class="markdown-heading"><h3 id="before-t1-what-you-need">Before T1: what you need</h3><a id="user-content-before-t1-what-you-need" class="anchor" aria-label="Permalink: Before T1: what you need" href="#before-t1-what-you-need"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<strong>conda</strong> (Miniconda or Miniforge). If <code>conda --version</code> prints nothing, install it first: <a href="https://github.com/ubeffiong/plasbench/blob/main/INSTALL.md">INSTALL, section 1</a>.</li>
+<li>About <strong>50 GB of free disk</strong> is a safe starting point for T3 (the guide's tool and database downloads are several GB and the reads and assemblies add more). Nobody has measured it yet; your run tables will. Check yours: <code>df -h ~</code>.</li>
+<li>Internet for T1 and T3. A cluster login node is fine for the downloads.</li>
+<li>Do <strong>not</strong> run any of this as an administrator.</li>
+</ul>
+<div class="markdown-heading"><h3 id="t1-install-plasbench-and-run-the-demo">T1. Install PlasBench and run the demo</h3><a id="user-content-t1-install-plasbench-and-run-the-demo" class="anchor" aria-label="Permalink: T1. Install PlasBench and run the demo" href="#t1-install-plasbench-and-run-the-demo"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Install <strong>the release in this package</strong>, not the newest from the internet, so that everyone tests the same files. The command below is the documented install-from-a-downloaded-file route (<a href="https://github.com/ubeffiong/plasbench/blob/main/INSTALL.md">INSTALL, section 0</a>).</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-c1">cd</span> <span class="pl-k">~</span>
+cp <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$PKG</span><span class="pl-pds">"</span></span>/release/plasbench-0.6.3.tar.gz <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$PKG</span><span class="pl-pds">"</span></span>/release/plasbench-0.6.3.tar.gz.sha256 <span class="pl-c1">.</span>
+sha256sum -c plasbench-0.6.3.tar.gz.sha256          <span class="pl-c"><span class="pl-c">#</span> must print: plasbench-0.6.3.tar.gz: OK</span>
+tar -xzOf plasbench-0.6.3.tar.gz plasbench-0.6.3/scripts/install_latest.sh <span class="pl-k">&gt;</span> install_latest.sh
+bash install_latest.sh --archive <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$PWD</span>/plasbench-0.6.3.tar.gz<span class="pl-pds">"</span></span> --tools</pre></div>
+<p>If it asks you to open a new terminal, do so. Then:</p>
+<div class="highlight highlight-source-shell"><pre>conda activate plasbench        <span class="pl-c"><span class="pl-c">#</span> skip if your prompt already shows (plasbench)</span>
+plasbench --version             <span class="pl-c"><span class="pl-c">#</span> must print: plasbench 0.6.3</span>
+plasbench demo</pre></div>
+<p>The demo is offline and uses synthetic data. <strong>It prints the path of the report</strong> (a line starting <code>Report file :</code>; it is inside the install folder, usually <code>~/PlasBench/results_demo/</code>). Open that <code>benchmark.report.html</code> in a browser. On WSL2 you can run <code>plasbench open-report --report &lt;that path&gt;</code>, or open it from Windows in <code>\\wsl$\Ubuntu\home\&lt;you&gt;\PlasBench\results_demo</code>.</p>
+<p><strong>Pass:</strong> the report opens within one hour of starting. <strong>If it fails:</strong> section 5 of this guide.</p>
+<div class="markdown-heading"><h3 id="t2-read-the-demo-report">T2. Read the demo report</h3><a id="user-content-t2-read-the-demo-report" class="anchor" aria-label="Permalink: T2. Read the demo report" href="#t2-read-the-demo-report"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Open the report. In <code>note</code>, write in your own words what it shows and what it does not show, and <strong>say whether the data are real</strong>. Do not look anything up from the developer. Mark pass if you name that the data are synthetic.</p>
+<div class="markdown-heading"><h3 id="t3-run-public-v1">T3. Run <code>public-v1</code>
+</h3><a id="user-content-t3-run-public-v1" class="anchor" aria-label="Permalink: T3. Run public-v1" href="#t3-run-public-v1"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="highlight highlight-source-shell"><pre>plasbench cohorts info public-v1          <span class="pl-c"><span class="pl-c">#</span> read it: where the isolates came from and what they can show</span>
+plasbench install-tools core --yes        <span class="pl-c"><span class="pl-c">#</span> MOB-suite, Platon, plasmidSPAdes and their databases: several GB, can take an hour or more</span>
+plasbench check                           <span class="pl-c"><span class="pl-c">#</span> every core tool should show OK; if one says BROKEN, see section 5</span>
+plasbench run --cohort public-v1 --study pilot --threads 8</pre></div>
+<ul>
+<li>
+<p>Use <code>--threads</code> = your number of cores minus one or two (<code>nproc</code> prints it), and <strong>write that number in <code>threads_setting</code> in the survey</strong>.</p>
+</li>
+<li>
+<p>The run downloads public reads, so it needs internet. On a cluster, use the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/HPC.md">HPC guide</a>: downloads on the login node, the run on the nodes.</p>
+</li>
+<li>
+<p>Allow <strong>hours</strong>. Check it from a second terminal without disturbing it:</p>
+<div class="highlight highlight-source-shell"><pre>plasbench status --study pilot            <span class="pl-c"><span class="pl-c">#</span> what is running, for how long, and plain hints if it looks stuck</span>
+plasbench status --study pilot --watch 30 <span class="pl-c"><span class="pl-c">#</span> refresh every 30 seconds (Ctrl+C stops watching, not the run)</span>
+plasbench logs --study pilot --follow</pre></div>
+</li>
+<li>
+<p>Where the results are: <code>plasbench study path pilot</code> prints the study folder. The files you need are in its <strong><code>results/</code></strong> folder. Go there now: <code>cd "$(plasbench study path pilot)/results"</code> (if that does not work, <code>plasbench status --study pilot</code> names the folder).</p>
+</li>
+<li>
+<p>If the run stops for any reason, or the terminal closes: run the <strong>same command again</strong>. It resumes and finished work is reused.</p>
+</li>
+<li>
+<p>If a tool fails (<code>plasbench explain --last</code> says why), that is a finding, not your mistake: open a Bug report (section 5) and carry on.</p>
+</li>
+</ul>
+<p><strong>Pass:</strong> the run finishes, or resumes to the end. A tool that fails for one isolate does not stop the run; the failures are listed as warnings.</p>
+<div class="markdown-heading"><h3 id="t4-read-the-result">T4. Read the result</h3><a id="user-content-t4-read-the-result" class="anchor" aria-label="Permalink: T4. Read the result" href="#t4-read-the-result"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>In the study's <code>results/</code> folder, read in this order:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>benchmark.output_validation.tsv</code></td>
+<td>Are the numbers possible at all? An <code>error</code> row means stop and report it</td>
+</tr>
+<tr>
+<td><code>benchmark.evidence_status.md</code></td>
+<td>
+<strong>Which statements may you make from this run?</strong> Only those marked <code>yes</code>
+</td>
+</tr>
+<tr>
+<td><code>benchmark.leaderboard.md</code></td>
+<td>Ranks, with warnings. A ranking marked <em>provisional</em> is not a result</td>
+</tr>
+<tr>
+<td><code>benchmark.report.html</code></td>
+<td>Per-isolate detail and figures</td>
+</tr>
+</tbody>
+</table>
+<p>Answer in <code>note</code>: which tool is best, <strong>and whether the run supports saying so</strong>. Mark pass if you correctly say whether any claim is supported (it may be that none is).</p>
+<div class="markdown-heading"><h3 id="t5-stop-a-run-partway-and-resume-it">T5. Stop a run partway and resume it</h3><a id="user-content-t5-stop-a-run-partway-and-resume-it" class="anchor" aria-label="Permalink: T5. Stop a run partway and resume it" href="#t5-stop-a-run-partway-and-resume-it"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The cheapest way is to do this <strong>during T3</strong>, once the run has finished at least one isolate (<code>plasbench status --study pilot</code> shows progress):</p>
+<ol>
+<li>
+<p>In the terminal where the run is going, press <strong>Ctrl+C</strong> once. Wait for it to stop. (Exit code 130 means you interrupted it.)</p>
+</li>
+<li>
+<p>Note what had finished: <code>plasbench status --study pilot</code>.</p>
+</li>
+<li>
+<p>Run the <strong>same command as in T3</strong> again:</p>
+<div class="highlight highlight-source-shell"><pre>plasbench run --cohort public-v1 --study pilot --threads 8</pre></div>
+<p>(Or <code>plasbench study resume pilot</code>.)</p>
+</li>
+<li>
+<p>Watch the start of the output and <code>plasbench logs --study pilot</code>: the isolates that had finished are <strong>reused, not run again</strong>.</p>
+</li>
+</ol>
+<p><strong>Pass:</strong> no finished work is repeated. If you already finished T3, interrupt a run in a new study instead: use <code>--study pilot-t5</code>; the reads you have already downloaded are reused, so it starts quickly. If you cannot tell whether work was repeated, say so in <code>note</code> and mark it <code>fail</code>: that is useful.</p>
+<div class="markdown-heading"><h3 id="t6-rebuild-the-archived-run">T6. Rebuild the archived run</h3><a id="user-content-t6-rebuild-the-archived-run" class="anchor" aria-label="Permalink: T6. Rebuild the archived run" href="#t6-rebuild-the-archived-run"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>You need the <strong>manifest digest</strong>: 64 letters and digits, sent to you in a <strong>separate message</strong> (it is not in this package). Python 3.9 or later is all this needs; no tools, databases or reads.</p>
+<div class="highlight highlight-source-shell"><pre>mkdir -p <span class="pl-k">~</span>/t6 <span class="pl-k">&amp;&amp;</span> <span class="pl-c1">cd</span> <span class="pl-k">~</span>/t6
+unzip <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$PKG</span><span class="pl-pds">"</span></span>/t6_archive/run-archive.zip                  <span class="pl-c"><span class="pl-c">#</span> makes ./run-archive</span>
+tar -xzf <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$PKG</span><span class="pl-pds">"</span></span>/release/plasbench-0.6.3.tar.gz           <span class="pl-c"><span class="pl-c">#</span> makes ./plasbench-0.6.3</span>
+bash plasbench-0.6.3/docs/registration/outside_rebuild.sh run-archive <span class="pl-k">&lt;</span>the digest you were sent<span class="pl-k">&gt;</span></pre></div>
+<p>It prints the result and writes <strong><code>rebuild_report.tsv</code></strong> and <strong><code>rebuild_report.txt</code></strong> in the folder you ran it from. <strong>Pass:</strong> it says <code>reproduced=32, different=0</code> and <code>manifest anchored</code>. If you have no <code>unzip</code>: <code>python3 -m zipfile -e "$PKG"/t6_archive/run-archive.zip .</code>. If you did not receive the digest, mark T6 <code>blocked</code> and say so. Keep both report files for your return zip.</p>
+<div class="markdown-heading"><h3 id="w1-wave-2-only-bring-a-tool">W1 (wave 2 only). Bring a tool</h3><a id="user-content-w1-wave-2-only-bring-a-tool" class="anchor" aria-label="Permalink: W1 (wave 2 only). Bring a tool" href="#w1-wave-2-only-bring-a-tool"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The developer will contact you before wave 2 with the details. In outline: follow the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md">submission guide</a>, then check your bundle with <code>plasbench submission validate MANIFEST --panel PANEL --bundle-dir DIR</code> (the guide gives the manifest, the panel and the folder for your tool; <code>plasbench submission validate --help</code> lists every option). <strong>Pass:</strong> the validator accepts it.</p>
+<div class="markdown-heading"><h3 id="when-you-finish">When you finish</h3><a id="user-content-when-you-finish" class="anchor" aria-label="Permalink: When you finish" href="#when-you-finish"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Section 6 of this guide and <code>RETURN_FILE_SPEC.md</code> say what to send. The commands that copy your run tables are in <code>RETURN_FILE_SPEC.md</code>, section 4; run them from the study's <code>results/</code> folder (<code>cd "$(plasbench study path pilot)/results"</code>).</p>
+
+</main>
+<script src="zoom.js"></script>
+</body>
+</html>

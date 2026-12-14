@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEAP Pilot Package · Open Plasmid Benchmarking Initiative</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f8fb;--panel:#fff;--fg:#122033;--muted:#52627a;--line:#d5deea;--accent:#0b6e99;--open:#b4620a;--soft:#e7f2f8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1624;--panel:#131f31;--fg:#e8eef7;--muted:#9fb0c8;--line:#26364f;--accent:#5cc3ec;--open:#f0a54a;--soft:#16293d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,sans-serif}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 16px 3rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.93rem}
+nav a[aria-current]{font-weight:700;color:var(--fg);text-decoration:none}
+a{color:var(--accent)}
+.draft{border:1px solid var(--open);color:var(--open);padding:.5rem .8rem;border-radius:6px;font-size:.9rem;margin:1rem 0}
+h1,h2,h3,h4{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.2;margin:2rem 0 .6rem}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem);margin-top:1rem}
+h2{border-bottom:1px solid var(--line);padding-bottom:.3rem}
+table{display:block;overflow-x:auto;border-collapse:collapse;font-size:.92rem;max-width:100%}
+th,td{border:1px solid var(--line);padding:.45rem .65rem;text-align:left;vertical-align:top;background:var(--panel)}
+th{background:var(--soft)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;font-size:.85rem}
+pre.mermaid{background:#fff;color:#122033;text-align:center}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
+blockquote{margin:1rem 0;padding:.4rem 1rem;border-left:4px solid var(--accent);background:var(--soft)}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem}
+.brand{display:inline-block;background:#fff;border-radius:8px;padding:.35rem .7rem;margin-bottom:1rem;line-height:0}
+.brand img{width:min(14rem,60vw);height:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="./"><img src="plasbench-logo.png" width="1600" height="320" alt="PlasBench"></a>
+<nav><a href="./">OPBI home</a><a href="specification.html">Programme specification</a><a href="partner-brief.html">Partner and contributor brief</a><a href="peap.html">PlasBench Early Access Pilot</a></nav>
+<div class="draft">Draft for review. Everything here is a proposal.</div>
+<div class="markdown-heading"><h1 id="the-peap-pilot-package-and-how-an-accepted-participant-gets-it">The PEAP Pilot Package, and how an accepted participant gets it</h1><a id="user-content-the-peap-pilot-package-and-how-an-accepted-participant-gets-it" class="anchor" aria-label="Permalink: The PEAP Pilot Package, and how an accepted participant gets it" href="#the-peap-pilot-package-and-how-an-accepted-participant-gets-it"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><strong>Proposed · December 2026 · for the developer · part of the <a href="peap.html">PEAP charter</a></strong></p>
+<p>The <strong>Pilot Package</strong> is the one download a participant receives after they have filled in the sign-up form and been accepted. It makes the pilot repeatable: everyone works from the same release, the same instructions and the same return templates.</p>
+<div class="markdown-heading"><h2 id="1-the-flow">1. The flow</h2><a id="user-content-1-the-flow" class="anchor" aria-label="Permalink: 1. The flow" href="#1-the-flow"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<pre lang="text"><code>Invitation  -&gt;  Sign-up issue (peap-signup)  -&gt;  Developer reads it  -&gt;  Accepted?
+                                                       |                    |
+                                         waitlist / declined (said kindly)  v
+                              Participant ID + Pilot Package link, as a reply on the issue
+                                                       |
+                       Participant works  -&gt;  Bug reports (title "PEAP: ...")  -&gt;  fixes
+                                                       |
+                              PEAP return issue + peap_return_&lt;ID&gt;.zip  -&gt;  Pilot report
+</code></pre>
+<div class="markdown-heading"><h2 id="2-what-is-in-the-package">2. What is in the package</h2><a id="user-content-2-what-is-in-the-package" class="anchor" aria-label="Permalink: 2. What is in the package" href="#2-what-is-in-the-package"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>One folder, <code>plasbench-peap-&lt;pilot release&gt;/</code>, zipped as <code>plasbench-peap-&lt;pilot release&gt;.zip</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>In the package</th>
+<th>Status today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PILOT_GUIDE.md</code></td>
+<td>The participant guide</td>
+<td>Written</td>
+</tr>
+<tr>
+<td><code>PEAP_CHARTER.md</code></td>
+<td>The terms (a copy of the charter at the pilot release)</td>
+<td>Written</td>
+</tr>
+<tr>
+<td>
+<code>RETURN_FILE_SPEC.md</code> and <code>return_template/</code>
+</td>
+<td>How to return results; the two TSV templates</td>
+<td>Written</td>
+</tr>
+<tr>
+<td><code>PACKAGE_MANIFEST.md</code></td>
+<td>The pilot release name, commit and checksum; what is available and what is not (<code>checksums.txt</code> holds the checksum of every other file)</td>
+<td>
+<strong>Made</strong> for v0.6.3 on 8 December 2026 (a build record, not kept in the repository)</td>
+</tr>
+<tr>
+<td>The PlasBench <strong>pilot release</strong>
+</td>
+<td>The release <code>.tar.gz</code>, its <code>.sha256</code>, and its SBOM, copied from the release's assets</td>
+<td>
+<strong>Chosen: v0.6.3</strong>, archive DOI 10.5281/zenodo.24899585. Freezing it formally (no changes during the pilot) still depends on the charter's other preconditions</td>
+</tr>
+<tr>
+<td>The <code>public-v1</code> cohort sheet</td>
+<td>Already in the release (10 isolates). The reads are downloaded from NCBI when the participant runs T3, so no data is shipped.</td>
+<td>Exists</td>
+</tr>
+<tr>
+<td>Archived run for T6</td>
+<td>
+<code>t6_archive/run-archive.zip</code>: the archive of the <strong>v0.6.3 demo run</strong> (synthetic data), made for the pilot, with its <strong>manifest digest</strong> sent in a separate message, never inside the package</td>
+<td>
+<strong>Built and tested</strong>: from the packaged files, a rebuild reproduced all 32 rows and the manifest anchored. It is not the registered study (none exists yet; see <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/OUTSIDE_REBUILD.md">OUTSIDE_REBUILD.md</a>)</td>
+</tr>
+<tr>
+<td>An optional prestaged data bundle (reads of <code>public-v1</code>) for participants with poor internet</td>
+<td>Reads and a checksum list</td>
+<td>
+<strong>Not built</strong>; size not measured. Decide per participant</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Never in the package:</strong> the registered study isolates, any holdout, any private or restricted data, any token or password, any participant's name.</p>
+<div class="markdown-heading"><h2 id="3-where-it-is-hosted">3. Where it is hosted</h2><a id="user-content-3-where-it-is-hosted" class="anchor" aria-label="Permalink: 3. Where it is hosted" href="#3-where-it-is-hosted"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Somewhere that can be downloaded without an account, with a checksum: a <strong>Zenodo</strong> deposit (preferred: it gives a DOI and fixes the content), or an asset on the pilot release's GitHub page. Do not publish the manifest digest for T6 with it.</p>
+<p><strong>Published:</strong> 8 December 2026 on Zenodo, as a <strong>restricted</strong> record (access is granted by the developer): <a href="https://zenodo.org/records/24986012" rel="nofollow">https://zenodo.org/records/24986012</a>, DOI 10.5281/zenodo.24986012. The package zip has SHA-256 <code>c37546b2b4a6a1b52b2f6bdf9fa8c1f484ffa8088e2a094b9469fc09de729a80</code>. It includes the appendix of commands in <code>PILOT_GUIDE.md</code>. The record is fixed: any change to the package means a new version and a new checksum.</p>
+<p>Share the link and the package checksum <strong>only in the reply to an accepted participant</strong>, so the pilot stays invitation-based. For someone without GitHub, send the same link in your reply by message.</p>
+<div class="markdown-heading"><h2 id="4-making-the-package-developer-checklist">4. Making the package (developer checklist)</h2><a id="user-content-4-making-the-package-developer-checklist" class="anchor" aria-label="Permalink: 4. Making the package (developer checklist)" href="#4-making-the-package-developer-checklist"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>Freeze the pilot release (charter, section 3) and note its version, commit, archive DOI.</li>
+<li>Make a folder <code>plasbench-peap-&lt;version&gt;/</code> and copy in: the files in the first rows of section 2, taken from <code>docs/initiative/peap/</code> and <code>docs/initiative/PEAP_CHARTER.md</code> at that commit, and the release assets.</li>
+<li>Write <code>PACKAGE_MANIFEST.md</code>: release, commit, DOI, what is included, and "T6 archive: available / not yet available". Add the SHA-256 of every file:
+<div class="highlight highlight-source-shell"><pre><span class="pl-c1">cd</span> plasbench-peap-<span class="pl-k">&lt;</span>version<span class="pl-k">&gt;</span> <span class="pl-k">&amp;&amp;</span> sha256sum <span class="pl-s"><span class="pl-pds">$(</span>find <span class="pl-c1">.</span> -type f <span class="pl-k">!</span> -name PACKAGE_MANIFEST.md <span class="pl-k">|</span> sort<span class="pl-pds">)</span></span> <span class="pl-k">&gt;</span> checksums.txt</pre></div>
+</li>
+<li>Fill in the contact address and the time and disk estimates in <code>PILOT_GUIDE.md</code> and <code>INVITATION.md</code> <strong>only if measured</strong>; otherwise leave the words saying they are not.</li>
+<li>Zip it, take the checksum of the zip, deposit it, and record the link.</li>
+<li>Run the first two tasks yourself from the package on a clean machine, to check the instructions say what they should.</li>
+</ol>
+<div class="markdown-heading"><h2 id="5-handling-a-sign-up-developer-checklist">5. Handling a sign-up (developer checklist)</h2><a id="user-content-5-handling-a-sign-up-developer-checklist" class="anchor" aria-label="Permalink: 5. Handling a sign-up (developer checklist)" href="#5-handling-a-sign-up-developer-checklist"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<strong>Read the sign-up issue.</strong> Check the agreement boxes are ticked and the relationship to PlasBench is stated.</li>
+<li>
+<strong>Decide</strong>, within the support time you have, and add one label: <code>peap-accepted</code>, <code>peap-waitlist</code> or <code>peap-declined</code>. Aim for the mix the charter asks for (an experienced bioinformatician, an early-career user, a microbiologist or AMR researcher; one on a cluster, one on a fresh machine; at least one sceptic or tool author). Keep the cap (6 to 8 in wave 1, 10 in all).</li>
+<li>
+<strong>Give the participant ID</strong> (<code>P01</code>, <code>P02</code>, ...) in a reply on the issue, and record privately which ID is which issue. Do not post a list of names and IDs.</li>
+<li>
+<strong>Give access to the package.</strong> The sign-up form tells the person to request access on the Zenodo record and to give their issue number. Approve that request (Zenodo e-mails you), then reply on the issue with the participant ID, the package checksum and a pointer to <code>PILOT_GUIDE.md</code>. If they chose "arrange another way", send the file or an access link privately, never in the public issue. Send the T6 manifest digest in a separate private message.</li>
+<li>
+<strong>Declined or waitlisted:</strong> say so kindly and why in one line, and that nothing about the project depends on it.</li>
+<li>
+<strong>Record the route</strong> (the form asks how they heard) and the batch, so the pilot report can show how people were reached.</li>
+</ol>
+<div class="markdown-heading"><h2 id="6-labels">6. Labels</h2><a id="user-content-6-labels" class="anchor" aria-label="Permalink: 6. Labels" href="#6-labels"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The forms apply these labels only if they exist. They were created on 8 December 2026. If they are ever lost:</p>
+<div class="highlight highlight-source-shell"><pre><span class="pl-k">for</span> <span class="pl-smi">l</span> <span class="pl-k">in</span> peap peap-signup peap-return peap-accepted peap-waitlist peap-declined<span class="pl-k">;</span> <span class="pl-k">do</span> gh label create <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$l</span><span class="pl-pds">"</span></span> --repo ubeffiong/plasbench --color 0b6e99 <span class="pl-k">2&gt;</span>/dev/null<span class="pl-k">;</span> <span class="pl-k">done</span></pre></div>
+<div class="markdown-heading"><h2 id="7-open-items">7. Open items</h2><a id="user-content-7-open-items" class="anchor" aria-label="Permalink: 7. Open items" href="#7-open-items"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ol>
+<li>
+<del>Where the package is hosted</del> Done: Zenodo, restricted (section 3).</li>
+<li>Measured time and disk space, for the guide: the first returns will give them.</li>
+<li>
+<del>Confirmation of the "finished unaided" rule</del> Confirmed on 8 December 2026.</li>
+<li>Where the participant-ID list is kept privately.</li>
+<li>The OSF registration, which the charter lists as a precondition. The developer will file it before the 15 December start; it is not filed yet.</li>
+</ol>
+
+</main>
+<script src="zoom.js"></script>
+</body>
+</html>
