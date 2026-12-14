@@ -21,7 +21,7 @@ Joining PEAP does not make anyone an OPBI partner, collaborator or co-developer.
 ## 2. Size and shape
 
 * **People:** enrol 6 to 8 in wave 1, so that at least 5 finish. The specification's target of 3 to 5 ([objective O3](README.md#5-objectives)) counts people who *complete*; with only 3 to 5 enrolled, a single drop-out decides the 80% gate (4 of 5 passes, 2 of 3 does not). The expected drop-out rate is an assumption to be measured, not a known figure. A hard cap of 10 people in total, forwarded invitations included. There is one maintainer, so the limit is support time, not recruitment.
-* **Length:** about 8 to 12 weeks from the first invitation, once the preconditions in section 3 are met. No dates are set until then.
+* **Length:** about 8 to 20 weeks from the first invitation, once the preconditions in section 3 are met. No dates are set until then.
 * **Wave 1, reproduce.** Each participant does the six tasks of [EXTERNAL_PILOT.md](https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md) without help from the developer (install and run the demo, read the report, run `public-v1` with the core tools, read the evidence status, interrupt and resume, rebuild an archived run) and notes every point where help would have been needed.
 * **Wave 2, contribute.** Up to three wave-1 participants bring one tool through the [submission contract](https://github.com/ubeffiong/plasbench/blob/main/docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md) (the "send predictions" or "plug it in" route, see [section 8](README.md#8-bring-your-own-tool)). This is a test of the contract, not an invitation to be ranked.
 * **Who:** the mix [EXTERNAL_PILOT.md](https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md) asks for: an experienced bioinformatician, an early-career user, a microbiologist or AMR researcher; at least one on a cluster and one on a machine that has never had PlasBench. Include at least one sceptic or tool author, so the pilot is not only friends.
@@ -31,14 +31,14 @@ Joining PEAP does not make anyone an OPBI partner, collaborator or co-developer.
 1. **One pilot release is frozen** and archived with a DOI. Under the [feature freeze](https://github.com/ubeffiong/plasbench/blob/main/docs/FEATURE_FREEZE.md) only fixes, tests and documentation change. A blocking problem is fixed in a patch release with a test, and the participant who met it re-runs the task (the exit rule of [EXTERNAL_PILOT.md](https://github.com/ubeffiong/plasbench/blob/main/docs/EXTERNAL_PILOT.md)).
 2. **The study protocol is registered externally** (OSF; see the [registration plan](https://github.com/ubeffiong/plasbench/blob/main/docs/REGISTRATION_PLAN.md)). It is not registered yet.
 3. **Participants never touch registered or held-out data.** They use public data only: `public-v1` as the pilot tasks say, or OPBI-Toy once it exists. The registered isolates and any holdout stay out of the pilot, so that nothing a participant sees or runs can contaminate the study.
-4. **The return file, sign-up form and Pilot Package are ready:** the [return file specification](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/RETURN_FILE_SPEC.md), the [sign-up form](https://github.com/ubeffiong/plasbench/blob/main/.github/ISSUE_TEMPLATE/peap-signup.yml) and the [package](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/PACKAGE.md) (written; the package still has to be assembled from the frozen release).
+4. **The return file, sign-up form and Pilot Package are ready:** the [return file specification](peap/RETURN_FILE_SPEC.md), the [sign-up form](https://github.com/ubeffiong/plasbench/issues/new?template=peap-signup.yml) and the [package](peap/PACKAGE.md). The package is a restricted download on Zenodo, given to accepted participants.
 5. **A named place for problems exists** (a GitHub issue template and an email address), and the developer has set aside support hours for the pilot weeks.
 
 ## 4. Terms for participants
 
 * **Cost:** none. PlasBench is open source, there is no fee, and taking part is unpaid on both sides. Nothing is promised about authorship, hosting, support or ranking.
 * **Your data stays with you.** PlasBench runs on your own computer or cluster. Nobody is asked to upload genomes, and nothing patient-identifying or restricted is used.
-* **What comes back to the project is small and opt-in:** a *pilot-return file* with PlasBench version and commit, operating system, per-task minutes, pass or fail, tool status and errors (as `plasbench issue-report` collects them), plus where you got stuck in your own words and a short survey, sent as one zip attached to a GitHub issue (or privately, if you prefer). The files and checks are in the [return file specification](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/RETURN_FILE_SPEC.md).
+* **What comes back to the project is small and opt-in:** a *pilot-return file* with PlasBench version and commit, operating system, per-task minutes, pass or fail, tool status and errors (as `plasbench issue-report` collects them), plus where you got stuck in your own words and a short survey, sent as one zip attached to a GitHub issue (or privately, if you prefer). The files and checks are in the [return file specification](peap/RETURN_FILE_SPEC.md).
 * **Naming:** nobody is named in a report, funding application or list of partners without their written consent, asked separately for each use.
 * **Credit:** acknowledgement by consent. Authorship only under criteria published in advance, never for taking part alone.
 * **Publishing about the pilot:** the developer publishes the pilot report, including failures. A participant may publish their own experience; they are asked to share the text first, as a courtesy, not a veto.
@@ -78,7 +78,7 @@ Recorded from the first day and published at the end, including misses. The firs
 | Participants willing to give a written statement of support, if asked, with consent | Reported | Survey |
 | Written go/no-go outcome for the next stage | One, including what failed | Pilot report |
 
-**What these can and cannot show.** With 6 to 8 invited participants the results are descriptive for this group only. They cannot show which tool is better (scores are compared across computers, never across tools) or how usable PlasBench is in general. Counts are reported first, with the plausible range beside any percentage (for example 5 of 6 is 83%, range roughly 44% to 97%). Details are in the [return file specification](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/RETURN_FILE_SPEC.md).
+**What these can and cannot show.** With 6 to 8 invited participants the results are descriptive for this group only. They cannot show which tool is better (scores are compared across computers, never across tools) or how usable PlasBench is in general. Counts are reported first, with the plausible range beside any percentage (for example 5 of 6 is 83%, range roughly 44% to 97%). Details are in the [return file specification](peap/RETURN_FILE_SPEC.md).
 
 ## 8. What PEAP gives OPBI
 
@@ -96,12 +96,12 @@ If funding is small, the specification already advises funding WP0 and WP2 only;
 
 | Material | Where |
 |---|---|
-| Invitation | [`INVITATION.md`](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/INVITATION.md) |
-| Sign-up form (a GitHub issue form) | [`peap-signup.yml`](https://github.com/ubeffiong/plasbench/blob/main/.github/ISSUE_TEMPLATE/peap-signup.yml) |
-| Pilot Package and how it is given out | [`PACKAGE.md`](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/PACKAGE.md) |
-| Participant guide | [`PILOT_GUIDE.md`](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/PILOT_GUIDE.md) |
-| Return file specification and templates | [`RETURN_FILE_SPEC.md`](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/RETURN_FILE_SPEC.md) |
-| Return form (a GitHub issue form) | [`peap-return.yml`](https://github.com/ubeffiong/plasbench/blob/main/.github/ISSUE_TEMPLATE/peap-return.yml) |
+| Invitation | [Invitation](peap/INVITATION.md) |
+| Sign-up form (a GitHub issue form) | [Open the sign-up form](https://github.com/ubeffiong/plasbench/issues/new?template=peap-signup.yml) |
+| Pilot Package and how it is given out | [Pilot Package](peap/PACKAGE.md) |
+| Participant guide | [Participant guide](peap/PILOT_GUIDE.md) |
+| Return file specification and templates | [Return file specification](peap/RETURN_FILE_SPEC.md) |
+| Return form (a GitHub issue form) | [Open the return form](https://github.com/ubeffiong/plasbench/issues/new?template=peap-return.yml) |
 
 Problems found during the pilot are reported as GitHub issues with the existing Bug report form, with the title starting "PEAP:".
 

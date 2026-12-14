@@ -12,7 +12,7 @@ Hi [their name],
 
 I am opening a small, closed pilot, the **PlasBench Early Access Pilot (PEAP)**, and would like you to take part. PlasBench is open-source software that compares plasmid-reconstruction tools fairly. It runs on your own computer or cluster, and your data stays with you.
 
-**What it is:** a test of whether someone outside the project can install it, run it and reproduce a result, then (if you wish) bring a tool of your own. The pilot starts on **15 December 2026** and runs for about 8 to 12 weeks.
+**What it is:** a test of whether someone outside the project can install it, run it and reproduce a result, then (if you wish) bring a tool of your own. The pilot starts on **15 December 2026** and runs for about 8 to 20 weeks.
 
 **What it is not:** a validation of PlasBench or of any tool, and not for clinical or public-health decisions. Joining does not make you a partner.
 
@@ -33,7 +33,7 @@ Ubokobong Effiong
 
 ## If someone replies instead of using the form
 
-Ask for these, and record them in the same way as the form (the form is [`peap-signup.yml`](https://github.com/ubeffiong/plasbench/blob/main/.github/ISSUE_TEMPLATE/peap-signup.yml)):
+Ask for these, and record them in the same way as the form (the form is [`peap-signup.yml`](https://github.com/ubeffiong/plasbench/issues/new?template=peap-signup.yml)):
 
 1. Name and institution (and country)
 2. Role, and command-line experience

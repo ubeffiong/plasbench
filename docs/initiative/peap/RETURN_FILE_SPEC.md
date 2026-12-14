@@ -12,14 +12,14 @@ What a participant sends back at the end of the PlasBench Early Access Pilot, ho
 |---|---|---|
 | `peap_return.tsv` | yes | One row per task: result, time, whether you needed help, where you got stuck ([section 2](#2-peap_returntsv)) |
 | `peap_survey.tsv` | yes | Six short answers ([section 3](#3-peap_surveytsv)) |
-| `peap_environment.md` | yes | Your computer and PlasBench version, made by one command ([section 4](#4-peap_environmentmd)) |
+| `peap_environment.md` | yes | Your computer and PlasBench version, made by one command ([section 4](#4-peap_environmentmd-and-the-run-tables)) |
 | `peap_tool_status.tsv` | if you did T3 | Time and memory each tool used, made from the run's `tool_status.tsv` with the path columns removed ([section 4](#4-peap_environmentmd-and-the-run-tables)) |
 | `peap_disk_usage.tsv` | if you did T3 | The disk the run used, copied unchanged from the run's `disk_usage.tsv` |
 | `peap_hardware.tsv` | if you did T3 | The CPUs and memory the run was allowed to use, and the scheduler, taken from the run's own record. This is what lets the pilot relate time and memory to the computer ([section 9](#9-what-the-returns-can-and-cannot-show)) |
 | `peap_scores_core.tsv` | if you did T3 | The run's per-isolate, per-tool scores, copied unchanged from `benchmark.scores.core.tsv`. Used only to compare scores across computers ([section 9](#9-what-the-returns-can-and-cannot-show)) |
 | `rebuild_report.tsv` and `rebuild_report.txt` | if you did task T6 | The two files the rebuild script writes, unchanged |
 
-Nothing else goes in the zip. Templates for the two TSV files are in the Pilot Package: [`peap_return.tsv`](return_template/peap_return.tsv) and [`peap_survey.tsv`](return_template/peap_survey.tsv).
+Nothing else goes in the zip. Templates for the two TSV files are in the Pilot Package: [`peap_return.tsv`](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_return.tsv) and [`peap_survey.tsv`](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_survey.tsv).
 
 Your **participant ID** (`P` and two digits) is given to you when you are accepted. Use it in every file and in the zip's name, not your name.
 

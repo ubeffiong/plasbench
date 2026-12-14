@@ -24,7 +24,11 @@ md_dir = ROOT / "docs" / "initiative"
 site = pathlib.Path(sys.argv[sys.argv.index("--out") + 1]).resolve()
 PAGES = {"README.md": ("specification.html", "Programme specification"),
          "PARTNER_CONTRIBUTOR_BRIEF.md": ("partner-brief.html", "Partner and contributor brief"),
-         "PEAP_CHARTER.md": ("peap.html", "PlasBench Early Access Pilot")}
+         "PEAP_CHARTER.md": ("peap.html", "PlasBench Early Access Pilot"),
+         "peap/INVITATION.md": ("peap-invitation.html", "PEAP invitation"),
+         "peap/PILOT_GUIDE.md": ("peap-guide.html", "PEAP participant guide"),
+         "peap/RETURN_FILE_SPEC.md": ("peap-return-file.html", "PEAP return file specification"),
+         "peap/PACKAGE.md": ("peap-package.html", "PEAP Pilot Package")}
 UNPUBLISHED = ["FUNDER_CONCEPT_NOTE.md"]      # shared directly with funders, never on the site
 
 
@@ -96,9 +100,11 @@ for source, (name, title) in PAGES.items():
     body = re.sub(r"<(h[1-6])[^>]*>(.*?)</\1>", lambda m: f'<{m.group(1)} id="{slug(m.group(2))}">{m.group(2)}</{m.group(1)}>', body, flags=re.S)
     body = body.replace('href="#user-content-', 'href="#')
     for other, (target, _) in PAGES.items():
-        body = body.replace(f'href="{other}"', f'href="{target}"').replace(f'href="{other}#', f'href="{target}#')
+        # a link may be written from the document's own folder: PEAP_CHARTER.md says peap/X.md, a PEAP page says X.md or ../PEAP_CHARTER.md
+        for written in {other, other.rsplit("/", 1)[-1] if source.startswith("peap/") else other, "../" + other if "/" not in other else other}:
+            body = body.replace(f'href="{written}"', f'href="{target}"').replace(f'href="{written}#', f'href="{target}#')
 
-    links = ['<a href="./">OPBI home</a>'] + [f'<a href="{n}"' + (' aria-current="page"' if n == name else "") + f">{t}</a>" for n, t in PAGES.values()]
+    links = ['<a href="./">OPBI home</a>'] + [f'<a href="{n}"' + (' aria-current="page"' if n == name else "") + f">{t}</a>" for s, (n, t) in PAGES.items() if "/" not in s]    # the PEAP pages are reached from the PEAP page
     script = '<script src="zoom.js"></script>'
     if diagrams:      # the diagrams are drawn first, then made expandable
         script += ('<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";'
