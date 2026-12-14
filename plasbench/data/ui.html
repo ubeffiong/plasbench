@@ -3393,7 +3393,7 @@ function paintTools() {
               ["Binning reconstruction tools", real.filter(t => t.task === "binning_reconstruction").length, `${real.filter(t => t.task === "sequence_reassembly").length} sequence reassembly · ${real.filter(t => t.task === "classification").length} classification`],
               ["Your own tools", real.filter(t => t.source === "user").length, "added with a manifest"]];
   $("#toolkpis").innerHTML = kp.map(([l, v, d]) => `<div><label>${l}</label><b>${v}</b><span>${d}</span></div>`).join("");
-  const chips = [["all","All"],["binning_reconstruction","Binning reconstruction"],["sequence_reassembly","Sequence reassembly"],["classification","Classification"],["short_read","Short-read"],["long_read","Long-read"],["hybrid","Hybrid"],["installed","Installed"],["missing","Not installed"],["user","Your tools"],["demo","Demo"]];
+  const chips = [["all","All"],["binning_reconstruction","Binning reconstruction"],["sequence_reassembly","Sequence reassembly"],["classification","Classification"],["short_read","Short-read"],["long_read","Long-read"],["hybrid","Hybrid"],["installed","Installed"],["missing","Not installed"],["user","Your tools"]];
   $("#toolchips").innerHTML = chips.map(([k, l]) => `<button class="chip ${TF.chip === k ? "on" : ""}" data-chip="${k}">${l}</button>`).join("");
   renderToolTable();
   $("#s_tools").textContent = S.toolsPending ? "checking…" : `${real.filter(t => t.installed).length} of ${real.length} installed`;
@@ -9070,14 +9070,14 @@ function wfItemHTML(it, states, ctx, idx, per) {
     <div class="d">${esc(it.description)}</div>${it.options && typeof optControl === "function" ? `<div class="wfopt"><label class="small" for="opt_w${esc(ctx)}_${esc(it.setting_key)}"><b>Choose</b></label> ${optControl(it.options, it.setting_key, wfOptCur(it, ctx), ctx, "w" + ctx, optModes(ctx)[it.setting_key])}</div>` : ""}<div class="cost">${wfCost(it, per)}</div>${wfBadges(it, states, idx)}${typeof instWorkflow === "function" ? instWorkflow(it) : ""}</div></li>`;
 }
 function wfStepHTML(step, rows, states, ctx, per) {
-  const idx = wfById(rows), items = rows.filter(r => r.step_id === step.id), shown = items.filter(r => r.kind !== "demo"), demo = items.filter(r => r.kind === "demo");
+  const idx = wfById(rows), items = rows.filter(r => r.step_id === step.id), shown = items.filter(r => r.kind !== "demo");
   const on = shown.filter(r => r.kind !== "core" && r.kind !== "separate" && wfCounts(states[r.item_id])).length, tog = shown.filter(r => r.kind === "optional" || r.kind === "alternative").length;
   const add = wfAddable(items, states);
   return `<span class="wfn" aria-hidden="true">${esc(step.stage)}</span><div class="wfcard"><div class="wfhead"><h3>${esc(step.name)}</h3><p>${esc(step.blurb)}${step.script ? ` <span class="mono small">${esc(step.script)}</span>` : ""}</p>${tog ? `<span class="cnt">${on} of ${tog} on</span>` : ""}</div>
     <ul class="wfitems">${shown.map(it => wfItemHTML(it, states, ctx, idx, per)).join("")}</ul>
     ${add.length ? `<details class="wfadd" data-wfopen="add_${esc(step.id)}" ${WF.open.has("add_" + step.id) ? "open" : ""}><summary>What can I add here? (${add.length})</summary><ul>${add.map(it =>
       `<li>${wfPill("off")}<b>${esc(it.label)}</b><span class="c">${wfCost(it, per)}</span><button type="button" class="btn sec sm" data-wftoggle="${esc(it.item_id)}">Turn on</button></li>`).join("")}</ul></details>` : ""}
-    ${demo.length ? `<details class="wfmore" data-wfopen="demo_${esc(step.id)}" ${WF.open.has("demo_" + step.id) ? "open" : ""}><summary>Demo methods (${demo.length}): used only by the offline demo</summary><ul>${demo.map(it => `<li>${esc(it.label)}</li>`).join("")}</ul></details>` : ""}</div>`;
+</div>`;
 }
 const wfHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h); };
 function wfRender(host) {

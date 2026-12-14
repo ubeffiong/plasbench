@@ -49,7 +49,7 @@ def main():
     check("the data file is consistent with config.sh, the CLI, the registry and the stage scripts", not errors, errors[:5])
     check("the steps are in stage order: 0 to 8 and the metagenomics track", [s["stage"] for s in ws.steps(rows)] == ["0", "1", "2", "3", "4", "5", "6", "7", "8", "meta"], [s["stage"] for s in ws.steps(rows)])
     registry = ws.registry_tools(ROOT)
-    check("every tool in the registry is in exactly one step", all(sum(1 for r in rows if r["item_id"] == t) == 1 for t in registry) and len(registry) >= 28, registry)
+    check("every tool in the registry is in exactly one step", all(sum(1 for r in rows if r["item_id"] == t) == 1 for t in registry) and len(registry) >= 23, registry)   # 23 real tools and baselines; the demo stand-ins are not in the workflow
     scripts = sorted(p.name for p in (ROOT / "scripts").glob("0[0-9]_*.sh"))
     check("every stage script (00 to 08) is a step", {f"scripts/{s}" for s in scripts} <= {r["script"] for r in rows}, scripts)
     check("every item has a one-line description and says where its figures come from", all(r["description"].strip() and r["basis"].strip() for r in rows))
@@ -123,7 +123,7 @@ def main():
     check("the difference from the defaults is the estimate minus the default estimate", delta["time_min"] == -7.6 and delta["one_off_gb"] == -2.7, delta)
     check("no change gives a zero difference", ws.estimate_delta(rows, defaults)["time_min"] == 0)
     check("a core item cannot be switched off in an estimate", ws.estimate(rows, dict(defaults, core_trim_assemble="off"))["time_min"] == 14.4)
-    check("demo and own-command items never count", ws.estimate(rows, dict(defaults, mob_like="on", metagenomics_track="on", operational_reconstruct="on")) == base)
+    check("own-command items never count", ws.estimate(rows, dict(defaults, metagenomics_track="on", operational_reconstruct="on")) == base)
     check("auto counts as on", ws.estimate(rows, dict(defaults, RUN_PLSDB_NOVELTY="auto"))["not_measured"]["time_min"].count("RUN_PLSDB_NOVELTY") == 1)
     synth = [{"item_id": "a", "kind": "optional", "default": "on", "time_min": 1.5, "mem_gb": 2.0, "disk_gb": None, "one_off_gb": None, "requires": [], "setting_key": "A"},
              {"item_id": "b", "kind": "optional", "default": "off", "time_min": 2.25, "mem_gb": 3.0, "disk_gb": 0.5, "one_off_gb": 1.0, "requires": ["a"], "setting_key": "B"},
