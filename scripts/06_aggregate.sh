@@ -12,6 +12,19 @@ stage_timing_begin 6
 
 # How long each Python script of this stage took (whole seconds), so the cost of the analyses is measured rather than guessed: scripts/stage6_timing.sh.
 source "$HERE/stage6_timing.sh"
+# A run made only of reads-only isolates has nothing to benchmark: say so and stop successfully, rather than report stage 5 as failed.
+if [[ ! -s "$SCORES" && -s "$RESULTS_DIR/tool_status.tsv" ]]; then
+    every_reads_only=1
+    while IFS=$'\t' read -r -u 3 sample _ _; do
+        [[ -z "${sample:-}" ]] && continue
+        [[ ! -s "$DATA_DIR/$sample/reference.fna" ]] && reads_only_row "$sample" || { every_reads_only=0; break; }
+    done 3< <(read_samples "$SAMPLE_SHEET")
+    if [[ "$every_reads_only" -eq 1 ]]; then
+        log "Every isolate in the sheet is reads-only (no reference provided): nothing is scored, so there is no leaderboard or report."
+        log "The reconstructed plasmids are in $RESULTS_DIR/<isolate>/pred_<tool>.plasmid.fasta; tool runs are in $RESULTS_DIR/tool_status.tsv."
+        exit 0
+    fi
+fi
 if [[ ! -s "$SCORES" ]]; then
     # Name the stage that is actually missing: a run in which no tool produced a prediction has nothing for stage 5 to score (AU-035).
     if [[ ! -s "$RESULTS_DIR/tool_status.tsv" ]]; then
@@ -21,6 +34,13 @@ if [[ ! -s "$SCORES" ]]; then
     fi
     die "no scores found at $SCORES although tools completed in stage 4; stage 5 (score) did not produce them: run 05_score.sh (see $RESULTS_DIR/score_failures.tsv)"
 fi
+# Runs on reads-only isolates say nothing about accuracy, so every statistic of the scored cohort reads this view of tool_status.tsv without them
+# (python/scored_tool_status.py). The full table stays as the record of what ran.
+SCORED_STATUS="$RESULTS_DIR/.tool_status.scored.tsv"
+python3 "$HERE/../python/scored_tool_status.py" --tool-status "$RESULTS_DIR/tool_status.tsv" \
+    --sample-sheet "$SAMPLE_SHEET" --scores "$SCORES" --out "$SCORED_STATUS" \
+    || die "could not separate reads-only runs from $RESULTS_DIR/tool_status.tsv"
+
 # Optional structural evidence is accepted only after record, provenance, and
 # closure-support validation. Invalid evidence remains on disk for audit but is
 # excluded from selection reports.
@@ -133,7 +153,7 @@ fi
 
 python3 "$HERE/../python/aggregate_results.py" \
     --scores "$SCORES" \
-    --tool-status "$RESULTS_DIR/tool_status.tsv" \
+    --tool-status "$SCORED_STATUS" \
     --sample-sheet "$SAMPLE_SHEET" \
     "${OVERLAP_ARGS[@]}" \
     "${DESIGN_ARGS[@]}" \
@@ -250,7 +270,7 @@ job_dimension_analyses() {
         python3 "$HERE/../python/mask_accuracy.py" --accuracy "$DIM.accuracy.tsv" "${MASK_ARGS[@]}" \
             || warn "accuracy masking failed; rates are left as computed"
     fi
-    python3 "$HERE/../python/performance_summary.py" --tool-status "$RESULTS_DIR/tool_status.tsv" \
+    python3 "$HERE/../python/performance_summary.py" --tool-status "$SCORED_STATUS" --all-tool-status "$RESULTS_DIR/tool_status.tsv" \
         --scores "$SCORES" --logs-dir "$LOG_DIR" --data-dir "$DATA_DIR" --threads "${THREADS:-1}" \
         --out "$DIM.performance.tsv" || warn "performance summary failed; leaderboard is unaffected" &
     python3 "$HERE/../python/power_analysis.py" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET" \
@@ -400,7 +420,7 @@ fi
 # Advisory: a failure warns and never stops the run.
 if [[ "${RUN_RECOMMENDER_EVAL:-1}" -eq 1 ]]; then
     if python3 "$HERE/../python/evaluate_recommender.py" --scores "$SCORES" --samples "$SAMPLE_SHEET" \
-            --tool-status "$RESULTS_DIR/tool_status.tsv" --out-prefix "$RESULTS_DIR/benchmark" \
+            --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark" \
             --dataset-features "$RESULTS_DIR/benchmark.dataset_features.tsv" \
             --clonal-groups "$RESULTS_DIR/benchmark.clonal_groups.tsv" \
             --min-train-samples "$RECOMMENDATION_MIN_SAMPLES"; then
@@ -414,7 +434,7 @@ if [[ "${RUN_RECOMMENDER_EVAL:-1}" -eq 1 ]]; then
     # Leave-one-genus/phylum-out transfer (python/leave_taxon_out.py). split=holdout
     # isolates stay locked here; evaluate them once by hand with
     # "plasbench analysis leave-taxon-out ... --confirm-holdout".
-    python3 "$HERE/../python/leave_taxon_out.py" --scores "$SCORES" --samples "$SAMPLE_SHEET"         --tool-status "$RESULTS_DIR/tool_status.tsv" --out-prefix "$RESULTS_DIR/benchmark"         --min-train-samples "$RECOMMENDATION_MIN_SAMPLES"         || warn "leave-taxon-out evaluation failed; the report shows no taxon-transfer table"
+    python3 "$HERE/../python/leave_taxon_out.py" --scores "$SCORES" --samples "$SAMPLE_SHEET"         --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark"         --min-train-samples "$RECOMMENDATION_MIN_SAMPLES"         || warn "leave-taxon-out evaluation failed; the report shows no taxon-transfer table"
 fi
 
 # Descriptive decision-support model, off by default (see docs/USER_GUIDE.md).
@@ -442,7 +462,7 @@ fi
 # validation above; this never reruns a tool or fabricates a consensus sequence.
 python3 "$HERE/../python/select_operational_method.py" \
     --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET" \
-    --results-dir "$RESULTS_DIR" --tool-status "$RESULTS_DIR/tool_status.tsv" \
+    --results-dir "$RESULTS_DIR" --tool-status "$SCORED_STATUS" \
     --data-dir "$DATA_DIR" \
     --recommendation-validation "$RESULTS_DIR/benchmark.recommendation_validation.tsv" \
     "${RECOMMENDATION_MODEL_ARGS[@]}" \
@@ -456,7 +476,7 @@ python3 "$HERE/../python/select_operational_method.py" \
 # selection-model research. This does not change today's recommendations.
 python3 "$HERE/../python/build_candidate_quality_dataset.py" \
     --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET" --results-dir "$RESULTS_DIR" \
-    --tool-status "$RESULTS_DIR/tool_status.tsv" --out-prefix "$RESULTS_DIR/benchmark"
+    --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark"
 
 python3 "$HERE/../python/write_manifest.py" \
     --project-root "$PROJECT_ROOT" --sample-sheet "$SAMPLE_SHEET" \
@@ -506,7 +526,7 @@ if [ "${ALLOW_INPUT_MISMATCH:-0}" = "1" ]; then REPORT_FLAGS+=(--allow-input-mis
 
 # Which isolates of the sheet did not get through, written now so that the report can name them (run_all writes it again at the end of the run).
 if [[ -f "${SAMPLE_SHEET:-}" ]]; then
-    python3 -I "$HERE/../python/isolate_accounting.py" --sheet "$SAMPLE_SHEET" --results-dir "$RESULTS_DIR" --stages "1 3 4 5" > /dev/null 2>&1 \
+    python3 -I "$HERE/../python/isolate_accounting.py" --sheet "$SAMPLE_SHEET" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --stages "1 3 4 5" > /dev/null 2>&1 \
         || warn "the isolate accounting could not be written; the report does not list dropped isolates"
 fi
 

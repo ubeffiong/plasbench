@@ -26,6 +26,7 @@ from tool_capabilities import read_capabilities
 from recommendation_model import (DEFAULT_DECISION_PROFILE, DECISION_PROFILES, attach_assembly_stats,
                                   decision_score, load_assembly_stats, load_model)
 from plasbench_common import merge_intervals as _merge_intervals, interval_overlap_bp as interval_overlap  # noqa: E402
+from plasbench_common import reference_free_samples  # noqa: E402
 import strict_agreement
 
 
@@ -534,6 +535,8 @@ def main():
         if row.get("sample") and row["sample"] not in metadata:
             metadata[row["sample"]] = {"sample_id": row["sample"]}
     rows = [annotate(row, metadata) for row in raw_scores]
+    # Coverage is measured over the isolates that could have been scored: reads-only rows are not part of the benchmark.
+    reference_free = reference_free_samples(metadata.values(), {row.get("sample") for row in raw_scores})
     attach_assembly_stats(rows, load_assembly_stats(args.data_dir))
     attach_read_quality_bands(rows, args.data_dir)
     statuses = status_profiles(args.tool_status)
@@ -565,7 +568,7 @@ def main():
     recommendations_path = out_prefix.with_name(out_prefix.name + ".recommendations.tsv")
     leader_states = leader_confirmations(args.leaderboard or out_prefix.with_name(out_prefix.name + ".leaderboard.tsv"))
     recommendations, recommendation_rows = write_recommendations(
-        rows, statuses, len(metadata), recommendations_path, args.min_samples, args.min_coverage, validation_ready,
+        rows, statuses, len(metadata) - len(reference_free), recommendations_path, args.min_samples, args.min_coverage, validation_ready,
         model=model, decision_profile=args.decision_profile, min_expected_score=args.min_expected_score, task=task_label, leader_states=leader_states)
     stratified_path = out_prefix.with_name(out_prefix.name + ".stratified.tsv")
     with open(stratified_path, "w", newline="", encoding="utf-8") as handle:

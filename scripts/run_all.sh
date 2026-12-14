@@ -148,7 +148,7 @@ n_failed=0
 # Every isolate of the sheet is followed through the stages that ran (python/isolate_accounting.py): none may drop out without being named.
 n_dropped=0
 if [[ -f "${SAMPLE_SHEET:-}" ]]; then
-    n_dropped="$(python3 -I "$HERE/../python/isolate_accounting.py" --sheet "$SAMPLE_SHEET" --results-dir "$RESULTS_DIR" --stages "${STAGES[*]}" || echo unknown)"
+    n_dropped="$(python3 -I "$HERE/../python/isolate_accounting.py" --sheet "$SAMPLE_SHEET" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --stages "${STAGES[*]}" || echo unknown)"
 fi
 if [[ "$n_dropped" == "unknown" ]]; then
     warn "the isolate accounting could not run; check by hand that every isolate of the sheet is in the status tables"

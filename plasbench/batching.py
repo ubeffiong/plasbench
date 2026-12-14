@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
 import hashlib
 import json
 import os
@@ -372,8 +373,24 @@ class State:
         return fixed
 
 
-def count_results(results: Path, expected_ids) -> tuple:
-    """(isolates with score rows, isolates without) for a batch's results folder."""
+def reads_only_done(results: Path, sheet: Path) -> set:
+    """Reads-only isolates of the batch sheet on which a tool completed: they were never going to be scored, so they are finished, not failed."""
+    wanted = set()
+    try:
+        with open(sheet, encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"):
+                accession = (row.get("assembly_accession") or "").strip()
+                if accession in ("", "NA") and (row.get("truth_source") or "").strip() != "self_assembled_hybrid":
+                    wanted.add((row.get("sample_id") or "").strip())
+        with open(Path(results) / "tool_status.tsv", encoding="utf-8", newline="") as handle:
+            done = {r.get("sample") for r in csv.DictReader(handle, delimiter="\t") if r.get("status") in ("completed", "reused")}
+    except OSError:
+        return set()
+    return wanted & done
+
+
+def count_results(results: Path, expected_ids, sheet=None) -> tuple:
+    """(isolates that got through, isolates that did not) for a batch's results folder: scored, or reads-only (from `sheet`) with a completed tool."""
     ok = set()
     path = Path(results) / "scores.tsv"
     try:
@@ -386,6 +403,8 @@ def count_results(results: Path, expected_ids) -> tuple:
                     ok.add(parts[col].decode("utf-8", "replace"))
     except OSError:
         pass
+    if sheet is not None:
+        ok |= reads_only_done(results, sheet)
     expected = set(expected_ids)
     n_ok = len(ok & expected) if expected else len(ok)
     return n_ok, len(expected) - n_ok
@@ -600,11 +619,11 @@ class Run:
                 code = proc.poll() if proc.poll() is not None else 130
         except BaseException as exc:
             # anything unexpected: leave a consistent state, then let it propagate
-            n_ok, n_bad = count_results(folder / "results", sheet_ids)
+            n_ok, n_bad = count_results(folder / "results", sheet_ids, folder / "samples.tsv")
             self.state.update(bid, state="partial" if n_ok else "failed", finished=now(), interrupted=True, n_ok=n_ok, n_failed=n_bad, note=f"stopped: {type(exc).__name__}")
             lock.release()
             raise
-        n_ok, n_bad = count_results(folder / "results", sheet_ids)
+        n_ok, n_bad = count_results(folder / "results", sheet_ids, folder / "samples.tsv")
         if interrupted:
             final = "partial" if n_ok else "failed"
         elif code != 0:

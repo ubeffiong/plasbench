@@ -33,13 +33,6 @@ step_report() {
     fi
 }
 
-# A row with a blank (or NA) assembly_accession is reconstructed but never scored.
-reads_only_row() {
-    local asm
-    asm="$(sample_column "$SAMPLE_SHEET" "$1" assembly_accession)"
-    [[ -z "$asm" || "$asm" == "NA" ]]
-}
-
 truth_sample() {
     local SAMPLE="$1" SRA="$2"
     step_reset
