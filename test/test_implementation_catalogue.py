@@ -31,8 +31,11 @@ modules = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, "pyth
 check("every module in python/ is listed", all(f"`{m}`" in page for m in modules), [m for m in modules if f"`{m}`" not in page][:5])
 
 with open(os.path.join(ROOT, "config", "tool_capabilities.tsv"), encoding="utf-8") as handle:
-    tools = [line.split(chr(9))[0] for line in handle.read().splitlines()[1:] if line.strip()]
+    registered = [line.split(chr(9))[0] for line in handle.read().splitlines()[1:] if line.strip()]
+demo = [t for t in registered if t.endswith("_like")]   # the offline demo's stand-ins: registered for scoring, not tools
+tools = [t for t in registered if t not in demo]
 check("every registered tool is listed", all(f"`{t}`" in page for t in tools), [t for t in tools if f"`{t}`" not in page][:5])
+check("no demo stand-in is listed as a tool", not [t for t in demo if f"`{t}`" in page], [t for t in demo if f"`{t}`" in page])
 check("every registered output is listed", all(f"`{s['pattern']}`" in page for s in rs.SURFACES), [s["pattern"] for s in rs.SURFACES if f"`{s['pattern']}`" not in page][:5])
 
 scripts = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, "scripts", "0*.sh")))

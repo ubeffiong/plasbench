@@ -67,6 +67,6 @@
     {"url": "https://github.com/ubeffiong/plasbench/blob/main/CONTRIBUTING.md", "type": ["Contributions policy"]}
   ],
   "credit": [
-    {"name": "Ubokobong Effiong", "url": "https://github.com/ubeffiong", "typeEntity": "Person", "typeRole": ["Developer", "Maintainer", "Primary contact"]}
+    {"name": "Ubokobong Effiong", "url": "https://github.com/ubeffiong", "orcidid": "https://orcid.org/0009-0004-2463-2501", "typeEntity": "Person", "typeRole": ["Developer", "Maintainer", "Primary contact"]}
   ]
 }

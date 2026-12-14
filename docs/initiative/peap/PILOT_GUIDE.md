@@ -78,7 +78,7 @@ If you find a problem the developer must fix, you may be asked to run the affect
 
 ## 8. Contact
 
-Problems and questions: the GitHub issue forms above. Anything private: Ubokobong Effiong, ubokobongokon@gmail.com or ueffiong@uhvnigeria.org.
+Problems and questions: the GitHub issue forms above. Anything private: Ubokobong Effiong, ubokobongokon@gmail.com or ueffiong@ihvnigeria.org.
 
 ## Appendix. The commands, task by task
 

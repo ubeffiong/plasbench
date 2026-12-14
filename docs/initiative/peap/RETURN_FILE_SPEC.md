@@ -107,7 +107,7 @@ The `cut` leaves out the columns that hold file paths (and so your user name) an
 
 Problems with the software are not sent this way. Open a **Bug report** (title starting `PEAP:`) when it happens, and put its number in the `issue` column. The guide says how.
 
-If you cannot or would rather not post publicly, send the zip privately to Ubokobong Effiong at ubokobongokon@gmail.com or ueffiong@uhvnigeria.org. A private return is counted the same way and is not published.
+If you cannot or would rather not post publicly, send the zip privately to Ubokobong Effiong at ubokobongokon@gmail.com or ueffiong@ihvnigeria.org. A private return is counted the same way and is not published.
 
 ## 7. What the developer does with it
 
