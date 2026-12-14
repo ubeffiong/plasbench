@@ -188,7 +188,8 @@ def config_defaults(root) -> dict:
 
 def registry_tools(root) -> list[str]:
     with (Path(root) / "config" / "tool_capabilities.tsv").open(encoding="utf-8", newline="") as handle:
-        return [r["tool"] for r in csv.DictReader(handle, delimiter="\t") if r.get("tool")]
+        # the offline demo's stand-in methods (*_like) stay in the registry so the demo can be scored, but they are not part of the workflow
+        return [r["tool"] for r in csv.DictReader(handle, delimiter="\t") if r.get("tool") and not r["tool"].endswith("_like")]
 
 
 def problems(root, rows=None) -> list[str]:
