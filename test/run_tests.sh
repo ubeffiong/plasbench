@@ -105,6 +105,7 @@ pb_run bash test_database_installers.sh
 pb_run bash test_plassembler.sh
 pb_run bash test_flye_mob_recon_circularity.sh
 pb_run bash test_long_read_truth_eligible.sh
+pb_run bash test_stage2_reads_only.sh
 pb_run bash test_hybracter.sh
 pb_run bash test_hybracter_adapter.sh
 pb_run bash test_trycycler_mob_recon.sh

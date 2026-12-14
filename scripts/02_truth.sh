@@ -33,6 +33,13 @@ step_report() {
     fi
 }
 
+# A row with a blank (or NA) assembly_accession is reconstructed but never scored.
+reads_only_row() {
+    local asm
+    asm="$(sample_column "$SAMPLE_SHEET" "$1" assembly_accession)"
+    [[ -z "$asm" || "$asm" == "NA" ]]
+}
+
 truth_sample() {
     local SAMPLE="$1" SRA="$2"
     step_reset
@@ -68,7 +75,11 @@ truth_sample() {
             log "  truth -> $TRUTH (self-assembled hybrid; see $SDIR/truth_provenance.json)"
         fi
     else
-        [[ -s "$REF" ]] || { note_missing reference "$SAMPLE"; return 0; }
+        if [[ ! -s "$REF" ]]; then
+            # A reads-only row (no assembly_accession) has no reference to wait for: counted once after the loop, not warned about.
+            reads_only_row "$SAMPLE" || note_missing reference "$SAMPLE"
+            return 0
+        fi
         if [[ ! -s "$TRUTH" ]]; then
             [[ -s "$REPORT" ]] || { warn "missing sequence report and truth.tsv for $SAMPLE"; return 0; }
             log "=== Truth for $SAMPLE ==="
@@ -269,6 +280,12 @@ if [[ "${MAX_PARALLEL_SAMPLES:-1}" -gt 1 ]]; then
     done
     [[ ${#aborted[@]} -eq 0 ]] || die "stage 2 stopped for: ${aborted[*]} (see the messages above and logs/<sample>.truth.log)"
 fi
+reads_only=0
+while IFS=$'\t' read -r -u 3 sample asm _; do
+    [[ "$asm" == "NA" && ! -s "$DATA_DIR/$sample/reference.fna" ]] || continue
+    [[ "$(sample_column "$SAMPLE_SHEET" "$sample" truth_source)" == "self_assembled_hybrid" ]] || reads_only=$((reads_only + 1))
+done 3< <(read_samples "$SAMPLE_SHEET")
+[[ $reads_only -eq 0 ]] || log "$reads_only reads-only isolate(s) (no assembly_accession): no truth table; they are reconstructed but not scored."
 report_missing reference "have no downloaded reference yet (stage 1 has not fetched them)" "Run a smaller selection with --max-isolates N, or let stage 1 finish."
 
 log "Stage 2 (truth) complete."
