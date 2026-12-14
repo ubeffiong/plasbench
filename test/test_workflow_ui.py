@@ -145,7 +145,7 @@ console.log(JSON.stringify(out));
             check("badges: needs database, needs internet, needs an earlier step, needs an input", "needs database" in tools and "needs MOB-recon" in tools and "needs paired reads" in tools and "needs internet" in sm["html"]["download"] and "needs long reads" in sm["html"]["long_read"])
             check("per 10 isolates the time is scaled in the card", "Adds about 66 min" in sm["html10"] and "per 10 isolates" in sm["html10"], sm["html10"][:200])
             check("'What can I add here?' lists the optional tools that are off, with a Turn on button", "What can I add here?" in tools and 'data-wftoggle="genomad"' in tools)
-            check("the demo methods are folded away and have no switch", "Demo methods (5)" in tools and 'data-wftoggle="mob_like"' not in tools)
+            check("the offline demo's stand-in methods are not part of the workflow at all", "Demo method" not in tools and "mob_like" not in tools and "MOB-like" not in tools)
             check("core items have no switch and say Always on", "Always on" in sm["html"]["assemble"] and 'data-wftoggle="core_trim_assemble"' not in sm["html"]["assemble"])
             check("a user tool appears under the Run the tools step", "user:mytool" in tools.replace("wfc_user_mytool", "user:mytool") and "your tool" in tools and sm["user"] == "My tool")
             ch = sm["changed"]

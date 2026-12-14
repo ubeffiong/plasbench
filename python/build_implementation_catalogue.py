@@ -93,10 +93,10 @@ def module_section():
 
 def tools_section():
     with open(cat("config", "tool_capabilities.tsv"), encoding="utf-8") as handle:
-        rows = list(csv.DictReader(handle, delimiter=TAB))
+        rows = [r for r in csv.DictReader(handle, delimiter=TAB) if not r["tool"].endswith("_like")]   # the offline demo's stand-ins are not tools
     real = [r for r in rows if r["validation_status"] != "not_applicable"]
     base = [r for r in rows if r["validation_status"] == "not_applicable"]
-    out = [f"The registry (`config/tool_capabilities.tsv`) lists {len(rows)} entries: {len(real)} real tools and {len(base)} baselines and stand-ins used to calibrate the scores "
+    out = [f"The registry (`config/tool_capabilities.tsv`) lists {len(rows)} entries: {len(real)} real tools and {len(base)} baselines used to calibrate the scores "
            "(a baseline is a trivial predictor every real tool should beat). Each tool is bound to one evaluation task, and that task, not its output format, decides which endpoint ranks it.",
            "", "| Tool | Method class | Track | Evaluation task | Validation status |", "|---|---|---|---|---|"]
     out += [f"| `{r['tool']}` | {r['method_class']} | {r['analysis_track']} | {r['evaluation_task']} | {r['validation_status']} |" for r in real + base]

@@ -575,6 +575,8 @@ class Project:
             mine = {}
         out = []
         for name, row in caps.items():
+            if name.endswith("_like"):   # the offline demo's stand-in methods are not tools: never listed, switched or installed
+                continue
             inst = installers.get(name, {})
             verify = (inst.get("verify_command") or "").split()
             exe = verify[0] if verify and verify[0] not in ("python", "python3", "bash") else (verify[1] if len(verify) > 1 else "")
