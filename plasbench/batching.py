@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import collections
-import csv
 import hashlib
 import json
 import os
@@ -375,15 +374,11 @@ class State:
 
 def reads_only_done(results: Path, sheet: Path) -> set:
     """Reads-only isolates of the batch sheet on which a tool completed: they were never going to be scored, so they are finished, not failed."""
-    wanted = set()
+    sys.path.insert(0, str(PY_DIR))
+    from plasbench_common import read_tsv_rows, reference_free_samples
     try:
-        with open(sheet, encoding="utf-8-sig", newline="") as handle:
-            for row in csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"):
-                accession = (row.get("assembly_accession") or "").strip()
-                if accession in ("", "NA") and (row.get("truth_source") or "").strip() != "self_assembled_hybrid":
-                    wanted.add((row.get("sample_id") or "").strip())
-        with open(Path(results) / "tool_status.tsv", encoding="utf-8", newline="") as handle:
-            done = {r.get("sample") for r in csv.DictReader(handle, delimiter="\t") if r.get("status") in ("completed", "reused")}
+        wanted = reference_free_samples(read_tsv_rows(sheet))
+        done = {r.get("sample") for r in read_tsv_rows(Path(results) / "tool_status.tsv", comments=False) if r.get("status") in ("completed", "reused")}
     except OSError:
         return set()
     return wanted & done

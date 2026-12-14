@@ -36,10 +36,13 @@ if [[ ! -s "$SCORES" ]]; then
 fi
 # Runs on reads-only isolates say nothing about accuracy, so every statistic of the scored cohort reads this view of tool_status.tsv without them
 # (python/scored_tool_status.py). The full table stays as the record of what ran.
-SCORED_STATUS="$RESULTS_DIR/.tool_status.scored.tsv"
-python3 "$HERE/../python/scored_tool_status.py" --tool-status "$RESULTS_DIR/tool_status.tsv" \
-    --sample-sheet "$SAMPLE_SHEET" --scores "$SCORES" --out "$SCORED_STATUS" \
-    || die "could not separate reads-only runs from $RESULTS_DIR/tool_status.tsv"
+SCORED_STATUS="$RESULTS_DIR/tool_status.tsv"     # a results folder without one (an older or hand-made one) has nothing to separate
+if [[ -f "$SCORED_STATUS" ]]; then
+    SCORED_STATUS="$RESULTS_DIR/.tool_status.scored.tsv"
+    python3 "$HERE/../python/scored_tool_status.py" --tool-status "$RESULTS_DIR/tool_status.tsv" \
+        --sample-sheet "$SAMPLE_SHEET" --scores "$SCORES" --out "$SCORED_STATUS" \
+        || die "could not separate reads-only runs from $RESULTS_DIR/tool_status.tsv"
+fi
 
 # Optional structural evidence is accepted only after record, provenance, and
 # closure-support validation. Invalid evidence remains on disk for audit but is
