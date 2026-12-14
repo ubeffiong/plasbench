@@ -351,6 +351,7 @@ The proposed investment will deliver more than software: it will produce curated
 ## Contact and Further Information
 
 **Project lead:** Ubokobong Effiong  
+**ORCID:** [0009-0004-2463-2501](https://orcid.org/0009-0004-2463-2501)  
 **Email:** ubokobongokon@gmail.com | ueffiong@ihvnigeria.org  
 **Institutional acknowledgement:** International Research Center of Excellence at the Institute of Human Virology Nigeria (IHVN). This acknowledgement does not imply institutional ownership, funding, endorsement, or approval unless formally confirmed by IHVN.  
 PlasBench source code, technical documentation, demonstration workflow, and reproducibility materials are available at [github.com/ubeffiong/plasbench](https://github.com/ubeffiong/plasbench). The project team can tailor a work plan, budget, and partnership model to the priorities of a specific institution, funder, country programme, or regional network.

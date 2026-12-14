@@ -372,6 +372,9 @@ def windows_evidence(environment, run=default_run, which=shutil.which, exists=os
     `docker.exe info` answers, and what its settings file says about WSL integration for this distro. `deep` also asks `winget list` (slow: seconds) for the version, and as a
     fallback for the install when the files are not in the usual place."""
     plat = environment.get("kind")
+    e = os.environ if env is None else env
+    if str(e.get("PLASBENCH_DOCKER_PLATFORM", "")).strip() and not _flag(e, "PLASBENCH_DOCKER_DESKTOP"):
+        exists = lambda _path: False      # tests only: a pretend computer without Docker Desktop must not see this one's
     desk, cli = desktop_paths(plat, env, exists)
     ev = {"desktop_exe": desk, "docker_exe": cli, "installed": bool(desk or cli), "installed_via": "files" if (desk or cli) else "", "desktop_version": "", "running": None,
           "engine_up": False, "engine_detail": "", "settings_path": "", "integration": "unknown", "integration_text": "", "integrated_distros": None}

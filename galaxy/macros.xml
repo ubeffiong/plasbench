@@ -21,6 +21,7 @@
             <citation type="bibtex">@misc{plasbench,
     title  = {PlasBench: a reproducible benchmark for plasmid reconstruction from short reads},
     author = {Effiong, Ubokobong},
+    orcid  = {0009-0004-2463-2501},
     year   = {2026},
     note   = {International Research Center of Excellence, Institute of Human Virology Nigeria},
     url    = {https://github.com/ubeffiong/plasbench}
