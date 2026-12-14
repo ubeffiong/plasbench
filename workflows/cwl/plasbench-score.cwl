@@ -85,6 +85,7 @@ outputs:
 s:license: https://spdx.org/licenses/GPL-3.0-only
 s:author:
   - class: s:Person
+    s:identifier: https://orcid.org/0009-0004-2463-2501
     s:name: Ubokobong Effiong
     s:url: https://github.com/ubeffiong
 s:codeRepository: https://github.com/ubeffiong/plasbench
