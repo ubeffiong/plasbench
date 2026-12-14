@@ -1566,7 +1566,8 @@ official release of a modified version. See [`NOTICE`](NOTICE) and
 
 PlasBench acknowledges the International Research Center of Excellence at the
 Institute of Human Virology Nigeria (IHVN) as the professional organisation of
-project lead Ubokobong Effiong. This acknowledgement does not by itself imply
+project lead Ubokobong Effiong
+([ORCID 0009-0004-2463-2501](https://orcid.org/0009-0004-2463-2501)). This acknowledgement does not by itself imply
 institutional ownership, funding, endorsement, or approval. See
 [`ACKNOWLEDGMENTS.md`](ACKNOWLEDGMENTS.md).
 

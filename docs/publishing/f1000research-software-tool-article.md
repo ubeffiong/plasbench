@@ -4,7 +4,7 @@
 or a test in this repository; where the repository does not say, the text says so. Items in square brackets are for the author to fill in or confirm: they are facts
 that only the author or the author's institution can supply, and none of them has been guessed.
 
-**Author:** Ubokobong Effiong [ORCID: add]. [Affiliation: add the form your institution has authorised. `ACKNOWLEDGMENTS.md` records that no institutional ownership,
+**Author:** Ubokobong Effiong ([ORCID 0009-0004-2463-2501](https://orcid.org/0009-0004-2463-2501)). [Affiliation: add the form your institution has authorised. `ACKNOWLEDGMENTS.md` records that no institutional ownership,
 funding, sponsorship or endorsement is to be stated without written authorisation.]
 
 **Keywords:** plasmid, benchmarking, genome assembly, plasmid reconstruction, antimicrobial resistance, reproducibility, workflow

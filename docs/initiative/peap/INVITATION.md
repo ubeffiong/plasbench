@@ -24,10 +24,11 @@ I am opening a small, closed pilot, the **PlasBench Early Access Pilot (PEAP)**,
 
 Read more, including the terms in full: <https://ubeffiong.github.io/plasbench/peap.html>
 
-Please feel free to forward this to **one** colleague who might want to try it. Reply to ubokobongokon@gmail.com or ueffiong@uhvnigeria.org with any question.
+Please feel free to forward this to **one** colleague who might want to try it. Reply to ubokobongokon@gmail.com or ueffiong@ihvnigeria.org with any question.
 
 Thank you,
 Ubokobong Effiong
+ORCID: https://orcid.org/0009-0004-2463-2501
 
 ---
 

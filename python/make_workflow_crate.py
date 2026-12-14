@@ -53,7 +53,7 @@ def metadata(version: str, date: str) -> dict:
                         "plasmid-level recovery and structural measures) and ranks the tools. The PlasBench Galaxy tools as a CWL workflow: minimap2 alignment, scoring, aggregation. "
                         "The stages that download isolates, assemble reads or run the reconstruction tools are not part of it. PlasBench powers the Open Plasmid Benchmarking Initiative (OPBI): https://ubeffiong.github.io/plasbench/",
          "version": version, "datePublished": date, "license": {"@id": "https://spdx.org/licenses/GPL-3.0-only"},
-         "author": {"@id": "https://github.com/ubeffiong"}, "creator": {"@id": "https://github.com/ubeffiong"},
+         "author": {"@id": "https://orcid.org/0009-0004-2463-2501"}, "creator": {"@id": "https://orcid.org/0009-0004-2463-2501"},
          "url": "https://github.com/ubeffiong/plasbench", "isBasedOn": {"@id": "https://github.com/ubeffiong/plasbench"},
          "keywords": ["plasmid", "benchmarking", "genomics", "antimicrobial resistance", "CWL"],
          "mainEntity": {"@id": MAIN}, "hasPart": [{"@id": f} for f in files]},
@@ -75,7 +75,7 @@ def metadata(version: str, date: str) -> dict:
         {"@id": CWL_LANGUAGE, "@type": "ComputerLanguage", "name": "Common Workflow Language", "alternateName": "CWL",
          "identifier": {"@id": "https://w3id.org/cwl/v1.2/"}, "url": {"@id": "https://www.commonwl.org/"},
          "version": "v1.2"},
-        {"@id": "https://github.com/ubeffiong", "@type": "Person", "name": "Ubokobong Effiong", "url": "https://github.com/ubeffiong"},
+        {"@id": "https://orcid.org/0009-0004-2463-2501", "@type": "Person", "name": "Ubokobong Effiong", "url": "https://github.com/ubeffiong"},
         {"@id": "https://spdx.org/licenses/GPL-3.0-only", "@type": "CreativeWork", "name": "GNU General Public License v3.0 only", "identifier": "GPL-3.0-only"},
         {"@id": "https://github.com/ubeffiong/plasbench", "@type": "SoftwareSourceCode", "name": "PlasBench", "version": version},
     ]
