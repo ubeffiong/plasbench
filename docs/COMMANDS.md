@@ -1177,6 +1177,8 @@ plasbench init-local --sample iso1 --reads-1 R1.fastq.gz --reads-2 R2.fastq.gz -
 | `--accession` | assembly_accession column value. | `plasbench init-local --sample sample --reads-1 reads_1 --reads-2 reads_2 --accession accession` |
 | `--link` | How to place the input files (default: copy). Choices: copy, symlink, hardlink. | `plasbench init-local --sample sample --reads-1 reads_1 --reads-2 reads_2 --link copy` |
 | `--force` | Overwrite an existing truth.tsv. | `plasbench init-local --sample sample --reads-1 reads_1 --reads-2 reads_2 --force` |
+| `--long-reads` | Nanopore or PacBio reads of this isolate (gzipped FASTQ), placed as long_reads.fastq.gz for the long-read and hybrid tools. | `plasbench init-local --sample sample --reads-1 reads_1 --reads-2 reads_2 --long-reads long_reads` |
+| `--truth-independent-of-long-reads` | Say the reference was NOT built from --long-reads (a different run or platform). Without it, long-read and hybrid tools skip the isolate. | `plasbench init-local --sample sample --reads-1 reads_1 --reads-2 reads_2 --truth-independent-of-long-reads` |
 
 - **Exit codes:** 0 done; 1 failed (the message says why); 2 wrong usage
 - **If it fails:** The message names the file problem; reads must be paired gzipped FASTQ.
@@ -4412,6 +4414,7 @@ plasbench analysis performance-summary --help
 | `--threads THREADS` | threads each run was given (default: $THREADS or 1) |
 | `--min-scaling-points MIN_SCALING_POINTS` |  |
 | `--out OUT` |  |
+| `--all-tool-status ALL_TOOL_STATUS` | the unfiltered tool_status.tsv: runs on reads-only isolates (absent from --tool-status) are reported in their own columns |
 
 - **Script:** `python/performance_summary.py`
 
@@ -4777,6 +4780,7 @@ plasbench analysis tool-complementarity --help
 | Option | Meaning |
 |---|---|
 | `--results-dir RESULTS_DIR` |  |
+| `--sample-sheet SAMPLE_SHEET` | default: <results-dir>/samples.tsv when present |
 | `--out-prefix OUT_PREFIX` | default: <results-dir>/benchmark |
 
 - **Script:** `python/tool_complementarity.py`

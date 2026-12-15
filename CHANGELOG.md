@@ -13,6 +13,16 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- `docs/registration/opbi_run.sh` skips what is already in place
+
+New read-only `status`. `setup` no longer recreates an environment that exists: it skips one that matches its lock, builds only a missing one, and stops (changing nothing) on one that differs or on a `plasbench` imported from another folder (`OPBI_RECREATE`, `OPBI_REPOINT`). `databases` downloads only a missing database and stops on one that cannot be shown to be the registered file (`OPBI_ACCEPT_UNVERIFIED_DB`). No score, rank or run changes. Tested by `test/test_opbi_run_script.sh`.
+
+### Added -- long reads and web tools: guide, `init-local --long-reads`, roadmap
+
+- `plasbench init-local --long-reads FILE [--truth-independent-of-long-reads]` places the long reads as `long_reads.fastq.gz` and, when asked, writes the sheet column that lets long-read and hybrid tools score the isolate. Nothing else changes: no score or rank is affected, and without the flag behaviour is as before.
+- New guide `docs/LONG_READS_AND_WEB_TOOLS.md` (staging long reads, the independence decision, importing a web tool's results, and the rule to run it on PlasBench's own `contigs.fasta`, never the reference). The import warning is also in the manifest template, the window's *Add your own tool* help and `docs/ADDING_TOOLS.md`; the "files not used" notices name the new flag.
+- `docs/ROADMAP_NEXT_VERSION.md`: the handover plan for the next version (independent truth, a ranked long-read track, import provenance and held-out ranking, a cross-track study).
+
 ### Added -- hidden-reference validation of the reference-free evidence (P3)
 
 - `python/hidden_reference_validation.py` tests offline whether any reference-free metric tracks bin F1 across tools within an isolate, with cluster resampling and a pre-registered discovery / held-out split. A metric is `validated` only if both halves agree; the small cohorts so far give `too_few_clusters`. Stage 6 runs it only with `HIDDEN_REFERENCE_VALIDATION=on` (default off); nothing reads its output.

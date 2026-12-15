@@ -2,13 +2,14 @@
 # The OPBI run, for anybody: set up, try, run, and prepare a submission. Linux 64-bit with conda or mamba. Run from the PlasBench folder.
 # Nothing here publishes anything: "bundle" makes and checks the files; sending them is your own step (docs/COHORT_RUN.md).
 #
-#   bash docs/registration/opbi_run.sh setup                      environments from the committed locks
-#   bash docs/registration/opbi_run.sh databases                  MOB-suite, Platon and geNomad databases, checked
+#   bash docs/registration/opbi_run.sh status                     read-only: what is in place (ok | missing | differs | unverified)
+#   bash docs/registration/opbi_run.sh setup                      environments from the committed locks; skips what is already as locked, never overwrites
+#   bash docs/registration/opbi_run.sh databases                  MOB-suite, Platon and geNomad databases: downloads only what is missing, stops on anything unverified
 #   bash docs/registration/opbi_run.sh trial                      four isolates: proves the setup, measures time and disk
 #   bash docs/registration/opbi_run.sh run cohort|negatives       the registered run (needs OPBI_REGISTRATION=https://...)
 #   bash docs/registration/opbi_run.sh bundle RESULTS_DIR cohort|negatives     one checked submission bundle and zip per tool
 #
-# setup and databases are done once. For the other steps, first:  conda activate plasbench
+# status, setup and databases are safe to re-run: they skip what is already right and never overwrite. For the other steps, first:  conda activate plasbench
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -28,37 +29,168 @@ sheet_of() {
     esac
 }
 
+# ---- what is already in place -------------------------------------------------------------------------------------------------------------------------------
+# Everything below is READ-ONLY: it looks, it never creates, renames, deletes or downloads. Each item is  ok | missing | differs | unverified  (| noconda).
+export PLASBENCH_DB_DIR="${PLASBENCH_DB_DIR:-$HOME/.plasbench/databases}"
+PLATON_DB_DIR="${PLATON_DB:-$PLASBENCH_DB_DIR/platon/db}"
+MOB_DB_ROOT="$PLASBENCH_DB_DIR/mob_suite"
+STATUS_FILE="${OPBI_STATUS_FILE:-$ROOT/opbi-setup.status.txt}"
+
+conda_prefix() { conda env list 2>/dev/null | awk -v n="$1" '$1 == n && $NF ~ /^\// {print $NF}'; }
+
+# env_state NAME LOCK: the installed packages against the committed lock (the difference is kept in opbi-NAME.difference.txt)
+env_state() {
+    local name="$1" lock="$2" prefix
+    command -v conda >/dev/null 2>&1 || { echo noconda; return; }
+    prefix="$(conda_prefix "$name")"
+    [ -n "$prefix" ] || { echo missing; return; }
+    if diff <(grep '^https' "$lock" | sed 's/#.*//' | sort) \
+            <(conda list -p "$prefix" --explicit 2>/dev/null | grep '^https' | sed 's/#.*//' | sort) > "$ROOT/opbi-$name.difference.txt"; then
+        rm -f "$ROOT/opbi-$name.difference.txt"; echo ok
+    else
+        echo differs
+    fi
+}
+
+# edit_state: which folder the main environment imports plasbench from, against this checkout
+edit_state() {
+    command -v conda >/dev/null 2>&1 || { echo noconda; return; }
+    [ -n "$(conda_prefix plasbench)" ] || { echo missing; return; }
+    local where
+    where="$(conda run -n plasbench python -c 'import os, plasbench; print(os.path.dirname(os.path.dirname(os.path.realpath(plasbench.__file__))))' 2>/dev/null | tail -n 1)"
+    [ -n "$where" ] || { echo missing; return; }
+    if [ "$(realpath "$where")" = "$(realpath "$ROOT")" ]; then echo ok; else echo "differs:$where"; fi
+}
+
+pinned_sha() { awk -F'\t' -v l="$1" 'NR > 1 && $1 == l && $5 == "pinned" && length($3) == 64 {print tolower($3); exit}' "$ROOT/config/download_checksums.tsv" 2>/dev/null; }
+
+# prov_state LABEL DIR PROVENANCE: a download is verified only when the record made at download time holds the pinned SHA-256 of the archive
+prov_state() {
+    local label="$1" dir="$2" prov="$3" pin
+    { [ -d "$dir" ] && [ -n "$(ls -A "$dir" 2>/dev/null)" ]; } || { echo missing; return; }
+    pin="$(pinned_sha "$label")"
+    { [ -n "$pin" ] && [ -f "$prov" ]; } || { echo unverified; return; }
+    if grep -qi "\"sha256\": *\"$pin\"" "$prov"; then echo ok; else echo differs; fi
+}
+
+genomad_state() {
+    [ -d "$GENOMAD_DB/genomad_db" ] || { echo missing; return; }
+    if (cd "$GENOMAD_DB" && grep -v '^#' "$ROOT/env/genomad_db.files.sha256" | sha256sum -c --quiet >/dev/null 2>&1); then echo ok; else echo differs; fi
+}
+
+collect() {
+    ST_main="$(env_state plasbench env/environment.genomad.lock.yml)"
+    ST_mob="$(env_state plasbench-mobsuite env/mobsuite.lock.yml)"
+    ST_gp="$(env_state plasbench-gplas2 env/gplas2.lock.yml)"
+    ST_edit="$(edit_state)"
+    ST_genomad="$(genomad_state)"
+    ST_platon="$(prov_state 'Platon database' "$PLATON_DB_DIR" "$(dirname "$PLATON_DB_DIR")/download_provenance.jsonl")"
+    ST_mobdb="$(prov_state 'MOB-suite database' "$MOB_DB_ROOT" "$MOB_DB_ROOT/download_provenance.jsonl")"
+}
+
+print_status() {
+    {
+        echo "PlasBench commit: $(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)   $(date -u +%Y-%m-%dT%H:%MZ)   $(hostname)"
+        printf '%-28s %-12s %s\n' item state detail
+        printf '%-28s %-12s %s\n' "env plasbench" "$ST_main" "locked: env/environment.genomad.lock.yml"
+        printf '%-28s %-12s %s\n' "env plasbench-mobsuite" "$ST_mob" "locked: env/mobsuite.lock.yml"
+        printf '%-28s %-12s %s\n' "env plasbench-gplas2" "$ST_gp" "built from a pinned commit; a difference is recorded, not an error"
+        printf '%-28s %-12s %s\n' "plasbench imported from" "${ST_edit%%:*}" "$([ "$ST_edit" = ok ] && echo "this checkout" || echo "${ST_edit#*:}")"
+        printf '%-28s %-12s %s\n' "geNomad database" "$ST_genomad" "$GENOMAD_DB (every file against env/genomad_db.files.sha256)"
+        printf '%-28s %-12s %s\n' "Platon database" "$ST_platon" "$PLATON_DB_DIR (archive SHA-256 in its download record)"
+        printf '%-28s %-12s %s\n' "MOB-suite database" "$ST_mobdb" "$MOB_DB_ROOT (archive SHA-256 in its download record)"
+    } | tee "$STATUS_FILE"
+    echo "(unverified: present, but nothing shows it is the registered file; see docs/COHORT_RUN.md)"
+}
+
+status() { collect; print_status; }
+
+accepted() { case ",${OPBI_ACCEPT_UNVERIFIED_DB:-}," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
+recreate_ok() { case ",${OPBI_RECREATE:-}," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
+
+# make_env NAME LOCK PREFIX_OR_EMPTY STATE: create when missing, leave alone when ok, stop when it differs (never overwrites)
+make_env() {
+    local name="$1" lock="$2" prefix="$3" state="$4"
+    case "$state" in
+        ok) echo "env $name: already as locked; left alone" ;;
+        missing)
+            if [ -n "$prefix" ]; then conda create -y -p "$prefix" --file "$lock"; else conda create -y -n "$name" --file "$lock"; fi ;;
+        differs)
+            recreate_ok "$name" || die "env $name exists and differs from $lock (see opbi-$name.difference.txt). Nothing was changed. To rebuild it, set OPBI_RECREATE=$name: the old one is renamed, not deleted."
+            conda rename -n "$name" "$name-before-$(date +%Y%m%d%H%M)" || die "could not rename the old $name environment; nothing was changed"
+            conda create -y -n "$name" --file "$lock" ;;
+        noconda) die "conda is not on PATH" ;;
+    esac
+}
+
 setup() {
     need conda "install Miniforge, or: bash env/bootstrap_conda.sh --yes"
     [ "$(uname -sm)" = "Linux x86_64" ] || die "the locks are for 64-bit Linux only"
-    conda create -y -n plasbench --file env/environment.genomad.lock.yml
-    conda run -n plasbench python -m pip install --no-deps -e .
+    collect; print_status
+    local mobsuite_new=0 gplas2_new=0
+    [ "$ST_mob" = missing ] && mobsuite_new=1
+    [ "$ST_gp" = missing ] && gplas2_new=1
+    make_env plasbench env/environment.genomad.lock.yml "" "$ST_main"
     local main mob
-    main="$(conda run -n plasbench python -c 'import sys; print(sys.prefix)')"
-    mob="$(dirname "$main")/plasbench-mobsuite"
-    conda create -y -p "$mob" --file env/mobsuite.lock.yml
-    conda run --no-capture-output -n plasbench plasbench install-tools mobsuite --yes
-    conda run --no-capture-output -n plasbench plasbench install-tools gplas2 --yes
-    conda list -n plasbench-gplas2 --explicit --md5 > gplas2.installed.txt
-    if diff <(grep '^https' env/gplas2.lock.yml | sed 's/#.*//' | sort) <(grep '^https' gplas2.installed.txt | sed 's/#.*//' | sort) > gplas2.difference.txt; then
-        echo "gplas2: the installed packages match the lock"
-    else
-        echo "gplas2: installed packages differ from the lock; keep gplas2.difference.txt with your results"
+    main="$(conda_prefix plasbench)"
+    mob="$(conda_prefix plasbench-mobsuite)"; [ -n "$mob" ] || mob="$(dirname "$main")/plasbench-mobsuite"
+    make_env plasbench-mobsuite env/mobsuite.lock.yml "$mob" "$ST_mob"
+    # plasbench must be imported from THIS checkout; changing that changes what the environment runs, so it needs your say-so (OPBI_REPOINT=1)
+    local edit; edit="$(edit_state)"
+    case "$edit" in
+        ok) echo "plasbench: already imported from this checkout" ;;
+        missing) conda run -n plasbench python -m pip install --no-deps -e "$ROOT" ;;
+        differs:*) [ "${OPBI_REPOINT:-0}" = 1 ] || die "the plasbench environment imports plasbench from ${edit#differs:}, not from $ROOT. Nothing was changed. To point it here: OPBI_REPOINT=1 bash $0 setup (or: conda run -n plasbench python -m pip install --no-deps -e $ROOT)"
+            conda run -n plasbench python -m pip install --no-deps -e "$ROOT" ;;
+    esac
+    [ "$mobsuite_new" = 1 ] && conda run --no-capture-output -n plasbench plasbench install-tools mobsuite --yes
+    [ "$gplas2_new" = 1 ] && conda run --no-capture-output -n plasbench plasbench install-tools gplas2 --yes
+    if [ "$gplas2_new" = 1 ] || [ "$ST_gp" = differs ]; then
+        conda list -n plasbench-gplas2 --explicit --md5 > gplas2.installed.txt
+        if diff <(grep '^https' env/gplas2.lock.yml | sed 's/#.*//' | sort) <(grep '^https' gplas2.installed.txt | sed 's/#.*//' | sort) > gplas2.difference.txt; then
+            echo "gplas2: the installed packages match the lock"
+        else
+            echo "gplas2: installed packages differ from the lock; keep gplas2.difference.txt with your results"
+        fi
     fi
+    collect; print_status
+}
+
+# fetch_db NAME STATE SCRIPT [ARGS]: download only what is missing; stop on anything present that is not shown to be the registered file
+fetch_db() {
+    local name="$1" state="$2"; shift 2
+    case "$state" in
+        ok) echo "$name database: present and verified; skipped" ;;
+        missing) "$@" ;;
+        unverified)
+            if accepted "$name"; then
+                echo "$name database: accepted without verification ($(date -u +%Y-%m-%d))" | tee -a "$ROOT/opbi-databases.txt"
+            else
+                die "the $name database is present, but nothing shows it is the registered file (no download record with the pinned SHA-256 $(pinned_sha "$([ "$name" = platon ] && echo 'Platon database' || echo 'MOB-suite database')")). Nothing was changed or downloaded. Either point OPBI_DB_ROOT/PLASBENCH_DB_DIR at a fresh folder so the registered file is fetched there, or accept this one knowingly: OPBI_ACCEPT_UNVERIFIED_DB=$name"
+            fi ;;
+        differs) die "the $name database is not the registered one: do not run. Nothing was changed." ;;
+    esac
 }
 
 databases() {
     need plasbench "conda activate plasbench"
-    bash env/download_mobsuite_db.sh --yes
-    bash env/download_platon_db.sh
-    bash env/download_genomad_db.sh --yes
-    (cd "$GENOMAD_DB" && grep -v '^#' "$ROOT/env/genomad_db.files.sha256" | sha256sum -c --quiet) \
-        || die "the geNomad database is not the registered one (env/genomad_db.files.sha256): do not run"
+    collect; print_status
+    fetch_db mob_suite "$ST_mobdb" bash env/download_mobsuite_db.sh --yes
+    fetch_db platon "$ST_platon" bash env/download_platon_db.sh
+    case "$ST_genomad" in
+        ok) echo "geNomad database: present and verified; skipped" ;;
+        missing) bash env/download_genomad_db.sh --yes ;;
+        differs) die "the geNomad database is not the registered one (env/genomad_db.files.sha256): do not run. Nothing was changed." ;;
+    esac
+    collect
+    [ "$ST_genomad" = ok ] || die "the geNomad database is not the registered one (env/genomad_db.files.sha256): do not run"
+    print_status
     echo "databases ready"
 }
 
 trial() {
     need plasbench "conda activate plasbench"
+    status || true
     plasbench check
     local start
     start="$(date +%s)"
@@ -121,7 +253,7 @@ bundle() {
 }
 
 case "${1:-}" in
-    setup|databases|trial) "$1" ;;
+    setup|databases|trial|status) "$1" ;;
     run) run "${2:-}" ;;
     bundle) bundle "${2:-}" "${3:-}" ;;
     *) sed -n '2,12p' "${BASH_SOURCE[0]}"; exit 2 ;;

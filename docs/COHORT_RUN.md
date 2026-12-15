@@ -5,6 +5,19 @@
 **Order:** set up → trial run → send back the measurements → protocol is registered → **only then** run the cohort and the negative controls.
 These steps have not yet been run end to end on a server: report anything that fails, with the output of `plasbench issue-report`.
 
+## 0. What is already in place
+
+```bash
+bash docs/registration/opbi_run.sh status
+```
+
+Read-only. For the three environments (`plasbench`, `plasbench-mobsuite`, `plasbench-gplas2`), where `plasbench` is imported from, and the geNomad, Platon and MOB-suite databases it prints `ok`, `missing`, `differs` or `unverified`, and keeps the table in `opbi-setup.status.txt`. `setup` and `databases` are safe to re-run: they skip what is `ok`, create or download only what is `missing`, and **stop without changing anything** on the rest.
+
+* `differs` (an environment): not touched. To rebuild it set `OPBI_RECREATE=<name>`: the old one is renamed, never deleted.
+* `plasbench` imported from another folder: set `OPBI_REPOINT=1` to point the environment at this checkout.
+* `unverified` (a Platon or MOB-suite database that is present but has no download record holding the pinned SHA-256): nothing is downloaded or replaced. Either point `PLASBENCH_DB_DIR` at a fresh folder so the registered file is fetched there, or accept the existing one knowingly with `OPBI_ACCEPT_UNVERIFIED_DB=platon,mob_suite` (recorded in `opbi-databases.txt`).
+* `differs` (geNomad files not matching `env/genomad_db.files.sha256`): stop; it is not the registered database.
+
 ## 1. Environments from the locks
 
 ```bash

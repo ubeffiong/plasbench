@@ -153,17 +153,21 @@ def append_sheet_row(sheet: Path, sample: str, prefix: str, accession: str, extr
     return f"created {sheet} with one row" if note.startswith("created") else f"appended a row to {sheet}"
 
 
-def stage_isolate(sample, prefix, reads1, reads2, reference_arg, report_arg, data_dir, samples, accession, link, force, truth_arg=None, extra=None) -> int:
+def stage_isolate(sample, prefix, reads1, reads2, reference_arg, report_arg, data_dir, samples, accession, link, force, truth_arg=None, extra=None, long_reads=None) -> int:
     """Place one isolate's files, write its truth table when there is none, and add its sheet row. Returns how many truth rows still say REVIEW.
 
     Shared by `plasbench init-local` (one isolate you name) and `plasbench intake stage` (every isolate found in a folder), so both place files the same way.
-    `reads1`/`reads2` may each be one file or a list of lane files to join."""
+    `reads1`/`reads2` may each be one file or a list of lane files to join. `long_reads` (optional, one gzipped FASTQ) is placed as long_reads.fastq.gz, where the
+    long-read and hybrid tools read it; whether the truth is independent of it is a separate decision, made through `extra` (truth_independent_of_long_reads)."""
     sample_dir = Path(data_dir) / sample
     sample_dir.mkdir(parents=True, exist_ok=True)
 
     place(reads1, sample_dir / f"{prefix}_1.fastq.gz", link)
     place(reads2, sample_dir / f"{prefix}_2.fastq.gz", link)
     print(f"reads      -> {sample_dir}/{prefix}_1.fastq.gz , {prefix}_2.fastq.gz")
+    if long_reads:
+        place(Path(long_reads), sample_dir / "long_reads.fastq.gz", link)
+        print(f"long reads -> {sample_dir}/long_reads.fastq.gz")
 
     review_rows = 0
     if reference_arg:
@@ -228,6 +232,10 @@ def main() -> int:
     ap.add_argument("--link", choices=("copy", "symlink", "hardlink"), default="copy",
                     help="How to place the input files (default: copy).")
     ap.add_argument("--force", action="store_true", help="Overwrite an existing truth.tsv.")
+    ap.add_argument("--long-reads", help="Nanopore or PacBio reads of this isolate (gzipped FASTQ), placed as long_reads.fastq.gz for the long-read and hybrid tools.")
+    ap.add_argument("--truth-independent-of-long-reads", action="store_true",
+                    help="Say that the reference was NOT built from --long-reads (a different run or platform). Without it, long-read and hybrid tools skip this "
+                         "isolate. Needs --long-reads and --reference.")
     args = ap.parse_args()
 
     if not SAFE_SAMPLE.match(args.sample):
@@ -263,11 +271,25 @@ def main() -> int:
     if reads1.resolve() == reads2.resolve():
         sys.exit("ERROR: --reads-1 and --reads-2 are the same file; PlasBench needs paired reads.")
 
+    if args.truth_independent_of_long_reads and not (args.long_reads and args.reference):
+        sys.exit("ERROR: --truth-independent-of-long-reads needs both --long-reads and --reference.")
+    if args.long_reads:
+        long_path = Path(args.long_reads)
+        if not long_path.is_file():
+            sys.exit(f"ERROR: no such file: {long_path}")
+        if not long_path.name.endswith(".gz"):
+            sys.exit("ERROR: long reads must be gzipped (.fastq.gz). Compress them with: gzip <file>")
+    extra = {"truth_independent_of_long_reads": "yes"} if args.truth_independent_of_long_reads else None
     review_rows = stage_isolate(args.sample, prefix, reads1, reads2, args.reference, args.sequence_report,
-                                Path(args.data_dir), Path(args.samples), args.accession, args.link, args.force)
+                                Path(args.data_dir), Path(args.samples), args.accession, args.link, args.force,
+                                extra=extra, long_reads=args.long_reads)
     sample_dir = Path(args.data_dir) / args.sample
 
     print()
+    if args.long_reads and not args.truth_independent_of_long_reads:
+        print("Note: long-read and hybrid tools will skip this isolate unless its reference was NOT built from these long reads;")
+        print("      if that is the case, rerun with --truth-independent-of-long-reads (docs/LONG_READS_AND_WEB_TOOLS.md).")
+        print()
     if review_rows:
         print(f"ACTION REQUIRED: {review_rows} sequence(s) in {sample_dir}/truth.tsv say REVIEW.")
         print("Their FASTA headers did not state whether they are plasmid or chromosome, and")
