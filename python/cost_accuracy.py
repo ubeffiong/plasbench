@@ -32,6 +32,7 @@ from aggregate_results import sample_clusters  # noqa: E402
 from evidence_coverage import write_tsv  # noqa: E402
 from plasbench_common import number, read_tsv_rows  # noqa: E402
 
+RESOLUTION_SECONDS = 5  # mean thread-seconds per isolate below which a cost ratio is not reported (runtimes are whole seconds)
 FIELDS = ["analysis_track", "task", "tool", "ranking_metric", "isolates", "clusters", "mean_endpoint", "thread_hours_per_isolate", "total_thread_hours",
           "endpoint_per_thread_hour", "ci_low", "ci_high", "peak_memory_gb", "hosts", "dominated_by", "status"]
 
@@ -114,6 +115,13 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
                     "total_thread_hours": f"{total_hours:.4f}"})
         if c["memory"]:
             row["peak_memory_gb"] = f"{statistics.median(c['memory']):.3f}"
+        if total_hours * 3600 / n < RESOLUTION_SECONDS:
+            # stage 4 records whole seconds: a run that costs a few seconds is known only to within tens of percent, so a ratio built on it (the trivial baseline reads 0 or 1 s)
+            # would be a huge, meaningless number. Say so instead.
+            row["dominated_by"] = ",".join(verdict[(c["track"], c["task"])].get(c["tool"], []))
+            row["status"] = "cost_below_resolution"
+            rows.append(row)
+            continue
         if total_hours > 0:
             row["endpoint_per_thread_hour"] = f"{sum(e for e, _ in c['pairs']) / total_hours:.4f}"
             low, high = resampling.ratio_bootstrap(c["pairs"], labels)

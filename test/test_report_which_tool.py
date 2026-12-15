@@ -46,7 +46,7 @@ def main():
         check("no cell shows a number or a threshold", not re.search(r"\d+%|thread-hour \(", html))
 
         print("a run with all the tables")
-        write(f"{prefix}.stratified.tsv", STRAT, [
+        write(f"{prefix}.recovery_by_replicon.tsv", STRAT, [
             {"analysis_track": "short_read", "tool": "tool_a", "feature_type": "size_band", "label": "<10kb", "n_plasmids": "40", "n_samples": "20", "mean_completeness": "0.62", "underpowered": "false"},
             {"analysis_track": "short_read", "tool": "tool_b", "feature_type": "size_band", "label": "<10kb", "n_plasmids": "40", "n_samples": "20", "mean_completeness": "0.80", "underpowered": "false"},
             {"analysis_track": "short_read", "tool": "tool_a", "feature_type": "size_band", "label": ">50kb", "n_plasmids": "3", "n_samples": "3", "mean_completeness": "0.90", "underpowered": "true"},
@@ -71,10 +71,14 @@ def main():
         check("only threshold rows reach the stress table", html.count("similarity") >= 1 and "Simulated only" in html)
         check("every evidence word comes with a shape, not colour alone", all(f"aria-hidden='true'>{g}</span>" in html for g in "●◐▲") or all(f'aria-hidden="true">{g}</span>' in html for g in "●◐▲"))
         check("nothing calls a tool best, and there is no score or rank column", not re.search(r"\b(best|winner|rank(ed)?|recommended|overall score)\b", re.sub(r"no tool is called best|not a ranking|no recommendation|no composite", "", html, flags=re.I), re.I), re.findall(r"\b(best|winner|rank\w*|recommended)\b", html, re.I))
-        check("downloads link only the tables that exist", "stratified table" in html and "stress thresholds table" in html)
+        check("downloads link only the tables that exist", "recovery by replicon table" in html and "stress thresholds table" in html)
 
     src = (ROOT / "python" / "report_which_tool.py").read_text(encoding="utf-8")
     check("the module reads only report tables (no scorer, ranker or recommender is imported)", not re.search(r"^import (score_|aggregate_results|select_operational|decision)", src, re.M))
+    stage6 = (ROOT / "scripts" / "06_aggregate.sh").read_text(encoding="utf-8")
+    for name in ("recovery_by_replicon", "plasmid_diagnosis", "cost_accuracy"):
+        check(f"the section reads benchmark.{name}.tsv, which stage 6 writes", f"benchmark.{name}.tsv" in stage6 and f'"{name}"' in src, name)
+    check("it does not read benchmark.stratified.tsv, a different table (organism-level decisions)", '"stratified"' not in src)
     builder = (ROOT / "python" / "build_html_report.py").read_text(encoding="utf-8")
     check("the report page includes the section", "report_which_tool" in builder)
 

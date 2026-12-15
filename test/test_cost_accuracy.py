@@ -58,6 +58,16 @@ def main():
         check("a cheap but inaccurate tool is dominated too, and the fast tool is not", "fast" in rows["weak"]["dominated_by"].split(",") and rows["fast"]["dominated_by"] == "", rows["fast"]["dominated_by"])
         check("a tool with a failure is not dominated by an equal tool that never failed, only by being better", "fast" in rows["flaky"]["dominated_by"].split(","))
 
+        # real cohort 1: the trivial baseline reads 0 or 1 s per isolate; a ratio on that was 14,620 per thread-hour
+        quick = [dict(r, tool="instant", runtime_seconds=(0 if i % 2 else 1)) for i, r in enumerate(x for x in status if x["tool"] == "fast")]
+        quick_scores = [dict(r, tool="instant") for r in scores if r["tool"] == "fast"]
+        write(tmp / "scores_q.tsv", list(scores[0].keys()), scores + quick_scores)
+        write(tmp / "tool_status_q.tsv", ["sample", "tool", "status", "runtime_seconds", "peak_rss_kb"], status + quick)
+        built = {r["tool"]: r for r in ca.build(str(tmp / "scores_q.tsv"), str(tmp / "lb.tsv"), status + quick, resources, str(tmp / "sheet.tsv"), 1.0)}
+        check("a run that costs a second or two gets no ratio and says why", built["instant"]["status"] == "cost_below_resolution" and not built["instant"].get("endpoint_per_thread_hour")
+              and not built["instant"].get("ci_low"), built["instant"])
+        check("its accuracy and cost are still reported", built["instant"]["mean_endpoint"] != "" and built["instant"]["thread_hours_per_isolate"] != "")
+        check("an ordinary tool keeps its ratio", built["fast"]["endpoint_per_thread_hour"] != "" and built["fast"]["status"] == "ok")
         check("fewer than 5 studies gives no interval", ca.build(str(tmp / "scores.tsv"), str(tmp / "lb.tsv"), status[:8], resources, str(tmp / "sheet.tsv"), 1.0)[0]["status"] == "too_few_clusters")
 
         out = tmp / "run_hosts.tsv"
