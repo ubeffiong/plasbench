@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """The hidden-reference gate (python/hidden_reference_validation.py): a real association validates, noise and small cohorts do not, and no truth file is read."""
 import builtins
-import os
 import random
 import sys
 import tempfile

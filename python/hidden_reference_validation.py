@@ -24,7 +24,6 @@ a scorer, a ranking or a recommendation, and a metric is shown beside a tool onl
 import argparse
 import hashlib
 import json
-import math
 import os
 import sys
 from collections import defaultdict
