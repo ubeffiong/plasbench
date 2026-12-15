@@ -745,6 +745,19 @@ testing). Aim for at least five species, with no species above about 30% of isol
 short. These are advisory: a cohort scoped to one genus is legitimate if its
 conclusions are scoped the same way.
 
+## Evidence coverage of a reads-only isolate
+
+`python/evidence_coverage.py` compares an isolate without a reference with the
+scored isolates of the same analysis track, using only values knowable without a
+reference and measured the same way on both sides: organism and Gram group from
+the sheet; size, contig count, N50 and GC of the isolate's own stage 3 assembly;
+read depth as paired read bases over that assembly length (not over the
+reference, which `observed_depth.tsv` uses; only its `read_bases` column is
+read). Derived isolates (`parent_sample_id`) count once. The ranges are the
+observed minimum and maximum, a deliberately coarse envelope: they do not
+describe density inside the range, and the dimensions are judged one at a time,
+so a combination never seen together can still be `within`.
+
 ## Aggregation and uncertainty
 
 **Reads-only isolates are outside every scored statistic.** An isolate with no

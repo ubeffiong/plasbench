@@ -234,6 +234,12 @@ job_dataset_features() {
     python3 "$HERE/../python/characterise_dataset.py" --data-dir "$DATA_DIR" --sample-sheet "$SAMPLE_SHEET" --out "$RESULTS_DIR/benchmark.dataset_features.tsv" \
         || warn "could not characterise the dataset; that table is not evaluated"
 }
+job_evidence_coverage() {
+    # For reads-only isolates: did the benchmark score isolates like them? Says nothing about correctness and is read by no scorer or recommender.
+    python3 "$HERE/../python/evidence_coverage.py" cohort --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET" --data-dir "$DATA_DIR" \
+        --track "$ANALYSIS_TRACK" --min-samples "$RECOMMENDATION_MIN_SAMPLES" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "evidence coverage was not written; the other results are unaffected"
+}
 job_truth_depth_anomalies() {
     python3 "$HERE/../python/merge_tables.py" --results-dir "$DATA_DIR" --suffix "truth_depth_anomaly_summary.tsv" \
         --out "$RESULTS_DIR/benchmark.truth_depth_anomalies.tsv" || warn "could not merge truth depth-anomaly tables"
@@ -332,6 +338,7 @@ advisory_job job_audit_truth_labels
 advisory_job job_copy_number
 advisory_job job_repeat_content
 advisory_job job_dataset_features
+advisory_job job_evidence_coverage
 advisory_job job_database_provenance
 advisory_job job_truth_depth_anomalies
 [[ "${RUN_BIN_AGREEMENT:-1}" == "1" ]] && advisory_job job_bin_agreement

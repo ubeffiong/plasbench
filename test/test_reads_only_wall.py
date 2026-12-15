@@ -153,7 +153,9 @@ the_wall()
 accounting()
 only_reads_only()
 never = ("aggregate_results.py", "select_operational_method.py", "recommendation_model.py")
-check("no scorer or recommender reads a reference-free evidence file", not any("reference_free_evidence" in (ROOT / "python" / n).read_text(encoding="utf-8") for n in never))
+words = ("reference_free_evidence", "evidence_coverage", "evidence_domain")
+check("no scorer or recommender reads a reference-free evidence file",
+      not any(word in (ROOT / "python" / n).read_text(encoding="utf-8") for n in never for word in words))
 if FAILURES:
     print("READS-ONLY WALL TESTS FAILED: " + ", ".join(FAILURES))
     sys.exit(1)

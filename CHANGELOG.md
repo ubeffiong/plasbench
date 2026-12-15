@@ -26,6 +26,7 @@ A row with a blank or `NA` `assembly_accession` (and no self-built truth) is rec
 
 ### Added
 
+- Evidence coverage for isolates without a reference: `within`, `partial` or `outside` the isolates the benchmark scored, with a reason for each of platform, organism, Gram group, assembly size, contig count, N50, GC and read depth (`python/evidence_coverage.py`). Stage 8 adds it to `selection_report.json`; stage 6 writes `benchmark.evidence_coverage.tsv` for reads-only rows. It says nothing about whether a reconstruction is correct.
 - Replicon types of the 5,527 reference plasmids of the Evaluation Study sheet (MOB-typer 3.1.9; descriptive, no tool scored): [docs/evaluation_study_replicon_types](docs/evaluation_study_replicon_types/README.md), linked from the cohort page, the registration plan and the list of what was seen before registration. A test checks the tables against the sheet.
 
 ### Changed
