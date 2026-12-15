@@ -6,6 +6,10 @@
 
 > **Benchmarking plasmid reconstruction and classification tools against complete reference assemblies.**
 
+> **[Open Plasmid Benchmarking Initiative (OPBI)](https://ubeffiong.github.io/plasbench/)** · the proposed programme PlasBench powers: how to take part.
+
+> **[Open the sample HTML report](https://htmlpreview.github.io/?https://github.com/ubeffiong/plasbench/blob/main/docs/sample_report/benchmark.report.html)** (opens in your browser, nothing to install; Ctrl-click, Cmd-click or middle-click to open it in a new tab). It is the report PlasBench writes, built from the offline demo; the data are synthetic (the report opens with a "Demonstration data" banner), so its numbers are not real results. To open it from a clone instead: [docs/sample_report/benchmark.report.html](docs/sample_report/benchmark.report.html).
+
 **What PlasBench measures** (the full table, with the command, output file, report section and test for each, is [docs/CAPABILITIES.md](docs/CAPABILITIES.md)):
 
 - **Accuracy:** base-level precision, recall and F1; length-weighted binning F1; complete plasmid reconstruction (CPRR); every endpoint with study-clustered intervals and paired tests.
@@ -13,11 +17,8 @@
 - **What the biology changes:** recovery by replicon type, mobility, plasmid size and resistance genes; a multivariable model of the drivers; copy number, repeat content and per-isolate difficulty; scenario tags.
 - **What it costs:** runtime, peak memory, CPU use, failure causes and scaling for every tool; a score, reliability and speed trade-off; resource-aware planning.
 - **Under which sequencing conditions:** read-depth and read-quality ladders, reads simulated from a real reference, calibration of the statistics by simulation.
-- **What is not built yet** is listed there too: per-run disk and I/O, accuracy per unit of compute, and stress simulation of plasmid biology.
-
-> **[Open Plasmid Benchmarking Initiative (OPBI)](https://ubeffiong.github.io/plasbench/)** · the proposed programme PlasBench powers: how to take part.
-
-> **[Open the sample HTML report](https://htmlpreview.github.io/?https://github.com/ubeffiong/plasbench/blob/main/docs/sample_report/benchmark.report.html)** (opens in your browser, nothing to install; Ctrl-click, Cmd-click or middle-click to open it in a new tab). It is the report PlasBench writes, built from the offline demo; the data are synthetic (the report opens with a "Demonstration data" banner), so its numbers are not real results. To open it from a clone instead: [docs/sample_report/benchmark.report.html](docs/sample_report/benchmark.report.html).
+- **What it costs, per unit of accuracy:** accuracy per thread-hour with a study-clustered interval, and which tools another tool matches on accuracy, compute and memory.
+- **What is not built yet** is listed there too: per-run disk and I/O, extra strata (contig length, insertion sequences), and stress simulation of plasmid biology.
 
 **Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:
 `plasbench commands`, `plasbench commands run`, `plasbench commands --search "disk space"`. Without a window (servers, HPC):
