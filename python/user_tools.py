@@ -1115,6 +1115,8 @@ mode = command                       # command (PlasBench runs it) | import (you
 command = {command}
 requires = contigs                   # inputs the command needs; a sample without one is skipped with the reason
 # mode = import instead: dir = /path/to/outputs   pattern = {{sample}}.tsv
+# Import: run the web or other tool on PlasBench's OWN assembly (data/<sample>/assembly/contigs.fasta), NEVER on reference.fna: a tool given the
+# reference is scored against the answer it was given. Record its version, settings and date yourself: PlasBench stores only a checksum.
 
 [output]
 """

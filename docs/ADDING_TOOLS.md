@@ -121,7 +121,7 @@ when an environment exists.
 **`mode = import`**: you already ran the tool. `dir` is the folder holding one output per sample and `pattern` its
 file name (default `{sample}.tsv`). The outputs must be made from the **same assemblies** PlasBench scores; an output
 naming contigs the assembly does not have is skipped as "output unusable for this assembly". A missing file is
-skipped with its path.
+skipped with its path. **Run the tool on `data/<sample>/assembly/contigs.fasta`, never on the reference**, or it is scored against the answer it was given; PlasBench records only a checksum of the files, not the tool's version or settings. A step-by-step guide, including tools that assemble by themselves, is [Long reads and web tools](LONG_READS_AND_WEB_TOOLS.md).
 
 ### `[output]` – mapping the tool's output onto PlasBench's
 

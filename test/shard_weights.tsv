@@ -167,6 +167,7 @@ test_leave_taxon_out.py	0.3
 test_local_inputs.py	0.3
 test_local_read_pairing.py	0.3
 test_long_read_truth_eligible.sh	0.3
+test_opbi_run_script.sh	3
 test_make_demo_readqc.py	0.3
 test_make_truth.py	0.3
 test_manifest_selected_candidates.py	0.3

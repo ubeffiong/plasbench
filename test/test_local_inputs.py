@@ -95,6 +95,31 @@ with tempfile.TemporaryDirectory() as tmp:
     check("a second sample appends and keeps the first",
           "iso1\t" in sheet_text and "iso2\t" in sheet_text, sheet_text)
 
+    # --- long reads: staged, and independence declared only when asked ------
+    write_gzip(tmp / "long.fastq.gz", FASTQ_RECORD)
+    def stage_long(sample, *extra):
+        return subprocess.run([sys.executable, str(INIT), "--sample", sample,
+                               "--reads-1", str(tmp / "r1.fastq.gz"), "--reads-2", str(tmp / "r2.fastq.gz"),
+                               "--reference", str(tmp / "assembly.fasta"), "--long-reads", str(tmp / "long.fastq.gz"),
+                               "--data-dir", str(tmp / "data"), "--samples", str(tmp / "sheet_long.tsv"), *extra],
+                              capture_output=True, text=True)
+    out = stage_long("iso_long")
+    check("--long-reads places long_reads.fastq.gz", out.returncode == 0
+          and (tmp / "data" / "iso_long" / "long_reads.fastq.gz").is_file(), out.stderr)
+    check("long reads alone do not declare the truth independent",
+          "truth_independent_of_long_reads" not in (tmp / "sheet_long.tsv").read_text(encoding="utf-8"))
+    check("the user is warned that long-read tools will skip the isolate", "will skip this isolate" in out.stdout, out.stdout)
+    out = stage_long("iso_long2", "--truth-independent-of-long-reads")
+    sheet_long = (tmp / "sheet_long.tsv").read_text(encoding="utf-8").splitlines()
+    column = sheet_long[0].split("\t").index("truth_independent_of_long_reads") if "truth_independent_of_long_reads" in sheet_long[0] else -1
+    row = [l for l in sheet_long if l.startswith("iso_long2\t")]
+    check("--truth-independent-of-long-reads writes yes in its column",
+          out.returncode == 0 and column >= 0 and row and row[0].split("\t")[column] == "yes", "\n".join(sheet_long))
+    bad = subprocess.run([sys.executable, str(INIT), "--sample", "iso_bad", "--reads-1", str(tmp / "r1.fastq.gz"),
+                          "--reads-2", str(tmp / "r2.fastq.gz"), "--truth-independent-of-long-reads",
+                          "--data-dir", str(tmp / "data"), "--samples", str(tmp / "sheet_bad.tsv")], capture_output=True, text=True)
+    check("independence without long reads and a reference is refused", bad.returncode != 0 and "needs both" in bad.stderr, bad.stderr)
+
     # --- truth-table validation ---------------------------------------------
     reference = sample_dir / "reference.fna"
     check("an unedited REVIEW is rejected", validate_truth(truth, reference).returncode == 2)
