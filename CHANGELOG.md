@@ -23,6 +23,16 @@ New read-only `status`. `setup` no longer recreates an environment that exists: 
 - New guide `docs/LONG_READS_AND_WEB_TOOLS.md` (staging long reads, the independence decision, importing a web tool's results, and the rule to run it on PlasBench's own `contigs.fasta`, never the reference). The import warning is also in the manifest template, the window's *Add your own tool* help and `docs/ADDING_TOOLS.md`; the "files not used" notices name the new flag.
 - `docs/ROADMAP_NEXT_VERSION.md`: the handover plan for the next version (independent truth, a ranked long-read track, import provenance and held-out ranking, a cross-track study).
 
+### Added -- hidden-reference validation of the reference-free evidence (P3)
+
+- `python/hidden_reference_validation.py` tests offline whether any reference-free metric tracks bin F1 across tools within an isolate, with cluster resampling and a pre-registered discovery / held-out split. A metric is `validated` only if both halves agree; the small cohorts so far give `too_few_clusters`. Stage 6 runs it only with `HIDDEN_REFERENCE_VALIDATION=on` (default off); nothing reads its output.
+
+### Added -- reads-only isolates in the HTML report; sourced "tool uses this evidence" declarations
+
+- New report section "Isolates without a reference" (quality view): per-isolate coverage state with reasons, agreement between tools, and the other reference-free evidence. It is labelled as not a score.
+- `config/tool_evidence_use.tsv` records, per tool and evidence kind, whether the tool's own method uses that evidence. `yes` and `no` need a quotation, link and date from the tool's documentation or paper; everything else is `unknown`, which is never read as independent.
+- Fixed: the earlier built-in tool-name lists did not match the registered tool names, so no tool was ever flagged as using the same evidence. The unsupported claim that MOB-recon's bins are circular for markers is now `unknown` until its method is read.
+
 ### Fixed -- isolates without a reference (reads-only)
 
 A row with a blank or `NA` `assembly_accession` (and no self-built truth) is reconstructed but never scored. Its runs no longer reach any scored analysis:
@@ -36,6 +46,8 @@ A row with a blank or `NA` `assembly_accession` (and no self-built truth) is rec
 
 ### Added
 
+- Reference-free evidence for reads-only isolates (`python/reference_free_evidence.py`, stage 6): `benchmark.reference_free_evidence.tsv` and its provenance file. Per isolate and tool it records how far the tools' bins disagree, how consistent read depth is within each bin, whether each bin is closed in the assembly graph, replicon, relaxase, AMR and rRNA loci on the predicted sequences, validated structural evidence and the isolate's own descriptors, each with its source and whether the tool itself uses that evidence. It is descriptive: not a score, blank where not measured, read by no scorer, ranking or recommender, and not yet validated against hidden references. `REFERENCE_FREE_EVIDENCE_SCOPE` (`reads_only`, `all`, `off`) controls it; it is also written for a sheet of only reads-only isolates.
+- Evidence coverage for isolates without a reference: `within`, `partial` or `outside` the isolates the benchmark scored, with a reason for each of platform, organism, Gram group, assembly size, contig count, N50, GC and read depth (`python/evidence_coverage.py`). Stage 8 adds it to `selection_report.json`; stage 6 writes `benchmark.evidence_coverage.tsv` for reads-only rows. It says nothing about whether a reconstruction is correct.
 - Replicon types of the 5,527 reference plasmids of the Evaluation Study sheet (MOB-typer 3.1.9; descriptive, no tool scored): [docs/evaluation_study_replicon_types](docs/evaluation_study_replicon_types/README.md), linked from the cohort page, the registration plan and the list of what was seen before registration. A test checks the tables against the sheet.
 
 ### Changed

@@ -153,4 +153,11 @@ else
         --out "$RESULTS_DIR/$SAMPLE/selection_report.json"
 fi
 
+# Whether the benchmark scored isolates like this one (never whether the reconstruction is right). Added to selection_report.json; a failure changes nothing else.
+if [[ -s "$RESULTS_DIR/$SAMPLE/selection_report.json" ]]; then
+    python3 "$HERE/../python/evidence_coverage.py" isolate --domain "$RESULTS_DIR/benchmark.evidence_domain.tsv" --data-dir "$DATA_DIR" \
+        --sample "$SAMPLE" --run "$SRA" --min-samples "$RECOMMENDATION_MIN_SAMPLES" --report "$RESULTS_DIR/$SAMPLE/selection_report.json" \
+        || warn "evidence coverage was not added to the selection report for $SAMPLE"
+fi
+
 log "=== Done: $RESULTS_DIR/$SAMPLE/selected_candidate/candidate.plasmid.fasta ==="

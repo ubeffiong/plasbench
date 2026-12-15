@@ -56,7 +56,7 @@ VIEWS = [
      'more-metrics ranking-sensitivity statistics rank-robustness stratified scenarios replicon-recovery graded-tiers accuracy-dimension feature-preservation bin-diagnostics bin-quality learn-agreement learn-multiplicity learn-stability learn-amrregions learn-synteny learn-copynumber learn-plsmd learn-published learn-drivers learn-novelty performance baselines-calibration scores'),
     ('quality', 'Data and reference quality', 'Data and reference quality', 'shield',
      'The reference standard the scores rest on (design, tiers, labels, repeats) and checks on the assemblies, the cohort and the runs. Each card carries a status; open it for the detail.', True,
-     'headline-design assembly-quality cohort-qc quast-diagnostics database-membership health isolate-difficulty orthogonal-evidence excluded-replicons label-schemes truth-label-audit learn-truthqc learn-readqc learn-assembly learn-refaudit metadata-completeness samples tools'),
+     'headline-design assembly-quality cohort-qc quast-diagnostics database-membership health isolate-difficulty reads-only orthogonal-evidence excluded-replicons label-schemes truth-label-audit learn-truthqc learn-readqc learn-assembly learn-refaudit metadata-completeness samples tools'),
     ('methods', 'Methods and limits', 'Methods and limits', 'book',
      'What is measured, how it is scored, and what the numbers do not mean.', True,
      'metric-framework interpretation-limits keys scoring-spec'),
@@ -89,6 +89,7 @@ ICONS = {
 
 
 SHORT_LABELS = {
+    "reads-only": "No reference",
     "fig-landscape": "3D landscape", "fig-ladder": "Reconstruction ladder", "fig-forest": "CPRR differences", "fig-distributions": "CPRR distributions",
     "fig-heatmap": "Tool heatmap", "fig-radar": "Tool fingerprint", "fig-complexity": "Complexity", "fig-facets": "Facet heatmaps", "fig-presence": "Feature matrix", "fig-decision": "Choosing a tool", "fig-pr": "Precision-recall", "per-plasmid-detail": "Per-plasmid detail", "assembly-quality": "Assembly quality",
     "appendix-reference": "Reference tables", "enterprise": "Interactive dashboard", "evidence-explorer": "Evidence explorer", "ranking-sensitivity": "Sensitivity and power",

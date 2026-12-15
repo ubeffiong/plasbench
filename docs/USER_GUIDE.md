@@ -1327,6 +1327,71 @@ only of reads-only isolates finishes without a leaderboard and says so. To score
 an isolate you sequenced yourself, give it a closed hybrid assembly of its own
 (`truth_source=self_assembled_hybrid`).
 
+### Does the benchmark cover this isolate?
+
+A recommendation is worth less for an isolate unlike any the benchmark scored.
+For reads-only isolates PlasBench says whether it is `within`, `partial` or
+`outside` the scored isolates, dimension by dimension: platform (analysis track),
+organism, Gram group, and its own assembly's size, contig count, N50, GC and read
+depth (read bases over its own assembly length).
+
+- A count is covered from `RECOMMENDATION_MIN_SAMPLES` scored isolates, partly
+  below that. A measurement is covered when it lies inside the range of the
+  scored isolates.
+- `outside`: nothing was scored on its platform or in its Gram group.
+  `partial`: something is not covered or could not be judged (for example the
+  organism was not given, or reads were removed by clean-up).
+- `plasbench reconstruct` writes it into `selection_report.json` under
+  `evidence_coverage`. It needs `benchmark.evidence_domain.tsv` from a benchmark
+  run in the same results folder; without it the state is `not_assessed`.
+- In a benchmark run, reads-only rows are listed in
+  `benchmark.evidence_coverage.tsv`.
+
+**It does not say a reconstruction is correct.** An isolate can be `within` and
+still be reconstructed badly. It changes no score, ranking or recommendation.
+
+### What can be observed about the predictions
+
+For reads-only isolates stage 6 also writes `benchmark.reference_free_evidence.tsv`
+(and a `.provenance.json`): one row per isolate, tool and metric, with the
+columns `sample, tool, analysis_track, category, metric, value, evidence_source,
+tool_uses_same_evidence, status`.
+
+| Category | Metrics | Read it as |
+|---|---|---|
+| agreement | `mean_pairwise_dissimilarity`, `eligible_tools` | how far a tool's bins are from the other tools' bins; only tools that group the isolate's own contigs can be compared |
+| depth_consistency | `bins_assessed`, `weighted_mean_depth_cv`, `max_depth_cv` | how much the read depth of a bin's contigs varies (SPAdes and Unicycler headers) |
+| graph_closure | `bins_assessed`, `bins_closed`, `open_ends` | bins whose contigs are linked at every end inside the bin, in `assembly_graph.gfa` |
+| content | `replicon_loci`, `relaxase_loci`, `amr_loci`, `rrna_loci` | what the annotation callers find on the predicted sequences; rRNA on a predicted plasmid points at chromosome |
+| structural | `validated_closure_items` | source-backed closure evidence you supplied |
+| isolate | assembly size, contigs, N50, GC, read depth | the isolate itself, with no tool |
+
+- **It is not a score.** Nothing is combined into a number, no ranking or
+  recommendation reads it, and it has not been validated against hidden
+  references: a tool with better-looking evidence is not thereby more accurate.
+- **Blank means not measured**, never zero; `status` says why (`not_evaluated`,
+  `no_graph`, `no_depth_headers`, `not_applicable_not_assembly_contigs`, ...).
+- **`tool_uses_same_evidence`** says whether the tool itself uses that evidence
+  (`yes`, `no`, `unknown`). It is read from `config/tool_evidence_use.tsv`, where
+  `yes` or `no` is recorded only with a quotation and link from the tool's own
+  documentation or paper (for example Platon, PlasmidEC, plsMD and PlasmidFinder
+  use replicon markers; mlplasmids and PlasClass use none). For `yes` the evidence
+  is circular, so finding it on that tool's bins proves little. `unknown` means
+  nobody has checked or the source could not be read; it is never taken as
+  independent, and a tool missing from the file is `not_reviewed` and shown as
+  `unknown`. Agreement is always `yes`, because every tool bins the same assembly.
+  `python python/tool_evidence_use.py show TOOL` prints one tool's declarations.
+- **Does any of it track accuracy?** Not yet shown. `python python/hidden_reference_validation.py --scores results/scores.tsv --sample-sheet SHEET --results-dir results --data-dir data --out-prefix results/benchmark`
+  hides the reference of scored isolates, builds this evidence, and writes `benchmark.hidden_reference_validation.tsv` with a `status` per metric (`validated`, `not_validated`,
+  `not_replicated`, `too_few_clusters`, `too_few_species`, `no_data`). Nothing reads it; stage 6 runs it only with `HIDDEN_REFERENCE_VALIDATION=on` (default `off`). See METHODS, "Hidden-reference validation".
+- The HTML report shows all of this in the section **Isolates without a reference**
+  (quality view): the coverage state per isolate (with a word and a shape, not
+  colour alone), the agreement between tools, and every other measurement with
+  its "tool uses this evidence" flag. The section opens by saying it is not a score.
+- Annotation follows the existing caller switches. `REFERENCE_FREE_EVIDENCE_SCOPE`
+  is `reads_only` (default), `all` or `off`. A sheet made only of reads-only
+  isolates still writes the table.
+
 ## Operational Selection
 
 Stage 6 automatically retains the best already-generated candidate for every

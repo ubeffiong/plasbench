@@ -147,13 +147,18 @@ def only_reads_only():
         done = subprocess.run([bash, (ROOT / "scripts" / "06_aggregate.sh").as_posix()], capture_output=True, text=True, env=env, timeout=600)
         said = done.stdout + done.stderr
         check("a run of only reads-only isolates ends successfully and says why", done.returncode == 0 and "Every isolate in the sheet is reads-only" in said, (done.returncode, said[-400:]))
+        table = t / "results" / "benchmark.reference_free_evidence.tsv"
+        check("and still writes the reference-free evidence, with no value for what was not measured", table.is_file()
+              and {r["category"] for r in read(table)} >= {"isolate", "agreement", "content"} and not [r for r in read(table) if r["status"] != "ok" and r["value"]], said[-300:])
 
 
 the_wall()
 accounting()
 only_reads_only()
 never = ("aggregate_results.py", "select_operational_method.py", "recommendation_model.py")
-check("no scorer or recommender reads a reference-free evidence file", not any("reference_free_evidence" in (ROOT / "python" / n).read_text(encoding="utf-8") for n in never))
+words = ("reference_free_evidence", "evidence_coverage", "evidence_domain")
+check("no scorer or recommender reads a reference-free evidence file",
+      not any(word in (ROOT / "python" / n).read_text(encoding="utf-8") for n in never for word in words))
 if FAILURES:
     print("READS-ONLY WALL TESTS FAILED: " + ", ".join(FAILURES))
     sys.exit(1)

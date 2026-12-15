@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""HTML section for isolates without a reference (reads-only): what can be said about them, and what cannot.
+
+build_html_report.py calls `render(prefix, esc, link)` once and places the returned (nav, sections) in the page. Nothing here is a score: the section says so first, every
+chip carries a word and a shape (never colour alone), and a value that was not measured shows its reason, never a zero.
+
+Tables read, written beside the leaderboard by stage 6:
+  <prefix>.evidence_coverage.tsv          is the isolate within, partly within or outside the isolates the benchmark scored (python/evidence_coverage.py)
+  <prefix>.reference_free_evidence.tsv    what can be observed about the predictions: tool agreement, depth consistency, graph closure, content (python/reference_free_evidence.py)
+  <prefix>.reference_free_evidence.provenance.json
+
+Per isolate: the coverage state and the reason for each dimension; how far each tool's bins are from the other tools' (and why that is not independent evidence); then every
+other evidence row, with whether the tool itself uses that evidence (python/tool_evidence_use.py). With no reads-only isolate the section says so and nothing else.
+"""
+import os
+import sys
+from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import report_common as rc  # noqa: E402
+from plasbench_common import display_tool_name, number  # noqa: E402
+
+SECTION = "reads-only"
+STATES = {"within": ("●", "Within"), "partial": ("◐", "Partly within"), "outside": ("■", "Outside"), "not_assessed": ("○", "Not assessed")}
+CIRCULAR = {"yes": "yes: circular", "no": "no", "unknown": "unknown: not independent", "not_applicable": "-"}
+CATEGORY_TITLES = {"depth_consistency": "Depth consistency within bins", "graph_closure": "Assembly-graph closure of bins", "content": "Replicon, relaxase, AMR and rRNA loci",
+                   "structural": "Validated structural evidence", "isolate": "The isolate itself", "agreement": "Agreement between tools"}
+NOT_SCORE = ("None of this is a score or a measure of accuracy. There is no reference for these isolates, so nothing was compared with a truth; no ranking, comparison or "
+             "recommendation reads it, and it has not been checked against isolates whose reference is known. Read it as description.")
+
+
+def chip(state):
+    glyph, word = STATES.get(state, ("○", state or "Not assessed"))
+    return rc.Raw(f"<span class='rpt-cover rpt-cover-{rc.esc(state)}'><span aria-hidden='true'>{glyph}</span> {rc.esc(word)}</span>")
+
+
+def bar(value, text):
+    """A 0 to 1 dissimilarity as a bar with its number beside it (the number is the information; the bar is an aid)."""
+    width = max(0.0, min(1.0, value)) * 100
+    return rc.Raw(f"<span class='rpt-dis'><span class='rpt-dis-bar'><i style='width:{width:.0f}%'></i></span> {rc.esc(text)}</span>")
+
+
+def shown(value, status):
+    return value if value != "" else rc.missing(status or "not measured", "—")
+
+
+def coverage_block(rows):
+    if not rows:
+        return rc.note("Evidence coverage was not written for this isolate (stage 6 writes it when the sample has no reference).")
+    overall = rows[0].get("overall", "")
+    why = [[r.get("dimension", "").replace("_", " "), shown(r.get("value", ""), r.get("state", "")), chip(r.get("state", "")), r.get("reason", "")] for r in rows]
+    meaning = {"within": "Every dimension is inside what the benchmark scored.", "partial": "Some dimension is not covered or could not be judged.",
+               "outside": "Nothing the benchmark scored shares this isolate's platform or Gram group."}.get(overall, "")
+    return rc.Raw(f"<p><strong>Evidence coverage:</strong> {chip(overall)} {rc.esc(meaning)} It says whether the benchmark scored isolates like this one; "
+                  f"it does not say a reconstruction is correct.</p><details><summary>Why, dimension by dimension</summary>"
+                  + rc.panel(["Dimension", "This isolate", "State", "Reason"], why, sortable=False) + "</details>")
+
+
+def agreement_block(rows):
+    pairs = {(r["tool"]): r for r in rows if r.get("metric") == "mean_pairwise_dissimilarity"}
+    eligible = {r["tool"]: r for r in rows if r.get("metric") == "eligible_tools"}
+    if not pairs:
+        return rc.note("No tool output could be compared: agreement needs tools that group the isolate's own contigs.")
+    table = []
+    for tool, r in sorted(pairs.items()):
+        value = number(r.get("value"))
+        table.append([display_tool_name(tool), bar(value, f"{value:.3f}") if value is not None else rc.missing(r.get("status", "not measured")),
+                      eligible.get(tool, {}).get("value", "") or "—", r.get("status", "")])
+    return rc.Raw("<p>How far each tool's bins are from the other tools' bins over the isolate's own contigs (0 = identical, 1 = nothing shared). <strong>Tools that agree can be "
+                  "wrong together:</strong> every tool bins the same assembly, so agreement is not independent evidence. A tool that writes other sequences "
+                  "(a reassembler) cannot be compared and says so.</p>" + rc.panel(["Tool", "Mean dissimilarity to the others", "Tools compared", "Status"], table, sortable=True))
+
+
+def evidence_block(rows):
+    rest = [r for r in rows if r.get("category") != "agreement"]
+    if not rest:
+        return ""
+    table = [[CATEGORY_TITLES.get(r["category"], r["category"]), display_tool_name(r["tool"]) if r.get("tool") else "(the isolate)", r.get("metric", "").replace("_", " "),
+              shown(r.get("value", ""), r.get("status", "")), r.get("status", ""), CIRCULAR.get(r.get("tool_uses_same_evidence", ""), r.get("tool_uses_same_evidence", ""))]
+             for r in rest]
+    return rc.Raw("<details><summary>All other reference-free evidence for this isolate</summary><p>\"Tool uses this evidence\" says whether the tool's own method takes it as "
+                  "input (config/tool_evidence_use.tsv, each claim with its source). If it does, finding it on that tool's bins is circular. Unknown is never read as independent. "
+                  "A blank value was not measured; it is not zero.</p>"
+                  + rc.panel(["Evidence", "Tool", "Metric", "Value", "Status", "Tool uses this evidence"], table) + "</details>")
+
+
+def render(prefix, esc, link):
+    """(nav_html, sections_html): always one section, so a reader of any report learns whether the run had isolates without a reference."""
+    coverage = rc.read_tsv(f"{prefix}.evidence_coverage.tsv") or []
+    evidence = rc.read_tsv(f"{prefix}.reference_free_evidence.tsv") or []
+    by_cover, by_evidence = defaultdict(list), defaultdict(list)
+    for r in coverage:
+        by_cover[r["sample"]].append(r)
+    for r in evidence:
+        by_evidence[r["sample"]].append(r)
+    samples = sorted(set(by_cover) | set(by_evidence))
+    downloads = "".join(f" <a href='{esc(link(f'{prefix}.{name}.tsv'))}' download>{esc(name.replace('_', ' '))} table</a>"
+                        for name in ("evidence_coverage", "reference_free_evidence") if os.path.isfile(f"{prefix}.{name}.tsv"))
+    lead = ("Isolates with no reference sequence are reconstructed but cannot be scored. " + esc(NOT_SCORE) + (" Download:" + downloads + "." if downloads else ""))
+    if not samples:
+        body = rc.note("No isolate without a reference was found in this run, or its tables were not written (REFERENCE_FREE_EVIDENCE_SCOPE=off). Every isolate here was scored.", "good")
+    else:
+        parts = []
+        for sample in samples:
+            rows = by_evidence.get(sample, [])
+            descriptors = {r["metric"]: r for r in rows if r.get("category") == "isolate"}
+            facts = ", ".join(f"{m.replace('input_', '').replace('_', ' ')} {descriptors[m]['value']}" for m in
+                              ("input_assembly_size_bp", "input_contig_count", "input_n50", "input_gc_percent", "read_depth_x") if descriptors.get(m, {}).get("value"))
+            parts.append(f"<div class='rpt-isolate'><h3>{esc(sample)}</h3>" + (f"<p class='muted'>{esc(facts)}</p>" if facts else "")
+                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(evidence_block(rows)) + "</div>")
+        body = "".join(parts)
+    sections = str(rc.section(SECTION, "Isolates without a reference", lead, body))
+    return f"<a href='#{SECTION}'>Isolates without a reference</a>", sections

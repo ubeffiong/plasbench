@@ -1,0 +1,219 @@
+# What each tool's own method takes as input, from its primary source (python/tool_evidence_use.py). yes/no need a basis and a source; unknown = reviewed, not stated;
+# a tool absent from this file is not_reviewed. Used to say whether a reference-free metric is circular for that tool. Append only when a source is read.
+tool	evidence	uses	basis	source	checked
+platon	read_depth	unknown	the source does not state it	https://github.com/oschwengers/platon	2026-12-15
+platon	assembly_graph	no	"input is ""draft (meta) genome assemblies in fasta format"""	https://github.com/oschwengers/platon	2026-12-15
+platon	replicon_markers	yes	"rule ""has an incompatibility group sequence"""	https://github.com/oschwengers/platon	2026-12-15
+platon	relaxase_markers	yes	"rules ""has a replication or mobilization HMM hit"" and ""has an oriT hit"""	https://github.com/oschwengers/platon	2026-12-15
+platon	amr_genes	unknown	the source does not state it	https://github.com/oschwengers/platon	2026-12-15
+platon	rrna_genes	yes	"rule ""a RefSeq plasmid hit and no rRNA hit"""	https://github.com/oschwengers/platon	2026-12-15
+plasmidec	read_depth	unknown	the source does not state it	https://gitlab.com/mmb-umcu/plasmidEC/-/raw/main/README.md	2026-12-15
+plasmidec	assembly_graph	unknown	the source does not state it	https://gitlab.com/mmb-umcu/plasmidEC/-/raw/main/README.md	2026-12-15
+plasmidec	replicon_markers	yes	"indirect: majority vote of Centrifuge, Platon and RFPlasmid; Platon rule ""has an incompatibility group sequence"""	https://gitlab.com/mmb-umcu/plasmidEC/-/raw/main/README.md	2026-12-15
+plasmidec	relaxase_markers	yes	"indirect: through the Platon member (""has a replication or mobilization HMM hit"")"	https://gitlab.com/mmb-umcu/plasmidEC/-/raw/main/README.md	2026-12-15
+plasmidec	amr_genes	no	the output is the members' majority vote; no member takes AMR genes as an input	https://gitlab.com/mmb-umcu/plasmidEC/-/raw/main/README.md	2026-12-15
+plasmidec	rrna_genes	yes	"indirect: through the Platon member (""no rRNA hit"")"	https://gitlab.com/mmb-umcu/plasmidEC/-/raw/main/README.md	2026-12-15
+rfplasmid	read_depth	no	inputs listed: pentamer frequencies, contig size, CheckM single-copy markers, plasmid-protein alignment, PlasmidFinder identity	https://github.com/aldertzomer/RFPlasmid	2026-12-15
+rfplasmid	assembly_graph	no	same enumerated list of inputs	https://github.com/aldertzomer/RFPlasmid	2026-12-15
+rfplasmid	replicon_markers	yes	"feature ""Highest identity percentage of hits against the PlasmidFinder database"""	https://github.com/aldertzomer/RFPlasmid	2026-12-15
+rfplasmid	relaxase_markers	unknown	the source does not state it	https://github.com/aldertzomer/RFPlasmid	2026-12-15
+rfplasmid	amr_genes	no	same enumerated list of inputs	https://github.com/aldertzomer/RFPlasmid	2026-12-15
+rfplasmid	rrna_genes	no	same enumerated list of inputs (CheckM single-copy markers, not rRNA)	https://github.com/aldertzomer/RFPlasmid	2026-12-15
+plasmidhunter	read_depth	no	"""predict plasmid sequences based on gene content profile"": the only stated input is gene content"	https://github.com/tianrenmaogithub/PlasmidHunter	2026-12-15
+plasmidhunter	assembly_graph	no	same: gene content only	https://github.com/tianrenmaogithub/PlasmidHunter	2026-12-15
+plasmidhunter	replicon_markers	unknown	the source does not state it	https://github.com/tianrenmaogithub/PlasmidHunter	2026-12-15
+plasmidhunter	relaxase_markers	unknown	the source does not state it	https://github.com/tianrenmaogithub/PlasmidHunter	2026-12-15
+plasmidhunter	amr_genes	unknown	the source does not state it	https://github.com/tianrenmaogithub/PlasmidHunter	2026-12-15
+plasmidhunter	rrna_genes	unknown	the source does not state it	https://github.com/tianrenmaogithub/PlasmidHunter	2026-12-15
+plasme	read_depth	no	"two components: BLASTn alignment to reference plasmids and a Transformer; its ""coverage"" is alignment coverage"	https://github.com/HubertTang/PLASMe	2026-12-15
+plasme	assembly_graph	no	same two components	https://github.com/HubertTang/PLASMe	2026-12-15
+plasme	replicon_markers	unknown	the source does not state it	https://github.com/HubertTang/PLASMe	2026-12-15
+plasme	relaxase_markers	unknown	the source does not state it	https://github.com/HubertTang/PLASMe	2026-12-15
+plasme	amr_genes	unknown	the source does not state it	https://github.com/HubertTang/PLASMe	2026-12-15
+plasme	rrna_genes	unknown	the source does not state it	https://github.com/HubertTang/PLASMe	2026-12-15
+plasclass	read_depth	no	inputs are k-mer frequencies and sequence length only	https://github.com/Shamir-Lab/PlasClass	2026-12-15
+plasclass	assembly_graph	no	inputs are k-mer frequencies and sequence length only	https://github.com/Shamir-Lab/PlasClass	2026-12-15
+plasclass	replicon_markers	no	inputs are k-mer frequencies and sequence length only	https://github.com/Shamir-Lab/PlasClass	2026-12-15
+plasclass	relaxase_markers	no	inputs are k-mer frequencies and sequence length only	https://github.com/Shamir-Lab/PlasClass	2026-12-15
+plasclass	amr_genes	no	inputs are k-mer frequencies and sequence length only	https://github.com/Shamir-Lab/PlasClass	2026-12-15
+plasclass	rrna_genes	no	inputs are k-mer frequencies and sequence length only	https://github.com/Shamir-Lab/PlasClass	2026-12-15
+mlplasmids	read_depth	no	"""The classifiers use pentamer frequencies (n = 1,024)"": the only feature named"	https://gitlab.com/sirarredondo/mlplasmids/-/raw/master/README.md	2026-12-15
+mlplasmids	assembly_graph	no	"""The classifiers use pentamer frequencies (n = 1,024)"": the only feature named"	https://gitlab.com/sirarredondo/mlplasmids/-/raw/master/README.md	2026-12-15
+mlplasmids	replicon_markers	no	"""The classifiers use pentamer frequencies (n = 1,024)"": the only feature named"	https://gitlab.com/sirarredondo/mlplasmids/-/raw/master/README.md	2026-12-15
+mlplasmids	relaxase_markers	no	"""The classifiers use pentamer frequencies (n = 1,024)"": the only feature named"	https://gitlab.com/sirarredondo/mlplasmids/-/raw/master/README.md	2026-12-15
+mlplasmids	amr_genes	no	"""The classifiers use pentamer frequencies (n = 1,024)"": the only feature named"	https://gitlab.com/sirarredondo/mlplasmids/-/raw/master/README.md	2026-12-15
+mlplasmids	rrna_genes	no	"""The classifiers use pentamer frequencies (n = 1,024)"": the only feature named"	https://gitlab.com/sirarredondo/mlplasmids/-/raw/master/README.md	2026-12-15
+deeplasmid	read_depth	no	"""16 features per sequence"": GC, homopolymers, protein and ORI hits, gene counts, length"	https://github.com/wandreopoulos/deeplasmid	2026-12-15
+deeplasmid	assembly_graph	no	same enumerated 16 features	https://github.com/wandreopoulos/deeplasmid	2026-12-15
+deeplasmid	replicon_markers	unknown	the source does not state it	https://github.com/wandreopoulos/deeplasmid	2026-12-15
+deeplasmid	relaxase_markers	unknown	the source does not state it	https://github.com/wandreopoulos/deeplasmid	2026-12-15
+deeplasmid	amr_genes	no	same enumerated 16 features	https://github.com/wandreopoulos/deeplasmid	2026-12-15
+deeplasmid	rrna_genes	unknown	the source does not state it	https://github.com/wandreopoulos/deeplasmid	2026-12-15
+genomad	read_depth	no	"""25 features are used"" for marker-based classification; the network reads ""nucleotide makeup alone"" (4-mers)"	https://portal.nersc.gov/genomad/marker_features.html	2026-12-15
+genomad	assembly_graph	no	same documented inputs	https://portal.nersc.gov/genomad/marker_features.html	2026-12-15
+genomad	replicon_markers	unknown	the source does not state it	https://portal.nersc.gov/genomad/marker_features.html	2026-12-15
+genomad	relaxase_markers	unknown	the source does not state it	https://portal.nersc.gov/genomad/marker_features.html	2026-12-15
+genomad	amr_genes	no	same documented inputs	https://portal.nersc.gov/genomad/marker_features.html	2026-12-15
+genomad	rrna_genes	no	same documented inputs	https://portal.nersc.gov/genomad/marker_features.html	2026-12-15
+gplas2_mob	read_depth	yes	"""bin plasmid-predicted contigs based on sequence composition, coverage and assembly graph information"""	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_mob	assembly_graph	yes	same sentence; input is a .gfa graph	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_mob	replicon_markers	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_mob	relaxase_markers	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_mob	amr_genes	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_mob	rrna_genes	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_external	read_depth	yes	"""bin plasmid-predicted contigs based on sequence composition, coverage and assembly graph information"""	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_external	assembly_graph	yes	same sentence; input is a .gfa graph	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_external	replicon_markers	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_external	relaxase_markers	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_external	amr_genes	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplas2_external	rrna_genes	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplas2/-/raw/master/README.md	2026-12-15
+gplascc	read_depth	yes	"""based on sequence composition, coverage and assembly graph information"""	https://gitlab.com/mmb-umcu/gplascc/-/raw/master/README.md	2026-12-15
+gplascc	assembly_graph	yes	same sentence; the only required input is the .gfa	https://gitlab.com/mmb-umcu/gplascc/-/raw/master/README.md	2026-12-15
+gplascc	replicon_markers	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplascc/-/raw/master/README.md	2026-12-15
+gplascc	relaxase_markers	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplascc/-/raw/master/README.md	2026-12-15
+gplascc	amr_genes	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplascc/-/raw/master/README.md	2026-12-15
+gplascc	rrna_genes	unknown	the source does not state it	https://gitlab.com/mmb-umcu/gplascc/-/raw/master/README.md	2026-12-15
+plasgraph2	read_depth	unknown	the source does not state it	https://github.com/cchauve/plasgraph2	2026-12-15
+plasgraph2	assembly_graph	yes	"""analysis the assembly graph (provided in GFA format)"""	https://github.com/cchauve/plasgraph2	2026-12-15
+plasgraph2	replicon_markers	unknown	the source does not state it	https://github.com/cchauve/plasgraph2	2026-12-15
+plasgraph2	relaxase_markers	unknown	the source does not state it	https://github.com/cchauve/plasgraph2	2026-12-15
+plasgraph2	amr_genes	unknown	the source does not state it	https://github.com/cchauve/plasgraph2	2026-12-15
+plasgraph2	rrna_genes	unknown	the source does not state it	https://github.com/cchauve/plasgraph2	2026-12-15
+plasbin_flow	read_depth	yes	"input graph has ""a tag dp encoding the normalized coverage"" of contigs"	https://github.com/cchauve/PlasBin-flow	2026-12-15
+plasbin_flow	assembly_graph	yes	"""extracting from the assembly graph"""	https://github.com/cchauve/PlasBin-flow	2026-12-15
+plasbin_flow	replicon_markers	unknown	the source does not state it	https://github.com/cchauve/PlasBin-flow	2026-12-15
+plasbin_flow	relaxase_markers	unknown	the source does not state it	https://github.com/cchauve/PlasBin-flow	2026-12-15
+plasbin_flow	amr_genes	unknown	the source does not state it	https://github.com/cchauve/PlasBin-flow	2026-12-15
+plasbin_flow	rrna_genes	unknown	the source does not state it	https://github.com/cchauve/PlasBin-flow	2026-12-15
+scapp	read_depth	yes	"option ""Maximum allowed coefficient of variation for coverage"""	https://github.com/Shamir-Lab/SCAPP	2026-12-15
+scapp	assembly_graph	yes	"""assembles plasmids from metagenomic assembly graphs"""	https://github.com/Shamir-Lab/SCAPP	2026-12-15
+scapp	replicon_markers	unknown	the source does not state it	https://github.com/Shamir-Lab/SCAPP	2026-12-15
+scapp	relaxase_markers	unknown	the source does not state it	https://github.com/Shamir-Lab/SCAPP	2026-12-15
+scapp	amr_genes	unknown	the source does not state it	https://github.com/Shamir-Lab/SCAPP	2026-12-15
+scapp	rrna_genes	unknown	the source does not state it	https://github.com/Shamir-Lab/SCAPP	2026-12-15
+hyasp	read_depth	yes	"""considering characteristics of the contigs such as read depth and GC content"""	https://github.com/cchauve/HyAsP	2026-12-15
+hyasp	assembly_graph	yes	"""Requires an assembly graph (in GFA v1 format)"""	https://github.com/cchauve/HyAsP	2026-12-15
+hyasp	replicon_markers	unknown	the source does not state it	https://github.com/cchauve/HyAsP	2026-12-15
+hyasp	relaxase_markers	unknown	the source does not state it	https://github.com/cchauve/HyAsP	2026-12-15
+hyasp	amr_genes	unknown	the source does not state it	https://github.com/cchauve/HyAsP	2026-12-15
+hyasp	rrna_genes	unknown	the source does not state it	https://github.com/cchauve/HyAsP	2026-12-15
+recycler	read_depth	yes	"""uses only features of the assembly graph (contig overlaps, lengths, and coverage level information)"""	https://github.com/Shamir-Lab/Recycler	2026-12-15
+recycler	assembly_graph	yes	same sentence	https://github.com/Shamir-Lab/Recycler	2026-12-15
+recycler	replicon_markers	no	same sentence: only graph features	https://github.com/Shamir-Lab/Recycler	2026-12-15
+recycler	relaxase_markers	no	same sentence: only graph features	https://github.com/Shamir-Lab/Recycler	2026-12-15
+recycler	amr_genes	no	same sentence: only graph features	https://github.com/Shamir-Lab/Recycler	2026-12-15
+recycler	rrna_genes	no	same sentence: only graph features	https://github.com/Shamir-Lab/Recycler	2026-12-15
+plasmidspades	read_depth	yes	"""uses the read coverage of contigs to assist in distinguishing between plasmids and chromosomes"""	https://academic.oup.com/bioinformatics/article/32/22/3380/2525610	2026-12-15
+plasmidspades	assembly_graph	yes	"""Dead-end edges are removed because plasmids are not expected to generate dead-end edges"""	https://academic.oup.com/bioinformatics/article/32/22/3380/2525610	2026-12-15
+plasmidspades	replicon_markers	no	"Rep and relaxase tests are a follow-up: ""perform the plasmid-diagnostic tests for each putative plasmid"""	https://academic.oup.com/bioinformatics/article/32/22/3380/2525610	2026-12-15
+plasmidspades	relaxase_markers	no	same follow-up diagnostic tests	https://academic.oup.com/bioinformatics/article/32/22/3380/2525610	2026-12-15
+plasmidspades	amr_genes	unknown	the source does not state it	https://academic.oup.com/bioinformatics/article/32/22/3380/2525610	2026-12-15
+plasmidspades	rrna_genes	unknown	the source does not state it	https://academic.oup.com/bioinformatics/article/32/22/3380/2525610	2026-12-15
+plsmd	read_depth	unknown	the source does not state it	https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD	2026-12-15
+plsmd	assembly_graph	unknown	the source does not state it	https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD	2026-12-15
+plsmd	replicon_markers	yes	"processing step ""Processed Col and Inc plasmid contig assignments""; preprocessing runs PlasmidFinder and rep.mob.typer"	https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD	2026-12-15
+plsmd	relaxase_markers	unknown	the source does not state it	https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD	2026-12-15
+plsmd	amr_genes	no	AMR is annotated after the plasmid / non-plasmid split	https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD	2026-12-15
+plsmd	rrna_genes	unknown	the source does not state it	https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD	2026-12-15
+plassembler	read_depth	no	split by a length threshold; reads unmapped to chromosome contigs are reassembled (Methods 2.3 to 2.5)	https://academic.oup.com/bioinformatics/article/doi/10.1093/bioinformatics/btad409/7208863	2026-12-15
+plassembler	assembly_graph	no	split by a length threshold; reads unmapped to chromosome contigs are reassembled (Methods 2.3 to 2.5)	https://academic.oup.com/bioinformatics/article/doi/10.1093/bioinformatics/btad409/7208863	2026-12-15
+plassembler	replicon_markers	no	split by a length threshold; reads unmapped to chromosome contigs are reassembled (Methods 2.3 to 2.5)	https://academic.oup.com/bioinformatics/article/doi/10.1093/bioinformatics/btad409/7208863	2026-12-15
+plassembler	relaxase_markers	no	split by a length threshold; reads unmapped to chromosome contigs are reassembled (Methods 2.3 to 2.5)	https://academic.oup.com/bioinformatics/article/doi/10.1093/bioinformatics/btad409/7208863	2026-12-15
+plassembler	amr_genes	no	split by a length threshold; reads unmapped to chromosome contigs are reassembled (Methods 2.3 to 2.5)	https://academic.oup.com/bioinformatics/article/doi/10.1093/bioinformatics/btad409/7208863	2026-12-15
+plassembler	rrna_genes	no	split by a length threshold; reads unmapped to chromosome contigs are reassembled (Methods 2.3 to 2.5)	https://academic.oup.com/bioinformatics/article/doi/10.1093/bioinformatics/btad409/7208863	2026-12-15
+hybracter_long	read_depth	yes	"option ""--depth_filter"": filters putative plasmid contigs below a depth fraction of the chromosome"	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_long	assembly_graph	unknown	the source does not state it	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_long	replicon_markers	unknown	the source does not state it	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_long	relaxase_markers	unknown	the source does not state it	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_long	amr_genes	unknown	the source does not state it	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_long	rrna_genes	unknown	the source does not state it	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_hybrid	read_depth	yes	"option ""--depth_filter"": filters putative plasmid contigs below a depth fraction of the chromosome"	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_hybrid	assembly_graph	unknown	the source does not state it	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_hybrid	replicon_markers	unknown	the source does not state it	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_hybrid	relaxase_markers	unknown	the source does not state it	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_hybrid	amr_genes	unknown	the source does not state it	https://github.com/gbouras13/hybracter	2026-12-15
+hybracter_hybrid	rrna_genes	unknown	the source does not state it	https://github.com/gbouras13/hybracter	2026-12-15
+trycycler_mob_recon	read_depth	yes	"Trycycler ""--min_contig_depth ... filters out contigs with a low read depth"""	https://github.com/rrwick/Trycycler/wiki/Clustering-contigs	2026-12-15
+trycycler_mob_recon	assembly_graph	unknown	the source does not state it	https://github.com/rrwick/Trycycler/wiki/Clustering-contigs	2026-12-15
+trycycler_mob_recon	replicon_markers	unknown	the source does not state it	https://github.com/rrwick/Trycycler/wiki/Clustering-contigs	2026-12-15
+trycycler_mob_recon	relaxase_markers	unknown	the source does not state it	https://github.com/rrwick/Trycycler/wiki/Clustering-contigs	2026-12-15
+trycycler_mob_recon	amr_genes	unknown	the source does not state it	https://github.com/rrwick/Trycycler/wiki/Clustering-contigs	2026-12-15
+trycycler_mob_recon	rrna_genes	unknown	the source does not state it	https://github.com/rrwick/Trycycler/wiki/Clustering-contigs	2026-12-15
+plasmidfinder	read_depth	unknown	the source does not state it	https://doi.org/10.1128/AAC.02412-14	2026-12-15
+plasmidfinder	assembly_graph	unknown	the source does not state it	https://doi.org/10.1128/AAC.02412-14	2026-12-15
+plasmidfinder	replicon_markers	yes	PlasmidFinder detects and types plasmids by replicon sequence (Carattoli et al. 2014)	https://doi.org/10.1128/AAC.02412-14	2026-12-15
+plasmidfinder	relaxase_markers	unknown	the source does not state it	https://doi.org/10.1128/AAC.02412-14	2026-12-15
+plasmidfinder	amr_genes	unknown	the source does not state it	https://doi.org/10.1128/AAC.02412-14	2026-12-15
+plasmidfinder	rrna_genes	unknown	the source does not state it	https://doi.org/10.1128/AAC.02412-14	2026-12-15
+baseline_coverage	read_depth	yes	defined as contigs with depth >= 1.5x the median	config/tool_capabilities.tsv	2026-12-15
+baseline_coverage	assembly_graph	no	defined by the depth rule alone	config/tool_capabilities.tsv	2026-12-15
+baseline_coverage	replicon_markers	no	defined by the depth rule alone	config/tool_capabilities.tsv	2026-12-15
+baseline_coverage	relaxase_markers	no	defined by the depth rule alone	config/tool_capabilities.tsv	2026-12-15
+baseline_coverage	amr_genes	no	defined by the depth rule alone	config/tool_capabilities.tsv	2026-12-15
+baseline_coverage	rrna_genes	no	defined by the depth rule alone	config/tool_capabilities.tsv	2026-12-15
+baseline_replicon	read_depth	no	defined by the marker rule alone	config/tool_capabilities.tsv	2026-12-15
+baseline_replicon	assembly_graph	no	defined by the marker rule alone	config/tool_capabilities.tsv	2026-12-15
+baseline_replicon	replicon_markers	yes	defined as contigs carrying a PlasmidFinder replicon marker	config/tool_capabilities.tsv	2026-12-15
+baseline_replicon	relaxase_markers	no	defined by the marker rule alone	config/tool_capabilities.tsv	2026-12-15
+baseline_replicon	amr_genes	no	defined by the marker rule alone	config/tool_capabilities.tsv	2026-12-15
+baseline_replicon	rrna_genes	no	defined by the marker rule alone	config/tool_capabilities.tsv	2026-12-15
+baseline_reference	read_depth	no	defined as contigs aligning >= 80% to the local plasmid reference set	config/tool_capabilities.tsv	2026-12-15
+baseline_reference	assembly_graph	no	defined as contigs aligning >= 80% to the local plasmid reference set	config/tool_capabilities.tsv	2026-12-15
+baseline_reference	replicon_markers	no	defined as contigs aligning >= 80% to the local plasmid reference set	config/tool_capabilities.tsv	2026-12-15
+baseline_reference	relaxase_markers	no	defined as contigs aligning >= 80% to the local plasmid reference set	config/tool_capabilities.tsv	2026-12-15
+baseline_reference	amr_genes	no	defined as contigs aligning >= 80% to the local plasmid reference set	config/tool_capabilities.tsv	2026-12-15
+baseline_reference	rrna_genes	no	defined as contigs aligning >= 80% to the local plasmid reference set	config/tool_capabilities.tsv	2026-12-15
+mob_recon	read_depth	unknown	README: plasmids are grouped by Mash clustering to the MOB-cluster database and typing is reported afterwards; the method paper could not be read		2026-12-15
+mob_recon	assembly_graph	unknown	README: plasmids are grouped by Mash clustering to the MOB-cluster database and typing is reported afterwards; the method paper could not be read		2026-12-15
+mob_recon	replicon_markers	unknown	README: plasmids are grouped by Mash clustering to the MOB-cluster database and typing is reported afterwards; the method paper could not be read		2026-12-15
+mob_recon	relaxase_markers	unknown	README: plasmids are grouped by Mash clustering to the MOB-cluster database and typing is reported afterwards; the method paper could not be read		2026-12-15
+mob_recon	amr_genes	unknown	README: plasmids are grouped by Mash clustering to the MOB-cluster database and typing is reported afterwards; the method paper could not be read		2026-12-15
+mob_recon	rrna_genes	unknown	README: plasmids are grouped by Mash clustering to the MOB-cluster database and typing is reported afterwards; the method paper could not be read		2026-12-15
+plascope	read_depth	unknown	Centrifuge classification; the README does not say what else is used		2026-12-15
+plascope	assembly_graph	unknown	Centrifuge classification; the README does not say what else is used		2026-12-15
+plascope	replicon_markers	unknown	Centrifuge classification; the README does not say what else is used		2026-12-15
+plascope	relaxase_markers	unknown	Centrifuge classification; the README does not say what else is used		2026-12-15
+plascope	amr_genes	unknown	Centrifuge classification; the README does not say what else is used		2026-12-15
+plascope	rrna_genes	unknown	Centrifuge classification; the README does not say what else is used		2026-12-15
+plasmer	read_depth	unknown	README does not describe its features		2026-12-15
+plasmer	assembly_graph	unknown	README does not describe its features		2026-12-15
+plasmer	replicon_markers	unknown	README does not describe its features		2026-12-15
+plasmer	relaxase_markers	unknown	README does not describe its features		2026-12-15
+plasmer	amr_genes	unknown	README does not describe its features		2026-12-15
+plasmer	rrna_genes	unknown	README does not describe its features		2026-12-15
+flye_mob_recon	read_depth	unknown	Flye assembly then MOB-recon; neither README states a depth, graph or marker input		2026-12-15
+flye_mob_recon	assembly_graph	unknown	Flye assembly then MOB-recon; neither README states a depth, graph or marker input		2026-12-15
+flye_mob_recon	replicon_markers	unknown	Flye assembly then MOB-recon; neither README states a depth, graph or marker input		2026-12-15
+flye_mob_recon	relaxase_markers	unknown	Flye assembly then MOB-recon; neither README states a depth, graph or marker input		2026-12-15
+flye_mob_recon	amr_genes	unknown	Flye assembly then MOB-recon; neither README states a depth, graph or marker input		2026-12-15
+flye_mob_recon	rrna_genes	unknown	Flye assembly then MOB-recon; neither README states a depth, graph or marker input		2026-12-15
+mob_like	read_depth	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+mob_like	assembly_graph	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+mob_like	replicon_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+mob_like	relaxase_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+mob_like	amr_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+mob_like	rrna_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+platon_like	read_depth	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+platon_like	assembly_graph	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+platon_like	replicon_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+platon_like	relaxase_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+platon_like	amr_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+platon_like	rrna_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+spades_like	read_depth	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+spades_like	assembly_graph	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+spades_like	replicon_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+spades_like	relaxase_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+spades_like	amr_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+spades_like	rrna_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+gplas_like	read_depth	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+gplas_like	assembly_graph	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+gplas_like	replicon_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+gplas_like	relaxase_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+gplas_like	amr_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+gplas_like	rrna_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+weak_like	read_depth	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+weak_like	assembly_graph	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+weak_like	replicon_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+weak_like	relaxase_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+weak_like	amr_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+weak_like	rrna_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15

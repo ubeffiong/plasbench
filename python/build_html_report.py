@@ -3469,6 +3469,12 @@ def main():
     dimension_nav_html, dimension_sections_html = report_dimensions.render(
         args.dimensions_prefix or str(out.with_suffix("")) + ".absent", esc, lambda path: relative_link(Path(path), out),
         scores_path=args.scores, samples_path=args.sample_sheet)
+    # Isolates without a reference: the coverage of the benchmark's evidence and what can be observed about the predictions. Descriptive, never a score.
+    import report_reads_only
+    reads_only_nav_html, reads_only_sections_html = report_reads_only.render(
+        args.dimensions_prefix or str(out.with_suffix("")) + ".absent", esc, lambda path: relative_link(Path(path), out))
+    dimension_nav_html += reads_only_nav_html
+    dimension_sections_html += reads_only_sections_html
     page = f"""<!doctype html>
 <html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>PlasBench report: {esc(run_label)}</title>

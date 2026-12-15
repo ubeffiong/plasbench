@@ -103,6 +103,7 @@ report="$TMP/results/opA/selection_report.json"
 grep -q '"selected_tool": "platon"' "$report" || { echo "FAIL: report did not select platon" >&2; cat "$report" >&2; exit 1; }
 grep -q '"selection_type": "explicit_tool_override"' "$report" || { echo "FAIL: report is not marked as an explicit override" >&2; exit 1; }
 grep -q '"truth_available": false' "$report" || { echo "FAIL: report must record truth_available: false" >&2; exit 1; }
+grep -q '"state": "not_assessed"' "$report" || { echo "FAIL: without a stage 6 domain table the coverage must be not_assessed" >&2; cat "$report" >&2; exit 1; }
 echo "explicit --tool override reconstructs with only that tool -> PASS"
 
 # --- recommendation-driven: no --tool given, must be read from
@@ -123,6 +124,7 @@ report="$TMP/results/opB/selection_report.json"
 grep -q '"selected_tool": "mob_recon"' "$report" || { echo "FAIL: report did not select mob_recon" >&2; cat "$report" >&2; exit 1; }
 grep -q '"selection_type": "operational_method_recommendation_only"' "$report" || {
     echo "FAIL: report is not marked as recommendation-driven" >&2; exit 1; }
+grep -q '"evidence_coverage"' "$report" || { echo "FAIL: report does not say whether the benchmark covers this isolate" >&2; cat "$report" >&2; exit 1; }
 echo "no --tool given follows the benchmark recommendation (mob_recon) -> PASS"
 
 # --- a prior benchmark sample's own results must be untouched: this stage

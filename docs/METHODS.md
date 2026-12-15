@@ -745,6 +745,56 @@ testing). Aim for at least five species, with no species above about 30% of isol
 short. These are advisory: a cohort scoped to one genus is legitimate if its
 conclusions are scoped the same way.
 
+## Evidence coverage of a reads-only isolate
+
+`python/evidence_coverage.py` compares an isolate without a reference with the
+scored isolates of the same analysis track, using only values knowable without a
+reference and measured the same way on both sides: organism and Gram group from
+the sheet; size, contig count, N50 and GC of the isolate's own stage 3 assembly;
+read depth as paired read bases over that assembly length (not over the
+reference, which `observed_depth.tsv` uses; only its `read_bases` column is
+read). Derived isolates (`parent_sample_id`) count once. The ranges are the
+observed minimum and maximum, a deliberately coarse envelope: they do not
+describe density inside the range, and the dimensions are judged one at a time,
+so a combination never seen together can still be `within`.
+
+## Reference-free evidence (descriptive)
+
+`python/reference_free_evidence.py` records what can be observed about the
+predictions for an isolate with no reference. Every value is at bin level and
+comes from files already present. Agreement is the PlasEval-style dissimilarity
+of `bin_agreement.py` between two tools' bins over the isolate's own contigs,
+averaged over the other eligible tools; a tool whose output is not made of those
+contigs is not compared. Depth consistency is the length-weighted coefficient of
+variation of contig depth within a bin of two or more contigs, from the assembler
+headers. A bin is graph-closed when every segment end of its contigs has a link to
+another segment of the same bin (a self-link closes a single circular contig); a
+bin whose contigs the graph does not name is not assessed. Content counts the loci
+the annotation callers report on the predicted FASTA, blank when no caller ran.
+
+None of it is a measure of correctness. Each metric carries whether the tool itself
+uses that evidence, because a marker-based tool agrees with marker evidence by
+construction, and depth-based binners are expected to produce depth-consistent bins.
+The flag comes from `config/tool_evidence_use.tsv`: `yes` or `no` only with a quotation
+and link from the tool's documentation or paper, otherwise `unknown`, which is never
+treated as independent.
+The metrics are reported side by side and never combined. Whether any of them tracks
+accuracy has to be shown by hiding the reference of isolates that have one and
+comparing (within-isolate rank correlation with bin F1, across tools); until that is
+done they are descriptions.
+
+### Hidden-reference validation (the gate)
+
+`python/hidden_reference_validation.py` does that comparison offline, on isolates that have a reference. The evidence is built from the assembly,
+bins, graph and predicted sequences only (no truth file is opened; a test checks this) and the scores are joined afterwards. For each isolate and
+metric it takes the Spearman correlation across tools between the metric and `bin_f1`, so isolate difficulty cannot create a correlation. Isolates are
+resampled by independence cluster (bioproject, else source study). The clusters are split once by a rule fixed in advance (sha256 of the cluster label,
+odd = held out). A metric is `validated` only when the discovery and held-out intervals both exclude zero with the same sign, each half has at least 10
+clusters, and the held-out isolates cover at least 3 organisms. Otherwise the row says why: `not_validated`, `not_replicated`, `too_few_clusters`,
+`too_few_species` or `no_data`. It is reported for all tools, for tools that do not use that evidence (`no` in `config/tool_evidence_use.tsv`) and per
+organism; a metric may sit beside a tool only when it is `validated` for both of the first two. Many metrics are tried, so a single `validated` row is
+a lead to repeat on a new study, not proof. With the cohorts so far the expected answer is `too_few_clusters`, and that is reported.
+
 ## Aggregation and uncertainty
 
 **Reads-only isolates are outside every scored statistic.** An isolate with no
