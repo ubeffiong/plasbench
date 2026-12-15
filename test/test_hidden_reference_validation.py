@@ -75,6 +75,8 @@ def main():
     rows = hrv.validate(evidence, outcomes, one_study, organism, "bin_f1", 3)
     check("isolates of one study are one cluster, however many", status_of(rows) == "too_few_clusters", status_of(rows))
 
+    check("the cohort verdict is never an empty pass", hrv.cohort_status(0, 0, 0, 10) == "no_scores" and hrv.cohort_status(10, 4, 0, 10) == "too_few_clusters"
+          and hrv.cohort_status(40, 30, 0, 10) == "no_evidence" and hrv.cohort_status(40, 30, 5, 10) == "evaluated")
     check("no scored isolate gives no rows", hrv.validate({}, {}, {}, {}, "bin_f1", 3) == [])
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -93,6 +95,7 @@ def main():
                              "--data-dir", str(tmp / "data"), "--out-prefix", str(tmp / "out")])
         finally:
             builtins.open = real_open
+        check("the provenance records the cohort verdict", '"cohort_status": "too_few_clusters"' in (tmp / "out.hidden_reference_validation.provenance.json").read_text(encoding="utf-8"))
         check("the command runs and writes the table and provenance", code == 0 and (tmp / "out.hidden_reference_validation.tsv").is_file()
               and (tmp / "out.hidden_reference_validation.provenance.json").is_file())
         check("no truth file is opened while the evidence is built", not any("truth" in p.lower() for p in opened), [p for p in opened if "truth" in p.lower()])

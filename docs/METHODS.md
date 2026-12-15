@@ -793,7 +793,7 @@ odd = held out). A metric is `validated` only when the discovery and held-out in
 clusters, and the held-out isolates cover at least 3 organisms. Otherwise the row says why: `not_validated`, `not_replicated`, `too_few_clusters`,
 `too_few_species` or `no_data`. It is reported for all tools, for tools that do not use that evidence (`no` in `config/tool_evidence_use.tsv`) and per
 organism; a metric may sit beside a tool only when it is `validated` for both of the first two. Many metrics are tried, so a single `validated` row is
-a lead to repeat on a new study, not proof. With the cohorts so far the expected answer is `too_few_clusters`, and that is reported.
+a lead to repeat on a new study, not proof. The provenance file also carries `cohort_status` (`no_scores`, `too_few_clusters`, `no_evidence`, `evaluated`), so an empty table is never read as a pass. On `results_real_cohort1` (10 isolates, 4 bioprojects in its power table, and no per-isolate bins or graphs kept) the answer is `too_few_clusters`: each half needs 10 clusters, so 20 are needed.
 
 ## Aggregation and uncertainty
 
