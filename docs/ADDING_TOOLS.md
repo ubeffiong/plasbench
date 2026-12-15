@@ -27,6 +27,8 @@ stay where they are.
 Every path above is exercised end to end against the real code with tiny fake tools by `test/test_add_tool_e2e.sh` (conversions for each task and format,
 every install source and its refusals, the command line, the window routes, and stage 4, 5 and 6 on a small cohort).
 
+Before you write a manifest, check [TOOL_COVERAGE.md](TOOL_COVERAGE.md): it lists every tool PlasBench already runs or reads, how far each has been checked, and the tools that were tried and could not be built (with the reason). Several of the add-ons there are worked examples of a manifest: `tools.d/available/scapp` (an environment of its own and an adapter), `mlplasmids` (a model download with a checksum), `plasflow` (an old stack in its own environment) and `deeplasmid` (a container).
+
 ## How it fits together
 
 ```
