@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- report section "Which tool, for what"
+
+- `python/report_which_tool.py` reads the stratified, error-profile, cost and (when run) stress tables together: performance by plasmid characteristic, how plasmids fail, accuracy per thread-hour, and where a tool breaks in a simulated condition. Every cell carries an evidence word and shape (measured, underpowered, simulated only, not assessed); there is no composite score, no best tool and no recommendation, and nothing reads the section. `test_report_which_tool.py`.
+
 ### Added -- stress simulation of plasmid biology, and simulated isolates kept out of the headline
 
 - `python/simulate_stress.py` (`plasbench analysis simulate-stress`) builds isolates from one real reference with one condition changed (plasmid copy number, number of plasmids, similarity between plasmids, inserted repeats, chromosomal contamination) and records what was measured in the result; `python/stress_thresholds.py` (`stress-thresholds`) finds where each tool's endpoint falls below a share of the unchanged isolate, with a genome-resampled interval. Both are exploratory and read by no scorer.

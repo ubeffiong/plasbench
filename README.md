@@ -18,7 +18,8 @@
 - **What it costs:** runtime, peak memory, CPU use, failure causes and scaling for every tool; a score, reliability and speed trade-off; resource-aware planning.
 - **Under which sequencing conditions:** read-depth and read-quality ladders, reads simulated from a real reference, calibration of the statistics by simulation.
 - **What it costs, per unit of accuracy:** accuracy per thread-hour with a study-clustered interval, and which tools another tool matches on accuracy, compute and memory.
-- **What is not built yet** is listed there too: per-run disk and I/O, extra strata (contig length, insertion sequences), and stress simulation of plasmid biology.
+- **Which tool, for what:** one report section reading those tables together (by plasmid characteristic, how plasmids fail, what it costs, where a tool breaks in a simulated condition), with an evidence word on every cell and no score.
+- **What is not built yet** is listed there too: per-run disk and I/O.
 
 **Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:
 `plasbench commands`, `plasbench commands run`, `plasbench commands --search "disk space"`. Without a window (servers, HPC):

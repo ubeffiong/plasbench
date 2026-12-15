@@ -632,6 +632,7 @@ test_plasmid_diagnosis.py	1
 test_strata_completion.py	1
 test_simulate_stress.py	1
 test_simulated_wall.py	1
+test_report_which_tool.py	1
 test_hidden_reference_validation.py	1
 test_tool_evidence_use.py	1
 test_report_reads_only.py	1

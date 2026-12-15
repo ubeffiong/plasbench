@@ -3475,6 +3475,12 @@ def main():
         args.dimensions_prefix or str(out.with_suffix("")) + ".absent", esc, lambda path: relative_link(Path(path), out))
     dimension_nav_html += reads_only_nav_html
     dimension_sections_html += reads_only_sections_html
+    # The report's own tables read together: which tool, for which plasmids, how it fails, what it costs. A reading aid, never a score.
+    import report_which_tool
+    which_tool_nav_html, which_tool_sections_html = report_which_tool.render(
+        args.dimensions_prefix or str(out.with_suffix("")) + ".absent", esc, lambda path: relative_link(Path(path), out))
+    dimension_nav_html += which_tool_nav_html
+    dimension_sections_html += which_tool_sections_html
     page = f"""<!doctype html>
 <html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>PlasBench report: {esc(run_label)}</title>

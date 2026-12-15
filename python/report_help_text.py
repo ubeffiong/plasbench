@@ -596,6 +596,13 @@ HELP = {
         "Missing study or species changes how an isolate is grouped.",
         "Explains odd groupings.",
         "Isolates still run without metadata."),
+    "which-tool": H(
+        "Which tool does well for which plasmids, how it fails, and at what cost, read from the report's own tables.",
+        "Performance by plasmid characteristic, the share of plasmids that were whole, fragmented, duplicated, chimeric or missed, accuracy per thread-hour, and (when a stress simulation was run) where a tool breaks.",
+        "For each cell: the value, how many plasmids or isolates it rests on, and an evidence word and shape: measured, underpowered, simulated only or not assessed.",
+        "A value in a stratum is a descriptive lead: many strata were examined, and a small one is shown as underpowered, not hidden. Simulated thresholds show where a tool breaks in a controlled condition.",
+        "It lets a reader see in one place what a tool is good at and what it costs, instead of one number.",
+        "No composite score, no best tool, no recommendation; read by no ranking or recommender. A blank was not measured; it is not zero. Simulated results are never accuracy on real isolates."),
     "reads-only": H(
         "What can and cannot be said about isolates that have no reference sequence.",
         "The isolate's own reads and assembly, the predictions of each tool and the isolates the benchmark did score.",

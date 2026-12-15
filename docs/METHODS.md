@@ -1347,3 +1347,16 @@ published in [validation/simulated_truth.tsv](validation/simulated_truth.tsv) an
 
 Separate from all methods above: communities are scored on assembly contigs against per-contig truth. Metric definitions, thresholds, their sources and the
 statistical rules are in [METAGENOMIC_STANDARDS.md](METAGENOMIC_STANDARDS.md). These methods are not covered by the pre-registration of the isolate benchmark.
+
+## Which tool, for what (`report_which_tool.py`)
+
+A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:
+`benchmark.stratified.tsv` (completeness by plasmid size, replicon, insertion sequences, resistance genes, sequence shared with the chromosome, contiguity of the isolate's own assembly),
+`benchmark.plasmid_diagnosis.tsv` (whole, fragmented, duplicated, chimeric, missed), `benchmark.cost_accuracy.tsv` (endpoint per thread-hour with an interval) and, when a stress
+simulation was run, `benchmark.stress_thresholds.tsv`.
+
+Nothing is computed that those tables do not already say, and nothing is added up: there is no composite score, no "best tool" and no recommendation, and no ranking, comparison or
+recommender reads the section. Each cell carries an evidence word and a shape: **measured** (enough plasmids or genomes to read), **underpowered** (the stratum's own flag, shown and not
+hidden), **simulated only** (a controlled condition, not accuracy on real isolates) or **not assessed** (the table or cell was not written, so nothing is claimed). A blank value was not
+measured; it is not zero. Many strata are examined, so one stratum is a lead to check, not a finding.
+

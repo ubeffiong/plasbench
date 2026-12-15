@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (159 files)
+## Per run (results folder top level) (160 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -179,8 +179,8 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.decision.md` | decision_summary.py | 6 aggregation | benchmark.leaderboard.tsv and the evidence tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
 | `benchmark.decision.tsv` | decision_summary.py | 6 aggregation | benchmark.leaderboard.tsv and the evidence tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
 | `benchmark.performance_profile.tsv` | decision_summary.py | 6 aggregation | benchmark.leaderboard.tsv and the evidence tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
-| `benchmark.cost_accuracy.tsv` | cost_accuracy.py | 6 aggregation | scores.tsv, tool_status.tsv, tool_run_resources.tsv, the leaderboard and the sample sheet | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
-| `benchmark.plasmid_diagnosis.tsv` | plasmid_diagnosis.py | 6 aggregation | benchmark.candidate_multiplicity.tsv and scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
+| `benchmark.cost_accuracy.tsv` | cost_accuracy.py | 6 aggregation | scores.tsv, tool_status.tsv, tool_run_resources.tsv, the leaderboard and the sample sheet | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `which-tool` |
+| `benchmark.plasmid_diagnosis.tsv` | plasmid_diagnosis.py | 6 aggregation | benchmark.candidate_multiplicity.tsv and scores.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `which-tool` |
 | `benchmark.safeguard_ablation.tsv` | safeguard_ablation.py | 6 aggregation | scores.tsv, tool_status.tsv, the sample sheet and the provenance tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
 | `benchmark.hypothesis_outcomes.tsv` | safeguard_ablation.py | 6 aggregation | scores.tsv, tool_status.tsv, the sample sheet and the provenance tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
 | `benchmark.contig_clustering.tsv` | contig_clustering.py | 6 aggregation | scores.tsv, tool_status.tsv, the sample sheet and the provenance tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `files` |
@@ -199,6 +199,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.truth_exclusion_sensitivity_reconstruction.tsv` | truth_exclusion_sensitivity.py | 6 aggregation | stage-5 PAF and bins files plus truth.tsv and truth.scored.tsv | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `truth-label-audit` |
 | `benchmark.truth_provenance.tsv` | truth_provenance.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `headline-design` |
 | `benchmark.stratified.tsv` | select_operational_method.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `stratified` |
+| `benchmark.stress_thresholds.tsv` | stress_thresholds.py | 6 aggregation | scores.tsv of a stress run and stress_manifest.tsv (python/simulate_stress.py) | plasbench analysis stress-thresholds --scores results/scores.tsv --manifest stress/stress_manifest.tsv --out-prefix results/benchmark | none | enriches | `which-tool` |
 | `benchmark.recommendations.tsv` | select_operational_method.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `recommendations` |
 | `benchmark.recommendation_validation.tsv` | validate_recommendations.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `validation` |
 | `benchmark.recommendation_model.json` | fit_recommendation_model.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `recommendations` |
