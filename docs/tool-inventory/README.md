@@ -1,6 +1,6 @@
 # Master tool registry
 
-[master_tool_registry.tsv](master_tool_registry.tsv) lists every plasmid reconstruction, detection and assembly tool that has been named for PlasBench, 51 rows, with what each does, whether PlasBench has it today, and what the next step would be. It is a planning inventory, not a list of supported tools: the tools PlasBench actually runs are in `config/tool_capabilities.tsv`, and their validation level is in `docs/COMPATIBILITY.md`.
+[master_tool_registry.tsv](master_tool_registry.tsv) lists every plasmid reconstruction, detection and assembly tool that has been named for PlasBench, 53 rows, with what each does, whether PlasBench has it today, and what the next step would be. It is a planning inventory, not a list of supported tools: the tools PlasBench actually runs are in `config/tool_capabilities.tsv`, and their validation level is in `docs/COMPATIBILITY.md`.
 
 **Written 14 December 2026.** The starting list was compiled outside this repository and not verified against its sources. What was checked here:
 
