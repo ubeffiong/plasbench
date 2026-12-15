@@ -6,6 +6,15 @@
 
 > **Benchmarking plasmid reconstruction and classification tools against complete reference assemblies.**
 
+**What PlasBench measures** (the full table, with the command, output file, report section and test for each, is [docs/CAPABILITIES.md](docs/CAPABILITIES.md)):
+
+- **Accuracy:** base-level precision, recall and F1; length-weighted binning F1; complete plasmid reconstruction (CPRR); every endpoint with study-clustered intervals and paired tests.
+- **Why a reconstruction fails:** PlasEval-style decomposition into extra, missing, split and joined sequence; per-plasmid outcome (perfect, fragmented, merged, partial, missed); chromosome contamination; bin quality tiers; repeat-resolved lower and upper bounds.
+- **What the biology changes:** recovery by replicon type, mobility, plasmid size and resistance genes; a multivariable model of the drivers; copy number, repeat content and per-isolate difficulty; scenario tags.
+- **What it costs:** runtime, peak memory, CPU use, failure causes and scaling for every tool; a score, reliability and speed trade-off; resource-aware planning.
+- **Under which sequencing conditions:** read-depth and read-quality ladders, reads simulated from a real reference, calibration of the statistics by simulation.
+- **What is not built yet** is listed there too: per-run disk and I/O, accuracy per unit of compute, and stress simulation of plasmid biology.
+
 > **[Open Plasmid Benchmarking Initiative (OPBI)](https://ubeffiong.github.io/plasbench/)** · the proposed programme PlasBench powers: how to take part.
 
 > **[Open the sample HTML report](https://htmlpreview.github.io/?https://github.com/ubeffiong/plasbench/blob/main/docs/sample_report/benchmark.report.html)** (opens in your browser, nothing to install; Ctrl-click, Cmd-click or middle-click to open it in a new tab). It is the report PlasBench writes, built from the offline demo; the data are synthetic (the report opens with a "Demonstration data" banner), so its numbers are not real results. To open it from a clone instead: [docs/sample_report/benchmark.report.html](docs/sample_report/benchmark.report.html).
@@ -310,7 +319,7 @@ overlap could have inflated it.
 PlasBench compares plasmid-reconstruction tools. Three neighbouring projects were reviewed in detail while building it
 ([plsMD](https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD), [PlasEval](https://github.com/cchauve/PlasEval) and
 [GAEMR](https://github.com/broadinstitute/GAEMR)); they do different jobs, and each does something well that PlasBench borrowed or
-cannot match. This table states only what was verified in their repositories and in this one.
+cannot match. This table states only what was verified in their repositories and in this one. A second, sourced comparison with PlasmidToolBenchmarking and the Plassembler simulation benchmark, with what was and was not read, is in [docs/GAP_ANALYSIS.md](docs/GAP_ANALYSIS.md).
 
 | | PlasBench | plsMD | PlasEval | GAEMR |
 |---|---|---|---|---|

@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 321 analysis modules, 23 registered tools and baselines (20 real tools), 271 registered
-outputs, 57 run switches, 629 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 322 analysis modules, 23 registered tools and baselines (20 real tools), 271 registered
+outputs, 57 run switches, 630 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-321 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+322 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -627,6 +627,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark_submission.py` | Validate a versioned PlasBench benchmark submission bundle. |
 | `biosample_source_lookup.py` | read the isolation source and host of a cohort's isolates from their NCBI BioSample records, so "Unclassified" can be classified. |
 | `build_ai_kb.py` | Build the knowledge index of PlasBench's AI help (plasbench/data/ai_kb.json.gz). |
+| `build_capabilities.py` | Write docs/CAPABILITIES.md, the one-page answer to "what does PlasBench measure, with which command, where, and how do I know it works?". |
 | `build_literature_cohorts.py` | cohorts for published plasmid benchmarks that build_publication_cohorts.py cannot make. |
 | `build_publication_cohort_candidates.py` | Build CANDIDATE ledgers for three published plasmid-reconstruction cohorts. |
 | `build_publication_cohorts.py` | Build the publication cohorts: the isolates a published benchmark used, as runnable PlasBench cohorts. |

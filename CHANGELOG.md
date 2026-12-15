@@ -23,6 +23,12 @@ New read-only `status`. `setup` no longer recreates an environment that exists: 
 - New guide `docs/LONG_READS_AND_WEB_TOOLS.md` (staging long reads, the independence decision, importing a web tool's results, and the rule to run it on PlasBench's own `contigs.fasta`, never the reference). The import warning is also in the manifest template, the window's *Add your own tool* help and `docs/ADDING_TOOLS.md`; the "files not used" notices name the new flag.
 - `docs/ROADMAP_NEXT_VERSION.md`: the handover plan for the next version (independent truth, a ranked long-read track, import provenance and held-out ranking, a cross-track study).
 
+### Added -- a capability matrix and sourced comparison, so the public pages say what PlasBench measures
+
+- `docs/CAPABILITIES.md` (generated from `config/capabilities.tsv`, checked by `test/test_capabilities.py`): one row per capability with the question it answers, command, output file, report section, defining document and test; capabilities that are not built are listed as `not_yet`.
+- `docs/GAP_ANALYSIS.md`: a comparison with PlasEval, PlasmidToolBenchmarking and the Plassembler benchmark, every statement quoted from the project's own page with the link, and what was not read. The study described as from the Broad Institute could not be located and is credited with nothing.
+- README top, OPBI site page, bio.tools description and EDAM operations, `codemeta.json` and `CITATION.cff` now name error diagnosis, repeat-aware scoring, stratification, resource profiling and the ladders. A cold read of the repository page, bio.tools and the OPBI site found none of these before the change.
+
 ### Added -- hidden-reference validation of the reference-free evidence (P3)
 
 - The provenance file carries `cohort_status` (`no_scores`, `too_few_clusters`, `no_evidence`, `evaluated`) so an empty table is never read as a pass; the 10-isolate real cohort gives `too_few_clusters`.

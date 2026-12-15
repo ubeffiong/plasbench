@@ -1,0 +1,30 @@
+# How PlasBench compares with neighbouring benchmarks (sourced)
+
+Written 15 December 2026. Every statement about another project is a short quotation from its own page, with the link, and says what was **not** read. A capability is credited to a project only when its page says so; "not stated" means the page I read does not say, not that the project lacks it. PlasBench's own side is in [CAPABILITIES.md](CAPABILITIES.md), where each row names the command, output, report section and test.
+
+## What was read
+
+| Project | Pages read | Not read |
+|---|---|---|
+| PlasEval | [GitHub README](https://github.com/cchauve/PlasEval) | The paper (the publisher page redirected to a login), so its simulations and analyses are unverified |
+| PlasmidToolBenchmarking | [GitHub README](https://github.com/C-Connor/PlasmidToolBenchmarking), its file list, and the [bioRxiv preprint](https://www.biorxiv.org/content/10.1101/2025.07.24.666686v1) (first 58% of the full text verbatim) | The rest of the preprint |
+| Plassembler simulated-read benchmark | [GitHub README](https://github.com/gbouras13/plassembler) and [benchmarking_results_sim.md](https://github.com/gbouras13/plassembler/blob/main/docs/benchmarking_results_sim.md) | The real-data page, the simulation pipeline and the Zenodo record |
+| "Circling in on plasmids" (a study described to PlasBench as from the Broad Institute) | Not located | Everything: no repository or paper with that title could be found, so nothing is credited to it. The Melbourne and Monash preprint above is a different study |
+
+## What each project documents
+
+| Capability | PlasEval | PlasmidToolBenchmarking (Connor et al., Melbourne and Monash) | Plassembler benchmark |
+|---|---|---|---|
+| What it is for | Compares plasmid bins: "from the draft assembly of a single isolate bacterial pathogen, groups of contigs" | "benchmarking several plasmid detection tools"; six tools on 568 *K. pneumoniae* complex isolates | Plassembler (with Flye and Raven) against Unicycler |
+| Splits, joins, extra, missing | Yes: dissimilarity terms "Extra", "Missing", "Split", "Join", length-weighted | Not stated; true and false positives and negatives from BLAST | Counts of "Missed Plasmids" and "Incomplete/Fragmented Plasmids" |
+| Repeats and copy number | "a branch-and-bound algorithm computes the pairing between repeats contigs"; "The comparison mode can account for multiple copies of a contig" | Not stated | Not stated |
+| Resource use | Records "the time taken to execute the method" and a recursion cap; no benchmark numbers | "Compute time and RAM usage for each tool was recorded ... through the Nextflow trace file" (preprint) | Wall-clock time and maximum memory at 1, 8 and 16 threads |
+| Stratification by plasmid features | Not stated (only a contig-length filter) | Plasmid length against performance (preprint); the pipeline also reports dead ends, coverage, k-mer sharing | Not stated |
+| Simulation | Not stated | Not stated | "read sets simulated from 20 assemblies"; depth, copy number and repeats "not stated" |
+| Truth | A ground-truth bin table | Complete hybrid assemblies | QUAST against ground truth |
+
+## Where PlasBench stands, from [CAPABILITIES.md](CAPABILITIES.md)
+
+- **Implemented and tested:** PlasEval-style decomposition, per-plasmid outcome (perfect, fragmented, merged, partial, missed), repeat-resolved bounds, stratified recovery and a multivariable drivers model, runtime and memory and CPU and scaling per tool, depth and read-quality ladders, simulated reads from a real reference, and calibration of the statistics by simulation. A check against the original PlasEval program is built in.
+- **Partly:** per-run CPU, disk and I/O detail and the host machine; the score, reliability and speed trade-off (no memory or CPU axis, no interval); a fragmentation view for tools that write sequences instead of bins.
+- **Not yet built:** accuracy per unit of compute with an interval; strata by contig length, insertion-sequence count and chromosome similarity; stress simulation of plasmid biology (copy number, number of plasmids, similarity, inserted repeats, contamination) with failure thresholds; one view of which tool suits which plasmids and conditions.
