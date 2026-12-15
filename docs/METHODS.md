@@ -795,6 +795,15 @@ clusters, and the held-out isolates cover at least 3 organisms. Otherwise the ro
 organism; a metric may sit beside a tool only when it is `validated` for both of the first two. Many metrics are tried, so a single `validated` row is
 a lead to repeat on a new study, not proof. The provenance file also carries `cohort_status` (`no_scores`, `too_few_clusters`, `no_evidence`, `evaluated`), so an empty table is never read as a pass. On `results_real_cohort1` (10 isolates, 4 bioprojects in its power table, and no per-isolate bins or graphs kept) the answer is `too_few_clusters`: each half needs 10 clusters, so 20 are needed.
 
+## Accuracy per unit of compute (descriptive)
+
+`python/cost_accuracy.py` puts accuracy and cost in one table per analysis track, task and tool (`benchmark.cost_accuracy.tsv`). The endpoint is the leaderboard's own ranking metric;
+a failed run scores 0 and its compute still counts; a completed run with no score is left out. Compute is runtime x threads (from `tool_run_resources.tsv`) in thread-hours.
+`endpoint_per_thread_hour` is the sum of the endpoint over the sum of the compute, with a 95% percentile interval that resamples whole studies (at least 5 independent clusters).
+`dominated_by` lists the tools that are at least as accurate, no more costly and no larger in median peak memory, and strictly better on one. It is a description, not a
+recommendation, and no scorer, ranking or recommender reads it. `results/run_hosts.tsv` records the machine (CPU model, cores, memory, OS; the host name is only hashed), and the table
+says how many hosts were seen, because runtimes from different machines are not comparable.
+
 ## Aggregation and uncertainty
 
 **Reads-only isolates are outside every scored statistic.** An isolate with no

@@ -23,6 +23,11 @@ New read-only `status`. `setup` no longer recreates an environment that exists: 
 - New guide `docs/LONG_READS_AND_WEB_TOOLS.md` (staging long reads, the independence decision, importing a web tool's results, and the rule to run it on PlasBench's own `contigs.fasta`, never the reference). The import warning is also in the manifest template, the window's *Add your own tool* help and `docs/ADDING_TOOLS.md`; the "files not used" notices name the new flag.
 - `docs/ROADMAP_NEXT_VERSION.md`: the handover plan for the next version (independent truth, a ranked long-read track, import provenance and held-out ranking, a cross-track study).
 
+### Added -- accuracy per thread-hour and a record of the machine
+
+- `python/cost_accuracy.py` writes `benchmark.cost_accuracy.tsv`: the ranking metric per thread-hour with a study-clustered interval, median peak memory, and which tools another tool matches on accuracy, compute and memory. Failed runs score 0 and keep their compute. Descriptive; read by no scorer, ranking or recommender.
+- `python/record_host.py` (run by stage 4) writes `results/run_hosts.tsv` (CPU model, cores, memory, OS; the host name is only hashed).
+
 ### Added -- a capability matrix and sourced comparison, so the public pages say what PlasBench measures
 
 - `docs/CAPABILITIES.md` (generated from `config/capabilities.tsv`, checked by `test/test_capabilities.py`): one row per capability with the question it answers, command, output file, report section, defining document and test; capabilities that are not built are listed as `not_yet`.

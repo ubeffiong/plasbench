@@ -257,6 +257,12 @@ job_hidden_reference_validation() {
         --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "hidden-reference validation was not written; the other results are unaffected"
 }
+job_cost_accuracy() {
+    # Accuracy per thread-hour with a study-clustered interval, and which tools another tool matches on accuracy, compute and memory. Descriptive; read by nothing.
+    python3 "$HERE/../python/cost_accuracy.py" --scores "$SCORES" --leaderboard "$RESULTS_DIR/benchmark.leaderboard.tsv" --tool-status "$SCORED_STATUS" \
+        --sample-sheet "$SAMPLE_SHEET" --threads "${THREADS:-1}" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "cost per accuracy was not written; the other results are unaffected"
+}
 job_truth_depth_anomalies() {
     python3 "$HERE/../python/merge_tables.py" --results-dir "$DATA_DIR" --suffix "truth_depth_anomaly_summary.tsv" \
         --out "$RESULTS_DIR/benchmark.truth_depth_anomalies.tsv" || warn "could not merge truth depth-anomaly tables"
@@ -358,6 +364,7 @@ advisory_job job_dataset_features
 advisory_job job_evidence_coverage
 advisory_job job_reference_free_evidence
 advisory_job job_hidden_reference_validation
+advisory_job job_cost_accuracy
 advisory_job job_database_provenance
 advisory_job job_truth_depth_anomalies
 [[ "${RUN_BIN_AGREEMENT:-1}" == "1" ]] && advisory_job job_bin_agreement

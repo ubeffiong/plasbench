@@ -111,6 +111,7 @@ pb_run python3 test_reads_only_wall.py
 pb_run python3 test_evidence_coverage.py
 pb_run python3 test_reference_free_evidence.py
 pb_run python3 test_capabilities.py
+pb_run python3 test_cost_accuracy.py
 pb_run python3 test_hidden_reference_validation.py
 pb_run python3 test_tool_evidence_use.py
 pb_run python3 test_report_reads_only.py
