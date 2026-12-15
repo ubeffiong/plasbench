@@ -38,7 +38,9 @@ def main():
         put(data / "s1" / "annotation_provenance.json", json.dumps({"callers": {"isescan": {"status": "ok"}}}))
         put(data / "s1" / "truth_repeat_content.tsv", "sample\tsequence_id\tmolecule_type\tlength\tn_kmers\tinternal_repeat_fraction\tchromosome_shared_fraction\tshared_with_other_plasmids_fraction\trepeat_rich\tstatus\n"
             "s1\tpA\tPLASMID\t60000\t1\t0\t0.20\t0\tno\tok\ns1\tpB\tPLASMID\t8000\t1\t0\t0.005\t0\tno\tok\ns1\tpC\tPLASMID\t5000\t1\t0\t\t0\tno\tno_chromosome\n")
-        put(data / "s1" / "assembly_stats.tsv", "sample_id\tassembly_size_bp\tcontig_count\tn50\tgc_percent\tplasmid_count\ns1\t400000\t30\t45000\t50\t3\n")
+        # assembly_stats.tsv is the REFERENCE's (a chromosome-sized N50): it must be ignored. The isolate's own assembly is contigs.fasta, N50 45 kb (45 + 45 + 10 kb).
+        put(data / "s1" / "assembly_stats.tsv", "sample_id\tassembly_size_bp\tcontig_count\tn50\tgc_percent\tplasmid_count\ns1\t5200000\t4\t4800000\t50\t3\n")
+        put(data / "s1" / "contigs.fasta", ">c1\n" + "A" * 45000 + "\n>c2\n" + "C" * 45000 + "\n>c3\n" + "G" * 10000 + "\n")
         # a second isolate where no IS caller ran: absence of insertion sequences was never measured
         put(data / "s2" / "truth_features.tsv", "sequence_id\tstart\tend\tfeature_type\tlabel\tsource\tversion\npX\t1\t2\treplicon\tColE1\tx\t1\n")
         put(data / "s2" / "annotation_provenance.json", json.dumps({"callers": {"isescan": {"status": "not_evaluated"}}}))
@@ -51,7 +53,7 @@ def main():
         check("an ARG within 1 kb of an IS is `arg_near_is`; an ARG on a plasmid with no IS is `arg_not_near_is`", ("arg_context", "arg_near_is") in got and ("arg_context", "arg_not_near_is") in got)
         check("a plasmid sharing 20 percent with the chromosome is in `>=10%`; 0.5 percent in `<1%`", ("chromosome_shared", ">=10%") in got and ("chromosome_shared", "<1%") in got)
         check("a blank share is left out, never a band", sum(int(r["n_plasmids"]) for (k, _), r in got.items() if k == "chromosome_shared") == 2)
-        check("the isolate's own N50 (45 kb) gives the band for each of its plasmids", got[("assembly_n50", "20-100kb")]["n_plasmids"] == 3, got.get(("assembly_n50", "20-100kb")))
+        check("the isolate's OWN assembly N50 (45 kb, from contigs.fasta; not the reference's 4.8 Mb) gives the band for each of its plasmids", got[("assembly_n50", "20-100kb")]["n_plasmids"] == 3, got.get(("assembly_n50", "20-100kb")))
         check("without an IS caller (isolate s2) its plasmid is in no insertion-sequence stratum, so `none` is not claimed for it", got[("insertion_sequences", "none")]["n_plasmids"] == 2 and got[("insertion_sequences", "1-4")]["n_plasmids"] == 1, got[("insertion_sequences", "none")])
         check("a group of one is flagged underpowered when --min-plasmids is 5", all(r["underpowered"] == "true" for r in sr.stratify(str(results), str(data), 5)[0]))
         check("the existing size band is unchanged", ("size_band", "<10kb") in got and ("size_band", ">50kb") in got)

@@ -235,9 +235,9 @@ def layout_plan(ids):
 def _scan(section):
     """Counts from one pass over a section: data rows, empty-state rows, flag boxes, pills, failed runs, figures."""
     rows = empty = svgs = failed = 0
-    flags, notrun_boxes = [], 0
+    flags = []
     pills = []
-    stack, in_head, cells, colspan = [], 0, 0, False
+    in_head, cells, colspan = 0, 0, False
     i = 0
     while True:
         m = TOKEN.search(section, i)

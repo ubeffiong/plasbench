@@ -28,11 +28,10 @@ Advisory; changes no score and no rank. Standard library only.
 """
 
 import argparse
-import hashlib
 import os
 import statistics
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -102,6 +102,9 @@ def main():
     check("a point has an interval with 6 genomes", all(p["ci_low"] != "" for p in points) and points[0]["genomes"] == 6)
     check("no value below the level is `not_reached`", st.build({("t", "x"): {s: 0.9 for s in scores}}, manifest, 0.8)[-1]["status"] in ("not_reached",))
     check("no baseline is said, not guessed", {r["status"] for r in st.build({("t", "x"): {"s0_similarity_0.1": 0.5}}, manifest, 0.8) if r["row_type"] == "threshold"} == {"no_baseline"})
+    zero = st.build({("t", "x"): {s: 0.0 for s in scores}}, manifest, 0.8)
+    check("a baseline that scored exactly 0 is `baseline_zero` on points and thresholds alike, not `no_baseline`",
+          {r["status"] for r in zero if r["row_type"] == "threshold"} == {"baseline_zero"} and "no_baseline" not in {r["status"] for r in zero}, {r["status"] for r in zero})
 
     sheet_py = (ROOT / "python" / "headline_design.py").read_text(encoding="utf-8")
     check("the headline design refuses simulated isolates", 'sample in self.simulated' in sheet_py)

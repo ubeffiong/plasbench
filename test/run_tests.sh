@@ -115,6 +115,7 @@ pb_run python3 test_cost_accuracy.py
 pb_run python3 test_plasmid_diagnosis.py
 pb_run python3 test_strata_completion.py
 pb_run python3 test_simulate_stress.py
+pb_run python3 test_report_grade_rows.py
 pb_run python3 test_simulated_wall.py
 pb_run python3 test_report_which_tool.py
 pb_run python3 test_hidden_reference_validation.py
