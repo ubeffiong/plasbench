@@ -15,7 +15,7 @@ history is lost, only the numbering is cleaner. See
 
 ### Added -- hidden-reference validation of the reference-free evidence (P3)
 
-- `python/hidden_reference_validation.py` tests offline whether any reference-free metric tracks bin F1 across tools within an isolate, with cluster resampling and a pre-registered discovery / held-out split. A metric is `validated` only if both halves agree; the small cohorts so far give `too_few_clusters`. It is not run by the pipeline and nothing reads its output.
+- `python/hidden_reference_validation.py` tests offline whether any reference-free metric tracks bin F1 across tools within an isolate, with cluster resampling and a pre-registered discovery / held-out split. A metric is `validated` only if both halves agree; the small cohorts so far give `too_few_clusters`. Stage 6 runs it only with `HIDDEN_REFERENCE_VALIDATION=on` (default off); nothing reads its output.
 
 ### Added -- reads-only isolates in the HTML report; sourced "tool uses this evidence" declarations
 

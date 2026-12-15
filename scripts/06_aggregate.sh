@@ -250,6 +250,13 @@ job_reference_free_evidence() {
         --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "reference-free evidence was not written; the other results are unaffected"
 }
+job_hidden_reference_validation() {
+    # Does the reference-free evidence track accuracy? Hides the reference of scored isolates and compares (HIDDEN_REFERENCE_VALIDATION=on). Read by nothing.
+    [[ "${HIDDEN_REFERENCE_VALIDATION:-off}" == "on" ]] || return 0
+    python3 "$HERE/../python/hidden_reference_validation.py" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET" --results-dir "$RESULTS_DIR" \
+        --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "hidden-reference validation was not written; the other results are unaffected"
+}
 job_truth_depth_anomalies() {
     python3 "$HERE/../python/merge_tables.py" --results-dir "$DATA_DIR" --suffix "truth_depth_anomaly_summary.tsv" \
         --out "$RESULTS_DIR/benchmark.truth_depth_anomalies.tsv" || warn "could not merge truth depth-anomaly tables"
@@ -350,6 +357,7 @@ advisory_job job_repeat_content
 advisory_job job_dataset_features
 advisory_job job_evidence_coverage
 advisory_job job_reference_free_evidence
+advisory_job job_hidden_reference_validation
 advisory_job job_database_provenance
 advisory_job job_truth_depth_anomalies
 [[ "${RUN_BIN_AGREEMENT:-1}" == "1" ]] && advisory_job job_bin_agreement

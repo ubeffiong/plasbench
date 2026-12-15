@@ -32,6 +32,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import compare_published  # noqa: E402
 import reference_free_evidence as rfe  # noqa: E402
 import resampling  # noqa: E402
 from aggregate_results import sample_clusters  # noqa: E402
@@ -53,29 +54,9 @@ def held_out(cluster):
     return hashlib.sha256(cluster.encode("utf-8")).digest()[0] % 2 == 1
 
 
-def ranks(values):
-    order = sorted(range(len(values)), key=lambda i: values[i])
-    out = [0.0] * len(values)
-    i = 0
-    while i < len(order):
-        j = i
-        while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
-            j += 1
-        for k in range(i, j + 1):
-            out[order[k]] = (i + j) / 2 + 1
-        i = j + 1
-    return out
-
-
 def spearman(x, y):
-    """Spearman rank correlation, or None when it is undefined (fewer than MIN_TOOLS pairs, or one side constant)."""
-    if len(x) < MIN_TOOLS or len(x) != len(y) or len(set(x)) < 2 or len(set(y)) < 2:
-        return None
-    rx, ry = ranks(x), ranks(y)
-    mx, my = sum(rx) / len(rx), sum(ry) / len(ry)
-    sxy = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
-    sxx, syy = sum((a - mx) ** 2 for a in rx), sum((b - my) ** 2 for b in ry)
-    return sxy / math.sqrt(sxx * syy) if sxx > 0 and syy > 0 else None
+    """Spearman rank correlation across tools (the one in compare_published), or None when it is undefined: fewer than MIN_TOOLS pairs or a constant side."""
+    return compare_published.spearman(x, y) if len(x) >= MIN_TOOLS and len(x) == len(y) else None
 
 
 def read_outcomes(scores, outcome):
