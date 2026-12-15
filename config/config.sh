@@ -1040,6 +1040,7 @@ export REPORT_COMPOSITES="${REPORT_COMPOSITES:-0}"   # 1: the report also shows 
 export RECORD_DISK_USAGE="${RECORD_DISK_USAGE:-1}"   # 1: record the disk the results, data and temporary folders hold at the start and end of each stage (results/disk_usage.tsv); 0 skips it
 export RUN_COMPOSITE_VIEW="${RUN_COMPOSITE_VIEW:-0}"   # 1: also write the weighted five-dimension composite (benchmark.composite*.tsv). Off by default: its weights are a proposal, not a standard
 export RUN_EVIDENCE_ANALYSES="${RUN_EVIDENCE_ANALYSES:-1}"   # evidence status, safeguard ablation and contig-clustering views (descriptive; docs/RESEARCH_QUESTION.md)
+export REFERENCE_FREE_EVIDENCE_SCOPE="${REFERENCE_FREE_EVIDENCE_SCOPE:-reads_only}"   # reads_only: describe the predictions for isolates without a reference (benchmark.reference_free_evidence.tsv; descriptive, never a score); all: every isolate; off: skip
 export CONTIG_CLUSTERING_BOOTSTRAP="${CONTIG_CLUSTERING_BOOTSTRAP:-1000}"   # cluster-bootstrap iterations of the contig-clustering view (0 writes no intervals)
 export RUN_PLASEVAL_GATE="${RUN_PLASEVAL_GATE:-auto}"
 export PLASEVAL_SRC="${PLASEVAL_SRC:-}"

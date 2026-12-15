@@ -1350,6 +1350,35 @@ depth (read bases over its own assembly length).
 **It does not say a reconstruction is correct.** An isolate can be `within` and
 still be reconstructed badly. It changes no score, ranking or recommendation.
 
+### What can be observed about the predictions
+
+For reads-only isolates stage 6 also writes `benchmark.reference_free_evidence.tsv`
+(and a `.provenance.json`): one row per isolate, tool and metric, with the
+columns `sample, tool, analysis_track, category, metric, value, evidence_source,
+tool_uses_same_evidence, status`.
+
+| Category | Metrics | Read it as |
+|---|---|---|
+| agreement | `mean_pairwise_dissimilarity`, `eligible_tools` | how far a tool's bins are from the other tools' bins; only tools that group the isolate's own contigs can be compared |
+| depth_consistency | `bins_assessed`, `weighted_mean_depth_cv`, `max_depth_cv` | how much the read depth of a bin's contigs varies (SPAdes and Unicycler headers) |
+| graph_closure | `bins_assessed`, `bins_closed`, `open_ends` | bins whose contigs are linked at every end inside the bin, in `assembly_graph.gfa` |
+| content | `replicon_loci`, `relaxase_loci`, `amr_loci`, `rrna_loci` | what the annotation callers find on the predicted sequences; rRNA on a predicted plasmid points at chromosome |
+| structural | `validated_closure_items` | source-backed closure evidence you supplied |
+| isolate | assembly size, contigs, N50, GC, read depth | the isolate itself, with no tool |
+
+- **It is not a score.** Nothing is combined into a number, no ranking or
+  recommendation reads it, and it has not been validated against hidden
+  references: a tool with better-looking evidence is not thereby more accurate.
+- **Blank means not measured**, never zero; `status` says why (`not_evaluated`,
+  `no_graph`, `no_depth_headers`, `not_applicable_not_assembly_contigs`, ...).
+- **`tool_uses_same_evidence`** says whether the tool itself uses that evidence
+  (`yes`, `no`, `unknown`). For `yes` the evidence is circular: MOB-recon is
+  built on replicon and relaxase markers, so finding them on its bins proves
+  little. Agreement is always `yes`, because every tool bins the same assembly.
+- Annotation follows the existing caller switches. `REFERENCE_FREE_EVIDENCE_SCOPE`
+  is `reads_only` (default), `all` or `off`. A sheet made only of reads-only
+  isolates still writes the table.
+
 ## Operational Selection
 
 Stage 6 automatically retains the best already-generated candidate for every
