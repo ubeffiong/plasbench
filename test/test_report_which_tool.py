@@ -76,8 +76,10 @@ def main():
     src = (ROOT / "python" / "report_which_tool.py").read_text(encoding="utf-8")
     check("the module reads only report tables (no scorer, ranker or recommender is imported)", not re.search(r"^import (score_|aggregate_results|select_operational|decision)", src, re.M))
     stage6 = (ROOT / "scripts" / "06_aggregate.sh").read_text(encoding="utf-8")
-    for name in ("recovery_by_replicon", "plasmid_diagnosis", "cost_accuracy"):
-        check(f"the section reads benchmark.{name}.tsv, which stage 6 writes", f"benchmark.{name}.tsv" in stage6 and f'"{name}"' in src, name)
+    for name, writer in (("recovery_by_replicon", "stratify_recovery"), ("plasmid_diagnosis", "plasmid_diagnosis"), ("cost_accuracy", "cost_accuracy")):
+        text = (ROOT / "python" / f"{writer}.py").read_text(encoding="utf-8")
+        check(f"the section reads {name}, which {writer}.py writes and stage 6 runs",
+              f'"{name}"' in src and (f"benchmark.{name}.tsv" in stage6 or f".{name}.tsv" in text) and f"{writer}.py" in stage6, name)
     check("it does not read benchmark.stratified.tsv, a different table (organism-level decisions)", '"stratified"' not in src)
     builder = (ROOT / "python" / "build_html_report.py").read_text(encoding="utf-8")
     check("the report page includes the section", "report_which_tool" in builder)
