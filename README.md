@@ -4406,6 +4406,10 @@ new_isolate	NA	newreads
 
 `plasbench intake stage` writes such a row for you when it finds reads with no reference.
 
+Such a row can sit in a benchmark sheet: its tools run, but it is not scored and
+does not count towards the leaderboard, recommendations, cost figures or
+recommendation coverage.
+
 Better still, use the dedicated command, which runs only the method your own
 benchmark selected rather than every tool:
 

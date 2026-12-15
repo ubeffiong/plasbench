@@ -745,7 +745,31 @@ testing). Aim for at least five species, with no species above about 30% of isol
 short. These are advisory: a cohort scoped to one genus is legitimate if its
 conclusions are scoped the same way.
 
+## Evidence coverage of a reads-only isolate
+
+`python/evidence_coverage.py` compares an isolate without a reference with the
+scored isolates of the same analysis track, using only values knowable without a
+reference and measured the same way on both sides: organism and Gram group from
+the sheet; size, contig count, N50 and GC of the isolate's own stage 3 assembly;
+read depth as paired read bases over that assembly length (not over the
+reference, which `observed_depth.tsv` uses; only its `read_bases` column is
+read). Derived isolates (`parent_sample_id`) count once. The ranges are the
+observed minimum and maximum, a deliberately coarse envelope: they do not
+describe density inside the range, and the dimensions are judged one at a time,
+so a combination never seen together can still be `within`.
+
 ## Aggregation and uncertainty
+
+**Reads-only isolates are outside every scored statistic.** An isolate with no
+reference (`plasbench_common.reference_free_samples`: no accession, no
+self-built truth and no score row) says nothing about accuracy, so stage 6 reads
+a view of `tool_status.tsv` without its runs (`python/scored_tool_status.py`)
+for ranking, comparisons, recommendations and their coverage denominator,
+reliability and cost. Otherwise a completed run with no score would stop
+aggregation as an inconsistency, and failed runs would change a tool's failure
+rate. `test/test_reads_only_wall.py` checks that adding such rows to a cohort
+changes none of these results.
+
 Per-sample (sample, tool) rows are averaged per tool (mean and median F1, mean precision,
 mean recall) and ranked by mean F1 (`python/aggregate_results.py`), separately within
 each analysis track.
@@ -860,7 +884,7 @@ length-weighted binning F1 and CPRR.
 **Performance** (`python/performance_summary.py`, `benchmark.performance.tsv`). From `tool_status.tsv` and, when present, the
 CPU seconds stage 4 now records beside peak memory. Success rate is completed over attempted (a skipped run is not a failure);
 resource failures (exit code 124 or 137) are kept apart. Cost per recovered plasmid is thread-seconds over truth plasmids
-recovered. Scaling exponents are the log-log slope of runtime or memory on reference size, reported only with at least five
+recovered, over scored isolates only; runs on reads-only isolates are reported in separate columns. Scaling exponents are the log-log slope of runtime or memory on reference size, reported only with at least five
 distinct sizes spanning a 1.5-fold range.
 
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster

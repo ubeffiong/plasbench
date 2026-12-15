@@ -94,7 +94,14 @@ score_sample() {
     local TRUTH_PROTEINS="$SDIR/truth_proteins.tsv"
     local SCORE_SHARD="$SCORE_SHARDS/${SAMPLE}.tsv"
     local FAILURE_SHARD="$FAILURE_SHARDS/${SAMPLE}.tsv"
-    [[ -s "$REF" && -s "$TRUTH" ]] || { warn "missing reference/truth for $SAMPLE"; return 0; }
+    if [[ ! -s "$REF" || ! -s "$TRUTH" ]]; then
+        if [[ ! -s "$REF" ]] && reads_only_row "$SAMPLE"; then
+            log "$SAMPLE is reads-only (no reference provided): not scored"
+        else
+            warn "missing reference/truth for $SAMPLE"
+        fi
+        return 0
+    fi
     amr_truth_pickup "$SDIR" "$ASM"      # again here: the store or the setting may have changed since stage 2
     # One minimap2 index of the reference per sample, built with the scoring preset, instead
     # of re-indexing the FASTA in every call (up to four per tool). minimap2 reads indexing

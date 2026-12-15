@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 315 analysis modules, 23 registered tools and baselines (20 real tools), 267 registered
-outputs, 57 run switches, 618 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 317 analysis modules, 23 registered tools and baselines (20 real tools), 269 registered
+outputs, 57 run switches, 622 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-315 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+317 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -492,6 +492,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `database_containment.py` | is each truth plasmid already inside a tool's own |
 | `database_provenance.py` | Tool and database provenance (plan E2 and E3): which database version and source stand behind each tool, and how far the tool has been validated. |
 | `evaluate_warnings.py` | does each operational warning actually predict a failed |
+| `evidence_coverage.py` | does the benchmark's evidence cover a sample like this one? |
 | `flag_cohort_outliers.py` | Advisory-only statistical outlier flagging over a cohort's assembly stats. |
 | `flag_database_overlap.py` | flag sample x tool pairs where the truth genome |
 | `freeze_prereg.py` | freeze and verify the pre-registered scoring parameters. |
@@ -508,6 +509,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `ranking_stability.py` | does the leaderboard survive removing a study or a species? |
 | `resampling.py` | exact means, cluster bootstrap and sign-flip permutation tests. |
 | `scenario_tags.py` | Tag each isolate with a benchmark scenario and report tool performance per scenario. |
+| `scored_tool_status.py` | tool_status.tsv without the runs on reads-only isolates. |
 | `simulate_validation.py` | does PlasBench's cluster-aware statistics do what it claims? |
 | `stratify_recovery.py` | Stratify per-plasmid recovery by replicon, mobility (MOB), size and AMR carriage. |
 | `study_groups.py` | Shared source_study grouping for leave-one-study-out validation. |
@@ -744,7 +746,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-267 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+269 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -780,6 +782,8 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.dataset_features.tsv` | characterise_dataset.py | isolate-difficulty | shown | Dataset characteristics: One row per isolate; every column marked as knowable without a reference or not (Isolate difficulty tab). |
 | `benchmark.decision.md` | decision_summary.py | files | partly | Decision summary: The first page of the results, as Markdown. Listed in the Run files panel. |
 | `benchmark.decision.tsv` | decision_summary.py | files | partly | Decision summary, one row per tool: Listed in the Run files panel. |
+| `benchmark.evidence_coverage.tsv` | evidence_coverage.py | isolate-difficulty | partly | Evidence coverage of reads-only isolates: Within, partial or outside, per reads-only isolate and dimension; listed in the Artifact explorer. |
+| `benchmark.evidence_domain.tsv` | evidence_coverage.py | isolate-difficulty | partly | Scored isolates as the evidence-coverage reference: Truth-free features of each scored isolate; listed in the Artifact explorer. |
 | `benchmark.evidence_status.md` | evidence_status.py | files | partly | What the evidence supports, as Markdown: Readable summary. Listed in the Run files panel. |
 | `benchmark.evidence_status.tsv` | evidence_status.py | files | partly | What the evidence supports: One row per claim. Listed in the Run files panel. |
 | `benchmark.feature_preservation.tsv` | feature_preservation.py | feature-preservation | shown | Feature preservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |

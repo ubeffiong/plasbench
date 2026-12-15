@@ -54,6 +54,14 @@ run_event() {
 }
 
 # ---- one aggregated warning instead of one per isolate ----------------------------------------------------------------------------------
+# reads_only_row SAMPLE: no reference is expected for this row (blank or NA assembly_accession, and no truth built from its own reads). Such a row is
+# reconstructed and never scored; python/plasbench_common.reference_expected is the same rule.
+reads_only_row() {
+    local asm
+    asm="$(sample_column "$SAMPLE_SHEET" "$1" assembly_accession)"
+    [[ -z "$asm" || "$asm" == "NA" ]] && [[ "$(sample_column "$SAMPLE_SHEET" "$1" truth_source)" != "self_assembled_hybrid" ]]
+}
+
 # A stage that loops over a sheet of hundreds of rows used to print "missing reference for X" for each row that stage 1 had not fetched (a 134-isolate cohort with 3
 # downloaded gave 131 lines). note_missing KIND SAMPLE records the name (safe from parallel jobs: one short append); report_missing KIND "what" prints ONE warning with
 # the count and the first few names, and a run_event, then forgets them.

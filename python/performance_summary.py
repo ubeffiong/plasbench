@@ -40,7 +40,8 @@ RESOURCE_EXIT_CODES = {124, 137}
 FIELDS = ("tool", "n_runs", "n_completed", "n_failed", "n_resource_failures", "n_skipped", "success_rate",
           "median_runtime_seconds", "p90_runtime_seconds", "median_peak_memory_gb", "threads",
           "recovered_plasmids", "thread_seconds_per_recovered_plasmid", "cpu_utilisation",
-          "n_cpu_runs", "runtime_scaling_exponent", "memory_scaling_exponent", "n_scaling_points")
+          "n_cpu_runs", "runtime_scaling_exponent", "memory_scaling_exponent", "n_scaling_points",
+          "n_reference_free_runs", "reference_free_median_runtime_seconds")   # runs on reads-only isolates: in no other column
 
 
 def percentile(values, fraction):
@@ -165,6 +166,21 @@ def summarise(status_rows, score_rows, threads, logs_dir, data_dir, min_points, 
 from plasbench_common import fmt_cell as fmt  # noqa: E402
 
 
+def add_reference_free(rows, all_status, scored_status):
+    """Count the completed runs the scored view leaves out (reads-only isolates) and their median runtime, per tool."""
+    kept = {(r.get("sample"), r.get("tool")) for r in scored_status}
+    others = defaultdict(list)
+    for r in all_status:
+        if (r.get("sample"), r.get("tool")) not in kept and r.get("status") in ("completed", "reused"):
+            others[r.get("tool")].append(r)
+    for row in rows:
+        found = others.get(row["tool"], [])
+        row["n_reference_free_runs"] = len(found)
+        runtimes = [v for r in found if (v := number(r.get("runtime_seconds"))) is not None]
+        if runtimes:
+            row["reference_free_median_runtime_seconds"] = statistics.median(runtimes)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tool-status", required=True)
@@ -175,9 +191,12 @@ def main():
                     help="threads each run was given (default: $THREADS or 1)")
     ap.add_argument("--min-scaling-points", type=int, default=5)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--all-tool-status", help="the unfiltered tool_status.tsv: runs on reads-only isolates (absent from --tool-status) are reported in their own columns")
     args = ap.parse_args()
     rows = summarise(read_tsv(args.tool_status), read_tsv(args.scores), max(args.threads, 1), args.logs_dir,
                      args.data_dir, args.min_scaling_points, read_resources(args.tool_status))
+    if args.all_tool_status:
+        add_reference_free(rows, read_tsv(args.all_tool_status), read_tsv(args.tool_status))
     tmp_out = args.out + ".tmp"   # renamed over the table when complete (AU-049)
     with open(tmp_out, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")

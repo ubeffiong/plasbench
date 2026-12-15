@@ -17,9 +17,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plasbench_common import read_tsv_rows  # noqa: E402
+from plasbench_common import read_tsv_rows, reference_expected  # noqa: E402
 
-FIELDS = ["sample", "outcome", "stage", "reason"]
+FIELDS = ["sample", "outcome", "stage", "reason", "reference_status"]
 
 
 def table(path):
@@ -55,7 +55,7 @@ def judge(row, stages, tables):
         completed = {r.get("tool") for r in found if r.get("status") == "completed"}
         if not completed:
             return "dropped", "tools", "no tool completed on it: " + "; ".join(sorted({r.get("reason") or r.get("status") or "" for r in found}))[:300]
-    has_truth = (row.get("assembly_accession") or "").strip() not in ("", "NA") or (row.get("truth_source") or "").strip()
+    has_truth = reference_expected(row)
     if "5" in stages and has_truth and completed and tables["scores"] is not None:
         if sample not in tables["scores"] and sample not in (tables["failures"] or {}):
             return "dropped", "scoring", "a tool completed but there is neither a score nor a recorded scoring failure"
@@ -82,18 +82,30 @@ def unreached(sheet, results_dir, stage):
         return [i for i in ids if i not in found]
     completed = {r.get("sample") for r in table(os.path.join(results_dir, "tool_status.tsv")) or [] if r.get("status") == "completed"}
     failures = by_sample(table(os.path.join(results_dir, "score_failures.tsv")))
-    with_truth = {r["sample_id"].strip() for r in sheet_rows(sheet)
-                  if (r.get("assembly_accession") or "").strip() not in ("", "NA") or (r.get("truth_source") or "").strip()}
+    with_truth = {r["sample_id"].strip() for r in sheet_rows(sheet) if reference_expected(r)}
     return [i for i in ids if i in completed and i in with_truth and i not in found and i not in failures]
 
 
-def account(sheet, results_dir, stages):
+def reference_status(row, scored, data_dir=""):
+    """not_provided = reads-only by design; missing = expected but neither a score nor reference.fna/truth.tsv in the data folder; available otherwise."""
+    sample = row["sample_id"].strip()
+    if sample in scored:
+        return "available"
+    folder = os.path.join(data_dir, sample) if data_dir else ""
+    supplied = bool(folder) and any(os.path.isfile(os.path.join(folder, name)) for name in ("reference.fna", "truth.tsv"))
+    if not reference_expected(row):
+        return "available" if supplied else "not_provided"
+    return "missing" if folder and not supplied else "available"
+
+
+def account(sheet, results_dir, stages, data_dir=""):
     names = {"download": "download_status.tsv", "assembly": "assembly_status.tsv", "tools": "tool_status.tsv", "scores": "scores.tsv", "failures": "score_failures.tsv"}
     tables = {}
     for key, name in names.items():
         rows = table(os.path.join(results_dir, name))
         tables[key] = None if rows is None else by_sample(rows)
-    return [dict(zip(FIELDS, (row["sample_id"].strip(),) + judge(row, set(stages), tables))) for row in sheet_rows(sheet)]
+    scored = set(tables["scores"] or {})
+    return [dict(zip(FIELDS, (row["sample_id"].strip(),) + judge(row, set(stages), tables) + (reference_status(row, scored, data_dir),))) for row in sheet_rows(sheet)]
 
 
 def main(argv=None):
@@ -102,6 +114,7 @@ def main(argv=None):
     parser.add_argument("--results-dir", required=True)
     parser.add_argument("--stages", default="1 3 4 5", help="the stages this run ran, space separated")
     parser.add_argument("--unreached", metavar="STAGE", help="print only the number of isolates this stage left without an outcome")
+    parser.add_argument("--data-dir", default="", help="data folder, to tell a missing reference from one that was never expected")
     args = parser.parse_args(argv)
     if args.unreached:
         missing = unreached(args.sheet, args.results_dir, args.unreached)
@@ -112,7 +125,7 @@ def main(argv=None):
     if not {"1", "3", "4", "5"} & set(args.stages.split()):
         print(0)
         return 0
-    rows = account(args.sheet, args.results_dir, args.stages.split())
+    rows = account(args.sheet, args.results_dir, args.stages.split(), args.data_dir)
     path = os.path.join(args.results_dir, "isolate_accounting.tsv")
     with open(path + ".tmp", "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")

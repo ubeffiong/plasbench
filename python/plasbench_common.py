@@ -69,6 +69,23 @@ class watchdog:
         return False
 
 
+def reference_expected(row):
+    """True when this sample-sheet row is meant to be scored: it names an assembly accession, or its truth is built from its own long and short reads."""
+    accession = (row.get("assembly_accession") or "").strip()
+    return accession not in ("", "NA") or (row.get("truth_source") or "").strip() == "self_assembled_hybrid"
+
+
+def reference_free_samples(sheet_rows, scored=()):
+    """sample_ids that are reads-only: no reference is expected and no score row exists (a reference placed by hand makes a row scorable).
+    They are reconstructed, and must not enter any accuracy, reliability or cost statistic of the scored cohort."""
+    found = set()
+    for row in sheet_rows:
+        sample = (row.get("sample_id") or "").strip()
+        if sample and not sample.startswith("#") and sample not in scored and not reference_expected(row):
+            found.add(sample)
+    return found
+
+
 def number(value):
     """float(value), or None when it is missing or not numeric."""
     try:
