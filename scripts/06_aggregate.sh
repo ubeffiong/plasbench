@@ -272,6 +272,9 @@ job_candidate_multiplicity() {
         --out "$RESULTS_DIR/benchmark.candidate_multiplicity.tsv" || warn "could not merge candidate-multiplicity tables"
     python3 "$HERE/../python/merge_tables.py" --results-dir "$RESULTS_DIR" --suffix .multiplicity_candidates.tsv \
         --out "$RESULTS_DIR/benchmark.candidates.tsv" || warn "could not merge the per-candidate tables"
+    # One error profile per tool, comparable across binners and tools that write sequences (descriptive; read by no scorer, ranking or recommender).
+    python3 "$HERE/../python/plasmid_diagnosis.py" --multiplicity "$RESULTS_DIR/benchmark.candidate_multiplicity.tsv" --scores "$SCORES" \
+        --out-prefix "$RESULTS_DIR/benchmark" || warn "the plasmid diagnosis profile was not written; the other results are unaffected"
     python3 "$HERE/../python/merge_tables.py" --results-dir "$RESULTS_DIR" --suffix .multiplicity_intervals.tsv \
         --out "$RESULTS_DIR/benchmark.candidate_intervals.tsv" || warn "could not merge the candidate-interval tables"
 }

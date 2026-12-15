@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-28 implemented, 2 partly, 4 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+29 implemented, 1 partly, 4 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -16,7 +16,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Bin quality tiers (completeness and contamination)** | Would a laboratory trust this bin (high, medium, low tier)? | Implemented | `plasbench analysis bin-quality` | `benchmark.bin_quality.tsv` | `bin-quality` | [docs/METHODS.md](../docs/METHODS.md) | `test_bin_quality.py` |
 | **Check against the original PlasEval program** | Does PlasBench's reimplementation agree with PlasEval on this run's own bins? | Implemented | - | `plaseval_gate` | `bin-diagnostics` | [docs/PLASEVAL_REPLICATION.md](../docs/PLASEVAL_REPLICATION.md) | `test_plaseval_gate.py` |
 | **Replication of the PlasEval paper's 53 isolates** | Does PlasBench reproduce the published bins' scores? | Implemented | `plasbench analysis plaseval-replication` | - | - | [docs/PLASEVAL_REPLICATION.md](../docs/PLASEVAL_REPLICATION.md) | `test_plaseval_cohort.py` |
-| **Fragmentation, duplication and chimera view for sequence-output tools** | For tools that write sequences (not bins), was a plasmid fragmented into how many records, duplicated, or fused to chromosome? | Partly | - | `benchmark.candidate_multiplicity.tsv` | `learn-multiplicity` | [docs/METHODS.md](../docs/METHODS.md) | `test_candidate_multiplicity.py` |
+| **Error profile for tools that write sequences, comparable with binners** | For every tool, the share of truth plasmids that were whole, fragmented, duplicated, chimeric (fused to chromosome or another plasmid) or missed. | Implemented | - | `benchmark.plasmid_diagnosis.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_plasmid_diagnosis.py` |
 
 ## Repeat-aware scoring
 

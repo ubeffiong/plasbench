@@ -804,6 +804,14 @@ a failed run scores 0 and its compute still counts; a completed run with no scor
 recommendation, and no scorer, ranking or recommender reads it. `results/run_hosts.tsv` records the machine (CPU model, cores, memory, OS; the host name is only hashed), and the table
 says how many hosts were seen, because runtimes from different machines are not comparable.
 
+## Plasmid error profile across binners and sequence-writing tools (descriptive)
+
+Binners have per-plasmid outcomes and a dissimilarity; tools that write sequences have neither. `python/candidate_multiplicity.py` already accounts for every predicted record of every tool,
+so `python/plasmid_diagnosis.py` reads that table (`benchmark.candidate_multiplicity.tsv`) and writes `benchmark.plasmid_diagnosis.tsv`: per tool, the share of truth plasmids that were
+**whole** (one candidate covers at least 0.95 and nothing is chimeric), **fragmented**, **duplicated**, **chimeric** (a candidate joins it to chromosome or another plasmid, the sequence-level
+counterpart of a merged bin) or **missed** (combined coverage below 0.05). A plasmid can be several of these, so the shares do not sum to one; `whole_only` is whole and nothing else.
+Counts sit beside the shares. It never changes a score or a rank.
+
 ## Aggregation and uncertainty
 
 **Reads-only isolates are outside every scored statistic.** An isolate with no
