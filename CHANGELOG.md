@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- reads-only isolates in the HTML report; sourced "tool uses this evidence" declarations
+
+- New report section "Isolates without a reference" (quality view): per-isolate coverage state with reasons, agreement between tools, and the other reference-free evidence. It is labelled as not a score.
+- `config/tool_evidence_use.tsv` records, per tool and evidence kind, whether the tool's own method uses that evidence. `yes` and `no` need a quotation, link and date from the tool's documentation or paper; everything else is `unknown`, which is never read as independent.
+- Fixed: the earlier built-in tool-name lists did not match the registered tool names, so no tool was ever flagged as using the same evidence. The unsupported claim that MOB-recon's bins are circular for markers is now `unknown` until its method is read.
+
 ### Fixed -- isolates without a reference (reads-only)
 
 A row with a blank or `NA` `assembly_accession` (and no self-built truth) is reconstructed but never scored. Its runs no longer reach any scored analysis:

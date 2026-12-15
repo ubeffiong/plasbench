@@ -44,15 +44,15 @@ def build_run(t):
     # NODE_1 and NODE_2 form a cycle; NODE_3 has no links
     (data / "new" / "assembly_graph.gfa").write_text("".join(f"S\t{n}\t*\n" for n, _ in names.values())
                                                       + f"L\t{names[1][0]}\t+\t{names[2][0]}\t+\t0M\nL\t{names[2][0]}\t+\t{names[1][0]}\t+\t0M\n", encoding="utf-8")
-    write(results / "new" / "pred_mob_recon.bins.tsv", ["bin_id", "sequence_id"], [{"bin_id": "b1", "sequence_id": names[1][0]}, {"bin_id": "b1", "sequence_id": names[2][0]},
+    write(results / "new" / "pred_mlplasmids.bins.tsv", ["bin_id", "sequence_id"], [{"bin_id": "b1", "sequence_id": names[1][0]}, {"bin_id": "b1", "sequence_id": names[2][0]},
                                                                                    {"bin_id": "b2", "sequence_id": names[3][0]}])
-    write(results / "new" / "pred_gplas.bins.tsv", ["bin_id", "sequence_id"], [{"bin_id": "g1", "sequence_id": names[i][0]} for i in (1, 2, 3)])
-    for tool in ("mob_recon", "gplas", "platon"):
+    write(results / "new" / "pred_gplas2_mob.bins.tsv", ["bin_id", "sequence_id"], [{"bin_id": "g1", "sequence_id": names[i][0]} for i in (1, 2, 3)])
+    for tool in ("mlplasmids", "gplas2_mob", "platon"):
         (results / "new" / f"pred_{tool}.plasmid.fasta").write_text(">p\nACGTACGT\n", encoding="utf-8")
     write(t / "samples.tsv", ["sample_id", "assembly_accession", "sra_run", "organism", "gram_group"],
           [{"sample_id": "s0", "assembly_accession": "GCF_1", "sra_run": "R0"}, {"sample_id": "new", "assembly_accession": "NA", "sra_run": "R1"}])
-    write(t / "scores.tsv", ["sample", "tool", "analysis_track"], [{"sample": "s0", "tool": "mob_recon", "analysis_track": "short_read"}])
-    write(t / "tool_status.tsv", ["sample", "tool", "status"], [{"sample": s, "tool": tool, "status": "completed"} for s in ("s0", "new") for tool in ("mob_recon", "gplas", "platon")])
+    write(t / "scores.tsv", ["sample", "tool", "analysis_track"], [{"sample": "s0", "tool": "mlplasmids", "analysis_track": "short_read"}])
+    write(t / "tool_status.tsv", ["sample", "tool", "status"], [{"sample": s, "tool": tool, "status": "completed"} for s in ("s0", "new") for tool in ("mlplasmids", "gplas2_mob", "platon")])
     return data, results
 
 
@@ -74,33 +74,34 @@ def main():
         check("only the reads-only isolate is described by default", samples == ["new"] and {r["sample"] for r in rows} == {"new"}, samples)
         check("every row has the registered columns", all(set(r) == set(rfe.FIELDS) for r in rows))
 
-        a, b = get("new", "mob_recon", "agreement", "mean_pairwise_dissimilarity"), get("new", "gplas", "agreement", "mean_pairwise_dissimilarity")
+        a, b = get("new", "mlplasmids", "agreement", "mean_pairwise_dissimilarity"), get("new", "gplas2_mob", "agreement", "mean_pairwise_dissimilarity")
         check("two tools that bin the assembly are compared, symmetrically", a["status"] == "ok" and a["value"] == b["value"] and float(a["value"]) > 0, (a, b))
         check("agreement says it is not independent evidence", a["tool_uses_same_evidence"] == "yes")
         check("a tool without bins is not_applicable, with no number", get("new", "platon", "agreement", "mean_pairwise_dissimilarity")["status"] == rfe.NOT_APPLICABLE
               and get("new", "platon", "agreement", "mean_pairwise_dissimilarity")["value"] == "")
-        check("the number of tools compared is given", get("new", "mob_recon", "agreement", "eligible_tools")["value"] == "2")
+        check("the number of tools compared is given", get("new", "mlplasmids", "agreement", "eligible_tools")["value"] == "2")
 
         # b1 = depths 50 and 150 over equal lengths: mean 100, sd 50, CV 0.5 (b2 is one contig and is left out); gplas b = 50,150,100: sd 40.82
-        check("depth consistency of a bin is the length-weighted CV of its contigs", get("new", "mob_recon", "depth_consistency", "weighted_mean_depth_cv")["value"] == "0.5000"
-              and get("new", "mob_recon", "depth_consistency", "bins_assessed")["value"] == "1", get("new", "mob_recon", "depth_consistency", "weighted_mean_depth_cv"))
-        check("and the single-bin tool gets its own value", get("new", "gplas", "depth_consistency", "max_depth_cv")["value"] == "0.4082")
-        check("a tool that uses depth says so, one that does not says no", get("new", "gplas", "depth_consistency", "max_depth_cv")["tool_uses_same_evidence"] == "yes"
-              and get("new", "mob_recon", "depth_consistency", "max_depth_cv")["tool_uses_same_evidence"] == "no")
-        check("a tool of unknown use is not called independent", get("new", "platon", "depth_consistency", "max_depth_cv")["tool_uses_same_evidence"] in ("no", "unknown")
+        check("depth consistency of a bin is the length-weighted CV of its contigs", get("new", "mlplasmids", "depth_consistency", "weighted_mean_depth_cv")["value"] == "0.5000"
+              and get("new", "mlplasmids", "depth_consistency", "bins_assessed")["value"] == "1", get("new", "mlplasmids", "depth_consistency", "weighted_mean_depth_cv"))
+        check("and the single-bin tool gets its own value", get("new", "gplas2_mob", "depth_consistency", "max_depth_cv")["value"] == "0.4082")
+        check("a tool that uses depth says so, one that does not says no", get("new", "gplas2_mob", "depth_consistency", "max_depth_cv")["tool_uses_same_evidence"] == "yes"
+              and get("new", "mlplasmids", "depth_consistency", "max_depth_cv")["tool_uses_same_evidence"] == "no")
+        check("a tool whose source does not say is unknown, never independent", get("new", "platon", "depth_consistency", "max_depth_cv")["tool_uses_same_evidence"] == "unknown"
               and get("new", "platon", "depth_consistency", "max_depth_cv")["status"] == rfe.NOT_APPLICABLE)
 
         check("a cycle in the graph is a closed bin; a contig with no links has open ends",
-              get("new", "mob_recon", "graph_closure", "bins_assessed")["value"] == "2" and get("new", "mob_recon", "graph_closure", "bins_closed")["value"] == "1"
-              and get("new", "mob_recon", "graph_closure", "open_ends")["value"] == "2", [r for r in rows if r["category"] == "graph_closure" and r["tool"] == "mob_recon"])
-        check("the bin that holds the unlinked contig is open", get("new", "gplas", "graph_closure", "bins_closed")["value"] == "0" and get("new", "gplas", "graph_closure", "open_ends")["value"] == "2")
+              get("new", "mlplasmids", "graph_closure", "bins_assessed")["value"] == "2" and get("new", "mlplasmids", "graph_closure", "bins_closed")["value"] == "1"
+              and get("new", "mlplasmids", "graph_closure", "open_ends")["value"] == "2", [r for r in rows if r["category"] == "graph_closure" and r["tool"] == "mlplasmids"])
+        check("the bin that holds the unlinked contig is open", get("new", "gplas2_mob", "graph_closure", "bins_closed")["value"] == "0" and get("new", "gplas2_mob", "graph_closure", "open_ends")["value"] == "2")
 
-        check("loci are counted where a caller ran", get("new", "mob_recon", "content", "replicon_loci")["value"] == "2" and get("new", "mob_recon", "content", "relaxase_loci")["value"] == "1"
-              and get("new", "mob_recon", "content", "amr_loci")["value"] == "1")
-        rrna = get("new", "mob_recon", "content", "rrna_loci")
+        check("loci are counted where a caller ran", get("new", "mlplasmids", "content", "replicon_loci")["value"] == "2" and get("new", "mlplasmids", "content", "relaxase_loci")["value"] == "1"
+              and get("new", "mlplasmids", "content", "amr_loci")["value"] == "1")
+        rrna = get("new", "mlplasmids", "content", "rrna_loci")
         check("a caller that did not run leaves the value blank with its status, never zero", rrna["value"] == "" and rrna["status"] == "not_evaluated", rrna)
-        check("replicon evidence is declared circular for MOB-recon", get("new", "mob_recon", "content", "replicon_loci")["tool_uses_same_evidence"] == "yes"
-              and get("new", "mob_recon", "content", "amr_loci")["tool_uses_same_evidence"] == "unknown")
+        check("replicon evidence is circular for a tool that uses replicon markers, and not for one that is documented not to",
+              get("new", "platon", "content", "replicon_loci")["tool_uses_same_evidence"] == "yes" and get("new", "mlplasmids", "content", "replicon_loci")["tool_uses_same_evidence"] == "no"
+              and get("new", "platon", "content", "amr_loci")["tool_uses_same_evidence"] == "unknown", get("new", "platon", "content", "replicon_loci"))
         check("the isolate's own descriptors are listed without a tool", get("new", "", "isolate", "input_contig_count")["value"] == "3"
               and get("new", "", "isolate", "input_assembly_size_bp")["value"] == "3000" and get("new", "", "isolate", "read_depth_x")["status"] == "not_measured")
         check("no unmeasured value is zero", not [r for r in rows if r["status"] not in ("ok",) and r["value"] not in ("",)], [r for r in rows if r["status"] != "ok" and r["value"] != ""][:2])
@@ -110,7 +111,7 @@ def main():
         none, _ = rfe.build(str(t / "scores.tsv"), str(t / "tool_status.tsv"), str(t / "samples.tsv"), str(results), str(data), "off")
         check("scope off writes nothing", none == [])
 
-        validation = results / "new" / "pred_mob_recon.structural_evidence.validation.json"
+        validation = results / "new" / "pred_mlplasmids.structural_evidence.validation.json"
         validation.write_text(json.dumps({"status": "validated", "validated_closure_items": [{"evidence_source": "long_read"}]}), encoding="utf-8")
         rows2, _ = rfe.build(str(t / "scores.tsv"), str(t / "tool_status.tsv"), str(t / "samples.tsv"), str(results), str(data), "reads_only")
         item = next(r for r in rows2 if r["category"] == "structural")
