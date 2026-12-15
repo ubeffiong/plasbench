@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-26 implemented, 3 partly, 4 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+33 implemented, 1 partly, 2 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -16,7 +16,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Bin quality tiers (completeness and contamination)** | Would a laboratory trust this bin (high, medium, low tier)? | Implemented | `plasbench analysis bin-quality` | `benchmark.bin_quality.tsv` | `bin-quality` | [docs/METHODS.md](../docs/METHODS.md) | `test_bin_quality.py` |
 | **Check against the original PlasEval program** | Does PlasBench's reimplementation agree with PlasEval on this run's own bins? | Implemented | - | `plaseval_gate` | `bin-diagnostics` | [docs/PLASEVAL_REPLICATION.md](../docs/PLASEVAL_REPLICATION.md) | `test_plaseval_gate.py` |
 | **Replication of the PlasEval paper's 53 isolates** | Does PlasBench reproduce the published bins' scores? | Implemented | `plasbench analysis plaseval-replication` | - | - | [docs/PLASEVAL_REPLICATION.md](../docs/PLASEVAL_REPLICATION.md) | `test_plaseval_cohort.py` |
-| **Fragmentation, duplication and chimera view for sequence-output tools** | For tools that write sequences (not bins), was a plasmid fragmented into how many records, duplicated, or fused to chromosome? | Partly | - | `benchmark.candidate_multiplicity.tsv` | `learn-multiplicity` | [docs/METHODS.md](../docs/METHODS.md) | `test_candidate_multiplicity.py` |
+| **Error profile for tools that write sequences, comparable with binners** | For every tool, the share of truth plasmids that were whole, fragmented, duplicated, chimeric (fused to chromosome or another plasmid) or missed. | Implemented | - | `benchmark.plasmid_diagnosis.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_plasmid_diagnosis.py` |
 
 ## Repeat-aware scoring
 
@@ -34,7 +34,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Multivariable drivers of recovery** | With size, repeats, replicon family, resistance genes, species and depth together, what actually drives recovery (study-clustered intervals)? | Implemented | `plasbench analysis performance-drivers` | `benchmark.performance_drivers.tsv` | `learn-drivers` | [docs/METHODS.md](../docs/METHODS.md) | `test_performance_drivers.py` |
 | **Per-isolate difficulty features** | How intrinsically hard is this isolate, independent of any tool? | Implemented | - | `dataset_features` | `isolate-difficulty` | [docs/METHODS.md](../docs/METHODS.md) | `test_difficulty_features_stage.sh` |
 | **Performance by scenario tag** | How does each tool do in each recorded scenario (for example high repeat load or low depth)? | Implemented | `plasbench analysis scenario-tags` | `benchmark.scenario_performance.tsv` | `scenarios` | [docs/SCENARIOS.md](../docs/SCENARIOS.md) | `test_scenario_tags.py` |
-| **Strata by contig length, insertion-sequence count, chromosome similarity and AMR in repeats** | Does performance differ by contig length band, IS load, chromosome similarity or resistance genes inside repeats? | Not yet | - | - | - | - | - |
+| **Strata by insertion-sequence load, resistance genes next to an insertion sequence, share on the chromosome and assembly contiguity** | Does performance differ by IS load, by whether an ARG sits next to an IS, by how much of the plasmid is also on the chromosome, or by how contiguous the isolate's own assembly is? | Implemented | `plasbench analysis stratify-recovery` | `benchmark.stratified.tsv` | `stratified` | [docs/METHODS.md](../docs/METHODS.md) | `test_strata_completion.py` |
 
 ## Computational cost
 
@@ -44,8 +44,9 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Where the time of a run went** | Which stage, step or isolate took the time, and what to change? | Implemented | `plasbench profile-run` | `run_events.jsonl` | - | [docs/RESOURCES_AND_PARALLEL.md](../docs/RESOURCES_AND_PARALLEL.md) | `test_run_profile.py` |
 | **Resource-aware planning** | How many isolates fit in memory, and how many threads per tool? | Implemented | - | - | - | [docs/RESOURCE_ADAPTATION.md](../docs/RESOURCE_ADAPTATION.md) | `test_resource_adapt.py` |
 | **Score, failure rate and runtime trade-off (Pareto)** | Which tools are not beaten on score, reliability and speed together? | Partly | `plasbench analysis decision-summary` | `benchmark.decision.tsv` | `fig-decision` | [docs/OPERATIONAL_SELECTION.md](../docs/OPERATIONAL_SELECTION.md) | `test_decision_summary.py` |
-| **Per-run CPU seconds, temporary disk, input and output, and host** | Can runtimes from different machines be compared, and what does each run cost in CPU and disk? | Partly | - | - | - | [docs/RESOURCES_AND_PARALLEL.md](../docs/RESOURCES_AND_PARALLEL.md) | `test_performance_summary.py` |
-| **Accuracy per unit of compute, with an interval** | Which tool gives the most accuracy per thread-hour, with a study-clustered interval? | Not yet | - | - | - | - | - |
+| **Which machine ran the tools (CPU model, cores, memory, OS)** | Can runtimes from different machines be told apart? | Implemented | - | `run_hosts.tsv` | - | [docs/RESOURCES_AND_PARALLEL.md](../docs/RESOURCES_AND_PARALLEL.md) | `test_cost_accuracy.py` |
+| **Per-run temporary disk and bytes read and written** | What does each run cost in disk and I/O? | Not yet | - | - | - | - | - |
+| **Accuracy per unit of compute, with an interval** | Which tool gives the most accuracy per thread-hour (study-clustered interval), and which tools does another match on accuracy, compute and memory? | Implemented | - | `benchmark.cost_accuracy.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_cost_accuracy.py` |
 
 ## Reproducibility
 
@@ -60,7 +61,8 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Read-depth ladder** | At what sequencing depth does each tool begin to fail? | Implemented | - | `<prefix>.summary.tsv` | `fig-ladder` | [docs/SCENARIOS.md](../docs/SCENARIOS.md) | `test_depth_ladder.py` |
 | **Read-quality ladder** | How does shorter or lower-quality sequencing change each tool's result? | Implemented | - | `<prefix>.summary.tsv` | `fig-ladder` | [docs/SCENARIOS.md](../docs/SCENARIOS.md) | `test_read_quality_ladder.py` |
 | **Reads simulated from a real reference** | Control depth, error profile and seed on a real complete genome. | Implemented | - | - | - | [docs/COHORTS.md](../docs/COHORTS.md) | `test_simulate_reads.py` |
-| **Stress simulation of plasmid biology (copy number, plasmid count, similarity, inserted repeats, chromosomal contamination) with failure thresholds** | At which condition does a tool stop working? | Not yet | - | - | - | - | - |
+| **Simulated isolates are kept out of the primary headline** | Can a simulated isolate move a real-cohort result? | Implemented | - | - | - | [docs/COHORTS.md](../docs/COHORTS.md) | `test_simulated_wall.py` |
+| **Stress simulation of plasmid biology (copy number, plasmid count, similarity, inserted repeats, chromosomal contamination) with failure thresholds** | At which condition does a tool stop working? (simulated truth only) | Implemented | `plasbench analysis simulate-stress` | `benchmark.stress_thresholds.tsv` | - | [docs/COHORTS.md](../docs/COHORTS.md) | `test_simulate_stress.py` |
 
 ## Statistics
 
@@ -83,4 +85,10 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
 | **Reference-free evidence and its hidden-reference validation** | What can be observed about predictions when there is no reference, and does any of it track accuracy? | Implemented | - | `benchmark.reference_free_evidence.tsv` | `reads-only` | [docs/METHODS.md](../docs/METHODS.md) | `test_reference_free_evidence.py` |
+
+## Reader synthesis
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **One view of which tool suits which plasmids, how it fails and what it costs** | Which tool does well for which plasmids, at what cost, with what evidence? | Implemented | - | `benchmark.stratified.tsv` | `which-tool` | [docs/METHODS.md](../docs/METHODS.md) | `test_report_which_tool.py` |
 

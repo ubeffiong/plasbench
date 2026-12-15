@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""simulate_stress.py builds exactly the condition it says (and measures it), and stress_thresholds.py finds where a tool fails. Reads are not simulated here (no InSilicoSeq needed)."""
+import csv
+import random
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "python"))
+import simulate_stress as ss  # noqa: E402
+import stress_thresholds as st  # noqa: E402
+
+FAILURES = []
+
+
+def check(label, condition, detail=""):
+    print(f"  {'PASS' if condition else 'FAIL'} {label}" + (f" ({str(detail)[:300]})" if detail and not condition else ""))
+    if not condition:
+        FAILURES.append(label)
+
+
+def genome(seed=3):
+    rng = random.Random(seed)
+    seq = lambda n: "".join(rng.choice("ACGT") for _ in range(n))
+    return [("chr1", "chromosome", seq(20000)), ("pBig", "plasmid", seq(6000)), ("pSmall", "plasmid", seq(2000))]
+
+
+def main():
+    records = genome()
+    base = ss.build(records, "baseline", 0, 1)
+    check("baseline changes nothing", base["records"] == records and base["measured"] == 1.0 and base["chromosomes"] == ["chr1"] and base["plasmids"] == ["pBig", "pSmall"])
+    check("the same seed gives the same condition, another seed another", ss.build(records, "similarity", 0.05, 1)["records"] == ss.build(records, "similarity", 0.05, 1)["records"]
+          and ss.build(records, "similarity", 0.05, 1)["records"] != ss.build(records, "similarity", 0.05, 2)["records"])
+
+    c = ss.build(records, "copy_number", 4, 1)
+    check("copy_number changes only the depth table, by the factor asked", c["records"] == records and c["multipliers"] == {"pBig": 4.0, "pSmall": 4.0} and c["measured"] == 4.0)
+
+    c = ss.build(records, "similarity", 0.05, 1)
+    names = [r[0] for r in c["records"]]
+    copy = dict((r[0], r[2]) for r in c["records"])["pBig_copy"]
+    differ = sum(1 for a, b in zip(copy, dict((r[0], r[2]) for r in records)["pBig"]) if a != b)
+    check("similarity adds a second copy of the LARGEST plasmid and truth lists it as a plasmid", "pBig_copy" in names and "pBig_copy" in c["plasmids"] and len(copy) == 6000)
+    check("the realised divergence is measured, and is what was counted", abs(c["measured"] - differ / 6000) < 1e-12 and 0.03 < c["measured"] < 0.07, c["measured"])
+
+    c = ss.build(records, "inserted_repeats", 3, 1)
+    element_total = sum(len(r[2]) for r in c["records"]) - sum(len(r[2]) for r in records)
+    check("inserted_repeats puts 3 copies in each of the 3 replicons", element_total == 3 * 3 * ss.ELEMENT_BP and c["measured"] == 9.0, (element_total, c["measured"]))
+
+    c = ss.build(records, "contamination", 1500, 1)
+    big = dict((r[0], r[2]) for r in c["records"])["pBig"]
+    check("contamination copies a chromosome stretch into the largest plasmid", len(big) == 7500 and c["measured"] == 1500.0)
+    chrom = dict((r[0], r[2]) for r in c["records"])["chr1"]
+    check("the stretch really is chromosome sequence", any(big[i:i + 1500] in chrom for i in range(0, 6001, 1)) or any(chrom[j:j + 1500] in big for j in range(0, 18501, 500)))
+    check("and the chromosome is unchanged", chrom == records[0][2])
+
+    c = ss.build(records, "plasmid_count", 1, 1)
+    check("fewer plasmids keeps the largest", [r[0] for r in c["records"]] == ["chr1", "pBig"] and c["measured"] == 1.0)
+    donors = [("dX", "", "ACGT" * 500), ("dY", "", "TTGA" * 300)]
+    c = ss.build(records, "plasmid_count", 4, 1, donors=donors)
+    check("more plasmids come from the donors, named so", c["measured"] == 4.0 and any(r[0].startswith("donor1_") for r in c["records"]))
+    try:
+        ss.build(records, "plasmid_count", 6, 1, donors=donors)
+        check("too few donors is an error", False)
+    except ValueError:
+        check("too few donors is an error", True)
+    try:
+        ss.build(records, "nonsense", 1, 1)
+        check("an unknown knob is an error", False)
+    except ValueError:
+        check("an unknown knob is an error", True)
+
+    check("truth rows follow the records", ss.truth_rows(ss.build(records, "similarity", 0.01, 1))[0] == ("chr1", "CHROMOSOME", 20000))
+    check("a truth table overrides the longest-record rule", ss.classify(records, {"chr1": "PLASMID", "pBig": "CHROMOSOME", "pSmall": "PLASMID"}) == (["pBig"], ["chr1", "pSmall"]), ss.classify(records, {"chr1": "PLASMID", "pBig": "CHROMOSOME", "pSmall": "PLASMID"}))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        ss.write_fasta(tmp / "ref.fna", records)
+        for knob, values in (("similarity", "0.01,0.1"),):
+            code = ss.main(["--reference", str(tmp / "ref.fna"), "--base", "g1", "--organism", "Escherichia coli", "--out-dir", str(tmp / "out"), "--knob", knob, "--values", values,
+                            "--replicates", "2", "--seed", "1", "--no-reads"])
+        manifest = list(csv.DictReader(open(tmp / "out" / "stress_manifest.tsv", encoding="utf-8"), delimiter="\t"))
+        sheet = list(csv.DictReader(open(tmp / "out" / "stress_samples.tsv", encoding="utf-8"), delimiter="\t"))
+        check("baseline plus two values, two replicates each, make 6 isolates", code == 0 and len(manifest) == 6 and len(sheet) == 6, len(manifest))
+        check("every isolate is a simulated, local isolate of one study per genome", all(r["truth_source"] == "simulated" and r["assembly_accession"] == "LOCAL" and r["source_study"] == "stress:g1" for r in sheet))
+        check("each has a reference, a truth table and a record of what was done", all((tmp / "out" / r["sample_id"] / f).is_file() for r in sheet for f in ("reference.fna", "truth.tsv", "stress.json")))
+        check("the manifest says what was asked and what was measured", {m["requested"] for m in manifest} == {"", "0.01", "0.1"} and all(m["measured"] for m in manifest))
+        ss.main(["--reference", str(tmp / "ref.fna"), "--base", "g1", "--out-dir", str(tmp / "out"), "--knob", "similarity", "--values", "0.01,0.1", "--replicates", "2", "--seed", "1", "--no-reads"])
+        check("running again does not duplicate rows", len(list(csv.DictReader(open(tmp / "out" / "stress_manifest.tsv", encoding="utf-8"), delimiter="\t"))) == 6)
+
+    manifest, scores = [], {}
+    for g in range(6):
+        for knob, value, f1 in (("baseline", "", 0.9), ("similarity", "0.01", 0.88), ("similarity", "0.05", 0.80), ("similarity", "0.1", 0.45), ("copy_number", "4", 0.9), ("copy_number", "1", 0.85), ("copy_number", "0.25", 0.3)):
+            sample = f"s{g}_{knob}_{value}"
+            manifest.append({"sample": sample, "base": f"g{g}", "knob": knob, "requested": value})
+            scores[sample] = f1
+    rows = st.build({("short_read", "tool"): scores}, manifest, 0.8)
+    thresholds = {r["knob"]: r for r in rows if r["row_type"] == "threshold"}
+    check("similarity: the first value below 80 percent of the baseline is 0.1", thresholds["similarity"]["threshold"] == "0.1" and thresholds["similarity"]["status"] == "threshold", thresholds["similarity"])
+    check("copy_number is scanned from high to low: 0.25 is the first below the level", thresholds["copy_number"]["threshold"] == "0.25", thresholds["copy_number"])
+    points = [r for r in rows if r["row_type"] == "point" and r["knob"] == "similarity"]
+    check("a point has an interval with 6 genomes", all(p["ci_low"] != "" for p in points) and points[0]["genomes"] == 6)
+    check("no value below the level is `not_reached`", st.build({("t", "x"): {s: 0.9 for s in scores}}, manifest, 0.8)[-1]["status"] in ("not_reached",))
+    check("no baseline is said, not guessed", {r["status"] for r in st.build({("t", "x"): {"s0_similarity_0.1": 0.5}}, manifest, 0.8) if r["row_type"] == "threshold"} == {"no_baseline"})
+
+    sheet_py = (ROOT / "python" / "headline_design.py").read_text(encoding="utf-8")
+    check("the headline design refuses simulated isolates", 'sample in self.simulated' in sheet_py)
+
+
+main()
+if FAILURES:
+    print("STRESS SIMULATION TESTS FAILED: " + ", ".join(FAILURES))
+    sys.exit(1)
+print("ALL STRESS SIMULATION TESTS PASSED")

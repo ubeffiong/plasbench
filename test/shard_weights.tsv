@@ -627,6 +627,12 @@ test_reads_only_wall.py	15
 test_evidence_coverage.py	1
 test_reference_free_evidence.py	1
 test_capabilities.py	1
+test_cost_accuracy.py	1
+test_plasmid_diagnosis.py	1
+test_strata_completion.py	1
+test_simulate_stress.py	1
+test_simulated_wall.py	1
+test_report_which_tool.py	1
 test_hidden_reference_validation.py	1
 test_tool_evidence_use.py	1
 test_report_reads_only.py	1

@@ -13,6 +13,16 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- report section "Which tool, for what"
+
+- `python/report_which_tool.py` reads the stratified, error-profile, cost and (when run) stress tables together: performance by plasmid characteristic, how plasmids fail, accuracy per thread-hour, and where a tool breaks in a simulated condition. Every cell carries an evidence word and shape (measured, underpowered, simulated only, not assessed); there is no composite score, no best tool and no recommendation, and nothing reads the section. `test_report_which_tool.py`.
+
+### Added -- stress simulation of plasmid biology, and simulated isolates kept out of the headline
+
+- `python/simulate_stress.py` (`plasbench analysis simulate-stress`) builds isolates from one real reference with one condition changed (plasmid copy number, number of plasmids, similarity between plasmids, inserted repeats, chromosomal contamination) and records what was measured in the result; `python/stress_thresholds.py` (`stress-thresholds`) finds where each tool's endpoint falls below a share of the unchanged isolate, with a genome-resampled interval. Both are exploratory and read by no scorer.
+- Fixed: `headline_design.Design.eligible` did not exclude `truth_source=simulated` isolates from the primary headline (only the report badge marked them). They are now excluded (`test_simulated_wall.py`). No registered cohort has simulated rows, so no registered result changes.
+- `simulate_reads.py` can simulate each record at its own depth (`per_record`).
+
 ### Changed -- `docs/registration/opbi_run.sh` skips what is already in place
 
 New read-only `status`. `setup` no longer recreates an environment that exists: it skips one that matches its lock, builds only a missing one, and stops (changing nothing) on one that differs or on a `plasbench` imported from another folder (`OPBI_RECREATE`, `OPBI_REPOINT`). `databases` downloads only a missing database and stops on one that cannot be shown to be the registered file (`OPBI_ACCEPT_UNVERIFIED_DB`). No score, rank or run changes. Tested by `test/test_opbi_run_script.sh`.
@@ -22,6 +32,19 @@ New read-only `status`. `setup` no longer recreates an environment that exists: 
 - `plasbench init-local --long-reads FILE [--truth-independent-of-long-reads]` places the long reads as `long_reads.fastq.gz` and, when asked, writes the sheet column that lets long-read and hybrid tools score the isolate. Nothing else changes: no score or rank is affected, and without the flag behaviour is as before.
 - New guide `docs/LONG_READS_AND_WEB_TOOLS.md` (staging long reads, the independence decision, importing a web tool's results, and the rule to run it on PlasBench's own `contigs.fasta`, never the reference). The import warning is also in the manifest template, the window's *Add your own tool* help and `docs/ADDING_TOOLS.md`; the "files not used" notices name the new flag.
 - `docs/ROADMAP_NEXT_VERSION.md`: the handover plan for the next version (independent truth, a ranked long-read track, import provenance and held-out ranking, a cross-track study).
+
+### Added -- more strata for recovery
+
+- `stratify_recovery.py` adds `insertion_sequences`, `arg_context` (ARG within 1 kb of an insertion sequence), `chromosome_shared` and `assembly_n50`; each only where what it needs was measured. Existing strata and columns are unchanged.
+
+### Added -- one plasmid error profile across binners and sequence-writing tools
+
+- `python/plasmid_diagnosis.py` writes `benchmark.plasmid_diagnosis.tsv` from the candidate-multiplicity table: per tool, the share of truth plasmids that were whole, fragmented, duplicated, chimeric or missed, with counts. Descriptive; read by no scorer, ranking or recommender.
+
+### Added -- accuracy per thread-hour and a record of the machine
+
+- `python/cost_accuracy.py` writes `benchmark.cost_accuracy.tsv`: the ranking metric per thread-hour with a study-clustered interval, median peak memory, and which tools another tool matches on accuracy, compute and memory. Failed runs score 0 and keep their compute. Descriptive; read by no scorer, ranking or recommender.
+- `python/record_host.py` (run by stage 4) writes `results/run_hosts.tsv` (CPU model, cores, memory, OS; the host name is only hashed).
 
 ### Added -- a capability matrix and sourced comparison, so the public pages say what PlasBench measures
 

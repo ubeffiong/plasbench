@@ -95,11 +95,11 @@ def tool_version(path, *version_flags):
         return f"unknown ({exc})"
 
 
-def simulate_short_reads(iss_path, reference, records, depth, model, seed, threads, work_dir):
+def simulate_short_reads(iss_path, reference, records, depth, model, seed, threads, work_dir, per_record=None):
     coverage_file = work_dir / "coverage.tsv"
     with open(coverage_file, "w") as handle:
         for seq_id, _ in records:
-            handle.write(f"{seq_id}\t{depth:g}\n")
+            handle.write(f"{seq_id}\t{(per_record or {}).get(seq_id, depth):g}\n")
     prefix = work_dir / "iss_out"
     command = [iss_path, "generate", "--genomes", str(reference), "--coverage_file", str(coverage_file),
                "--model", model, "--output", str(prefix), "--compress", "--cpus", str(threads),

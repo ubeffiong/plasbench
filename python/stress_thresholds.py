@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""
+stress_thresholds.py -- at what condition does a tool stop working? (from a stress run made with simulate_stress.py)
+
+Reads the stress run's scores.tsv and stress_manifest.tsv. For every analysis track, tool and knob it gives the mean of the tool's ranking endpoint at each tested value (a
+failed run scores 0 when --tool-status is given), with a 95% percentile interval that resamples whole REFERENCE GENOMES (the replicates of one genome are not independent;
+at least 5 genomes, else blank), and the value relative to the baseline condition. The THRESHOLD of a (tool, knob) is the first tested value, going from the baseline toward
+the harder end, whose mean falls below --level of the baseline (default 0.8); `not_reached` when no tested value does, `no_baseline` when the baseline was not scored.
+
+Harder end: copy_number gets harder as it goes DOWN (a low-copy plasmid has little coverage); every other knob gets harder as it goes up.
+
+Everything here is about synthetic reads of a real genome whose biology was changed on purpose. It is not a real-data result and no scorer, ranking or recommender reads it.
+
+  stress_thresholds.py --scores results/scores.tsv --manifest stress/stress_manifest.tsv --out-prefix results/benchmark
+"""
+import argparse
+import os
+import sys
+from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import power_analysis  # noqa: E402
+import resampling  # noqa: E402
+from evidence_coverage import write_tsv  # noqa: E402
+from plasbench_common import number, read_tsv_rows  # noqa: E402
+
+FIELDS = ["row_type", "analysis_track", "tool", "knob", "value", "genomes", "isolates", "mean_endpoint", "ci_low", "ci_high", "baseline_mean", "relative_to_baseline", "level", "threshold", "status"]
+LOWER_IS_HARDER = {"copy_number"}
+
+
+def isolate_values(scores, leaderboard, tool_status, metric):
+    ranking = power_analysis.read_ranking_groups(leaderboard) if leaderboard and os.path.isfile(leaderboard) else None
+    values = power_analysis.read_scores(scores, metric, ranking)
+    out = defaultdict(dict)                       # (track, tool) -> {sample: endpoint}
+    for (track, _task, _used, tool), by_sample in values.items():
+        out[(track, tool)].update(by_sample)
+    for r in tool_status:
+        if r.get("status") == "failed":
+            for (track, tool), by_sample in list(out.items()):
+                if tool == r.get("tool"):
+                    by_sample.setdefault(r.get("sample"), 0.0)
+    return out
+
+
+def build(scores_by, manifest, level=0.8):
+    info = {r["sample"]: r for r in manifest if r.get("sample")}
+    rows = []
+    for (track, tool), by_sample in sorted(scores_by.items()):
+        per = defaultdict(lambda: defaultdict(list))        # knob -> value -> [(base, endpoint)]
+        baseline = []
+        for sample, endpoint in by_sample.items():
+            m = info.get(sample)
+            if not m:
+                continue
+            if m.get("knob") == "baseline":
+                baseline.append((m.get("base"), endpoint))
+            else:
+                per[m["knob"]][m.get("requested")].append((m.get("base"), endpoint))
+        base_mean = sum(e for _, e in baseline) / len(baseline) if baseline else None
+        for knob, by_value in sorted(per.items()):
+            points = []
+            for value, items in by_value.items():
+                v = number(value)
+                if v is None:
+                    continue
+                ends = [e for _, e in items]
+                bases = [b for b, _ in items]
+                mean = sum(ends) / len(ends)
+                low, high = resampling.bootstrap_ci(ends, groups=bases)
+                points.append((v, value, len(set(bases)), len(ends), mean, low, high))
+            points.sort(key=lambda p: p[0], reverse=knob in LOWER_IS_HARDER)
+            first_below = None
+            for v, value, genomes, n, mean, low, high in points:
+                relative = (mean / base_mean) if base_mean else None
+                below = relative is not None and relative < level
+                if below and first_below is None:
+                    first_below = value
+                rows.append({"row_type": "point", "analysis_track": track, "tool": tool, "knob": knob, "value": value, "genomes": genomes, "isolates": n, "mean_endpoint": f"{mean:.4f}",
+                             "ci_low": "" if low is None else f"{low:.4f}", "ci_high": "" if high is None else f"{high:.4f}", "baseline_mean": "" if base_mean is None else f"{base_mean:.4f}",
+                             "relative_to_baseline": "" if relative is None else f"{relative:.4f}", "level": level, "status": "below_level" if below else "ok" if relative is not None else "no_baseline"})
+            status = "no_baseline" if base_mean is None else "threshold" if first_below is not None else "not_reached"
+            rows.append({"row_type": "threshold", "analysis_track": track, "tool": tool, "knob": knob, "threshold": "" if first_below is None else first_below, "baseline_mean": "" if base_mean is None else f"{base_mean:.4f}",
+                         "level": level, "genomes": len({b for _, items in by_value.items() for b, _ in items}), "status": status})
+    return rows
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--scores", required=True)
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--out-prefix", required=True)
+    parser.add_argument("--leaderboard", default="")
+    parser.add_argument("--tool-status", default="")
+    parser.add_argument("--metric", default="f1")
+    parser.add_argument("--level", type=float, default=0.8, help="a value counts as failing when the mean endpoint is below this share of the baseline's")
+    args = parser.parse_args(argv)
+    status = read_tsv_rows(args.tool_status, comments=False, missing=list) if args.tool_status else []
+    rows = build(isolate_values(args.scores, args.leaderboard, status, args.metric), read_tsv_rows(args.manifest, comments=False, missing=list), args.level)
+    write_tsv(args.out_prefix + ".stress_thresholds.tsv", FIELDS, rows)
+    print(f"[stress_thresholds] {sum(1 for r in rows if r['row_type'] == 'threshold')} (tool, knob) threshold(s) -> {args.out_prefix}.stress_thresholds.tsv (synthetic reads; not a real-data result)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

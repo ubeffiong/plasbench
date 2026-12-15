@@ -1639,7 +1639,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-validation, split-leaderboard, stratify-recovery, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3643,9 +3643,11 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis run-quast-diagnostics`](#plasbench-analysis-run-quast-diagnostics) | Optional QUAST structural diagnostics |
 | [`plasbench analysis safeguard-ablation`](#plasbench-analysis-safeguard-ablation) | Whether each safeguard (failure accounting, reference filter, clustering, strict scoring) changes the ranking |
 | [`plasbench analysis scenario-tags`](#plasbench-analysis-scenario-tags) | Tag isolates by scenario and report performance per scenario |
+| [`plasbench analysis simulate-stress`](#plasbench-analysis-simulate-stress) | Build simulated isolates from one real complete reference with ONE biological condition changed (copy number, plasmid count, similarity, inserted repeats, chromosomal contamination); truth_source=simulated, never in the primary headline |
 | [`plasbench analysis simulate-validation`](#plasbench-analysis-simulate-validation) | Check by simulation that the intervals and tests are calibrated (smoke or full) |
 | [`plasbench analysis split-leaderboard`](#plasbench-analysis-split-leaderboard) | Write the leaderboard as a short core table and detail tables by column group (stage 6 does this automatically) |
 | [`plasbench analysis stratify-recovery`](#plasbench-analysis-stratify-recovery) | Per-plasmid recovery by replicon, MOB, size band and AMR carriage |
+| [`plasbench analysis stress-thresholds`](#plasbench-analysis-stress-thresholds) | Find, per tool and condition, the first value at which the endpoint falls below a share of the unchanged isolate (benchmark.stress_thresholds.tsv; simulated truth only, not real-world accuracy) |
 | [`plasbench analysis tool-complementarity`](#plasbench-analysis-tool-complementarity) | Which tools recover which plasmids, which only one tool recovers, and the upper bounds of combining tools (best tool, union, best tool per isolate) |
 | [`plasbench analysis truth-depth-anomalies`](#plasbench-analysis-truth-depth-anomalies) | Windows of unusual read depth on the truth reference |
 | [`plasbench analysis truth-exclusion-sensitivity`](#plasbench-analysis-truth-exclusion-sensitivity) | The headline F1 with and without the evidence-based truth exclusion |
@@ -3710,6 +3712,11 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis safeguard-ablation `](#plasbench-analysis-safeguard-ablation-) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
 | [`plasbench analysis safeguard-ablation independent`](#plasbench-analysis-safeguard-ablation-independent) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
 | [`plasbench analysis safeguard-ablation any`](#plasbench-analysis-safeguard-ablation-any) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
+| [`plasbench analysis simulate-stress copy_number`](#plasbench-analysis-simulate-stress-copy_number) | simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
+| [`plasbench analysis simulate-stress plasmid_count`](#plasbench-analysis-simulate-stress-plasmid_count) | simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
+| [`plasbench analysis simulate-stress similarity`](#plasbench-analysis-simulate-stress-similarity) | simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
+| [`plasbench analysis simulate-stress inserted_repeats`](#plasbench-analysis-simulate-stress-inserted_repeats) | simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
+| [`plasbench analysis simulate-stress contamination`](#plasbench-analysis-simulate-stress-contamination) | simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
 | [`plasbench analysis simulate-validation full`](#plasbench-analysis-simulate-validation-full) | simulate_validation.py -- does PlasBench's cluster-aware statistics do what it claims? |
 | [`plasbench analysis simulate-validation smoke`](#plasbench-analysis-simulate-validation-smoke) | simulate_validation.py -- does PlasBench's cluster-aware statistics do what it claims? |
 | [`plasbench analysis split-leaderboard leaderboard`](#plasbench-analysis-split-leaderboard-leaderboard) | leaderboard_split.py -- the leaderboard in pieces a person can read: one short core table, and detail tables written by column name. |
@@ -4731,6 +4738,33 @@ plasbench analysis scenario-tags --help
 
 - **Script:** `python/scenario_tags.py`
 
+## plasbench analysis simulate-stress
+
+Build simulated isolates from one real complete reference with ONE biological condition changed (copy number, plasmid count, similarity, inserted repeats, chromosomal contamination); truth_source=simulated, never in the primary headline
+
+```bash
+plasbench analysis simulate-stress --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--reference REFERENCE` | a real complete genome FASTA (chromosome and plasmids) |
+| `--truth TRUTH` | truth.tsv (sequence_id, molecule_type, length) for the reference; else the longest record is the chromosome |
+| `--base BASE` | short name of the reference; becomes part of every sample name |
+| `--organism ORGANISM` |  |
+| `--out-dir OUT_DIR` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--values VALUES` | comma-separated values of the knob |
+| `--replicates REPLICATES` |  |
+| `--seed SEED` |  |
+| `--short-depth SHORT_DEPTH` |  |
+| `--short-model SHORT_MODEL` |  |
+| `--threads THREADS` |  |
+| `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
+| `--no-reads` | write the derived references and tables only (no read simulation) |
+
+- **Script:** `python/simulate_stress.py`
+
 ## plasbench analysis simulate-validation
 
 Check by simulation that the intervals and tests are calibrated (smoke or full)
@@ -4783,6 +4817,26 @@ plasbench analysis stratify-recovery --help
 | `--truth-provenance TRUTH_PROVENANCE` | truth_provenance.py output; drops the CPRR identity criterion where it is invalid |
 
 - **Script:** `python/stratify_recovery.py`
+
+## plasbench analysis stress-thresholds
+
+Find, per tool and condition, the first value at which the endpoint falls below a share of the unchanged isolate (benchmark.stress_thresholds.tsv; simulated truth only, not real-world accuracy)
+
+```bash
+plasbench analysis stress-thresholds --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--manifest MANIFEST` |  |
+| `--out-prefix OUT_PREFIX` |  |
+| `--leaderboard LEADERBOARD` |  |
+| `--tool-status TOOL_STATUS` |  |
+| `--metric METRIC` |  |
+| `--level LEVEL` | a value counts as failing when the mean endpoint is below this share of the baseline's |
+
+- **Script:** `python/stress_thresholds.py`
 
 ## plasbench analysis tool-complementarity
 
@@ -6017,6 +6071,141 @@ plasbench analysis safeguard-ablation any --help
 | `--min-evaluation-clusters MIN_EVALUATION_CLUSTERS` | independent clusters needed before a hypothesis is judged (never below 5); default 20 |
 
 - **Script:** `python/safeguard_ablation.py any`
+
+## plasbench analysis simulate-stress copy_number
+
+simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working.
+
+```bash
+plasbench analysis simulate-stress copy_number --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--reference REFERENCE` | a real complete genome FASTA (chromosome and plasmids) |
+| `--truth TRUTH` | truth.tsv (sequence_id, molecule_type, length) for the reference; else the longest record is the chromosome |
+| `--base BASE` | short name of the reference; becomes part of every sample name |
+| `--organism ORGANISM` |  |
+| `--out-dir OUT_DIR` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--values VALUES` | comma-separated values of the knob |
+| `--replicates REPLICATES` |  |
+| `--seed SEED` |  |
+| `--short-depth SHORT_DEPTH` |  |
+| `--short-model SHORT_MODEL` |  |
+| `--threads THREADS` |  |
+| `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
+| `--no-reads` | write the derived references and tables only (no read simulation) |
+
+- **Script:** `python/simulate_stress.py copy_number`
+
+## plasbench analysis simulate-stress plasmid_count
+
+simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working.
+
+```bash
+plasbench analysis simulate-stress plasmid_count --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--reference REFERENCE` | a real complete genome FASTA (chromosome and plasmids) |
+| `--truth TRUTH` | truth.tsv (sequence_id, molecule_type, length) for the reference; else the longest record is the chromosome |
+| `--base BASE` | short name of the reference; becomes part of every sample name |
+| `--organism ORGANISM` |  |
+| `--out-dir OUT_DIR` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--values VALUES` | comma-separated values of the knob |
+| `--replicates REPLICATES` |  |
+| `--seed SEED` |  |
+| `--short-depth SHORT_DEPTH` |  |
+| `--short-model SHORT_MODEL` |  |
+| `--threads THREADS` |  |
+| `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
+| `--no-reads` | write the derived references and tables only (no read simulation) |
+
+- **Script:** `python/simulate_stress.py plasmid_count`
+
+## plasbench analysis simulate-stress similarity
+
+simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working.
+
+```bash
+plasbench analysis simulate-stress similarity --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--reference REFERENCE` | a real complete genome FASTA (chromosome and plasmids) |
+| `--truth TRUTH` | truth.tsv (sequence_id, molecule_type, length) for the reference; else the longest record is the chromosome |
+| `--base BASE` | short name of the reference; becomes part of every sample name |
+| `--organism ORGANISM` |  |
+| `--out-dir OUT_DIR` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--values VALUES` | comma-separated values of the knob |
+| `--replicates REPLICATES` |  |
+| `--seed SEED` |  |
+| `--short-depth SHORT_DEPTH` |  |
+| `--short-model SHORT_MODEL` |  |
+| `--threads THREADS` |  |
+| `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
+| `--no-reads` | write the derived references and tables only (no read simulation) |
+
+- **Script:** `python/simulate_stress.py similarity`
+
+## plasbench analysis simulate-stress inserted_repeats
+
+simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working.
+
+```bash
+plasbench analysis simulate-stress inserted_repeats --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--reference REFERENCE` | a real complete genome FASTA (chromosome and plasmids) |
+| `--truth TRUTH` | truth.tsv (sequence_id, molecule_type, length) for the reference; else the longest record is the chromosome |
+| `--base BASE` | short name of the reference; becomes part of every sample name |
+| `--organism ORGANISM` |  |
+| `--out-dir OUT_DIR` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--values VALUES` | comma-separated values of the knob |
+| `--replicates REPLICATES` |  |
+| `--seed SEED` |  |
+| `--short-depth SHORT_DEPTH` |  |
+| `--short-model SHORT_MODEL` |  |
+| `--threads THREADS` |  |
+| `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
+| `--no-reads` | write the derived references and tables only (no read simulation) |
+
+- **Script:** `python/simulate_stress.py inserted_repeats`
+
+## plasbench analysis simulate-stress contamination
+
+simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working.
+
+```bash
+plasbench analysis simulate-stress contamination --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--reference REFERENCE` | a real complete genome FASTA (chromosome and plasmids) |
+| `--truth TRUTH` | truth.tsv (sequence_id, molecule_type, length) for the reference; else the longest record is the chromosome |
+| `--base BASE` | short name of the reference; becomes part of every sample name |
+| `--organism ORGANISM` |  |
+| `--out-dir OUT_DIR` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--values VALUES` | comma-separated values of the knob |
+| `--replicates REPLICATES` |  |
+| `--seed SEED` |  |
+| `--short-depth SHORT_DEPTH` |  |
+| `--short-model SHORT_MODEL` |  |
+| `--threads THREADS` |  |
+| `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
+| `--no-reads` | write the derived references and tables only (no read simulation) |
+
+- **Script:** `python/simulate_stress.py contamination`
 
 ## plasbench analysis simulate-validation full
 

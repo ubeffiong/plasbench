@@ -795,6 +795,31 @@ clusters, and the held-out isolates cover at least 3 organisms. Otherwise the ro
 organism; a metric may sit beside a tool only when it is `validated` for both of the first two. Many metrics are tried, so a single `validated` row is
 a lead to repeat on a new study, not proof. The provenance file also carries `cohort_status` (`no_scores`, `too_few_clusters`, `no_evidence`, `evaluated`), so an empty table is never read as a pass. On `results_real_cohort1` (10 isolates, 4 bioprojects in its power table, and no per-isolate bins or graphs kept) the answer is `too_few_clusters`: each half needs 10 clusters, so 20 are needed.
 
+## Accuracy per unit of compute (descriptive)
+
+`python/cost_accuracy.py` puts accuracy and cost in one table per analysis track, task and tool (`benchmark.cost_accuracy.tsv`). The endpoint is the leaderboard's own ranking metric;
+a failed run scores 0 and its compute still counts; a completed run with no score is left out. Compute is runtime x threads (from `tool_run_resources.tsv`) in thread-hours.
+`endpoint_per_thread_hour` is the sum of the endpoint over the sum of the compute, with a 95% percentile interval that resamples whole studies (at least 5 independent clusters).
+`dominated_by` lists the tools that are at least as accurate, no more costly and no larger in median peak memory, and strictly better on one. It is a description, not a
+recommendation, and no scorer, ranking or recommender reads it. `results/run_hosts.tsv` records the machine (CPU model, cores, memory, OS; the host name is only hashed), and the table
+says how many hosts were seen, because runtimes from different machines are not comparable.
+
+## More strata for recovery (descriptive)
+
+`python/stratify_recovery.py` also stratifies each truth plasmid's recovery by: `insertion_sequences` (`none`, `1-4`, `5+` on the plasmid, only where an IS caller reported ok, so `none` was measured),
+`arg_context` (a plasmid with a resistance gene: `arg_near_is` when the gene lies within 1 kb of an insertion sequence, else `arg_not_near_is`), `chromosome_shared` (`<1%`, `1-10%`, `>=10%` of its
+k-mers also on a chromosome; a blank was not measured) and `assembly_n50` (`<20kb`, `20-100kb`, `>=100kb`: the contiguity of the isolate's own short-read assembly, applied to each of its plasmids).
+A stratum is given only where what it needs was measured; groups under `--min-plasmids` are flagged `underpowered`. Many strata are examined (the run prints how many), so no single stratum is a
+finding on its own.
+
+## Plasmid error profile across binners and sequence-writing tools (descriptive)
+
+Binners have per-plasmid outcomes and a dissimilarity; tools that write sequences have neither. `python/candidate_multiplicity.py` already accounts for every predicted record of every tool,
+so `python/plasmid_diagnosis.py` reads that table (`benchmark.candidate_multiplicity.tsv`) and writes `benchmark.plasmid_diagnosis.tsv`: per tool, the share of truth plasmids that were
+**whole** (one candidate covers at least 0.95 and nothing is chimeric), **fragmented**, **duplicated**, **chimeric** (a candidate joins it to chromosome or another plasmid, the sequence-level
+counterpart of a merged bin) or **missed** (combined coverage below 0.05). A plasmid can be several of these, so the shares do not sum to one; `whole_only` is whole and nothing else.
+Counts sit beside the shares. It never changes a score or a rank.
+
 ## Aggregation and uncertainty
 
 **Reads-only isolates are outside every scored statistic.** An isolate with no
@@ -1322,3 +1347,16 @@ published in [validation/simulated_truth.tsv](validation/simulated_truth.tsv) an
 
 Separate from all methods above: communities are scored on assembly contigs against per-contig truth. Metric definitions, thresholds, their sources and the
 statistical rules are in [METAGENOMIC_STANDARDS.md](METAGENOMIC_STANDARDS.md). These methods are not covered by the pre-registration of the isolate benchmark.
+
+## Which tool, for what (`report_which_tool.py`)
+
+A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:
+`benchmark.stratified.tsv` (completeness by plasmid size, replicon, insertion sequences, resistance genes, sequence shared with the chromosome, contiguity of the isolate's own assembly),
+`benchmark.plasmid_diagnosis.tsv` (whole, fragmented, duplicated, chimeric, missed), `benchmark.cost_accuracy.tsv` (endpoint per thread-hour with an interval) and, when a stress
+simulation was run, `benchmark.stress_thresholds.tsv`.
+
+Nothing is computed that those tables do not already say, and nothing is added up: there is no composite score, no "best tool" and no recommendation, and no ranking, comparison or
+recommender reads the section. Each cell carries an evidence word and a shape: **measured** (enough plasmids or genomes to read), **underpowered** (the stratum's own flag, shown and not
+hidden), **simulated only** (a controlled condition, not accuracy on real isolates) or **not assessed** (the table or cell was not written, so nothing is claimed). A blank value was not
+measured; it is not zero. Many strata are examined, so one stratum is a lead to check, not a finding.
+

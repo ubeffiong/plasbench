@@ -559,3 +559,34 @@ identifier
 those requires reading the actual cited paper (Wick et al., Houtak et al.,
 Mathers et al., or De Maio et al. -- see each row's `source_study`), not a
 guess from the identifier's shape.
+
+### Simulated isolates never enter the primary headline
+
+`headline_design.Design.eligible` returns False for every sample whose `truth_source` is `simulated`, so a simulated isolate cannot move the headline mean, its interval, the
+ranking or the leader, whatever its reference tier. (Before this was added only the report badge marked them; `test/test_simulated_wall.py` now holds the wall.) Simulated rows
+still appear in the scores table, the badge and any analysis that asks for them by name.
+
+### Stress simulation: change one biological condition at a time
+
+`python/simulate_stress.py` (`plasbench analysis simulate-stress`) builds simulated isolates from ONE real complete reference with a single condition changed, so a tool's failure can
+be tied to the condition and not to a different genome:
+
+| Knob | What changes in the derived reference |
+|---|---|
+| `copy_number` | each plasmid is simulated at VALUE times the chromosome depth (only the per-replicon depth table changes) |
+| `plasmid_count` | the isolate has VALUE plasmids: more come from `--donors` (plasmids of other real isolates), fewer keeps the largest |
+| `similarity` | a second copy of the largest plasmid, diverged by a substitution rate of VALUE |
+| `inserted_repeats` | VALUE copies of one 1.3 kb element (random, both strands) placed in every replicon, so a repeat is shared by all of them |
+| `contamination` | a VALUE bp stretch of the chromosome is copied into the largest plasmid |
+
+A `baseline` condition (nothing changed) is always built, because every threshold is relative to it. The manifest (`stress_manifest.tsv`) records what was asked and what was
+MEASURED in the derived reference (realised divergence, repeat copies found, bp added), so a condition that did not do what it says is visible. Each isolate gets a
+`truth_source=simulated` row in `stress_samples.tsv` (`source_study=stress:<base>`: all conditions of one genome are one cluster).
+
+`python/stress_thresholds.py` (`plasbench analysis stress-thresholds`) reads the scores of those isolates and writes `benchmark.stress_thresholds.tsv`: per tool and condition the mean
+endpoint with a bootstrap interval that resamples reference GENOMES (at least 5 are needed; fewer leaves the interval blank), its ratio to the unchanged isolate, and the first value
+(scanning from the baseline toward the harder end; lower is harder for `copy_number`) at which it falls below `--level` (default 0.8) of the baseline. The statuses are `ok`,
+`below_level`, `threshold`, `not_reached` (never fell below the level in the values tried) and `no_baseline`.
+
+These thresholds describe where a tool breaks in a CONTROLLED condition. They are not accuracy on real isolates, they are never pooled with a real cohort, and they are not part
+of the registered analysis.

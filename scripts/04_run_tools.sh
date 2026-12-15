@@ -33,6 +33,8 @@ stage_timing_begin 4
 [[ -n "$(read_samples "$SAMPLE_SHEET")" ]] || die "stage 4: the sample sheet $SAMPLE_SHEET lists no samples, so there is nothing to run (fill in the cohort, or run stages 1-3 first)"
 # GNU time for peak memory; PLASBENCH_TIME_BIN overrides the path (the tests point it at nothing to prove the blank-memory note, AU-033)
 TIME_BIN="${PLASBENCH_TIME_BIN:-/usr/bin/time}"; export TIME_BIN
+# Which machine ran the tools (CPU model, cores, memory, OS; the host name is only hashed): runtimes from different machines are not comparable.
+python3 "$HERE/../python/record_host.py" --out "$RESULTS_DIR/run_hosts.tsv" --stage 4 >/dev/null 2>&1 || true
 [[ -x "$TIME_BIN" ]] || warn "$TIME_BIN is not installed: peak memory and CPU time cannot be measured; peak_rss_kb stays blank and tool_run_resources.tsv says so for each run"
 # One notice naming every enabled tool that is not installed (they are recorded below as "skipped" with the reason, never silently dropped). `plasbench run` stops
 # before this stage when tools are missing (stage 0, scripts/00_setup.sh); this covers stage 4 started on its own.
