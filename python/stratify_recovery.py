@@ -32,6 +32,12 @@ Feature types
   replicon, mob   labels from truth_features.tsv
   size_band       `<10kb`, `10-50kb`, `>50kb`, from the plasmid length in the side file.
                   Always available; needs no annotation.
+  insertion_sequences  `none`, `1-4`, `5+` insertion sequences on the plasmid; only where an IS caller (isescan, isfinder) reported ok, so `none` was measured.
+  arg_context     for a plasmid with a resistance gene: `arg_near_is` when the gene lies within 1 kb of an insertion sequence, else `arg_not_near_is`
+                  (needs an IS caller ok). Repeat-flanked resistance genes are the ones short reads fragment.
+  chromosome_shared  `<1%`, `1-10%`, `>=10%` of the plasmid's k-mers also on a chromosome (truth_repeat_content.tsv; a blank was not measured).
+  assembly_n50    `<20kb`, `20-100kb`, `>=100kb`: the contiguity of the isolate's OWN short-read assembly (data/<sample>/assembly_stats.tsv), the
+                  contig length the tools worked with. An isolate-level band applied to each of its plasmids.
   amr             From the curated truth_amr.tsv when present (authoritative: a plasmid
                   absent from it carries no resistance gene). Otherwise `arg_carrying`
                   when an annotation caller found an AMR feature on the plasmid, and
@@ -66,6 +72,8 @@ from collections import defaultdict
 TYPES = ("replicon", "mob")
 from plasbench_common import size_band  # noqa: E402  (the registered size bands live in plasbench_common.SIZE_BAND_EDGES)
 AMR_CALLERS = ("amrfinder", "abricate_amr")
+IS_CALLERS = ("isescan", "isfinder")
+NEAR_IS_BP = 1000          # an ARG whose interval lies within this many bp of an insertion sequence is `arg_near_is`
 OUT_FIELDS = ("analysis_track", "tool", "feature_type", "label", "n_plasmids",
               "n_samples", "mean_completeness", "recovered_fraction", "underpowered",
               "median_completeness", "q1_completeness", "q3_completeness",
@@ -90,6 +98,95 @@ def amr_evaluated(sample_dir):
     except (OSError, ValueError):
         return False
     return any((callers.get(name) or {}).get("status") == "ok" for name in AMR_CALLERS)
+
+
+def caller_ok(sample_dir, names):
+    """True when one of the named annotation callers reported ok in annotation_provenance.json (so an absence of its features was measured)."""
+    try:
+        with open(os.path.join(sample_dir, "annotation_provenance.json"), encoding="utf-8") as handle:
+            callers = json.load(handle).get("callers", {})
+    except (OSError, ValueError):
+        return False
+    return any((callers.get(name) or {}).get("status") == "ok" for name in names)
+
+
+def read_feature_rows(path):
+    """Rows of truth_features.tsv with integer start and end; [] when there is none."""
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
+        return []
+    rows = []
+    with open(path, newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            try:
+                row["start"], row["end"] = int(row["start"]), int(row["end"])
+            except (KeyError, ValueError, TypeError):
+                continue
+            rows.append(row)
+    return rows
+
+
+def is_band(count):
+    return "none" if count == 0 else "1-4" if count < 5 else "5+"
+
+
+def chromosome_band(fraction):
+    return "<1%" if fraction < 0.01 else "1-10%" if fraction < 0.10 else ">=10%"
+
+
+def n50_band(n50):
+    return "<20kb" if n50 < 20_000 else "20-100kb" if n50 < 100_000 else ">=100kb"
+
+
+def read_chromosome_shared(path):
+    """sequence_id -> share of a plasmid's k-mers also on a chromosome (truth_repeat_content.tsv); blank values are left out (not measured)."""
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
+        return {}
+    out = {}
+    with open(path, newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            try:
+                if row.get("molecule_type") == "PLASMID" and row.get("chromosome_shared_fraction", "") != "":
+                    out[row["sequence_id"]] = float(row["chromosome_shared_fraction"])
+            except (KeyError, ValueError):
+                continue
+    return out
+
+
+def read_n50(path):
+    """N50 of the isolate's own assembly (data/<sample>/assembly_stats.tsv); None when not measured."""
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
+        return None
+    with open(path, newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            try:
+                return float(row["n50"])
+            except (KeyError, ValueError, TypeError):
+                return None
+    return None
+
+
+def extra_strata(sample_dir, sequence_id, cache):
+    """[(feature_type, label)] for one truth plasmid that need more than its length: insertion-sequence load, share on the chromosome, ARGs next to an IS, and the contiguity of
+    the isolate's own assembly. A stratum is only given when what it needs was measured (an absence is never assumed)."""
+    if sample_dir not in cache:
+        rows = read_feature_rows(os.path.join(sample_dir, "truth_features.tsv"))
+        cache[sample_dir] = {"rows": rows, "is_ok": caller_ok(sample_dir, IS_CALLERS) and bool(rows), "shared": read_chromosome_shared(os.path.join(sample_dir, "truth_repeat_content.tsv")),
+                             "n50": read_n50(os.path.join(sample_dir, "assembly_stats.tsv"))}
+    c = cache[sample_dir]
+    out = []
+    mine = [r for r in c["rows"] if r.get("sequence_id") == sequence_id]
+    if c["is_ok"]:
+        insertions = [r for r in mine if r.get("feature_type") == "insertion_sequence"]
+        out.append(("insertion_sequences", is_band(len(insertions))))
+        genes = [r for r in mine if r.get("feature_type") == "amr"]
+        if genes:
+            near = any(g["start"] - NEAR_IS_BP <= i["end"] and i["start"] - NEAR_IS_BP <= g["end"] for g in genes for i in insertions)
+            out.append(("arg_context", "arg_near_is" if near else "arg_not_near_is"))
+    if sequence_id in c["shared"]:
+        out.append(("chromosome_shared", chromosome_band(c["shared"][sequence_id])))
+    if c["n50"] is not None:
+        out.append(("assembly_n50", n50_band(c["n50"])))
+    return out
 
 
 def read_curated_amr(sample_dir):
@@ -144,7 +241,7 @@ def stratify(results_dir, data_dir, min_plasmids, identity_valid=None):
     # (track, tool, type, label) -> [(sample, completeness, recovered, cprr_correct or None)]
     groups = defaultdict(list)
     skipped_unannotated = 0
-    label_cache, amr_cache, curated_cache = {}, {}, {}
+    label_cache, amr_cache, curated_cache, extra_cache = {}, {}, {}, {}
     identity_valid = identity_valid or {}
     for path in sorted(glob.glob(os.path.join(results_dir, "*", "*.per_plasmid.tsv"))):
         tool_prefix = os.path.basename(path)[:-len(".per_plasmid.tsv")]
@@ -163,6 +260,8 @@ def stratify(results_dir, data_dir, min_plasmids, identity_valid=None):
                     groups[(track, tool, "size_band", size_band(int(row["length"])))].append(item)
                 except (KeyError, ValueError):
                     pass
+                for kind, label in extra_strata(os.path.join(data_dir, sample), row["sequence_id"], extra_cache):
+                    groups[(track, tool, kind, label)].append(item)
                 if sample not in label_cache:
                     sample_dir = os.path.join(data_dir, sample)
                     label_cache[sample] = read_labels(os.path.join(sample_dir, "truth_features.tsv"))
@@ -222,6 +321,8 @@ def main():
         writer = csv.DictWriter(handle, fieldnames=OUT_FIELDS, delimiter="\t")
         writer.writeheader()
         writer.writerows(rows)
+    strata = len({(r["feature_type"], r["label"]) for r in rows})
+    sys.stderr.write(f"[stratify_recovery] {strata} stratum label(s) examined; none is a finding on its own (compare, do not pick the best of many).\n")
     sys.stderr.write(f"[stratify_recovery] wrote {len(rows)} group row(s) to {args.out}; "
                      f"{skipped} plasmid row(s) not stratified by replicon/MOB/AMR "
                      "(sample has no truth_features.tsv)\n")

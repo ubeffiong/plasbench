@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-29 implemented, 1 partly, 4 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+30 implemented, 1 partly, 3 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -34,7 +34,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Multivariable drivers of recovery** | With size, repeats, replicon family, resistance genes, species and depth together, what actually drives recovery (study-clustered intervals)? | Implemented | `plasbench analysis performance-drivers` | `benchmark.performance_drivers.tsv` | `learn-drivers` | [docs/METHODS.md](../docs/METHODS.md) | `test_performance_drivers.py` |
 | **Per-isolate difficulty features** | How intrinsically hard is this isolate, independent of any tool? | Implemented | - | `dataset_features` | `isolate-difficulty` | [docs/METHODS.md](../docs/METHODS.md) | `test_difficulty_features_stage.sh` |
 | **Performance by scenario tag** | How does each tool do in each recorded scenario (for example high repeat load or low depth)? | Implemented | `plasbench analysis scenario-tags` | `benchmark.scenario_performance.tsv` | `scenarios` | [docs/SCENARIOS.md](../docs/SCENARIOS.md) | `test_scenario_tags.py` |
-| **Strata by contig length, insertion-sequence count, chromosome similarity and AMR in repeats** | Does performance differ by contig length band, IS load, chromosome similarity or resistance genes inside repeats? | Not yet | - | - | - | - | - |
+| **Strata by insertion-sequence load, resistance genes next to an insertion sequence, share on the chromosome and assembly contiguity** | Does performance differ by IS load, by whether an ARG sits next to an IS, by how much of the plasmid is also on the chromosome, or by how contiguous the isolate's own assembly is? | Implemented | `plasbench analysis stratify-recovery` | `benchmark.stratified.tsv` | `stratified` | [docs/METHODS.md](../docs/METHODS.md) | `test_strata_completion.py` |
 
 ## Computational cost
 

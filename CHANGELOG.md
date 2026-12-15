@@ -23,6 +23,10 @@ New read-only `status`. `setup` no longer recreates an environment that exists: 
 - New guide `docs/LONG_READS_AND_WEB_TOOLS.md` (staging long reads, the independence decision, importing a web tool's results, and the rule to run it on PlasBench's own `contigs.fasta`, never the reference). The import warning is also in the manifest template, the window's *Add your own tool* help and `docs/ADDING_TOOLS.md`; the "files not used" notices name the new flag.
 - `docs/ROADMAP_NEXT_VERSION.md`: the handover plan for the next version (independent truth, a ranked long-read track, import provenance and held-out ranking, a cross-track study).
 
+### Added -- more strata for recovery
+
+- `stratify_recovery.py` adds `insertion_sequences`, `arg_context` (ARG within 1 kb of an insertion sequence), `chromosome_shared` and `assembly_n50`; each only where what it needs was measured. Existing strata and columns are unchanged.
+
 ### Added -- one plasmid error profile across binners and sequence-writing tools
 
 - `python/plasmid_diagnosis.py` writes `benchmark.plasmid_diagnosis.tsv` from the candidate-multiplicity table: per tool, the share of truth plasmids that were whole, fragmented, duplicated, chimeric or missed, with counts. Descriptive; read by no scorer, ranking or recommender.

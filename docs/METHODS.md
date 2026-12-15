@@ -804,6 +804,14 @@ a failed run scores 0 and its compute still counts; a completed run with no scor
 recommendation, and no scorer, ranking or recommender reads it. `results/run_hosts.tsv` records the machine (CPU model, cores, memory, OS; the host name is only hashed), and the table
 says how many hosts were seen, because runtimes from different machines are not comparable.
 
+## More strata for recovery (descriptive)
+
+`python/stratify_recovery.py` also stratifies each truth plasmid's recovery by: `insertion_sequences` (`none`, `1-4`, `5+` on the plasmid, only where an IS caller reported ok, so `none` was measured),
+`arg_context` (a plasmid with a resistance gene: `arg_near_is` when the gene lies within 1 kb of an insertion sequence, else `arg_not_near_is`), `chromosome_shared` (`<1%`, `1-10%`, `>=10%` of its
+k-mers also on a chromosome; a blank was not measured) and `assembly_n50` (`<20kb`, `20-100kb`, `>=100kb`: the contiguity of the isolate's own short-read assembly, applied to each of its plasmids).
+A stratum is given only where what it needs was measured; groups under `--min-plasmids` are flagged `underpowered`. Many strata are examined (the run prints how many), so no single stratum is a
+finding on its own.
+
 ## Plasmid error profile across binners and sequence-writing tools (descriptive)
 
 Binners have per-plasmid outcomes and a dissimilarity; tools that write sequences have neither. `python/candidate_multiplicity.py` already accounts for every predicted record of every tool,
