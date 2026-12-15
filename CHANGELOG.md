@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- stress simulation of plasmid biology, and simulated isolates kept out of the headline
+
+- `python/simulate_stress.py` (`plasbench analysis simulate-stress`) builds isolates from one real reference with one condition changed (plasmid copy number, number of plasmids, similarity between plasmids, inserted repeats, chromosomal contamination) and records what was measured in the result; `python/stress_thresholds.py` (`stress-thresholds`) finds where each tool's endpoint falls below a share of the unchanged isolate, with a genome-resampled interval. Both are exploratory and read by no scorer.
+- Fixed: `headline_design.Design.eligible` did not exclude `truth_source=simulated` isolates from the primary headline (only the report badge marked them). They are now excluded (`test_simulated_wall.py`). No registered cohort has simulated rows, so no registered result changes.
+- `simulate_reads.py` can simulate each record at its own depth (`per_record`).
+
 ### Changed -- `docs/registration/opbi_run.sh` skips what is already in place
 
 New read-only `status`. `setup` no longer recreates an environment that exists: it skips one that matches its lock, builds only a missing one, and stops (changing nothing) on one that differs or on a `plasbench` imported from another folder (`OPBI_RECREATE`, `OPBI_REPOINT`). `databases` downloads only a missing database and stops on one that cannot be shown to be the registered file (`OPBI_ACCEPT_UNVERIFIED_DB`). No score, rank or run changes. Tested by `test/test_opbi_run_script.sh`.

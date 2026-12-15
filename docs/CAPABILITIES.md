@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-30 implemented, 1 partly, 3 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+32 implemented, 1 partly, 2 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -61,7 +61,8 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Read-depth ladder** | At what sequencing depth does each tool begin to fail? | Implemented | - | `<prefix>.summary.tsv` | `fig-ladder` | [docs/SCENARIOS.md](../docs/SCENARIOS.md) | `test_depth_ladder.py` |
 | **Read-quality ladder** | How does shorter or lower-quality sequencing change each tool's result? | Implemented | - | `<prefix>.summary.tsv` | `fig-ladder` | [docs/SCENARIOS.md](../docs/SCENARIOS.md) | `test_read_quality_ladder.py` |
 | **Reads simulated from a real reference** | Control depth, error profile and seed on a real complete genome. | Implemented | - | - | - | [docs/COHORTS.md](../docs/COHORTS.md) | `test_simulate_reads.py` |
-| **Stress simulation of plasmid biology (copy number, plasmid count, similarity, inserted repeats, chromosomal contamination) with failure thresholds** | At which condition does a tool stop working? | Not yet | - | - | - | - | - |
+| **Simulated isolates are kept out of the primary headline** | Can a simulated isolate move a real-cohort result? | Implemented | - | - | - | [docs/COHORTS.md](../docs/COHORTS.md) | `test_simulated_wall.py` |
+| **Stress simulation of plasmid biology (copy number, plasmid count, similarity, inserted repeats, chromosomal contamination) with failure thresholds** | At which condition does a tool stop working? (simulated truth only) | Implemented | `plasbench analysis simulate-stress` | `benchmark.stress_thresholds.tsv` | - | [docs/COHORTS.md](../docs/COHORTS.md) | `test_simulate_stress.py` |
 
 ## Statistics
 
