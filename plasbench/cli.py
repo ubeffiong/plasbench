@@ -606,6 +606,7 @@ ANALYSES = {
     "reproduce-teixeira": ("reproduce_teixeira_reconstruction.py", "Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run)"),
     "validate-outputs": ("validate_outputs.py", "Check that a run's result tables hold only possible values (ranges, arithmetic identities, plausibility)"),
     "build-reference-docs": ("build_reference_docs.py", "Regenerate docs/SETTINGS.md and docs/COMPATIBILITY.md from the registries (--check tests that they are current)"),
+    "build-capabilities": ("build_capabilities.py", "Regenerate docs/CAPABILITIES.md, the table of what PlasBench measures, from config/capabilities.tsv (--check tests that it is current)"),
     "evidence-status": ("evidence_status.py", "Which conclusions a finished run supports, claim by claim, and what is missing for the others"),
     "safeguard-ablation": ("safeguard_ablation.py", "Whether each safeguard (failure accounting, reference filter, clustering, strict scoring) changes the ranking"),
     "registration-bundle": ("registration_bundle.py", "Collect the files a public protocol registration needs into one reproducible zip, and list what still blocks it (submits nothing)"),

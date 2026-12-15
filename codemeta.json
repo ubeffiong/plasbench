@@ -11,7 +11,7 @@
   "programmingLanguage": ["Python", "Bash"],
   "runtimePlatform": "Linux, Windows Subsystem for Linux, Docker",
   "applicationCategory": "Bioinformatics",
-  "keywords": ["bioinformatics", "plasmid", "benchmarking", "genomics", "antimicrobial resistance", "reproducibility"],
+  "keywords": ["bioinformatics", "plasmid", "benchmarking", "genomics", "antimicrobial resistance", "reproducibility", "plasmid reconstruction", "plasmid binning", "error diagnosis", "repeat-aware evaluation", "stratified performance", "resource profiling", "simulation", "preregistration"],
   "author": [{"@type": "Person", "@id": "https://orcid.org/0009-0004-2463-2501", "givenName": "Ubokobong", "familyName": "Effiong"}],
   "dateModified": "2026-12-06",
   "readme": "https://github.com/ubeffiong/plasbench/blob/main/README.md",

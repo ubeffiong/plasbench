@@ -2,7 +2,7 @@
   "name": "PlasBench",
   "biotoolsID": "plasbench",
   "biotoolsCURIE": "biotools:plasbench",
-  "description": "PlasBench benchmarks plasmid-reconstruction tools against complete-reference truth. Every tool, whether a classifier, a binner or a re-assembler, is reduced to one predicted-plasmid FASTA that is projected back onto the reference, so base-level precision, recall and F1 sit beside plasmid-level recovery and structural measures, with the evidence tier of every reference recorded. It downloads or imports isolates, builds the truth, assembles short reads, runs the installed tools, scores them and writes an offline HTML report. Command line and a local browser window; Docker or conda.",
+  "description": "PlasBench benchmarks plasmid classification, binning and reassembly tools against complete-reference truth, and shows why a tool fails, not only how often. Every tool is reduced to one predicted-plasmid FASTA projected onto the reference, giving base-level precision, recall and F1, plasmid-level recovery and study-clustered intervals and paired tests. It also decomposes errors (extra, missing, split and joined sequence, per-plasmid outcome, chromosome contamination, repeat-resolved bounds), stratifies recovery by replicon, size, mobility and resistance genes, profiles runtime, memory, CPU and scaling, and runs depth and read-quality ladders. Offline HTML report; command line and local browser window; Docker or conda.",
   "homepage": "https://github.com/ubeffiong/plasbench",
   "version": ["0.6.3"],
   "toolType": ["Command-line tool", "Web application", "Workflow"],
@@ -26,7 +26,10 @@
         {"term": "Validation", "uri": "http://edamontology.org/operation_2428"},
         {"term": "Comparison", "uri": "http://edamontology.org/operation_2424"},
         {"term": "Sequence classification", "uri": "http://edamontology.org/operation_2995"},
-        {"term": "Read binning", "uri": "http://edamontology.org/operation_3798"}
+        {"term": "Read binning", "uri": "http://edamontology.org/operation_3798"},
+        {"term": "Sequence comparison", "uri": "http://edamontology.org/operation_2451"},
+        {"term": "Statistical calculation", "uri": "http://edamontology.org/operation_2238"},
+        {"term": "Visualisation", "uri": "http://edamontology.org/operation_0337"}
       ],
       "input": [
         {"data": {"term": "Sequence assembly", "uri": "http://edamontology.org/data_0925"}, "format": [{"term": "FASTA", "uri": "http://edamontology.org/format_1929"}]},
