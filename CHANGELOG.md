@@ -13,6 +13,17 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- isolates without a reference (reads-only)
+
+A row with a blank or `NA` `assembly_accession` (and no self-built truth) is reconstructed but never scored. Its runs no longer reach any scored analysis:
+
+- Stage 6 stopped on a mixed sheet with `completed_without_score` as soon as a tool completed on a reads-only isolate.
+- With that check overridden, or with only failed runs, they changed failure rates, runtime and memory figures, cost per recovered plasmid and the recommendation coverage (which counted every sheet row).
+- A batch containing them was reported as partial.
+- A sheet of only reads-only isolates ended at stage 6 as a failure; it now ends successfully and says why.
+
+`benchmark.performance.tsv` reports their runs in two new columns (`n_reference_free_runs`, `reference_free_median_runtime_seconds`), and `isolate_accounting.tsv` gains `reference_status` (`available`, `not_provided`, `missing`).
+
 ### Added
 
 - Replicon types of the 5,527 reference plasmids of the Evaluation Study sheet (MOB-typer 3.1.9; descriptive, no tool scored): [docs/evaluation_study_replicon_types](docs/evaluation_study_replicon_types/README.md), linked from the cohort page, the registration plan and the list of what was seen before registration. A test checks the tables against the sheet.

@@ -39,7 +39,7 @@ import run_inputs  # noqa: E402
 REGISTRY = os.path.join(HERE, "..", "config", "tool_capabilities.tsv")
 COMBINATION_MARGIN = 0.10
 MIN_PLASMIDS = 10
-from plasbench_common import size_band  # noqa: E402  (the registered size bands live in plasbench_common.SIZE_BAND_EDGES)
+from plasbench_common import reference_free_samples, size_band  # noqa: E402  (the registered size bands live in plasbench_common.SIZE_BAND_EDGES)
 PLASMID_FIELDS = ["analysis_track", "sample", "plasmid", "length", "size_band", "tools_scored", "tools_recovered", "recovered_by", "missed_by", "unique_to"]
 SUMMARY_FIELDS = ["scope", "analysis_track", "name", "other", "plasmids", "recovered", "recovered_share", "recovered_alone", "misses_fixed_by_others", "jaccard",
                   "recovers_what_other_misses", "best_single", "union", "per_isolate_best", "gap_union_vs_best", "verdict", "failed_runs_excluded"]
@@ -65,11 +65,13 @@ def read_plasmids(results_dir, tools):
     return found
 
 
-def failed_runs(results_dir, tools):
-    """{tool: failed run count} from tool_status.tsv."""
+def failed_runs(results_dir, tools, sample_sheet=None):
+    """{tool: failed run count} from tool_status.tsv, without the runs on reads-only isolates."""
+    scored = {row.get("sample") for row in run_inputs.read_table(os.path.join(results_dir, "scores.tsv"))}
+    reads_only = reference_free_samples(run_inputs.read_table(sample_sheet or os.path.join(results_dir, "samples.tsv")), scored)
     count = defaultdict(int)
     for row in run_inputs.read_table(os.path.join(results_dir, "tool_status.tsv")):
-        if row.get("status") == "failed" and row.get("tool") in tools:
+        if row.get("status") == "failed" and row.get("tool") in tools and row.get("sample") not in reads_only:
             count[row["tool"]] += 1
     return count
 
@@ -139,6 +141,7 @@ def summary_rows(found, failures):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results-dir", required=True)
+    parser.add_argument("--sample-sheet", help="default: <results-dir>/samples.tsv when present")
     parser.add_argument("--out-prefix", help="default: <results-dir>/benchmark")
     args = parser.parse_args(argv)
     tools = real_tools()
@@ -148,7 +151,7 @@ def main(argv=None):
         return 0
     prefix = args.out_prefix or os.path.join(args.results_dir, "benchmark")
     run_inputs.write_table(prefix + ".tool_complementarity.tsv", PLASMID_FIELDS, plasmid_rows(found))
-    rows = summary_rows(found, failed_runs(args.results_dir, tools))
+    rows = summary_rows(found, failed_runs(args.results_dir, tools, args.sample_sheet))
     run_inputs.write_table(prefix + ".complementarity_summary.tsv", SUMMARY_FIELDS, rows)
     for row in rows:
         if row["scope"] == "bounds":

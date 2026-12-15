@@ -372,8 +372,20 @@ class State:
         return fixed
 
 
-def count_results(results: Path, expected_ids) -> tuple:
-    """(isolates with score rows, isolates without) for a batch's results folder."""
+def reads_only_done(results: Path, sheet: Path) -> set:
+    """Reads-only isolates of the batch sheet on which a tool completed: they were never going to be scored, so they are finished, not failed."""
+    sys.path.insert(0, str(PY_DIR))
+    from plasbench_common import read_tsv_rows, reference_free_samples
+    try:
+        wanted = reference_free_samples(read_tsv_rows(sheet))
+        done = {r.get("sample") for r in read_tsv_rows(Path(results) / "tool_status.tsv", comments=False) if r.get("status") in ("completed", "reused")}
+    except OSError:
+        return set()
+    return wanted & done
+
+
+def count_results(results: Path, expected_ids, sheet=None) -> tuple:
+    """(isolates that got through, isolates that did not) for a batch's results folder: scored, or reads-only (from `sheet`) with a completed tool."""
     ok = set()
     path = Path(results) / "scores.tsv"
     try:
@@ -386,6 +398,8 @@ def count_results(results: Path, expected_ids) -> tuple:
                     ok.add(parts[col].decode("utf-8", "replace"))
     except OSError:
         pass
+    if sheet is not None:
+        ok |= reads_only_done(results, sheet)
     expected = set(expected_ids)
     n_ok = len(ok & expected) if expected else len(ok)
     return n_ok, len(expected) - n_ok
@@ -600,11 +614,11 @@ class Run:
                 code = proc.poll() if proc.poll() is not None else 130
         except BaseException as exc:
             # anything unexpected: leave a consistent state, then let it propagate
-            n_ok, n_bad = count_results(folder / "results", sheet_ids)
+            n_ok, n_bad = count_results(folder / "results", sheet_ids, folder / "samples.tsv")
             self.state.update(bid, state="partial" if n_ok else "failed", finished=now(), interrupted=True, n_ok=n_ok, n_failed=n_bad, note=f"stopped: {type(exc).__name__}")
             lock.release()
             raise
-        n_ok, n_bad = count_results(folder / "results", sheet_ids)
+        n_ok, n_bad = count_results(folder / "results", sheet_ids, folder / "samples.tsv")
         if interrupted:
             final = "partial" if n_ok else "failed"
         elif code != 0:
