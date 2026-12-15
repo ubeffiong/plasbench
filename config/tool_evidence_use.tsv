@@ -241,3 +241,15 @@ plasmidextractor	replicon_markers	unknown	add-on added 2026-12-15; its method wa
 plasmidextractor	relaxase_markers	unknown	add-on added 2026-12-15; its method was not reviewed for this kind of evidence	https://github.com/lowandrew/Plasmid_Assembler	2026-12-16
 plasmidextractor	amr_genes	unknown	add-on added 2026-12-15; its method was not reviewed for this kind of evidence	https://github.com/lowandrew/Plasmid_Assembler	2026-12-16
 plasmidextractor	rrna_genes	unknown	add-on added 2026-12-15; its method was not reviewed for this kind of evidence	https://github.com/lowandrew/Plasmid_Assembler	2026-12-16
+gplas	amr_genes	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/gplas/plasbench-tool.ini	2026-12-16
+gplas	assembly_graph	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/gplas/plasbench-tool.ini	2026-12-16
+gplas	read_depth	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/gplas/plasbench-tool.ini	2026-12-16
+gplas	relaxase_markers	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/gplas/plasbench-tool.ini	2026-12-16
+gplas	replicon_markers	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/gplas/plasbench-tool.ini	2026-12-16
+gplas	rrna_genes	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/gplas/plasbench-tool.ini	2026-12-16
+plasmidid	amr_genes	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/plasmidid/plasbench-tool.ini	2026-12-16
+plasmidid	assembly_graph	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/plasmidid/plasbench-tool.ini	2026-12-16
+plasmidid	read_depth	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/plasmidid/plasbench-tool.ini	2026-12-16
+plasmidid	relaxase_markers	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/plasmidid/plasbench-tool.ini	2026-12-16
+plasmidid	replicon_markers	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/plasmidid/plasbench-tool.ini	2026-12-16
+plasmidid	rrna_genes	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/plasmidid/plasbench-tool.ini	2026-12-16
