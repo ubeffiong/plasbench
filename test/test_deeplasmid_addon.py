@@ -29,7 +29,8 @@ FA = ">A_length_5000 x\nACGT\n>B_length_300\nACGT\n>C_length_9000\nACGT\n>D_leng
 LOG = ("noise line\n"
        "1 A_length_5000 decision=PLASM, avr score: 0.970 +/- 0.000  len=5.0k samples=87\n"
        "2 C_length_9000 decision=MAIN, avr score: 0.010 +/- 0.000  len=9.0k samples=90\n"
-       "3 D_length_2000 decision=AMBIG, avr score: 0.500 +/- 0.000  len=2.0k samples=70\n")
+       "3 D_length_2000 decision=AMBIG, avr score: 0.500 +/- 0.000  len=2.0k samples=70\n"
+       "Counts: Plasm=1  Ambig=1  Main=1  nCount=3\n")
 done, out = run(FA, LOG)
 rows = [line.split("\t") for line in out.strip().splitlines()]
 check("exits 0", done.returncode == 0, done.stderr)
@@ -44,6 +45,8 @@ done, _ = run(FA, "no decisions here\n")
 check("a log with no decisions is an error", done.returncode == 2)
 done, _ = run(FA, "1 Z_not_there decision=PLASM, avr score: 0.9 +/- 0.0  len=1k samples=1\n")
 check("a call for a contig not in the assembly is an error", done.returncode == 2)
+done, _ = run(FA, LOG.replace("Counts:", "Count:"))
+check("a log without the final Counts line (a run cut short) is an error", done.returncode == 2)
 if FAILURES:
     print("FAILED: " + ", ".join(FAILURES))
     sys.exit(1)
