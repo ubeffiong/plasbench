@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- found by running the new tables on the real cohort 1 outputs
+
+- The report section "Which tool, for what" read `benchmark.stratified.tsv` (the organism-level decision table) for the plasmid strata; the strata are in `benchmark.recovery_by_replicon.tsv`. The constructed test had used the wrong name too, so a test now ties every input name to what stage 6 writes.
+- `cost_accuracy.py`: a tool that costs under 5 thread-seconds per isolate (runtimes are whole seconds) gets no accuracy-per-thread-hour ratio and the status `cost_below_resolution`; cohort 1's trivial baseline had shown 14,620 per thread-hour.
+
 ### Added -- report section "Which tool, for what"
 
 - `python/report_which_tool.py` reads the stratified, error-profile, cost and (when run) stress tables together: performance by plasmid characteristic, how plasmids fail, accuracy per thread-hour, and where a tool breaks in a simulated condition. Every cell carries an evidence word and shape (measured, underpowered, simulated only, not assessed); there is no composite score, no best tool and no recommendation, and nothing reads the section. `test_report_which_tool.py`.

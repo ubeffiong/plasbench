@@ -802,7 +802,7 @@ a failed run scores 0 and its compute still counts; a completed run with no scor
 `endpoint_per_thread_hour` is the sum of the endpoint over the sum of the compute, with a 95% percentile interval that resamples whole studies (at least 5 independent clusters).
 `dominated_by` lists the tools that are at least as accurate, no more costly and no larger in median peak memory, and strictly better on one. It is a description, not a
 recommendation, and no scorer, ranking or recommender reads it. `results/run_hosts.tsv` records the machine (CPU model, cores, memory, OS; the host name is only hashed), and the table
-says how many hosts were seen, because runtimes from different machines are not comparable.
+says how many hosts were seen, because runtimes from different machines are not comparable. Runtimes are recorded in whole seconds, so a tool that costs under 5 thread-seconds per isolate (the trivial baseline reads 0 or 1 s) gets no ratio and the status `cost_below_resolution`; its accuracy and cost are still shown. On cohort 1 the baseline's ratio had come out at 14,620 per thread-hour.
 
 ## More strata for recovery (descriptive)
 
@@ -1351,7 +1351,7 @@ statistical rules are in [METAGENOMIC_STANDARDS.md](METAGENOMIC_STANDARDS.md). T
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:
-`benchmark.stratified.tsv` (completeness by plasmid size, replicon, insertion sequences, resistance genes, sequence shared with the chromosome, contiguity of the isolate's own assembly),
+`benchmark.recovery_by_replicon.tsv` (completeness by plasmid size, replicon, insertion sequences, resistance genes, sequence shared with the chromosome, contiguity of the isolate's own assembly),
 `benchmark.plasmid_diagnosis.tsv` (whole, fragmented, duplicated, chimeric, missed), `benchmark.cost_accuracy.tsv` (endpoint per thread-hour with an interval) and, when a stress
 simulation was run, `benchmark.stress_thresholds.tsv`.
 

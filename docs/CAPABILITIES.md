@@ -90,5 +90,5 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
-| **One view of which tool suits which plasmids, how it fails and what it costs** | Which tool does well for which plasmids, at what cost, with what evidence? | Implemented | - | `benchmark.stratified.tsv` | `which-tool` | [docs/METHODS.md](../docs/METHODS.md) | `test_report_which_tool.py` |
+| **One view of which tool suits which plasmids, how it fails and what it costs** | Which tool does well for which plasmids, at what cost, with what evidence? | Implemented | - | `benchmark.recovery_by_replicon.tsv` | `which-tool` | [docs/METHODS.md](../docs/METHODS.md) | `test_report_which_tool.py` |
 

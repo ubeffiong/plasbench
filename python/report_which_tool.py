@@ -10,7 +10,7 @@ nothing is added up: there is no composite score, no "best tool" and no recommen
   not assessed   the table or the cell was not written, so nothing is claimed
 
 Tables read (all written beside the leaderboard by stage 6, or by python/stress_thresholds.py for the last):
-  <prefix>.stratified.tsv          recovery by plasmid size, replicon, insertion sequences, resistance genes ... (python/stratify_recovery.py)
+  <prefix>.recovery_by_replicon.tsv recovery by plasmid size, replicon, insertion sequences, resistance genes ... (python/stratify_recovery.py)
   <prefix>.plasmid_diagnosis.tsv   how each tool's plasmids fail: whole, fragmented, duplicated, chimeric, missed (python/plasmid_diagnosis.py)
   <prefix>.cost_accuracy.tsv       endpoint per thread-hour, with an interval (python/cost_accuracy.py)
   <prefix>.stress_thresholds.tsv   where a tool stops working under one simulated condition (python/stress_thresholds.py)
@@ -43,9 +43,13 @@ def pct(value):
     return "" if v is None else f"{100 * v:.0f}%"
 
 
+def count(value, noun):
+    return f"{value} {noun}" + ("" if str(value) == "1" else "s")
+
+
 def stratum_block(rows):
     if not rows:
-        return rc.note("Performance by plasmid characteristic was not written for this run (stratified table absent). Nothing is claimed.")
+        return rc.note("Performance by plasmid characteristic was not written for this run (recovery_by_replicon table absent). Nothing is claimed.")
     tools = sorted({r["tool"] for r in rows if r.get("tool")})
     cells = defaultdict(dict)
     for r in rows:
@@ -59,7 +63,7 @@ def stratum_block(rows):
                 row.append(rc.Raw("<span class='muted'>no value " + str(chip("not_assessed")) + "</span>"))
                 continue
             state = "underpowered" if r.get("underpowered") == "true" else "measured"
-            row.append(rc.Raw(f"{rc.esc(pct(r['mean_completeness']))} of the plasmid recovered, {rc.esc(str(r.get('n_plasmids', '')))} plasmids from {rc.esc(str(r.get('n_samples', '')))} isolates {chip(state)}"))
+            row.append(rc.Raw(f"{rc.esc(pct(r['mean_completeness']))} of the plasmid recovered, {rc.esc(count(r.get('n_plasmids'), 'plasmid'))} from {rc.esc(count(r.get('n_samples'), 'isolate'))} {chip(state)}"))
         table.append(row)
     return rc.Raw("<p>Mean share of each plasmid recovered (completeness), by a characteristic of the plasmid. Underpowered means the stratum has too few plasmids to read; it is shown, "
                   "never hidden.</p>" + rc.panel(["Characteristic", "Group"] + [display_tool_name(t) for t in tools], table, sortable=True))
@@ -104,9 +108,9 @@ def render(prefix, esc, link):
     """(nav_html, sections_html): always one section, so a reader of any report sees which questions this run could and could not answer."""
     read = lambda name: rc.read_tsv(f"{prefix}.{name}.tsv") or []  # noqa: E731
     downloads = "".join(f" <a href='{esc(link(f'{prefix}.{name}.tsv'))}' download>{esc(name.replace('_', ' '))} table</a>"
-                        for name in ("stratified", "plasmid_diagnosis", "cost_accuracy", "stress_thresholds") if os.path.isfile(f"{prefix}.{name}.tsv"))
+                        for name in ("recovery_by_replicon", "plasmid_diagnosis", "cost_accuracy", "stress_thresholds") if os.path.isfile(f"{prefix}.{name}.tsv"))
     lead = "Which tool does well for which plasmids, how it fails, and at what cost. " + esc(NOT_A_RANKING) + (" Download:" + downloads + "." if downloads else "")
-    body = ("<h3>By plasmid characteristic</h3>" + str(stratum_block(read("stratified")))
+    body = ("<h3>By plasmid characteristic</h3>" + str(stratum_block(read("recovery_by_replicon")))
             + "<h3>How plasmids fail</h3>" + str(diagnosis_block(read("plasmid_diagnosis")))
             + "<h3>What it costs</h3>" + str(cost_block(read("cost_accuracy")))
             + "<h3>Where it breaks (simulated)</h3>" + str(stress_block(read("stress_thresholds"))))
