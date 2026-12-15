@@ -596,6 +596,13 @@ HELP = {
         "Missing study or species changes how an isolate is grouped.",
         "Explains odd groupings.",
         "Isolates still run without metadata."),
+    "reads-only": H(
+        "What can and cannot be said about isolates that have no reference sequence.",
+        "The isolate's own reads and assembly, the predictions of each tool and the isolates the benchmark did score.",
+        "Whether the isolate resembles the scored isolates (platform, organism, Gram group, assembly size, contigs, N50, GC, read depth), and what can be observed about each tool's output without a reference.",
+        "Within means the benchmark scored isolates like this one; it does not mean the reconstruction is right. Agreement between tools is not independent, because every tool bins the same assembly.",
+        "A recommendation is worth less for an isolate unlike any the benchmark scored, and a reader should know that nothing here is scored.",
+        "Never a score and read by no ranking or recommender. Not yet checked against isolates whose reference is known. A blank value was not measured; it is not zero."),
     "isolate-difficulty": H(
         "How hard each isolate is to separate into plasmid and chromosome, regardless of tool.",
         "Assembly graph and truth-derived signals.",

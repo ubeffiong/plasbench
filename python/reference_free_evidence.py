@@ -27,6 +27,7 @@ it proves little, because it is circular. Scope: REFERENCE_FREE_EVIDENCE_SCOPE =
   reference_free_evidence.py --scores scores.tsv --tool-status tool_status.tsv --sample-sheet samples.tsv --results-dir results --data-dir data --out-prefix results/benchmark
 """
 import argparse
+import functools
 import json
 import math
 import os
@@ -40,6 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bin_agreement  # noqa: E402
 import copy_number  # noqa: E402
 import evidence_coverage as coverage  # noqa: E402
+import tool_evidence_use  # noqa: E402
 from plasbench_common import number, read_tsv_rows, reference_free_samples  # noqa: E402
 
 FIELDS = ["sample", "tool", "analysis_track", "category", "metric", "value", "evidence_source", "tool_uses_same_evidence", "status"]
@@ -48,29 +50,30 @@ SCOPES = ("reads_only", "all", "off")
 CONTENT_TYPES = {"replicon_loci": ("replicon",), "relaxase_loci": ("mob",), "amr_loci": ("amr",), "rrna_loci": ("rRNA", "rrna")}
 ANNOTATE = Path(__file__).resolve().parent / "annotate_reference.py"
 
-# What each tool is documented to use, by category. Anything not listed is "unknown": claiming "no" without a source would hide a circularity.
-USES = {"depth": {"gplas", "gplascc", "plasbin_flow"},
-        "graph": {"gplas", "gplascc", "plasbin_flow"},
-        "replicon": {"mob_recon", "platon"},
-        "relaxase": {"mob_recon", "platon"}}
-USES_NO = {"depth": {"mob_recon", "platon"}}
+# Which kind of evidence (config/tool_evidence_use.tsv) a metric depends on. Agreement is circular for every tool: they all bin the same stage 3 assembly.
+EVIDENCE_OF = {("depth_consistency", None): "read_depth", ("graph_closure", None): "assembly_graph", ("content", "replicon_loci"): "replicon_markers",
+               ("content", "relaxase_loci"): "relaxase_markers", ("content", "amr_loci"): "amr_genes", ("content", "rrna_loci"): "rrna_genes"}
 
 
-def uses(category, tool):
+@functools.lru_cache(maxsize=1)
+def _declarations():
+    return tool_evidence_use.load()
+
+
+def uses(category, tool, metric=None):
+    """yes, no or unknown: does the tool's own method use the evidence this metric rests on (config/tool_evidence_use.tsv). Unknown is never read as independent."""
     if category == "agreement":
-        return "yes"                      # all tools bin the same stage 3 assembly
+        return "yes"
     if category == "isolate":
         return "not_applicable"
-    key = {"depth_consistency": "depth", "graph_closure": "graph"}.get(category)
-    if key is None:
-        return "unknown"
-    return "yes" if tool in USES.get(key, ()) else "no" if tool in USES_NO.get(key, ()) else "unknown"
+    kind = EVIDENCE_OF.get((category, metric)) or EVIDENCE_OF.get((category, None))
+    return tool_evidence_use.circular(tool, kind, _declarations()) if kind else "unknown"
 
 
 def row(sample, tool, track, category, metric, value, source, status="ok", same=None):
     text = "" if value is None or value == "" else (f"{value:.4f}" if isinstance(value, float) else str(value))
     return {"sample": sample, "tool": tool, "analysis_track": track, "category": category, "metric": metric, "value": text,
-            "evidence_source": source, "tool_uses_same_evidence": same or uses(category, tool), "status": status}
+            "evidence_source": source, "tool_uses_same_evidence": same or uses(category, tool, metric), "status": status}
 
 
 def status_only(sample, tool, track, category, metrics, source, status):
@@ -221,9 +224,7 @@ def content_rows(sample, tool, track, fasta, enabled=True):
             rows.append(row(sample, tool, track, "content", metric, "", source, reasons[0]))
             continue
         count = sum(1 for f in features if f.get("feature_type") in kinds)
-        marker = {"replicon_loci": "replicon", "relaxase_loci": "relaxase"}.get(metric)
-        rows.append(row(sample, tool, track, "content", metric, count, source + " (" + ", ".join(sorted(n for n, i in callers.items() if i.get("status") == "ok")) + ")",
-                        same="yes" if marker and tool in USES[marker] else "unknown"))
+        rows.append(row(sample, tool, track, "content", metric, count, source + " (" + ", ".join(sorted(n for n, i in callers.items() if i.get("status") == "ok")) + ")"))
     return rows
 
 

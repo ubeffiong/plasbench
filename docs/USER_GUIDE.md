@@ -1372,9 +1372,19 @@ tool_uses_same_evidence, status`.
 - **Blank means not measured**, never zero; `status` says why (`not_evaluated`,
   `no_graph`, `no_depth_headers`, `not_applicable_not_assembly_contigs`, ...).
 - **`tool_uses_same_evidence`** says whether the tool itself uses that evidence
-  (`yes`, `no`, `unknown`). For `yes` the evidence is circular: MOB-recon is
-  built on replicon and relaxase markers, so finding them on its bins proves
-  little. Agreement is always `yes`, because every tool bins the same assembly.
+  (`yes`, `no`, `unknown`). It is read from `config/tool_evidence_use.tsv`, where
+  `yes` or `no` is recorded only with a quotation and link from the tool's own
+  documentation or paper (for example Platon, PlasmidEC, plsMD and PlasmidFinder
+  use replicon markers; mlplasmids and PlasClass use none). For `yes` the evidence
+  is circular, so finding it on that tool's bins proves little. `unknown` means
+  nobody has checked or the source could not be read; it is never taken as
+  independent, and a tool missing from the file is `not_reviewed` and shown as
+  `unknown`. Agreement is always `yes`, because every tool bins the same assembly.
+  `python python/tool_evidence_use.py show TOOL` prints one tool's declarations.
+- The HTML report shows all of this in the section **Isolates without a reference**
+  (quality view): the coverage state per isolate (with a word and a shape, not
+  colour alone), the agreement between tools, and every other measurement with
+  its "tool uses this evidence" flag. The section opens by saying it is not a score.
 - Annotation follows the existing caller switches. `REFERENCE_FREE_EVIDENCE_SCOPE`
   is `reads_only` (default), `all` or `off`. A sheet made only of reads-only
   isolates still writes the table.

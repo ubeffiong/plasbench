@@ -623,3 +623,5 @@ test_stage2_reads_only.sh	3
 test_reads_only_wall.py	15
 test_evidence_coverage.py	1
 test_reference_free_evidence.py	1
+test_tool_evidence_use.py	1
+test_report_reads_only.py	1

@@ -129,6 +129,15 @@ def section(sid, title, lead, body, group=""):
 
 
 STYLE = """
+.rpt-cover{display:inline-block;padding:2px 8px;border-radius:12px;font:bold 11px Arial,sans-serif;white-space:nowrap;border:2px solid}
+.rpt-cover-within{background:#dcefdc;color:#07573e;border-color:#17805a}
+.rpt-cover-partial{background:#f6ead1;color:#765000;border-color:#a35c05}
+.rpt-cover-outside{background:#f7ddda;color:#8c2018;border-color:#b3261e}
+.rpt-cover-not_assessed{background:#eef2ee;color:#536158;border-color:#9aa59d}
+.rpt-isolate{border-top:1px solid var(--line);padding:6px 0 14px}
+.rpt-dis{display:inline-flex;align-items:center;gap:8px}
+.rpt-dis-bar{display:inline-block;width:90px;height:8px;background:#deeadf}
+.rpt-dis-bar i{display:block;height:100%;background:#4f6b8a}
 .rpt-missing{color:var(--muted);cursor:help}
 .rpt-sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .rpt-band{display:inline-block;padding:2px 8px;border-radius:12px;font:bold 11px Arial,sans-serif;white-space:nowrap;border:2px solid}

@@ -775,6 +775,9 @@ the annotation callers report on the predicted FASTA, blank when no caller ran.
 None of it is a measure of correctness. Each metric carries whether the tool itself
 uses that evidence, because a marker-based tool agrees with marker evidence by
 construction, and depth-based binners are expected to produce depth-consistent bins.
+The flag comes from `config/tool_evidence_use.tsv`: `yes` or `no` only with a quotation
+and link from the tool's documentation or paper, otherwise `unknown`, which is never
+treated as independent.
 The metrics are reported side by side and never combined. Whether any of them tracks
 accuracy has to be shown by hiding the reference of isolates that have one and
 comparing (within-isolate rank correlation with bin F1, across tools); until that is
