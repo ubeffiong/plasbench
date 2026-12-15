@@ -43,7 +43,7 @@ def status_of(rows, variant="all_tools"):
 
 
 def main():
-    check("spearman is 1 for a monotone pair, -1 for a reversed one", hrv.spearman([1, 2, 3, 4], [10, 20, 30, 40]) == 1.0 and hrv.spearman([1, 2, 3, 4], [4, 3, 2, 1]) == -1.0)
+    check("spearman is 1 for a monotone pair, -1 for a reversed one", abs(hrv.spearman([1, 2, 3, 4], [10, 20, 30, 40]) - 1.0) < 1e-9 and abs(hrv.spearman([1, 2, 3, 4], [4, 3, 2, 1]) + 1.0) < 1e-9)
     check("spearman is undefined for fewer than three tools or a constant side", hrv.spearman([1, 2], [1, 2]) is None and hrv.spearman([1, 1, 1], [1, 2, 3]) is None)
     check("the split is fixed by the cluster label alone", hrv.held_out("bioproject:PRJ1") == hrv.held_out("bioproject:PRJ1") and {hrv.held_out(f"c{i}") for i in range(40)} == {True, False})
 
