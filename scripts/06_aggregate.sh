@@ -22,6 +22,10 @@ if [[ ! -s "$SCORES" && -s "$RESULTS_DIR/tool_status.tsv" ]]; then
     if [[ "$every_reads_only" -eq 1 ]]; then
         log "Every isolate in the sheet is reads-only (no reference provided): nothing is scored, so there is no leaderboard or report."
         log "The reconstructed plasmids are in $RESULTS_DIR/<isolate>/pred_<tool>.plasmid.fasta; tool runs are in $RESULTS_DIR/tool_status.tsv."
+        # What can still be observed without a reference (descriptive, never a score): benchmark.reference_free_evidence.tsv.
+        python3 "$HERE/../python/reference_free_evidence.py" --scores "$SCORES" --tool-status "$RESULTS_DIR/tool_status.tsv" --sample-sheet "$SAMPLE_SHEET" \
+            --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
+            || warn "reference-free evidence was not written; the reconstructions are unaffected"
         exit 0
     fi
 fi
@@ -240,6 +244,12 @@ job_evidence_coverage() {
         --track "$ANALYSIS_TRACK" --min-samples "$RECOMMENDATION_MIN_SAMPLES" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "evidence coverage was not written; the other results are unaffected"
 }
+job_reference_free_evidence() {
+    # Descriptive evidence about the predictions for reads-only isolates (REFERENCE_FREE_EVIDENCE_SCOPE): never a score, read by no scorer or recommender.
+    python3 "$HERE/../python/reference_free_evidence.py" --scores "$SCORES" --tool-status "$RESULTS_DIR/tool_status.tsv" --sample-sheet "$SAMPLE_SHEET" \
+        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "reference-free evidence was not written; the other results are unaffected"
+}
 job_truth_depth_anomalies() {
     python3 "$HERE/../python/merge_tables.py" --results-dir "$DATA_DIR" --suffix "truth_depth_anomaly_summary.tsv" \
         --out "$RESULTS_DIR/benchmark.truth_depth_anomalies.tsv" || warn "could not merge truth depth-anomaly tables"
@@ -339,6 +349,7 @@ advisory_job job_copy_number
 advisory_job job_repeat_content
 advisory_job job_dataset_features
 advisory_job job_evidence_coverage
+advisory_job job_reference_free_evidence
 advisory_job job_database_provenance
 advisory_job job_truth_depth_anomalies
 [[ "${RUN_BIN_AGREEMENT:-1}" == "1" ]] && advisory_job job_bin_agreement

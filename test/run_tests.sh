@@ -108,6 +108,7 @@ pb_run bash test_long_read_truth_eligible.sh
 pb_run bash test_stage2_reads_only.sh
 pb_run python3 test_reads_only_wall.py
 pb_run python3 test_evidence_coverage.py
+pb_run python3 test_reference_free_evidence.py
 pb_run bash test_hybracter.sh
 pb_run bash test_hybracter_adapter.sh
 pb_run bash test_trycycler_mob_recon.sh

@@ -622,3 +622,4 @@ test_deeplasmid_addon.py	1
 test_stage2_reads_only.sh	3
 test_reads_only_wall.py	15
 test_evidence_coverage.py	1
+test_reference_free_evidence.py	1

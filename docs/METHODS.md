@@ -758,6 +758,28 @@ observed minimum and maximum, a deliberately coarse envelope: they do not
 describe density inside the range, and the dimensions are judged one at a time,
 so a combination never seen together can still be `within`.
 
+## Reference-free evidence (descriptive)
+
+`python/reference_free_evidence.py` records what can be observed about the
+predictions for an isolate with no reference. Every value is at bin level and
+comes from files already present. Agreement is the PlasEval-style dissimilarity
+of `bin_agreement.py` between two tools' bins over the isolate's own contigs,
+averaged over the other eligible tools; a tool whose output is not made of those
+contigs is not compared. Depth consistency is the length-weighted coefficient of
+variation of contig depth within a bin of two or more contigs, from the assembler
+headers. A bin is graph-closed when every segment end of its contigs has a link to
+another segment of the same bin (a self-link closes a single circular contig); a
+bin whose contigs the graph does not name is not assessed. Content counts the loci
+the annotation callers report on the predicted FASTA, blank when no caller ran.
+
+None of it is a measure of correctness. Each metric carries whether the tool itself
+uses that evidence, because a marker-based tool agrees with marker evidence by
+construction, and depth-based binners are expected to produce depth-consistent bins.
+The metrics are reported side by side and never combined. Whether any of them tracks
+accuracy has to be shown by hiding the reference of isolates that have one and
+comparing (within-isolate rank correlation with bin F1, across tools); until that is
+done they are descriptions.
+
 ## Aggregation and uncertainty
 
 **Reads-only isolates are outside every scored statistic.** An isolate with no
