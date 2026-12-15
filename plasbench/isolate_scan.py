@@ -377,7 +377,7 @@ def scan(root, max_depth: int = 6, max_files: int = 200000, follow_symlinks: boo
             note("unpaired or long reads (not used by init-local)", e["path"])
     for s in samples:
         if s.get("reads_single"):
-            s["issues"].append(_issue("long_reads_unused", "info", f"{len(s['reads_single'])} unpaired/long-read FASTQ file(s) in this isolate's folder are not used: init-local takes paired Illumina reads only"))
+            s["issues"].append(_issue("long_reads_unused", "info", f"{len(s['reads_single'])} unpaired/long-read FASTQ file(s) in this isolate's folder are not used by the paired-read placement; for Nanopore or PacBio reads use `plasbench init-local --long-reads FILE --truth-independent-of-long-reads` (docs/LONG_READS_AND_WEB_TOOLS.md)"))
 
     _assign_ids(samples)
 

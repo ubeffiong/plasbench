@@ -1572,6 +1572,7 @@ plasmid_values = plasmid
 
   <h4 id="uh_import">You already ran the tool: import its results instead</h4>
   <p>Set <b>How it runs</b> to <b>import</b>, set <b>Install method</b> to <b>none</b>, and give the <b>Outputs folder</b> and a <b>File name pattern</b> containing <code>{sample}</code>, such as <code>{sample}.tsv</code>, with one file per sample. Then fill in the output format as above. PlasBench runs nothing and scores what you give it. The files must come from the same assemblies PlasBench scores, so the contig ids match.</p>
+  <p><b>Run the other tool on PlasBench's own assembly</b>, <code>data/&lt;sample&gt;/assembly/contigs.fasta</code>, <b>never on the reference</b>: a tool given the reference is scored against the answer it was given, and nothing warns you. A tool that builds its own assembly (for example PLACNETw) cannot match contig ids: import its plasmid FASTA with format <i>plasmid_fasta</i> and task <i>sequence_reassembly</i>. PlasBench records only a checksum of the files, not the tool's version or settings, so note those yourself. Full guide: <code>docs/LONG_READS_AND_WEB_TOOLS.md</code>.</p>
 
   <h4 id="uh_fix">If the Check box complains</h4>
   <table class="htab"><tr><th>It says</th><th>Do this</th></tr>
@@ -5613,7 +5614,7 @@ function inFound() {
       ${i.issues.length ? `<tr><td></td><td colspan="4" class="small">${inIssues(i.issues)}</td></tr>` : ""}`; }).join("");
   const other = [];
   if (left.fasta_unmatched.length) other.push(`<b>FASTA files not matched to an isolate:</b> ${left.fasta_unmatched.map(x => esc(x.split(/[\\/]/).pop())).join(", ")}`);
-  if (left.long_read_files.length) other.push(`<b>Long-read files (not placed here):</b> ${left.long_read_files.map(x => esc(x.split(/[\\/]/).pop())).join(", ")}`);
+  if (left.long_read_files.length) other.push(`<b>Long-read files (not placed here; use <code>plasbench init-local --long-reads</code>, see docs/LONG_READS_AND_WEB_TOOLS.md):</b> ${left.long_read_files.map(x => esc(x.split(/[\\/]/).pop())).join(", ")}`);
   if (left.unpaired_fastq.length) other.push(`<b>FASTQ files with no mate (ignored):</b> ${left.unpaired_fastq.map(x => esc(x.split(/[\\/]/).pop())).join(", ")}`);
   box.innerHTML = `${f.notes.map(n => `<div class="note warn" style="margin-bottom:6px"><svg class="ico"><use href="#i-alert"/></svg><div>${esc(n)} ${guideLink}</div></div>`).join("")}
     ${f.isolates.length ? `<div class="mut small" style="margin-bottom:6px">${sm.isolates} isolate${sm.isolates === 1 ? "" : "s"} found: ${sm.ready} ready, ${sm.attention} to check, ${sm.blocked} blocked. ${sm.scored} will be scored.</div>

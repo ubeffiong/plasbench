@@ -874,6 +874,9 @@ def build_parser():
     local_parser.add_argument("--link", choices=("copy", "symlink", "hardlink"), default="copy",
                               help="How to place the input files (default: copy).")
     local_parser.add_argument("--force", action="store_true", help="Overwrite an existing truth.tsv.")
+    local_parser.add_argument("--long-reads", help="Nanopore or PacBio reads of this isolate (gzipped FASTQ), placed as long_reads.fastq.gz for the long-read and hybrid tools.")
+    local_parser.add_argument("--truth-independent-of-long-reads", action="store_true",
+                              help="Say the reference was NOT built from --long-reads (a different run or platform). Without it, long-read and hybrid tools skip the isolate.")
 
     scan_parser = sub.add_parser(
         "scan-isolates",
@@ -1862,6 +1865,10 @@ def main(argv=None):
             command.extend(["--prefix", args.prefix])
         if args.force:
             command.append("--force")
+        if args.long_reads:
+            command.extend(["--long-reads", args.long_reads])
+        if args.truth_independent_of_long_reads:
+            command.append("--truth-independent-of-long-reads")
         code = run(command, root)
 
     elif args.command == "intake":
