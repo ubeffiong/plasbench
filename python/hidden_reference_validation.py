@@ -167,6 +167,15 @@ def validated_metrics(rows):
                    if v == "all_tools" and s == "validated" and status.get(("independent_tools_only", c, m, t)) == "validated"})
 
 
+def cohort_status(isolates, clusters, rows, min_clusters):
+    """The answer for the cohort as a whole, so an empty table is never mistaken for a pass: `no_scores`, `too_few_clusters` (each half needs min_clusters), `no_evidence` or `evaluated`."""
+    if not isolates:
+        return "no_scores"
+    if clusters < 2 * min_clusters:
+        return "too_few_clusters"
+    return "evaluated" if rows else "no_evidence"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("scores", "sample-sheet", "results-dir", "data-dir", "out-prefix"):
@@ -187,7 +196,8 @@ def main(argv=None):
     write_tsv(args.out_prefix + ".hidden_reference_validation.tsv", FIELDS, rows)
     ok = validated_metrics(rows)
     all_clusters = len({clusters.get(s, f"sample:{s}") for s in scored})
-    record = {"generated_at": datetime.now(timezone.utc).isoformat(), "outcome": args.outcome, "scored_isolates": len(scored), "independence_clusters": all_clusters,
+    cohort = cohort_status(len(scored), all_clusters, len(rows), args.min_clusters)
+    record = {"generated_at": datetime.now(timezone.utc).isoformat(), "outcome": args.outcome, "scored_isolates": len(scored), "independence_clusters": all_clusters, "cohort_status": cohort,
               "cluster_column": cluster_column or "none (every isolate is its own cluster)",
               "registered_before_looking": {"statistic": "within-isolate Spearman correlation across tools between the metric and the outcome",
                                            "resampling_unit": "independence cluster", "split": "sha256(cluster label) first byte odd = held out",
@@ -196,7 +206,7 @@ def main(argv=None):
               "truth_files_read": False, "metrics_validated": [list(m) for m in ok], "status_counts": {s: sum(1 for r in rows if r["status"] == s) for s in STATUSES},
               "meaning": "Whether reference-free evidence tracks the outcome across tools within an isolate. A metric that is not `validated` stays a description."}
     Path(args.out_prefix + ".hidden_reference_validation.provenance.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    print(f"[hidden_reference_validation] {len(scored)} scored isolate(s) in {all_clusters} cluster(s); {len(rows)} row(s); validated: {len(ok)} "
+    print(f"[hidden_reference_validation] {len(scored)} scored isolate(s) in {all_clusters} cluster(s); {len(rows)} row(s); validated: {len(ok)}; cohort: {cohort} "
           f"({', '.join(f'{k}={v}' for k, v in record['status_counts'].items() if v) or 'none'}) -> {args.out_prefix}.hidden_reference_validation.tsv")
     return 0
 
