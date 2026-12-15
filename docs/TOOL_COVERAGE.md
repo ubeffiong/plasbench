@@ -98,8 +98,8 @@ A separate track for mixed communities, with its own three-class truth. Its tool
 | Tool | Why not |
 |---|---|
 | TaDReP | tried 2026-12-15, not built: its reference-database steps did not complete on the 8 GB test setup |
-| gplas (original) | its README sends readers to gplas2, which is built in; the original installs its own environments and runs mlplasmids or PlasFlow itself. Looked at 2026-12-15, nothing run |
-| plasmidID | maps reads to a downloaded plasmid database; its main output is a table of matched references, not a contig-to-bin table, and it has not been updated since 2021. Looked at 2026-12-15, nothing run |
+| gplas (original) | its README sends readers to gplas2, which is built in; the original installs its own environments and runs mlplasmids or PlasFlow itself. Optional add-on written 2026-12-16, not yet run (a first run is in progress) |
+| plasmidID | maps reads to a downloaded plasmid database; its main output is a table of matched references, not a contig-to-bin table, and it has not been updated since 2021. Optional add-on written 2026-12-16, never run |
 | FFP (FishingForPlasmids) | E. coli only; needs two figshare databases and pMLST |
 | PlasmidTron | needs two read sets, with and without a trait; cannot run on one isolate |
 | PlasBin (original) | needs the Gurobi solver licence; PlasBin-Flow is its successor |
