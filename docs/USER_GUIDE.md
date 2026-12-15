@@ -1381,6 +1381,9 @@ tool_uses_same_evidence, status`.
   independent, and a tool missing from the file is `not_reviewed` and shown as
   `unknown`. Agreement is always `yes`, because every tool bins the same assembly.
   `python python/tool_evidence_use.py show TOOL` prints one tool's declarations.
+- **Does any of it track accuracy?** Not yet shown. `python python/hidden_reference_validation.py --scores results/scores.tsv --sample-sheet SHEET --results-dir results --data-dir data --out-prefix results/benchmark`
+  hides the reference of scored isolates, builds this evidence, and writes `benchmark.hidden_reference_validation.tsv` with a `status` per metric (`validated`, `not_validated`,
+  `not_replicated`, `too_few_clusters`, `too_few_species`, `no_data`). Nothing reads it; the pipeline does not run it. See METHODS, "Hidden-reference validation".
 - The HTML report shows all of this in the section **Isolates without a reference**
   (quality view): the coverage state per isolate (with a word and a shape, not
   colour alone), the agreement between tools, and every other measurement with

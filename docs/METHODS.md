@@ -783,6 +783,18 @@ accuracy has to be shown by hiding the reference of isolates that have one and
 comparing (within-isolate rank correlation with bin F1, across tools); until that is
 done they are descriptions.
 
+### Hidden-reference validation (the gate)
+
+`python/hidden_reference_validation.py` does that comparison offline, on isolates that have a reference. The evidence is built from the assembly,
+bins, graph and predicted sequences only (no truth file is opened; a test checks this) and the scores are joined afterwards. For each isolate and
+metric it takes the Spearman correlation across tools between the metric and `bin_f1`, so isolate difficulty cannot create a correlation. Isolates are
+resampled by independence cluster (bioproject, else source study). The clusters are split once by a rule fixed in advance (sha256 of the cluster label,
+odd = held out). A metric is `validated` only when the discovery and held-out intervals both exclude zero with the same sign, each half has at least 10
+clusters, and the held-out isolates cover at least 3 organisms. Otherwise the row says why: `not_validated`, `not_replicated`, `too_few_clusters`,
+`too_few_species` or `no_data`. It is reported for all tools, for tools that do not use that evidence (`no` in `config/tool_evidence_use.tsv`) and per
+organism; a metric may sit beside a tool only when it is `validated` for both of the first two. Many metrics are tried, so a single `validated` row is
+a lead to repeat on a new study, not proof. With the cohorts so far the expected answer is `too_few_clusters`, and that is reported.
+
 ## Aggregation and uncertainty
 
 **Reads-only isolates are outside every scored statistic.** An isolate with no
