@@ -10,7 +10,6 @@ tool's failure rate, recommendation or cost, so stage 6 hands every statistic of
 The rule is plasbench_common.reference_free_samples. Standard library only.
 """
 import argparse
-import csv
 import os
 import sys
 

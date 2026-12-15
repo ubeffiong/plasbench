@@ -1327,6 +1327,29 @@ only of reads-only isolates finishes without a leaderboard and says so. To score
 an isolate you sequenced yourself, give it a closed hybrid assembly of its own
 (`truth_source=self_assembled_hybrid`).
 
+### Does the benchmark cover this isolate?
+
+A recommendation is worth less for an isolate unlike any the benchmark scored.
+For reads-only isolates PlasBench says whether it is `within`, `partial` or
+`outside` the scored isolates, dimension by dimension: platform (analysis track),
+organism, Gram group, and its own assembly's size, contig count, N50, GC and read
+depth (read bases over its own assembly length).
+
+- A count is covered from `RECOMMENDATION_MIN_SAMPLES` scored isolates, partly
+  below that. A measurement is covered when it lies inside the range of the
+  scored isolates.
+- `outside`: nothing was scored on its platform or in its Gram group.
+  `partial`: something is not covered or could not be judged (for example the
+  organism was not given, or reads were removed by clean-up).
+- `plasbench reconstruct` writes it into `selection_report.json` under
+  `evidence_coverage`. It needs `benchmark.evidence_domain.tsv` from a benchmark
+  run in the same results folder; without it the state is `not_assessed`.
+- In a benchmark run, reads-only rows are listed in
+  `benchmark.evidence_coverage.tsv`.
+
+**It does not say a reconstruction is correct.** An isolate can be `within` and
+still be reconstructed badly. It changes no score, ranking or recommendation.
+
 ## Operational Selection
 
 Stage 6 automatically retains the best already-generated candidate for every

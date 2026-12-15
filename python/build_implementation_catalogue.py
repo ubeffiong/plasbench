@@ -61,7 +61,7 @@ GROUPS = [
      r"copy_number|baseline_predictors|plasbin_flow_adapter|mob_to_gplas|validate_gplas|normalize_metagenomic|derive_amr|promote_amr|amr_truth|validate_amr|validate_structural|validate_orthogonal|"
      r"import_mobilome|plaseval_)"),
     ("Aggregation, statistics and robustness", r"^(aggregate_|headline_design|resampling|simulate_validation|power_analysis|rank_|ranking_|study_groups|clonal_groups|merge_|composite_|"
-     r"performance_summary|scored_tool|stratify_|scenario_tags|metric_registry|freeze_prereg|compare_|flag_|database_|evaluate_warnings|leave_taxon|plasbench_common|tool_capabilities|tool_installer|"
+     r"performance_summary|scored_tool|evidence_coverage|stratify_|scenario_tags|metric_registry|freeze_prereg|compare_|flag_|database_|evaluate_warnings|leave_taxon|plasbench_common|tool_capabilities|tool_installer|"
      r"user_tool|write_manifest|write_operational)"),
     ("Recommender and operational path", r"^(recommendation_model|fit_recommendation|evaluate_recommender|validate_recommendations|select_|classify_operational|build_candidate_quality)"),
     ("Metagenomics", r"^(metagenomics|audit_metagenomic|design_synthetic|validate_metagenomic)"),
