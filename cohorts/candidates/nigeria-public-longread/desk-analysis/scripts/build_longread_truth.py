@@ -10,7 +10,7 @@ Labels come from assembly topology and length only (never a gene-content classif
   - exactly one circular contig >= --min-chromosome-length is the chromosome; the others are plasmids.
 Polishing: Flye's internal long-read polishing. Optional --medaka-model adds long-read-only Medaka polishing.
 """
-import argparse, json, shutil, subprocess, sys, hashlib
+import argparse, json, shutil, subprocess, sys
 from pathlib import Path
 
 def run(cmd, log):

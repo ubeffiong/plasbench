@@ -200,12 +200,18 @@ def content_sha(header: bytes, rows) -> str:
     return digest.hexdigest()
 
 
+def _ensure_py_on_path():
+    """Make python/ importable once (not one more sys.path entry on every call)."""
+    if str(PY_DIR) not in sys.path:
+        sys.path.insert(0, str(PY_DIR))
+
+
 def _ordered(header: bytes, rows, order: str):
     """The rows in the order they are cut: sheet order, or the balanced order computed ONCE over the whole sheet (never per batch)."""
     columns = header.rstrip(b"\r").decode("utf-8", "replace").split("\t")
     if order != "balanced" or "organism" not in columns:
         return list(rows)
-    sys.path.insert(0, str(PY_DIR))
+    _ensure_py_on_path()
     from plasbench_common import balanced_order
     parsed = [dict(zip(columns, r.rstrip(b"\r").decode("utf-8", "replace").split("\t"))) for r in rows]
     return [rows[i] for i in balanced_order(parsed)]
@@ -374,7 +380,7 @@ class State:
 
 def reads_only_done(results: Path, sheet: Path) -> set:
     """Reads-only isolates of the batch sheet on which a tool completed: they were never going to be scored, so they are finished, not failed."""
-    sys.path.insert(0, str(PY_DIR))
+    _ensure_py_on_path()
     from plasbench_common import read_tsv_rows, reference_free_samples
     try:
         wanted = reference_free_samples(read_tsv_rows(sheet))
@@ -879,7 +885,6 @@ def command_run(args, parser, root, argv, study_folder, source_sheet, results_di
         picked = select_batches(plan, run.state, args.batch, args.batches, args.all_batches, args.rerun_done)
     except ValueError as exc:
         parser.error(str(exc))
-    explicit = bool(args.batch or args.batches or args.all_batches)
     if not picked:
         print("[plasbench] Every batch is done." + ("" if getattr(args, "no_consolidate", False) else " Consolidating."))
     if args.write_script:

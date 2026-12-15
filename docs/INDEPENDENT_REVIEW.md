@@ -441,10 +441,10 @@ Each row names the claim, the file and line (`path:line`), and a short string th
 | E23 | Significance attached to top versus runner-up | `python/aggregate_results.py:949` | `def attach_significance` |
 | E24 | Percentile cluster bootstrap | `python/resampling.py:167` | `def bootstrap_ci` |
 | E25 | Legacy clusters are BioProject or study only | `python/aggregate_results.py:89` | `def sample_clusters` |
-| E26 | Headline clusters merge clonal groups with union-find | `python/headline_design.py:175` | `UnionFind()` |
+| E26 | Headline clusters merge clonal groups with union-find | `python/headline_design.py:178` | `UnionFind()` |
 | E27 | Headline fell back to all samples when no sample reached the tiers (FIXED in v0.4.0: the primary analysis is reported unavailable and the numbers are provisional) | `python/headline_design.py:125` | `PRIMARY_UNAVAILABLE = "unavailable"` |
 | E28 | Species need 20 clusters to enter the species-balanced mean | `python/headline_design.py:134` | `min_species_clusters=MIN_SPECIES_CLUSTERS` |
-| E29 | Ranking set is shared across all tools in the group | `python/headline_design.py:356` | `def shared_values` |
+| E29 | Ranking set is shared across all tools in the group | `python/headline_design.py:361` | `def shared_values` |
 | E30 | Robustness variants are built from base F1 | `python/rank_sensitivity.py:270` | `def build_variants` |
 | E31 | Power analysis uses a normal approximation | `python/power_analysis.py:69` | `NormalDist().inv_cdf` |
 | E32 | Plasmid replicons under the long-read depth floor become ambiguous (default 5x) | `python/label_truth_evidence.py:154` | `--min-long-read-depth` |

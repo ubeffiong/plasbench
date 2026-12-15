@@ -435,7 +435,6 @@ def _make_sample(d, plist, root):
         pair_options.append(p)
     # lanes: pairs of one isolate that differ by an Illumina lane token
     lane_pairs = [p for p in plist if LANE_RE.search(p["stem"]) and p["r1"] and p["r2"]]
-    notes = []
     chosen = []
     alt_pairs = []
     if lane_pairs and len(lane_pairs) == len(plist):

@@ -5,7 +5,7 @@ stress_thresholds.py -- at what condition does a tool stop working? (from a stre
 Reads the stress run's scores.tsv and stress_manifest.tsv. For every analysis track, tool and knob it gives the mean of the tool's ranking endpoint at each tested value (a
 failed run scores 0 when --tool-status is given), with a 95% percentile interval that resamples whole REFERENCE GENOMES (the replicates of one genome are not independent;
 at least 5 genomes, else blank), and the value relative to the baseline condition. The THRESHOLD of a (tool, knob) is the first tested value, going from the baseline toward
-the harder end, whose mean falls below --level of the baseline (default 0.8); `not_reached` when no tested value does, `no_baseline` when the baseline was not scored.
+the harder end, whose mean falls below --level of the baseline (default 0.8); `not_reached` when no tested value does, `no_baseline` when the baseline was not scored, `baseline_zero` when it scored exactly 0 (no fraction of it can be taken).
 
 Harder end: copy_number gets harder as it goes DOWN (a low-copy plasmid has little coverage); every other knob gets harder as it goes up.
 
@@ -77,8 +77,8 @@ def build(scores_by, manifest, level=0.8):
                     first_below = value
                 rows.append({"row_type": "point", "analysis_track": track, "tool": tool, "knob": knob, "value": value, "genomes": genomes, "isolates": n, "mean_endpoint": f"{mean:.4f}",
                              "ci_low": "" if low is None else f"{low:.4f}", "ci_high": "" if high is None else f"{high:.4f}", "baseline_mean": "" if base_mean is None else f"{base_mean:.4f}",
-                             "relative_to_baseline": "" if relative is None else f"{relative:.4f}", "level": level, "status": "below_level" if below else "ok" if relative is not None else "no_baseline"})
-            status = "no_baseline" if base_mean is None else "threshold" if first_below is not None else "not_reached"
+                             "relative_to_baseline": "" if relative is None else f"{relative:.4f}", "level": level, "status": "below_level" if below else "ok" if relative is not None else "baseline_zero" if base_mean is not None else "no_baseline"})
+            status = "no_baseline" if base_mean is None else "baseline_zero" if not base_mean else "threshold" if first_below is not None else "not_reached"
             rows.append({"row_type": "threshold", "analysis_track": track, "tool": tool, "knob": knob, "threshold": "" if first_below is None else first_below, "baseline_mean": "" if base_mean is None else f"{base_mean:.4f}",
                          "level": level, "genomes": len({b for _, items in by_value.items() for b, _ in items}), "status": status})
     return rows

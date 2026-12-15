@@ -586,7 +586,7 @@ MEASURED in the derived reference (realised divergence, repeat copies found, bp 
 `python/stress_thresholds.py` (`plasbench analysis stress-thresholds`) reads the scores of those isolates and writes `benchmark.stress_thresholds.tsv`: per tool and condition the mean
 endpoint with a bootstrap interval that resamples reference GENOMES (at least 5 are needed; fewer leaves the interval blank), its ratio to the unchanged isolate, and the first value
 (scanning from the baseline toward the harder end; lower is harder for `copy_number`) at which it falls below `--level` (default 0.8) of the baseline. The statuses are `ok`,
-`below_level`, `threshold`, `not_reached` (never fell below the level in the values tried) and `no_baseline`.
+`below_level`, `threshold`, `not_reached` (never fell below the level in the values tried), `no_baseline` and `baseline_zero` (the baseline scored 0, so no relative value exists).
 
 These thresholds describe where a tool breaks in a CONTROLLED condition. They are not accuracy on real isolates, they are never pooled with a real cohort, and they are not part
 of the registered analysis.

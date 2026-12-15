@@ -880,8 +880,8 @@ def grade_rows_html(cards):
     """The report-card table rows (tool, [grade,] Base F1, plasmid recall, contamination, runs completed) for `cards` from report_cards(); the grade only with REPORT_COMPOSITES=1."""
     graded = composites_enabled()
     return "".join(
-        "<tr><td>{tool}</td>" + ("<td><span class='grade grade-{low}'>{grade}</span></td>" if graded else "") +
-        "<td>{f1}</td><td>{recall}</td><td>{contam}</td><td>{done}</td></tr>".format(
+        ("<tr><td>{tool}</td>" + ("<td><span class='grade grade-{low}'>{grade}</span></td>" if graded else "") +
+         "<td>{f1}</td><td>{recall}</td><td>{contam}</td><td>{done}</td></tr>").format(
             tool=esc(c["tool"]), low=c["grade"].lower(), grade=c["grade"],
             f1=("-" if c["parts"]["mean_f1"] is None else f"{c['parts']['mean_f1']:.3f}"),
             recall=("-" if c["parts"]["mean_plasmid_recall"] is None
@@ -3439,7 +3439,6 @@ def main():
     findings = guided_findings(headline_leaderboard, cards, scores, status_counts)
     summary_html = summary_section(headline_leaderboard, cards, findings, scores, status_counts, metadata, scope=best_scope,
                                    all_leaderboards=[row for rows in track_leaderboards.values() for row in rows])
-    insight_html = "".join(f"<li>{esc(note)}</li>" for note in insight_notes)
     chart_html = performance_chart(headline_leaderboard)
     glossary_cards = glossary_section()
     vendor_html = vendor_assets(args.project_root)
