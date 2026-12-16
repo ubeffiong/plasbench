@@ -88,4 +88,11 @@ echo "enforce, none eligible: the sample is excluded with the reason, nothing su
 run_stage ASSEMBLY_SELECTION_MODE=off || fail "stage 3 (off) should finish"
 [[ ! -e "$TMP/results/assembly_candidates.tsv" && ! -d "$TMP/data/s1/assemblies" ]] || fail "off writes no selection files"
 echo "off: behaviour as before -> PASS"
+
+# selection turned off after an exclusion: the earlier marker must not keep the sample out of the tools
+printf 'old reason\n' > "$TMP/data/s1/.assembly_ineligible"
+env PATH="$TMP/bin:$PATH" DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/results" LOG_DIR="$TMP/logs" TMP_DIR="$TMP/tmp" SAMPLE_SHEET="$TMP/sheet.tsv" \
+    REQUIRE_CURATED_METADATA=0 SHORT_READ_QC_MODE=off ASSEMBLER=spades ASSEMBLY_SELECTION_MODE=off bash "$ROOT/scripts/03_assemble.sh" > "$TMP/stage.log" 2>&1 || fail "stage 3 re-run"
+[[ ! -e "$TMP/data/s1/.assembly_ineligible" ]] || fail "a stale .assembly_ineligible marker must be removed when selection is off"
+echo "off after an exclusion: the sample is included again -> PASS"
 echo "ALL ASSEMBLY SELECTION STAGE TESTS PASSED"

@@ -414,6 +414,8 @@ assemble_sample_inner() {
     ASM_MEM_USED="" ASM_NEEDED_GB="" ASM_ATTEMPTS="" ASM_MODE=""
     local SDIR="$DATA_DIR/$SAMPLE"
     local R1="$SDIR/${SRA}_1.fastq.gz" R2="$SDIR/${SRA}_2.fastq.gz"
+    # An exclusion made by assembly selection ends with it: turning selection off must not keep the sample out.
+    [[ "$ASSEMBLY_SELECTION_MODE" != "off" ]] || rm -f "$SDIR/.assembly_ineligible"
     if [[ ! -s "$R1" || ! -s "$R2" ]]; then
         if [[ -s "$SDIR/contigs.fasta" ]] && python3 -I "$HERE/../python/cleanup_state.py" reads-removed "$SDIR" < /dev/null; then
             record_assembly_status "$SAMPLE" "reused" "$SDIR/contigs.fasta" "completed assembly reused (reads removed by cleanup)"
