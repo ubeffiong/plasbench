@@ -162,28 +162,6 @@ record_missing_tool_status() {
 }
 
 
-# resource (124 timeout, 137 SIGKILL/OOM), infrastructure (125/126/127: the
-# container or command could not start; or the log shows the disk filled), else tool.
-classify_failure() {
-    local code="$1" log_file="$2"
-    case "$code" in
-        124|137) echo "resource"; return ;;
-        125|126|127) echo "infrastructure"; return ;;
-    esac
-    # Ran out of memory without the kernel's SIGKILL (exit 137): SPAdes/mimalloc
-    # "Cannot allocate memory", C++ std::bad_alloc, Python MemoryError. Like a
-    # timeout, that says the machine was too small, not that the tool is wrong.
-    if [[ -s "$log_file" ]] && grep -qiE "cannot allocate memory|unable to allocate (os )?memory|std::bad_alloc|MemoryError|out of memory" "$log_file"; then
-        echo "resource"; return
-    fi
-    # A tool that cannot even start (missing or incompatible Python dependency)
-    # is an installation fault, not the tool's result: never scored, rerun after fixing.
-    if [[ -s "$log_file" ]] && grep -qiE "no space left on device|disk quota exceeded|cannot connect to the docker daemon|ImportError|ModuleNotFoundError|cannot import name|No module named" "$log_file"; then
-        echo "infrastructure"; return
-    fi
-    echo "tool"
-}
-
 # Same wall-time budget for every tool (TOOL_TIMEOUT_SECONDS; blank = none) and
 # TOOL_RETRIES automatic retries of a failed run. A timeout (124) or OOM kill
 # (137) is not retried: the same budget would fail the same way.
