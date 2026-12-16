@@ -2425,6 +2425,8 @@ def main(argv=None):
             sys.path.insert(0, str(root / "python"))
             from benchmark_panels import read_tsv as read_panel_tsv, validate as validate_panel
             panel_path = Path(args.panel_manifest).resolve()
+            if not panel_path.is_file():
+                parser.error(f"--panel-manifest: there is no file at {panel_path}")
             panel_result = validate_panel(panel_path)
             if not panel_result["valid"]:
                 parser.error("--panel-manifest is not a valid locked public panel:\n  " + "\n  ".join(panel_result["errors"]))

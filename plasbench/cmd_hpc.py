@@ -753,6 +753,14 @@ def script_command(args, root, runner=None, environ=None, planner=None):
     if args.array and args.single:
         print("[plasbench] ERROR: --array and --single exclude each other.", file=sys.stderr)
         return 2
+    for attr in ("cpus", "mem_gb", "batch_size", "n_tasks"):
+        value = getattr(args, attr, None)
+        if value is not None and value < 1:
+            print(f"[plasbench] ERROR: --{attr.replace('_', '-')} must be at least 1, not {value}.", file=sys.stderr)
+            return 2
+    if args.out and not Path(args.out).parent.is_dir():
+        print(f"[plasbench] ERROR: the folder for --out does not exist: {Path(args.out).parent}", file=sys.stderr)
+        return 2
     for attr in ("samples", "data_dir", "workspace"):     # the job runs `cd $PLASBENCH_DIR`, so a relative path would point somewhere else
         value = getattr(args, attr, None)
         if value:

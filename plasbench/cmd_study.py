@@ -304,7 +304,9 @@ def runs_command(args, root) -> int:
             return 0
         if not args.target and args.runs_action != "list":
             return _fail(f"usage: plasbench runs {args.runs_action} PATH_OR_STUDY", 2)
-        folder = _resolve_run(root, args.target)
+        # a folder that was deleted can still be forgotten: it is named as it was added
+        folder = Path(args.target).expanduser() if args.runs_action == "forget" and (args.target in extra or str(Path(args.target).expanduser().resolve()) in {str(Path(r).resolve()) for r in extra}) \
+            else _resolve_run(root, args.target)
         if args.runs_action == "add":
             if not folder.is_dir():
                 raise FileNotFoundError(f"{folder} is not a folder")

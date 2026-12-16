@@ -23,3 +23,21 @@ with tempfile.TemporaryDirectory() as tmp:
     done = run("run", "--write-script", str(Path(tmp) / "job.sh"), "--cleanup", "reads")
     assert done.returncode == 2 and "--write-script" in done.stderr and not (Path(tmp) / "job.sh").exists(), (done.returncode, done.stderr[-300:])
 print("PASS: missing inputs are reported, and dropped options are refused")
+
+# a panel manifest that is not there, a run folder that was deleted, and impossible scheduler resources
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    env = dict(os.environ, PLASBENCH_WORKSPACE=str(tmp / "ws"), PYTHONPATH=str(ROOT), HOME=str(tmp), USERPROFILE=str(tmp), PLASBENCH_STATE_DIR=str(tmp / "state"))
+    run = lambda *a: subprocess.run([sys.executable, "-m", "plasbench", "--project-root", str(ROOT), *a], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)
+    done = run("run", "6", "--results-dir", str(tmp / "r"), "--panel-manifest", str(tmp / "no.json"))
+    assert done.returncode == 2 and "Traceback" not in done.stderr, done.stderr[-400:]
+    (tmp / "gone").mkdir()
+    assert run("runs", "add", str(tmp / "gone")).returncode == 0
+    (tmp / "gone").rmdir()
+    done = run("runs", "forget", str(tmp / "gone"))
+    assert done.returncode == 0 and "forgotten" in done.stdout, (done.returncode, done.stdout, done.stderr[-300:])
+    base = ("hpc", "script", "--scheduler", "slurm", "--single", "--cohort", "public-v4")
+    for bad in (("--mem-gb", "0"), ("--cpus", "0"), ("--batch-size", "0"), ("--out", str(tmp / "no" / "such" / "job.sbatch"))):
+        done = run(*base, *bad)
+        assert done.returncode == 2 and "Traceback" not in done.stderr, (bad, done.returncode, done.stdout[-300:], done.stderr[-300:])
+print("PASS: missing panels and folders and impossible resources are handled")

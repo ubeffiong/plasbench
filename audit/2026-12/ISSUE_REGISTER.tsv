@@ -34,7 +34,7 @@ PB-032	P1	Medium	plasbench/cli.py:2192	reconstruct ignores the configured Docker
 PB-033	P2	Medium	plasbench/cmd_parity.py:152	troubleshoot ignores --log, --text, --study, --last	Route to explain or remove	no	reproduced by reviewer, to re-run	fixed	test/test_cli_missing_inputs.py
 PB-034	P2	Medium	docs/COHORTS.md:199, EVALUATION_STUDY_COHORT.md:66, README.md:3524, RELEASING.md:43	Documented commands and options that do not parse	Forward options or fix docs	no	reproduced by reviewer, to re-run	open	
 PB-035	P2	Medium	plasbench/cli.py write_script	--write-script silently drops --cleanup, --submit-profile, batch flags	Refuse or include	no	reproduced by reviewer, to re-run	fixed	test/test_cli_missing_inputs.py
-PB-036	P2	Medium	plasbench/cmd_hpc.py:548-820	hpc script accepts --mem-gb 0, ignores --cpus 0 and batch size, traceback on bad --out	Validate	no	reproduced by reviewer, to re-run	open	
+PB-036	P2	Medium	plasbench/cmd_hpc.py:548-820	hpc script accepts --mem-gb 0, ignores --cpus 0 and batch size, traceback on bad --out	Validate	no	reproduced by reviewer, to re-run	fixed	test/test_cli_missing_inputs.py
 PB-037	P2	Medium	plasbench/cli.py:2265, cmd_setup.py:131	Commands succeed on a sheet, study or database that does not exist	Check existence	no	reproduced by reviewer, to re-run	fixed	test/test_cli_missing_inputs.py
 PB-038	P2	Medium	python/ranking_stability.py:70	MA-026: reassembly gets no stability rows	Attach sample_cprr	no	reproduced by reviewer, to re-run	fixed	test/test_ranking_stability.py
 PB-039	P2	Medium	python/fit_recommendation_model.py:43	Undefined F1 trained as 0.0	Drop rows with no target	model	reproduced by reviewer, to re-run	fixed	test/test_simulated_and_undefined_training.py
@@ -48,7 +48,7 @@ PB-046	P3	Low	python/contig_classification.py:117	best_plasmid sums overlapping 
 PB-047	P3	Low	python/truth_provenance.py:208	Underscore technology names misread in evidence record	Tokenise	no	reproduced by reviewer, to re-run	fixed	test/test_audit_p2_fixes.py
 PB-048	P3	Low	python/select_operational_method.py:472	selected_candidates keeps files of an earlier selection	Clear before copy	no	reproduced by reviewer, to re-run	fixed	test/test_audit_p2_fixes.py
 PB-049	P3	Low	python/evaluate_recommender.py, validate_recommendations.py	Release verdict computed across tasks	OWNER DECISION: recommendation validation averages F1 over tools of different tasks; filtering by task changes the verdict rule	recommendations	inferred from code	open	
-PB-050	P3	Low	plasbench/cmd_study.py:275, cli.py:2366, cmd_hpc.py:1028	runs forget cannot forget a deleted folder; traceback on missing panel manifest; small ignored arguments	Fix each	no	reproduced by reviewer, to re-run	open	
+PB-050	P3	Low	plasbench/cmd_study.py:275, cli.py:2366, cmd_hpc.py:1028	runs forget cannot forget a deleted folder; traceback on missing panel manifest; small ignored arguments	Fix each	no	reproduced by reviewer, to re-run	fixed	test/test_cli_missing_inputs.py
 PB-051	P3	Low	report_dimensions.py:298, assets/report/download_script.html	Dead scorecard link; console errors from download check	Fix	no	reproduced by reviewer, to re-run	open	
 PB-052	P3	Low	scripts/04_run_tools.sh:142	Resource table records global threads for user tools and counts runtime twice on multi-task failures	Record the tool's threads	cost table	reproduced by reviewer, to re-run	open	
 PB-053	P3	Low	docs/METHODS.md:1131,1267; score_amr_placement.py:55	Method text differs from code (repeat contigs, excluded labels, co-localisation)	Correct text or code	no	inferred from code	open	
