@@ -370,6 +370,11 @@ is_complete() {
     [[ "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]] || return 1
     import_earlier_result "$1" "$2"
     [[ -e "$1" && -f "$2" ]] || return 1
+    # The marker says what the result was made from, not that the file is still whole: a damaged prediction is made again, not reused.
+    if [[ -s "$2" ]] && ! python3 "$HERE/../python/check_prediction_fasta.py" "$2" >/dev/null 2>&1 < /dev/null; then
+        log "  $TOOL: the earlier prediction is no longer valid FASTA ($2); re-running"
+        return 1
+    fi
     if [[ ! -s "$1" ]]; then
         # Marker from a release before fingerprints: its inputs cannot be checked.
         if [[ "${REUSE_UNFINGERPRINTED:-0}" -eq 1 ]]; then
