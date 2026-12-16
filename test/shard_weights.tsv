@@ -655,3 +655,5 @@ test_cli_missing_inputs.py	3
 test_report_run_folders_and_links.py	3
 test_docs_commands_parse.py	3
 test_manifest_probes_concurrent.py	3
+test_split_alignment_coverage.py	3
+test_recommendation_failures_and_tasks.py	3

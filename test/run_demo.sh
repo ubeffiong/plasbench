@@ -196,7 +196,7 @@ python3 "$PY/composite_score.py" --scores "$SCORES" --accuracy "$DIM.accuracy.ts
     --out "$DIM.composite.tsv" --sensitivity-out "$DIM.composite_sensitivity.tsv"
 
 python3 "$PY/validate_recommendations.py" --scores "$SCORES" --samples "$SAMPLES" \
-    --out "$DEMO/benchmark.recommendation_validation.tsv" --min-train-samples 1
+    --out "$DEMO/benchmark.recommendation_validation.tsv" --min-train-samples 1 --tool-status "$STATUS"
 # Evaluation additions learned from PlasEval, plsMD and GAEMR, same scripts as stage 6 (each says "Not run" without its input).
 python3 "$PY/repeat_content.py" summary --data-dir "$DEMO" --out "$DEMO/benchmark.repeat_content.tsv"
 python3 "$PY/characterise_dataset.py" --data-dir "$DEMO" --sample-sheet "$SAMPLES" --out "$DEMO/benchmark.dataset_features.tsv"

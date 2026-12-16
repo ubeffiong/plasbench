@@ -439,7 +439,7 @@ if [[ "${COHORT_QC_FLAGS_ENABLED:-1}" -eq 1 ]]; then
 fi
 
 python3 "$HERE/../python/validate_recommendations.py" \
-    --scores "$SCORES" --samples "$SAMPLE_SHEET" \
+    --scores "$SCORES" --samples "$SAMPLE_SHEET" --tool-status "$SCORED_STATUS" \
     --min-train-samples "$RECOMMENDATION_MIN_SAMPLES" \
     --out "$RESULTS_DIR/benchmark.recommendation_validation.tsv"
 

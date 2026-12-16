@@ -66,6 +66,7 @@ from rank_sensitivity import kendall_tau  # noqa: E402
 import recommendation_model as rm  # noqa: E402
 import characterise_dataset as cd  # noqa: E402
 from study_groups import group_samples_by_study  # noqa: E402
+from select_operational_method import tools_of_task  # noqa: E402
 
 PROFILES = (("f1", "f1"), ("f2", "f2"), ("f0_5", "f0_5"))
 # Nearest-neighbour arms (second review, section 6A): numeric features alone can make two isolates of unrelated species
@@ -118,6 +119,14 @@ def percentile(values, q):
     k = (len(ordered) - 1) * q
     lo, hi = math.floor(k), math.ceil(k)
     return ordered[lo] if lo == hi else ordered[lo] + (ordered[hi] - ordered[lo]) * (k - lo)
+
+
+def one_task(scores, failed, capabilities, task):
+    """(scores, failed, task label) restricted to one task's tools: tools of different tasks are never compared. 'all' when no scored tool has the task."""
+    allowed = None if task == "all" else tools_of_task(capabilities, {row.get("tool") for row in scores}, task)
+    if not allowed:
+        return scores, failed, "all"
+    return [row for row in scores if row.get("tool") in allowed], defaultdict(set, {t: s for t, s in failed.items() if t in allowed}), task
 
 
 def score_table(scores, metric, failed):
@@ -531,6 +540,9 @@ def main():
     ap.add_argument("--min-expected-score", type=float,
                     default=float(os.environ.get("RECOMMENDATION_MIN_EXPECTED_SCORE", 0.40)))
     ap.add_argument("--clonal-groups", help="benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts")
+    ap.add_argument("--capabilities", default=str(Path(__file__).resolve().parent.parent / "config" / "tool_capabilities.tsv"))
+    ap.add_argument("--task", choices=("binning_reconstruction", "sequence_reassembly", "classification", "all"), default="binning_reconstruction",
+                    help="the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py)")
     ap.add_argument("--no-sensitivity", action="store_true", help="skip the K / scaling / missingness / drop-one-feature sensitivity table (faster)")
     args = ap.parse_args()
 
@@ -542,6 +554,7 @@ def main():
     clonal = read_clonal_groups(args.clonal_groups)
     studies = group_samples_by_study(scores, metadata)
     failed = read_failed(args.tool_status)
+    scores, failed, task = one_task(scores, failed, args.capabilities, args.task)
     eval_rows, regret_rows, arm_rows, knn_rows = [], [], [], []
     features = read_features(args.dataset_features) if args.dataset_features else {}
     for profile, metric in PROFILES:
@@ -580,7 +593,7 @@ def main():
     strict = "study_and_clonal" if clonal else "study"
     enabled = {arm: arm_verdicts.get(arm) == "adds_value" and by_design.get(strict, {}).get(arm, arm_verdicts.get(arm)) == "adds_value"
                for arm in ("organism", *KNN_ARMS)}
-    verdict = {"verdict": primary.get("verdict", "not_assessed"), "note": primary.get("note", ""),
+    verdict = {"task": task, "verdict": primary.get("verdict", "not_assessed"), "note": primary.get("note", ""),
                "oracle_gap": primary.get("oracle_gap", ""), "gap_closed": primary.get("gap_closed", ""),
                "oracle_gap_floor": args.oracle_gap_floor, "near_optimal_margin": args.near_optimal_margin,
                "min_expected_score": args.min_expected_score, "n_isolates": primary.get("n_isolates", 0),

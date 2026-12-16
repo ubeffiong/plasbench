@@ -69,13 +69,16 @@ def main():
     ap.add_argument("--near-optimal-margin", type=float, default=float(os.environ.get("NEAR_OPTIMAL_MARGIN", 0.05)))
     ap.add_argument("--min-expected-score", type=float,
                     default=float(os.environ.get("RECOMMENDATION_MIN_EXPECTED_SCORE", 0.40)))
+    ap.add_argument("--capabilities", default=str(Path(__file__).resolve().parent.parent / "config" / "tool_capabilities.tsv"))
+    ap.add_argument("--task", choices=("binning_reconstruction", "sequence_reassembly", "classification", "all"), default="binning_reconstruction")
     ap.add_argument("--confirm-holdout", action="store_true",
                     help="evaluate the split=holdout isolates once; refuses if already done")
     args = ap.parse_args()
 
     metadata = {r["sample_id"]: r for r in er.read_tsv(args.samples) if r.get("sample_id")}
     organism = {s: (m.get("organism") or "not_recorded") for s, m in metadata.items()}
-    table = er.score_table(er.read_tsv(args.scores), "f1", er.read_failed(args.tool_status))
+    scores, failed, _ = er.one_task(er.read_tsv(args.scores), er.read_failed(args.tool_status), args.capabilities, args.task)
+    table = er.score_table(scores, "f1", failed)
     holdout = {s for s, m in metadata.items() if (m.get("split") or "").strip() == "holdout"}
     marker = Path(f"{args.out_prefix}.holdout_evaluated.json")
     if args.confirm_holdout and marker.exists():

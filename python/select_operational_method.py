@@ -137,6 +137,39 @@ def attach_read_quality_bands(rows, data_dir):
     return rows
 
 
+def failed_run_rows(rows, status_path):
+    """One row for each failed run on a plasmid-bearing isolate that has no score, so a recommendation counts it as the leaderboard does.
+
+    The row is what a completed run that predicted nothing would give: F1, recall and plasmid recall 0, precision blank. Bin F1 and AMR-gene recall are 0 where the
+    isolate has them for any tool. Infrastructure failures are never scored (aggregate_results.read_failed_samples). Truth columns come from the isolate's scored rows.
+    """
+    from aggregate_results import read_failed_samples
+    truth_columns = ("sample", "analysis_track", "true_plasmid_bp", "true_plasmid_count", "true_amr_gene_count")
+    donors, have_bins, have_amr, tracks, scored = {}, set(), set(), {}, set()
+    for row in rows:
+        sample = row.get("sample")
+        scored.add((row.get("tool"), sample))
+        if number(row, "f1") is not None:
+            donors.setdefault(sample, row)
+        if number(row, "bin_f1") is not None:
+            have_bins.add(sample)
+        if number(row, "amr_gene_recall") is not None:
+            have_amr.add(sample)
+        tracks.setdefault(row.get("tool"), row.get("analysis_track"))
+    added = []
+    for tool, samples in sorted(read_failed_samples(status_path).items()):
+        for sample in sorted(samples):
+            if sample not in donors or (tool, sample) in scored:
+                continue
+            row = {key: donors[sample].get(key, "") for key in truth_columns}
+            if tracks.get(tool):
+                row["analysis_track"] = tracks[tool]
+            row.update({"tool": tool, "f1": "0", "recall": "0", "plasmid_recall": "0", "precision": "", "run_failed": "yes",
+                        "bin_f1": "0" if sample in have_bins else "", "amr_gene_recall": "0" if sample in have_amr else ""})
+            added.append(row)
+    return added
+
+
 def tool_quality(rows, statuses, total_samples, model=None, decision_profile=DEFAULT_DECISION_PROFILE):
     """Multi-objective descriptive score, only used after eligibility checks.
 
@@ -152,11 +185,13 @@ def tool_quality(rows, statuses, total_samples, model=None, decision_profile=DEF
     formula exactly; a different profile only changes ranking, never which
     isolates/tools are eligible in the first place.
     """
-    by_tool = defaultdict(list)
+    by_tool, failed_by_tool = defaultdict(list), defaultdict(list)
     for row in rows:
-        by_tool[row["tool"]].append(row)
+        (failed_by_tool if row.get("run_failed") else by_tool)[row["tool"]].append(row)
     output = {}
+    # A failed run lowers the accuracy means (failed_run_rows); eligibility, coverage and the penalties describe the runs that produced a score.
     for tool, values in by_tool.items():
+        with_failed = values + failed_by_tool.get(tool, [])
         mean = lambda key, fallback=0.0: sum(number(row, key, fallback) or fallback for row in values) / len(values)
 
         def mean_defined(key, fallback=0.0):
@@ -166,19 +201,23 @@ def tool_quality(rows, statuses, total_samples, model=None, decision_profile=DEF
             # contradicting the "undefined is never zero" rule the scorer and the
             # leaderboard follow. Average only the rows where the value exists; the
             # fallback applies only when none do.
-            defined = [value for value in (number(row, key) for row in values) if value is not None]
+            defined = [value for value in (number(row, key) for row in with_failed) if value is not None]
             return sum(defined) / len(defined) if defined else fallback
 
         if model is not None:
-            f1 = sum(model.predict("f1", row) for row in values) / len(values)
-            plasmid = sum(model.predict("plasmid_recall", row) for row in values) / len(values)
+            f1 = sum(model.predict("f1", row) for row in values) / len(with_failed)
+            plasmid = sum(model.predict("plasmid_recall", row) for row in values) / len(with_failed)
         else:
             f1 = mean_defined("f1")
             plasmid = mean_defined("plasmid_recall", f1)
         precision, recall = mean_defined("precision"), mean_defined("recall")
         bin_values = [number(row, "bin_f1") for row in values if number(row, "bin_f1") is not None]
+        if bin_values:
+            bin_values += [0.0 for row in failed_by_tool.get(tool, []) if number(row, "bin_f1") is not None]
         bin_score = sum(bin_values) / len(bin_values) if bin_values else None
         amr_values = [number(row, "amr_gene_recall") for row in values if number(row, "amr_gene_recall") is not None]
+        if amr_values:
+            amr_values += [0.0 for row in failed_by_tool.get(tool, []) if number(row, "amr_gene_recall") is not None]
         amr_gene_recall = sum(amr_values) / len(amr_values) if amr_values else None
         profile = statuses[tool]
         completed = profile["counts"]["completed"] + profile["counts"]["reused"]
@@ -541,10 +580,11 @@ def main():
     raw_scores = [row for row in raw_scores if row.get("sample") not in simulated]
     metadata = {sample: values for sample, values in metadata.items() if sample not in simulated}
     rows = [annotate(row, metadata) for row in raw_scores]
+    failed = [annotate(row, metadata) for row in failed_run_rows(raw_scores, args.tool_status)]
     # Coverage is measured over the isolates that could have been scored: reads-only rows are not part of the benchmark.
     reference_free = reference_free_samples(metadata.values(), {row.get("sample") for row in raw_scores})
-    attach_assembly_stats(rows, load_assembly_stats(args.data_dir))
-    attach_read_quality_bands(rows, args.data_dir)
+    attach_assembly_stats(rows + failed, load_assembly_stats(args.data_dir))
+    attach_read_quality_bands(rows + failed, args.data_dir)
     statuses = status_profiles(args.tool_status)
     task_label = "all"
     chosen_task = "binning_reconstruction" if args.task == "reconstruction" else args.task
@@ -552,6 +592,7 @@ def main():
         allowed = tools_of_task(args.capabilities, {row["tool"] for row in rows}, chosen_task)
         if allowed:
             rows = [row for row in rows if row["tool"] in allowed]
+            failed = [row for row in failed if row["tool"] in allowed]
             task_label = chosen_task
         else:
             print(f"WARNING: no scored tool has the task {chosen_task} in the capability registry, so recommendations cover every tool "
@@ -564,7 +605,9 @@ def main():
     # recommendation across the whole cohort. Only "overall" rows (or a row
     # from a validation file written before the scope/group columns existed)
     # gate readiness here.
-    overall_validation_rows = [row for row in validation_rows if row.get("scope", "overall") == "overall"]
+    # The validation is made per task: only the rows of the recommended task gate it (a file without the column predates that).
+    overall_validation_rows = [row for row in validation_rows if row.get("scope", "overall") == "overall"
+                               and (task_label == "all" or row.get("task", task_label) == task_label)]
     validation_ready = not args.recommendation_validation or bool(overall_validation_rows) and all(row.get("status") == "assessed" for row in overall_validation_rows)
     model = None
     if args.recommendation_model:
@@ -574,7 +617,7 @@ def main():
     recommendations_path = out_prefix.with_name(out_prefix.name + ".recommendations.tsv")
     leader_states = leader_confirmations(args.leaderboard or out_prefix.with_name(out_prefix.name + ".leaderboard.tsv"))
     recommendations, recommendation_rows = write_recommendations(
-        rows, statuses, len(metadata) - len(reference_free), recommendations_path, args.min_samples, args.min_coverage, validation_ready,
+        rows + failed, statuses, len(metadata) - len(reference_free), recommendations_path, args.min_samples, args.min_coverage, validation_ready,
         model=model, decision_profile=args.decision_profile, min_expected_score=args.min_expected_score, task=task_label, leader_states=leader_states)
     stratified_path = out_prefix.with_name(out_prefix.name + ".stratified.tsv")
     with open(stratified_path, "w", newline="", encoding="utf-8") as handle:
