@@ -75,7 +75,7 @@ files whose names a reader expected differently, and documented options the comm
 | Stage 6 on a copy of real cohort 1, `main` against the branch | 102 tables identical. Differences: the recommendation validation gained its `task` column, the recommender evaluation counts 1 tool of the recommended task instead of 4 (still `not_assessed`: one study), and stage timing |
 | Old against new coverage rule on 95 saved real alignments (read-only) | 7 move, on two isolates of the cohort v4 study: 6 up (at most 0.0135 in F1), 1 down by 0.0004. 22 alignments without a prediction file were not compared |
 | pyflakes (the gated classes), mypy (CI list, Python 3.9), shellcheck `-S warning` | clean |
-| Python 3.9 | every file compiles; PYTHON39 |
+| Python 3.9 | every file compiles; 545 of 547 Python test files pass. The two others: the `--log-dir` one above (fixed since that clone), and one timing check in `test_docker_extras.py` that failed once under load and passed 3 of 3 alone |
 | `--help` of all 155 command paths | no failure |
 | Documented commands | 1285 parse |
 | Report in headless Chrome | no unfilled placeholders, no dead anchors, 51 tables sort correctly, deep link opens its view, no sideways scroll at 390 px (after PB-068), no console errors |
@@ -117,4 +117,5 @@ catalogue, command dictionary and offline help index. Added: [RECONNAISSANCE.md]
 
 ## J. Git summary
 
-Branch `audit/comprehensive-2026-12`, local only. `git log main..` lists the commits. No AI attribution lines. Next steps: review the branch, then push and let CI run.
+Branch `audit/comprehensive-2026-12`, not pushed by this audit. `git log main..` lists the commits. No AI attribution lines. The checks in section E apply up to
+237c0be. Later commits on the branch (insertion sequence work and a merge of `main`) come from separate work and were not verified by this audit. Next steps: review the branch, then push and let CI run.

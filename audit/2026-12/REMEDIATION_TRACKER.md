@@ -24,4 +24,4 @@ unticked item. Do not treat an unticked item as done.
 - [x] Checkpoint with the owner: the owner approved the suggested rules for PB-002, PB-007 and PB-049; they are implemented (scoring version 3.0).
   The planned stop before P2 had been waived ("continue till completion").
 - [x] Phase 4: P2 and P3 (PB-049 after the owner's decision)
-- [ ] Phase 5: final verification and report: waiting on the full suite and the Python 3.9 run on the final commit
+- [x] Phase 5: final verification and report (results in [AUDIT_REPORT.md](AUDIT_REPORT.md) section E, taken at 237c0be)
