@@ -73,6 +73,8 @@ mixed = bhr.grade_rows_html(bhr.report_cards([dict(row, n_samples="1")], many))
 check("contamination over other isolates than F1 states both counts", "over 3 isolates; F1 over 1" in mixed, mixed)
 same = bhr.grade_rows_html(bhr.report_cards([dict(row, n_samples="3")], many))
 check("the same isolates: no note", "isolates" not in same, same)
+source_text = (Path(bhr.__file__)).read_text(encoding="utf-8")
+check("the recovery-by-type panel says failed runs are not in its fractions", "Fractions cover only the runs that produced a prediction" in source_text)
 check("AU-015: no TP/FP columns: not measured, not 0", bhr.report_cards([dict(row)], [{"tool": "t", "sample": "a", "true_plasmid_bp": "5000"}])[0]["parts"]["contamination"] is None)
 glossary = bhr.GLOSSARY["Chromosomal contamination"]["what"] if hasattr(bhr, "GLOSSARY") else ""
 src = Path(PY, "build_html_report.py").read_text(encoding="utf-8")

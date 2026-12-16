@@ -547,8 +547,10 @@ true plasmid: length, covered bp, completeness, recovered at the configured thre
 It never changes `scores.tsv`. `python/stratify_recovery.py` joins it to the replicon
 (Inc/rep) and relaxase (MOB) labels in `data/<sample>/truth_features.tsv` written by
 `annotate_reference.py`. Stage 6 (`scripts/06_aggregate.sh`) runs it automatically and
-writes `benchmark.recovery_by_replicon.tsv`; a failure there only warns. It can also be
-run by hand:
+writes `benchmark.recovery_by_replicon.tsv`; a failure there only warns. Its fractions cover
+the runs that produced a prediction: a failed or skipped run contributes no plasmid (unlike the
+ranking, which scores a failure as zero), so read them with each tool's failure count. It can also
+be run by hand:
 
 ### The metric registry and the evaluation ladder
 
