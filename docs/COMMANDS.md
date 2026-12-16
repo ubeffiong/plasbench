@@ -1640,7 +1640,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, is-census, is-db, is-detection, is-screen, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3625,6 +3625,10 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis flag-cohort-outliers`](#plasbench-analysis-flag-cohort-outliers) | Advisory outlier flags for cohort assembly statistics |
 | [`plasbench analysis flag-database-overlap`](#plasbench-analysis-flag-database-overlap) | Screen truth genomes that may already be in a tool's database |
 | [`plasbench analysis freeze-prereg`](#plasbench-analysis-freeze-prereg) | Freeze (--write) or verify (--verify) the pre-registered scoring parameters |
+| [`plasbench analysis is-census`](#plasbench-analysis-is-census) | Count insertion sequences on the reference plasmids of an annotated cohort |
+| [`plasbench analysis is-db`](#plasbench-analysis-is-db) | Record the version and checksums of your own insertion sequence FASTA (ISFinder or other) |
+| [`plasbench analysis is-detection`](#plasbench-analysis-is-detection) | Benchmark insertion sequence detection on simulated truth: build, holdout, run, score |
+| [`plasbench analysis is-screen`](#plasbench-analysis-is-screen) | Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing) |
 | [`plasbench analysis label-schemes`](#plasbench-analysis-label-schemes) | Truth labels under the three labelling schemes (NCBI primary) |
 | [`plasbench analysis leave-taxon-out`](#plasbench-analysis-leave-taxon-out) | Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once |
 | [`plasbench analysis make-sbom`](#plasbench-analysis-make-sbom) | Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only) |
@@ -3694,6 +3698,10 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis evidence-status any`](#plasbench-analysis-evidence-status-any) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis flag-database-overlap per_tool`](#plasbench-analysis-flag-database-overlap-per_tool) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
 | [`plasbench analysis flag-database-overlap fixed_date`](#plasbench-analysis-flag-database-overlap-fixed_date) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
+| [`plasbench analysis is-detection build`](#plasbench-analysis-is-detection-build) | The build step of analysis is-detection. |
+| [`plasbench analysis is-detection holdout`](#plasbench-analysis-is-detection-holdout) | The holdout step of analysis is-detection. |
+| [`plasbench analysis is-detection run`](#plasbench-analysis-is-detection-run) | The run step of analysis is-detection. |
+| [`plasbench analysis is-detection score`](#plasbench-analysis-is-detection-score) | The score step of analysis is-detection. |
 | [`plasbench analysis label-schemes build`](#plasbench-analysis-label-schemes-build) | The build step of analysis label-schemes. |
 | [`plasbench analysis label-schemes collect`](#plasbench-analysis-label-schemes-collect) | The collect step of analysis label-schemes. |
 | [`plasbench analysis label-schemes truth-file`](#plasbench-analysis-label-schemes-truth-file) | The truth-file step of analysis label-schemes. |
@@ -4317,6 +4325,65 @@ plasbench analysis freeze-prereg --help
 | `--check-env` | --verify fails when a config variable departs from the plan |
 
 - **Script:** `python/freeze_prereg.py`
+
+## plasbench analysis is-census
+
+Count insertion sequences on the reference plasmids of an annotated cohort
+
+```bash
+plasbench analysis is-census --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--samples SAMPLES` | cohort sheet with sample_id and cluster_key or bioproject; repeatable |
+| `--data-dir DATA_DIR` | the data folder stage 2 annotated |
+| `--out-prefix OUT_PREFIX` |  |
+| `--acknowledge-foreknowledge` | include isolates of the registered study; you must declare it in the protocol |
+
+- **Script:** `python/is_census.py`
+
+## plasbench analysis is-db
+
+Record the version and checksums of your own insertion sequence FASTA (ISFinder or other)
+
+```bash
+plasbench analysis is-db --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--version VERSION` | the release or download date you took the sequences from |
+| `--out OUT` |  |
+
+- **Script:** `python/is_db.py`
+
+## plasbench analysis is-detection
+
+Benchmark insertion sequence detection on simulated truth: build, holdout, run, score
+
+```bash
+plasbench analysis is-detection --help
+```
+
+- **Script:** `python/is_detection.py`
+
+## plasbench analysis is-screen
+
+Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing)
+
+```bash
+plasbench analysis is-screen --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--out-dir OUT_DIR` |  |
+| `--isfinder-fasta ISFINDER_FASTA` | your own ISFinder FASTA (never shipped) |
+| `--no-amr` | do not run AMRFinderPlus |
+| `--threads THREADS` |  |
+
+- **Script:** `python/is_screen.py`
 
 ## plasbench analysis label-schemes
 
@@ -5688,6 +5755,76 @@ plasbench analysis flag-database-overlap fixed_date --help
 | `--date-basis {earliest_public,assembly,read}` | which date counts as public: assembly, read, or earliest_public (default) |
 
 - **Script:** `python/flag_database_overlap.py fixed_date`
+
+## plasbench analysis is-detection build
+
+The build step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection build --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--backbones BACKBONES [BACKBONES ...]` |  |
+| `--elements ELEMENTS` |  |
+| `--backbone-calls BACKBONE_CALLS` | caller features of the backbones (truth_features format); a backbone with an IS call is not used |
+| `--backbones-unchecked` | use backbones no caller has screened (their real IS count as false positives) |
+| `--out OUT` |  |
+| `--seed SEED` |  |
+| `--negatives NEGATIVES` | share of backbones left without an insertion |
+
+- **Script:** `python/is_detection.py build`
+
+## plasbench analysis is-detection holdout
+
+The holdout step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection holdout --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--elements ELEMENTS` |  |
+| `--family FAMILY` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/is_detection.py holdout`
+
+## plasbench analysis is-detection run
+
+The run step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection run --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sim SIM` |  |
+| `--out OUT` |  |
+| `--isfinder-fasta ISFINDER_FASTA` |  |
+| `--threads THREADS` |  |
+
+- **Script:** `python/is_detection.py run`
+
+## plasbench analysis is-detection score
+
+The score step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection score --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sim SIM` |  |
+| `--calls CALLS` |  |
+| `--out OUT` |  |
+| `--run-time RUN_TIME` |  |
+
+- **Script:** `python/is_detection.py score`
 
 ## plasbench analysis label-schemes build
 

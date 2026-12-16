@@ -210,6 +210,7 @@ pb_run python3 test_isescan_scope.py
 pb_run python3 test_is_loci.py
 pb_run python3 test_is_census.py
 pb_run python3 test_is_content.py
+pb_run python3 test_is_detection.py
 pb_run python3 test_run_profiles.py
 pb_run python3 test_annotation_retry.py
 pb_run bash test_resume_retry.sh

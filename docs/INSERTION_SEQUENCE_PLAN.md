@@ -1,7 +1,7 @@
 # Insertion sequences in PlasBench: plan
 
 Status, 16 December 2026: phase 0 is implemented (`python/is_loci.py`); its resolver rules still need confirming on real caller output. Phase 1 has its
-census code (`python/is_census.py`, criterion in `config/is_census_criterion.tsv`); the census has not been run. Phase 2 writes its tables and report section when a run had IS calling on; the summary on the "About this cohort" card is not done. Phases 3 to 6 are not implemented. The
+census code (`python/is_census.py`, criterion in `config/is_census_criterion.tsv`); the census has not been run. Phase 2 writes its tables and report section when a run had IS calling on; the summary on the "About this cohort" card is not done. Phase 6 is implemented (`is-screen`, `is-db`). Phase 4 has the simulated truth, scoring and report for ISEScan and ISFinder BLAST (`is-detection`); detection on assemblies of simulated reads, further callers, a hand-curated real set and a real caller run are not done. Phases 3 and 5 are not implemented. The
 findings in section 3 come from reading the code; none has been reproduced in a run.
 
 ## 1. Purpose and scope

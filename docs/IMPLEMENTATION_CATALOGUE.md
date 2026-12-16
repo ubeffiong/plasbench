@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 331 analysis modules, 23 registered tools and baselines (20 real tools), 276 registered
-outputs, 57 run switches, 663 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 334 analysis modules, 23 registered tools and baselines (20 real tools), 276 registered
+outputs, 57 run switches, 664 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-331 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+334 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -662,7 +662,10 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `intake.py` | Bring your own isolates: get the sheet right, point at your folders, check that PlasBench can see and use what you have. |
 | `is_census.py` | Census of insertion sequences (IS) on the reference plasmids of a cohort (docs/INSERTION_SEQUENCE_PLAN.md, phase 1). |
 | `is_content.py` | What insertion sequences (IS) the truth plasmids of a run carry (docs/INSERTION_SEQUENCE_PLAN.md, phase 2). Descriptive only. |
+| `is_db.py` | Record a user-downloaded insertion sequence FASTA (ISFinder and/or your own), so a result can name what it was searched with. |
+| `is_detection.py` | Benchmark insertion sequence (IS) DETECTION against simulated truth (docs/INSERTION_SEQUENCE_PLAN.md, phase 4). |
 | `is_loci.py` | One record per insertion sequence locus, whichever callers reported it. |
+| `is_screen.py` | Screen any set of plasmid FASTA files for insertion sequences (IS) (docs/INSERTION_SEQUENCE_PLAN.md, phase 6). |
 | `isolate_accounting.py` | did every isolate of the sample sheet get through the run? |
 | `keep_awake.py` | Ask the operating system not to put the computer to sleep while a PlasBench run is active, and let go when the run ends or dies. |
 | `keep_report_inputs.py` | keep the small per-sample inputs the report needs inside the results folder. |

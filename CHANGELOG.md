@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- insertion sequence screening and a detection benchmark (phases 4 and 6 of the insertion sequence plan)
+
+- `plasbench analysis is-screen` screens any set of plasmid FASTA files (loci, families, diversity, resistance gene neighbours, sharing), flags input that may be fragmented and needs no truth. `plasbench analysis is-db` records the version and checksums of a user's own element FASTA.
+- `plasbench analysis is-detection` builds simulated truth (known elements inserted into backbones), runs ISEScan and ISFinder BLAST, scores detection by locus and writes its own report, which states that simulation is easier than nature. Assembly from simulated reads, other callers and a hand-curated real set are not done.
+- `plasbench analysis is-census` runs the phase 1 census. No score or rank changes. Tested by `test/test_is_detection.py`.
+
 ### Added -- insertion sequences on the reference plasmids (phase 2 of the insertion sequence plan)
 
 - When an IS caller ran, stage 6 writes `benchmark.is_content.tsv` (per truth plasmid: copies, families, repeated elements, elements also on the chromosome, resistance genes within 1 kb, callers and versions) and `benchmark.is_diversity.tsv` (family richness, Shannon and Simpson, all plasmids and per species; per plasmid only with at least 5 copies), and the report shows an "Insertion sequences" section. Unmeasured values are blank, never zero. Descriptive: no score or rank changes. Tested by `test/test_is_content.py`.
