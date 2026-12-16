@@ -98,6 +98,13 @@ rc=0; run nort 04_run_tools.sh ONLY_TOOL=mob_recon || rc=$?
     echo "FAIL: a blank memory figure must carry a reason" >&2; cat "$TMP/res_nort/tool_run_resources.tsv" >&2; exit 1; }
 echo "blank memory is explained in rss_note -> PASS"
 
+# An adjustment remembered by an earlier run must not count as "already tried" in this one.
+mkdir -p "$TMP/res_state/resource_state.d"; printf 'mob_recon|s1|memory|fit_memory\n' > "$TMP/res_state/resource_state.d/mob_recon.s1.txt"
+use mob_recon good_mob_recon
+rc=0; run state 04_run_tools.sh ONLY_TOOL=mob_recon || rc=$?
+[[ "$rc" == "0" && ! -e "$TMP/res_state/resource_state.d/mob_recon.s1.txt" ]] || { echo "FAIL: stage 4 must start each run with no remembered resource adjustments (exit $rc)" >&2; exit 1; }
+echo "resource adjustments are remembered within one run only -> PASS"
+
 # ---- 4. database pre-flight --------------------------------------------------------------------------------------------------
 printf '#!/usr/bin/env bash\necho launched >> "%s/platon.launched"\nexit 1\n' "$TMP" > "$TMP/bin/platon"; chmod +x "$TMP/bin/platon"
 rc=0; run nodb 04_run_tools.sh ONLY_TOOL=platon PLATON_DB="$TMP/no_such_db" TOOL_RETRIES=2 ALLOW_ALL_TOOLS_FAILED=1 || rc=$?
@@ -114,7 +121,8 @@ exit 0
 rc=0; run empty5 05_score.sh SAMPLE_SHEET="$TMP/config/empty.tsv" || rc=$?
 [[ "$rc" != "0" ]] && grep -q "lists no samples" "$TMP/empty5.log" || { echo "FAIL: stage 5 on an empty cohort must fail with a clear message (exit $rc)" >&2; tail -3 "$TMP/empty5.log" >&2; exit 1; }
 mkdir -p "$TMP/res_six"; printf 'sample\ttool\tstatus\tprediction_fasta\treason\truntime_seconds\tpeak_rss_kb\ns1\tmob_recon\tfailed\t\tx\t\t\n' > "$TMP/res_six/tool_status.tsv"
-rc=0; run six 06_aggregate.sh || rc=$?
+printf 'sample_id\tassembly_accession\tsra_run\ns1\tGCF_000000000.1\tSRR1\n' > "$TMP/config/referenced.tsv"   # a reads-only sheet is scored by nothing, so it cannot show this
+rc=0; run six 06_aggregate.sh SAMPLE_SHEET="$TMP/config/referenced.tsv" || rc=$?
 [[ "$rc" != "0" ]] && grep -q "no tool run completed in stage 4" "$TMP/six.log" && ! grep -q "run 05_score.sh first" "$TMP/six.log" || { echo "FAIL: stage 6 must blame stage 4 when no tool completed (exit $rc)" >&2; tail -3 "$TMP/six.log" >&2; exit 1; }
 echo "empty cohorts fail clearly; stage 6 names the stage that is really missing -> PASS"
 

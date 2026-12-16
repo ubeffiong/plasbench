@@ -208,7 +208,8 @@ retry_exec() {
     rm -f "$times_file"
     while true; do
         rc=0; t0="$(date +%s)"
-        ADAPT_LOG="$LOG_DIR/${SAMPLE}.${TOOL}.log" run_adaptive "$TOOL" "$SAMPLE" -- "$@" || rc=$?
+        local clean_dir=""; [[ "${RETRY_KEEP_OUT:-0}" == "1" ]] || clean_dir="${OUT:-}"
+        ADAPT_LOG="$LOG_DIR/${SAMPLE}.${TOOL}.log" ADAPT_FIXED_ARGS=1 ADAPT_CLEAN_DIR="$clean_dir" run_adaptive "$TOOL" "$SAMPLE" -- "$@" || rc=$?
         printf '%s\n' "$attempt" > "$attempts_file"
         printf '%s:%s\n' "$attempt" "$(( $(date +%s) - t0 ))" >> "$times_file"
         if [[ "$rc" -eq 0 || "$rc" -eq 124 || "$rc" -eq 137 || "$attempt" -ge "$max" ]]; then
@@ -1316,6 +1317,8 @@ process_sample() {
     local stale_tool
     for stale_tool in "${PLASBENCH_TOOLS[@]}" ${USER_TOOL_LIST[@]+"${USER_TOOL_LIST[@]}"} ${USER_TOOL_IDS[@]+"${USER_TOOL_IDS[@]}"}; do
         rm -f "$LOG_DIR/${SAMPLE}.${stale_tool}.exit" "$LOG_DIR/${SAMPLE}.${stale_tool}.attempts" "$LOG_DIR/${SAMPLE}.${stale_tool}.attempt_times"
+        # "Each adjustment is tried once" holds within one run; a later run starts over.
+        rm -f "$RESULTS_DIR/resource_state.d/${stale_tool}.${SAMPLE}.txt"
     done
     local SKIP_REASON="assembly contigs unavailable"
     [[ -f "$SDIR/.qc_rejected" ]] && SKIP_REASON="short-read QC rejected"
