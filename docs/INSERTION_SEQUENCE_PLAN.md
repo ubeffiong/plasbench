@@ -203,3 +203,12 @@ Imported annotations go through `python/import_mobilome_evidence.py` where its f
 1. Whether any IS result becomes a registered secondary endpoint (only possible before registration).
 2. How far to go after phase 3: detection (4), context (5) and screening (6) are independent of each other.
 3. Whether a PlasBench-curated IS database is worth its upkeep.
+
+## Real-output check of the resolver (16 December 2026)
+
+ISEScan (plasmid scope) and BLAST against the public ISFinder sequence file (5,970 records, SHA-256 `47607f9e398d200f1954b18b9d91d6f5a612331ee137cb10d63897688f9d5507`, kept outside the repository) were run on the four trial isolates. It is a pipeline check on four isolates, not a measurement of the callers.
+
+* **Cross-caller merging works on real output.** 62 loci carried both callers (for example IS26 with family IS6), and ISFinder's 80 to 442 raw hits per isolate reduced to 19 to 106 loci.
+* **Two bugs found and fixed:** the whole ISFinder header (`IS200C_IS200/IS605_IS200`, form `NAME_FAMILY_GROUP`) was stored as the element name, and the blastn version was recorded as `USAGE`.
+* **The 0.8 reciprocal-overlap rule is conservative.** Of 39 loci reported by ISEScan alone, 14 partly overlap an ISFinder-only locus (reciprocal overlap 0.17 to 0.77; five at 0.7 or more). Several ISEScan calls are 3 to 4.4 kb long where the element is about 1 kb (an IS1 of 4,400 bp), so a looser same-locus rule would also merge ISEScan calls that span an element plus its neighbours. The rule was left at 0.8: a different one is a decision for the owner, and it changes IS counts, so it should be taken before the census results are read. Until then a locus found by both callers with a ragged boundary is counted twice.
+* **Not confirmed:** coordinate conventions agree within the merged loci (starts and ends differ by a few bases at most in the cases printed), but no hand check against the alignments has been done.
