@@ -351,7 +351,7 @@ job_rank_sensitivity() {
 # (python/ranking_stability.py: benchmark.study_sensitivity.tsv, .species_sensitivity.tsv, .ranking_stability.tsv.)
 # Descriptive only. RUN_RANKING_STABILITY=0 skips it.
 job_ranking_stability() {
-    python3 "$HERE/../python/ranking_stability.py" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET"         --out-prefix "$RESULTS_DIR/benchmark"         || warn "ranking-stability analysis failed; leaderboard is unaffected"
+    python3 "$HERE/../python/ranking_stability.py" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET" --tool-status "$SCORED_STATUS" --truth-provenance "$RESULTS_DIR/benchmark.truth_provenance.tsv" --out-prefix "$RESULTS_DIR/benchmark"         || warn "ranking-stability analysis failed; leaderboard is unaffected"
 }
 
 # The two longest jobs start first.
