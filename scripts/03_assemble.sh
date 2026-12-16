@@ -498,6 +498,10 @@ assemble_sample_inner() {
     # --- assemble ---
     if [[ -s "$CONTIGS" ]]; then
         log "  base assembly present, skipping"
+        local made_with=""; [[ -s "$SDIR/.assembler" ]] && made_with="$(cat "$SDIR/.assembler")"
+        if [[ -n "$made_with" && "$made_with" != "$ASSEMBLER" ]]; then
+            warn "$SAMPLE: the assembly here was made with $made_with, not $ASSEMBLER; it is reused as it is (delete $CONTIGS to assemble again)"
+        fi
         # Trimmed reads may not exist yet on a reused-assembly re-run with
         # RUN_DIFFICULTY_FEATURES newly turned on (they are only re-derived
         # above if missing); fall back to the untrimmed pair, which is
@@ -516,6 +520,8 @@ assemble_sample_inner() {
     # A fresh assembly starts from an empty folder: one interrupted earlier (the machine stopped, the disk filled)
     # must not be resumed half-written, and the copied contigs are only put in place once complete.
     rm -rf "$ASMDIR" "$CONTIGS.partial" "$GRAPH.partial"
+    # candidate assemblies of an earlier assembly must not be offered to selection, where one could replace the new contigs
+    rm -rf "$SDIR/assemblies"; rm -f "$SDIR/.assembler"
     if [[ "$ASSEMBLER" == "spades" ]]; then
         need spades.py
         # On a slow data folder SPAdes works in a local folder and reads a local copy of the trimmed reads (it reads them several times); copied once, times kept.
@@ -566,6 +572,7 @@ assemble_sample_inner() {
         record_assembly_status "$SAMPLE" "rejected" "" "assembly selection: $ASM_SELECT_REASON" "$(( $(date +%s) - START ))"
         return 0
     fi
+    printf '%s\n' "$ASSEMBLER" > "$SDIR/.assembler"
     local RETRY_PART="${ASM_RETRY_NOTE:+SPAdes $ASM_RETRY_NOTE}"
     record_assembly_status "$SAMPLE" "completed" "$CONTIGS" "${RETRY_PART}${RETRY_PART:+${ASM_SELECT_NOTE:+; }}${ASM_SELECT_NOTE:-}" "$(( $(date +%s) - START ))"
 }
