@@ -665,4 +665,6 @@ test_is_loci.py	1
 test_is_census.py	2
 test_is_content.py	2
 test_is_detection.py	3
+test_is_retention.py	2
+test_is_context.py	2
 test_taxon_coverage.py	3

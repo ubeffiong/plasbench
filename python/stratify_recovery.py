@@ -33,6 +33,7 @@ Feature types
   size_band       `<10kb`, `10-50kb`, `>50kb`, from the plasmid length in the side file.
                   Always available; needs no annotation.
   insertion_sequences  `none`, `1-4`, `5+` insertion sequences on the plasmid; only where an IS caller (isescan, isfinder) reported ok, so `none` was measured.
+  is_family       each insertion sequence family on the plasmid (and IS26 where ISFinder named it); a plasmid counts in every family it has.
   arg_context     for a plasmid with a resistance gene: `arg_near_is` when the gene lies within 1 kb of an insertion sequence, else `arg_not_near_is`
                   (needs an IS caller ok). Repeat-flanked resistance genes are the ones short reads fragment.
   chromosome_shared  `<1%`, `1-10%`, `>=10%` of the plasmid's k-mers also on a chromosome (truth_repeat_content.tsv; a blank was not measured).
@@ -70,6 +71,7 @@ import sys
 from collections import defaultdict
 
 TYPES = ("replicon", "mob")
+import is_loci  # noqa: E402
 from plasbench_common import read_tsv_rows, simulated_to_exclude, size_band  # noqa: E402  (the registered size bands live in plasbench_common.SIZE_BAND_EDGES)
 AMR_CALLERS = ("amrfinder", "abricate_amr")
 IS_CALLERS = ("isescan", "isfinder")
@@ -181,6 +183,12 @@ def extra_strata(sample_dir, sequence_id, cache):
     if c["is_ok"]:
         insertions = [r for r in mine if r.get("feature_type") == "insertion_sequence"]
         out.append(("insertion_sequences", is_band(len(insertions))))
+        families = set()
+        for locus in is_loci.resolve(insertions)[0]:
+            families.add(locus.get("family") or (locus.get("label", "") if locus.get("source") == "isescan" else ""))
+            if locus.get("label", "").upper().startswith("IS26"):
+                families.add("IS26")
+        out.extend(("is_family", family) for family in sorted(families - {""}))
         genes = [r for r in mine if r.get("feature_type") == "amr"]
         if genes:
             near = any(g["start"] - NEAR_IS_BP <= i["end"] and i["start"] - NEAR_IS_BP <= g["end"] for g in genes for i in insertions)

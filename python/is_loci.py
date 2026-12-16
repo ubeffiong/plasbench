@@ -47,7 +47,8 @@ def resolve(features, min_reciprocal=MIN_RECIPROCAL_OVERLAP):
                 break
         if group is None:
             record = dict(call)
-            record["family"] = call["label"] if call.get("source") == "isescan" else ""
+            # A row that was already grouped (source "isescan+isfinder") keeps the family it carries.
+            record["family"] = call.get("family") or (call["label"] if call.get("source") == "isescan" else "")
             loci.setdefault(call["sequence_id"], []).append({"record": record, "calls": [call]})
         else:
             group["calls"].append(call)
@@ -66,7 +67,7 @@ def resolve(features, min_reciprocal=MIN_RECIPROCAL_OVERLAP):
             merged_within += max(0, len(named) - 1)
             record["source"] = "+".join(sources)
             record["version"] = "; ".join(dict.fromkeys(c.get("version", "") for c in members if c.get("version")))
-            record["n_calls"] = len(members)
+            record["n_calls"] = sum(int(c.get("n_calls") or 1) for c in members)
             record.pop("score", None)
             out.append(record)
     summary = {"calls": len(calls), "loci": len(out), "loci_found_by_both_callers": merged_across,

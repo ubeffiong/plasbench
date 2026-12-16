@@ -2675,6 +2675,8 @@ def main():
     ap.add_argument("--truth-exclusion-reconstruction", help="Optional benchmark.truth_exclusion_sensitivity_reconstruction.tsv: paired reconstruction re-scores under both truth label schemes.")
     ap.add_argument("--is-content", help="Optional per-plasmid insertion sequence table (is_content.py).")
     ap.add_argument("--is-diversity", help="Optional insertion sequence family diversity table (is_content.py).")
+    ap.add_argument("--is-results-prefix", help="Optional prefix of the insertion sequence retention and mobile element context tables "
+                                               "(<prefix>.is_retention_summary.tsv and the others of is_retention.py and is_context.py).")
     ap.add_argument("--stratified", help="Optional evidence-gated stratified performance TSV (select_operational_method.py).")
     ap.add_argument("--orthogonal-summary", help="Optional orthogonal-validation summary JSON (validate_orthogonal_evidence.py).")
     ap.add_argument("--embed-dashboard", action="store_true", default=os.environ.get("REPORT_EMBED_DASHBOARD", "0") == "1",
@@ -3221,6 +3223,52 @@ def main():
                       "<th>Families</th><th>Shannon</th><th>Simpson</th><th>Copies per family</th></tr></thead><tbody>%s</tbody></table></div></section>"
                       % (len(done), len(bearing), len(near), skipped, links,
                          body or "<tr><td colspan='8'>Family names need ISEScan, which did not run.</td></tr>"))
+    def is_table(rows, columns):
+        head = "".join("<th>%s</th>" % html.escape(title) for _, title in columns)
+        body = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % html.escape(x.get(key) or "-") for key, _ in columns) for x in rows)
+        return "<div class='panel'><table class='sortable'><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>" % (head, body)
+
+    def is_file(name):
+        path = Path("%s.%s.tsv" % (args.is_results_prefix, name))
+        return path if args.is_results_prefix and path.is_file() else None
+
+    def is_links(names):
+        return " ".join("<a href='%s' download>%s</a>" % (relative_link(is_file(name), out), label) for name, label in names if is_file(name))
+
+    if is_file("is_retention_summary"):
+        summary_rows = [x for x in read_tsv(is_file("is_retention_summary")) if x.get("family") in ("all", "IS26")]
+        linkage_counts = defaultdict(Counter)
+        for x in read_tsv(is_file("is_linkage")) if is_file("is_linkage") else []:
+            linkage_counts[x.get("tool", "")][x.get("linkage", "")] += 1
+        states = ("linked", "rearranged", "same_bin_not_joined", "different_bins", "separate_records", "unplaceable", "unrecovered")
+        linkage_rows = [dict({k: str(v[k]) for k in states}, tool=tool) for tool, v in sorted(linkage_counts.items())]
+        retention_links = is_links((("is_retention", "Every copy."), ("is_retention_summary", "By family."), ("is_retention_pairs", "Paired tests."),
+                                    ("is_retention_sensitivity", "Other thresholds."), ("is_linkage", "Gene linkage.")))
+        is_nav += "<a href='#is-retention'>IS kept by tools</a>"
+        is_section += ("<section id='is-retention'><h2>What each tool keeps of the insertion sequences</h2><p class='lead'>Every insertion sequence "
+                       "copy of the reference plasmids, followed into each tool's predicted sequences. <em>Joined</em> means one record holds the copy "
+                       "and unique sequence on both sides. Underpowered rows rest on fewer than 5 plasmids. <strong>Descriptive only: it changes no "
+                       "score or rank.</strong> %s</p>%s" % (retention_links, is_table(summary_rows, (
+                           ("tool", "Tool"), ("analysis_track", "Track"), ("family", "Family"), ("n_copies", "Copies"), ("n_plasmids", "Plasmids"),
+                           ("joined", "Joined"), ("one_side_joined", "One side"), ("unjoined", "Unjoined"), ("truncated", "Truncated"),
+                           ("unplaceable", "Unplaceable"), ("missed", "Missed"), ("joined_fraction", "Joined share"), ("ci_low", "95% low"),
+                           ("ci_high", "95% high"), ("underpowered", "Underpowered")))))
+        if linkage_rows:
+            is_section += ("<p class='lead'>Resistance genes within 1 kb of an insertion sequence. A shared bin is not linkage.</p>"
+                           + is_table(linkage_rows, (("tool", "Tool"),) + tuple((k, k.replace("_", " ").capitalize()) for k in states)))
+        is_section += "</section>"
+    context_names = (("is_elements", "Curated elements."), ("is_neighbours", "Neighbouring genes."), ("is_plasmids", "By replicon and mobility."),
+                     ("is_shared", "Shared with the chromosome."), ("is_context_summary", "Summary."))
+    if any(is_file(name) for name, _ in context_names):
+        context_rows = read_tsv(is_file("is_context_summary")) if is_file("is_context_summary") else []
+        is_nav += "<a href='#is-context'>Mobile element context</a>"
+        is_section += ("<section id='is-context'><h2>Mobile element context</h2><p class='lead'>Whether curated mobile elements, and the genes beside "
+                       "each insertion sequence, stay in one predicted record; which replicons carry which families; and elements also on the "
+                       "chromosome. Elements other than insertion sequences are reported only where someone curated them. <strong>Descriptive only: "
+                       "it changes no score or rank.</strong> %s</p>%s</section>" % (is_links(context_names), is_table(context_rows, (
+                           ("tool", "Tool"), ("analysis_track", "Track"), ("measure", "Measure"), ("group", "Group"), ("n", "Assessed"),
+                           ("n_plasmids", "Plasmids"), ("kept", "Kept whole"), ("broken", "Broken"), ("lost", "Lost"),
+                           ("unplaceable", "Unplaceable"), ("kept_fraction", "Kept share"), ("underpowered", "Underpowered")))))
     stratified_download = ""
     if args.stratified and Path(args.stratified).is_file():
         stratified_download = " <a href='{}' download>Download the table</a>.".format(
