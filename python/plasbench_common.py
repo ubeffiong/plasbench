@@ -86,6 +86,10 @@ def reference_free_samples(sheet_rows, scored=()):
     return found
 
 
+# The tool_status.tsv states that mean the tool has a result for the isolate: it ran now, or a finished result was reused.
+TOOL_DONE_STATES = ("completed", "reused")
+
+
 def number(value):
     """float(value), or None when it is missing or not numeric."""
     try:

@@ -27,7 +27,10 @@ TOMBSTONE = ".plasbench_cleaned.json"
 SCHEMA = 1
 READ_CATEGORIES = ("raw_reads", "trimmed_reads", "long_reads")
 # Statuses a tool row can end in. Anything else (running, started, pending, queued, ...) means the isolate is not finished.
-FINAL_TOOL_STATUS = {"completed", "failed", "skipped", "infrastructure_failure", "timeout", "timed_out", "oom", "error", "rejected", "not_applicable", "unavailable"}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plasbench_common import TOOL_DONE_STATES  # noqa: E402
+
+FINAL_TOOL_STATUS = {"completed", "reused", "failed", "skipped", "infrastructure_failure", "timeout", "timed_out", "oom", "error", "rejected", "not_applicable", "unavailable"}
 
 
 def _rows(path):
@@ -92,7 +95,7 @@ def isolate_complete(sample, tables, results_dir=None, data_dir=None, tools=None
         if state not in FINAL_TOOL_STATUS:
             return False, f"{tool} is not finished (status '{state or 'empty'}')"
     has_truth = bool(data_dir and os.path.isfile(os.path.join(str(data_dir), sample, "truth.tsv")))
-    completed = [t for t, st in status.items() if st == "completed"]
+    completed = [t for t, st in status.items() if st in TOOL_DONE_STATES]
     for tool in completed:
         if tool in scored:
             continue
@@ -103,7 +106,7 @@ def isolate_complete(sample, tables, results_dir=None, data_dir=None, tools=None
     if not completed and not scored:
         return False, "no tool completed for this isolate"
     for tool in tools or ():
-        if tool in scored or status.get(tool) == "completed":
+        if tool in scored or status.get(tool) in TOOL_DONE_STATES:
             continue
         if tool not in status:
             return False, f"{tool} has not been run for this isolate"
