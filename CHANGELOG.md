@@ -46,7 +46,7 @@ Each fix has a regression test unless said otherwise. Findings, evidence and wha
 
 **Report**
 
-- The side-by-side summary no longer prints `{tool}`; column sorting and plasmid-map links work; "Which tool, for what" keeps analysis tracks apart and labels simulated data as such; one-tool tasks claim no runner-up; the artifact explorer lists the run's own logs and data; recovery by plasmid type says it leaves failed runs out. Opening the report from disk no longer logs a script error for every download button.
+- The side-by-side summary no longer prints `{tool}`; column sorting and plasmid-map links work; "Which tool, for what" keeps analysis tracks apart and labels simulated data as such; one-tool tasks claim no runner-up; the artifact explorer lists the run's own logs and data; recovery by plasmid type says it leaves failed runs out. Opening the report from disk no longer logs a script error for every download button. Neither the report nor the window scrolls sideways at phone width.
 
 **Documentation and tests**
 
