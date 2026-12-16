@@ -18,6 +18,8 @@ history is lost, only the numbering is cleaner. See
 - `plasbench analysis is-retention` (also stage 6): for every IS copy of the reference plasmids, whether each tool returns it joined to its flanks, truncated or not at all; boundaries, bin placement, resistance gene linkage, recovery by family and paired tests. Settings in `config/is_retention.tsv`.
 - `plasbench analysis is-context` (also stage 6): curated mobile elements and the genes beside each IS kept whole, broken or lost; IS families by replicon and mobility; elements shared with the chromosome. Curated elements go in `data/<sample>/truth_mobile_elements.tsv`.
 - Recovery by stratum adds `is_family`: the IS families on each truth plasmid.
+- README and User Guide gain a section on the insertion sequence commands and their limits.
+- Fixed: the installation check did not know MobileElementFinder, an optional install you do yourself (INSTALL.md).
 - Fixed: grouping an already grouped IS table lost the family name where both callers had found the element.
 - Descriptive only; no score or rank changes. Not yet checked against real caller output.
 - `plasbench analysis is-curate` and docs/MOBILE_ELEMENT_CURATION.md: written criteria and evidence for curating composite transposons; 14 IS26-like pseudo-compound transposons curated for the census genomes (pending human review, `cohorts/curation/publication-v1/`).
