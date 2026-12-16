@@ -1177,7 +1177,27 @@ user_tool_runner() {
 # Uses IDS (id=task pairs), SAMPLE; the outcome carries no prediction file.
 user_tool_status_all() {
     local status="$1" reason="$2" elapsed="${3:-}" pair
-    for pair in ${IDS[@]+"${IDS[@]}"}; do record_status "$SAMPLE" "${pair%%=*}" "$status" "" "$reason" "$elapsed"; done
+    # The command ran once: its runtime goes on one row, so the resource table does not count it once per task.
+    for pair in ${IDS[@]+"${IDS[@]}"}; do
+        record_status "$SAMPLE" "${pair%%=*}" "$status" "" "$reason" "$elapsed"
+        elapsed=""
+    done
+}
+
+# A multi-task tool's command writes its exit code, attempts and log under the tool's name. Every other task row gets a copy,
+# so all rows of one failed run are classified alike (a command that could not start is not the tool's failure in any row).
+user_tool_share_outcome() {
+    local primary="$1" pair id suffix
+    for pair in ${IDS[@]+"${IDS[@]}"}; do
+        id="${pair%%=*}"
+        [[ "$id" != "$primary" ]] || continue
+        for suffix in exit attempts log; do
+            rm -f "$LOG_DIR/${SAMPLE}.${id}.${suffix}"
+            if [[ -f "$LOG_DIR/${SAMPLE}.${primary}.${suffix}" ]]; then
+                cp "$LOG_DIR/${SAMPLE}.${primary}.${suffix}" "$LOG_DIR/${SAMPLE}.${id}.${suffix}"
+            fi
+        done
+    done
 }
 
 # Convert the tool's output (one run) into one task row's prediction files. Uses SPEC, SAMPLE, CONTIGS, RDIR, LOGF.
@@ -1267,7 +1287,8 @@ run_user_tool() {
             if ! profile_exec_in_dir "$OUT" ${RUNNER[@]+"${RUNNER[@]}"} bash -c "${SPEC[command]}" > "$LOGF" 2>&1; then
                 for pair in ${TODO[@]+"${TODO[@]}"}; do rm -f "$RDIR/pred_${pair%%=*}.plasmid.fasta" "$RDIR/.${pair%%=*}.complete"; done
                 warn "$TOOL failed for $SAMPLE; excluded from scoring"
-                IDS=(${TODO[@]+"${TODO[@]}"}); user_tool_status_all "failed" "see $LOGF" "$(profile_elapsed "$START")"
+                IDS=(${TODO[@]+"${TODO[@]}"}); user_tool_share_outcome "$PRIMARY"
+                user_tool_status_all "failed" "see $LOGF" "$(profile_elapsed "$START")"
                 return 0
             fi
         fi
