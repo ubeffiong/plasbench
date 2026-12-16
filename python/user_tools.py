@@ -531,6 +531,10 @@ class Manifest:
             problems.append(f"[install] method must be one of {', '.join(INSTALL_METHODS)}")
         if method == "conda" and not _split(self.get("install", "packages")):
             problems.append("[install] method = conda needs packages")
+        # An install creates or replaces its environment, so a manifest must not be able to name PlasBench's own or a built-in tool's.
+        env = self.get("install", "env_name")
+        if env and env != f"plasbench-{self.name}" and (env in ("base", "plasbench") or any(env == f"plasbench-{n}" or env == f"plasbench-{n}-mobsuite" for n in builtin_tools())):
+            problems.append(f"[install] env_name '{env}' belongs to PlasBench or a built-in tool; use plasbench-{self.name}")
         if method == "pip" and not _split(self.get("install", "pip_packages")):
             problems.append("[install] method = pip needs pip_packages")
         if method == "script":
