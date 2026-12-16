@@ -29,6 +29,8 @@ history is lost, only the numbering is cleaner. See
 
 - `plasbench analysis is-screen` screens any set of plasmid FASTA files (loci, families, diversity, resistance gene neighbours, sharing), flags input that may be fragmented and needs no truth. `plasbench analysis is-db` records the version and checksums of a user's own element FASTA.
 - `plasbench analysis is-detection` builds simulated truth (known elements inserted into backbones), runs ISEScan and ISFinder BLAST, scores detection by locus and writes its own report, which states that simulation is easier than nature. `assemble` and `lift` score detection on assemblies of simulated reads, `run-mefinder` adds MobileElementFinder, and a caller that ran and found nothing now scores recall 0 (a caller that failed is not scored). Real runs of ISEScan and MobileElementFinder on a small simulation found and fixed two bugs. A hand-curated real set is not done (needs an expert).
+- `plasbench analysis mobile-context` (phase 5, the descriptive part): candidate composite transposons with the resistance genes between their flanking IS, resistance genes beside each IS, IS copies by replicon and MOB type, and elements shared with the chromosome. It scores no tool; a caller that did not run gives blanks. Tested by `test/test_mobile_context.py`.
+- The "About this cohort" card (window and `plasbench cohorts info`) shows the insertion sequence census decision when `cohorts/<name>.is_census.summary.json` exists, and says the census has not been run when it does not. No score or rank changes.
 - `plasbench analysis is-census` runs the phase 1 census. No score or rank changes. Tested by `test/test_is_detection.py`.
 
 ### Added -- `plasbench coverage`: which taxa the cohorts can speak for
