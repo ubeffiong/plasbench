@@ -47,7 +47,7 @@ def resolve(features, min_reciprocal=MIN_RECIPROCAL_OVERLAP):
                 break
         if group is None:
             record = dict(call)
-            record["family"] = call["label"] if call.get("source") == "isescan" else ""
+            record["family"] = call["label"] if call.get("source") == "isescan" else (call.get("family") or "")
             loci.setdefault(call["sequence_id"], []).append({"record": record, "calls": [call]})
         else:
             group["calls"].append(call)
