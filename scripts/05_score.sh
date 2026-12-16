@@ -81,6 +81,17 @@ filter_to_scored_plasmids() {
         col && ($col in keep)' "$1" "$2" > "$3"
 }
 
+# The per-tool files score_sample writes into a sample's results folder (not predictions, and not the protein annotation, which is cached by date).
+DERIVED_TOOL_TABLES="accuracy amr_placement bestmatch bin_matches bin_quality bin_summary calibration contig_classification copy_number cprr dissim feature_preservation missing_regions multiplicity multiplicity_candidates multiplicity_intervals ngoc per_plasmid plasmid_outcomes pr_curve pr_summary quast_diagnostics"
+remove_derived_tables() {
+    local folder="$1" kind
+    [[ -d "$folder" ]] || return 0
+    for kind in $DERIVED_TOOL_TABLES; do
+        rm -f "$folder"/*."$kind".tsv
+    done
+    rm -rf "$folder"/*.plaseval*
+}
+
 score_sample() {
     local SAMPLE="$1" ASM="$2" SRA="$3"
     run_event sample_start "sample=$SAMPLE" "step=scoring"
@@ -94,6 +105,9 @@ score_sample() {
     local TRUTH_PROTEINS="$SDIR/truth_proteins.tsv"
     local SCORE_SHARD="$SCORE_SHARDS/${SAMPLE}.tsv"
     local FAILURE_SHARD="$FAILURE_SHARDS/${SAMPLE}.tsv"
+    # Every per-tool table below is derived from this run's predictions and is merged back by file name (merge_bin_metrics, merge_tables, stratify_recovery).
+    # One left by an earlier run must never survive: not when a tool is skipped or failed now, not when its bins are gone, not when a scorer fails.
+    remove_derived_tables "$RDIR"
     if [[ ! -s "$REF" || ! -s "$TRUTH" ]]; then
         if [[ ! -s "$REF" ]] && reads_only_row "$SAMPLE"; then
             log "$SAMPLE is reads-only (no reference provided): not scored"
