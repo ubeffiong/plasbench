@@ -618,6 +618,7 @@ while IFS=$'\t' read -r -u 3 SAMPLE ASM SRA; do
     shards+=("$STATUS_SHARDS/${SAMPLE}.tsv")
 done 3< <(read_samples "$SAMPLE_SHEET")
 merge_shards "$STATUS.tmp" "$(printf 'sample\tstatus\tcontigs\treason\truntime_seconds\tcause\tadvice\tmemory_gb_used\tneeded_gb\tattempts\tassembly_mode')" "${shards[@]}"
+keep_other_rows "$STATUS" "$STATUS.tmp" 1
 mv -f "$STATUS.tmp" "$STATUS"      # whole or not at all: a reader (or a crash) never sees a half-written table
 rm -rf "$STATUS_SHARDS"
 if [[ "${AUTO_RESOURCES:-1}" == "1" ]]; then
@@ -628,6 +629,7 @@ if [[ "$ASSEMBLY_SELECTION_MODE" != "off" ]] && compgen -G "$ASM_SHARDS/*.tsv" >
     { head -1 "$(ls "$ASM_SHARDS"/*.tsv | head -1)"
       while IFS=$'	' read -r -u 4 sample _; do [[ -n "${sample:-}" && -s "$ASM_SHARDS/${sample}.tsv" ]] && tail -n +2 "$ASM_SHARDS/${sample}.tsv"; done 4< <(read_samples "$SAMPLE_SHEET")
       true; } > "$RESULTS_DIR/assembly_candidates.tsv.tmp"
+    keep_other_rows "$RESULTS_DIR/assembly_candidates.tsv" "$RESULTS_DIR/assembly_candidates.tsv.tmp" 2
     mv -f "$RESULTS_DIR/assembly_candidates.tsv.tmp" "$RESULTS_DIR/assembly_candidates.tsv"
 fi
 rm -rf "$ASM_SHARDS"

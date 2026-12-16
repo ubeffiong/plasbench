@@ -900,6 +900,17 @@ merge_shards() {
     true
 }
 
+# keep_other_rows OLD NEW KEY_COLUMNS: with PLASBENCH_KEEP_OTHER_ROWS=1, append to the newly merged table NEW the rows of the table OLD whose key (its first 1 or 2
+# columns) NEW does not have. A stage run for one isolate (stage 8) must not replace the benchmark's status tables: stage 6 reads failed runs from them, so losing
+# those rows would silently raise the ranks of the tools that failed.
+keep_other_rows() {
+    local old="$1" new="$2" keys="$3"
+    [[ "${PLASBENCH_KEEP_OTHER_ROWS:-0}" == "1" && -s "$old" && -s "$new" ]] || return 0
+    awk -F'\t' -v n="$keys" '{ k = (n == 2) ? $1 FS $2 : $1 } NR == FNR { here[k] = 1; next } FNR > 1 && !(k in here)' "$new" "$old" > "$new.keep"
+    cat "$new.keep" >> "$new"
+    rm -f "$new.keep"
+}
+
 # Iterate real rows of the sample sheet (skip blank lines, comments, header).
 # Prints: sample_id <TAB> assembly_accession <TAB> sra_run
 read_samples() {

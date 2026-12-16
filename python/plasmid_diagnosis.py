@@ -24,7 +24,7 @@ from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from evidence_coverage import write_tsv  # noqa: E402
-from plasbench_common import number, read_tsv_rows  # noqa: E402
+from plasbench_common import number, read_tsv_rows, simulated_to_exclude  # noqa: E402
 
 FIELDS = ["analysis_track", "tool", "plasmids", "isolates", "whole", "fragmented", "duplicated", "chimeric", "missed", "whole_only",
           "share_whole", "share_fragmented", "share_duplicated", "share_chimeric", "share_missed", "share_whole_only", "mean_candidates_per_recovered_plasmid"]
@@ -44,14 +44,14 @@ def flags(row, whole, missed):
             "missed": is_missed, "whole_only": is_whole and not fragmented and not duplicated}
 
 
-def build(multiplicity, scores, whole=0.95, missed=0.05):
+def build(multiplicity, scores, whole=0.95, missed=0.05, leave_out=()):
     track = {}
     for r in scores:
         track[(r.get("sample"), r.get("tool"))] = r.get("analysis_track") or "short_read"
     groups = defaultdict(lambda: {"n": 0, "samples": set(), "whole": 0, "fragmented": 0, "duplicated": 0, "chimeric": 0, "missed": 0, "whole_only": 0, "cand": 0, "rec": 0})
     for r in multiplicity:
         f = flags(r, whole, missed)
-        if f is None:
+        if f is None or r.get("sample") in leave_out:
             continue
         g = groups[(track.get((r.get("sample"), r.get("tool")), "short_read"), r.get("tool"))]
         g["n"] += 1
@@ -81,8 +81,11 @@ def main(argv=None):
     parser.add_argument("--out-prefix", required=True)
     parser.add_argument("--whole", type=float, default=0.95)
     parser.add_argument("--missed", type=float, default=0.05)
+    parser.add_argument("--sample-sheet", default="", help="isolates with simulated reads are left out when the sheet also holds real ones")
     args = parser.parse_args(argv)
-    rows = build(read_tsv_rows(args.multiplicity, comments=False, missing=list), read_tsv_rows(args.scores, comments=False, missing=list) if args.scores else [], args.whole, args.missed)
+    sheet = read_tsv_rows(args.sample_sheet, missing=list) if args.sample_sheet else []
+    rows = build(read_tsv_rows(args.multiplicity, comments=False, missing=list), read_tsv_rows(args.scores, comments=False, missing=list) if args.scores else [], args.whole, args.missed,
+                 leave_out=simulated_to_exclude(sheet))
     write_tsv(args.out_prefix + ".plasmid_diagnosis.tsv", FIELDS, rows)
     print(f"[plasmid_diagnosis] {len(rows)} tool(s) -> {args.out_prefix}.plasmid_diagnosis.tsv (descriptive; read by no scorer, ranking or recommender)")
     return 0

@@ -70,7 +70,7 @@ import sys
 from collections import defaultdict
 
 TYPES = ("replicon", "mob")
-from plasbench_common import size_band  # noqa: E402  (the registered size bands live in plasbench_common.SIZE_BAND_EDGES)
+from plasbench_common import read_tsv_rows, simulated_to_exclude, size_band  # noqa: E402  (the registered size bands live in plasbench_common.SIZE_BAND_EDGES)
 AMR_CALLERS = ("amrfinder", "abricate_amr")
 IS_CALLERS = ("isescan", "isfinder")
 NEAR_IS_BP = 1000          # an ARG whose interval lies within this many bp of an insertion sequence is `arg_near_is`
@@ -237,7 +237,7 @@ def read_cprr_verdicts(path):
                 for row in csv.DictReader(handle, delimiter="\t") if row.get("true_plasmid")}
 
 
-def stratify(results_dir, data_dir, min_plasmids, identity_valid=None):
+def stratify(results_dir, data_dir, min_plasmids, identity_valid=None, leave_out=()):
     # (track, tool, type, label) -> [(sample, completeness, recovered, cprr_correct or None)]
     groups = defaultdict(list)
     skipped_unannotated = 0
@@ -249,6 +249,8 @@ def stratify(results_dir, data_dir, min_plasmids, identity_valid=None):
         with open(path, newline="", encoding="utf-8") as handle:
             for row in csv.DictReader(handle, delimiter="\t"):
                 sample = row["sample"]
+                if sample in leave_out:
+                    continue
                 verdict = (verdicts or {}).get(row["sequence_id"])
                 cprr_correct = None
                 if verdict is not None:
@@ -314,9 +316,11 @@ def main():
                         help="groups smaller than this are flagged underpowered (default: 5)")
     parser.add_argument("--truth-provenance",
                         help="truth_provenance.py output; drops the CPRR identity criterion where it is invalid")
+    parser.add_argument("--sample-sheet", default="", help="isolates with simulated reads are left out when the sheet also holds real ones")
     args = parser.parse_args()
+    sheet = read_tsv_rows(args.sample_sheet, missing=list) if args.sample_sheet else []
     rows, skipped = stratify(args.results_dir, args.data_dir, args.min_plasmids,
-                             read_identity_validity(args.truth_provenance))
+                             read_identity_validity(args.truth_provenance), leave_out=simulated_to_exclude(sheet))
     with open(args.out, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=OUT_FIELDS, delimiter="\t")
         writer.writeheader()

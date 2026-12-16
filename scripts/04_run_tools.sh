@@ -1424,12 +1424,15 @@ if [[ -f "$STATUS" ]]; then
         cat "$STATUS.long.tmp" >> "$STATUS.tmp"; rm -f "$STATUS.long.tmp"
     fi
 fi
+keep_other_rows "$STATUS" "$STATUS.tmp" 2
 mv -f "$STATUS.tmp" "$STATUS"
 outcome_shards=("${shards[@]/#"$STATUS_SHARDS"/"$OUTCOME_SHARDS"}")
 merge_shards "$OUTCOMES.tmp" "$(printf 'sample\ttool\tstatus\texit_code\tfailure_class\tattempts')" ${outcome_shards[@]+"${outcome_shards[@]}"}
+keep_other_rows "$OUTCOMES" "$OUTCOMES.tmp" 2
 mv -f "$OUTCOMES.tmp" "$OUTCOMES"
 resource_shards=("${shards[@]/#"$STATUS_SHARDS"/"$RESOURCE_SHARDS"}")
 merge_shards "$RESULTS_DIR/tool_run_resources.tsv.tmp" "$(printf 'sample\ttool\tthreads\tattempt_seconds\tpeak_rss_kb\trss_note')" ${resource_shards[@]+"${resource_shards[@]}"}
+keep_other_rows "$RESULTS_DIR/tool_run_resources.tsv" "$RESULTS_DIR/tool_run_resources.tsv.tmp" 2
 mv -f "$RESULTS_DIR/tool_run_resources.tsv.tmp" "$RESULTS_DIR/tool_run_resources.tsv"
 rm -rf "$STATUS_SHARDS" "$OUTCOME_SHARDS" "$RESOURCE_SHARDS"
 

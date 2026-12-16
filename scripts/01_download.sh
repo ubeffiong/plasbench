@@ -679,7 +679,9 @@ while IFS=$'\t' read -r -u 3 SAMPLE _ _; do
     fi
     shards+=("$STATUS_SHARDS/$SAMPLE.tsv")
 done 3< <(read_samples "$SAMPLE_SHEET")
-merge_shards "$STATUS" "$(printf 'sample\tstatus\treason')" "${shards[@]}"
+merge_shards "$STATUS.tmp" "$(printf 'sample\tstatus\treason')" "${shards[@]}"
+keep_other_rows "$STATUS" "$STATUS.tmp" 1
+mv -f "$STATUS.tmp" "$STATUS"
 
 DOWNLOADED=$(awk -F'\t' 'NR>1 && $2=="ok"' "$STATUS" | wc -l)
 FAILED=$(awk -F'\t' 'NR>1 && $2=="failed"' "$STATUS" | wc -l)

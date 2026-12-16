@@ -90,6 +90,21 @@ def reference_free_samples(sheet_rows, scored=()):
 TOOL_DONE_STATES = ("completed", "reused")
 
 
+def simulated_to_exclude(sheet_rows):
+    """The isolates with simulated reads (truth_source=simulated) to leave out of a table that describes real isolates. Empty when every isolate of the sheet is
+    simulated: such a cohort is described as it is, and labelled simulated by whoever shows it."""
+    simulated, real = set(), 0
+    for row in sheet_rows:
+        sample = (row.get("sample_id") or "").strip()
+        if not sample or sample.startswith("#"):
+            continue
+        if (row.get("truth_source") or "").strip() == "simulated":
+            simulated.add(sample)
+        else:
+            real += 1
+    return simulated if real else set()
+
+
 def number(value):
     """float(value), or None when it is missing or not numeric."""
     try:
