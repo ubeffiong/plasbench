@@ -60,14 +60,14 @@ ISFINDER_MIN_IDENTITY = 90.0
 ISFINDER_MIN_SUBJECT_COVERAGE = 0.80
 
 
-def tool_version(executable, flags=("--version", "-v", "version")):
+def tool_version(executable, flags=("--version", "-v", "version", "-version")):
     for flag in flags:
         try:
             result = subprocess.run([executable, flag], text=True, capture_output=True, timeout=30, stdin=subprocess.DEVNULL)
         except (OSError, subprocess.TimeoutExpired):
             continue
         output = (result.stdout or result.stderr).strip().splitlines()
-        if output:
+        if output and not output[0].strip().upper().startswith("USAGE"):      # blastn prints its usage for --version; it wants -version
             return output[0].strip()
     return "unreported"
 
@@ -352,6 +352,16 @@ def call_isescan(reference, timeout, sequences, workdir, threads=1, plan=None):
     return features, dict({"status": "ok", "version": version, "features": len(features)}, **scope_record)
 
 
+def split_isfinder_header(header):
+    """('IS200C', 'IS200/IS605') from 'IS200C_IS200/IS605_IS200': the ISFinder FASTA names a record NAME_FAMILY_GROUP (checked on the 5,970 records
+    of a real download, 11 of them with an underscore in NAME). A header without that shape is a bare element name with no family."""
+    parts = header.split("_")
+    if len(parts) < 3:
+        return header, ""
+    family = parts[-2]
+    return "_".join(parts[:-2]), "" if family.lower() == "unknown" else family
+
+
 def parse_isfinder_blast(text, sequences, version, min_identity=ISFINDER_MIN_IDENTITY,
                          min_subject_coverage=ISFINDER_MIN_SUBJECT_COVERAGE):
     """blastn -outfmt '6 qseqid sseqid pident length qstart qend sstart send slen' rows -> insertion_sequence features.
@@ -374,8 +384,9 @@ def parse_isfinder_blast(text, sequences, version, min_identity=ISFINDER_MIN_IDE
         if identity < min_identity or slen <= 0 or length / slen < min_subject_coverage:
             continue
         start, end = min(qstart, qend), max(qstart, qend)
+        name, family = split_isfinder_header(fields[1].split()[0])
         features.append({"sequence_id": sequence, "start": max(0, start - 1), "end": end,
-                         "feature_type": "insertion_sequence", "label": fields[1].split()[0],
+                         "feature_type": "insertion_sequence", "label": name, "family": family,
                          "source": "isfinder", "version": version, "strand": "+" if sstart <= send else "-",
                          "completeness": "complete" if length / slen >= ISFINDER_COMPLETE_COVERAGE else "partial",
                          "score": identity / 100.0 * min(1.0, length / slen)})     # ranks hits on one locus; not written

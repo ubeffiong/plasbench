@@ -180,6 +180,58 @@ with tempfile.TemporaryDirectory() as t:
     check("MobileElementFinder rows score; family accuracy not measured without a family",
           scored[0]["caller"] == "mefinder" and scored[0]["recall"] == "1.0000" and scored[0]["family_accuracy"] == "")
 
+# ISEScan hold-out: a copy of the model folder without a family
+import os
+with tempfile.TemporaryDirectory() as t:
+    src = Path(t) / "bin"
+    (src / "pHMMs").mkdir(parents=True)
+    (src / "isescan.py").write_text("#!/usr/bin/env python3\n", encoding="utf-8")
+    prof = "".join("HMMER3/f\nNAME  %s.faa\nLENG  3\nHMM  A C\n  1 0.1 0.2\n//\n" % n for n in ("IS6_1", "IS6_2", "IS200_IS605_14", "IS3_9", "new_7"))
+    (src / "pHMMs" / "clusters.faa.hmm").write_text(prof, encoding="utf-8")
+    (src / "pHMMs" / "clusters.single.faa").write_text(">IS6|a||protein\nMKV\n>IS3|b||protein\nMKL\n>new_7|new||protein\nMKA\n", encoding="utf-8")
+    out = Path(t) / "reduced"
+    try:
+        counts = det.reduce_isescan(["IS6"], out, src / "isescan.py")
+        linked = True
+    except OSError:                       # no symlinks (Windows without the right): the rest of the logic is what is tested
+        linked = False
+        counts = None
+    if linked:
+        check("a family's profiles and single clusters are removed, others kept whole", counts == (3, 2, 2, 1), counts)
+        text = (out / "pHMMs" / "clusters.faa.hmm").read_text(encoding="utf-8")
+        check("no model of the held-out family remains and every kept profile is closed", "IS6_" not in text and text.count("NAME") == 3 and text.count("//") == 3)
+        check("the family name IS200_IS605 is one family, not IS200", det._family_of("IS200_IS605_14.faa") == "IS200_IS605" and det._family_of("IS6|x||protein") == "IS6")
+        try:
+            det.reduce_isescan(["IS999"], Path(t) / "none", src / "isescan.py")
+            refused = False
+        except SystemExit as exc:
+            refused = "no ISEScan model" in str(exc)
+        check("a family with no model is refused, not silently left in", refused)
+    else:
+        check("family names are parsed (symlinks unavailable here)", det._family_of("IS200_IS605_14.faa") == "IS200_IS605")
+
+# a curated real set reports no precision
+truth_c = [{"sequence_id": "p1", "start": "100", "end": "900", "family": "IS6", "element": "IS26", "variant": "full"}]
+calls_c = [{"sequence_id": "p1", "start": 100, "end": 900, "source": "isescan", "label": "IS6", "family": "IS6"},
+           {"sequence_id": "p1", "start": 5000, "end": 5800, "source": "isescan", "label": "IS3", "family": "IS3"}]
+curated_rows = det.score(truth_c, calls_c, callers=["isescan"], precision_meaningful=False)
+check("a curated real set: recall is reported, precision and F1 are blank", curated_rows[0]["recall"] == "1.0000" and curated_rows[0]["precision"] == "" and curated_rows[0]["f1"] == "")
+check("the simulated default still reports precision", det.score(truth_c, calls_c, callers=["isescan"])[0]["precision"] == "0.5000")
+with tempfile.TemporaryDirectory() as t:
+    sim = Path(t) / "set"
+    sim.mkdir()
+    (sim / "sequences.fna").write_text(">p1\nACGT\n", encoding="utf-8")
+    census.write_tsv(sim / "truth.tsv", det.TRUTH_FIELDS if hasattr(det, "TRUTH_FIELDS") else ("sequence_id", "start", "end", "element", "family", "orientation", "variant", "divergence", "complete"), truth_c)
+    (sim / "truth.meta.json").write_text(json.dumps({"kind": "curated_real"}), encoding="utf-8")
+    calls_dir = Path(t) / "calls"
+    calls_dir.mkdir()
+    census.write_tsv(calls_dir / "features.tsv", ("sequence_id", "start", "end", "feature_type", "label", "source", "version", "family", "n_calls"),
+                     [dict(c, feature_type="insertion_sequence", version="t", n_calls=1) for c in calls_c])
+    (calls_dir / "annotation_provenance.json").write_text(json.dumps({"callers": {"isescan": {"status": "ok"}}}), encoding="utf-8")
+    det.write_report(sim, calls_dir / "features.tsv", str(Path(t) / "rep"))
+    text = (Path(t) / "rep.md").read_text(encoding="utf-8")
+    check("the report of a curated set says so and gives its own limit", "curated real sequence" in text and "not a false call" in text and "easier than nature" not in text)
+
 if FAILURES:
     print("%d FAILED" % len(FAILURES))
     sys.exit(1)

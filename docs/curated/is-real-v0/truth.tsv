@@ -1,0 +1,8 @@
+sequence_id	start	end	element	family	orientation	variant	divergence	complete
+NZ_CP147131.1	140999	142056	IS903B	IS5	+	full	1.1	yes
+NZ_CP147131.1	143042	143862	IS26	IS6	-	full	0.0	yes
+NZ_CP147131.1	218506	219563	IS903B	IS5	+	full	1.1	yes
+NZ_CP147132.1	1409	2605	ISKpn26	IS5	+	full	3.3	yes
+NZ_CP147132.1	88973	90316	IS186B	IS4	-	full	0.1	yes
+NZ_CP043358.1	4253	5073	IS26	IS6	+	full	0.0	yes
+NZ_CP043359.1	160590	163116	ISKpn33	IS66	-	full	0.0	yes

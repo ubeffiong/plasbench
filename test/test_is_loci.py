@@ -72,6 +72,8 @@ def main():
     at = {f["start"]: f for f in loci}
     check("ten calls become eight loci", len(loci) == 8 and summary["calls"] == 10 and summary["loci"] == 8, [(f["start"], f["label"]) for f in loci])
     a = at.get(1000, {})
+    only = is_loci.resolve([dict(call("q1", 100, 900, "IS200C", "isfinder", 0.99), family="IS200/IS605")])[0]
+    check("an ISFinder-only locus keeps the family from its FASTA header", only[0]["family"] == "IS200/IS605" and only[0]["label"] == "IS200C", only)
     check("locus A: ISEScan coordinates, the best ISFinder name, ISEScan's family, both sources",
           (a.get("end"), a.get("label"), a.get("family"), a.get("source"), a.get("n_calls")) == (1820, "IS26", "IS6", "isescan+isfinder", 3), a)
     check("locus B: ISEScan alone keeps its family as label and family", (at.get(5000, {}).get("label"), at.get(5000, {}).get("family")) == ("IS3", "IS3"))
