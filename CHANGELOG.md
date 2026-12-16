@@ -40,6 +40,7 @@ Each fix has a regression test unless said otherwise. Findings, evidence and wha
 - Relative paths typed on the command line are resolved from the current folder. `python -m plasbench` returns the command's exit status. `--batch-size 0` and `--batch 0` are refused (they ran the whole cohort).
 - Missing studies, sheets, databases and panel manifests are reported; impossible HPC resources are refused; `runs forget` accepts a deleted folder; `troubleshoot --log/--text` explains; `--write-script` refuses options it would drop.
 - New options already used in the documentation: `import-contributed-cohort --all-members`, `resolve-contributed-cohort --allow-shared-bioproject --workers`, `validate-cohort --workers`.
+- Stage 6 writes the run manifest faster: tool versions are asked for several at a time (same contents).
 - Archived submissions can be validated and scored; Python 3.9 works again for `build_capabilities.py`.
 
 **Report**

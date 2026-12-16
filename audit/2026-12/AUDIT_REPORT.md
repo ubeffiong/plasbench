@@ -1,0 +1,115 @@
+# PlasBench audit and remediation, December 2026
+
+Branch `audit/comprehensive-2026-12`, from `main` at 7bcc209 (v0.6.3 plus 114 commits). Nothing has been pushed and no CI run was used.
+Findings are in [ISSUE_REGISTER.tsv](ISSUE_REGISTER.tsv), the checklist in [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md). Security findings are
+handled outside tracked files (`SECURITY.md`).
+
+## A. Executive summary
+
+65 findings were registered. 60 are fixed. Four of the five open ones are scientific rules that only the owner should decide (PB-002, PB-007,
+PB-049 and part of PB-013); the fifth is a cosmetic overflow in the window (PB-065).
+
+The most serious defects were in what a user would read or reuse, not in the core base-level arithmetic:
+
+* the summary table printed a literal `{tool}` in every report since v0.6.0 (PB-001);
+* re-scoring could keep binning and complete-reconstruction values of an earlier run (PB-003);
+* running a subset of isolates dropped other isolates' failed runs from the ranking (PB-004);
+* resumed runs counted every isolate as not completed (PB-005);
+* rank stability ignored failures and could name a different leader than the leaderboard (PB-006);
+* several paths reused stale long-read results, truth, references or labels (PB-015, PB-029, PB-030, PB-041, PB-064).
+
+**Release readiness: conditionally release-ready.** See section I.
+
+## B. Architecture and integration
+
+One pipeline, one command line, one window and one report over shared tab-separated tables.
+
+| Layer | Where | Role |
+|---|---|---|
+| Command line | `plasbench/cli.py`, `plasbench/cmd_*.py` (155 command paths) | Validates, then calls the stage scripts and Python modules |
+| Window | `plasbench/webui.py` | The same commands as jobs |
+| Stages | `scripts/00`-`08`, `run_all.sh`, `lib.sh` | Setup, download, truth, assembly, tools, scoring, aggregation, long reads, operational reconstruction |
+| Tools | `adapters/`, `tools.d/`, `python/user_tools.py` | Each tool's output to predicted FASTA and bins |
+| Science | `python/` (scorers, statistics, recommender) | Per-isolate scores, aggregation, recommendation |
+| Report | `python/build_html_report.py`, `python/report_*.py`, `assets/report/` | One offline HTML file |
+
+Integration failures found were mostly at hand-offs: a status one side wrote and another did not know (`reused`), side files surviving a rerun,
+files whose names a reader expected differently, and documented options the command line did not forward.
+
+## C. Defect register
+
+[ISSUE_REGISTER.tsv](ISSUE_REGISTER.tsv): priority, severity, location, finding, remediation, whether numbers change, evidence, status and test.
+
+## D. Remediation summary
+
+* **Numbers that can change on a re-run** are listed in [CHANGELOG.md](../../CHANGELOG.md) under Unreleased. No metric definition or ranking rule was changed.
+* **Feature freeze** was lifted for repair, wiring and report gaps only (`docs/FEATURE_FREEZE.md`). Behaviour added: three cohort command options the documentation
+  already used; a damaged prediction is rerun; a changed accession's old reference is set aside; `--log-dir` for the report.
+* **Auto-repair today:** `setup --fix`, `check --yes`, resume with input fingerprints, takeover of a dead batch lock, recovery of an interrupted run's temporary
+  files, resumed downloads, completion markers on databases, rerun of damaged or stale results. **Not automated:** a stale `.lock` in a submission archive (the
+  message names the file to remove) and staging folders left by a killed intake. Raw data, truth, manifests and scored results are never edited by a repair.
+* **Duplication:** merged where it caused a defect (the "tool finished" states, failure classification). No wider consolidation was done.
+* **Performance:** no change. The demo's stage 6 steps each take 2 s or less; no large-cohort profile was made.
+
+### Decisions left to the owner
+
+1. **PB-002 (P0), settle before registration.** A perfect circular plasmid rotated against the reference loses recall (0.81 at a 1900 bp offset) and complete
+   reconstruction, because the 0.20 query-coverage filter applies to each alignment row, as `docs/METHODS.md` and the pre-registration state. Option: apply it to the
+   union of a record's alignments to one target. Related: a chromosomal tail under 20% of a chimeric record is never charged.
+2. **PB-007.** The primary recommendation averages F1 over successful runs only, so it can contradict the leaderboard, which scores failures as 0.
+3. **PB-049.** Recommendation validation averages F1 across tools of different tasks; filtering by task changes the release verdict rule.
+4. **PB-013 note.** A user tool that writes no output is "skipped"; a built-in that does so is "failed" (scored 0).
+5. **Older items from 17 November, still design choices:** headline binning and classification endpoints ignore unaligned bases and duplicates (MA-003, MA-004);
+   the CPRR threshold sweep ranks binners and reassemblers together (MA-027).
+
+## E. Test report
+
+| Check | Result |
+|---|---|
+| Baseline, untouched `main` | SUITE_BASELINE |
+| Branch, every registered test | SUITE_FINAL |
+| Demo | scores and leaderboard identical to the baseline; rank stability and leave-one-out tables differ as intended (the demo's failed run now counts) |
+| pyflakes (the gated classes), mypy (CI list, Python 3.9), shellcheck `-S warning` | clean |
+| Python 3.9 | every file compiles; PYTHON39 |
+| `--help` of all 155 command paths | no failure |
+| Documented commands | 1285 parse |
+| Report in headless Chrome | no unfilled placeholders, no dead anchors, 51 tables sort correctly, deep link opens its view, no sideways scroll at 390 px, no console errors |
+| Window in headless Chrome | every page loads, no console errors, no unlabelled controls |
+| Real tools | MOB-recon 3.1.9 and Platon 1.7 on pBR322 (NCBI J01749.1): both pass through their adapters |
+| Real isolate, end to end | REAL_RUN |
+
+**Not exercised:** Docker and Apptainer runtimes on a real engine, a real scheduler, macOS, native Windows runs, long-read and hybrid tools on real reads, the other
+installed tools, the add-on database installer (970 MB), and the GitHub workflows.
+
+## F. Scientific validity
+
+* Base-level precision, recall and F1, strict scoring and the statistics match their stated definitions in the constructed cases checked.
+* Truth independence: the long-read circularity guard holds; a changed accession or truth scheme can no longer leave an older truth in use.
+* Track separation: descriptive tables and the "Which tool" section no longer pool tracks; simulated isolates stay out of headline, fallback rankings,
+  recommendations and training when real isolates exist.
+* Recommendations are not yet safe to read as "the best tool" without their evidence columns (PB-007, PB-049).
+* The limits in item 5 above mean a padded or duplicated output can score high on the headline endpoints; the strict columns show it.
+
+## G. Report and window
+
+Fixed: unfilled placeholders, column sorting, blank F1 shown as 0, plasmid-map links, a dead link, mixed tracks and mislabelled evidence, a runner-up claimed for a
+single tool, wrong log and data folders, console errors from the download check. Open: PB-065. Screen-reader use and print output were not tested by hand.
+
+## H. Documentation
+
+Updated: CHANGELOG, METHODS (excluded contigs, repeat handling), commands the parser refused, the independent review ledger's line numbers, the implementation
+catalogue and the offline help index.
+
+## I. Release readiness
+
+**Conditionally release-ready** as a maintenance release, if:
+
+1. the owner settles PB-002 before any registered run, and either settles PB-007 and PB-049 or states their limits where recommendations are shown;
+2. the changelog's list of changed numbers accompanies the release, and published results are re-scored from stage 5 where it applies;
+3. CI passes once minutes are available (it was not used here);
+4. the real-tool records the release gate requires are produced by the workflow as usual.
+
+## J. Git summary
+
+Branch `audit/comprehensive-2026-12`, local only. `git log main..` lists the commits. No AI attribution lines. Next steps: review the branch, decide the items in
+section D, then push and let CI run.
