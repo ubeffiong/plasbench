@@ -829,8 +829,9 @@ def add_batch_options(command_parser) -> None:
 
 
 def wants_batches(args) -> bool:
-    return bool(getattr(args, "batch_size", None) or getattr(args, "batch", None) or getattr(args, "batches", None) or getattr(args, "all_batches", False)
-                or getattr(args, "plan_only", False))
+    # A number given as 0 is still a batch request (and is then refused): it must never fall through to running the whole cohort.
+    return (getattr(args, "batch_size", None) is not None or getattr(args, "batch", None) is not None or getattr(args, "batches", None) is not None
+            or bool(getattr(args, "all_batches", False) or getattr(args, "plan_only", False)))
 
 
 def filters_note(args) -> str:
