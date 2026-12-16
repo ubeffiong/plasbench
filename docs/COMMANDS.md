@@ -1641,7 +1641,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, is-census, is-db, is-detection, is-screen, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, is-census, is-context, is-db, is-detection, is-retention, is-screen, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3650,8 +3650,10 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis flag-database-overlap`](#plasbench-analysis-flag-database-overlap) | Screen truth genomes that may already be in a tool's database |
 | [`plasbench analysis freeze-prereg`](#plasbench-analysis-freeze-prereg) | Freeze (--write) or verify (--verify) the pre-registered scoring parameters |
 | [`plasbench analysis is-census`](#plasbench-analysis-is-census) | Count insertion sequences on the reference plasmids of an annotated cohort |
+| [`plasbench analysis is-context`](#plasbench-analysis-is-context) | Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing |
 | [`plasbench analysis is-db`](#plasbench-analysis-is-db) | Record the version and checksums of your own insertion sequence FASTA (ISFinder or other) |
 | [`plasbench analysis is-detection`](#plasbench-analysis-is-detection) | Benchmark insertion sequence detection on simulated truth: build, holdout, run, score |
+| [`plasbench analysis is-retention`](#plasbench-analysis-is-retention) | What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage |
 | [`plasbench analysis is-screen`](#plasbench-analysis-is-screen) | Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing) |
 | [`plasbench analysis label-schemes`](#plasbench-analysis-label-schemes) | Truth labels under the three labelling schemes (NCBI primary) |
 | [`plasbench analysis leave-taxon-out`](#plasbench-analysis-leave-taxon-out) | Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once |
@@ -4370,6 +4372,25 @@ plasbench analysis is-census --help
 
 - **Script:** `python/is_census.py`
 
+## plasbench analysis is-context
+
+Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing
+
+```bash
+plasbench analysis is-context --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | the run's sample sheet (study and organism of each isolate) |
+| `--scores SCORES` | scores.tsv: which tools ran on which isolates |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: a failed run recovered nothing |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/is_context.py`
+
 ## plasbench analysis is-db
 
 Record the version and checksums of your own insertion sequence FASTA (ISFinder or other)
@@ -4394,6 +4415,25 @@ plasbench analysis is-detection --help
 ```
 
 - **Script:** `python/is_detection.py`
+
+## plasbench analysis is-retention
+
+What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage
+
+```bash
+plasbench analysis is-retention --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | the run's sample sheet (the study of each isolate) |
+| `--scores SCORES` | scores.tsv: which tools ran on which isolates |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: a failed run recovered nothing |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/is_retention.py`
 
 ## plasbench analysis is-screen
 

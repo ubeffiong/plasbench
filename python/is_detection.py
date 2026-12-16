@@ -43,7 +43,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import is_census as census  # noqa: E402
 from is_screen import read_fasta  # noqa: E402
-from plasbench_common import subprocess_timeout  # noqa: E402
+from plasbench_common import subprocess_timeout, tsv_data_lines  # noqa: E402
 
 LIMIT = "Simulated insertions are easier than nature: these figures are an upper bound on what to expect from real plasmids."
 TRUTH_FIELDS = ("sequence_id", "start", "end", "element", "family", "orientation", "variant", "divergence", "complete")
@@ -399,19 +399,14 @@ def run_callers(sim, out_dir, isfinder, threads):
 
 
 def parse_mefinder(path):
-    """MobileElementFinder's CSV (leading '#' lines, then a header) -> (feature rows, version). Only insertion sequences are kept:
+    """MobileElementFinder's CSV (leading comment lines, then a header) -> (feature rows, version). Only insertion sequences are kept:
     composite transposons and unit transposons are other kinds of element and would count as false positives. The contig column
     holds the whole FASTA header; the sequence id is its first word. MobileElementFinder names elements, it does not give an ISEScan
     family, so `family` stays blank and family accuracy is not measured for it."""
-    version, lines = "", []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if line.startswith("#"):
-            if line.lower().startswith("#mge_finder version"):
-                version = line.split(":", 1)[1].strip()
-        elif line.strip():
-            lines.append(line)
+    text = Path(path).read_text(encoding="utf-8").splitlines()
+    version = next((line.split(":", 1)[1].strip() for line in text if line.lower().startswith("#mge_finder version")), "")
     rows = []
-    for r in csv.DictReader(lines):
+    for r in csv.DictReader(tsv_data_lines(text)):
         if (r.get("type") or "").strip().lower() != "insertion sequence":
             continue
         start, end = sorted((int(r["start"]), int(r["end"])))

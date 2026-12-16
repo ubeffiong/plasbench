@@ -199,6 +199,19 @@ job_is_content() {
         || warn "insertion sequence content table failed; scores are unaffected"
 }
 
+# What each tool keeps of the insertion sequences and mobile elements of the reference plasmids (python/is_retention.py, is_context.py):
+# read from the stage 5 alignments, descriptive, and only when there are IS calls or curated elements.
+job_is_retention() {
+    python3 "$HERE/../python/is_retention.py" \
+        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" \
+        --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "insertion sequence retention tables failed; scores are unaffected"
+    python3 "$HERE/../python/is_context.py" \
+        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" \
+        --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "mobile element context tables failed; scores are unaffected"
+}
+
 # Truth-label screen (python/audit_truth_labels.py): does each PLASMID/CHROMOSOME
 # label agree with replicon/MOB evidence? Never edits truth or scores.
 job_audit_truth_labels() {
@@ -367,6 +380,7 @@ job_ranking_stability() {
 [[ "${RUN_RANKING_STABILITY:-1}" == "1" ]] && advisory_job job_ranking_stability
 advisory_job job_stratify_recovery
 advisory_job job_is_content
+advisory_job job_is_retention
 advisory_job job_audit_truth_labels
 [[ "${RUN_ASSEMBLY_ADEQUACY:-1}" == "1" ]] && advisory_job job_assembly_adequacy
 advisory_job job_copy_number
@@ -603,6 +617,7 @@ python3 "$HERE/../python/build_html_report.py" \
     --stratified "$RESULTS_DIR/benchmark.stratified.tsv" \
     --is-content "$RESULTS_DIR/benchmark.is_content.tsv" \
     --is-diversity "$RESULTS_DIR/benchmark.is_diversity.tsv" \
+    --is-results-prefix "$RESULTS_DIR/benchmark" \
     --orthogonal-summary "$RESULTS_DIR/orthogonal_validation.summary.json" \
     --dimensions-prefix "$RESULTS_DIR/benchmark" \
     --label-schemes "$RESULTS_DIR/benchmark.label_schemes.tsv" \
