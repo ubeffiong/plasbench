@@ -183,6 +183,7 @@ def describe(sample_dir):
     circular = set()
     if (sample_dir / "truth_circular.tsv").is_file():
         circular = {r["sequence_id"] for r in census.read_tsv(sample_dir / "truth_circular.tsv") if r.get("sequence_id")}
+    loci = is_loci.join_at_origin(loci, {name: length for name, (_, length) in truth.items()}, circular)
     genes = read_feature_rows(str(sample_dir / "truth_proteins.tsv")) or [
         r for r in rows if r.get("feature_type") not in (retention.IS, "replicon", "mob")]
     return truth, circular, loci, genes, rows, elements

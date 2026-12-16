@@ -130,6 +130,10 @@ def census_isolate(sample, study, organism, data_dir):
     chromosome_searched = "isfinder" in ran or (callers.get("isescan") or {}).get("chromosome_searched") is not False
     rows = read_feature_rows(str(sample_dir / "truth_features.tsv"))
     loci = is_loci.resolve([r for r in rows if r.get("feature_type") == IS])[0]     # tables written before grouping are grouped here
+    lengths = {r["sequence_id"]: int(r["length"]) for r in truth if str(r.get("length", "")).isdigit()}
+    circular_path = sample_dir / "truth_circular.tsv"
+    circular = {r["sequence_id"] for r in read_tsv(circular_path)} if circular_path.is_file() else set()
+    loci = is_loci.join_at_origin(loci, lengths, circular)      # one element split at the origin is one copy
     amr_measured = any((callers.get(name) or {}).get("status") == "ok" for name in AMR_CALLERS)
     on_chromosome = {f["label"] for f in loci if f["sequence_id"] in chromosomes}
     out = []

@@ -12,8 +12,8 @@ Built from the reference annotation alone: no tool result is read, so it can be 
 Confidence (fixed before any tool result):
   high       curated by a person, or reported by both IS callers
   moderate   reported by one caller
-  uncertain  marked partial by the caller, touching the end of a sequence that is not circular (it may continue beyond), or reported
-             as two pieces at both ends of a circular one (completeness split_at_origin: one element, listed and counted twice)
+  uncertain  marked partial by the caller, or touching the end of a sequence that is not circular (it may continue beyond)
+An element reported as two pieces at both ends of a circular sequence is one feature with a negative start (split_at_origin).
 validation_status is curated, automated, or uncertain (an automated call of uncertain confidence). PlasBench does not infer composite
 transposons or other elements: they come from data/<sample>/truth_mobile_elements.tsv. A blank is "not recorded", never "no".
 
@@ -21,13 +21,19 @@ It changes no score or ranking. Standard library only.
 """
 
 import argparse
+import datetime
 import hashlib
+import platform
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+import annotate_reference  # noqa: E402
+import plasbench  # noqa: E402
 import is_census as census  # noqa: E402
 import is_content  # noqa: E402
 import is_context  # noqa: E402
@@ -43,8 +49,9 @@ LINK_FIELDS = ("study_id", "isolate_id", "plasmid_id", "feature_id", "element_na
                "gene_end", "distance", "gene_position")
 CONTEXT_FIELDS = ("study_id", "isolate_id", "plasmid_id", "length", "is_copies", "is_per_10kb", "is_families", "shannon_families",
                   "simpson_families", "repeated_elements", "amr_genes", "amr_genes_near_is", "composite_transposons")
-PROVENANCE_FIELDS = ("study_id", "isolate_id", "status", "reason", "caller", "caller_status", "version", "database",
+PROVENANCE_FIELDS = ("study_id", "isolate_id", "status", "reason", "caller", "caller_status", "version", "database", "database_sha256",
                      "chromosome_searched", "grouping_min_reciprocal_overlap")
+RUN_FIELDS = ("key", "value")
 TABLES = (("truth_mge_features", FEATURE_FIELDS), ("arg_mge_links", LINK_FIELDS), ("mge_context", CONTEXT_FIELDS),
           ("mge_provenance", PROVENANCE_FIELDS))
 
@@ -53,26 +60,6 @@ def feature_id(isolate, plasmid, kind, name, start, end):
     """The same locus gets the same id in every run."""
     text = "|".join(map(str, (isolate, plasmid, kind, name, start, end)))
     return "MGE_" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
-
-
-def confidence(callers, completeness, start, end, length, circular):
-    if completeness == "partial" or (not circular and (start <= 0 or end >= length)):
-        return "uncertain"
-    return "high" if callers == "curated" or "+" in callers else "moderate"
-
-
-def split_at_origin(entries, lengths, circular):
-    """id() of the two halves of an element a caller reported separately at both ends of a circular sequence."""
-    found = set()
-    for first in entries:
-        if first["sequence_id"] not in circular or first["start"] > 0 or first["feature_type"] != retention.IS:
-            continue
-        for last in entries:
-            if last is not first and last["sequence_id"] == first["sequence_id"] and last["feature_type"] == retention.IS \
-                    and last["end"] >= lengths.get(first["sequence_id"], 0) > 0 \
-                    and (last["name"] == first["name"] or (last["family"] == first["family"] != "not_recorded")):
-                found.update((id(first), id(last)))
-    return found
 
 
 def distance(a_start, a_end, b_start, b_end, length, circular):
@@ -92,7 +79,8 @@ def isolate_tables(sample, study, data_dir):
         caller = (record.get("callers") or {}).get(name) or {}
         provenance.append(dict(base, status=isolate["status"], reason=isolate["reason"], caller=name,
                                caller_status=caller.get("status", ""), version=caller.get("version", ""),
-                               database=caller.get("database", ""), chromosome_searched=isolate.get("chromosome_searched", ""),
+                               database=caller.get("database", ""), database_sha256=caller.get("database_sha256", ""),
+                               chromosome_searched=isolate.get("chromosome_searched", ""),
                                grouping_min_reciprocal_overlap=is_loci.MIN_RECIPROCAL_OVERLAP))
     if isolate["status"] != "measured":
         return [], [], [], provenance
@@ -109,6 +97,7 @@ def isolate_tables(sample, study, data_dir):
     curated = is_context.read_elements(sample_dir, lengths)
     has_curation = (sample_dir / "truth_mobile_elements.tsv").is_file()
     composites = [e for e in curated if e["element_type"] == "composite_transposon"]
+    loci = is_loci.join_at_origin(loci, lengths, circular)
     chromosome_searched = isolate.get("chromosome_searched") == "yes"
     on_chromosome = {f.get("label") for f in loci if molecules.get(f["sequence_id"]) == "CHROMOSOME"}
     measured_amr = isolate.get("amr_measured")
@@ -118,15 +107,12 @@ def isolate_tables(sample, study, data_dir):
     entries += [dict(e, feature_type=e["element_type"], family="", caller="curated", version="")
                 for e in curated if molecules.get(e["sequence_id"]) == "PLASMID"]
     features, links = [], []
-    split = split_at_origin(entries, lengths, circular)
     for entry in sorted(entries, key=lambda f: (f["sequence_id"], f["start"], f["end"], f["feature_type"])):
         plasmid, start, end = entry["sequence_id"], entry["start"], entry["end"]
         length, ring = lengths.get(plasmid, 0), plasmid in circular
         strand = entry.get("strand") or ""
         completeness = entry.get("completeness") or ("" if entry["caller"] != "curated" else "complete")
-        if id(entry) in split:
-            completeness = "split_at_origin"
-        level = "uncertain" if id(entry) in split else confidence(entry["caller"], completeness, start, end, length, ring)
+        level = is_loci.confidence(entry["caller"], completeness, start, end, length, ring)
         identifier = feature_id(sample, plasmid, entry["feature_type"], entry["name"], start, end)
         sides = {side: (gene.get("gene") or gene.get("label") or "", gap) for side, gene, gap in
                  is_context.neighbours(entry, [g for g in genes if g.get("sequence_id") == plasmid])}
@@ -171,6 +157,27 @@ def isolate_tables(sample, study, data_dir):
     return features, links, plasmids, provenance
 
 
+def git_commit():
+    try:
+        done = subprocess.run(["git", "-C", str(HERE.parent), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def run_metadata(sheet, scores):
+    """What is needed to reproduce the mobile element tables of one run; a blank value is "not recorded"."""
+    digest = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest() if path and Path(path).is_file() else ""
+    values = [("generated_utc", datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")),
+              ("plasbench_version", plasbench.__version__), ("git_commit", git_commit()), ("python_version", platform.python_version()),
+              ("platform", platform.platform()), ("cohort_sheet_sha256", digest(sheet)), ("scores_sha256", digest(scores)),
+              ("annotation_parser_revision", annotate_reference.PARSER_REVISION),
+              ("resolver_min_reciprocal_overlap", is_loci.MIN_RECIPROCAL_OVERLAP), ("arg_is_distance_bp", NEAR_IS_BP)]
+    values += [("evaluation_%s" % k, v) for k, v in sorted(retention.settings().items())]
+    values += [("alignment_%s" % k, v) for k, v in sorted(retention.alignment_filters().items())]
+    return [{"key": k, "value": v} for k, v in values]
+
+
 def run(data_dir, sheet, scores, out_prefix):
     known = census.read_cohort([sheet]) if sheet and Path(sheet).is_file() else {}
     scored = {(r.get("sample") or "").strip() for r in census.read_tsv(scores)} if scores and Path(scores).is_file() else set(known)
@@ -186,6 +193,11 @@ def run(data_dir, sheet, scores, out_prefix):
             census.write_tsv(path, fields, rows)
         elif path.is_file():
             path.unlink()
+    metadata = Path("%s.mge_run.tsv" % out_prefix)
+    if measured:
+        census.write_tsv(metadata, RUN_FIELDS, run_metadata(sheet, scores))
+    elif metadata.is_file():
+        metadata.unlink()
     return len(collected[0])
 
 

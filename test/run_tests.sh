@@ -215,6 +215,7 @@ pb_run python3 test_is_detection.py
 pb_run python3 test_is_retention.py
 pb_run python3 test_is_context.py
 pb_run python3 test_is_truth.py
+pb_run python3 test_is_report.py
 pb_run python3 test_run_profiles.py
 pb_run python3 test_annotation_retry.py
 pb_run bash test_resume_retry.sh

@@ -48,9 +48,9 @@ check("a reverse BLAST hit of the whole element is minus strand and complete", (
 check("new columns are written", ar.OUT_FIELDS[-2:] == ("strand", "completeness"))
 
 check("both callers: high; one: moderate; partial or at a linear end: uncertain",
-      [it.confidence("isescan+isfinder", "complete", 10, 20, 100, False), it.confidence("isescan", "", 10, 20, 100, False),
-       it.confidence("isescan+isfinder", "partial", 10, 20, 100, False), it.confidence("isescan", "", 0, 20, 100, False),
-       it.confidence("isescan", "", 0, 20, 100, True)] == ["high", "moderate", "uncertain", "uncertain", "moderate"])
+      [ir.is_loci.confidence("isescan+isfinder", "complete", 10, 20, 100, False), ir.is_loci.confidence("isescan", "", 10, 20, 100, False),
+       ir.is_loci.confidence("isescan+isfinder", "partial", 10, 20, 100, False), ir.is_loci.confidence("isescan", "", 0, 20, 100, False),
+       ir.is_loci.confidence("isescan", "", 0, 20, 100, True)] == ["high", "moderate", "uncertain", "uncertain", "moderate"])
 check("distance crosses the origin of a circular sequence only", (it.distance(9900, 10000, 100, 200, 10000, True),
       it.distance(9900, 10000, 100, 200, 10000, False)) == (100, 9700))
 check("feature ids are stable and specific", it.feature_id("s", "p", "insertion_sequence", "IS26", 1, 2) ==
@@ -131,11 +131,8 @@ with tempfile.TemporaryDirectory() as folder:
 
 halves = [{"sequence_id": "p", "start": 0, "end": 300, "feature_type": "insertion_sequence", "name": "IS26", "family": "IS6"},
           {"sequence_id": "p", "start": 4500, "end": 5000, "feature_type": "insertion_sequence", "name": "IS26", "family": "IS6"}]
-check("an element reported in two pieces across the origin is recognised",
-      len(it.split_at_origin(halves, {"p": 5000}, {"p"})) == 2 and not it.split_at_origin(halves, {"p": 5000}, set()))
-
 pieces = [dict(h, label="IS26", source="isescan") for h in halves]
-one = ir.join_at_origin(pieces, {"p": 5000}, {"p"})
+one = ir.is_loci.join_at_origin(pieces, {"p": 5000}, {"p"})
 check("the two pieces are assessed as one locus across the origin", [(f["start"], f["end"]) for f in one] == [(-500, 300)], one)
 with tempfile.TemporaryDirectory() as folder:
     a = Path(folder) / "a.paf"

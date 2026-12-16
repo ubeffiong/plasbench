@@ -20,6 +20,7 @@ history is lost, only the numbering is cleaner. See
 - Recovery by stratum adds `is_family`: the IS families on each truth plasmid.
 - Fixed: grouping an already grouped IS table lost the family name where both callers had found the element.
 - Descriptive only; no score or rank changes. Not yet checked against real caller output.
+- Uncertain reference calls are counted apart from every headline IS figure; boundary summaries, recovery rates, paired linkage tests and run metadata added; annotations are recomputed once (parser revision 4).
 - Mobile element benchmarking: a reference catalogue with confidence classes (`plasbench analysis is-truth`), resistance gene linkage, placement and stratified summaries, and a partially preserved outcome for transposons. The IS annotation now records strand and completeness. Exploratory: no score or rank changes.
 
 ### Added -- insertion sequences on the "About this cohort" card (phase 2 of the insertion sequence plan)

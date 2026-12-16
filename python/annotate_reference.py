@@ -397,7 +397,8 @@ def call_isfinder(reference, fasta, timeout, sequences):
     if text is None:
         return [], _failed(error, version)
     features = parse_isfinder_blast(text, sequences, version)
-    return features, {"status": "ok", "version": version, "database": Path(fasta).name, "features": len(features)}
+    return features, {"status": "ok", "version": version, "database": Path(fasta).name, "database_sha256": file_sha256(fasta),
+                      "features": len(features)}
 
 
 def call_barrnap(reference, timeout, sequences, threads=1):
@@ -472,7 +473,7 @@ def call_mob_typer(reference, timeout, sequences, threads=1):
 
 
 CACHE_SCHEMA = "1"
-PARSER_REVISION = 3          # 2: AMRFinderPlus 3.x gene names were read as "amr"; 3: insertion sequence calls grouped into loci (is_loci.py)
+PARSER_REVISION = 4          # 4: insertion sequence strand and completeness are recorded; 2: AMRFinderPlus 3.x gene names were read as "amr"; 3: insertion sequence calls grouped into loci (is_loci.py)
 
 
 from plasbench_common import sha256 as file_sha256  # noqa: E402

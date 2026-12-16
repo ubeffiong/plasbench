@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Mobile element evaluation end to end on a constructed run: reference tables and alignments, through stage 6, to the report.
+
+  python test/test_is_report.py [folder]     with a folder, the report stays there to look at (constructed data, not a result)
+"""
+import csv
+import json
+import random
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+failures = []
+
+
+def check(name, ok, detail=""):
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"  {detail}"))
+    if not ok:
+        failures.append(name)
+
+
+def table(path, header, rows):
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+        writer.writerow(header)
+        writer.writerows(rows)
+
+
+def paf(path, rows):
+    path.write_text("".join(f"{n}\t{b - a}\t0\t{b - a}\t+\t{t}\t{size}\t{a}\t{b}\t{b - a}\t{b - a}\t{q}\n"
+                            for n, t, a, b, q, size in rows), encoding="utf-8")
+
+
+def script(name, *args):
+    done = subprocess.run([sys.executable, str(ROOT / "python" / name)] + [str(a) for a in args], capture_output=True, text=True)
+    check(f"{name} runs", done.returncode == 0, done.stderr[-1500:])
+
+
+def section(page, name):
+    found = re.search(r"<section id='%s'>.*?</section>" % name, page, re.S)
+    return found.group(0) if found else ""
+
+
+def build(folder):
+    """Four isolates, one study each; three tools: keeps everything, breaks at the elements, and one that failed on an isolate."""
+    random.seed(7)
+    results, data = folder / "results", folder / "data"
+    header = ["sequence_id", "start", "end", "feature_type", "label", "source", "version", "family", "n_calls", "strand", "completeness"]
+    samples = ["iso%d" % i for i in range(1, 6)]
+    for sample in samples:
+        (data / sample).mkdir(parents=True)
+        (results / sample).mkdir(parents=True)
+        table(data / sample / "truth.tsv", ["sequence_id", "molecule_type", "length"], [["p", "PLASMID", 30000], ["chr", "CHROMOSOME", 50000]])
+        table(data / sample / "truth_circular.tsv", ["sequence_id"], [["p"]])
+        rows = [["p", 5000, 5800, "insertion_sequence", "IS26", "isescan+isfinder", "1", "IS6", 2, "+", "complete"],
+                ["p", 9000, 9800, "insertion_sequence", "IS26", "isescan+isfinder", "1", "IS6", 2, "+", "complete"],
+                ["p", 20000, 21300, "insertion_sequence", "ISEcp1", "isescan", "1", "IS1380", 1, "-", "complete"],
+                ["p", 25000, 25400, "insertion_sequence", "IS5", "isescan", "1", "IS5", 1, "+", "partial"],
+                ["p", 6500, 7400, "amr", "blaKPC", "amrfinder", "1", "", "", "", ""]]
+        table(data / sample / "truth_features.tsv", header, rows)
+        (data / sample / "annotation_provenance.json").write_text(json.dumps({"callers": {
+            "isescan": {"status": "ok", "version": "1.7", "chromosome_searched": True},
+            "isfinder": {"status": "ok", "version": "blast", "database": "my_is.fna", "database_sha256": "ab" * 32},
+            "amrfinder": {"status": "ok"}}}), encoding="utf-8")
+        table(data / sample / "truth_mobile_elements.tsv", ["sequence_id", "start", "end", "element_type", "name", "parent"],
+              [["p", 5000, 9800, "composite_transposon", "TnC", ""]])
+        jitter = random.randint(0, 200)
+        whole = [("w", "p", 2000 + jitter, 28000, 60, 30000)]
+        broken = [("a", "p", 2000, 5300, 60, 30000), ("c", "p", 5800, 9000, 60, 30000), ("d", "p", 9800, 20000 + jitter, 60, 30000),
+                  ("e", "p", 21300, 28000, 60, 30000)]
+        for tool, lines in (("keeper", whole), ("breaker", broken), ("flaky", whole)):
+            paf(results / sample / f"{tool}.pred_vs_ref.paf", lines)
+            (results / sample / f"{tool}.pred_vs_ref.all.paf").write_text("", encoding="utf-8")
+        table(results / sample / "pred_breaker.bins.tsv", ["bin_id", "sequence_id"], [["b1", "a"], ["b1", "c"], ["b2", "d"], ["b2", "e"]])
+        table(results / sample / "breaker.bin_matches.tsv", ["bin_id", "true_plasmid", "match_status"], [["b1", "p", "matched"]])
+    table(folder / "sheet.tsv", ["sample_id", "cluster_key", "organism"], [[s, "study_" + s, "Escherichia coli"] for s in samples])
+    columns = [line for line in (ROOT / "config" / "table_contracts.tsv").read_text(encoding="utf-8").splitlines()
+               if line.startswith("scores.tsv\t")][0].split("\t")[2].split(",")
+    table(results / "scores.tsv", columns, [[{"sample": s, "tool": t, "analysis_track": "short_read"}.get(c, "1") for c in columns]
+                                             for s in samples for t in ("keeper", "breaker", "flaky")])
+    table(results / "tool_status.tsv", ["sample", "tool", "status", "reason"], [["iso1", "flaky", "failed", "exit 1"]])
+    table(results / "leaderboard.tsv", ["rank", "tool", "mean_precision", "mean_recall", "mean_f1"], [[1, "keeper", 1, 1, 1]])
+    return results, data
+
+
+def stage(results, data, sheet, out):
+    prefix = results / "benchmark"
+    script("is_truth.py", "--data-dir", data, "--samples", sheet, "--scores", results / "scores.tsv", "--out-prefix", prefix)
+    for name in ("is_retention.py", "is_context.py"):
+        script(name, "--results-dir", results, "--data-dir", data, "--samples", sheet, "--scores", results / "scores.tsv",
+               "--tool-status", results / "tool_status.tsv", "--out-prefix", prefix)
+    script("build_html_report.py", "--project-root", ROOT, "--scores", results / "scores.tsv", "--tool-status", results / "tool_status.tsv",
+           "--leaderboard", results / "leaderboard.tsv", "--is-results-prefix", prefix, "--allow-input-mismatch", "--out", out)
+    return out.read_text(encoding="utf-8") if out.is_file() else ""
+
+
+def run(folder):
+    results, data = build(folder)
+    before = (results / "scores.tsv").read_bytes()
+    page = stage(results, data, folder / "sheet.tsv", folder / "mge_sample_report.html")
+    check("the primary scores are untouched", (results / "scores.tsv").read_bytes() == before)
+    catalogue, retention, context = (section(page, n) for n in ("is-truth", "is-retention", "is-context"))
+    check("the report names the callers of the reference", "isescan 1.7" in catalogue and "my_is.fna" in catalogue, catalogue[:600])
+    for phrase in ("Uncertain, left out", "Adequately powered", "Recovery rates", "Boundaries:", "Where each recovered copy was put",
+                   "Joined share by family", "number of IS copies", "Resistance genes within 1 kb"):
+        check(f"retention section shows: {phrase}", phrase in retention)
+    check("composite preservation is drawn", "composite transposon" in context and "kept whole" in context, context[:600])
+    with open(results / "benchmark.is_retention_summary.tsv", encoding="utf-8") as handle:
+        summary = {(r["tool"], r["family"]): r for r in csv.DictReader(handle, delimiter="\t")}
+    check("a tool that keeps everything and one that breaks differ",
+          (summary[("keeper", "all")]["joined_fraction"], summary[("breaker", "all")]["joined_fraction"]) == ("1.0000", "0.0000"), summary)
+    check("the partial reference call is counted apart, not in the headline",
+          (summary[("keeper", "all")]["n_copies"], summary[("keeper", "uncertain_annotation")]["n_copies"]) == ("15", "5"), summary)
+    check("five plasmids from five studies are not flagged underpowered", summary[("keeper", "all")]["underpowered"] == "false")
+    metadata = (results / "benchmark.mge_run.tsv").read_text(encoding="utf-8")
+    check("run metadata records the version, resolver and settings",
+          all(k in metadata for k in ("plasbench_version", "annotation_parser_revision", "evaluation_flank_bp", "cohort_sheet_sha256")))
+
+    # IS calling off: the sections say so and no zero is shown.
+    for sample in data.iterdir():
+        table(sample / "truth_features.tsv", ["sequence_id", "start", "end", "feature_type", "label", "source", "version"], [])
+        (sample / "annotation_provenance.json").write_text(json.dumps({"callers": {"isescan": {"status": "not_evaluated"}}}), encoding="utf-8")
+        (sample / "truth_mobile_elements.tsv").unlink()
+    page = stage(results, data, folder / "sheet.tsv", folder / "without.html")
+    for name in ("is-truth", "is-retention", "is-context"):
+        check(f"without IS calls {name} is listed as not run, with no figures", f"data-notrun='{name}'" in page and not section(page, name))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        target = Path(sys.argv[1]).resolve()
+        target.mkdir(parents=True)
+        run(target)
+    else:
+        with tempfile.TemporaryDirectory() as temporary:
+            run(Path(temporary))
+    sys.exit(1 if failures else 0)
