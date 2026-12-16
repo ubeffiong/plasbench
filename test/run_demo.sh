@@ -209,6 +209,8 @@ python3 "$PY/bin_agreement.py" matrix --results-dir "$DEMO" --data-dir "$DEMO" -
 python3 "$PY/merge_tables.py" --results-dir "$DEMO" --suffix .multiplicity.tsv --out "$DEMO/benchmark.candidate_multiplicity.tsv"
 python3 "$PY/merge_tables.py" --results-dir "$DEMO" --suffix .multiplicity_candidates.tsv --out "$DEMO/benchmark.candidates.tsv"
 python3 "$PY/merge_tables.py" --results-dir "$DEMO" --suffix .multiplicity_intervals.tsv --out "$DEMO/benchmark.candidate_intervals.tsv"
+python3 "$PY/plasmid_diagnosis.py" --multiplicity "$DEMO/benchmark.candidate_multiplicity.tsv" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark" || true
+python3 "$PY/cost_accuracy.py" --scores "$SCORES" --leaderboard "$DEMO/benchmark.leaderboard.tsv" --tool-status "$STATUS" --sample-sheet "$SAMPLES" --threads 1 --out-prefix "$DEMO/benchmark" || true
 python3 "$PY/ranking_stability.py" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark" || true
 python3 "$PY/reference_evidence_audit.py" --results-dir "$DEMO" --out "$DEMO/benchmark.reference_evidence_audit.tsv" || true
 python3 "$PY/disk_usage_record.py" --stage demo --point end --results-dir "$DEMO" --data-dir "$DEMO" --tmp-dir "$DEMO" > /dev/null 2>&1 || true

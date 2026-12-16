@@ -22,7 +22,7 @@ Each fix has a regression test unless said otherwise. Findings, evidence and wha
 - A re-scored isolate could keep binning, complete-reconstruction and per-plasmid values from an earlier run (`lw_bin_f1` 1.0 on a row whose F1 is 0); the per-tool files are now removed before scoring.
 - Running one sample, or a subset, replaced the status tables, so failed runs of other isolates (scored 0) left the ranking. Rows are now merged.
 - A resumed run (`reused` results) counted every isolate as not completed, in isolate accounting and in cleanup.
-- Rank stability used other populations and ignored failures, so it could name a different leader than the leaderboard; reassembly tools now get stability rows.
+- Rank stability (with the leave-one-study and leave-one-species tables) used other populations and ignored failures, so it could name a different leader than the leaderboard; reassembly tools now get stability rows.
 - Strict scoring: an empty prediction is 0 on a plasmid-bearing isolate (was blank), and only headline isolates' failures count.
 - Simulated and stress isolates no longer enter fallback or provisional rankings, recommendations or recommender training when real isolates exist.
 - AMR placement: a binner that binned nothing no longer gets gene credit. PR AUC is blank, not 0, on plasmid-free isolates.
