@@ -170,7 +170,9 @@ score_sample() {
     local CONTIG_READY=0 ASM_COV_ARGS=()
     if [[ "${RUN_CONTIG_CLASSIFICATION:-1}" == "1" && -s "$CONTIGS" ]]; then
         # the truth file's digest is part of the key: another truth scheme may be an older file, which a time comparison would miss
-        local CONTIG_PARAMS="len=$CONTIG_MIN_LENGTH id=$CONTIG_MIN_IDENTITY cov=$CONTIG_MIN_COVERAGE preset=$MINIMAP2_PRESET truth=$(pb_sha256 "$SCORE_TRUTH")"
+        local TRUTH_SHA CONTIG_PARAMS
+        TRUTH_SHA="$(pb_sha256 "$SCORE_TRUTH")"
+        CONTIG_PARAMS="len=$CONTIG_MIN_LENGTH id=$CONTIG_MIN_IDENTITY cov=$CONTIG_MIN_COVERAGE preset=$MINIMAP2_PRESET truth=$TRUTH_SHA"
         if [[ ! -s "$CONTIG_LABELS" || "$CONTIG_LABELS" -ot "$CONTIGS" || "$CONTIG_LABELS" -ot "$SCORE_TRUTH" \
               || "$(cat "$CONTIG_LABELS.params" 2>/dev/null)" != "$CONTIG_PARAMS" ]]; then
             local CONTIG_LOG="$LOG_DIR/${SAMPLE}.contig_classification.log"

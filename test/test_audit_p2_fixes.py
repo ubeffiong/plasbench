@@ -52,5 +52,5 @@ with tempfile.TemporaryDirectory() as tmp:
     assert dict(zip(header.split("\t"), line.split("\t")))["best_plasmid"] == "pB", line
 
 stage = (ROOT / "scripts" / "05_score.sh").read_text(encoding="utf-8")
-assert "truth=$(pb_sha256 \"$SCORE_TRUTH\")" in stage, "contig labels are keyed to the truth file they were made from"
+assert "TRUTH_SHA=\"$(pb_sha256 \"$SCORE_TRUTH\")\"" in stage and "truth=$TRUTH_SHA" in stage, "contig labels are keyed to the truth file they were made from"
 print("PASS: audit P2/P3 scoring and evidence fixes")
