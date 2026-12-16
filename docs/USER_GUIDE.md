@@ -109,6 +109,8 @@ Optional add-ons (off the default path, under `tools.d/available`):
 | HyAsP | binning | adapter tested with a stand-in output only |
 | PlasMAAG | binning | written, never run (needs about 32 GB RAM) |
 | PlasBin-HMF | binning | import only, never run (needs Gurobi) |
+| gplas (original) | binning | run once on one isolate (F1 0.758) |
+| plasmidID | reassembly | run once on one isolate (F1 0.094) |
 
 ### Classification tools (contig labels)
 

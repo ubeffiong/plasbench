@@ -13,6 +13,18 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- optional add-ons and a tool coverage page
+
+- Add-ons under `tools.d/available`, off the default path: SCAPP, Recycler, PlasClass, PlasmidFinder, mlplasmids, Deeplasmid, PlasFlow, Plasmid Extractor, PlasMAAG, PlasBin-HMF, the original gplas and plasmidID. Add one with `plasbench tools add tools.d/available/NAME`, then `plasbench install-tools NAME` and `plasbench run --tool NAME`. A recorded run means one isolate and shows the add-on works, not how good the tool is (`docs/tool-inventory/RUNS.md`).
+- `docs/TOOL_COVERAGE.md` lists every tool PlasBench covers or tried, how far each has been checked, and why the others are not built. The README and User Guide carry the same tables.
+
+### Fixed -- review of the changes since v0.6.3
+
+- Report-card rows printed a literal `{tool}`. The assembly-size stratum read the reference's N50 instead of the isolate's.
+- Four add-ons had no evidence-use rows. A stress-threshold baseline of exactly 0 gave two statuses (now `baseline_zero`). `scored_tool_status.py` crashed on a blank line. `build_capabilities.py` needed Python 3.10.
+- The sample report in `docs/sample_report` predated the reads-only and "Which tool" sections.
+- The original-gplas add-on could not read current SPAdes graphs (`DP:f:` before `KC:i:`).
+
 ### Added -- insertion sequence screening and a detection benchmark (phases 4 and 6 of the insertion sequence plan)
 
 - `plasbench analysis is-screen` screens any set of plasmid FASTA files (loci, families, diversity, resistance gene neighbours, sharing), flags input that may be fragmented and needs no truth. `plasbench analysis is-db` records the version and checksums of a user's own element FASTA.
