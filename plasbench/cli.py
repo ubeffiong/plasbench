@@ -642,6 +642,8 @@ ANALYSES = {
     "is-detection": ("is_detection.py", "Benchmark insertion sequence detection on simulated truth: build, holdout, run, score"),
     "is-census": ("is_census.py", "Count insertion sequences on the reference plasmids of an annotated cohort"),
     "mobile-context": ("mobile_context.py", "Describe the mobile element context of annotated reference plasmids: candidate composite transposons, genes beside each IS, replicon and MOB types, sharing with the chromosome"),
+    "is-retention": ("is_retention.py", "What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage"),
+    "is-context": ("is_context.py", "Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing"),
     "stratify-recovery": ("stratify_recovery.py", "Per-plasmid recovery by replicon, MOB, size band and AMR carriage"),
     "rank-sensitivity": ("rank_sensitivity.py", "How much the ranking depends on scoring choices"),
     "archive-run": ("archive_run.py", "Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild)"),

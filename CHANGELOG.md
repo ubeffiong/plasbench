@@ -13,6 +13,14 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- what tools keep of insertion sequences and mobile elements (phases 3 and 5 of the insertion sequence plan)
+
+- `plasbench analysis is-retention` (also stage 6): for every IS copy of the reference plasmids, whether each tool returns it joined to its flanks, truncated or not at all; boundaries, bin placement, resistance gene linkage, recovery by family and paired tests. Settings in `config/is_retention.tsv`.
+- `plasbench analysis is-context` (also stage 6): curated mobile elements and the genes beside each IS kept whole, broken or lost; IS families by replicon and mobility; elements shared with the chromosome. Curated elements go in `data/<sample>/truth_mobile_elements.tsv`.
+- Recovery by stratum adds `is_family`: the IS families on each truth plasmid.
+- Fixed: grouping an already grouped IS table lost the family name where both callers had found the element.
+- Descriptive only; no score or rank changes. Not yet checked against real caller output.
+
 ### Added -- optional add-ons and a tool coverage page
 
 - Add-ons under `tools.d/available`, off the default path: SCAPP, Recycler, PlasClass, PlasmidFinder, mlplasmids, Deeplasmid, PlasFlow, Plasmid Extractor, PlasMAAG, PlasBin-HMF, the original gplas and plasmidID. Add one with `plasbench tools add tools.d/available/NAME`, then `plasbench install-tools NAME` and `plasbench run --tool NAME`. A recorded run means one isolate and shows the add-on works, not how good the tool is (`docs/tool-inventory/RUNS.md`).

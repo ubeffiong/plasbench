@@ -33,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import is_loci  # noqa: E402
+from plasbench_common import tsv_reader  # noqa: E402
 from stratify_recovery import AMR_CALLERS, NEAR_IS_BP, read_feature_rows  # noqa: E402
 
 CRITERION = ROOT / "config" / "is_census_criterion.tsv"
@@ -49,9 +50,7 @@ GROUP_FIELDS = ("group", "n_plasmids", "n_isolates", "n_studies", "meets_criteri
 CHECK_FIELDS = ("sample", "sequence_id", "start", "end", "label", "family", "source", "verdict", "note")
 
 
-def read_tsv(path):
-    with open(path, encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader((line for line in handle if not line.startswith("#")), delimiter="\t"))
+read_tsv = tsv_reader()
 
 
 def write_tsv(path, fields, rows):
