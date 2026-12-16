@@ -302,6 +302,26 @@ human_bytes() {
     awk -v b="$1" 'BEGIN { if (b >= 1e9) printf "%.1f GB", b / 1e9; else printf "%.0f MB", b / 1e6 }'
 }
 
+# set_aside_other_reference SDIR ACCESSION: true when the reference in SDIR was downloaded for another accession than the sheet now names.
+# The old reference, its report and the truth made from it are moved (never deleted) to SDIR/previous_reference/<old accession>/, so that the
+# new one is downloaded and the truth rebuilt. A report that names no accession, or a sheet value that is not an NCBI accession, is left as is.
+set_aside_other_reference() {
+    local sdir="$1" asm="$2" have old f
+    [[ "$asm" =~ ^GC[AF]_[0-9] ]] || return 1
+    have="$(grep -oE '"(assemblyAccession|assembly_accession)": *"[^"]*"' "$sdir/sequence_report.jsonl" 2>/dev/null | sed 's/.*: *"//; s/"$//' | LC_ALL=C sort -u)"
+    [[ -n "$have" ]] || return 1
+    while IFS= read -r old; do
+        [[ "$old" == "$asm" || "$old" == "$asm".* ]] && return 1
+    done <<< "$have"
+    old="$(head -n1 <<< "$have" | tr -cd 'A-Za-z0-9_.')"
+    mkdir -p "$sdir/previous_reference/$old"
+    for f in reference.fna sequence_report.jsonl assembly_data_report.jsonl truth.tsv; do
+        [[ -e "$sdir/$f" ]] && mv -f "$sdir/$f" "$sdir/previous_reference/$old/$f"
+    done
+    warn "$(basename "$sdir"): the sheet now names $asm, but the reference here is $old. The old reference and its truth were moved to $sdir/previous_reference/$old/; $asm is downloaded and the truth rebuilt. Curated files made for $old (AMR truth) need checking."
+    return 0
+}
+
 download_sample() {
     local SAMPLE="$1" ASM="$2" SRA="$3"
     local SDIR="$DATA_DIR/$SAMPLE"
@@ -373,7 +393,7 @@ download_sample() {
         log "  truth_source=self_assembled_hybrid; reference will be built from reads in stage 2, not downloaded"
     elif [[ "$HAS_REFERENCE" -eq 0 ]]; then
         log "  no assembly_accession given; skipping reference download (operational sample)"
-    elif [[ -s "$REF" && -s "$REPORT" ]]; then
+    elif [[ -s "$REF" && -s "$REPORT" ]] && ! set_aside_other_reference "$SDIR" "$ASM"; then
         log "  reference already present, skipping download"
     else
         log "  downloading assembly $ASM ..."

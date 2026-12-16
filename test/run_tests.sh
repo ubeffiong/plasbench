@@ -64,6 +64,7 @@ for test in test_scoring.py test_scoring_adversarial.py test_aggregate_failures.
     pb_run python3 "$test"
 done
 pb_run bash test_stale_derived_tables.sh
+pb_run bash test_changed_accession.sh
 pb_run bash test_gplas_adapter.sh
 pb_run bash test_short_read_qc_stage.sh
 pb_run bash test_assembly_selection_stage.sh
