@@ -4229,6 +4229,8 @@ plasbench analysis feature-preservation --help
 | `--truth TRUTH` |  |
 | `--paf PAF` |  |
 | `--features FEATURES` | feature table; repeatable |
+| `--extra-features EXTRA_FEATURES` | second feature table; only --extra-kinds rows are read, reported as their own kinds, never in `all` or NGOC |
+| `--extra-kinds EXTRA_KINDS` | comma-separated kinds read from --extra-features |
 | `--circular-plasmids CIRCULAR_PLASMIDS` | truth_circular.tsv; adds the last-first pair for those plasmids |
 | `--sample SAMPLE` |  |
 | `--tool TOOL` |  |

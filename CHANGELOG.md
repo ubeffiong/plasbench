@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- insertion sequence census (phase 1 of the insertion sequence plan)
+
+- `python/is_census.py` counts insertion sequences on the reference plasmids of a cohort: copies, families, repeated elements, elements also on the chromosome, resistance genes within 1 kb, studies per group, caller agreement, run time and a fixed sample of loci to check by hand. The go criterion was fixed first, in `config/is_census_criterion.tsv`. `scripts/is_census_annotate.sh` prepares the references and runs the callers; no tool is run. Isolates of the registered study are refused unless that foreknowledge is acknowledged. No score or rank changes. Tested by `test/test_is_census.py`.
+
 ### Fixed -- insertion sequences counted once per element, and kept when the protein table is scored
 
 - One element called by both ISEScan (family, for example IS6) and ISFinder BLAST (element, for example IS26), or hit by several

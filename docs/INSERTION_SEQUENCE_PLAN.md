@@ -1,6 +1,8 @@
 # Insertion sequences in PlasBench: plan
 
-Status: proposal, written 16 December 2026. Nothing here is implemented. Findings come from reading the code; none has been reproduced in a run.
+Status, 16 December 2026: phase 0 is implemented (`python/is_loci.py`); its resolver rules still need confirming on real caller output. Phase 1 has its
+census code (`python/is_census.py`, criterion in `config/is_census_criterion.tsv`); the census has not been run. Phases 2 to 6 are not implemented. The
+findings in section 3 come from reading the code; none has been reproduced in a run.
 
 ## 1. Purpose and scope
 
