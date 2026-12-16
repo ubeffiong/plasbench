@@ -58,6 +58,20 @@ check("a publication cohort carries its citation and compare command", bool(card
 check("a panel release is listed with its status", any(p["panel_id"] == "teixeira2025-detection" for p in cards["pub-teixeira2025"]["panels"]))
 check("a metagenomic sheet's card says so", cards["metagenomics-real-v1"]["facts"]["kind"] == "metagenomic" and cards["metagenomics-real-v1"]["facts"]["samples"])
 
+# insertion sequence census summary on the card: absent file is "not run", never zero; present file is carried over
+import tempfile
+with tempfile.TemporaryDirectory() as tmp:
+    (Path(tmp) / "cohorts").mkdir()
+    check("no census file: the card says it was not run", cohort_about._is_census(Path(tmp), "x") == {"run": False})
+    (Path(tmp) / "cohorts" / "x.is_census.summary.json").write_text(json.dumps({"decision": "go", "isolates": 10, "isolates_measured": 9, "plasmids": 12, "annotation_seconds": {"median": 400}}), encoding="utf-8")
+    got = cohort_about._is_census(Path(tmp), "x")
+    check("a census file is carried onto the card", got["run"] and got["decision"] == "go" and got["isolates_measured"] == 9 and got["plasmids"] == 12 and got["median_seconds"] == 400, got)
+    (Path(tmp) / "cohorts" / "y.is_census.summary.json").write_text("not json", encoding="utf-8")
+    check("an unreadable census file is treated as not run", cohort_about._is_census(Path(tmp), "y") == {"run": False})
+check("every isolate card carries the census field", all("is_census" in c for c in cards.values()))
+check("the text card names the census state", "Insertion sequence census" in cohort_about.render_text(cards["public-v1"]))
+check("the window renders the census row", "The census has not been run on this cohort" in (ROOT / "plasbench" / "data" / "ui.html").read_text(encoding="utf-8"))
+
 # the command line and the window show it
 done = subprocess.run([sys.executable, "-m", "plasbench", "cohorts", "info", "public-v1"], cwd=ROOT, capture_output=True, text=True, timeout=120)
 check("plasbench cohorts info prints the card first", done.returncode == 0 and done.stdout.startswith("ABOUT public-v1") and "Why it exists" in done.stdout, done.stdout[:200] + done.stderr[-200:])

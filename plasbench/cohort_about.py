@@ -55,6 +55,19 @@ def _panels(root: Path, name: str) -> list:
     return out
 
 
+def _is_census(root: Path, name: str) -> dict:
+    """What the insertion sequence census found on this cohort's reference plasmids, from cohorts/<name>.is_census.summary.json (copied there
+    from the census run's <prefix>.summary.json). Absent file: `run` is False and the card says the census has not been run; never a zero."""
+    path = Path(root) / "cohorts" / f"{name}.is_census.summary.json"
+    try:
+        s = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"run": False}
+    return {"run": True, "decision": s.get("decision"), "isolates": s.get("isolates"), "isolates_measured": s.get("isolates_measured"),
+            "plasmids": s.get("plasmids"), "median_seconds": (s.get("annotation_seconds") or {}).get("median"),
+            "meaning": s.get("meaning"), "summary": f"cohorts/{name}.is_census.summary.json"}
+
+
 def _facts(info: dict, rows: list) -> dict:
     """What can be counted, from the sheet and its lock (nothing typed)."""
     s = info.get("summary") or {}
@@ -117,7 +130,7 @@ def about(root, name: str, info: dict | None = None) -> dict:
     return {"name": name, "known": bool(notes), "title": notes.get("title") or name, "kind": notes.get("kind") or info.get("kind"),
             "why": notes.get("why", ""), "where_from": notes.get("where_from", ""), "how": notes.get("how", ""), "decided": notes.get("decided", ""),
             "grade": notes.get("grade", ""), "independence": notes.get("independence", ""), "use_for": notes.get("use_for", []), "not_for": notes.get("not_for", []),
-            "limits": notes.get("limits", []), "docs": notes.get("docs", []), "facts": _facts(info, rows), "selection": _selection(info.get("selection")),
+            "limits": notes.get("limits", []), "docs": notes.get("docs", []), "facts": _facts(info, rows), "is_census": _is_census(root, name), "selection": _selection(info.get("selection")),
             "publication": _publication(info.get("publication")), "panels": _panels(root, name), "next": next_steps(name, info.get("kind", "isolate")),
             "sheet": f"cohorts/{name}.tsv"}
 
@@ -135,6 +148,11 @@ def render_text(card: dict) -> str:
         out.append(f"  What is in it: {f.get('isolates')} isolates, {str(f['species']) + ' species' if f.get('species') else str(f.get('organism_names')) + ' distinct organism names'}, {f.get('bioprojects')} BioProjects, {f.get('plasmids_in_truth')} plasmids in the truth")
         if f.get("independence"):
             out.append("  Truth independence of the reads: " + "; ".join(f"{i['n']} {i['label']}" for i in f["independence"]))
+    census = card.get("is_census") or {}
+    if census.get("run"):
+        out.append(f"  Insertion sequence census: {census.get('decision')} ({census.get('isolates_measured')} of {census.get('isolates')} isolates measured, {census.get('plasmids')} plasmids). {census.get('meaning') or ''}")
+    elif f.get("kind") == "isolate":
+        out.append("  Insertion sequence census: not run on this cohort")
     lock = f.get("lock") or {}
     out.append("  Verification lock: " + ("none" if not lock.get("present") else f"{lock.get('verified')} verified" + ("" if lock.get("matches_sheet") else ", but the sheet changed since")))
     if card["use_for"]:

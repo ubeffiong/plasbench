@@ -5956,6 +5956,9 @@ function aboutCard(a, compact) {
     : f.samples != null ? `${fmtN(f.samples)} samples · ${fmtN(f.communities)} communities` : "";
   const indep = (f.independence || []).length ? `<div class="ab-r"><b>Truth vs the reads</b><span>${f.independence.map(i => `<span class="tag">${fmtN(i.n)} ${esc(i.label)}</span>`).join(" ")}</span></div>` : "";
   const studies = (f.independent_studies_by_species || []).length ? `<div class="ab-r"><b>Independent studies</b><span class="small">${f.independent_studies_by_species.map(x => `${esc(x.species)} ${x.studies}`).join(" · ")}<span class="mut"> (the headline needs 20 for a species-level result)</span></span></div>` : "";
+  const ic = a.is_census || {};
+  const isRow = a.kind !== "isolate" ? "" : ic.run ? `<div class="ab-r"><b>Insertion sequences</b><span class="small">Census decision: <b>${esc(ic.decision)}</b> · ${fmtN(ic.isolates_measured)} of ${fmtN(ic.isolates)} isolates measured · ${fmtN(ic.plasmids)} reference plasmids<span class="mut"> (annotated loci on the references; no tool is scored)</span></span></div>`
+    : `<div class="ab-r"><b>Insertion sequences</b><span class="small mut">The census has not been run on this cohort.</span></div>`;
   const panels = (a.panels || []).map(p => `<div class="small"><b>Panel ${esc(p.panel_id)} ${esc(p.release)}</b>: ${esc(p.status)}; independence claim: ${esc(p.independence_claim || "none")}. ${esc(p.intended_use || "")}</div>`).join("");
   const selection = sel ? `<details class="ab-d"><summary>How it was selected: ${sel.rules.length} rules, ${sel.funnel.length} stages</summary>
       ${sel.origin ? `<p class="small"><b>Origin.</b> ${esc(sel.origin)}</p>` : ""}
@@ -5969,7 +5972,7 @@ function aboutCard(a, compact) {
   return `<div class="about card" style="margin:10px 0"><div class="bd" style="display:grid;gap:8px">
     <div class="row" style="gap:8px;flex-wrap:wrap"><b>About ${esc(a.name)}: ${esc(a.title)}</b>${pageTip("coh_about")}<span class="tag">${esc(a.kind)}</span>${lockTag}</div>
     ${row("Why it exists", a.why)}${row("Where it came from", a.where_from)}${row("How the isolates were chosen", a.how)}${row("Decided", a.decided)}
-    ${row("What is in it", facts)}${row("Evidence grade", a.grade)}${row("Is the truth independent?", a.independence)}${indep}${studies}
+    ${row("What is in it", facts)}${row("Evidence grade", a.grade)}${row("Is the truth independent?", a.independence)}${indep}${studies}${isRow}
     <div class="ab-2"><div><b class="small">Use it for</b>${ul(a.use_for)}</div><div><b class="small">Do not use it for</b>${ul(a.not_for)}</div></div>
     ${(a.limits || []).length ? `<div><b class="small">Limits</b>${ul(a.limits)}</div>` : ""}
     ${selection}${panels}

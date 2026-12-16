@@ -54,6 +54,12 @@ def main():
     check("two hits survive the identity and subject-coverage filter", [f["label"] for f in feats] == ["IS26", "IS1"])
     check("coordinates are 0-based half-open and orientation-free",
           (feats[0]["start"], feats[0]["end"]) == (99, 879) and (feats[1]["start"], feats[1]["end"]) == (4300, 5000))
+    named = ar.parse_isfinder_blast(TAB.join(["p1", "IS200C_IS200/IS605_IS200", "99.0", "700", "100", "799", "1", "700", "710"]) + NL
+                                    + TAB.join(["p1", "ISBj2_B_IS5_IS5", "99.0", "700", "2000", "2699", "1", "700", "710"]) + NL
+                                    + TAB.join(["p1", "ISX_IS3_unknown", "99.0", "700", "4000", "4699", "1", "700", "710"]) + NL, {"p1"}, "blastn 2.x")
+    check("an ISFinder header NAME_FAMILY_GROUP gives the element name and the family",
+          [(f["label"], f["family"]) for f in named] == [("IS200C", "IS200/IS605"), ("ISBj2_B", "IS5"), ("ISX", "IS3")])
+    check("a bare name has no family", feats[0]["family"] == "" and feats[0]["label"] == "IS26")
     check("type and source are recorded", all(f["feature_type"] == "insertion_sequence" and f["source"] == "isfinder" for f in feats))
 
     print("annotate_reference with two replicon databases and ISFinder (callers faked)")
