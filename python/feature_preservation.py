@@ -31,6 +31,11 @@ is circular) that are still adjacent in the reconstruction:
 Inputs: feature tables with sequence_id, start, end, and either `feature_type` and `label`
 (annotate_reference.py's truth_features.tsv) or `category` and `gene` (a protein table). An
 optional `strand` column is used when present. Only features on truth PLASMIDS are scored.
+
+--extra-features TABLE --extra-kinds KIND[,KIND]: rows of those kinds from a second table, reported as their own kinds only.
+They are left out of the `all` row and of NGOC, so those values stay those of the --features table. 05_score.sh uses it to
+keep insertion sequences (from truth_features.tsv) when the protein table is the --features table: the protein table holds
+transposase genes, not whole elements, and merging both tables would count replicons and AMR genes twice.
 Blank means not evaluated, never zero. Descriptive only; never changes scores.tsv.
 Standard library only.
 """
@@ -47,8 +52,10 @@ SUMMARY_FIELDS = ("sample", "tool", "analysis_track", "feature_kind", "n_expecte
 NGOC_FIELDS = ("sample", "tool", "analysis_track", "ngoc_features", "n_pairs", "n_conserved", "ngoc")
 
 
-def read_features(paths, plasmids):
-    features, seen = [], set()
+def read_features(paths, plasmids, kinds=None, extra=False, seen=None):
+    """Feature dicts on truth plasmids. kinds: keep only these (after aliasing). extra: mark them, so they stay out of `all` and NGOC.
+    seen: shared (sequence, start, end, kind) keys, so a landmark listed in both tables is counted once."""
+    features, seen = [], (set() if seen is None else seen)
     for path in paths:
         with open(path, newline="", encoding="utf-8") as handle:
             for row in csv.DictReader(handle, delimiter="\t"):
@@ -65,12 +72,14 @@ def read_features(paths, plasmids):
                     continue
                 kind = (row.get("feature_type") or row.get("category") or "gene").strip().lower()
                 kind = KIND_ALIASES.get(kind, kind)
+                if kinds is not None and kind not in kinds:
+                    continue
                 label = (row.get("label") or row.get("gene") or row.get("feature_id") or "").strip()
                 key = (seq, start, end, kind)
                 if key in seen:           # the same landmark listed by two callers
                     continue
                 seen.add(key)
-                features.append({"seq": seq, "start": start, "end": end, "kind": kind, "label": label})
+                features.append({"seq": seq, "start": start, "end": end, "kind": kind, "label": label, "extra": extra})
     features.sort(key=lambda f: (f["seq"], f["start"], f["end"]))
     return features
 
@@ -185,6 +194,9 @@ def main():
     ap.add_argument("--truth", required=True)
     ap.add_argument("--paf", required=True)
     ap.add_argument("--features", action="append", required=True, help="feature table; repeatable")
+    ap.add_argument("--extra-features", action="append", default=[],
+                    help="second feature table; only --extra-kinds rows are read, reported as their own kinds, never in `all` or NGOC")
+    ap.add_argument("--extra-kinds", default="insertion_sequence", help="comma-separated kinds read from --extra-features")
     ap.add_argument("--circular-plasmids", help="truth_circular.tsv; adds the last-first pair for those plasmids")
     ap.add_argument("--sample", required=True)
     ap.add_argument("--tool", required=True)
@@ -202,7 +214,10 @@ def main():
     args = ap.parse_args()
 
     plasmids = read_truth(args.truth)
-    features = read_features([p for p in args.features if os.path.isfile(p)], plasmids)
+    seen = set()
+    features = read_features([p for p in args.features if os.path.isfile(p)], plasmids, seen=seen)
+    kinds = {KIND_ALIASES.get(k.strip().lower(), k.strip().lower()) for k in args.extra_kinds.split(",") if k.strip()}
+    features += read_features([p for p in args.extra_features if os.path.isfile(p)], plasmids, kinds=kinds, extra=True, seen=seen)
     meta = {"sample": args.sample, "tool": args.tool, "analysis_track": args.analysis_track}
     if not features:
         sys.stderr.write("[feature_preservation] no features on truth plasmids; nothing evaluated\n")
@@ -212,7 +227,7 @@ def main():
     tally = defaultdict(lambda: {"full": 0, "part": 0, "miss": 0, "cov": 0.0, "n": 0})
     for feature in features:
         fraction = covered_fraction(feature, blocks.get(feature["seq"], []))
-        for kind in (feature["kind"], "all"):
+        for kind in ((feature["kind"],) if feature["extra"] else (feature["kind"], "all")):
             t = tally[kind]
             t["n"] += 1
             t["cov"] += fraction
@@ -227,9 +242,10 @@ def main():
              "mean_covered_fraction": t["cov"] / t["n"]} for kind, t in sorted(tally.items())]
     append_rows(args.out, SUMMARY_FIELDS, rows)
     if args.ngoc_out:
-        pairs, conserved, projected = ngoc(features, blocks, read_circular(args.circular_plasmids),
+        primary = [f for f in features if not f["extra"]]
+        pairs, conserved, projected = ngoc(primary, blocks, read_circular(args.circular_plasmids),
                                            args.ngoc_min_coverage)
-        append_rows(args.ngoc_out, NGOC_FIELDS, [{**meta, "ngoc_features": len(features), "n_pairs": pairs,
+        append_rows(args.ngoc_out, NGOC_FIELDS, [{**meta, "ngoc_features": len(primary), "n_pairs": pairs,
                                                   "n_conserved": conserved,
                                                   "ngoc": (conserved / pairs) if pairs else None}])
     return 0

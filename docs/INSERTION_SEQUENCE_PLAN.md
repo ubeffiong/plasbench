@@ -1,0 +1,195 @@
+# Insertion sequences in PlasBench: plan
+
+Status, 16 December 2026: phase 0 is implemented (`python/is_loci.py`); its resolver rules still need confirming on real caller output. Phase 1 has its
+census code (`python/is_census.py`, criterion in `config/is_census_criterion.tsv`); the census has not been run. Phases 2 to 6 are not implemented. The
+findings in section 3 come from reading the code; none has been reproduced in a run.
+
+## 1. Purpose and scope
+
+PlasBench benchmarks plasmid reconstruction tools. Insertion sequences (IS) belong in it as a property of the truth plasmids that may explain why a
+tool fails, and as something a reconstruction can keep or break. The questions:
+
+1. Do tools recover the IS copies of a plasmid, in place?
+2. Do resistance genes stay joined to their neighbouring IS?
+3. Do tools do worse on IS-rich plasmids, or on particular IS families?
+
+A [freeze exception](FEATURE_FREEZE.md) of 16 December 2026 opens all of the following. The phases are ordered by how good the available truth is.
+
+| Track | Phases | Truth it rests on |
+|---|---|---|
+| Repair existing IS results | 0 | Constructed test cases |
+| What reconstruction tools keep | 1 to 3 | Annotated loci on complete references |
+| IS detection and discovery | 4 | Simulated sequences with known IS positions |
+| Mobile element context | 5 | Curated or simulated, per element type |
+| IS screening of any collection | 6 | None needed: it describes, it does not score |
+
+Two limits remain, and the freeze is not their source: IS results do not enter `scores.tsv` or the registered ranking, and ISfinder sequences are not shipped.
+
+## 2. What exists
+
+| Part | Where |
+|---|---|
+| ISEScan calls (family labels), opt-in; ISfinder BLAST (element names), optional | `python/annotate_reference.py` |
+| Strata: IS load (none, 1-4, 5+), resistance gene within 1 kb of an IS, share on the chromosome | `python/stratify_recovery.py` |
+| Full-length, truncated, missed per feature kind, and gene order (NGOC) | `python/feature_preservation.py` |
+| `repeat_rich` scenario tag (IS density) | `python/scenario_tags.py` |
+| Lower and upper bounds for sequence the alignment filters leave out | `python/repeat_resolution.py` |
+
+## 3. Problems in what exists
+
+| # | Problem | Effect | When |
+|---|---|---|---|
+| P1 | `05_score.sh` scores `truth_proteins.tsv` instead of `truth_features.tsv` whenever the protein table exists | With protein annotation on (`RUN_PROTEIN_ANNOTATION=1`), no IS recovery rows are produced | Opt-in protein annotation |
+| P2 | Duplicate calls are removed only when coordinates and label match exactly; ISEScan gives a family, ISfinder a name | One element counted twice | Both callers on |
+| P3 | Every ISfinder hit passing the thresholds is kept, so closely related entries can each report the same locus | One element counted several times | ISfinder on, alone or not |
+| P4 | A feature is "full length" if its bases are covered, even by different predicted records | A broken IS can read as recovered | Always |
+| P5 | A short contig holding only an IS maps to several places and fails the mapping-quality filter | "Missed" mixes "not assembled" with "cannot be placed" | Repeated IS |
+
+P2 and P3 inflate the IS load bands, the `arg_near_is` context, the `repeat_rich` tag and IS recovery counts. The strata feed the recommendation tables, so a
+recommended tool for a stratum could differ.
+
+## 4. Order of work
+
+Phase 0 comes first, because every later result depends on the IS calls. Phase 1 decides whether the current cohorts can support phases 2 and 3; it does not block
+phases 4 to 6, which bring their own data. All new results are exploratory unless they are written into the protocol before registration.
+
+## 5. Phase 0: repair
+
+| Item | Work | Test that fails without the fix |
+|---|---|---|
+| P1 | Score IS features from `truth_features.tsv` alongside the protein table. Do not merge replicon or AMR rows from both (they would count twice). Keep NGOC on one table so its value does not change | A sample with both tables yields an `insertion_sequence` row |
+| P2, P3 | One resolver for IS calls, applied when the annotation is written | Two callers on one element give one; two related ISfinder hits give one |
+| P4, P5 | Documentation only: state both limits in `docs/METHODS.md` and the FAQ | None |
+
+**Resolver rules (to confirm on real output before coding):**
+
+* Same sequence and reciprocal overlap of at least 80%: one locus.
+* Within ISfinder, keep the best hit (identity x subject coverage, ties by name).
+* Across callers, keep one record holding the family (ISEScan) and the element name (ISfinder), with both sources.
+* Do not merge nested or adjacent copies: tandem and nested IS are real.
+
+**Also check:**
+
+* The two callers use the same coordinate convention (the ISfinder path subtracts 1 from the start; confirm the ISEScan path).
+* The annotation cache key changes with the resolver, so old `truth_features.tsv` files are not reused.
+* The explorer, maps and presence figure read the new record correctly.
+
+**Release notes:** `CHANGELOG.md` and `docs/SCORING_CHANGES.md`: `scores.tsv` and ranks unchanged; IS strata, recommendations and IS recovery rows can change for
+runs that had IS calling on. Re-run stage 2 and stage 6.
+
+## 6. Phase 1: census (decides whether to go further)
+
+Run IS calling (plasmid scope) on the references of the current cohorts, after phase 0. Record:
+
+* IS copies and families per plasmid, and copies of the same element within a plasmid and shared with the chromosome;
+* resistance genes within 1 kb of an IS;
+* how many plasmids, isolates and independent studies fall in each group;
+* agreement between ISEScan and ISfinder, and a hand check of a sample of loci;
+* measured run time per isolate (the existing figure of about 3 minutes is from the settings table, not a full run).
+
+**Go criterion, fixed before looking at tool results:** continue only if enough independent studies have IS-bearing plasmids and resistance genes near an IS for
+a study-clustered interval, using the same underpowered rule as the other strata. If not, publish the census as a cohort limitation and stop, or add IS-rich
+isolates to the cohort on grounds that do not depend on how tools perform.
+
+## 7. Phase 2: describe the truth
+
+A per-plasmid table, `benchmark.is_content.tsv`: copies, families, family richness, repeated copies of one element, copies shared with the chromosome, resistance
+genes near an IS, caller and database version. A summary goes on the "About this cohort" card.
+
+* "Not searched" and "caller failed" are blank, never zero.
+* Family names need one vocabulary. ISEScan reports families only, so IS26 can be separated from the rest of its family (IS6) only with ISfinder. Check what the
+  ISfinder FASTA headers hold before relying on them.
+* Shannon and Simpson indices are reported for the cohort and per species. Per plasmid they are shown only above a minimum copy number fixed in advance, because
+  small counts make them unstable.
+* Diversity is computed on complete references. A fragmented prediction is never read as lower diversity.
+
+## 8. Phase 3: measure what tools keep
+
+**3a. IS recovery in place.** Per truth IS copy and tool, exactly one outcome:
+
+| Outcome | Meaning |
+|---|---|
+| joined | One predicted record covers the IS and a minimum length of unique flank on both sides |
+| one side joined | Flank on one side only |
+| unjoined | IS bases covered, no flank in the same record |
+| truncated | IS partly covered |
+| unplaceable | A predicted sequence matches, but cannot be assigned to one location |
+| missed | No predicted sequence matches |
+
+"Unplaceable" reuses the all-placements alignment of `repeat_resolution.py`; one predicted base is credited once.
+
+**3b. Resistance gene and IS linkage.** For each gene within 1 kb of an IS: linked in one record with the truth's order and orientation; both recovered in the
+same bin but not joined; recovered in different bins; one or both unrecovered; unplaceable. Sharing a bin is reported separately and is not linkage.
+
+**3c. By family.** 3a split by family (IS26 separately where ISfinder is available), and the existing strata by family presence.
+
+Statistics: the existing study-clustered intervals and paired tests, with the underpowered flag. No new composite, no ranking.
+
+**Tests** use small constructed cases with known answers: a fully joined IS; a contig break at each boundary; a collapsed repeat; two copies of one element; a
+reverse-complemented record; a circular plasmid with an IS across the origin; a caller that did not run.
+
+**Validation on real data:** hand-check a sample of outcomes against the alignments, and repeat at other flank lengths and overlap thresholds to show the
+conclusions do not depend on them.
+
+## 9. Phase 4: IS detection and discovery
+
+A separate track with its own report. It never mixes with reconstruction results.
+
+**Truth.** Real references cannot serve, because their annotation comes from the callers. Build it instead:
+
+* take plasmid backbones with no IS call from any caller, and insert known elements at recorded positions, orientations and copy numbers;
+* vary divergence from the source element, partial copies, nested and tandem copies, and IS at contig ends;
+* add backbones with nothing inserted, to measure false positives;
+* reuse `python/simulate_reads.py` to assemble the results from reads, so detection is tested on fragmented assemblies as well as complete ones.
+
+**Callers.** ISEScan and ISfinder BLAST first, then add-ons under `tools.d/available/`. Candidates to assess: MobileElementFinder, OASIS, digIS, ISMapper (from
+reads). Confirm for each its source, licence, maintenance and input type before adding it.
+
+**Metrics.** Precision, recall and F1 by locus; family and element assignment; boundary error in bases; partial versus full length; copy number; run time.
+
+**Discovery of new elements.** Hold out whole families or element groups from the reference database, then measure whether a caller still finds them. A candidate
+"new IS" in real data is reported as a candidate, with its inverted repeats and transposase, never as confirmed.
+
+**Limit.** Simulated insertions are easier than nature. State this with every result, and add a small hand-curated set of real plasmids as a check.
+
+## 10. Phase 5: mobile element context
+
+| Item | Measure | Truth needed |
+|---|---|---|
+| Composite transposons (two IS flanking cargo) | Kept whole, broken or lost | Annotated references plus hand curation |
+| Unit transposons, integrons, gene cassettes | Recovery and cassette order | A named database or caller per type |
+| ICEs and IMEs | Recovery | Curated; mostly chromosomal, so outside the plasmid scores |
+| Genes beside each IS | Neighbours and orientation kept | `truth_proteins.tsv` or the feature table |
+| IS by replicon, incompatibility group and mobility | Cross-tables, description only | Existing annotation |
+| IS shared between plasmid and chromosome | Copies and similarity | Needs `ISESCAN_SCOPE=all` |
+
+Imported annotations go through `python/import_mobilome_evidence.py` where its format fits.
+
+## 11. Phase 6: screening mode and database support
+
+* **Screening:** a command that takes any set of plasmid FASTA files and reports IS copies, families, diversity, resistance gene neighbours and sharing between
+  plasmids. It needs no truth, scores no tool and writes its own report. Fragmented input is flagged.
+* **Database:** a helper that records the version and checksum of a user-downloaded ISfinder file, and accepts further user FASTA files. No sequences ship with
+  PlasBench. A PlasBench-curated database is possible only from openly licensed sources, and would need its own curation and release process.
+
+## 12. Wiring for any new table
+
+`config/table_contracts.tsv`, `python/report_surfaces.py`, `config/report_inputs.tsv`, the report section and its help text, `docs/METHODS.md`,
+`docs/CAPABILITIES.md`, `docs/COMMANDS.md`, the changelog and the assistant's knowledge file.
+
+## 13. Risks
+
+| Risk | Handling |
+|---|---|
+| Truth IS calls are wrong or incomplete | Name callers and versions beside every result; report caller agreement; describe results as "annotated IS loci" |
+| Too few IS-rich plasmids | The phase 1 gate |
+| Long-read truth has errors in repeat arrays | Use the existing truth provenance and depth-anomaly flags |
+| Reconstruction and detection results confused | Separate tracks and reports; reconstruction results say callers are not being scored there |
+| Scope dilutes the core benchmark | Phase order, the exploratory label, and no IS input to ranks |
+| Seven phases for a small project | Each phase is releasable on its own; stop after any of them |
+
+## 14. Decisions for the owner
+
+1. Whether any IS result becomes a registered secondary endpoint (only possible before registration).
+2. How far to go after phase 3: detection (4), context (5) and screening (6) are independent of each other.
+3. Whether a PlasBench-curated IS database is worth its upkeep.

@@ -22,7 +22,9 @@ Supported callers (all optional):
                 (chromosomal evidence for label_truth_evidence.py)
 
 Output is the `feature_truth` TSV the visualization already consumes:
-sequence_id, start, end, feature_type, label, source, version
+sequence_id, start, end, feature_type, label, source, version, family, n_calls
+The last two are filled only for insertion sequences, which are grouped into one row per locus (is_loci.py): `family` is
+ISEScan's family, `n_calls` how many caller hits the row merges, and `source` lists every caller (isescan+isfinder).
 Coordinates are 0-based half-open on the reference, matching the scorer.
 
 Standard library only; the callers themselves are external.
@@ -43,9 +45,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tool_readiness  # noqa: E402  (what a tool needs to work, not only that it starts)
 import awake_clock  # noqa: E402  (time the computer was asleep is not time a caller took)
+import is_loci  # noqa: E402  (one record per insertion sequence locus, whichever callers reported it)
 
 
 FIELDS = ("sequence_id", "start", "end", "feature_type", "label", "source", "version")
+# Written columns: FIELDS, then two that only insertion sequences fill (is_loci.py): ISEScan's family, and how many calls the locus merges.
+OUT_FIELDS = FIELDS + ("family", "n_calls")
 CALLERS = ("mob_typer", "abricate", "amrfinder", "isescan", "isfinder", "barrnap")
 # ISFinder BLAST thresholds: a hit counts as an IS copy when it aligns at least this identity over at least this share of
 # the curated IS sequence (a partial hit is a fragment, not an element).
@@ -361,7 +366,8 @@ def parse_isfinder_blast(text, sequences, version, min_identity=ISFINDER_MIN_IDE
         start, end = min(qstart, qend), max(qstart, qend)
         features.append({"sequence_id": sequence, "start": max(0, start - 1), "end": end,
                          "feature_type": "insertion_sequence", "label": fields[1].split()[0],
-                         "source": "isfinder", "version": version})
+                         "source": "isfinder", "version": version,
+                         "score": identity / 100.0 * min(1.0, length / slen)})     # ranks hits on one locus; not written
     return features
 
 
@@ -455,7 +461,7 @@ def call_mob_typer(reference, timeout, sequences, threads=1):
 
 
 CACHE_SCHEMA = "1"
-PARSER_REVISION = 2          # 2: AMRFinderPlus 3.x gene names were read as "amr"
+PARSER_REVISION = 3          # 2: AMRFinderPlus 3.x gene names were read as "amr"; 3: insertion sequence calls grouped into loci (is_loci.py)
 
 
 from plasbench_common import sha256 as file_sha256  # noqa: E402
@@ -641,6 +647,7 @@ def main():
     def timed(name, call):
         started[name] = time.time()
         found, status = call()
+        status = dict(status, seconds=int(round(time.time() - started[name])))     # kept for the run-time figures (is_census.py)
         why = f": {status.get('reason')}" if status.get("status") in ("failed", "timed_out", "not_evaluated") and status.get("reason") else ""
         print(f"  annotation: {name} finished in {time.time() - started[name]:.0f} s ({status.get('status')}, {len(found)} feature(s)){why}", flush=True)
         return found, status
@@ -676,6 +683,7 @@ def main():
             first = status.get("reason", "")
             started[name] = time.time()
             found2, status2 = retry_calls[name]()
+            status2 = dict(status2, seconds=int(round(time.time() - started[name])))
             print(f"  annotation: {name} second attempt finished in {time.time() - started[name]:.0f} s ({status2.get('status')}, {len(found2)} feature(s))", flush=True)
             if status2.get("status") == "timed_out":
                 status2 = dict(status2, retried=True, reason=f"timed out twice (first attempt: {first}; second attempt alone with twice the time: {status2.get('reason', '')})")
@@ -692,6 +700,10 @@ def main():
     amr_calls = sorted(({k: f[k] for k in FIELDS} for f in features if f["feature_type"] == "amr"),
                        key=lambda f: (f["sequence_id"], f["start"], f["end"], f["label"], f["source"]))
 
+    # One record per insertion sequence locus: ISEScan and ISFinder name the same element differently, and several ISFinder
+    # entries can hit one locus, so the exact-duplicate rule below would count it more than once.
+    features, is_summary = is_loci.resolve(features)
+
     # Deduplicate identical calls from overlapping databases, keeping provenance.
     seen, unique = set(), []
     for feature in sorted(features, key=lambda f: (f["sequence_id"], f["start"], f["end"],
@@ -705,7 +717,7 @@ def main():
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", extrasaction="ignore")
+        writer = csv.DictWriter(handle, fieldnames=OUT_FIELDS, delimiter="\t", extrasaction="ignore")
         writer.writeheader()
         writer.writerows(unique)
 
@@ -713,6 +725,7 @@ def main():
     missing = [name for name, status in provenance.items() if status.get("status") == "not_evaluated"]
     record = {"schema_version": "1.0", "reference": str(args.reference),
               "features_written": len(unique), "callers": provenance, "amr_calls": amr_calls,
+              "insertion_sequence_loci": is_summary,
               "feature_classes_not_evaluated": missing,
               "meaning": ("Absent callers yield 'not evaluated' for their feature class. "
                           "A missing feature class is not evidence that the feature is absent.")}

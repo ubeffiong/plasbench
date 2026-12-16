@@ -806,7 +806,7 @@ says how many hosts were seen, because runtimes from different machines are not 
 
 ## More strata for recovery (descriptive)
 
-`python/stratify_recovery.py` also stratifies each truth plasmid's recovery by: `insertion_sequences` (`none`, `1-4`, `5+` on the plasmid, only where an IS caller reported ok, so `none` was measured),
+`python/stratify_recovery.py` also stratifies each truth plasmid's recovery by: `insertion_sequences` (`none`, `1-4`, `5+` on the plasmid, only where an IS caller reported ok, so `none` was measured; counted per locus, so an element found by both IS callers counts once: `python/is_loci.py`),
 `arg_context` (a plasmid with a resistance gene: `arg_near_is` when the gene lies within 1 kb of an insertion sequence, else `arg_not_near_is`), `chromosome_shared` (`<1%`, `1-10%`, `>=10%` of its
 k-mers also on a chromosome; a blank was not measured) and `assembly_n50` (`<20kb`, `20-100kb`, `>=100kb`: the contiguity of the isolate's own short-read assembly, applied to each of its plasmids).
 A stratum is given only where what it needs was measured; groups under `--min-plasmids` are flagged `underpowered`. Many strata are examined (the run prints how many), so no single stratum is a
@@ -934,7 +934,10 @@ Per feature kind: *full length* (at least 95% covered), *truncated* (covered, le
 feature pairs in the reference that are adjacent in the reconstruction, on the same record and orientation, in the order that
 orientation implies, with no other projected feature between them (the last-first pair too for circular truth). A feature
 covered less than 50% breaks its pairs. With a gene table the value is gene-order conservation; with landmark features only it is
-landmark-order conservation, and `ngoc_features` says how many features it rests on.
+landmark-order conservation, and `ngoc_features` says how many features it rests on. When the gene table is used, insertion
+sequences are still read from the landmark table as their own kind, outside the `all` row and NGOC. Each feature is judged on its
+own: a feature covered by pieces of several predicted records still counts as full length, and two features recovered on
+different records of the same bin are not checked for staying together.
 
 **Bin quality** (`python/bin_quality.py`, `benchmark.bin_quality.tsv`). Each bin is matched to the truth plasmid it overlaps
 most; completeness is that plasmid's covered fraction and contamination is one minus the bin's aligned bases on it over all its
