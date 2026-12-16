@@ -651,3 +651,4 @@ test_empty_prediction_strict.py	3
 test_changed_accession.sh	3
 test_reconstruct_runtime.py	3
 test_audit_p2_fixes.py	3
+test_cli_missing_inputs.py	3

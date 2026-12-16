@@ -1839,7 +1839,11 @@ def main(argv=None):
         from . import studies
         if args.exit_code or args.all:
             from . import cmd_hpc
-            raise SystemExit(cmd_hpc.status_command(args, root))
+            try:
+                raise SystemExit(cmd_hpc.status_command(args, root))
+            except ValueError as exc:
+                print(f"[plasbench] ERROR: {exc}", file=sys.stderr)
+                raise SystemExit(2)
         if args.results_dir:
             results_dir = Path(args.results_dir)
         elif args.study:
@@ -1847,6 +1851,8 @@ def main(argv=None):
                 results_dir = studies.study_path(root, args.study) / "results"
             except ValueError as exc:
                 parser.error(str(exc))
+            if not results_dir.parent.is_dir():
+                parser.error(f"there is no study named {args.study} (looked for {results_dir.parent})")
         else:
             listed = studies.list_studies(root)
             results_dir = (Path(listed[0]["path"]) / "results") if listed else (root / "results")
@@ -2316,6 +2322,12 @@ def main(argv=None):
                 parser.error(sheetcheck.refusal(args.samples, sheetcheck.cohort_sheets(root / "cohorts") if (root / "cohorts").is_dir() else []))
         if args.study and args.results_dir:
             parser.error("give --study or --results-dir, not both")
+        if args.write_script:
+            dropped = [flag for flag, given in (("--cleanup", getattr(args, "cleanup", None)), ("--submit-profile", getattr(args, "submit_profile", None)),
+                                                ("--batch-size", args.command == "run" and batching.wants_batches(args))) if given]
+            if dropped:
+                parser.error(f"--write-script writes the stages only and would leave out {', '.join(dropped)}; run without --write-script, "
+                             "or for batches use `plasbench hpc script`")
         if getattr(args, "cleanup", None) and args.command != "run":
             parser.error("--cleanup frees disk space after a run: use it with `plasbench run`, or run `plasbench clean` on its own")
         if getattr(args, "keep_data_in_study", False) and args.data_dir:
@@ -2334,6 +2346,8 @@ def main(argv=None):
             from . import studies
             try:
                 study_name = args.study or studies.default_name(args.cohort, args.samples)
+                if args.command == "report" and not studies.study_path(root, study_name).is_dir():
+                    parser.error(f"there is no study named {study_name} (looked for {studies.study_path(root, study_name)}); `plasbench runs list` shows the known ones")
                 folder = studies.prepare(root, study_name, args.samples if args.command == "run" else None,
                                          args.cohort, argv or sys.argv[1:], location=getattr(args, "study_location", None))
                 if args.command == "run":
