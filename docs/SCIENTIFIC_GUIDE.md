@@ -811,6 +811,10 @@ All settings are environment variables read by `config/config.sh` (override them
 | `RUN_REFERENCE_ANNOTATION` | 1 | Annotate the reference (replicon, MOB, AMR, rRNA, IS). |
 | `RUN_TRUTH_LABEL_EVIDENCE` | 1 | Evidence labels; ambiguous replicons set aside. |
 | `ANNOTATION_REPLICON_DB` | plasmidfinder | Abricate replicon database(s), comma or space separated; extra ones (for example one built from MOB-suite's `rep.dna.fas`) add replicon evidence. |
+| `ANNOTATE_WITH_ISESCAN` | 0 | Insertion sequences by ISEScan (family); `ISESCAN_SCOPE=plasmids` (default) or `all`. See [INSERTION_SEQUENCES.md](INSERTION_SEQUENCES.md). |
+| `ANNOTATE_WITH_INTEGRONFINDER` | 0 | Integrons and their gene cassettes by IntegronFinder (a separate install); written to `truth_mobile_elements.tsv`. |
+| `ANNOTATE_WITH_MEFINDER` | 0 | Composite and unit transposons by MobileElementFinder (a separate GPL-3 install); written to `truth_mobile_elements.tsv`. |
+| `ANNOTATE_WITH_CONJSCAN` | 0 | ICE and IME conjugation modules on the chromosome by MacSyFinder with the CONJScan models (a separate GPL-3 install); written to `truth_mobile_elements.tsv` as module spans, not att-site boundaries. |
 | `ISFINDER_FASTA` | empty | A curated ISFinder FASTA you downloaded from ISFinder under its terms (never shipped); adds BLAST-based IS annotation beside ISEScan and feeds the `repeat_rich` tag. |
 | `ALLOW_DEFAULTED_TRUTH` | 0 | Restore guess-chromosome for unresolved sequences. |
 | `HEADLINE_MAX_REFERENCE_TIER` | 2 | Highest tier in the headline. |

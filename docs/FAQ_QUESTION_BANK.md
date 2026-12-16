@@ -123,7 +123,11 @@ Repeats shared by plasmid and chromosome map with low MAPQ and are dropped by th
 filter. That makes them unscorable, never wrongly credited. The **recall ceiling**
 (`python/scorable_truth.py`) measures how much truth is lost this way;
 `ambiguously_mapped_pred_bp` reports predictions with both plasmid and chromosome
-placements. *Verified.*
+placements. *Verified.* Since 16 December 2026 the insertion sequences themselves are also
+annotated, described and (in `is-retention`, `is-context`) tracked per tool, as separate tracks that
+never enter `scores.tsv` or a rank; integrons come from IntegronFinder and composite and unit
+transposons from MobileElementFinder when you switch those callers on. See
+[INSERTION_SEQUENCES.md](INSERTION_SEQUENCES.md).
 
 **Q16. What alignment coverage threshold declares similarity?**
 The scoring filters are minimum alignment length 200 bp, identity 0.90, MAPQ 20 and

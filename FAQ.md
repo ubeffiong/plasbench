@@ -1129,6 +1129,9 @@ The scheme and its reasons are in the User Guide, "Console colours".
 ### Q82. How do I run 7,000 isolates without filling the disk or losing a day to a crash?
 Run them in batches: `plasbench run --cohort public-v4 --batch-size 1000 --all-batches`. Each batch has its own results folder, finished batches are skipped when you run the command again, and one consolidated report is built at the end. See `docs/BATCHES.md`.
 
+### Q84. How are insertion sequences handled, and which commands do I use?
+Insertion sequences (IS) are annotated on the reference plasmids by ISEScan (a family) and, if you supply the ISFinder FASTA, by BLAST (an element name); a locus both find is one record, and two calls naming the same family are one locus from 50% overlap (80% otherwise). They are described, never scored: no IS result enters `scores.tsv` or a rank. With IS calling on (`ANNOTATE_WITH_ISESCAN=1`, `ISFINDER_FASTA=...`) the report gains an IS content section; `plasbench analysis is-retention` and `is-context` say what each tool keeps; `is-census`, `is-screen`, `mobile-context`, `is-detection` and `curate-is-real` describe cohorts, any plasmid FASTA files and the callers themselves. Integrons and composite or unit transposons come from IntegronFinder and MobileElementFinder when you install them and switch them on. Every command, its inputs and its limits are in [docs/INSERTION_SEQUENCES.md](docs/INSERTION_SEQUENCES.md); in the window, **All commands**, then `analysis`.
+
 ### Q83. How do I share my results, and what happens to my data?
 Sharing is optional. After a run, `plasbench submission offer --results-dir results` (in the window: **Runs & reports**, then **Submit…**) shows which panels the
 run fits and how to send it; it sends nothing. Signed in to GitHub you can submit directly after a preview and your confirmation; otherwise you upload the

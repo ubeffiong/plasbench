@@ -672,3 +672,6 @@ test_mobile_context.py	1
 test_is_window_hints.py	1
 test_import_mefinder.py	1
 test_curate_is_real.py	1
+test_import_integronfinder.py	1
+test_import_conjscan.py	1
+test_element_callers.py	1
