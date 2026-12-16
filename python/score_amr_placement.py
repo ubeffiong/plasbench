@@ -47,12 +47,12 @@ How a predicted unit is attributed to a plasmid depends on what the tool outputs
   classification,          MANY-TO-ONE: each predicted record is attributed to the plasmid it overlaps most, so two contigs that each carry one resistance gene of the same plasmid
   sequence_reassembly      are both correctly attributed. That says which plasmid the evidence points at for each gene; it is NOT evidence that the tool linked the genes or reconstructed
                            the plasmid. Forcing one record per plasmid on these tools (as one-to-one matching does) would call the second correct contig wrong and understate their gene recovery.
-AMR-PRR and the co-localisation of genes are only defined for tools whose output supports plasmid-level reconstruction (binning and reassembly); a classifier gets neither.
+AMR-PRR and the co-localisation of genes are only defined for tools whose output supports plasmid-level reconstruction (binning and reassembly; co-localisation needs bins); a classifier gets neither.
 
 Context (plan B4), per gene copy and per plasmid, reported beside the placement and never ranking a tool:
   flank context   share of the +-AMR_FLANK_BP (1000) flanks of the copy that the SAME covering record also covers (clipped at the plasmid ends):
                   was the gene recovered with its surroundings, or as a fragment? Blank when the copy was not recovered.
-  co-localisation for two recovered copies on one truth plasmid, whether the tool put them in the same bin (same record for a tool that does not bin);
+  co-localisation for two recovered copies on one truth plasmid, whether the tool put them in the same bin (blank for a tool that wrote no bins, which makes no such claim);
                   the share of such pairs kept together.
   AMR-PRR         of the plasmids that carry a curated AMR copy, the share whose copies ALL sit on the right plasmid AND that the tool reconstructed correctly
                   (CPRR criteria, `--cprr` the tool's per-plasmid table); blank without that table. `amr_complete_rate` is the same without the CPRR condition.

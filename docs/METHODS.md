@@ -1130,7 +1130,7 @@ are aligned to the truth reference (`minimap2 -c --secondary=yes -N 5`). A conti
 `CONTIG_MIN_LENGTH` (1 kb) is SHORT. A contig is PLASMID or CHROMOSOME when at least
 `CONTIG_MIN_COVERAGE` (0.80) of it aligns at `CONTIG_MIN_IDENTITY` (0.95) or better to that kind of
 truth. A contig that aligns that well to both is AMBIGUOUS, and one that aligns to neither is
-UNPLACED. SHORT, AMBIGUOUS and UNPLACED contigs are excluded from contig-level scoring (not
+UNPLACED. SHORT, AMBIGUOUS, CHIMERIC (defined below) and UNPLACED contigs are excluded from contig-level scoring (not
 multi-assigned) and counted. Truth is the file of the scored labelling scheme (`truth.tsv` under the
 primary NCBI scheme; under the evidence scheme, evidence-AMBIGUOUS replicons do not label contigs).
 
@@ -1266,7 +1266,9 @@ harmonic mean. The match is per bin and not one-to-one. A defined recall with no
 cells P and T are the intermediate bins; a predicted bin cut into k cells costs the sum of the cell costs minus the largest (split), and a
 truth bin built from k cells costs the same way (join), a cell costing L(cell)^alpha over its summed length. The sum is divided by the
 sum over both bin sets of the contig costs, giving a value in [0, 1] (0 identical, 1 disjoint; both sets empty is 0, one empty is 1).
-Repeated contigs are excluded rather than paired.
+A contig that sits in several bins, on either side, is a repeat: by default
+(`DISSIMILARITY_REPEATS=aware`) its copies are paired so that the dissimilarity is lowest, as PlasEval does (a capped search says so);
+with `drop` only the first copy is scored.
 
 **CHIMERIC.** A contig whose plasmid-aligned and chromosome-aligned segments are each at least `--chimeric-min-segment` (0.20) of it, and
 jointly at least `--min-coverage` (0.80), while neither alone reaches 0.80.
