@@ -54,7 +54,7 @@ from plasbench_common import interval_overlap_bp as overlap_bp, merge_intervals 
 
 
 from plasbench_common import read_truth_table as read_truth  # noqa: E402,F401  (moved to the shared module)
-from plasbench_common import read_fasta_length_map, paf_identity, iter_paf  # noqa: E402
+from plasbench_common import read_fasta_length_map, paf_identity, iter_paf, query_coverage_filter  # noqa: E402
 import repeat_resolution  # noqa: E402
 
 
@@ -100,6 +100,7 @@ def parse_paf_intervals(path, truth, pred_lengths, min_length=1, min_identity=0.
     if os.path.getsize(path) == 0:
         return covered, sum(pred_lengths.values()), 0, 0, counters, covered_by_query
 
+    passing = []      # rows that meet the per-row filters; query coverage is judged over them together
     # Shared strict reader (AU-021): a short or non-integer row raises ValueError, as before.
     # The reader parses every row, so a secondary row (tp:A:S) with damaged numbers now
     # raises too instead of being skipped unread; valid input is scored identically.
@@ -127,13 +128,16 @@ def parse_paf_intervals(path, truth, pred_lengths, min_length=1, min_identity=0.
                 f"({pred_lengths[qname]})"
             )
         counters["alignment_total"] += 1
-        identity = paf_identity(matches, block_length)
-        query_coverage = abs(qend - qstart) / qlen if qlen else 0.0
-        if (block_length < min_length or identity < min_identity or mapq < min_mapq
-                or query_coverage < min_query_coverage):
-            counters["filtered_alignment_count"] += 1
+        if block_length < min_length or paf_identity(matches, block_length) < min_identity or mapq < min_mapq:
             continue
-        counters["alignment_retained"] += 1
+        passing.append(row)
+
+    retained = query_coverage_filter(passing, min_query_coverage)
+    counters["alignment_retained"] = len(retained)
+    counters["filtered_alignment_count"] = counters["alignment_total"] - len(retained)
+    for row in retained:
+        qname, qlen, qstart, qend = row["qname"], row["qlen"], row["qstart"], row["qend"]
+        tname, tlen, tstart, tend = row["tname"], row["tlen"], row["tstart"], row["tend"]
         # Only keep alignments to sequences we actually have truth for.
         if tname in truth:
             truth_length = truth[tname][1]
@@ -198,16 +202,19 @@ def ambiguous_query_bp(path, truth, pred_lengths, min_length, min_identity, min_
     if os.path.getsize(path) == 0:
         return 0
     by_query = defaultdict(lambda: defaultdict(list))
+    passing = []
     for row in iter_paf(path, strict=True, label="ambiguity PAF"):
         qname, target, qlen = row["qname"], row["tname"], row["qlen"]
         qstart, qend = row["qstart"], row["qend"]
         matches, block_length, mapq = row["matches"], row["block_length"], row["mapq"]
         if qname not in pred_lengths or qlen != pred_lengths[qname] or target not in truth:
             continue
-        query_coverage = abs(qend - qstart) / qlen if qlen else 0.0
         # No MAPQ filter here: a sequence placed on several molecules has MAPQ 0, and that is exactly what this diagnostic reports.
-        if (block_length < min_length or paf_identity(matches, block_length) < min_identity or query_coverage < min_query_coverage):
+        if block_length < min_length or paf_identity(matches, block_length) < min_identity:
             continue
+        passing.append(row)
+    for row in query_coverage_filter(passing, min_query_coverage):
+        qname, target, qlen, qstart, qend = row["qname"], row["tname"], row["qlen"], row["qstart"], row["qend"]
         qstart, qend = sorted((max(0, min(qstart, qlen)), max(0, min(qend, qlen))))
         by_query[qname][truth[target][0]].append((qstart, qend))
     return sum(

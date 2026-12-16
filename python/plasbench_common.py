@@ -127,7 +127,7 @@ def non_nan_number(value):
 
 # The version of the scoring rules, separate from the software version. Raise the major number when a change can alter a registered score or rank;
 # raise the minor number when columns are added. docs/SCORING_CHANGES.md records each step.
-SCORING_VERSION = "2.0"
+SCORING_VERSION = "3.0"
 
 
 def sha256(path):
@@ -522,6 +522,29 @@ def paf_identity(matches, block_length):
     """Residue identity of one PAF row. A zero-length block has no identity: 0.0 everywhere
     (it fails every identity floor), never 1.0 and never an exception."""
     return matches / block_length if block_length else 0.0
+
+
+def query_coverage_filter(rows, min_query_coverage):
+    """The PAF rows whose record has at least min_query_coverage of itself aligned to that row's target.
+
+    Coverage is the union of the query intervals of all the given rows for one (query, target) pair, so a record that one molecule
+    holds in two pieces (a circular plasmid the assembly starts elsewhere than the reference) is judged as a whole. Pass only rows
+    that already meet the other filters: a rejected alignment must not help another one over the threshold. Order is kept."""
+    if min_query_coverage <= 0:
+        return list(rows)
+    rows = list(rows)
+    spans, lengths = {}, {}
+    for row in rows:
+        key = (row["qname"], row["tname"])
+        spans.setdefault(key, []).append(tuple(sorted((row["qstart"], row["qend"]))))
+        lengths[key] = row["qlen"]
+    kept = set()
+    for key, intervals in spans.items():
+        length = lengths[key]
+        aligned = sum(end - start for start, end in merge_intervals(intervals))
+        if length and min(aligned, length) / length >= min_query_coverage:
+            kept.add(key)
+    return [row for row in rows if (row["qname"], row["tname"]) in kept]
 
 
 def iter_paf(path, strict=False, stats=None, label="PAF"):
