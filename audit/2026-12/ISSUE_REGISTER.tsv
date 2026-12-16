@@ -58,3 +58,4 @@ PB-056	P1	High	python/user_tool_source.py	Archive extraction of a user tool (sec
 PB-057	P1	Medium	python/user_tools.py _check_install	A user manifest could name, and so replace, a built-in conda environment	Refuse reserved names	no	reproduced	fixed	test/test_user_tool_env_name.py
 PB-058	P3	Low	test/test_stage4_outcomes.sh	Fails on untouched main: its stage 6 fixture is a reads-only sheet, which is now scored by nothing	Use a referenced sheet	no	reproduced	fixed	test/test_stage4_outcomes.sh
 PB-059	P2	Medium	python/build_capabilities.py:68	write_text(newline=) fails on Python 3.9, which the package supports	Write bytes	no	reproduced	fixed	test/test_benchmark_program.py
+PB-060	P3	Low	config/tool_evidence_use.tsv	Fails on untouched main: four add-on tools have no evidence-use rows	Rows added: unknown, except the PlasBin-HMF graph input stated by its add-on file	no	reproduced	fixed	test/test_tool_evidence_use.py

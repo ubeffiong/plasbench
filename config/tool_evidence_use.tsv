@@ -217,3 +217,27 @@ weak_like	replicon_markers	not_applicable	synthetic demo stand-in: it has no rea
 weak_like	relaxase_markers	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
 weak_like	amr_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
 weak_like	rrna_genes	not_applicable	synthetic demo stand-in: it has no real method	config/tool_capabilities.tsv	2026-12-15
+plasbin_hmf	read_depth	unknown	the source does not state it	tools.d/available/plasbin_hmf/plasbench-tool.ini	2026-12-16
+plasbin_hmf	assembly_graph	yes	"the add-on file, written from the PyPI page, lists a GFA assembly graph as a required input"	tools.d/available/plasbin_hmf/plasbench-tool.ini	2026-12-16
+plasbin_hmf	replicon_markers	unknown	the source does not state it	tools.d/available/plasbin_hmf/plasbench-tool.ini	2026-12-16
+plasbin_hmf	relaxase_markers	unknown	the source does not state it	tools.d/available/plasbin_hmf/plasbench-tool.ini	2026-12-16
+plasbin_hmf	amr_genes	unknown	the source does not state it	tools.d/available/plasbin_hmf/plasbench-tool.ini	2026-12-16
+plasbin_hmf	rrna_genes	unknown	the source does not state it	tools.d/available/plasbin_hmf/plasbench-tool.ini	2026-12-16
+plasflow	read_depth	unknown	the source does not state it	tools.d/available/plasflow/plasbench-tool.ini	2026-12-16
+plasflow	assembly_graph	unknown	the source does not state it	tools.d/available/plasflow/plasbench-tool.ini	2026-12-16
+plasflow	replicon_markers	unknown	the source does not state it	tools.d/available/plasflow/plasbench-tool.ini	2026-12-16
+plasflow	relaxase_markers	unknown	the source does not state it	tools.d/available/plasflow/plasbench-tool.ini	2026-12-16
+plasflow	amr_genes	unknown	the source does not state it	tools.d/available/plasflow/plasbench-tool.ini	2026-12-16
+plasflow	rrna_genes	unknown	the source does not state it	tools.d/available/plasflow/plasbench-tool.ini	2026-12-16
+plasmaag	read_depth	unknown	the source does not state it	tools.d/available/plasmaag/plasbench-tool.ini	2026-12-16
+plasmaag	assembly_graph	unknown	the source does not state it	tools.d/available/plasmaag/plasbench-tool.ini	2026-12-16
+plasmaag	replicon_markers	unknown	the source does not state it	tools.d/available/plasmaag/plasbench-tool.ini	2026-12-16
+plasmaag	relaxase_markers	unknown	the source does not state it	tools.d/available/plasmaag/plasbench-tool.ini	2026-12-16
+plasmaag	amr_genes	unknown	the source does not state it	tools.d/available/plasmaag/plasbench-tool.ini	2026-12-16
+plasmaag	rrna_genes	unknown	the source does not state it	tools.d/available/plasmaag/plasbench-tool.ini	2026-12-16
+plasmidextractor	read_depth	unknown	the source does not state it	tools.d/available/plasmidextractor/plasbench-tool.ini	2026-12-16
+plasmidextractor	assembly_graph	unknown	the source does not state it	tools.d/available/plasmidextractor/plasbench-tool.ini	2026-12-16
+plasmidextractor	replicon_markers	unknown	the source does not state it	tools.d/available/plasmidextractor/plasbench-tool.ini	2026-12-16
+plasmidextractor	relaxase_markers	unknown	the source does not state it	tools.d/available/plasmidextractor/plasbench-tool.ini	2026-12-16
+plasmidextractor	amr_genes	unknown	the source does not state it	tools.d/available/plasmidextractor/plasbench-tool.ini	2026-12-16
+plasmidextractor	rrna_genes	unknown	the source does not state it	tools.d/available/plasmidextractor/plasbench-tool.ini	2026-12-16
