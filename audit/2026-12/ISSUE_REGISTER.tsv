@@ -65,3 +65,4 @@ PB-063	P3	Low	tools.d/available/plasmidextractor/install.sh	Add-on database inst
 PB-064	P2	Medium	scripts/04_run_tools.sh is_complete	A prediction damaged after its run was reused	Check the FASTA before reusing; rerun it	no (a damaged file was scored before)	reproduced	fixed	test/test_user_tool_stage.sh
 PB-065	P3	Low	plasbench window	At 390 px width one page scrolls 12 px sideways	None yet	no	reproduced in headless Chrome	open	
 PB-066	P3	Low	python/write_manifest.py, python/support_tools.py	Version probes ran one after another: 23 of stage 6's 46 s on cohort 1	Probe up to eight at a time	no (identical manifest)	profiled: 22.7 s to 8.8 s	fixed	test/test_manifest_probes_concurrent.py
+PB-067	P3	Low	python/submission_intake.py ingest	A killed intake left a lock that blocked every later intake until removed by hand, and staging folders that stayed	Take over a dead owner's lock and clear its staging, saying so	no	reproduced	fixed	test/test_submission_workflow.py

@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -119,6 +120,16 @@ with tempfile.TemporaryDirectory() as t:
     out_of = lambda *roles: [{"path": f"{i}.fasta", "role": r} for i, r in enumerate(roles)]
     check("the predicted FASTA is chosen by its role, never the first file", intake.predicted_fasta(out_of("chromosome_sequences", "plasmid_records"), "plasmid_bins")["path"] == "1.fasta"
           and intake.predicted_fasta(out_of("chromosome_sequences"), "plasmid_bins") is None and intake.predicted_fasta(out_of("a", "b"), "plasmid_bins") is None)
+    # An intake that was killed leaves its lock and its staging folder; the next one takes over and clears them.
+    gone = subprocess.Popen([sys.executable, "-c", "pass"])
+    gone.wait()
+    (archive / ".lock").write_text(json.dumps({"pid": gone.pid, "host": socket.gethostname()}), encoding="utf-8")
+    (archive / ".incoming-old").mkdir()
+    intake.ingest(out / "submission.json", DETECTION, archive)
+    check("a killed intake's lock and staging folder are cleared", not (archive / ".lock").exists() and not (archive / ".incoming-old").exists())
+    (archive / ".lock").write_text(json.dumps({"pid": os.getpid(), "host": socket.gethostname()}), encoding="utf-8")
+    check("a running intake's lock is respected", refused(lambda: intake.ingest(out / "submission.json", DETECTION, archive), "another intake"))
+    (archive / ".lock").unlink()
     check("the same content is not stored twice", intake.ingest(out / "submission.json", DETECTION, archive)["state"] == "already ingested" and len(intake.read_index(archive)) == 1)
     for name, change, words in (("same ID, other content", lambda p: p.update(license="CC0-1.0"), "different content"),
                                 ("same files, other ID", lambda p: p.update(submission_id="another"), "already ingested as")):

@@ -28,6 +28,8 @@ import strict_json  # noqa: E402
 import submission_states as states  # noqa: E402
 from benchmark_panels import ROOT, read_tsv  # noqa: E402
 from submission_bundle import BundleError, accepted, panel_release, registry  # noqa: E402
+sys.path.insert(1, str(Path(__file__).resolve().parents[1]))
+from plasbench.batching import BatchBusy, _FileLock  # noqa: E402
 
 
 def predicted_fasta(outputs, output_unit):
@@ -203,11 +205,18 @@ def ingest(source, panel_path, archive, trust_history=False, actor="intake"):
         raise BundleError(f"there is no submission at {source}")
     archive.mkdir(parents=True, exist_ok=True)
     lock = archive / ".lock"
+    busy = f"another intake is using {archive} (remove {lock} only if none is running)"
+    held = _FileLock(lock)          # takes over the lock of an intake on this computer that was killed
+    if lock.is_file() and not lock.stat().st_size:
+        raise BundleError(busy)     # an earlier version wrote no owner into its lock, so whether it still runs cannot be told
     try:
-        os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
-    except FileExistsError:
-        raise BundleError(f"another intake is using {archive} (remove {lock} only if none is running)")
+        held.acquire()
+    except BatchBusy:
+        raise BundleError(busy)
     try:
+        for leftover in archive.glob(".incoming-*"):     # staging of a killed intake; only one intake holds the lock, so none of it is in use
+            shutil.rmtree(leftover, ignore_errors=True)
+            print(f"[intake] removed the unfinished staging folder {leftover.name} of an earlier, interrupted intake", file=sys.stderr)
         with tempfile.TemporaryDirectory(prefix=".incoming-", dir=archive) as temporary:
             temporary = Path(temporary)
             if source.suffix.lower() == ".zip":
@@ -286,7 +295,7 @@ def ingest(source, panel_path, archive, trust_history=False, actor="intake"):
                                                          payload["tool"]["version"], now, relative))))
         return {"state": "ingested", "folder": str(final), "digest": digest, "submission_id": sid}
     finally:
-        lock.unlink(missing_ok=True)
+        held.release()
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ score
