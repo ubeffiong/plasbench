@@ -245,6 +245,9 @@ python3 "$PY/select_operational_method.py" --scores "$SCORES" --sample-sheet "$S
     --recommendation-validation "$DEMO/benchmark.recommendation_validation.tsv" \
     --min-samples 1 --min-coverage 1
 
+# The demo runs no insertion sequence caller, so this writes nothing and the report has no section for it.
+python3 "$PY/is_content.py" --data-dir "$DEMO" --samples "$SAMPLES" --scores "$SCORES" --out-prefix "$DEMO/benchmark"
+
 python3 "$PY/build_html_report.py" \
     --project-root "$ROOT" \
     --scores "$SCORES" \
@@ -264,6 +267,8 @@ python3 "$PY/build_html_report.py" \
     --dimensions-prefix "$DEMO/benchmark" \
     --comparisons "$DEMO/benchmark.paired_comparisons.tsv" \
     --stratified "$DEMO/benchmark.stratified.tsv" \
+    --is-content "$DEMO/benchmark.is_content.tsv" \
+    --is-diversity "$DEMO/benchmark.is_diversity.tsv" \
     --rank-robustness "$DEMO/benchmark.rank_robustness.tsv" \
     --data-dir "$DEMO" \
     --label-schemes "$DEMO/benchmark.label_schemes.tsv" \

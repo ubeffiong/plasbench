@@ -647,6 +647,7 @@ def main():
     def timed(name, call):
         started[name] = time.time()
         found, status = call()
+        status = dict(status, seconds=int(round(time.time() - started[name])))     # kept for the run-time figures (is_census.py)
         why = f": {status.get('reason')}" if status.get("status") in ("failed", "timed_out", "not_evaluated") and status.get("reason") else ""
         print(f"  annotation: {name} finished in {time.time() - started[name]:.0f} s ({status.get('status')}, {len(found)} feature(s)){why}", flush=True)
         return found, status
@@ -682,6 +683,7 @@ def main():
             first = status.get("reason", "")
             started[name] = time.time()
             found2, status2 = retry_calls[name]()
+            status2 = dict(status2, seconds=int(round(time.time() - started[name])))
             print(f"  annotation: {name} second attempt finished in {time.time() - started[name]:.0f} s ({status2.get('status')}, {len(found2)} feature(s))", flush=True)
             if status2.get("status") == "timed_out":
                 status2 = dict(status2, retried=True, reason=f"timed out twice (first attempt: {first}; second attempt alone with twice the time: {status2.get('reason', '')})")

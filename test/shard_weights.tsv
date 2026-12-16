@@ -661,3 +661,5 @@ test_report_grade_rows.py	1
 test_tool_coverage_doc.py	1
 test_gplas_addon.py	1
 test_is_loci.py	1
+test_is_census.py	2
+test_is_content.py	2

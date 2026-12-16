@@ -361,6 +361,8 @@ def _file_entries():
           "Paired re-scores from retained stage-5 files; limited to tools with bins and samples with both truth tables."),
         S("benchmark.truth_provenance.tsv", ag, "Truth provenance", "truth_provenance.py", "headline-design", "shown", "Tier shown with the design."),
         S("benchmark.stress_thresholds.tsv", ag, "Where a tool breaks under a simulated condition", "stress_thresholds.py", "which-tool", "shown", "Simulated truth only; written by plasbench analysis stress-thresholds, not by stage 6."),
+        S("benchmark.is_content.tsv", ag, "Insertion sequences on the reference plasmids", "is_content.py", "is-content", "shown", "Written only when an IS caller ran."),
+        S("benchmark.is_diversity.tsv", ag, "Insertion sequence family diversity", "is_content.py", "is-content", "shown", "Written only when an IS caller ran."),
         S("benchmark.stratified.tsv", ag, "Performance by stratum", "select_operational_method.py", "stratified", "shown", "Table."),
         S("benchmark.recommendations.tsv", ag, "Recommendations", "select_operational_method.py", "recommendations", "shown", "Table."),
         S("benchmark.recommendation_validation.tsv", ag, "Recommendation validation", "validate_recommendations.py", "validation", "shown", "Table."),
