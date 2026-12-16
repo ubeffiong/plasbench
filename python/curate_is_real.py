@@ -155,6 +155,7 @@ def curate(data_dir, reference_elements, out_dir, curator="not stated", blastn=N
         for name, sequence in sequences.items():
             handle.write(">%s\n%s\n" % (name, sequence))
     census.write_tsv(out_dir / "truth.tsv", TRUTH_FIELDS, truth)
+    (out_dir / "truth.meta.json").write_text(json.dumps({"kind": "curated_real", "curator": curator}) + "\n", encoding="utf-8")   # is_detection score reads it: no precision on a partly curated sequence
     census.write_tsv(out_dir / "curation.evidence.tsv", EVIDENCE_FIELDS, evidence)
     reasons = {}
     for row in evidence:

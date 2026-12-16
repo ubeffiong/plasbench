@@ -47,6 +47,8 @@ import is_census as census  # noqa: E402
 from is_screen import read_fasta  # noqa: E402
 from plasbench_common import subprocess_timeout, tsv_data_lines  # noqa: E402
 
+CURATED_LIMIT = ("Curated real sequence: the truth is the loci that passed the curation checks, and the plasmids carry other real insertion sequences that were not curated. "
+                 "Precision and F1 are therefore not reported (an uncurated locus is not a false call), and recall is a ceiling on sensitivity because the candidates came from the callers.")
 LIMIT = "Simulated insertions are easier than nature: these figures are an upper bound on what to expect from real plasmids."
 TRUTH_FIELDS = ("sequence_id", "start", "end", "element", "family", "orientation", "variant", "divergence", "complete")
 METRIC_FIELDS = ("caller", "min_overlap", "variant", "truth", "calls", "matched", "precision", "recall", "f1", "family_accuracy",
@@ -250,7 +252,7 @@ def ratio(a, b):
     return "%.4f" % (a / b) if b else ""
 
 
-def score(truth, calls, overlaps=(0.5, 0.8), callers=()):
+def score(truth, calls, overlaps=(0.5, 0.8), callers=(), precision_meaningful=True):
     """Metric rows per caller (and all callers merged, when both ran), per overlap threshold, overall and by variant."""
     # A caller that ran and found nothing still gets its rows (recall 0); only the caller list knows that it ran.
     sources = sorted({s for c in calls for s in c.get("source", "").split("+") if s} | set(callers))
@@ -267,7 +269,7 @@ def score(truth, calls, overlaps=(0.5, 0.8), callers=()):
                     continue
                 hit = [(i, j) for i, j in pairs if i in set(wanted)]
                 # Precision is a statement about all calls; a call belongs to a variant only when it matched one of its copies.
-                precision = ratio(len(hit), len(mine)) if variant == "all" else ""
+                precision = ratio(len(hit), len(mine)) if variant == "all" and precision_meaningful else ""
                 recall = ratio(len(hit), len(wanted))
                 f1 = ""
                 if variant == "all" and precision and recall:
@@ -310,14 +312,18 @@ def write_report(sim, calls_path, out_prefix, seconds=""):
     elif not calls:
         raise SystemExit("ERROR: no call and no annotation_provenance.json next to the calls: it is not known that any caller ran")
     seconds = seconds or ", ".join(spent)
-    rows = score(truth, calls, callers=finished)
+    try:
+        curated = json.loads((Path(sim) / "truth.meta.json").read_text(encoding="utf-8")).get("kind") == "curated_real"
+    except (OSError, ValueError):
+        curated = False
+    rows = score(truth, calls, callers=finished, precision_meaningful=not curated)
     census.write_tsv("%s.metrics.tsv" % out_prefix, METRIC_FIELDS, rows)
     names = [n for n, _ in read_fasta(Path(sim) / "sequences.fna")]
     negatives = {n for n in names if n.endswith("__neg")}
     false_positive = sum(1 for c in calls if c["sequence_id"] in negatives)
-    lines = ["# Insertion sequence detection on simulated truth", "", "**%s**" % LIMIT, "",
+    lines = ["# Insertion sequence detection on %s" % ("curated real sequence" if curated else "simulated truth"), "", "**%s**" % (CURATED_LIMIT if curated else LIMIT), "",
              "Truth copies: %d. Calls: %d. Calls on %d sequence(s) with nothing inserted: %d." % (len(truth), len(calls), len(negatives), false_positive),
-             "Mean copy-number error per sequence and family: %s. Run time: %s." % (copy_number_error(truth, calls) or "not measured", seconds or "not recorded"),
+             "Mean copy-number error per sequence and family: %s. Run time: %s." % ("not measured on a partly curated set" if curated else (copy_number_error(truth, calls) or "not measured"), seconds or "not recorded"),
              "", "| " + " | ".join(METRIC_FIELDS) + " |", "|" + "---|" * len(METRIC_FIELDS)]
     lines += ["| " + " | ".join(str(r.get(f, "")) for f in METRIC_FIELDS) + " |" for r in rows]
     Path("%s.md" % out_prefix).write_text("\n".join(lines) + "\n", encoding="utf-8")

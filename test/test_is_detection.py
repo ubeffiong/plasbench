@@ -210,6 +210,28 @@ with tempfile.TemporaryDirectory() as t:
     else:
         check("family names are parsed (symlinks unavailable here)", det._family_of("IS200_IS605_14.faa") == "IS200_IS605")
 
+# a curated real set reports no precision
+truth_c = [{"sequence_id": "p1", "start": "100", "end": "900", "family": "IS6", "element": "IS26", "variant": "full"}]
+calls_c = [{"sequence_id": "p1", "start": 100, "end": 900, "source": "isescan", "label": "IS6", "family": "IS6"},
+           {"sequence_id": "p1", "start": 5000, "end": 5800, "source": "isescan", "label": "IS3", "family": "IS3"}]
+curated_rows = det.score(truth_c, calls_c, callers=["isescan"], precision_meaningful=False)
+check("a curated real set: recall is reported, precision and F1 are blank", curated_rows[0]["recall"] == "1.0000" and curated_rows[0]["precision"] == "" and curated_rows[0]["f1"] == "")
+check("the simulated default still reports precision", det.score(truth_c, calls_c, callers=["isescan"])[0]["precision"] == "0.5000")
+with tempfile.TemporaryDirectory() as t:
+    sim = Path(t) / "set"
+    sim.mkdir()
+    (sim / "sequences.fna").write_text(">p1\nACGT\n", encoding="utf-8")
+    census.write_tsv(sim / "truth.tsv", det.TRUTH_FIELDS if hasattr(det, "TRUTH_FIELDS") else ("sequence_id", "start", "end", "element", "family", "orientation", "variant", "divergence", "complete"), truth_c)
+    (sim / "truth.meta.json").write_text(json.dumps({"kind": "curated_real"}), encoding="utf-8")
+    calls_dir = Path(t) / "calls"
+    calls_dir.mkdir()
+    census.write_tsv(calls_dir / "features.tsv", ("sequence_id", "start", "end", "feature_type", "label", "source", "version", "family", "n_calls"),
+                     [dict(c, feature_type="insertion_sequence", version="t", n_calls=1) for c in calls_c])
+    (calls_dir / "annotation_provenance.json").write_text(json.dumps({"callers": {"isescan": {"status": "ok"}}}), encoding="utf-8")
+    det.write_report(sim, calls_dir / "features.tsv", str(Path(t) / "rep"))
+    text = (Path(t) / "rep.md").read_text(encoding="utf-8")
+    check("the report of a curated set says so and gives its own limit", "curated real sequence" in text and "not a false call" in text and "easier than nature" not in text)
+
 if FAILURES:
     print("%d FAILED" % len(FAILURES))
     sys.exit(1)
