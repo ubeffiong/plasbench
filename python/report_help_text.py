@@ -389,6 +389,20 @@ HELP = {
         "Look for a type with low recovery for every tool.",
         "Shows biases: tools can be good at common plasmid types and poor at others.",
         "Rare types have few examples."),
+    "is-retention": H(
+        "Whether each tool keeps the insertion sequences of the reference plasmids, and the resistance genes beside them.",
+        "Insertion sequence calls on the reference plasmids and each tool's sequences aligned to the references.",
+        "Each copy is followed into the predictions: joined to sequence on both sides, joined on one side, unjoined, truncated, unplaceable or missed.",
+        "A higher joined share is better. Read the underpowered flag first: few plasmids cannot separate tools.",
+        "Short reads break at repeats, so a plasmid can score well while the genes beside its insertion sequences are cut apart.",
+        "Depends on the caller that annotated the references. Exploratory; it changes no score or rank."),
+    "is-context": H(
+        "Whether mobile elements and the genes beside insertion sequences stay together.",
+        "Insertion sequence calls, neighbouring genes, any hand-curated elements and the alignments of each tool.",
+        "An element or neighbour pair counts as kept when one predicted sequence holds all of it.",
+        "More kept whole and fewer broken or lost is better.",
+        "Shows what a reconstruction preserves of the structure that moves resistance genes between plasmids.",
+        "Transposons, integrons and conjugative elements appear only where someone curated them. Exploratory; it changes no score or rank."),
     "bin-diagnostics": H(
         "How well each tool grouped contigs into plasmid bins.",
         "Predicted bins and the truth plasmids.",

@@ -3257,6 +3257,11 @@ def main():
             is_section += ("<p class='lead'>Resistance genes within 1 kb of an insertion sequence. A shared bin is not linkage.</p>"
                            + is_table(linkage_rows, (("tool", "Tool"),) + tuple((k, k.replace("_", " ").capitalize()) for k in states)))
         is_section += "</section>"
+    elif args.is_results_prefix:
+        is_nav += "<a href='#is-retention'>IS kept by tools</a>"
+        is_section += ("<section id='is-retention'><h2>What each tool keeps of the insertion sequences</h2><div class='panel'><p>Not run: no insertion "
+                       "sequence retention table was available (stage 6 writes it with python/is_retention.py when the references have insertion "
+                       "sequence calls).</p></div></section>")
     context_names = (("is_elements", "Curated elements."), ("is_neighbours", "Neighbouring genes."), ("is_plasmids", "By replicon and mobility."),
                      ("is_shared", "Shared with the chromosome."), ("is_context_summary", "Summary."))
     if any(is_file(name) for name, _ in context_names):
@@ -3269,6 +3274,11 @@ def main():
                            ("tool", "Tool"), ("analysis_track", "Track"), ("measure", "Measure"), ("group", "Group"), ("n", "Assessed"),
                            ("n_plasmids", "Plasmids"), ("kept", "Kept whole"), ("broken", "Broken"), ("lost", "Lost"),
                            ("unplaceable", "Unplaceable"), ("kept_fraction", "Kept share"), ("underpowered", "Underpowered")))))
+    elif args.is_results_prefix:
+        is_nav += "<a href='#is-context'>Mobile element context</a>"
+        is_section += ("<section id='is-context'><h2>Mobile element context</h2><div class='panel'><p>Not run: no mobile element context table was "
+                       "available (stage 6 writes it with python/is_context.py when the references have insertion sequence calls or curated elements).</p>"
+                       "</div></section>")
     stratified_download = ""
     if args.stratified and Path(args.stratified).is_file():
         stratified_download = " <a href='{}' download>Download the table</a>.".format(
