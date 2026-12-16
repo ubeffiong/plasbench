@@ -472,6 +472,8 @@ def candidate_dir(results_dir, sample):
 def copy_candidate(results_dir, sample, tool, destination):
     source_dir = Path(results_dir) / sample
     destination.mkdir(parents=True, exist_ok=True)
+    for old in destination.glob(f"{sample}.candidate.*"):     # an earlier selection (maybe another tool) must not stay beside this one
+        old.unlink()
     copied = []
     # Every copied file carries the sample id, so the files stay identifiable
     # once they are moved out of the directory that named them.

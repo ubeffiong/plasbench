@@ -206,7 +206,8 @@ def evidence_record(row, data_dir, tech_text=""):
     if sheet:
         values["assembly_technology"], sources["assembly_technology"] = sheet, "declared"
     elif tech_text:
-        long_read, short_read = bool(LONG_READ_TECH.search(tech_text)), bool(ILLUMINA.search(tech_text))
+        words = _tokens(tech_text)
+        long_read, short_read = bool(LONG_READ_TECH.search(words)), bool(ILLUMINA.search(words))
         inferred = "hybrid" if (long_read and short_read) else "long_read" if long_read else "short_read" if short_read else ""
         values["assembly_technology"], sources["assembly_technology"] = (inferred, "inferred") if inferred else ("unknown", "unknown")
     else:

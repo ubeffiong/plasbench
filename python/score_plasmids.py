@@ -504,7 +504,9 @@ def calibration(covered_by_query, probabilities, truth, bins=10):
 
 
 def trapezoidal_auc(points):
-    ordered = sorted(points, key=lambda point: point["recall"])
+    # A threshold that admits only unaligned records places nothing: it has no precision, so it is not a point of the curve.
+    placed = [p for p in points if p.get("threshold") == "inf" or "tp_bp" not in p or p["tp_bp"] + p["fp_bp"] > 0]
+    ordered = sorted(placed, key=lambda point: point["recall"])
     auc = 0.0
     for previous, current in zip(ordered, ordered[1:]):
         auc += (current["recall"] - previous["recall"]) * (previous["precision"] + current["precision"]) / 2
@@ -698,7 +700,7 @@ def main():
             sys.stderr.write(f"WARNING: PR-curve sweep skipped for {args.sample}/{args.tool}: {exc}\n")
         else:
             points = sweep_thresholds(candidates_covered_by_query, probabilities, truth, total_plasmid)
-            pr_auc = trapezoidal_auc(points)
+            pr_auc = trapezoidal_auc(points) if total_plasmid else None      # no true plasmid: undefined, not 0
             brier, ece, n_calibrated, reliability = calibration(candidates_covered_by_query, probabilities, truth)
             if args.calibration_out:
                 with open(args.calibration_out, "w") as handle:
@@ -717,7 +719,7 @@ def main():
             if args.pr_summary_out:
                 with open(args.pr_summary_out, "w") as handle:
                     handle.write("pr_auc\tpr_n_thresholds\tbrier_score\texpected_calibration_error\tcalibration_records\n")
-                    handle.write(f"{pr_auc:.6f}\t{len(points) - 1}\t"
+                    handle.write(f"{'' if pr_auc is None else f'{pr_auc:.6f}'}\t{len(points) - 1}\t"
                                  f"{'' if brier is None else f'{brier:.6f}'}\t"
                                  f"{'' if ece is None else f'{ece:.6f}'}\t{n_calibrated}\n")
 

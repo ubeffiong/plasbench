@@ -169,7 +169,8 @@ score_sample() {
     local ASM_COVERAGE="$SDIR/plasmid_assembly_coverage.tsv"
     local CONTIG_READY=0 ASM_COV_ARGS=()
     if [[ "${RUN_CONTIG_CLASSIFICATION:-1}" == "1" && -s "$CONTIGS" ]]; then
-        local CONTIG_PARAMS="len=$CONTIG_MIN_LENGTH id=$CONTIG_MIN_IDENTITY cov=$CONTIG_MIN_COVERAGE preset=$MINIMAP2_PRESET"
+        # the truth file's digest is part of the key: another truth scheme may be an older file, which a time comparison would miss
+        local CONTIG_PARAMS="len=$CONTIG_MIN_LENGTH id=$CONTIG_MIN_IDENTITY cov=$CONTIG_MIN_COVERAGE preset=$MINIMAP2_PRESET truth=$(pb_sha256 "$SCORE_TRUTH")"
         if [[ ! -s "$CONTIG_LABELS" || "$CONTIG_LABELS" -ot "$CONTIGS" || "$CONTIG_LABELS" -ot "$SCORE_TRUTH" \
               || "$(cat "$CONTIG_LABELS.params" 2>/dev/null)" != "$CONTIG_PARAMS" ]]; then
             local CONTIG_LOG="$LOG_DIR/${SAMPLE}.contig_classification.log"
@@ -192,7 +193,7 @@ score_sample() {
         # alignment-free k-mer labels, compared with the minimap2 labels in stage 6.
         local KMER_LABELS="$SDIR/contig_labels.kmer.tsv"
         if [[ "${RUN_CONTIG_CROSSCHECK:-1}" == "1" && "$CONTIG_READY" -eq 1 ]] \
-                && [[ ! -s "$KMER_LABELS" || "$KMER_LABELS" -ot "$CONTIGS" || "$KMER_LABELS" -ot "$SCORE_TRUTH" ]]; then
+                && [[ ! -s "$KMER_LABELS" || "$KMER_LABELS" -ot "$CONTIGS" || "$KMER_LABELS" -ot "$SCORE_TRUTH" || "$KMER_LABELS" -ot "$CONTIG_LABELS" ]]; then
             python3 "$HERE/../python/contig_crosscheck.py" label --contigs "$CONTIGS" --reference "$REF" \
                 --truth "$SCORE_TRUTH" --out "$KMER_LABELS" --min-length "$CONTIG_MIN_LENGTH" \
                 --min-containment "$CONTIG_MIN_COVERAGE" --scaled "${CONTIG_CROSSCHECK_SCALED:-10}" \

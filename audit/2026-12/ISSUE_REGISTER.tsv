@@ -38,16 +38,16 @@ PB-036	P2	Medium	plasbench/cmd_hpc.py:548-820	hpc script accepts --mem-gb 0, ign
 PB-037	P2	Medium	plasbench/cli.py:2265, cmd_setup.py:131	Commands succeed on a sheet, study or database that does not exist	Check existence	no	reproduced by reviewer, to re-run	open	
 PB-038	P2	Medium	python/ranking_stability.py:70	MA-026: reassembly gets no stability rows	Attach sample_cprr	no	reproduced by reviewer, to re-run	fixed	test/test_ranking_stability.py
 PB-039	P2	Medium	python/fit_recommendation_model.py:43	Undefined F1 trained as 0.0	Drop rows with no target	model	reproduced by reviewer, to re-run	fixed	test/test_simulated_and_undefined_training.py
-PB-040	P2	Medium	python/score_amr_placement.py:156	MA-030: binner with header-only bins table gets AMR credit	Choose mode from task, not row count	AMR rates	reproduced by reviewer, to re-run	open	
-PB-041	P2	Medium	scripts/05_score.sh:158-222	Contig labels reused after the truth scheme changes	Hash truth file into cache key	contig metrics	inferred from code	open	
-PB-042	P2	Medium	python/score_plasmids.py:395-443	PR AUC is 0 not blank on plasmid-free isolates; unaligned top candidate halves AUC	Blank; skip empty points	mean_pr_auc	reproduced by reviewer, to re-run	open	
+PB-040	P2	Medium	python/score_amr_placement.py:156	MA-030: binner with header-only bins table gets AMR credit	Choose mode from task, not row count	AMR rates	reproduced by reviewer, to re-run	fixed	test/test_amr_placement_by_task.py
+PB-041	P2	Medium	scripts/05_score.sh:158-222	Contig labels reused after the truth scheme changes	Hash truth file into cache key	contig metrics	inferred from code	fixed	test/test_audit_p2_fixes.py
+PB-042	P2	Medium	python/score_plasmids.py:395-443	PR AUC is 0 not blank on plasmid-free isolates; unaligned top candidate halves AUC	Blank; skip empty points	mean_pr_auc	reproduced by reviewer, to re-run	fixed	test/test_audit_p2_fixes.py
 PB-043	P2	Medium	python/build_html_report.py:763,3403	Single-tool ranking mentions a runner-up; artifact explorer lists repository logs and data, not the run's	Branch; pass data and log folders	no	reproduced by reviewer, to re-run	open	
 PB-044	P3	Low	python/cost_accuracy.py:83	Failure on a plasmid-free isolate counted as 0	Zero only where endpoint is defined	cost table	reproduced by reviewer, to re-run	fixed	test/test_which_tool_tracks_and_simulated.py
-PB-045	P3	Low	python/stress_thresholds.py:37	Tool that failed every stress run disappears	Create entries from status	stress table	reproduced by reviewer, to re-run	open	
-PB-046	P3	Low	python/contig_classification.py:117	best_plasmid sums overlapping alignment lengths	Use interval union	contig view	reproduced by reviewer, to re-run	open	
-PB-047	P3	Low	python/truth_provenance.py:208	Underscore technology names misread in evidence record	Tokenise	no	reproduced by reviewer, to re-run	open	
-PB-048	P3	Low	python/select_operational_method.py:472	selected_candidates keeps files of an earlier selection	Clear before copy	no	reproduced by reviewer, to re-run	open	
-PB-049	P3	Low	python/evaluate_recommender.py, validate_recommendations.py	Release verdict computed across tasks	Filter by task first	recommendations	inferred from code	open	
+PB-045	P3	Low	python/stress_thresholds.py:37	Tool that failed every stress run disappears	Create entries from status	stress table	reproduced by reviewer, to re-run	fixed	test/test_audit_p2_fixes.py
+PB-046	P3	Low	python/contig_classification.py:117	best_plasmid sums overlapping alignment lengths	Use interval union	contig view	reproduced by reviewer, to re-run	fixed	test/test_audit_p2_fixes.py
+PB-047	P3	Low	python/truth_provenance.py:208	Underscore technology names misread in evidence record	Tokenise	no	reproduced by reviewer, to re-run	fixed	test/test_audit_p2_fixes.py
+PB-048	P3	Low	python/select_operational_method.py:472	selected_candidates keeps files of an earlier selection	Clear before copy	no	reproduced by reviewer, to re-run	fixed	test/test_audit_p2_fixes.py
+PB-049	P3	Low	python/evaluate_recommender.py, validate_recommendations.py	Release verdict computed across tasks	OWNER DECISION: recommendation validation averages F1 over tools of different tasks; filtering by task changes the verdict rule	recommendations	inferred from code	open	
 PB-050	P3	Low	plasbench/cmd_study.py:275, cli.py:2366, cmd_hpc.py:1028	runs forget cannot forget a deleted folder; traceback on missing panel manifest; small ignored arguments	Fix each	no	reproduced by reviewer, to re-run	open	
 PB-051	P3	Low	report_dimensions.py:298, assets/report/download_script.html	Dead scorecard link; console errors from download check	Fix	no	reproduced by reviewer, to re-run	open	
 PB-052	P3	Low	scripts/04_run_tools.sh:142	Resource table records global threads for user tools and counts runtime twice on multi-task failures	Record the tool's threads	cost table	reproduced by reviewer, to re-run	open	

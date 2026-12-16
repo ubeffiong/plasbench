@@ -167,17 +167,19 @@ def cmd_score(args):
 
     # Unit (bin, or record) -> plasmid, by the rule of the tool's task: one-to-one for a binner, best plasmid per record for a classifier or a reassembler.
     task = tc.LEGACY_TASKS.get(getattr(args, "task", "binning_reconstruction"), getattr(args, "task", "binning_reconstruction"))
+    # A binner is one that wrote a bins table for a binning task, even an empty one: its unbinned records are unassigned, not one plasmid each.
+    binner = task in ONE_TO_ONE_TASKS and bool(args.bins) and os.path.isfile(args.bins)
     overlaps = defaultdict(int)
     for target, intervals in covered_by_query.items():
         if target not in plasmids:
             continue
         for query, start, end in intervals:
-            if membership and query not in membership:
+            if (binner or membership) and query not in membership:
                 continue   # a record in no bin is unassigned, not a one-contig bin of its own (audit AU-004)
             overlaps[(membership.get(query, query), target)] += max(0, end - start)
     # bin_matching: a binner with bins, matched one-to-one. contig_attribution: a classifier or reassembler (or a binner that wrote no bins): each record is attributed to the truth sequence
     # (plasmid or chromosome) it aligns to most, many records may share one plasmid, and a record that is mostly chromosome is wrong for a plasmid gene.
-    mode = "bin_matching" if task in ONE_TO_ONE_TASKS and membership else "contig_attribution"
+    mode = "bin_matching" if binner else "contig_attribution"
     if mode == "bin_matching":
         matched = attribute_units(overlaps, plasmids, task)
     else:
