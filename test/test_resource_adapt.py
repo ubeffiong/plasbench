@@ -93,6 +93,17 @@ check("Java heap is not mistaken for a Python MemoryError (id java_heap)", v["id
 v = ra.decide("plassembler", "s1", 1, "java.lang.OutOfMemoryError: Java heap space", ctx(available_gb=16))
 check("Java heap: the memory budget rises; threads are not touched (the table says they do not scale)", v["action"] == "retry" and v["threads"] == "", v)
 
+# captured from a real run: SPAdes -m 2 refused an allocation while 7 GB were free, so the limit, not the computer, was too small
+MMAP = "  0:12:12.357  1682M / 1684M ERROR   General  (mmapped_writer.hpp : 95)   mmap(2) failed. Reason: Cannot allocate memory. Error code: 12"
+MIMALLOC = "mimalloc: error: unable to allocate OS memory (574619648 bytes, error code: 12 [Cannot allocate memory], address: (nil))"
+for text in (MMAP, MIMALLOC):
+    v = ra.decide("spades", "s1", 12, text, ctx(memory_gb=2, threads=2, available_gb=7.1))
+    check("SPAdes stopped at its own -m with memory free: the limit is raised, 2 -> 3 GB", v["action"] == "retry" and v["response"] == "raise_memory" and v["memory_gb"] == "3", v)
+v = ra.decide("spades", "s1", 12, MMAP, ctx(memory_gb=8, available_gb=4.2))
+check("the same text with a budget larger than the free memory: the budget is lowered first", v["response"] == "fit_memory" and v["memory_gb"] == "3", v)
+v = ra.decide("mob_recon", "s1", 1, "OSError: [Errno 12] Cannot allocate memory", ctx(memory_gb=2, threads=2, available_gb=7.1))
+check("another tool's Cannot allocate memory still raises no budget", v["response"] == "halve_threads", v)
+
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     state = str(tmp / "state" / "spades.s1.txt")
