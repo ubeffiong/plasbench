@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-40 implemented, 1 partly, 2 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+42 implemented, 1 partly, 2 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -34,6 +34,8 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Insertion sequences each tool keeps** | Which insertion sequences, and which resistance gene links, does each tool keep in one sequence? | Implemented | `plasbench analysis is-retention` | `benchmark.is_retention_summary.tsv` | `is-retention` | [docs/METHODS.md](../docs/METHODS.md) | `test_is_retention.py` |
 | **Mobile element context** | Do curated mobile elements and the genes beside insertion sequences stay together in what a tool returns? | Implemented | `plasbench analysis is-context` | `benchmark.is_context_summary.tsv` | `is-context` | [docs/METHODS.md](../docs/METHODS.md) | `test_is_context.py` |
 | **Insertion sequence screening of any plasmid set** | Which insertion sequences, families and neighbouring resistance genes do a set of plasmids carry, without any truth? | Implemented | `plasbench analysis is-screen` | - | - | [docs/METHODS.md](../docs/METHODS.md) | `test_is_detection.py` |
+| **Real insertion sequences checked by independent evidence** | Which annotated insertion sequences on real plasmids have a full-length match, inverted repeats and a target site duplication, so detection can be checked on real sequence? | Implemented | `plasbench analysis curate-is-real` | - | - | [docs/INSERTION_SEQUENCE_PLAN.md](../docs/INSERTION_SEQUENCE_PLAN.md) | `test_curate_is_real.py` |
+| **MobileElementFinder transposons as mobile element truth** | Can composite and unit transposons called by a named database be scored for what tools keep, without hand curation? | Implemented | `plasbench analysis import-mefinder` | - | - | [docs/INSERTION_SEQUENCE_PLAN.md](../docs/INSERTION_SEQUENCE_PLAN.md) | `test_import_mefinder.py` |
 | **Mobile element context of the references** | Which insertion sequences pair around resistance genes, sit beside them, and are shared with the chromosome, by replicon and MOB type? | Implemented | `plasbench analysis mobile-context` | - | - | [docs/INSERTION_SEQUENCE_PLAN.md](../docs/INSERTION_SEQUENCE_PLAN.md) | `test_mobile_context.py` |
 | **Insertion sequence detection benchmark** | How well do IS callers find known elements inserted at known positions? | Implemented | `plasbench analysis is-detection` | - | - | [docs/METHODS.md](../docs/METHODS.md) | `test_is_detection.py` |
 | **Recovery by replicon, mobility, size and AMR carriage** | Does a tool recover large plasmids, small plasmids, resistance plasmids or a given replicon type differently? | Implemented | `plasbench analysis stratify-recovery` | `benchmark.stratified.tsv` | `stratified` | [docs/METHODS.md](../docs/METHODS.md) | `test_stratify_recovery.py` |

@@ -5135,6 +5135,24 @@ function renderCmdNav() {
 }
 $("#cmdq").oninput = renderCmdNav;
 $("#cmdnav").onclick = e => { const b = e.target.closest("[data-cmd]"); if (b) openCommand(b.dataset.cmd); };
+/* What each insertion sequence analysis needs and writes, shown under the `analysis` form once one is chosen (docs/INSERTION_SEQUENCE_PLAN.md). The form itself takes the script's own
+   arguments in "analysis_args"; this says which. Every one describes or measures the references or simulated truth: none changes a score or rank. */
+const ANALYSIS_USAGE = {
+  "is-census": ["--samples cohorts/NAME.tsv --data-dir DIR --out-prefix OUT/census [--acknowledge-foreknowledge]", "DIR holds one annotated folder per isolate (scripts/is_census_annotate.sh makes them). Writes OUT/census.plasmids.tsv, .isolates.tsv, .groups.tsv, .handcheck.tsv and .summary.json; the decision is go, incomplete or no_go. Isolates in the registered study need --acknowledge-foreknowledge, declared in the protocol."],
+  "is-screen": ["plasmids/*.fasta --out-dir OUT [--isfinder-fasta IS.fna] [--no-amr]", "Any plasmid FASTA files; no truth needed. Reports IS copies, families, diversity, resistance genes beside IS and sharing. Fragmented input is flagged."],
+  "is-db": ["--version \"ISFinder 2026-12\" --out OUT/is_db IS.fna [my_elements.fna]", "Records the version and SHA-256 of an insertion sequence FASTA you downloaded yourself. No sequence ships with PlasBench."],
+  "is-detection": ["build --backbones B.fna --elements E.fna --backbones-unchecked --out sim   (then: run, assemble, run-mefinder, score)", "Simulated truth: known elements inserted into backbones. A separate track with its own report; simulated insertions are easier than nature."],
+  "is-retention": ["--results-dir results --data-dir data --samples sheet.tsv --scores results/scores.tsv --out-prefix results/benchmark", "What each tool keeps of the IS on the reference plasmids and of resistance gene linkage. Descriptive; no ranking."],
+  "is-context": ["--results-dir results --data-dir data --samples sheet.tsv --scores results/scores.tsv --out-prefix results/benchmark", "Curated mobile elements (data/<sample>/truth_mobile_elements.tsv), genes beside each IS and plasmid-chromosome sharing, per tool."],
+  "curate-is-real": ["--data-dir DIR --reference-elements IS.fna --out-dir curated_set [--curator NAME]", "Needs blastn and an element FASTA you downloaded. Keeps loci with a full-length match, terminal inverted repeats and a target site duplication; writes sequences.fna and truth.tsv for is-detection score. Candidates come from the callers, so recall on the set is a ceiling."],
+  "import-mefinder": ["--csv mef.csv --out data/SAMPLE/truth_mobile_elements.tsv [--only-predicted]", "Composite and unit transposons from MobileElementFinder (your own install) as the element table is-context reads. They are a caller's predictions, not curated truth; refuses to overwrite an existing table."],
+  "mobile-context": ["--data DIR --out-prefix OUT/context [--max-span 20000]", "Candidate composite transposons from IS pairs (not confirmed), genes beside each IS, replicon and MOB cross-table and sharing with the chromosome. Scores no tool."]
+};
+function analysisHint() {
+  const el = $("#cmdhint"); if (!el) return;
+  const u = S.cmd.name === "analysis" ? ANALYSIS_USAGE[S.cmd.values.name] : null;
+  el.innerHTML = u ? `<div class="note"><div><b>${esc(S.cmd.values.name)}</b>: put <code>${esc(u[0])}</code> in "analysis_args".<br><span class="small">${esc(u[1])}</span></div></div>` : "";
+}
 function openCommand(name) {
   const c = command(name); if (!c) return;
   if (S.cmd.name !== name) { S.cmd = {name, sub: c.subcommands.length ? c.subcommands[0].name : null, values: {}}; }
@@ -5145,11 +5163,12 @@ function openCommand(name) {
       <button class="btn ghost sm" id="cmdhelp">${icon("info")}Full help</button></div>
     <div class="bd"><p style="margin-top:0">${esc(c.help)}</p>${c.description && c.description !== c.help ? `<p class="mut small">${esc(c.description)}</p>` : ""}
     ${c.subcommands.length ? `<div class="field" style="border:0"><label>Action</label><div class="ctl"><select id="cmdsub">${c.subcommands.map(s => `<option value="${s.name}" ${s.name === S.cmd.sub ? "selected" : ""}>${esc(s.name)} — ${esc(s.help)}</option>`).join("")}</select></div></div>` : ""}</div>
+    <div id="cmdhint" style="padding:0 18px"></div>
     <div id="cmdform">${target.args.length ? groupedFields(target.args, S.cmd.values, "c", target.args.length < 12) : `<div class="bd mut">This command takes no options.</div>`}</div>
     <div class="ft" style="justify-content:space-between;align-items:center"><div class="cmdline grow"><span class="p">$</span><code id="cmdprev"></code></div>
       <button class="btn sec" id="cmdcopy">${icon("copy")}Copy</button><button class="btn" id="cmdrun">${icon("play")}Run</button></div>
     <div id="cmderr" style="padding:0 18px 14px"></div></div>`;
-  const update = async () => { const argv = cmdArgv(); $("#cmdprev").textContent = cmdText(argv);
+  const update = async () => { analysisHint(); const argv = cmdArgv(); $("#cmdprev").textContent = cmdText(argv);
     let v; try { v = await api("validate", {argv}); } catch (e) { v = {ok: false, message: "Could not check this command line (" + e.message + "). Run is disabled until PlasBench answers."}; }
     $("#cmderr").innerHTML = v.ok ? "" : `<div class="note bad">${icon("x", "ico")}<div>${esc(v.message)}</div></div>`; $("#cmdrun").disabled = !v.ok; };
   bindForm($("#cmdform"), S.cmd.values, update);

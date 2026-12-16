@@ -7,6 +7,7 @@ plasmid backbones that no caller found an IS on.
 
   build    --backbones B.fna --elements E.fna --backbone-calls calls.tsv --out sim      sim/sequences.fna, sim/truth.tsv
   holdout  --elements E.fna --family IS6 --out reduced.fna                              a reference database without a family
+  holdout-isescan --family IS6 --out isescan_reduced                                    ISEScan's own models without a family
   run      --sim sim --out calls [--isfinder-fasta DB]                                  runs ISEScan and ISFinder BLAST
   run-mefinder --sim sim --out calls_mef                                                MobileElementFinder (GPL-3, your own install)
   assemble --sim sim --out sim_asm                                                      reads are simulated per sequence, assembled,
@@ -22,7 +23,8 @@ tandem (two copies in a row), contig_end (the sequence is cut in the middle of t
 left without an insertion measure false positives.
 
 Matching: a call matches a truth copy on the same sequence when their reciprocal overlap is at least 0.5 (also reported at 0.8);
-each call and each truth copy match once. Family-only holdout does not apply to ISEScan, whose profile models cannot be reduced.
+each call and each truth copy match once. `holdout-isescan` removes a family's profile HMMs and single-member clusters from a copy of ISEScan's model folder, so ISEScan can be hold-out tested too: run `run --isescan-models` on the sequences
+that carry the held-out family.
 
 LIMIT, repeated in every report: simulated insertions are easier than nature. Standard library only.
 """
@@ -159,6 +161,65 @@ def holdout(elements, families, out_path):
         for name, family, sequence in kept:
             handle.write(">%s family=%s\n%s\n" % (name, family, sequence))
     return len(kept), len(held)
+
+
+def _family_of(name):
+    """ISEScan's cluster names are FAMILY_NUMBER (IS6_292, IS200_IS605_14, new_82); a single-member cluster header is FAMILY|..."""
+    name = name.split("|")[0].strip()
+    if name.endswith(".faa"):
+        name = name[:-4]
+    head, _, tail = name.rpartition("_")
+    return head if tail.isdigit() and head else name
+
+
+def reduce_isescan(families, out_dir, source=None):
+    """A copy of ISEScan's model folder without some families, for a real hold-out of ISEScan: `<out>/isescan.py` (a link to the installed
+    script) beside `<out>/pHMMs/` holding clusters.faa.hmm (profile HMMs) and clusters.single.faa (single-member clusters) without any model whose
+    cluster belongs to one of `families`. ISEScan reads its models from the folder of the script it was started as, so putting <out> first on PATH
+    makes it search with the reduced set. Returns (profiles kept, profiles removed, singles kept, singles removed)."""
+    script = Path(source) if source else Path(shutil.which("isescan.py") or "")
+    if not script.is_file():
+        raise SystemExit("ERROR: isescan.py not found (pass --isescan-script)")
+    models = script.resolve().parent / "pHMMs"
+    hmm_in, single_in = models / "clusters.faa.hmm", models / "clusters.single.faa"
+    if not hmm_in.is_file() or not single_in.is_file():
+        raise SystemExit("ERROR: ISEScan's model files are not in %s" % models)
+    out_dir = Path(out_dir)
+    (out_dir / "pHMMs").mkdir(parents=True, exist_ok=True)
+    link = out_dir / "isescan.py"
+    if link.exists() or link.is_symlink():
+        link.unlink()
+    os.symlink(script.resolve(), link)
+    families = {f.lower() for f in families}
+    kept = removed = 0
+    block, drop = [], False
+    with open(hmm_in, encoding="utf-8") as src, open(out_dir / "pHMMs" / "clusters.faa.hmm", "w", encoding="utf-8", newline="\n") as dst:
+        for line in src:
+            block.append(line)
+            if line.startswith("NAME"):
+                drop = _family_of(line.split(None, 1)[1]).lower() in families
+            if line.startswith("//"):
+                if drop:
+                    removed += 1
+                else:
+                    kept += 1
+                    dst.writelines(block)
+                block, drop = [], False
+    if block and any(l.strip() for l in block):
+        raise SystemExit("ERROR: %s ends inside a profile (no closing //)" % hmm_in)
+    single_kept = single_removed = 0
+    with open(single_in, encoding="utf-8") as src, open(out_dir / "pHMMs" / "clusters.single.faa", "w", encoding="utf-8", newline="\n") as dst:
+        write = False
+        for line in src:
+            if line.startswith(">"):
+                write = _family_of(line[1:]).lower() not in families
+                single_kept += write
+                single_removed += not write
+            if write:
+                dst.write(line)
+    if not removed and not single_removed:
+        raise SystemExit("ERROR: no ISEScan model belongs to %s" % ", ".join(sorted(families)))
+    return kept, removed, single_kept, single_removed
 
 
 def match(truth, calls, min_overlap):
@@ -385,7 +446,7 @@ def assemble(sim, out_dir, depth=60, threads=2, memory=4, seed=1):
     return write_lifted(sim, contigs, hits, out_dir)
 
 
-def run_callers(sim, out_dir, isfinder, threads):
+def run_callers(sim, out_dir, isfinder, threads, isescan_models=""):
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, ANNOTATE_WITH_ISESCAN="1", ANNOTATE_WITH_AMRFINDER="0", ANNOTATE_WITH_MOB_TYPER="0",
@@ -395,6 +456,10 @@ def run_callers(sim, out_dir, isfinder, threads):
                "--threads", str(threads), "--workdir", str(out_dir / "annotation_work")]
     if isfinder:
         command += ["--isfinder-fasta", str(Path(isfinder).resolve())]
+    if isescan_models:
+        if not (Path(isescan_models) / "isescan.py").exists():
+            raise SystemExit("ERROR: %s has no isescan.py (make it with: holdout-isescan)" % isescan_models)
+        env["PATH"] = str(Path(isescan_models).resolve()) + os.pathsep + env.get("PATH", "")      # ISEScan then reads the reduced models
     subprocess.run(command, check=True, env=env, cwd=str(out_dir))      # ISEScan writes a working file into the current folder
 
 
@@ -465,6 +530,11 @@ def main(argv=None):
     r.add_argument("--out", required=True)
     r.add_argument("--isfinder-fasta", default=os.environ.get("ISFINDER_FASTA", ""))
     r.add_argument("--threads", type=int, default=2)
+    r.add_argument("--isescan-models", default="", help="a folder made by holdout-isescan: ISEScan then searches without the held-out families")
+    ho = sub.add_parser("holdout-isescan", help="make a copy of ISEScan's models without some families (a real hold-out of ISEScan)")
+    ho.add_argument("--family", action="append", required=True)
+    ho.add_argument("--out", required=True)
+    ho.add_argument("--isescan-script", default="")
     m = sub.add_parser("run-mefinder", help="run MobileElementFinder (a separate install) on the simulated sequences")
     m.add_argument("--sim", required=True)
     m.add_argument("--out", required=True)
@@ -497,7 +567,7 @@ def main(argv=None):
         print("Built %d sequence(s) with %d truth copies in %s (%d backbone(s) excluded for carrying an IS)" % (count, copies, args.out, len(excluded)))
     elif args.command == "holdout":
         kept, held = holdout(args.elements, set(args.family), args.out)
-        print("Database without %s: %d element(s) kept, %d held out. ISEScan's models cannot be reduced, so this tests ISFinder BLAST only."
+        print("Database without %s: %d element(s) kept, %d held out. This reduced FASTA is for ISFinder BLAST; for ISEScan use holdout-isescan."
               % (", ".join(args.family), kept, held))
     elif args.command in ("assemble", "lift"):
         if args.command == "assemble":
@@ -509,8 +579,12 @@ def main(argv=None):
               "%(copies_collapsed)d collapsed" % summary)
     elif args.command == "run-mefinder":
         print("MobileElementFinder: %d insertion sequence call(s) in %s/features.tsv" % (run_mefinder(args.sim, args.out, args.threads), args.out))
+    elif args.command == "holdout-isescan":
+        kept, removed, single_kept, single_removed = reduce_isescan(args.family, args.out, args.isescan_script or None)
+        print("ISEScan models without %s: %d profiles kept, %d removed; %d single-member clusters kept, %d removed. Run with: run --isescan-models %s"
+              % (", ".join(args.family), kept, removed, single_kept, single_removed, args.out))
     elif args.command == "run":
-        run_callers(args.sim, args.out, args.isfinder_fasta, args.threads)
+        run_callers(args.sim, args.out, args.isfinder_fasta, args.threads, args.isescan_models)
     else:
         rows = write_report(args.sim, args.calls, args.out, args.run_time)
         print("Scored %d row(s) into %s.metrics.tsv and %s.md. %s" % (len(rows), args.out, args.out, LIMIT))
