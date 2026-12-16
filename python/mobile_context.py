@@ -30,6 +30,8 @@ import is_loci  # noqa: E402
 from stratify_recovery import AMR_CALLERS, NEAR_IS_BP, read_feature_rows  # noqa: E402
 
 IS = "insertion_sequence"
+MIN_CARGO_BP = 200        # two IS closer than this leave no room for cargo: one element split in two calls, not a composite
+NOT_A_NAME = {"new", "ISNCY", "unknown", ""}      # ISEScan labels that name no family: two of them are not "the same element"
 MAX_SPAN_BP = 20000       # a composite transposon is two IS around cargo; 20 kb is generous and is a setting, not a finding
 
 COMPOSITE_FIELDS = ("sample", "sequence_id", "left_start", "left_end", "right_start", "right_end", "element", "basis", "span_bp",
@@ -48,17 +50,19 @@ def _basis(locus):
     return "element" if "isfinder" in locus.get("source", "") else "family"
 
 
-def composites(sample, sequence, loci, genes, max_span=MAX_SPAN_BP):
+def composites(sample, sequence, loci, genes, max_span=MAX_SPAN_BP, min_cargo=MIN_CARGO_BP):
     """Candidate composite transposons on one sequence: consecutive loci of the same name that are not nested, within max_span."""
     out = []
     mine = sorted((f for f in loci if f["sequence_id"] == sequence), key=lambda f: (f["start"], f["end"]))
     by_name = {}
     for locus in mine:
+        if _name(locus) in NOT_A_NAME:
+            continue
         by_name.setdefault((_name(locus), _basis(locus)), []).append(locus)
     for (name, basis), group in sorted(by_name.items()):
         for left, right in zip(group, group[1:]):
-            if right["start"] < left["end"]:
-                continue                                    # overlapping loci are nested or duplicated calls, not two flanks
+            if right["start"] - left["end"] < min_cargo:
+                continue                                    # overlapping or touching loci are nested, duplicated or split calls, not two flanks
             span = right["end"] - left["start"]
             if span > max_span:
                 continue
@@ -67,7 +71,8 @@ def composites(sample, sequence, loci, genes, max_span=MAX_SPAN_BP):
             out.append({"sample": sample, "sequence_id": sequence, "left_start": left["start"], "left_end": left["end"],
                         "right_start": right["start"], "right_end": right["end"], "element": name, "basis": basis, "span_bp": span,
                         "amr_genes_between": len(between), "amr_genes": ";".join(sorted({g["label"] for g in between})),
-                        "status": "candidate" + ("; another IS lies between" if inside_other else "")})
+                        "status": "candidate" + ("; family only, ISFinder did not name the element" if basis == "family" else "")
+                                  + ("; another IS lies between" if inside_other else "")})
     return out
 
 

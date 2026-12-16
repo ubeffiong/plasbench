@@ -55,6 +55,12 @@ with tempfile.TemporaryDirectory() as tmp:
     loci = [dict(r, start=int(r["start"]), end=int(r["end"])) for r in feats if r["feature_type"] == IS and r["sequence_id"] == "p1"]
     check("a pair over the span limit is not a candidate", mc.composites("s", "p1", loci, [], 100) == [] and len(mc.composites("s", "p1", loci, [], 20000)) == 2)
     check("overlapping calls are not paired", not [c for c in comp if c["sequence_id"] == "p2"], comp)
+    near_pair = [dict(l, start=l["start"] + 0) for l in loci[:1]] + [dict(loci[0], start=loci[0]["end"] + 13, end=loci[0]["end"] + 900)]
+    check("two calls 13 bp apart (one element split) are not a composite", mc.composites("s", "p1", near_pair, []) == [])
+    generic = [dict(l, source="isescan", label="new", family="new") for l in loci]
+    check("two calls with a generic ISEScan label are not 'the same element'", mc.composites("s", "p1", generic, []) == [])
+    weak = [dict(l, source="isescan", label="IS6", family="IS6") for l in loci]
+    check("a family-only pair says ISFinder did not name the element", all("family only" in c["status"] for c in mc.composites("s", "p1", weak, [])) and mc.composites("s", "p1", weak, []))
     check("a candidate is labelled a candidate, never confirmed", all(c["status"].startswith("candidate") for c in comp))
     check("genes near an IS are listed, far ones are not", sorted(n["gene"] for n in near) == ["blaTEM-1"], near)
     sul = [n for n in near if n["gene"] == "sul1"]
