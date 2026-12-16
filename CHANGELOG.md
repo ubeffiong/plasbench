@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- simulated short reads were far below the requested depth
+
+- InSilicoSeq 2.0.1 sizes its work chunks from `--n_reads` (default 1,000,000) even with a coverage file, and keeps only as many chunks as there are CPUs, so every read pair past about 500,000 was silently dropped: a 5 Mb genome asked for 60x got about 29x and its plasmids almost nothing. This affected `truth_source=simulated` rows and the stress simulator. `simulate_reads.py` now allows more reads than the depths need, uses one worker, and fails when the reads written fall short of the depths asked. **Simulated reads made before this fix should be regenerated.** Found on the first real end-to-end stress run.
+- Stress isolates: how to run them (`--local-inputs`) is now in `docs/COHORTS.md`.
+
 ### Fixed -- found by running the new tables on the real cohort 1 outputs
 
 - The report section "Which tool, for what" read `benchmark.stratified.tsv` (the organism-level decision table) for the plasmid strata; the strata are in `benchmark.recovery_by_replicon.tsv`. The constructed test had used the wrong name too, so a test now ties every input name to what stage 6 writes.
