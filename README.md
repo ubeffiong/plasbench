@@ -327,6 +327,36 @@ page with every fold open and every note printed in full). Besides the leaderboa
 - **An Artifact explorer** listing every file the run produced, each with a description of what it is, which step wrote it and where the report shows it.
 - Grouped, collapsible navigation, per-plasmid detail, an assembly-quality section and links to `leaderboard.md` and `scoring_spec.md`.
 
+## Insertion sequences and mobile elements
+
+Short reads break at repeats, so PlasBench can also ask what happens to the insertion sequences (IS) of each reference plasmid and to the genes beside
+them. All of it is exploratory: **it changes no score, rank or recommendation.** IS calling on the references is off until you switch it on (`ANNOTATE_WITH_ISESCAN=1`, or `RUN_PROFILE=thorough`; see
+[Settings](docs/SETTINGS.md)); without calls, these tables are not written and the report sections say "Not run".
+
+A benchmark run (stage 6) writes the recovery and context tables itself and shows them in the report. You can also run each analysis by hand:
+
+| Question | Command (`plasbench analysis ...`) |
+|---|---|
+| Which IS, and which resistance genes beside them, does any set of plasmid FASTA files carry? (no truth needed) | `is-screen FASTA... --out-dir screen` |
+| Which database version did I search with? | `is-db --version NAME --out is_db ELEMENTS.fna` |
+| Do my cohorts hold enough IS-bearing plasmids from independent studies? | `is-census --samples SHEET --data-dir data --out-prefix OUT` |
+| What context do IS have on the references (candidate composite transposons, neighbouring genes, sharing with the chromosome)? | `mobile-context --data data --out-prefix OUT` |
+| Which IS, and which gene to IS links, does each tool keep? | `is-retention --results-dir results --data-dir data --scores results/scores.tsv --out-prefix results/benchmark` |
+| Which curated elements and neighbouring genes does each tool keep together? | `is-context` (same arguments as `is-retention`) |
+| How well do IS callers find elements? (a separate benchmark) | `is-detection build`, `run`, `score` and others |
+| A small real-sequence set to check detection against | `curate-is-real --data-dir data --reference-elements ELEMENTS.fna --out-dir OUT` |
+| Transposon calls from MobileElementFinder as element truth | `import-mefinder --csv CALLS.csv --out data/SAMPLE/truth_mobile_elements.tsv` |
+
+Every option is in the [command reference](docs/COMMANDS.md), and how each value is computed is in [Methods](docs/METHODS.md).
+
+Read these limits with any result:
+
+- The reference annotation comes from callers, which can be wrong or incomplete. Name the callers and versions beside a result.
+- Transposons, integrons and conjugative elements are reported per tool only where someone listed them in `data/<sample>/truth_mobile_elements.tsv`.
+  Rows from `import-mefinder` are a caller's predictions, not curated truth.
+- The per-tool tables have been tested on constructed cases and the demo; their outcomes have not been checked by hand against real caller output.
+- ISFinder is not shipped. Download it yourself under its terms. MobileElementFinder (GPL-3) is also yours to install.
+
 ## Scientific guide for domain experts
 
 > **Start here if you need to decide whether to trust, use, or independently check PlasBench.**

@@ -23,6 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import is_census as census  # noqa: E402
+from plasbench_common import tsv_data_lines  # noqa: E402
 
 TYPES = {"composite transposon": "composite_transposon", "unit transposon": "unit_transposon"}
 DROPPED = {"insertion sequence", "mite"}
@@ -31,15 +32,10 @@ FIELDS = ("sequence_id", "start", "end", "element_type", "name", "parent", "sour
 
 def convert(path, only_predicted=False):
     """(rows, counts of dropped types, version)."""
-    version, lines = "", []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if line.startswith("#"):
-            if line.lower().startswith("#mge_finder version"):
-                version = line.split(":", 1)[1].strip()
-        elif line.strip():
-            lines.append(line)
+    text = Path(path).read_text(encoding="utf-8").splitlines()
+    version = next((line.split(":", 1)[1].strip() for line in text if line.lower().startswith("#mge_finder version")), "")
     rows, dropped = [], Counter()
-    for r in csv.DictReader(lines):
+    for r in csv.DictReader(tsv_data_lines(text)):
         kind = (r.get("type") or "").strip().lower()
         if kind not in TYPES:
             dropped[kind or "(no type)"] += 1
