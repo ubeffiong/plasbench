@@ -153,6 +153,12 @@ pass "without tool_status.tsv stage 5 still scores every complete prediction"
     [[ "$b" != "$c" ]] || { echo "FAIL: mob_recon's current prediction is not in the gplas2_mob fingerprint" >&2; exit 1; }
     export GPLAS2_MIN_CONTIG_LENGTH=5; d="$(fp)"
     [[ "$c" != "$d" ]] || { echo "FAIL: GPLAS2_MIN_CONTIG_LENGTH is not in the gplas2_mob fingerprint" >&2; exit 1; }
+    PROJECT_ROOT="$TMP/proj"; mkdir -p "$PROJECT_ROOT/adapters" "$PROJECT_ROOT/python" "$PROJECT_ROOT/config" "$PROJECT_ROOT/plasbench"
+    printf 'python3 "$HERE/../python/convert_x.py"\n' > "$PROJECT_ROOT/adapters/adapt_newtool.sh"; echo 'v=1' > "$PROJECT_ROOT/python/convert_x.py"
+    TOOL=newtool; a="$(fp)"; old="$(tool_fingerprint | grep -v '^helpers=')"; echo 'v=2' > "$PROJECT_ROOT/python/convert_x.py"; b="$(fp)"
+    [[ "$a" != "$b" ]] || { echo "FAIL: a changed helper script of the adapter is not in the fingerprint" >&2; exit 1; }
+    eval "$(sed -n '/^same_result()/,/^}/p' "$ROOT/scripts/04_run_tools.sh")"
+    same_result "$old" "$(tool_fingerprint)" || { echo "FAIL: a marker from before helpers were recorded must still be reused" >&2; exit 1; }
 ) || fail "fingerprint coverage"
 pass "the reuse fingerprint covers baseline settings, the reference set, and mob_recon's current output for gplas2_mob"
 

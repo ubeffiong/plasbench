@@ -274,6 +274,8 @@ same_result() {
     local stored="$1" fresh="$2"
     PB_REUSE_NOTE=""
     grep -q '^command=' <<< "$stored" || fresh="$(grep -v '^command=' <<< "$fresh" || true)"
+    # a marker written before helper scripts were recorded cannot be checked against them
+    grep -q '^helpers=' <<< "$stored" || fresh="$(grep -v '^helpers=' <<< "$fresh" || true)"
     [[ "$stored" == "$fresh" ]] && return 0
     [[ "${REUSE_ACROSS_VERSIONS:-1}" == "1" ]] || return 1
     grep -q '^command=.' <<< "$stored" || return 1
@@ -337,6 +339,15 @@ tool_fingerprint() {
     printf 'tool=%s\n' "$TOOL"
     printf 'plasbench=%s\n' "$(sed -n 's/^__version__ *= *["'"'"']\([^"'"'"']*\).*/\1/p' "$PROJECT_ROOT/plasbench/__init__.py" 2>/dev/null)"
     printf 'adapter=%s\n' "$(file_digest "$adapter")"
+    # Python scripts that shape the prediction: those the adapter or the tool's run function names (and the user-tool converter). A changed
+    # converter must run the tool again. Bookkeeping scripts, which never touch a prediction, are left out.
+    local helper helpers=""
+    for helper in $( { cat "$adapter" 2>/dev/null; declare -f "run_${TOOL}" 2>/dev/null; [[ -n "${USER_TOOL_SIGNATURE:-}" ]] && printf 'user_tool_adapter.py user_tool_detect.py'; } \
+                     | grep -oE '[a-z_0-9]+\.py' | grep -vxE 'work_dir\.py|cleanup_state\.py|check_prediction_fasta\.py|record_host\.py|bundled_database\.py|freeze_prereg\.py|user_tools\.py' \
+                     | LC_ALL=C sort -u || true); do
+        [[ -f "$PROJECT_ROOT/python/$helper" ]] && helpers+="$helper:$(file_digest "$PROJECT_ROOT/python/$helper");"
+    done
+    [[ -z "$helpers" ]] || printf 'helpers=%s\n' "$helpers"
     printf 'executable=%s %s\n' "${exe:-none}" "$(executable_identity "$exe")"
     printf 'database=%s\n' "$(awk -F'\t' -v t="$TOOL" '$1 == t {print $2 "|" $3 "|" $4}' \
         "$PROJECT_ROOT/config/tool_database_releases.tsv" 2>/dev/null)"
