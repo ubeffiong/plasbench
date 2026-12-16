@@ -3521,7 +3521,8 @@ recommendation) stands. The existing recommender outputs are unchanged; the tabl
 plasbench select-unknown --sample-id new_isolate_01 \
                          --organism "Klebsiella pneumoniae" \
                          --gram-group Gram-negative \
-                         --recommendations results/benchmark.recommendations.tsv
+                         --recommendations results/benchmark.recommendations.tsv \
+                         --results-dir results
 
 # Reconstruct with that one method -- not every benchmarked tool
 plasbench reconstruct --sample new_isolate_01 --sra SRR12345678 \

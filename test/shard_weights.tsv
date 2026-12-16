@@ -653,3 +653,4 @@ test_reconstruct_runtime.py	3
 test_audit_p2_fixes.py	3
 test_cli_missing_inputs.py	3
 test_report_run_folders_and_links.py	3
+test_docs_commands_parse.py	3

@@ -950,6 +950,7 @@ def build_parser():
     cohort_parser.add_argument("--online", action="store_true", help="Verify NCBI assembly/SRA linkage and library metadata.")
     cohort_parser.add_argument("--email", help="Contact email sent to NCBI E-utilities.")
     cohort_parser.add_argument("--api-key", help="NCBI API key; defaults to NCBI_API_KEY when omitted.")
+    cohort_parser.add_argument("--workers", type=int, help="Parallel NCBI verifications with --online (default 1; 4 is safe with an API key).")
     cohort_parser.add_argument("--write-lock", type=Path, help="Write NCBI verification evidence as JSON; requires --online.")
     cohort_parser.add_argument("--verify-lock", type=Path, help="Require a verification lock that matches the cohort TSV.")
     cohort_parser.add_argument("--ledger", type=Path, help="cohorts/accepted_accessions.tsv (build-ledger); "
@@ -1197,6 +1198,7 @@ def build_parser():
     import_parser.add_argument("--country", action="append", default=[])
     import_parser.add_argument("--region", action="append", default=[])
     import_parser.add_argument("--allow-short-read-first", action="store_true")
+    import_parser.add_argument("--all-members", action="store_true", help="Keep every passing isolate: no one-per-cluster rule and no per-species cap.")
     import_parser.add_argument("--max-clusters-per-species", type=int, default=0)
     import_parser.add_argument("--min-clusters", type=int, default=20)
     import_parser.add_argument("--seed", type=int, default=20260916)
@@ -1226,6 +1228,8 @@ def build_parser():
     resolve_parser.add_argument("--target-per-species", type=int, default=20)
     resolve_parser.add_argument("--min-recent", type=int, default=10)
     resolve_parser.add_argument("--cache", type=Path, help="JSON cache of earlier per-candidate results.")
+    resolve_parser.add_argument("--allow-shared-bioproject", action="store_true", help="Allow several selected isolates from one BioProject (the analysis then has to resample studies).")
+    resolve_parser.add_argument("--workers", type=int, help="Parallel NCBI lookups (default 4).")
     conda_parser = sub.add_parser(
         "install-conda",
         help="Check for conda/mamba/micromamba; offer to install Miniforge if none is found.",
@@ -1940,6 +1944,8 @@ def main(argv=None):
             command.extend(["--verify-lock", str(args.verify_lock)])
         if args.ledger:
             command.extend(["--ledger", str(args.ledger)])
+        if args.workers:
+            command.extend(["--workers", str(args.workers)])
         code = run(command, root)
     elif args.command == "panels":
         command = [sys.executable, "python/benchmark_panels.py", args.panels_action]
@@ -2082,6 +2088,8 @@ def main(argv=None):
                 command.extend([flag, value])
         if args.allow_short_read_first:
             command.append("--allow-short-read-first")
+        if args.all_members:
+            command.append("--all-members")
         if args.arm:
             command.extend(["--arm", args.arm])
         code = run(command, root)
@@ -2112,6 +2120,10 @@ def main(argv=None):
             command.extend(["--candidates", str(path)])
         if args.cache:
             command.extend(["--cache", str(args.cache)])
+        if args.allow_shared_bioproject:
+            command.append("--allow-shared-bioproject")
+        if args.workers:
+            command.extend(["--workers", str(args.workers)])
         code = run(command, root)
     elif args.command == "install-conda":
         command = [bash_command(), "env/bootstrap_conda.sh"]
