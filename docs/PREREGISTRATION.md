@@ -76,7 +76,7 @@ Each row says what the decision means, the value that was decided, and whether y
 | **Smallest accepted sequence match** (`min_alignment_identity`) | When a prediction is compared with the reference, an alignment below this identity is ignored. | `0.90` | yes, in the window or with `plasbench analysis prereg set` |
 | **Shortest accepted alignment** (`min_alignment_length`) | Alignments shorter than this many bases are ignored when predictions are compared with the reference. | `200` | yes, in the window or with `plasbench analysis prereg set` |
 | **Smallest accepted alignment confidence** (`min_alignment_mapq`) | Alignments the aligner is not confident about (below this quality) are ignored. | `20` | yes, in the window or with `plasbench analysis prereg set` |
-| **Smallest share of a contig that must align** (`min_alignment_query_coverage`) | A predicted contig must align over at least this share of its length for the alignment to count. | `0.20` | yes, in the window or with `plasbench analysis prereg set` |
+| **Smallest share of a contig that must align** (`min_alignment_query_coverage`) | A predicted contig must align over at least this share of its length to one reference sequence, counting all its alignments to that sequence together, for them to count. | `0.20` | yes, in the window or with `plasbench analysis prereg set` |
 
 ### Reference checks
 

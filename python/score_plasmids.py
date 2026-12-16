@@ -629,7 +629,7 @@ def main():
     ap.add_argument("--min-alignment-mapq", type=int, default=0,
                     help="Minimum PAF mapping quality retained for scoring (default: 0).")
     ap.add_argument("--min-alignment-query-coverage", type=float, default=0.0,
-                    help="Minimum fraction of a predicted record covered by an individual PAF alignment (default: 0).")
+                    help="Minimum fraction of a predicted record that its alignments to one reference sequence cover together (default: 0).")
     ap.add_argument("--min-contig-length", type=int, default=0,
                     help="Ignore predicted records shorter than this many bp (treated as not predicted; "
                          "default 0 = off). Used by the rank-sensitivity min-contig axis.")

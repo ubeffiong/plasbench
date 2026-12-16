@@ -20,8 +20,8 @@ unticked item. Do not treat an unticked item as done.
   - [x] Command line
   - [x] Report and window
   - [x] Adapters, imports, validation, repair, security
-- [x] Phase 3: P0 and P1 fixes (all but PB-002 and PB-007, which are the owner's scoring decisions)
-- [ ] Checkpoint with the owner: the P0/P1 summary and the decisions are in [AUDIT_REPORT.md](AUDIT_REPORT.md) sections A and D; waiting for the owner's answers.
-  The planned stop before P2 was waived ("continue till completion").
-- [x] Phase 4: P2 and P3 (PB-049 is the owner's decision)
+- [x] Phase 3: P0 and P1 fixes (PB-002 and PB-007 after the owner's decisions)
+- [x] Checkpoint with the owner: the owner approved the suggested rules for PB-002, PB-007 and PB-049; they are implemented (scoring version 3.0).
+  The planned stop before P2 had been waived ("continue till completion").
+- [x] Phase 4: P2 and P3 (PB-049 after the owner's decision)
 - [ ] Phase 5: final verification and report: waiting on the full suite and the Python 3.9 run on the final commit

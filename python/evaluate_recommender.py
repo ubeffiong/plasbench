@@ -540,7 +540,8 @@ def main():
     ap.add_argument("--min-expected-score", type=float,
                     default=float(os.environ.get("RECOMMENDATION_MIN_EXPECTED_SCORE", 0.40)))
     ap.add_argument("--clonal-groups", help="benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts")
-    ap.add_argument("--capabilities", default=str(Path(__file__).resolve().parent.parent / "config" / "tool_capabilities.tsv"))
+    ap.add_argument("--capabilities", default=str(Path(__file__).resolve().parent.parent / "config" / "tool_capabilities.tsv"),
+                    help="evaluation_task says which task each tool belongs to")
     ap.add_argument("--task", choices=("binning_reconstruction", "sequence_reassembly", "classification", "all"), default="binning_reconstruction",
                     help="the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py)")
     ap.add_argument("--no-sensitivity", action="store_true", help="skip the K / scaling / missingness / drop-one-feature sensitivity table (faster)")

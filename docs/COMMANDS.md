@@ -4343,8 +4343,8 @@ plasbench analysis leave-taxon-out --help
 | `--min-train-samples MIN_TRAIN_SAMPLES` |  |
 | `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
-| `--capabilities CAPABILITIES` |  |
-| `--task {binning_reconstruction,sequence_reassembly,classification,all}` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction) |
 | `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
 
 - **Script:** `python/leave_taxon_out.py`
@@ -4601,7 +4601,7 @@ plasbench analysis recommender-eval --help
 | `--oracle-gap-floor ORACLE_GAP_FLOOR` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
 | `--clonal-groups CLONAL_GROUPS` | benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts |
-| `--capabilities CAPABILITIES` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
 | `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py) |
 | `--no-sensitivity` | skip the K / scaling / missingness / drop-one-feature sensitivity table (faster) |
 
@@ -5752,8 +5752,8 @@ plasbench analysis leave-taxon-out binning_reconstruction --help
 | `--min-train-samples MIN_TRAIN_SAMPLES` |  |
 | `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
-| `--capabilities CAPABILITIES` |  |
-| `--task {binning_reconstruction,sequence_reassembly,classification,all}` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction) |
 | `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
 
 - **Script:** `python/leave_taxon_out.py binning_reconstruction`
@@ -5775,8 +5775,8 @@ plasbench analysis leave-taxon-out sequence_reassembly --help
 | `--min-train-samples MIN_TRAIN_SAMPLES` |  |
 | `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
-| `--capabilities CAPABILITIES` |  |
-| `--task {binning_reconstruction,sequence_reassembly,classification,all}` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction) |
 | `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
 
 - **Script:** `python/leave_taxon_out.py sequence_reassembly`
@@ -5798,8 +5798,8 @@ plasbench analysis leave-taxon-out classification --help
 | `--min-train-samples MIN_TRAIN_SAMPLES` |  |
 | `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
-| `--capabilities CAPABILITIES` |  |
-| `--task {binning_reconstruction,sequence_reassembly,classification,all}` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction) |
 | `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
 
 - **Script:** `python/leave_taxon_out.py classification`
@@ -5821,8 +5821,8 @@ plasbench analysis leave-taxon-out all --help
 | `--min-train-samples MIN_TRAIN_SAMPLES` |  |
 | `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
-| `--capabilities CAPABILITIES` |  |
-| `--task {binning_reconstruction,sequence_reassembly,classification,all}` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction) |
 | `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
 
 - **Script:** `python/leave_taxon_out.py all`
@@ -6076,7 +6076,7 @@ plasbench analysis recommender-eval binning_reconstruction --help
 | `--oracle-gap-floor ORACLE_GAP_FLOOR` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
 | `--clonal-groups CLONAL_GROUPS` | benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts |
-| `--capabilities CAPABILITIES` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
 | `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py) |
 | `--no-sensitivity` | skip the K / scaling / missingness / drop-one-feature sensitivity table (faster) |
 
@@ -6102,7 +6102,7 @@ plasbench analysis recommender-eval sequence_reassembly --help
 | `--oracle-gap-floor ORACLE_GAP_FLOOR` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
 | `--clonal-groups CLONAL_GROUPS` | benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts |
-| `--capabilities CAPABILITIES` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
 | `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py) |
 | `--no-sensitivity` | skip the K / scaling / missingness / drop-one-feature sensitivity table (faster) |
 
@@ -6128,7 +6128,7 @@ plasbench analysis recommender-eval classification --help
 | `--oracle-gap-floor ORACLE_GAP_FLOOR` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
 | `--clonal-groups CLONAL_GROUPS` | benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts |
-| `--capabilities CAPABILITIES` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
 | `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py) |
 | `--no-sensitivity` | skip the K / scaling / missingness / drop-one-feature sensitivity table (faster) |
 
@@ -6154,7 +6154,7 @@ plasbench analysis recommender-eval all --help
 | `--oracle-gap-floor ORACLE_GAP_FLOOR` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
 | `--clonal-groups CLONAL_GROUPS` | benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts |
-| `--capabilities CAPABILITIES` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
 | `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py) |
 | `--no-sensitivity` | skip the K / scaling / missingness / drop-one-feature sensitivity table (faster) |
 

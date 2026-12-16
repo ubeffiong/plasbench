@@ -6,8 +6,8 @@ handled outside tracked files (`SECURITY.md`).
 
 ## A. Executive summary
 
-68 findings were registered. 65 are fixed. The three open ones are scientific rules that only the owner should decide (PB-002, PB-007, PB-049);
-one fixed finding (PB-013) also leaves a choice for the owner.
+68 findings were registered and all are fixed. Three were scientific rules (PB-002, PB-007, PB-049) that the owner decided during the audit;
+they make this scoring version 3.0. One fixed finding (PB-013) still leaves a choice for the owner.
 
 The most serious defects were in what a user would read or reuse, not in the core base-level arithmetic:
 
@@ -42,7 +42,12 @@ files whose names a reader expected differently, and documented options the comm
 
 ## D. Remediation summary
 
-* **Numbers that can change on a re-run** are listed in [CHANGELOG.md](../../CHANGELOG.md) under Unreleased. No metric definition or ranking rule was changed.
+* **Numbers that can change on a re-run** are listed in [CHANGELOG.md](../../CHANGELOG.md) under Unreleased. No metric definition or ranking rule was changed except the three below.
+* **Scoring version 3.0, approved by the owner** ([SCORING_CHANGES.md](../../docs/SCORING_CHANGES.md)):
+  * PB-002: query coverage (0.20) is judged over all of a record's alignments to one reference sequence. With minimap2 on a constructed 10 kb plasmid rotated
+    1900 bp, the old code recovers 8100 bp and the new code 10000.
+  * PB-007: a failed run counts as 0 in recommendations (F1, recall, plasmid recall). Eligibility and coverage still count scored runs only.
+  * PB-049: recommendation validation is made per task; the recommender evaluation and leave-taxon-out use the recommended task's tools.
 * **Feature freeze** was lifted for repair, wiring and report gaps only (`docs/FEATURE_FREEZE.md`). Behaviour added: three cohort command options the documentation
   already used; a damaged prediction is rerun; a changed accession's old reference is set aside; `--log-dir` for the report.
 * **Auto-repair today:** `setup --fix`, `check --yes`, resume with input fingerprints, takeover of a dead batch or submission-intake lock and removal of its
@@ -56,13 +61,8 @@ files whose names a reader expected differently, and documented options the comm
 
 ### Decisions left to the owner
 
-1. **PB-002 (P0), settle before registration.** A perfect circular plasmid rotated against the reference loses recall (0.81 at a 1900 bp offset) and complete
-   reconstruction, because the 0.20 query-coverage filter applies to each alignment row, as `docs/METHODS.md` and the pre-registration state. Option: apply it to the
-   union of a record's alignments to one target. Related: a chromosomal tail under 20% of a chimeric record is never charged.
-2. **PB-007.** The primary recommendation averages F1 over successful runs only, so it can contradict the leaderboard, which scores failures as 0.
-3. **PB-049.** Recommendation validation averages F1 across tools of different tasks; filtering by task changes the release verdict rule.
-4. **PB-013 note.** A user tool that writes no output is "skipped"; a built-in that does so is "failed" (scored 0).
-5. **Older items from 17 November, still design choices:** headline binning and classification endpoints ignore unaligned bases and duplicates (MA-003, MA-004);
+1. **PB-013 note.** A user tool that writes no output is "skipped"; a built-in that does so is "failed" (scored 0).
+2. **Older items from 17 November, still design choices:** headline binning and classification endpoints ignore unaligned bases and duplicates (MA-003, MA-004);
    the CPRR threshold sweep ranks binners and reassemblers together (MA-027).
 
 ## E. Test report
@@ -72,7 +72,8 @@ files whose names a reader expected differently, and documented options the comm
 | Baseline, untouched `main` | 635 tests, 5 failures, all fixed on the branch (PB-055, PB-058 to PB-061); demo exit 0; pyflakes gated classes and mypy clean, shellcheck warnings in one test file |
 | Branch, every registered test | SUITE_FINAL |
 | Demo | scores and leaderboard identical to the baseline; rank stability and leave-one-out tables differ as intended (the demo's failed run now counts) |
-| Stage 6 on a copy of real cohort 1, `main` against the branch | 104 tables identical; only the timing table differs |
+| Stage 6 on a copy of real cohort 1, `main` against the branch | 102 tables identical. Differences: the recommendation validation gained its `task` column, the recommender evaluation counts 1 tool of the recommended task instead of 4 (still `not_assessed`: one study), and stage timing |
+| Old against new coverage rule on 95 saved real alignments (read-only) | 7 move, on two isolates of the cohort v4 study: 6 up (at most 0.0135 in F1), 1 down by 0.0004. 22 alignments without a prediction file were not compared |
 | pyflakes (the gated classes), mypy (CI list, Python 3.9), shellcheck `-S warning` | clean |
 | Python 3.9 | every file compiles; PYTHON39 |
 | `--help` of all 155 command paths | no failure |
@@ -91,8 +92,8 @@ installed tools, the add-on database installer (970 MB), and the GitHub workflow
 * Truth independence: the long-read circularity guard holds; a changed accession or truth scheme can no longer leave an older truth in use.
 * Track separation: descriptive tables and the "Which tool" section no longer pool tracks; simulated isolates stay out of headline, fallback rankings,
   recommendations and training when real isolates exist.
-* Recommendations are not yet safe to read as "the best tool" without their evidence columns (PB-007, PB-049).
-* The limits in item 5 above mean a padded or duplicated output can score high on the headline endpoints; the strict columns show it.
+* Not changed by PB-002: a chromosomal tail under 20% of a chimeric record is still not charged, because pieces on different sequences are not added up.
+* The limits in item 2 above mean a padded or duplicated output can score high on the headline endpoints; the strict columns show it.
 
 ## G. Report and window
 
@@ -109,12 +110,11 @@ catalogue, command dictionary and offline help index. Added: [RECONNAISSANCE.md]
 
 **Conditionally release-ready** as a maintenance release, if:
 
-1. the owner settles PB-002 before any registered run, and either settles PB-007 and PB-049 or states their limits where recommendations are shown;
+1. results to be compared are all scored with version 3.0, and any registration is made against it;
 2. the changelog's list of changed numbers accompanies the release, and published results are re-scored from stage 5 where it applies;
 3. CI passes once minutes are available (it was not used here);
 4. the real-tool records the release gate requires are produced by the workflow as usual.
 
 ## J. Git summary
 
-Branch `audit/comprehensive-2026-12`, local only. `git log main..` lists the commits. No AI attribution lines. Next steps: review the branch, decide the items in
-section D, then push and let CI run.
+Branch `audit/comprehensive-2026-12`, local only. `git log main..` lists the commits. No AI attribution lines. Next steps: review the branch, then push and let CI run.

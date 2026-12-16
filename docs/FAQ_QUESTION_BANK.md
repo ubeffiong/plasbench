@@ -127,7 +127,7 @@ placements. *Verified.*
 
 **Q16. What alignment coverage threshold declares similarity?**
 The scoring filters are minimum alignment length 200 bp, identity 0.90, MAPQ 20 and
-per-record query coverage 0.20. Plasmid "recovery" means ≥ 90% coverage
+per-record query coverage 0.20 (all of a record's alignments to one reference sequence together). Plasmid "recovery" means ≥ 90% coverage
 (`PLASMID_RECOVERY_THRESHOLD`). CPRR additionally needs ≥ 95% coverage, ≥ 95% bin share and
 ≥ 99% identity where valid. All are pre-specified in `config/config.sh` and recorded in the
 run manifest (*Fixed here*). Their effect on rankings is sensitivity-tested by rank
@@ -410,7 +410,7 @@ Not addressed. Q8 and the report's limits section state this. *Not applicable.*
 
 **Q72. What is the actionable output for a public-health authority?**
 A method recommendation (which tool to use, coverage-gated and validated
-leave-one-study-out) and a selected reconstruction per isolate. Neither is an outbreak
+leave-one-study-out, with failed runs counted as zero) and a selected reconstruction per isolate. Neither is an outbreak
 alert. *Documented.*
 
 **Q73. What conclusions does PlasBench warn against?**

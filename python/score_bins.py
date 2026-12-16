@@ -487,7 +487,7 @@ def main():
     parser.add_argument("--min-alignment-mapq", type=int, default=0,
                         help="Minimum PAF mapping quality retained for bin scoring (default: 0).")
     parser.add_argument("--min-alignment-query-coverage", type=float, default=0.0,
-                        help="Minimum fraction of a predicted record covered by an individual PAF alignment (default: 0).")
+                        help="Minimum fraction of a predicted record that its alignments to one reference sequence cover together (default: 0).")
     parser.add_argument("--pred-fasta", help="The predicted sequences. With it, the bases of a bin's contigs that align to no truth "
                         "sequence are counted (bin_unaligned_bp) and a stricter length-weighted precision that charges them is written "
                         "(lw_bin_precision_strict). Without it those columns are blank, never 0.")
