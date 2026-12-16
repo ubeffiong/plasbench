@@ -139,6 +139,11 @@ Each fix has a regression test unless said otherwise. Findings, evidence and wha
 
 - METHODS now states the excluded contig labels, repeat handling and when gene co-localisation is blank. Documented `plasbench` commands are parsed by a test.
 
+### Fixed -- SPAdes stopping at its own memory limit was not given more memory
+
+When SPAdes ran into its `-m` limit it logged `mmap(2) failed. Reason: Cannot allocate memory`, which was read as the computer running out: only the threads were halved,
+even with several GB free, and the isolate failed. The limit is now raised to 1.5 x when that fits in the free memory.
+
 ### Fixed -- simulated short reads were far below the requested depth
 
 - InSilicoSeq 2.0.1 sizes its work chunks from `--n_reads` (default 1,000,000) even with a coverage file, and keeps only as many chunks as there are CPUs, so every read pair past about 500,000 was silently dropped: a 5 Mb genome asked for 60x got about 29x and its plasmids almost nothing. This affected `truth_source=simulated` rows and the stress simulator. `simulate_reads.py` now allows more reads than the depths need, uses one worker, and fails when the reads written fall short of the depths asked. **Simulated reads made before this fix should be regenerated.** Found on the first real end-to-end stress run.
