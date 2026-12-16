@@ -659,3 +659,5 @@ test_split_alignment_coverage.py	3
 test_recommendation_failures_and_tasks.py	3
 test_report_grade_rows.py	1
 test_tool_coverage_doc.py	1
+test_gplas_addon.py	1
+test_is_loci.py	1
