@@ -66,6 +66,13 @@ check("the manifest says it is a pipeline and the limits are stated", "method_cl
 runner = (FOLDER / "run.sh").read_text(encoding="utf-8")
 check("the runner takes a lock so two samples never share the folder", "flock" in runner)
 check("a missing conda is an error (exit 4)", "exit 4" in runner)
+print("assembly graph")
+import graph  # noqa: E402
+spades = graph.convert("S\t7\tACGT\tDP:f:12.9\tKC:i:2236895\n")
+check("a SPAdes segment loses DP:f, so KC is where gplas looks for it", spades == "S\t7\tACGT\tKC:i:2236895\n", spades)
+check("a segment without KC (Unicycler) is untouched", graph.convert("S\t7\tACGT\tLN:i:4\tDP:f:1.0\n") == "S\t7\tACGT\tLN:i:4\tDP:f:1.0\n")
+check("links are untouched", graph.convert("L\t7\t+\t8\t-\t55M\n") == "L\t7\t+\t8\t-\t55M\n")
+check("the runner gives gplas the converted graph", "graph.py" in runner and 'GRAPH=$(cd "$OUT" && pwd)/graph_for_gplas.gfa' in runner)
 if FAILURES:
     print("FAILED: " + ", ".join(FAILURES))
     sys.exit(1)
