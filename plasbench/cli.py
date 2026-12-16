@@ -344,6 +344,21 @@ def score_submission(args, root) -> int:
     return run([sys.executable, "python/submission_intake.py", "summarise", str(out)], root)
 
 
+def command_in_container(command, root):
+    """The reconstruct script's command as a container runs it: `bash`, and file arguments relative to the PlasBench folder, which is mounted.
+    None when a file lies outside that folder, where the container would not see it."""
+    out, is_file = ["bash"], False
+    for value in command[1:]:
+        if is_file:
+            try:
+                value = (Path(root) / value).resolve().relative_to(Path(root).resolve()).as_posix()
+            except ValueError:
+                return None
+        is_file = value in ("--recommendations", "--recommendation-model")
+        out.append(value)
+    return out
+
+
 def bash_command():
     """Find a Bash executable without accidentally preferring the broken WSL shim."""
     explicit = os.environ.get("PLASBENCH_BASH")
@@ -2215,7 +2230,14 @@ def main(argv=None):
             value = getattr(args, argument)
             if value:
                 env[variable] = value.resolve().as_posix()
-        code = run(command, root, env)
+        runtime = chosen_runtime(args, root)     # the tools run where `plasbench run` would run them (conda, or the container)
+        container = command_in_container(command, root) if runtime != "conda" else command
+        if container is None:
+            print(f"[plasbench] ERROR: with the {runtime} runtime, --recommendations and --recommendation-model files must be inside the PlasBench "
+                  f"folder ({root}). Copy the file there, or run with the conda runtime.", file=sys.stderr)
+            code = 2
+        else:
+            code = run_in_runtime(runtime, command, container, root, env, False, "plasbench reconstruct")
     elif args.command == "docs":
         print_docs(root, args.topic)
         code = 0

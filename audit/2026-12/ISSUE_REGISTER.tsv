@@ -30,7 +30,7 @@ PB-028	P1	Medium	scripts/04_run_tools.sh:324	Reuse fingerprint ignores Python he
 PB-029	P1	Medium	scripts/01_download.sh:376, 02_truth.sh:47	Changed assembly accession reuses old reference and truth	Record accession, refetch on mismatch	yes, affected rows	inferred from code	fixed	test/test_changed_accession.sh
 PB-030	P1	Medium	scripts/03_assemble.sh:497	MA-009: contigs reused with no assembler or reads record; old candidate can overwrite new contigs	Fingerprint the assembly	stale results	inferred from code	fixed	test/test_assembly_selection_stage.sh
 PB-031	P1	Medium	scripts/07_long_read_reconstruct.sh:112	mob_recon called without database arguments (fails in read-only container)	Pass mobsuite_db_args	yes	inferred from code	fixed	test/test_trycycler_mob_recon.sh
-PB-032	P1	Medium	plasbench/cli.py:2192	reconstruct ignores the configured Docker/Apptainer runtime	Use run_in_runtime or refuse	no	inferred from code	open	
+PB-032	P1	Medium	plasbench/cli.py:2192	reconstruct ignores the configured Docker/Apptainer runtime	Use run_in_runtime or refuse	no	inferred from code	fixed	test/test_reconstruct_runtime.py
 PB-033	P2	Medium	plasbench/cmd_parity.py:152	troubleshoot ignores --log, --text, --study, --last	Route to explain or remove	no	reproduced by reviewer, to re-run	open	
 PB-034	P2	Medium	docs/COHORTS.md:199, EVALUATION_STUDY_COHORT.md:66, README.md:3524, RELEASING.md:43	Documented commands and options that do not parse	Forward options or fix docs	no	reproduced by reviewer, to re-run	open	
 PB-035	P2	Medium	plasbench/cli.py write_script	--write-script silently drops --cleanup, --submit-profile, batch flags	Refuse or include	no	reproduced by reviewer, to re-run	open	

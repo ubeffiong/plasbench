@@ -649,3 +649,4 @@ test_user_tool_empty_output.py	3
 test_cli_relative_paths.py	3
 test_empty_prediction_strict.py	3
 test_changed_accession.sh	3
+test_reconstruct_runtime.py	3
