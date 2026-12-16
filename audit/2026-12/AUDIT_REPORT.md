@@ -70,8 +70,8 @@ files whose names a reader expected differently, and documented options the comm
 | Check | Result |
 |---|---|
 | Baseline, untouched `main` | 635 tests, 5 failures, all fixed on the branch (PB-055, PB-058 to PB-061); demo exit 0; pyflakes gated classes and mypy clean, shellcheck warnings in one test file |
-| Branch, every registered test | SUITE_FINAL |
-| Demo | scores and leaderboard identical to the baseline; rank stability and leave-one-out tables differ as intended (the demo's failed run now counts) |
+| Branch, every registered test | 657 tests in WSL: 656 passed. The one failure (the demo report call lacked stage 6's `--log-dir`) is fixed and passes. 31 tests whose JavaScript checks had skipped for lack of node were rerun with it: all pass; 2 skips remain (no PlasEval checkout; a Git server feature) |
+| Demo | scores, leaderboard and recommendations identical to the baseline; rank stability, leave-one-out, recommendation validation and recommender evaluation differ as intended; the other differences are timing and disk records |
 | Stage 6 on a copy of real cohort 1, `main` against the branch | 102 tables identical. Differences: the recommendation validation gained its `task` column, the recommender evaluation counts 1 tool of the recommended task instead of 4 (still `not_assessed`: one study), and stage timing |
 | Old against new coverage rule on 95 saved real alignments (read-only) | 7 move, on two isolates of the cohort v4 study: 6 up (at most 0.0135 in F1), 1 down by 0.0004. 22 alignments without a prediction file were not compared |
 | pyflakes (the gated classes), mypy (CI list, Python 3.9), shellcheck `-S warning` | clean |
