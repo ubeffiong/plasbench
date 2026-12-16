@@ -33,7 +33,7 @@ PB-031	P1	Medium	scripts/07_long_read_reconstruct.sh:112	mob_recon called withou
 PB-032	P1	Medium	plasbench/cli.py:2192	reconstruct ignores the configured Docker/Apptainer runtime	Use run_in_runtime or refuse	no	inferred from code	fixed	test/test_reconstruct_runtime.py
 PB-033	P2	Medium	plasbench/cmd_parity.py:152	troubleshoot ignores --log, --text, --study, --last	Route to explain or remove	no	reproduced by reviewer, to re-run	fixed	test/test_cli_missing_inputs.py
 PB-034	P2	Medium	docs/COHORTS.md:199, EVALUATION_STUDY_COHORT.md:66, README.md:3524, RELEASING.md:43	Documented commands and options that do not parse	Forward options or fix docs	no	reproduced by reviewer, to re-run	fixed	test/test_docs_commands_parse.py
-PB-035	P2	Medium	plasbench/cli.py write_script	--write-script silently drops --cleanup, --submit-profile, batch flags	Refuse or include	no	reproduced by reviewer, to re-run	fixed	test/test_cli_missing_inputs.py
+PB-035	P2	Medium	plasbench/cli.py write_script	--write-script silently drops --cleanup and --submit-profile (batch flags were also reported; they are honoured)	Refuse or include	no	reproduced by reviewer, to re-run	fixed	test/test_cli_missing_inputs.py
 PB-036	P2	Medium	plasbench/cmd_hpc.py:548-820	hpc script accepts --mem-gb 0, ignores --cpus 0 and batch size, traceback on bad --out	Validate	no	reproduced by reviewer, to re-run	fixed	test/test_cli_missing_inputs.py
 PB-037	P2	Medium	plasbench/cli.py:2265, cmd_setup.py:131	Commands succeed on a sheet, study or database that does not exist	Check existence	no	reproduced by reviewer, to re-run	fixed	test/test_cli_missing_inputs.py
 PB-038	P2	Medium	python/ranking_stability.py:70	MA-026: reassembly gets no stability rows	Attach sample_cprr	no	reproduced by reviewer, to re-run	fixed	test/test_ranking_stability.py
@@ -63,3 +63,4 @@ PB-061	P3	Low	test/test_report_merge.py	Fails on untouched main: a fixed count o
 PB-062	P2	Medium	env/install_tools.sh	A user tool whose own environment failed verification was reported installed when a copy was on PATH	Verify only in the environment the plan made	no	reproduced	fixed	test/test_add_tool_e2e.py
 PB-063	P3	Low	tools.d/available/plasmidextractor/install.sh	Add-on database installer: an interrupted or wrong download left files that stopped every later install	Unpack aside, check, then copy in	no	inspection; installer not run (970 MB download)	fixed	
 PB-064	P2	Medium	scripts/04_run_tools.sh is_complete	A prediction damaged after its run was reused	Check the FASTA before reusing; rerun it	no (a damaged file was scored before)	reproduced	fixed	test/test_user_tool_stage.sh
+PB-065	P3	Low	plasbench window	At 390 px width one page scrolls 12 px sideways	None yet	no	reproduced in headless Chrome	open	
