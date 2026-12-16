@@ -6,8 +6,8 @@ handled outside tracked files (`SECURITY.md`).
 
 ## A. Executive summary
 
-65 findings were registered. 60 are fixed. Four of the five open ones are scientific rules that only the owner should decide (PB-002, PB-007,
-PB-049 and part of PB-013); the fifth is a cosmetic overflow in the window (PB-065).
+68 findings were registered. 65 are fixed. The three open ones are scientific rules that only the owner should decide (PB-002, PB-007, PB-049);
+one fixed finding (PB-013) also leaves a choice for the owner.
 
 The most serious defects were in what a user would read or reuse, not in the core base-level arithmetic:
 
@@ -45,11 +45,14 @@ files whose names a reader expected differently, and documented options the comm
 * **Numbers that can change on a re-run** are listed in [CHANGELOG.md](../../CHANGELOG.md) under Unreleased. No metric definition or ranking rule was changed.
 * **Feature freeze** was lifted for repair, wiring and report gaps only (`docs/FEATURE_FREEZE.md`). Behaviour added: three cohort command options the documentation
   already used; a damaged prediction is rerun; a changed accession's old reference is set aside; `--log-dir` for the report.
-* **Auto-repair today:** `setup --fix`, `check --yes`, resume with input fingerprints, takeover of a dead batch lock, recovery of an interrupted run's temporary
-  files, resumed downloads, completion markers on databases, rerun of damaged or stale results. **Not automated:** a stale `.lock` in a submission archive (the
-  message names the file to remove) and staging folders left by a killed intake. Raw data, truth, manifests and scored results are never edited by a repair.
-* **Duplication:** merged where it caused a defect (the "tool finished" states, failure classification). No wider consolidation was done.
-* **Performance:** no change. The demo's stage 6 steps each take 2 s or less; no large-cohort profile was made.
+* **Auto-repair today:** `setup --fix`, `check --yes`, resume with input fingerprints, takeover of a dead batch or submission-intake lock and removal of its
+  unfinished staging, recovery of an interrupted run's temporary files, resumed downloads, completion markers on databases, rerun of damaged or stale results.
+  Raw data, truth, manifests and scored results are never edited by a repair.
+* **Duplication:** merged where it caused a defect (the "tool finished" states, failure classification, the batch lock now also used by intake). No wider
+  consolidation was done; several contamination and matching definitions across scorers, noted on 17 November, were not re-examined.
+* **Performance:** stage 6 on cohort 1 (10 isolates) took 46 s, 26 s of it writing the run manifest: tools and support tools were asked for their version one
+  after another. Probing up to eight at a time takes `write_manifest.py` from 22.7 s to 8.8 s (three runs each) with an identical manifest. Nothing else stood
+  out; no larger cohort was profiled.
 
 ### Decisions left to the owner
 
@@ -66,17 +69,18 @@ files whose names a reader expected differently, and documented options the comm
 
 | Check | Result |
 |---|---|
-| Baseline, untouched `main` | SUITE_BASELINE |
+| Baseline, untouched `main` | 635 tests, 5 failures, all fixed on the branch (PB-055, PB-058 to PB-061); demo exit 0; pyflakes gated classes and mypy clean, shellcheck warnings in one test file |
 | Branch, every registered test | SUITE_FINAL |
 | Demo | scores and leaderboard identical to the baseline; rank stability and leave-one-out tables differ as intended (the demo's failed run now counts) |
+| Stage 6 on a copy of real cohort 1, `main` against the branch | 104 tables identical; only the timing table differs |
 | pyflakes (the gated classes), mypy (CI list, Python 3.9), shellcheck `-S warning` | clean |
 | Python 3.9 | every file compiles; PYTHON39 |
 | `--help` of all 155 command paths | no failure |
 | Documented commands | 1285 parse |
-| Report in headless Chrome | no unfilled placeholders, no dead anchors, 51 tables sort correctly, deep link opens its view, no sideways scroll at 390 px, no console errors |
-| Window in headless Chrome | every page loads, no console errors, no unlabelled controls |
+| Report in headless Chrome | no unfilled placeholders, no dead anchors, 51 tables sort correctly, deep link opens its view, no sideways scroll at 390 px (after PB-068), no console errors |
+| Window in headless Chrome | every page loads, no console errors, no unlabelled controls, no sideways scroll at 390 px |
 | Real tools | MOB-recon 3.1.9 and Platon 1.7 on pBR322 (NCBI J01749.1): both pass through their adapters |
-| Real isolate, end to end | REAL_RUN |
+| Real isolate, end to end | *E. coli* EcPF14 (SRR11905452, GCF_013372385.1), stages 1 to 6, exit 0: Platon F1 1.00, MOB-recon 0.72, coverage baseline 0.40; reference baseline skipped (no reference set). One isolate, not a result about the tools |
 
 **Not exercised:** Docker and Apptainer runtimes on a real engine, a real scheduler, macOS, native Windows runs, long-read and hybrid tools on real reads, the other
 installed tools, the add-on database installer (970 MB), and the GitHub workflows.
@@ -93,12 +97,13 @@ installed tools, the add-on database installer (970 MB), and the GitHub workflow
 ## G. Report and window
 
 Fixed: unfilled placeholders, column sorting, blank F1 shown as 0, plasmid-map links, a dead link, mixed tracks and mislabelled evidence, a runner-up claimed for a
-single tool, wrong log and data folders, console errors from the download check. Open: PB-065. Screen-reader use and print output were not tested by hand.
+single tool, wrong log and data folders, console errors from the download check, sideways scrolling on narrow screens in the report and the window.
+Screen-reader use and print output were not tested by hand.
 
 ## H. Documentation
 
 Updated: CHANGELOG, METHODS (excluded contigs, repeat handling), commands the parser refused, the independent review ledger's line numbers, the implementation
-catalogue and the offline help index.
+catalogue, command dictionary and offline help index. Added: [RECONNAISSANCE.md](RECONNAISSANCE.md).
 
 ## I. Release readiness
 

@@ -11,8 +11,8 @@ unticked item. Do not treat an unticked item as done.
 * Tests run in a separate clone (WSL `~/pb-audit`).
 
 ## Checklist
-- [ ] Phase 0: baseline (suite, demo, lint, hashes of results)
-- [ ] Phase 1: reconnaissance (architecture, CLI, stages, tests)
+- [x] Phase 0: baseline on `main`: every registered test (635, 5 failures), demo with hashes of its tables, lint; stage 6 on a copy of real cohort 1 with old and new code
+- [x] Phase 1: reconnaissance ([RECONNAISSANCE.md](RECONNAISSANCE.md))
 - [x] Phase 2: defect discovery (register: `ISSUE_REGISTER.tsv`; security items are held outside tracked files)
   - [x] Scoring and truth independence
   - [x] Aggregation, statistics, recommendations
@@ -20,7 +20,8 @@ unticked item. Do not treat an unticked item as done.
   - [x] Command line
   - [x] Report and window
   - [x] Adapters, imports, validation, repair, security
-- [ ] Phase 3: P0 and P1 fixes
-- [ ] Checkpoint with the owner
-- [ ] Phase 4: P2 and P3
-- [ ] Phase 5: final verification and report
+- [x] Phase 3: P0 and P1 fixes (all but PB-002 and PB-007, which are the owner's scoring decisions)
+- [ ] Checkpoint with the owner: the P0/P1 summary and the decisions are in [AUDIT_REPORT.md](AUDIT_REPORT.md) sections A and D; waiting for the owner's answers.
+  The planned stop before P2 was waived ("continue till completion").
+- [x] Phase 4: P2 and P3 (PB-049 is the owner's decision)
+- [ ] Phase 5: final verification and report: waiting on the full suite and the Python 3.9 run on the final commit
