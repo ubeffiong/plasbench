@@ -198,6 +198,31 @@ def configured_data_dir(root):
     return root / "data"
 
 
+def anchor_user_paths(args, argv, root):
+    """Make relative paths the person typed absolute against their own folder. Scripts run in the PlasBench folder, so a relative
+    path would otherwise mean a file there. A path that exists only in the PlasBench folder keeps meaning that file."""
+    cwd = Path.cwd()
+    if root is None or cwd.resolve() == Path(root).resolve():
+        return
+    typed = {Path(token) for token in argv}
+    typed |= {Path(token.split("=", 1)[1]) for token in argv if token.startswith("--") and "=" in token}
+
+    def anchor(value):
+        if not isinstance(value, Path) or value not in typed or value.expanduser().is_absolute():
+            return value
+        if not (cwd / value).exists() and (Path(root) / value).exists():
+            return value
+        return cwd / value
+
+    for name, value in vars(args).items():
+        if name == "project_root":
+            continue
+        if isinstance(value, list):
+            setattr(args, name, [anchor(item) for item in value])
+        else:
+            setattr(args, name, anchor(value))
+
+
 def run(command, root, env=None):
     merged_env = os.environ.copy()
     # The Bash configuration derives PROJECT_ROOT from its script location. Do
@@ -1693,6 +1718,7 @@ def main(argv=None):
         mutating = args.command in ("run", "upgrade", "install-tools", "update-tools", "init-local", "reconstruct", "intake")
         if how not in ("the current folder", "given with --project-root") or (mutating and not getattr(args, "json", False)):
             print(f"[plasbench] Using the PlasBench folder {root} ({how})", file=sys.stderr)
+    anchor_user_paths(args, sys.argv[1:] if argv is None else argv, root)
     if args.command in cmd_parity_commands():
         from . import cmd_parity
         raise SystemExit(cmd_parity.dispatch(args, root))
