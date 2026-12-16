@@ -645,3 +645,4 @@ test_which_tool_tracks_and_simulated.py	3
 test_simulated_and_undefined_training.py	3
 test_archive_link_containment.py	3
 test_user_tool_env_name.py	3
+test_user_tool_empty_output.py	3
