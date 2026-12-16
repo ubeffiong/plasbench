@@ -54,3 +54,4 @@ PB-052	P3	Low	scripts/04_run_tools.sh:142	Resource table records global threads 
 PB-053	P3	Low	docs/METHODS.md:1131,1267; score_amr_placement.py:55	Method text differs from code (repeat contigs, excluded labels, co-localisation)	Correct text or code	no	inferred from code	open	
 PB-054	P2	Medium	python/cleanup_state.py	Status reused treated as unfinished: cleanup never treats a resumed isolate as complete	Shared TOOL_DONE_STATES	no	reproduced	fixed	test/test_reused_results.py
 PB-055	P2	Low	test/test_independent_review_ledger.py, docs/INDEPENDENT_VERIFICATION.md	Fails on untouched main: cited line numbers drifted and two behaviour checks are lost	Update the cited lines	no	reproduced	open	
+PB-056	P1	High	python/user_tool_source.py	Archive extraction of a user tool (security; details in SECURITY process)	See commit	no	reproduced	fixed	test/test_archive_link_containment.py
