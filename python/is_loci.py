@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""One record per insertion sequence locus, whichever callers reported it.
+
+annotate_reference.py runs up to two IS callers: ISEScan (a family label such as IS6) and BLAST against a user-supplied ISFinder
+FASTA (an element name such as IS26). Several ISFinder entries can also hit the same locus. Removing only exact duplicates counted
+one element two or more times. This module groups the calls by position:
+
+  * Two calls on the same sequence are the same locus when they overlap by at least MIN_RECIPROCAL_OVERLAP of EACH call's length
+    (reciprocal overlap). Nested and adjacent copies overlap little relative to the longer call, so they stay separate: they are real.
+  * Within ISFinder, the best hit names the locus: highest identity x subject coverage, then the alphabetically first name.
+  * Across callers, ISEScan's coordinates are kept (it reports the element with its inverted repeats); the ISFinder name becomes the
+    label and ISEScan's family is kept in `family`. `source` lists every caller, for example `isescan+isfinder`.
+
+Features of other types pass through unchanged. Standard library only.
+"""
+
+MIN_RECIPROCAL_OVERLAP = 0.80
+IS_TYPE = "insertion_sequence"
+CALLER_ORDER = ("isescan", "isfinder")       # the first caller that reported a locus sets its coordinates
+
+
+def reciprocal_overlap(a, b):
+    """Overlap of two (start, end) half-open intervals as a share of the LONGER one (so it is at most the share of either)."""
+    overlap = min(a[1], b[1]) - max(a[0], b[0])
+    if overlap <= 0:
+        return 0.0
+    return overlap / max(a[1] - a[0], b[1] - b[0])
+
+
+def _rank(feature):
+    """Sort key: callers in CALLER_ORDER, then best ISFinder score, then name, then position (deterministic)."""
+    source = feature.get("source", "")
+    order = CALLER_ORDER.index(source) if source in CALLER_ORDER else len(CALLER_ORDER)
+    return (order, -float(feature.get("score") or 0.0), feature.get("label", ""), feature["start"], feature["end"])
+
+
+def resolve(features, min_reciprocal=MIN_RECIPROCAL_OVERLAP):
+    """(features with IS calls grouped into loci, summary dict). Input dicts are not modified."""
+    others = [f for f in features if f.get("feature_type") != IS_TYPE]
+    calls = [f for f in features if f.get("feature_type") == IS_TYPE]
+    loci = {}                     # sequence_id -> [{"record": dict, "calls": [dict]}]
+    for call in sorted(calls, key=_rank):
+        group = None
+        for locus in loci.get(call["sequence_id"], []):
+            if reciprocal_overlap((call["start"], call["end"]), (locus["record"]["start"], locus["record"]["end"])) >= min_reciprocal:
+                group = locus
+                break
+        if group is None:
+            record = dict(call)
+            record["family"] = call["label"] if call.get("source") == "isescan" else ""
+            loci.setdefault(call["sequence_id"], []).append({"record": record, "calls": [call]})
+        else:
+            group["calls"].append(call)
+    merged_across = merged_within = 0
+    out = []
+    for groups in loci.values():
+        for locus in groups:
+            record, members = locus["record"], locus["calls"]
+            sources = [s for s in CALLER_ORDER if any(c.get("source") == s for c in members)]
+            sources += sorted({c.get("source", "") for c in members} - set(sources))
+            named = [c for c in members if c.get("source") == "isfinder"]      # already in rank order: the best first
+            if named:
+                record["label"] = named[0]["label"]
+            if len(sources) > 1:
+                merged_across += 1
+            merged_within += max(0, len(named) - 1)
+            record["source"] = "+".join(sources)
+            record["version"] = "; ".join(dict.fromkeys(c.get("version", "") for c in members if c.get("version")))
+            record["n_calls"] = len(members)
+            record.pop("score", None)
+            out.append(record)
+    summary = {"calls": len(calls), "loci": len(out), "loci_found_by_both_callers": merged_across,
+               "extra_isfinder_hits_merged": merged_within, "min_reciprocal_overlap": min_reciprocal}
+    return others + sorted(out, key=lambda f: (f["sequence_id"], f["start"], f["end"])), summary

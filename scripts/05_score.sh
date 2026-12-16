@@ -491,12 +491,17 @@ score_sample() {
                 warn "accuracy analysis failed for $SAMPLE/$tool; base-level score is retained"
             # The protein/gene table is preferred over the landmark table: using both would count the
             # same replicon or AMR gene twice under two names.
+            # Insertion sequences are whole elements only in the landmark table, so with the protein table they are read from it as
+            # their own kind (never in the `all` row or NGOC, which stay the protein table's).
             local FEATURE_TABLE=""
-            if [[ -s "$TRUTH_PROTEINS" ]]; then FEATURE_TABLE="$TRUTH_PROTEINS"
+            local EXTRA_FEATURE_ARGS=()
+            if [[ -s "$TRUTH_PROTEINS" ]]; then
+                FEATURE_TABLE="$TRUTH_PROTEINS"
+                [[ -s "$FEATURES" ]] && EXTRA_FEATURE_ARGS=(--extra-features "$FEATURES" --extra-kinds insertion_sequence)
             elif [[ -s "$FEATURES" ]]; then FEATURE_TABLE="$FEATURES"; fi
             if [[ -n "$FEATURE_TABLE" ]]; then
                 python3 "$HERE/../python/feature_preservation.py" --truth "$SCORE_TRUTH" --paf "$PAF" \
-                    --features "$FEATURE_TABLE" ${CIRCULAR_ARGS[@]+"${CIRCULAR_ARGS[@]}"} \
+                    --features "$FEATURE_TABLE" ${EXTRA_FEATURE_ARGS[@]+"${EXTRA_FEATURE_ARGS[@]}"} ${CIRCULAR_ARGS[@]+"${CIRCULAR_ARGS[@]}"} \
                     --sample "$SAMPLE" --tool "$tool" --analysis-track "$TOOL_TRACK" ${DIM_FILTERS[@]+"${DIM_FILTERS[@]}"} \
                     --out "$RDIR/${tool}.feature_preservation.tsv" --ngoc-out "$RDIR/${tool}.ngoc.tsv" \
                     2>> "$LOG_DIR/${SAMPLE}.${tool}.score.log" || \
