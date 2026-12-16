@@ -30,6 +30,15 @@ The 18 genomes of the non-registered publication-v1 set that were annotated on 1
 - The 14 IS5-family pairs around `aph(3')-Ia` (1,057 bp, the size of IS903, whose Tn903 carries that gene between inverted copies) were left **unresolved**: the copies are only 96 to 98 % alike, overlap other IS5 and ISNCY copies, and no pair has the Tn903 layout.
 - Two isolates (`escherichia_coli_samd00056131` and `...132`) carry the same plasmid, so each structure appears twice.
 
+## Second look, by sequence
+
+`python python/is_curate.py review` re-examines each curated structure by a route that does not reuse the criteria: it reads the sequence of both flanking copies and checks (1) the 14-bp terminal inverted repeat, with the conserved G at positions 1, 2 and 7 of the IS6 family (TnPedia IS6 family page; Harmer and Hall on IS26), (2) 8-bp direct repeats around each copy and around the whole structure, and (3) that the resistance genes lie wholly between the copies. The evidence is in `cohorts/curation/publication-v1/review.tsv`. It changes no review status.
+
+- All 28 flanking copies (14 structures) carry a perfect 14-bp terminal repeat, `GGCACTGTTGCAAA`, with the conserved positions present.
+- **No 8-bp target duplication was found** around any copy or structure. This is expected: IS26 pseudo-compound transposons sit in arrays and move as translocatable units, and IS26 often inserts next to a copy already present, so a duplication is not a test these structures can be held to. It is therefore not evidence for or against them.
+- **Two structures were weakened** (`PCT-IS6-103601`, in both isolates of the same plasmid): `blaTEM` overlaps the right-hand copy by 46 bp and an IS3 call overlaps its start, so the right boundary is less certain. Their evidence strength was lowered from strong to moderate. The other 12 stand.
+- Public resources were used as a guide, not as a source of these exact structures. No public record of these cargo combinations was found, so matching them to registry names is left to a person.
+
 ## Limits, stated plainly
 
 - **Curated by an AI assistant, not by a person.** Every entry has `review_status = pending_human_review`. The catalogue gives such an entry moderate confidence (never high) until a person sets `reviewed`, and the report counts the entries still waiting.

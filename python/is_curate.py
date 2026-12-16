@@ -193,9 +193,79 @@ def build(rows, decisions, out_dir, curator, curated_on):
     return sum(len(v) for v in by_sample.values())
 
 
+REVIEW_FIELDS = ("sample", "sequence_id", "name", "left_tir", "right_tir", "tir_matches_of_14", "tir_conserved_positions", "left_tsd",
+                 "right_tsd", "structure_tsd", "cargo_inside", "verdict", "note")
+TIR_LENGTH, TSD_LENGTH = 14, 8
+# IS6 family: terminal inverted repeats of 14 bp, G at positions 1, 2 and 7 conserved (TnPedia IS6 family page; Harmer and Hall).
+IS6_CONSERVED = (0, 1, 6)
+
+
+def terminal_repeats(element):
+    """(left end, reverse complement of right end, matching bases of TIR_LENGTH) for one insertion sequence copy."""
+    left = element[:TIR_LENGTH].upper()
+    right = reverse_complement(element[-TIR_LENGTH:]).upper()
+    return left, right, sum(a == b for a, b in zip(left, right))
+
+
+def repeat_flanks(sequence, start, end):
+    """The TSD_LENGTH bases either side of [start, end) and whether they are the same (a target site duplication)."""
+    if start < TSD_LENGTH or end + TSD_LENGTH > len(sequence):
+        return "", "", "edge"
+    left, right = sequence[start - TSD_LENGTH:start].upper(), sequence[end:end + TSD_LENGTH].upper()
+    return left, right, "yes" if left == right else "no"
+
+
+def review(data_dir, samples, curated_dir):
+    """A second look at curated composite transposons by a different route from the criteria: the sequence of each flanking copy.
+    Checks the terminal inverted repeats, target site duplications around each copy and around the whole structure, and that the resistance
+    genes lie wholly inside. It records evidence and a verdict; it never marks anything reviewed."""
+    out = []
+    for sample in sorted(samples):
+        folder = Path(data_dir) / sample
+        path = Path(curated_dir) / ("%s.mobile_elements.tsv" % sample)
+        if not path.is_file() or not (folder / "reference.fna").is_file():
+            continue
+        wanted = {r["sequence_id"] for r in census.read_tsv(path)}
+        sequences = {name: seq for name, _, seq in iter_fasta(folder / "reference.fna", wanted=wanted)}
+        genes = [r for r in census.read_tsv(folder / "truth_features.tsv") if r.get("feature_type") == "amr"]
+        for row in census.read_tsv(path):
+            if (row.get("element_type") or "").strip().lower() != "composite_transposon":
+                continue
+            seq = sequences.get(row["sequence_id"], "")
+            ends = [tuple(int(v) for v in row[k].split("-")) for k in ("left_is", "right_is")]
+            tirs, notes = [], []
+            for start, end in ends:
+                tirs.append(terminal_repeats(seq[start:end]))
+            matches = min(t[2] for t in tirs)
+            conserved = all(t[0][i] == "G" and t[1][i] == "G" for t in tirs for i in IS6_CONSERVED)
+            tsds = [repeat_flanks(seq, s, e) for s, e in ends]
+            whole = repeat_flanks(seq, int(row["start"]), int(row["end"]))
+            inside = [g["label"] for g in genes if g["sequence_id"] == row["sequence_id"]
+                      and int(g["start"]) >= ends[0][1] - 0 and int(g["end"]) <= ends[1][0] + 0]
+            straddle = [g["label"] for g in genes if g["sequence_id"] == row["sequence_id"] and int(g["end"]) > int(row["start"])
+                        and int(g["start"]) < int(row["end"]) and g["label"] not in inside]
+            if matches < TIR_LENGTH - 1:
+                notes.append("a flanking copy lacks the terminal inverted repeat (%d of %d bases)" % (matches, TIR_LENGTH))
+            if not conserved:
+                notes.append("conserved G positions of the IS6 terminal repeat not all present")
+            if straddle:
+                notes.append("resistance gene(s) cross a flanking copy: " + ",".join(straddle))
+            if not inside:
+                notes.append("no resistance gene wholly between the copies")
+            if whole[2] == "no":
+                notes.append("no %d-bp target duplication around the whole structure (expected when it lies in an array of IS26 copies or moved "
+                             "as a translocatable unit)" % TSD_LENGTH)
+            verdict = "supported" if not [n for n in notes if not n.startswith("no %d-bp" % TSD_LENGTH)] else "weakened"
+            out.append({"sample": sample, "sequence_id": row["sequence_id"], "name": row["name"], "left_tir": tirs[0][0], "right_tir": tirs[1][0],
+                        "tir_matches_of_14": matches, "tir_conserved_positions": "yes" if conserved else "no",
+                        "left_tsd": "%s|%s|%s" % tsds[0], "right_tsd": "%s|%s|%s" % tsds[1], "structure_tsd": "%s|%s|%s" % whole,
+                        "cargo_inside": ",".join(inside), "verdict": verdict, "note": "; ".join(notes)})
+    return out
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("candidates", "decide", "build", "check"))
+    parser.add_argument("command", choices=("candidates", "decide", "build", "check", "review"))
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--samples", required=True, help="a cohort sheet (sample_id column)")
     parser.add_argument("--candidates", default="", help="decide, build: the table `candidates` wrote")
@@ -228,6 +298,16 @@ def main(argv=None):
             census.write_tsv(Path(args.out), CANDIDATE_FIELDS, rows)
         print("%d candidate pair(s) in %d isolate(s); %d meet every written criterion. Nothing was recorded as a transposon."
               % (len(rows), len({r["sample"] for r in rows}), sum(r["meets_all"] == "yes" for r in rows)))
+        return 0
+    if args.command == "review":
+        rows = review(args.data_dir, samples, args.curated_dir)
+        if args.out:
+            census.write_tsv(Path(args.out), REVIEW_FIELDS, rows)
+        weak = [r for r in rows if r["verdict"] != "supported"]
+        for r in weak:
+            print("%s: %s: %s" % (r["sample"], r["name"], r["note"]), file=sys.stderr)
+        print("%d curated composite transposon(s) re-examined by sequence: %d supported, %d weakened. Review status is unchanged."
+              % (len(rows), len(rows) - len(weak), len(weak)))
         return 0
     problems = check(args.data_dir, samples, args.curated_dir or None)
     for sample, name, problem in problems:

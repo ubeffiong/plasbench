@@ -80,6 +80,15 @@ with tempfile.TemporaryDirectory() as folder:
     table(out / "s1.mobile_elements.tsv", list(bad), [list(bad.values())])
     check("a curated pair that is inverted, or not a pair, fails the check", len(cur.check(str(root / "data"), {"s1"}, str(out))) >= 1)
 
+    # Second look: perfect terminal repeats pass; a flank with its repeat spoiled is weakened. Status is never changed.
+    table(out / "s1.mobile_elements.tsv", list(written[0]), [list(written[0].values())])
+    checked = cur.review(str(root / "data"), {"s1"}, str(out))
+    check("a random element has no IS6 repeat, so the second look weakens it and says why",
+          len(checked) == 1 and checked[0]["verdict"] == "weakened" and "terminal" in checked[0]["note"], checked)
+    check("the second look leaves the review status alone", read(out / "s1.mobile_elements.tsv")[0]["review_status"] == "pending_human_review")
+    check("terminal repeats are found as the reverse complement of the far end",
+          cur.terminal_repeats("GGCACTGTTGCAAA" + "T" * 20 + cur.reverse_complement("GGCACTGTTGCAAA"))[2] == 14)
+
     # The review status reaches the catalogue: moderate until a person has reviewed it.
     table(data / "truth_mobile_elements.tsv", ["sequence_id", "start", "end", "element_type", "name", "parent", "review_status"],
           [["p1", c, d + 820, "composite_transposon", "T1", "", "pending_human_review"],

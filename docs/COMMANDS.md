@@ -3730,6 +3730,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis is-curate decide`](#plasbench-analysis-is-curate-decide) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
 | [`plasbench analysis is-curate build`](#plasbench-analysis-is-curate-build) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
 | [`plasbench analysis is-curate check`](#plasbench-analysis-is-curate-check) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
+| [`plasbench analysis is-curate review`](#plasbench-analysis-is-curate-review) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
 | [`plasbench analysis is-detection build`](#plasbench-analysis-is-detection-build) | The build step of analysis is-detection. |
 | [`plasbench analysis is-detection holdout`](#plasbench-analysis-is-detection-holdout) | The holdout step of analysis is-detection. |
 | [`plasbench analysis is-detection run`](#plasbench-analysis-is-detection-run) | The run step of analysis is-detection. |
@@ -5962,6 +5963,29 @@ plasbench analysis is-curate check --help
 | `--curated-dir CURATED_DIR` | check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table) |
 
 - **Script:** `python/is_curate.py check`
+
+## plasbench analysis is-curate review
+
+Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md).
+
+```bash
+plasbench analysis is-curate review --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | a cohort sheet (sample_id column) |
+| `--candidates CANDIDATES` | decide, build: the table `candidates` wrote |
+| `--decisions DECISIONS` | decide: the table to write; build: the table to read |
+| `--notes NOTES` | decide: a TSV (sample, sequence_id, left_start, right_end, reason) of unresolved cases |
+| `--curator CURATOR` |  |
+| `--curated-on CURATED_ON` |  |
+| `--out-dir OUT_DIR` | build: the folder for the per-isolate tables |
+| `--out OUT` | candidates: the table to write (default: print a count) |
+| `--curated-dir CURATED_DIR` | check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table) |
+
+- **Script:** `python/is_curate.py review`
 
 ## plasbench analysis is-detection build
 
