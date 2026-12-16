@@ -455,7 +455,7 @@ def installers():
     calls = TMP / "calls.log"
     for name in ("conda", "mamba", "micromamba"):
         (bin_dir / name).write_text('#!/usr/bin/env bash\necho "' + name + ' $*" >> "$FAKE_CALLS"\n'
-                                    'case "$1" in env) exit 0;; run) shift; shift; shift; if [ "$1" = python ] && [ "$2" = -m ] && [ "$3" = pip ]; then echo "fake-pip $*" >> "$FAKE_CALLS"; exit 0; fi; exec "$@";; --version) echo "conda 24.1.0";; esac\nexit 0\n', encoding="utf-8")
+                                    'case "$1" in env) exit 0;; run) shift; shift; shift; if [ "$1" = python ] && [ "$2" = -m ] && [ "$3" = pip ]; then echo "fake-pip $*" >> "$FAKE_CALLS"; exit 0; fi; export IN_FAKE_ENV=1; exec "$@";; --version) echo "conda 24.1.0";; esac\nexit 0\n', encoding="utf-8")
         (bin_dir / name).chmod(0o755)
     (bin_dir / "mytool").write_text("#!/usr/bin/env bash\necho mytool 1.0\n", encoding="utf-8")
     (bin_dir / "mytool").chmod(0o755)
@@ -467,7 +467,9 @@ def installers():
     write_tool("i_script", head("i_script", "classification", install="[install]\nmethod = script\nscript = install.sh\nverify_command = test -f $HOME/script_ran\n") + "[run]\nmode = command\ncommand = mytool\n[output]\nformat = contig_labels\npath = x\nlabel_column = 2\n",
                {"install.sh": '#!/usr/bin/env bash\ntouch "$HOME/script_ran"\n'})
     write_tool("i_badverify", head("i_badverify", "classification", install="[install]\nmethod = none\nverify_command = definitely_not_a_command_xyz\n") + "[run]\nmode = command\ncommand = mytool\n[output]\nformat = contig_labels\npath = x\nlabel_column = 2\n")
-    for name, expect_ok, needle in (("i_none", True, ""), ("i_conda", True, "create"), ("i_pip", True, "pip"), ("i_script", True, ""), ("i_badverify", False, "")):
+    # verifies on PATH but not inside the environment the install made: the environment is broken and must not be reported as installed
+    write_tool("i_badenv", head("i_badenv", "classification", install="[install]\nmethod = conda\npackages = mytool=1.0\nverify_command = test -z $IN_FAKE_ENV\n") + "[run]\nmode = command\ncommand = mytool\n[output]\nformat = contig_labels\npath = x\nlabel_column = 2\n")
+    for name, expect_ok, needle in (("i_badenv", False, ""), ("i_none", True, ""), ("i_conda", True, "create"), ("i_pip", True, "pip"), ("i_script", True, ""), ("i_badverify", False, "")):
         if calls.exists():
             calls.unlink()
         done = subprocess.run([bash, str(ROOT / "env" / "install_tools.sh"), "--yes", name], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=120)

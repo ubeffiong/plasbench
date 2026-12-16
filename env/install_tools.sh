@@ -228,14 +228,16 @@ USER_PLAN="$(python3 "$HERE/../python/user_tools.py" install-plan "$PROFILE" 2>/
 if [[ "$USER_PLAN" == ENV$'\t'* ]]; then
     echo "Installing user tool '$PROFILE' (manifest: $(python3 "$HERE/../python/user_tools.py" list | awk -F'\t' -v t="$PROFILE" '$1 == t {print $8}'))"
     USER_ENV=""
+    MADE_ENV=0
     while IFS=$'\t' read -r -a STEP; do
         [[ ${#STEP[@]} -gt 0 ]] || continue
         STEP=("${STEP[@]%$'\r'}")
-        # ENV names the tool's own environment ([install] env_name); VERIFY runs there, or on PATH for method = none.
+        # ENV names the tool's own environment ([install] env_name); VERIFY runs there, or on PATH when the plan made none (method = none, url or local).
         if [[ "${STEP[0]}" == "ENV" ]]; then USER_ENV="${STEP[1]}"; continue; fi
         if [[ "${STEP[0]}" == "VERIFY" ]]; then
             echo "  verify: ${STEP[1]}"
-            "$SOLVER_BIN" run -n "$USER_ENV" bash -c "${STEP[1]}" >/dev/null 2>&1 || bash -c "${STEP[1]}" >/dev/null 2>&1 \
+            # A plan that made an environment is verified only there: a copy of the tool on PATH would hide a broken install.
+            "$SOLVER_BIN" run -n "$USER_ENV" bash -c "${STEP[1]}" >/dev/null 2>&1 || { [[ "$MADE_ENV" == 0 ]] && bash -c "${STEP[1]}" >/dev/null 2>&1; } \
                 || { echo "ERROR: '${STEP[1]}' failed after installing $PROFILE" >&2; exit 1; }
             continue
         fi
@@ -247,7 +249,7 @@ if [[ "$USER_PLAN" == ENV$'\t'* ]]; then
             ( cd "${STEP[2]}" && "${BUILD_RUN[@]}" ) || { echo "ERROR: build_command failed in ${STEP[2]}" >&2; exit 1; }
             continue
         fi
-        [[ "${STEP[0]}" == "{CONDA}" ]] && STEP[0]="$SOLVER_BIN"
+        [[ "${STEP[0]}" == "{CONDA}" ]] && { STEP[0]="$SOLVER_BIN"; MADE_ENV=1; }
         echo "  + ${STEP[*]}"
         "${STEP[@]}"
     done <<< "$USER_PLAN"

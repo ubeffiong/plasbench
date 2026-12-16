@@ -20,7 +20,14 @@ if [[ ! -f "$ENV_BIN/bbduk.sh.orig" ]]; then
 fi
 mkdir -p "$DB_DIR"
 if [[ ! -f "$DB_DIR/databases/plasmid_db.fasta" ]]; then
-    (cd "$DB_DIR" && wget -q -O db.tar https://ndownloader.figshare.com/files/9827323 && tar xf db.tar && rm db.tar)
+    # Unpacked aside and checked first: nothing enters the database folder unless it is the pinned file, and an interrupted download is simply redone.
+    STAGE="$(mktemp -d "$DB_DIR/.incoming-XXXXXX")"
+    trap 'rm -rf "$STAGE"' EXIT
+    wget -q -O "$STAGE/db.tar" https://ndownloader.figshare.com/files/9827323
+    tar xf "$STAGE/db.tar" -C "$STAGE"
+    rm "$STAGE/db.tar"
+    echo "$DB_SHA  $STAGE/databases/plasmid_db.fasta" | sha256sum -c -
+    cp -R "$STAGE"/. "$DB_DIR"/
 fi
 echo "$DB_SHA  $DB_DIR/databases/plasmid_db.fasta" | sha256sum -c -
 echo "installed Plasmid Extractor into $ENV_NAME; database in $DB_DIR/databases" >&2
