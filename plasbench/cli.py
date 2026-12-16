@@ -637,6 +637,10 @@ VALID_STAGES = frozenset(str(i) for i in range(8))
 # Standalone analysis scripts reachable through `plasbench analysis <name>`. Each keeps its own
 # argument parser, so there is one place that defines its options. Stage scripts call the same files.
 ANALYSES = {
+    "is-screen": ("is_screen.py", "Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing)"),
+    "is-db": ("is_db.py", "Record the version and checksums of your own insertion sequence FASTA (ISFinder or other)"),
+    "is-detection": ("is_detection.py", "Benchmark insertion sequence detection on simulated truth: build, holdout, run, score"),
+    "is-census": ("is_census.py", "Count insertion sequences on the reference plasmids of an annotated cohort"),
     "stratify-recovery": ("stratify_recovery.py", "Per-plasmid recovery by replicon, MOB, size band and AMR carriage"),
     "rank-sensitivity": ("rank_sensitivity.py", "How much the ranking depends on scoring choices"),
     "archive-run": ("archive_run.py", "Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild)"),

@@ -13,6 +13,14 @@ SHEET="$(cd "$(dirname "$SHEET")" && pwd)/$(basename "$SHEET")"
 mkdir -p "$DATA" && DATA="$(cd "$DATA" && pwd)" && cd "$DATA" || exit 2
 for need in datasets unzip python3; do command -v "$need" >/dev/null 2>&1 || { echo "ERROR: $need is not on PATH (conda activate plasbench)" >&2; exit 2; }; done
 failed=0
+online=0
+# Asked once, and only when a reference has to be downloaded: an annotated or prepared data folder needs no network.
+net_check() {
+    [ "$online" = 1 ] && return 0
+    [ "${PLASBENCH_ASSUME_ONLINE:-0}" = 1 ] || python3 -I "$HERE/../plasbench/netcheck.py" require --action "Downloading the reference assemblies" \
+        --hint "Or place reference.fna and truth.tsv in the data folder." ncbi_datasets || exit 3
+    online=1
+}
 while IFS=$'\t' read -r sample accession; do
     dir="$DATA/$sample"
     if grep -qs '"isescan"' "$dir/annotation_provenance.json" && python3 - "$dir/annotation_provenance.json" <<'PY'
@@ -23,6 +31,7 @@ PY
     then echo "$sample: already annotated; skipped"; continue; fi
     mkdir -p "$dir"
     if [ ! -s "$dir/reference.fna" ] || [ ! -s "$dir/truth.tsv" ]; then
+        net_check
         if ! datasets download genome accession "$accession" --include genome,seq-report --filename "$dir/reference.zip" >/dev/null 2>&1 < /dev/null \
            || ! unzip -p "$dir/reference.zip" 'ncbi_dataset/data/*/*_genomic.fna' > "$dir/reference.fna" || [ ! -s "$dir/reference.fna" ] \
            || ! unzip -p "$dir/reference.zip" 'ncbi_dataset/data/*/sequence_report.jsonl' > "$dir/sequence_report.jsonl" \
