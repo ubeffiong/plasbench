@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 334 analysis modules, 23 registered tools and baselines (20 real tools), 276 registered
-outputs, 57 run switches, 665 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 335 analysis modules, 23 registered tools and baselines (20 real tools), 276 registered
+outputs, 57 run switches, 666 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-334 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+335 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -750,6 +750,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `sync_publishing_versions.py` | Bring the version written in the publishing files up to the version in pyproject.toml (run it in the version-bump commit of a release). |
 | `sync_submissions.py` | Rewrite docs/EXTERNAL_SUBMISSIONS.md from a checkout of the submissions repository. |
 | `table_contracts.py` | the column contracts of the tables other people read (config/table_contracts.tsv). |
+| `taxon_coverage.py` | `plasbench coverage`: which taxa the cohorts hold enough truth for, so that a benchmark conclusion can apply to them. |
 | `tool_complementarity.py` | do different tools recover different plasmids, and would combining them be worth studying? |
 | `tool_configuration.py` | which configuration produced a tool's results: a short identifier to print beside the tool's name. |
 | `tool_databases.py` | installing a tool sets up its database. |

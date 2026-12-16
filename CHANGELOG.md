@@ -31,6 +31,10 @@ history is lost, only the numbering is cleaner. See
 - `plasbench analysis is-detection` builds simulated truth (known elements inserted into backbones), runs ISEScan and ISFinder BLAST, scores detection by locus and writes its own report, which states that simulation is easier than nature. `assemble` and `lift` score detection on assemblies of simulated reads, `run-mefinder` adds MobileElementFinder, and a caller that ran and found nothing now scores recall 0 (a caller that failed is not scored). Real runs of ISEScan and MobileElementFinder on a small simulation found and fixed two bugs. A hand-curated real set is not done (needs an expert).
 - `plasbench analysis is-census` runs the phase 1 census. No score or rank changes. Tested by `test/test_is_detection.py`.
 
+### Added -- `plasbench coverage`: which taxa the cohorts can speak for
+
+- Counts isolates, independent-truth isolates and independent studies per species, genus, family (lineage from `config/taxon_lineage.tsv`) or phylum, and marks the taxa below 5 isolates with independent truth. Offline. `scores.tsv`, ranks and registered endpoints are unchanged.
+
 ### Added -- insertion sequences on the reference plasmids (phase 2 of the insertion sequence plan)
 
 - When an IS caller ran, stage 6 writes `benchmark.is_content.tsv` (per truth plasmid: copies, families, repeated elements, elements also on the chromosome, resistance genes within 1 kb, callers and versions) and `benchmark.is_diversity.tsv` (family richness, Shannon and Simpson, all plasmids and per species; per plasmid only with at least 5 copies), and the report shows an "Insertion sequences" section. Unmeasured values are blank, never zero. Descriptive: no score or rank changes. Tested by `test/test_is_content.py`.
