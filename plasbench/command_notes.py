@@ -56,6 +56,8 @@ NOTES = {
     "issue-report": ("plasbench issue-report > issue.txt", "Run it from the PlasBench folder with --study NAME for run details.", "explain, ui-state"),
     "stop": ("plasbench stop --dry-run\nplasbench stop --runs --yes", "Runs on another node must be stopped with the scheduler (scancel, qdel).", "status"),
     # ------------------------------------------------------------------ choosing isolates, storage
+    "coverage": ("plasbench coverage --rank family --top 20\nplasbench coverage --rank genus --samples my.tsv --json",
+                 "Counts what the sheets hold; it says nothing about how a tool performed. Run plasbench run to score tools.", "cohort-summary, run"),
     "cohort-summary": ("plasbench cohort-summary --cohort public-v4\nplasbench cohort-summary --samples my.tsv --json",
                        "Missing dates or places: plasbench enrich-sheet.", "enrich-sheet, run, cohorts"),
     "enrich-sheet": ("plasbench enrich-sheet --samples my.tsv --out my.enriched.tsv",

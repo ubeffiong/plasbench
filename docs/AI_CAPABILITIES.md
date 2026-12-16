@@ -128,6 +128,11 @@ Asked to prepare their own isolates or a sample sheet, use the guided flow "setu
 * A server or cluster without a window: the person runs `plasbench hpc doctor`, `plasbench hpc prestage --cohort public-v1` and `plasbench hpc script --scheduler slurm --cohort public-v1 --out run.sbatch` in their own terminal.
 * Support tools such as MultiQC: `plasbench support-tools status`, `plasbench support-tools show multiqc`.
 
+## Which taxa the benchmark can speak for: `plasbench coverage`
+
+<!-- source: python/taxon_coverage.py, config/taxon_lineage.tsv -->
+`plasbench coverage --rank family` (or species, genus, phylum; `--cohort NAME` or `--samples FILE`) counts isolates, independent-truth isolates and independent studies per taxon. A taxon meets the gate with at least 5 isolates and 5 with independent truth; where it does not, a benchmark conclusion should not be applied to it. The counts say nothing about how any tool performed.
+
 ## Guiding troubleshooting and questions about commands
 
 First collect facts with safe commands: `plasbench status --study NAME`, `plasbench explain --last`, `plasbench logs --study NAME`, `plasbench results show --study NAME --tool-status`. Then search: `plasbench troubleshoot "no space left"` for the known causes and fixes, `plasbench commands --search "disk"` or `plasbench commands run` for options, examples and exit codes. Answer questions from the excerpts and name the command that shows the fact.

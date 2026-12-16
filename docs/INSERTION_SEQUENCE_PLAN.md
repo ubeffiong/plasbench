@@ -123,6 +123,16 @@ same bin but not joined; recovered in different bins; one or both unrecovered; u
 
 **3c. By family.** 3a split by family (IS26 separately where ISfinder is available), and the existing strata by family presence.
 
+**3d. Boundaries.** For each truth IS copy that a predicted record covers at all: the number of truth bases missing at its 5' and 3' ends, in the element's own
+orientation, and whether both ends are within a tolerance fixed before tool results are seen. A missing end is measured from the alignment to the truth, never
+from calling IS on the prediction, so a caller's error on a fragment is not scored against the tool. An end that several placements explain equally is "unplaceable".
+
+**3e. Placement.** For each truth IS copy a tool recovered, where its record was put: in the bin matched to the copy's own plasmid, in a bin matched to another
+plasmid, in a predicted plasmid that matches no truth plasmid, or in no plasmid bin. For an element with copies on both chromosome and plasmid, only copies the
+alignment places uniquely count, and a chromosomal copy reported as plasmid is counted separately. Tools that emit no bins are given plasmid or not-plasmid only.
+
+Composite transposon preservation stays in phase 5, which needs curated truth.
+
 Statistics: the existing study-clustered intervals and paired tests, with the underpowered flag. No new composite, no ranking.
 
 **Tests** use small constructed cases with known answers: a fully joined IS; a contig break at each boundary; a collapsed repeat; two copies of one element; a

@@ -1152,6 +1152,14 @@ def build_parser():
     summary_parser.add_argument("-c", "--cohort", help="A shipped cohort, e.g. public-v4 (cohorts/NAME.tsv; its lock supplies collection date, country and host).")
     summary_parser.add_argument("-s", "--samples", type=Path, help="Any sample-sheet TSV.")
     summary_parser.add_argument("--json", action="store_true", help="Print the summary as JSON.")
+    coverage_parser = sub.add_parser("coverage", help="Which taxa the cohorts hold enough truth for: isolates, independent-truth isolates and independent studies per species, genus, family or phylum. Offline.")
+    coverage_parser.add_argument("--rank", default="genus", choices=["species", "genus", "family", "phylum"], help="Taxonomic rank to tabulate (default genus).")
+    coverage_parser.add_argument("--cohort", action="append", help="A shipped cohort; repeat for several (default public-v4).")
+    coverage_parser.add_argument("--samples", action="append", help="Any sample-sheet TSV; repeat for several.")
+    coverage_parser.add_argument("--lineage", help="A TSV (genus, family, phylum) that adds to config/taxon_lineage.tsv.")
+    coverage_parser.add_argument("--min-samples", type=int, help="Evidence gate (default RECOMMENDATION_MIN_SAMPLES = 5).")
+    coverage_parser.add_argument("--top", type=int, default=0, help="Show only the best-served N taxa (default all).")
+    coverage_parser.add_argument("--json", action="store_true", help="Print the table as JSON.")
     enrich_parser = sub.add_parser("enrich-sheet", help="Add collection date, release dates, country, host and source to a sample sheet from NCBI (online; never changes the input).")
     enrich_parser.add_argument("-s", "--samples", type=Path, required=True, help="The sample sheet to enrich (needs assembly_accession, sra_run or biosample columns).")
     enrich_parser.add_argument("--out", type=Path, help="Where to write the enriched sheet; default: NAME.enriched.tsv beside the input.")
@@ -1759,6 +1767,10 @@ def main(argv=None):
     if args.command == "cohort-summary":
         from . import sheet_filter
         raise SystemExit(sheet_filter.cohort_summary_command(args, root))
+    if args.command == "coverage":
+        roots.ensure_python_on_path()
+        import taxon_coverage
+        raise SystemExit(taxon_coverage.command(args))
     if args.command == "enrich-sheet":
         from . import enrich_sheet
         raise SystemExit(enrich_sheet.command(args, root))

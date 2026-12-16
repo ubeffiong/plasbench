@@ -3294,6 +3294,7 @@ plasbench cohort-summary --cohort public-v4        # oldest / latest of every da
 plasbench run --cohort public-v4 --organism "Klebsiella pneumoniae" --date-from 2023 --max-isolates 40
 plasbench run --cohort public-v4 --country Switzerland --date-from 2022 --date-to 2023 --source-category "Human clinical"
 plasbench run --cohort public-v4 --organism "E. coli" --where "read_depth_x >= 50" --include-missing
+plasbench coverage --rank family                  # which taxa have enough independent truth for a conclusion to apply
 plasbench enrich-sheet --samples my_isolates.tsv   # your own sheet has no dates? fetch them from NCBI into a new sheet
 ```
 
