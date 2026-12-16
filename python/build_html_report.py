@@ -3461,7 +3461,6 @@ def main():
     findings = guided_findings(headline_leaderboard, cards, scores, status_counts)
     summary_html = summary_section(headline_leaderboard, cards, findings, scores, status_counts, metadata, scope=best_scope,
                                    all_leaderboards=[row for rows in track_leaderboards.values() for row in rows])
-    insight_html = "".join(f"<li>{esc(note)}</li>" for note in insight_notes)
     chart_html = performance_chart(headline_leaderboard)
     glossary_cards = glossary_section()
     vendor_html = vendor_assets(args.project_root)

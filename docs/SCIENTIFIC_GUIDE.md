@@ -286,6 +286,8 @@ Reads-only isolates (`assembly_accession` = `NA`) are reconstructed but cannot b
 
 The registry is `config/tool_capabilities.tsv`. Only `mob_recon`, `platon` and `plasmidspades` run by default; everything else is opt-in.
 
+The table below covers the built-in tools only. The optional add-ons under `tools.d/available` (SCAPP, Recycler, gplasCC, Plasmid Extractor, HyAsP, PlasMAAG, PlasBin-HMF, PlasClass, mlplasmids, PlasFlow, Deeplasmid and PlasmidFinder), the baselines, the metagenomics track and the tools that were tried and not built are in [TOOL_COVERAGE.md](TOOL_COVERAGE.md), with the validation level of each. A tool that ran once on one isolate has shown that its add-on works, not how good the tool is.
+
 | Tool | Class | Bins | Input | Track | Needs independent long-read truth |
 |---|---|---|---|---|---|
 | mob_recon | binning | yes | assembly | short_read | no |

@@ -20,7 +20,6 @@ import platform
 import re
 import secrets
 import shlex
-import shutil
 import signal
 import subprocess
 import sys
@@ -35,7 +34,7 @@ from . import server_state, windowlife
 from . import roots as _roots
 from . import ai_help, cohort_info, fsutil, ghops, ghsignin, jobrunner, jobs_labels, loadcache, netgate, runfolders, runprogress, ui_help, ui_schema
 from .gitops import GitError   # a refused git action is the user's error (400), not the server's
-from .terminal import Terminal, TerminalError
+from .terminal import Terminal
 from .sessionlog import SessionLog, describe as describe_event
 
 TOKEN = secrets.token_urlsafe(24)
@@ -732,7 +731,6 @@ class Project:
         candidates = {self.root / "results", self.root / "results_demo"}
         candidates.update(p for p in self.root.glob("results*") if p.is_dir())
         candidates.update(Path(e) for e in extra)
-        from . import studies
         candidates.update(Path(st["results"]) for st in self.studies())
         registered = {loadcache.realpath(e) for e in extra}   # folders added by hand: these (and only these) can be forgotten
         rows = []

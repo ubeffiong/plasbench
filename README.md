@@ -76,7 +76,68 @@ makes no host-linkage claim, and several of its tool adapters have not yet been 
 A small physical control: `plasbench materialize-meta-bmock12 --out-dir "$HOME/.local/share/plasbench/metagenomics/controls"` downloads and verifies BMock12's
 assembly, graph and gold standard (not its ~64 Gbp of reads). It is chromosome-only truth: it measures false positives, never plasmid recall.
 
-**Start here:** [quick start](docs/QUICKSTART.md) · [what an external review found and what is fixed](docs/REVIEW_STATUS.md) · [architecture](docs/ARCHITECTURE.md) · [settings](docs/SETTINGS.md) · [tool compatibility](docs/COMPATIBILITY.md)
+**Start here:** [quick start](docs/QUICKSTART.md) · [which tools are covered and how far each is checked](docs/TOOL_COVERAGE.md) · [what an external review found and what is fixed](docs/REVIEW_STATUS.md) · [architecture](docs/ARCHITECTURE.md) · [settings](docs/SETTINGS.md) · [tool compatibility](docs/COMPATIBILITY.md)
+
+## Tool coverage
+
+Validation levels: *real binary checked* (a reviewed record of the real program running), *adapter tested* (the output reader is tested with a stand-in; the tool was not run), *run once on one isolate* (the add-on works end to end; it says nothing about tool quality) and *untested*. No tool has a ranked result on an independent cohort yet. The full list, with baselines, the metagenomics track, assemblers and the tools that were tried and not built, is in [docs/TOOL_COVERAGE.md](docs/TOOL_COVERAGE.md).
+
+### Reconstruction tools (binning and reassembly)
+
+Built in (they run by default; the track is the input type):
+
+| Tool | Task | Track | Validation level |
+|---|---|---|---|
+| MOB-suite (MOB-recon) | binning | short read | real binary checked |
+| plasmidSPAdes | reassembly | short read | real binary checked |
+| gplas2 (MOB-seeded and external-label variants) | binning | short read | adapter tested |
+| plsMD | reassembly | short read | adapter tested |
+| PlasBin-Flow (imports its finished output) | binning | short read | adapter tested; never run, needs Gurobi |
+| Flye + MOB-recon | binning | long read | adapter tested |
+| Trycycler + MOB-recon | binning | long read | adapter tested |
+| Hybracter (long-read and hybrid modes) | reassembly | long read, hybrid | adapter tested |
+| Plassembler | reassembly | hybrid | untested, needs a real-binary check |
+
+Optional add-ons (off the default path, under `tools.d/available`):
+
+| Tool | Task | Validation level |
+|---|---|---|
+| SCAPP | reassembly | run once on one isolate (F1 0.055) |
+| Recycler | reassembly | run once on one isolate (0 of 1 plasmids recovered) |
+| gplasCC | binning | run once on one isolate (F1 0.808) |
+| Plasmid Extractor | reassembly | run once on one isolate (recall 0) |
+| HyAsP | binning | adapter tested with a stand-in output only |
+| PlasMAAG | binning | written, never run (needs about 32 GB RAM) |
+| PlasBin-HMF | binning | import only, never run (needs Gurobi) |
+
+### Classification tools (contig labels)
+
+A classifier labels each contig as plasmid or chromosome. It makes no bins, so it is scored per base on the contigs it calls plasmid. All of them are short-read tools (they read the assembly or the assembly graph).
+
+Built in:
+
+| Tool | Task | Track | Validation level | Limits to know |
+|---|---|---|---|---|
+| Platon | classification | short read | real binary checked | |
+| geNomad | classification | short read | adapter tested | |
+| PLASMe | classification | short read | adapter tested | |
+| RFPlasmid | classification | short read | adapter tested | one model per species or genus |
+| PlasmidHunter | classification | short read | adapter tested | |
+| Plasmer | classification | short read | adapter tested | needs a custom conda channel and a documented 32 GB RAM minimum |
+| PlaScope | classification | short read | adapter tested | E. coli and Klebsiella only |
+| PlasmidEC | classification | short read | adapter tested | pre-loaded models for eight species only |
+| plASgraph2 | classification | short read | adapter tested | reads the assembly graph; one label per node |
+| PlasmidFinder (replicon baseline, through Abricate) | classification | short read | see the add-on row below | marks a contig only when it carries a replicon hit |
+
+Optional add-ons:
+
+| Tool | Task | Validation level |
+|---|---|---|
+| PlasClass | classification | run once on one isolate (F1 0.562) |
+| mlplasmids | classification | run once on one isolate (F1 0.891, Klebsiella pneumoniae model) |
+| PlasFlow | classification | run once on one isolate (F1 0.437) |
+| Deeplasmid | classification | run once on one isolate (F1 0.602); scored from the log of a real Docker run, because the add-on's own command has not been run end to end |
+| PlasmidFinder (full add-on) | classification | run once on one isolate (F1 0.100, precision 1.000, recall 0.053) |
 
 ## Where PlasBench is published
 

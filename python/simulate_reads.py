@@ -55,7 +55,6 @@ Usage:
 """
 
 import argparse
-import gzip
 import json
 import shutil
 import subprocess

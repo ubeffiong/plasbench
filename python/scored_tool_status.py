@@ -25,7 +25,11 @@ def write_view(tool_status, sample_sheet, scores, out):
         lines = handle.read().splitlines(keepends=True)
     header = lines[0].rstrip("\r\n").split("\t") if lines else []
     column = header.index("sample") if "sample" in header else 0
-    kept = lines[:1] + [line for line in lines[1:] if line.rstrip("\r\n").split("\t")[column] not in excluded]
+    def sample_of(line):
+        fields = line.rstrip("\r\n").split("\t")
+        return fields[column] if column < len(fields) else ""
+
+    kept = lines[:1] + [line for line in lines[1:] if sample_of(line) not in excluded]
     with open(out + ".tmp", "w", newline="", encoding="utf-8") as handle:
         handle.write("".join(kept))
     os.replace(out + ".tmp", out)

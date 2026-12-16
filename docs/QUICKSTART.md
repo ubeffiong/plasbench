@@ -25,6 +25,8 @@ plasbench run --cohort public-v1 --threads 8
 
 Allow hours, and tens of GB of disk. The same command resumes after an interruption.
 
+Which tools PlasBench covers (reconstruction, classification, baselines, the metagenomics track), how far each has been checked, and which were tried and not built: [TOOL_COVERAGE.md](TOOL_COVERAGE.md).
+
 ## 3. Read the result, in this order
 
 | File in `results/` | Question it answers |

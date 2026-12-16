@@ -36,7 +36,7 @@ Feature types
   arg_context     for a plasmid with a resistance gene: `arg_near_is` when the gene lies within 1 kb of an insertion sequence, else `arg_not_near_is`
                   (needs an IS caller ok). Repeat-flanked resistance genes are the ones short reads fragment.
   chromosome_shared  `<1%`, `1-10%`, `>=10%` of the plasmid's k-mers also on a chromosome (truth_repeat_content.tsv; a blank was not measured).
-  assembly_n50    `<20kb`, `20-100kb`, `>=100kb`: the contiguity of the isolate's OWN short-read assembly (data/<sample>/assembly_stats.tsv), the
+  assembly_n50    `<20kb`, `20-100kb`, `>=100kb`: the contiguity of the isolate's OWN short-read assembly (measured from data/<sample>/contigs.fasta), the
                   contig length the tools worked with. An isolate-level band applied to each of its plasmids.
   amr             From the curated truth_amr.tsv when present (authoritative: a plasmid
                   absent from it carries no resistance gene). Otherwise `arg_carrying`
@@ -152,15 +152,18 @@ def read_chromosome_shared(path):
     return out
 
 
-def read_n50(path):
-    """N50 of the isolate's own assembly (data/<sample>/assembly_stats.tsv); None when not measured."""
-    if not os.path.isfile(path) or os.path.getsize(path) == 0:
-        return None
-    with open(path, newline="", encoding="utf-8") as handle:
-        for row in csv.DictReader(handle, delimiter="\t"):
+def read_n50(sample_dir):
+    """N50 of the isolate's OWN short-read assembly, measured from data/<sample>/contigs.fasta (or .gz); None when it is not on disk.
+
+    Not read from assembly_stats.tsv: that file is stage 2's statistics of the REFERENCE (compute_assembly_stats.py --fasta reference.fna), whose N50 is the
+    chromosome's length, so every isolate would land in the top band."""
+    import recommendation_model as rm
+    for name in ("contigs.fasta", "contigs.fasta.gz"):
+        path = os.path.join(sample_dir, name)
+        if os.path.isfile(path):
             try:
-                return float(row["n50"])
-            except (KeyError, ValueError, TypeError):
+                return float(rm.assembly_stats_of_fasta(path)["input_n50"])
+            except (KeyError, ValueError):
                 return None
     return None
 
@@ -171,7 +174,7 @@ def extra_strata(sample_dir, sequence_id, cache):
     if sample_dir not in cache:
         rows = read_feature_rows(os.path.join(sample_dir, "truth_features.tsv"))
         cache[sample_dir] = {"rows": rows, "is_ok": caller_ok(sample_dir, IS_CALLERS) and bool(rows), "shared": read_chromosome_shared(os.path.join(sample_dir, "truth_repeat_content.tsv")),
-                             "n50": read_n50(os.path.join(sample_dir, "assembly_stats.tsv"))}
+                             "n50": read_n50(sample_dir)}
     c = cache[sample_dir]
     out = []
     mine = [r for r in c["rows"] if r.get("sequence_id") == sequence_id]
