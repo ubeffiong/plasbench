@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 338 analysis modules, 23 registered tools and baselines (20 real tools), 296 registered
-outputs, 57 run switches, 670 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 339 analysis modules, 23 registered tools and baselines (20 real tools), 296 registered
+outputs, 57 run switches, 671 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-338 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+339 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -663,6 +663,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `is_census.py` | Census of insertion sequences (IS) on the reference plasmids of a cohort (docs/INSERTION_SEQUENCE_PLAN.md, phase 1). |
 | `is_content.py` | What insertion sequences (IS) the truth plasmids of a run carry (docs/INSERTION_SEQUENCE_PLAN.md, phase 2). Descriptive only. |
 | `is_context.py` | Mobile element context on the reference plasmids, and what each tool keeps of it (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
+| `is_curate.py` | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
 | `is_db.py` | Record a user-downloaded insertion sequence FASTA (ISFinder and/or your own), so a result can name what it was searched with. |
 | `is_detection.py` | Benchmark insertion sequence (IS) DETECTION against simulated truth (docs/INSERTION_SEQUENCE_PLAN.md, phase 4). |
 | `is_loci.py` | One record per insertion sequence locus, whichever callers reported it. |

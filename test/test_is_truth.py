@@ -124,6 +124,17 @@ with tempfile.TemporaryDirectory() as folder:
     why = {r["reason"] for r in read(root / "out.mge_recovery.tsv") if r["tool"] == "whole" and r["outcome"] == "unplaceable"}
     check("an unplaceable copy says why", why == {"several_reference_locations"}, why)
 
+    table(data / "truth_mobile_elements.tsv", ["sequence_id", "start", "end", "element_type", "name", "parent", "review_status"],
+          [["p1", 2000, 6800, "composite_transposon", "Tn1", "", "pending_human_review"]])
+    it.run(str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), str(root / "out"))
+    curated = [f for f in read(root / "out.truth_mge_features.tsv") if f["feature_type"] == "composite_transposon"][0]
+    check("a curated element nobody has reviewed yet is moderate confidence and says so",
+          (curated["confidence"], curated["validation_status"], curated["review_status"]) == ("moderate", "curated", "pending_human_review"), curated)
+    table(data / "truth_mobile_elements.tsv", ["sequence_id", "start", "end", "element_type", "name", "parent", "review_status"],
+          [["p1", 2000, 6800, "composite_transposon", "Tn1", "", "reviewed"]])
+    it.run(str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), str(root / "out"))
+    check("a reviewed one is high", [f["confidence"] for f in read(root / "out.truth_mge_features.tsv") if f["feature_type"] == "composite_transposon"] == ["high"])
+
     (data / "annotation_provenance.json").write_text(json.dumps({"callers": {}}), encoding="utf-8")
     (data / "truth_mobile_elements.tsv").unlink()
     it.run(str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), str(root / "out"))

@@ -3242,6 +3242,7 @@ def main():
         counted = Counter((x.get("feature_type", ""), x.get("confidence", "")) for x in features)
         catalogue_rows = [dict({level: str(counted[(kind, level)]) for level in ("high", "moderate", "uncertain")}, kind=kind.replace("_", " "))
                           for kind in sorted({k for k, _ in counted})]
+        waiting = sum(1 for x in features if x.get("review_status") not in ("", "reviewed") and x.get("validation_status") == "curated")
         ran = read_tsv(is_file("mge_provenance")) if is_file("mge_provenance") else []
         measured = {x["isolate_id"] for x in ran if x.get("status") == "measured"}
         sources = sorted({"%s %s %s" % (x.get("caller", ""), x.get("version", ""), x.get("database", "")) for x in ran
@@ -3249,8 +3250,9 @@ def main():
         is_nav += "<a href='#is-truth'>Mobile element reference</a>"
         is_section += ("<section id='is-truth'><h2>Mobile elements on the reference plasmids</h2><p class='lead'>What the tools are judged "
                        "against: %d element(s) from %d of %d isolate(s) with a finished caller. Annotation: %s. <strong>Exploratory: callers can "
-                       "be wrong or incomplete.</strong> %s</p>%s</section>"
+                       "be wrong or incomplete.</strong>%s %s</p>%s</section>"
                        % (len(features), len(measured), len({x["isolate_id"] for x in ran}), html.escape("; ".join(sources) or "curated only"),
+                          (" %d curated element(s) await review by a person; they count as moderate confidence." % waiting) if waiting else "",
                           is_links(catalogue_names), is_table(catalogue_rows, (("kind", "Element type"), ("high", "High confidence"),
                                                                                ("moderate", "Moderate"), ("uncertain", "Uncertain")))))
     elif args.is_results_prefix:

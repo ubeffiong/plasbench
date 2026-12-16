@@ -66,7 +66,7 @@ def read_elements(sample_dir, lengths):
         if sequence not in lengths or not 0 <= start < end <= lengths[sequence]:
             raise ValueError("%s row %d: the interval is not inside a sequence of truth.tsv" % (path, number))
         out.append({"sequence_id": sequence, "start": start, "end": end, "element_type": kind, "name": name,
-                    "parent": (row.get("parent") or "").strip()})
+                    "parent": (row.get("parent") or "").strip(), "review_status": (row.get("review_status") or "").strip()})
     return out
 
 

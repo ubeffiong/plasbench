@@ -10,7 +10,7 @@ Built from the reference annotation alone: no tool result is read, so it can be 
   mge_provenance      which caller ran on each isolate, with version, database, search scope and the grouping rule
 
 Confidence (fixed before any tool result):
-  high       curated by a person, or reported by both IS callers
+  high       curated by a person and reviewed (or a table with no review_status column), or reported by both IS callers
   moderate   reported by one caller
   uncertain  marked partial by the caller, or touching the end of a sequence that is not circular (it may continue beyond)
 An element reported as two pieces at both ends of a circular sequence is one feature with a negative start (split_at_origin).
@@ -42,7 +42,7 @@ import is_retention as retention  # noqa: E402
 from stratify_recovery import NEAR_IS_BP, read_feature_rows  # noqa: E402
 
 FEATURE_FIELDS = ("study_id", "isolate_id", "plasmid_id", "feature_id", "feature_type", "family", "element_name", "start", "end",
-                  "strand", "length", "completeness", "caller", "database_version", "confidence", "validation_status", "upstream_gene",
+                  "strand", "length", "completeness", "caller", "database_version", "confidence", "validation_status", "review_status", "upstream_gene",
                   "upstream_distance", "downstream_gene", "downstream_distance", "nearest_arg", "arg_distance", "arg_within_1kb",
                   "composite_element", "copies_on_plasmid", "on_chromosome")
 LINK_FIELDS = ("study_id", "isolate_id", "plasmid_id", "feature_id", "element_name", "family", "confidence", "gene", "gene_start",
@@ -101,7 +101,7 @@ def isolate_tables(sample, study, data_dir):
 
     entries = [dict(f, feature_type=retention.IS, name=f.get("label", ""), family=retention.family_of(f), caller=f.get("source", ""))
                for f in loci if molecules.get(f["sequence_id"]) == "PLASMID"]
-    entries += [dict(e, feature_type=e["element_type"], family="", caller="curated", version="")
+    entries += [dict(e, feature_type=e["element_type"], family="", caller="curated", version="", curated=True)
                 for e in curated if molecules.get(e["sequence_id"]) == "PLASMID"]
     features, links = [], []
     for entry in sorted(entries, key=lambda f: (f["sequence_id"], f["start"], f["end"], f["feature_type"])):
@@ -110,6 +110,10 @@ def isolate_tables(sample, study, data_dir):
         strand = entry.get("strand") or ""
         completeness = entry.get("completeness") or ("" if entry["caller"] != "curated" else "complete")
         level = is_loci.confidence(entry["caller"], completeness, start, end, length, ring)
+        # A table with a review_status column is a curator's work that someone else may not have checked yet: it is moderate until "reviewed".
+        pending = bool(entry.get("curated")) and entry.get("review_status", "") not in ("", "reviewed")
+        if pending and level == "high":
+            level = "moderate"
         identifier = feature_id(sample, plasmid, entry["feature_type"], entry["name"], start, end)
         sides = {side: (gene.get("gene") or gene.get("label") or "", gap) for side, gene, gap in
                  is_context.neighbours(entry, [g for g in genes if g.get("sequence_id") == plasmid])}
@@ -121,6 +125,7 @@ def isolate_tables(sample, study, data_dir):
             element_name=entry["name"], start=start, end=end, strand=strand, length=end - start, completeness=completeness,
             caller=entry["caller"], database_version=entry.get("version", ""), confidence=level,
             validation_status="curated" if entry["caller"] == "curated" else "uncertain" if level == "uncertain" else "automated",
+            review_status=entry.get("review_status", "") if entry.get("curated") else "",
             upstream_gene=up[0] if up else "", upstream_distance=up[1] if up else "",
             downstream_gene=down[0] if down else "", downstream_distance=down[1] if down else "",
             nearest_arg=nearest[1] if nearest else "", arg_distance=nearest[0] if nearest else "",
