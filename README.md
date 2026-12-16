@@ -24,7 +24,7 @@
 **Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:
 `plasbench commands`, `plasbench commands run`, `plasbench commands --search "disk space"`. Without a window (servers, HPC):
 [docs/HPC.md](docs/HPC.md), [command-line recipes](docs/CLI_RECIPES.md), [window-to-command table](docs/CLI_PARITY.md), [troubleshooting](docs/TROUBLESHOOTING.md). Large cohorts:
-[filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
+[insertion sequences](docs/INSERTION_SEQUENCES.md), [filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
 
 **How it uses your computer or cluster** (what runs in parallel, memory-aware sizing, what to type on a laptop, a server or a cluster): [docs/RESOURCES_AND_PARALLEL.md](docs/RESOURCES_AND_PARALLEL.md).
 
