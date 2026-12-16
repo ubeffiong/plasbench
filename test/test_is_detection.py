@@ -16,8 +16,8 @@ import is_screen  # noqa: E402
 FAILURES = []
 
 
-def check(label, ok):
-    print(("  PASS: " if ok else "  FAIL: ") + label)
+def check(label, ok, detail=""):
+    print(("  PASS: " if ok else "  FAIL: ") + label + ("" if ok or not detail else "  %s" % (detail,)))
     if not ok:
         FAILURES.append(label)
 

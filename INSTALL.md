@@ -127,6 +127,10 @@ run in stage 2 by default (`RUN_REFERENCE_ANNOTATION=1`); a missing one leaves i
 `not_evaluated` (never "absent"), so the run continues but replicon, AMR or insertion-sequence
 context is empty. `bash scripts/00_setup.sh` lists exactly which are missing.
 
+**MobileElementFinder (optional, by hand).** Only `plasbench analysis is-detection run-mefinder` uses it, to benchmark it as an insertion sequence caller.
+It is GPL-3 and PlasBench neither ships nor installs it. In its own environment with BLAST+, install the `MobileElementFinder` package from PyPI and make
+sure `mefinder` is on your PATH when you run that command.
+
 Verify:
 ```bash
 bash scripts/00_setup.sh

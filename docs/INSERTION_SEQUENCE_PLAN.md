@@ -1,8 +1,18 @@
 # Insertion sequences in PlasBench: plan
 
-Status, 16 December 2026: phases 3 and 5 are implemented (`python/is_retention.py`, `python/is_context.py`) and tested on constructed cases only; the hand check of real outcomes and the curated element tables are still to do, and nothing from them should be claimed for a real cohort before the phase 1 census. phase 0 is implemented (`python/is_loci.py`); its resolver rules were checked on real ISEScan and ISFinder output on four isolates (see the last section; the 0.8 overlap rule is left for the owner to decide). Phase 1 has its
-census code (`python/is_census.py`, criterion in `config/is_census_criterion.tsv`); the census has not been run. Phase 2 writes its tables and report section when a run had IS calling on; the census summary is on the "About this cohort" card. Phase 6 is implemented (`is-screen`, `is-db`). Phase 4 has the simulated truth, scoring and report for ISEScan, ISFinder BLAST and MobileElementFinder (`is-detection`), detection on assemblies of simulated reads (`assemble`, `lift`), and a first real run of ISEScan and MobileElementFinder on a small simulation (16 Dec 2026; a pipeline check, not a performance figure). ISMapper (needs reads and a reference, finds sites, not loci on an assembly) and OASIS (no licence) are not used. `mobile-context` adds candidate composite transposons inferred from IS pairs (`is-context` holds the curated elements). A real-sequence set is made by `curate-is-real` (7 loci on 4 plasmids from the trial isolates, `docs/curated/is-real-v0/`; curated by an AI assistant applying fixed rules, not by a person, so a person should check a sample); ISEScan can be held out by family (`holdout-isescan`; on a small simulation, removing IS6 and IS91 removed exactly their 7 calls and recall fell from 0.69 to 0.23); `import-mefinder` supplies composite and unit transposons as element truth. Integron and ICE callers are not wired in. The
-findings in section 3 come from reading the code; none has been reproduced in a run.
+Status, 16 December 2026. Nothing here changes a score or rank.
+
+| Phase | State |
+|---|---|
+| 0 Repair | Done (`python/is_loci.py`). Its resolver rules were checked on real ISEScan and ISFinder output from four isolates (last section); the 0.8 overlap rule is left for the owner to decide. |
+| 1 Census | Code done (`is-census`, criterion in `config/is_census_criterion.tsv`). **The census has not finished**, so nothing from later phases should be claimed for a real cohort. |
+| 2 Describe the truth | Done: tables and report section when a run had IS calling on, and a summary on the "About this cohort" card. |
+| 3 What tools keep | Done (`is-retention`), tested on constructed cases and the demo. The hand check of real outcomes is not done. |
+| 4 Detection and discovery | Simulated truth, scoring and report for ISEScan, ISFinder BLAST and MobileElementFinder (`is-detection`), including assemblies of simulated reads (`assemble`, `lift`) and ISEScan family hold-out (`holdout-isescan`). One small real run (a pipeline check, not a performance figure; on a small simulation, removing IS6 and IS91 removed exactly their 7 calls and recall fell from 0.69 to 0.23). A real-sequence set of 7 loci on 4 plasmids (`curate-is-real`, `docs/curated/is-real-v0/`) was curated by an AI assistant applying fixed rules, not by a person, so a person should check a sample. ISMapper (finds sites from reads, not loci on an assembly) and OASIS (no licence) are not used. |
+| 5 Mobile element context | Done: description of the references (`mobile-context`, candidate composite transposons from IS pairs) and what tools keep (`is-context`, curated elements). `import-mefinder` supplies composite and unit transposons as element truth. No curated element table exists for a cohort yet; integron and ICE callers are not wired in. |
+| 6 Screening and database support | Done (`is-screen`, `is-db`). |
+
+The findings in section 3 come from reading the code; none has been reproduced in a run.
 
 ## 1. Purpose and scope
 
