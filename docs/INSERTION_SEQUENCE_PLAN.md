@@ -65,7 +65,7 @@ phases 4 to 6, which bring their own data. All new results are exploratory unles
 
 **Resolver rules (to confirm on real output before coding):**
 
-* Same sequence and reciprocal overlap of at least 80%: one locus.
+* Same sequence and reciprocal overlap of at least 80%: one locus. Decided 16 Dec 2026 on real output: also one locus from 50% when both calls name the same non-generic family (see the real-output section).
 * Within ISfinder, keep the best hit (identity x subject coverage, ties by name).
 * Across callers, keep one record holding the family (ISEScan) and the element name (ISfinder), with both sources.
 * Do not merge nested or adjacent copies: tandem and nested IS are real.
@@ -169,8 +169,8 @@ reads). Confirm for each its source, licence, maintenance and input type before 
 | Item | Measure | Truth needed |
 |---|---|---|
 | Composite transposons (two IS flanking cargo) | Kept whole, broken or lost | Annotated references plus hand curation |
-| Unit transposons, integrons, gene cassettes | Recovery and cassette order | A named database or caller per type |
-| ICEs and IMEs | Recovery | Curated; mostly chromosomal, so outside the plasmid scores |
+| Unit transposons, integrons, gene cassettes | Recovery and cassette order | A named database or caller per type (wired: MobileElementFinder and IntegronFinder, opt-in, predictions not curated) |
+| ICEs and IMEs | Recovery | Curated; mostly chromosomal, so outside the plasmid scores (wired: MacSyFinder with CONJScan, opt-in, module spans on chromosomes) |
 | Genes beside each IS | Neighbours and orientation kept | `truth_proteins.tsv` or the feature table |
 | IS by replicon, incompatibility group and mobility | Cross-tables, description only | Existing annotation |
 | IS shared between plasmid and chromosome | Copies and similarity | Needs `ISESCAN_SCOPE=all` |
@@ -215,3 +215,5 @@ ISEScan (plasmid scope) and BLAST against the public ISFinder sequence file (5,9
 * **The 0.8 reciprocal-overlap rule is conservative.** Of 39 loci reported by ISEScan alone, 14 partly overlap an ISFinder-only locus (reciprocal overlap 0.17 to 0.77; five at 0.7 or more). Several ISEScan calls are 3 to 4.4 kb long where the element is about 1 kb (an IS1 of 4,400 bp), so a looser same-locus rule would also merge ISEScan calls that span an element plus its neighbours. The rule was left at 0.8: a different one is a decision for the owner, and it changes IS counts, so it should be taken before the census results are read. Until then a locus found by both callers with a ragged boundary is counted twice.
 * **Coordinate convention confirmed (16 Dec 2026, same four isolates).** For all 102 ISEScan loci, the reference sequence at the stored coordinates (1-based inclusive in, 0-based half-open stored) equals ISEScan's own extracted element, forward or reverse complement; 92 begin with the terminal inverted repeat ISEScan reports (the rest are on the other strand). Of 63 loci matched at 0.8 or more between ISEScan and ISFinder BLAST, the start differs by 0 bases in 48 and by 3 or fewer in 55; the end by 0 in 48. The two callers therefore use the same convention. The larger offsets (up to a few hundred bases) are the ragged-boundary cases discussed above.
 * **Hand check of boundaries:** done by the alignments above and by recomputation, not by a person's reading of each locus; the 30-locus hand-check sample of the census (`<prefix>.handcheck.tsv`) is still to be filled in.
+
+**Decision on the overlap rule (16 December 2026).** On the raw calls of the four isolates, the strict 0.8 rule gave 125 loci and the family-aware rule 118: seven loci that two callers reported with ragged boundaries (overlap 0.55 to 0.77, same family) are now one. Calls that name different or generic families, and an ISEScan call far longer than the element it spans (overlap below 0.5), stay separate. The census criterion `config/is_census_criterion.tsv` is unchanged and was fixed before any result was read; the census re-resolves loci when it reads them, so it uses this rule.

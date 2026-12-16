@@ -76,6 +76,10 @@ TABLE = {
 RUNTIME = {"docker": "optional container engine: install-tools profile `docker`, registry runtime row, an optional (never required) check line in 00_setup.sh, INSTALL.md section"}
 # Used by code but deliberately not installed through PlasBench. Each says why.
 MANUAL = {
+    "mefinder": "MobileElementFinder, GPL-3: installed by the user in its own environment (support_tools.tsv, ANNOTATE_WITH_MEFINDER, MEFINDER); is_detection.py and annotate_reference.py look it up",
+    "integron_finder": "IntegronFinder, GPL-3: installed by the user in its own conda environment (support_tools.tsv, ANNOTATE_WITH_INTEGRONFINDER, INTEGRON_FINDER)",
+    "prodigal": "Prodigal, GPL-3: installed beside MacSyFinder in its environment (support_tools.tsv macsyfinder row); annotate_reference.py looks it up there first for the CONJScan caller",
+    "macsyfinder": "MacSyFinder, GPL-3: installed by the user in its own environment with the CONJScan models (support_tools.tsv, ANNOTATE_WITH_CONJSCAN, MACSYFINDER); annotate_reference.py looks it up",
     "plasmidhunter": "a pip package in its own environment (install-tools plasmidhunter); stage 4 and the installer look it up to find its database",
     "pigz": "optional: measure_depth.py decompresses reads with it when installed (faster), else with gzip",
     # the PlasBench window, its desktop icon and its terminal: each is looked up first and optional

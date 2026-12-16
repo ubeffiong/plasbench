@@ -55,6 +55,15 @@ plasbench analysis archive-run create --results-dir results --data-dir data --sa
 plasbench analysis archive-run rebuild run-archive
 ```
 
+## Insertion sequences (optional, described and never scored)
+
+```bash
+plasbench analysis is-screen plasmids/*.fasta --out-dir screen        # any plasmid FASTA files, no truth needed
+plasbench analysis --list                                              # every insertion sequence analysis starts with is- (and mobile-context)
+```
+
+With a benchmark run, set `ANNOTATE_WITH_ISESCAN=1` (and `ISFINDER_FASTA=your_file.fna`) to add the report section. All commands: [INSERTION_SEQUENCES.md](INSERTION_SEQUENCES.md).
+
 ## Metagenomic communities (experimental, separate track)
 
 ```bash

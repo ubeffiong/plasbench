@@ -11,7 +11,7 @@ Stage 2 writes `truth_features.tsv` for each isolate. Two callers can contribute
 | ISEScan | a family (IS6, IS3, ...) | installed with the main environment; on by `ANNOTATE_WITH_ISESCAN=1` (the thorough profile turns it on); scope set by `ISESCAN_SCOPE` (`plasmids` default, `all` also searches the chromosome) |
 | ISFinder BLAST | an element name (IS26, ISKpn26, ...) | your own copy of the ISFinder FASTA, given as `ISFINDER_FASTA`; PlasBench ships no sequence. `plasbench analysis is-db` records its version and checksum |
 
-Two calls are the same locus when they overlap by at least 80% of each call's length. Nested and adjacent copies stay separate, because tandem and nested IS are real. A caller that did not run gives a blank, never a zero.
+Two calls are the same locus when they overlap by at least 80% of each call's length, or by at least 50% when both name the same family (ISEScan's family against the family in the ISFinder header; `new`, `ISNCY` and unknown never count). On four real isolates this merged 7 of 125 loci that the strict rule had counted twice. Nested and adjacent copies stay separate, because tandem and nested IS are real. A caller that did not run gives a blank, never a zero.
 
 ## What to run
 
@@ -25,6 +25,7 @@ Two calls are the same locus when they overlap by at least 80% of each call's le
 | See curated mobile elements, genes beside IS and sharing, per tool | `plasbench analysis is-context ...` (same flags) | `data/<sample>/truth_mobile_elements.tsv` for the element part | kept whole, broken, lost, unplaceable |
 | Describe context without any tool results | `plasbench analysis mobile-context --data DIR --out-prefix OUT/context` | annotated isolate folders | candidate composite transposons, genes beside each IS, replicon and MOB cross-table, plasmid and chromosome sharing |
 | Get composite and unit transposons as element truth | `plasbench analysis import-mefinder --csv mef.csv --out data/SAMPLE/truth_mobile_elements.tsv` | MobileElementFinder output (your own install, GPL-3) | the table `is-context` reads; a caller's predictions, labelled so |
+| Get ICE and IME modules as element truth | `plasbench analysis import-conjscan --solution out/best_solution.tsv --proteins proteins.faa --out data/SAMPLE/truth_mobile_elements.tsv` | MacSyFinder with CONJScan on the chromosome (your own install, GPL-3) | the table `is-context` reads; module span (a T4SS and a relaxase within 30 kb is an ICE, a relaxase alone an IME), not att-site boundaries; a caller's prediction |
 | Test how well callers find IS (simulated truth) | `plasbench analysis is-detection build ...`, then `run`, `run-mefinder`, `assemble`, `score` | element FASTA and backbones | its own report; simulation is easier than nature |
 | Hold a family out of the callers | `is-detection holdout` (ISFinder FASTA) or `holdout-isescan --family IS6 --out DIR` then `run --isescan-models DIR` | the callers | whether a caller still finds what it was not given |
 | Check detection on real sequence | `plasbench analysis curate-is-real --data-dir D --reference-elements IS.fna --out-dir SET`, then `is-detection score --sim SET` | annotated isolate folders, blastn, an element FASTA | loci with a full-length match, inverted repeats and a target site duplication |

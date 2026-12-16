@@ -72,6 +72,22 @@ def main():
     at = {f["start"]: f for f in loci}
     check("ten calls become eight loci", len(loci) == 8 and summary["calls"] == 10 and summary["loci"] == 8, [(f["start"], f["label"]) for f in loci])
     a = at.get(1000, {})
+    # ragged boundaries: the same family merges from 0.5, a different or generic one does not
+    def raw(start, end, label, source, family=""):
+        return {"sequence_id": "q9", "start": start, "end": end, "feature_type": "insertion_sequence", "label": label, "source": source,
+                "family": family, "version": "t", "score": 0.99}
+    ragged = is_loci.resolve([raw(1000, 2500, "IS5", "isescan"), raw(1300, 2400, "ISKpn26", "isfinder", "IS5")])[0]
+    check("same family and overlap 0.73: one locus, ISFinder's name, ISEScan's family", len(ragged) == 1 and ragged[0]["label"] == "ISKpn26" and ragged[0]["family"] == "IS5", ragged)
+    other = is_loci.resolve([raw(1000, 2500, "IS5", "isescan"), raw(1300, 2400, "IS903B", "isfinder", "IS3")])[0]
+    check("a different family at the same overlap stays two loci", len(other) == 2, other)
+    generic = is_loci.resolve([raw(1000, 2500, "ISNCY", "isescan"), raw(1300, 2400, "ISKpn21", "isfinder", "ISNCY")])[0]
+    check("a generic family (ISNCY, new) is not agreement", len(generic) == 2, generic)
+    low = is_loci.resolve([raw(1000, 5400, "IS1", "isescan"), raw(1000, 1768, "ISKpn14", "isfinder", "IS1")])[0]
+    check("same family but overlap 0.17 (an ISEScan call far longer than the element) stays two", len(low) == 2, low)
+    slash = is_loci.resolve([raw(1000, 2500, "IS200_IS605", "isescan"), raw(1300, 2400, "IS200C", "isfinder", "IS200/IS605")])[0]
+    check("IS200_IS605 and IS200/IS605 are one family", len(slash) == 1, slash)
+    tandem = is_loci.resolve([raw(1000, 2000, "IS5", "isescan"), raw(2000, 3000, "IS5", "isescan"), raw(1010, 1990, "IS5", "isfinder", "IS5")])[0]
+    check("adjacent copies of one family stay two loci", len(tandem) == 2, tandem)
     only = is_loci.resolve([dict(call("q1", 100, 900, "IS200C", "isfinder", 0.99), family="IS200/IS605")])[0]
     check("an ISFinder-only locus keeps the family from its FASTA header", only[0]["family"] == "IS200/IS605" and only[0]["label"] == "IS200C", only)
     check("locus A: ISEScan coordinates, the best ISFinder name, ISEScan's family, both sources",
