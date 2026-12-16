@@ -761,7 +761,7 @@ def guided_findings(leaderboard, cards, scores, status_counts):
         margin = (f", {best_f1 - second:+.3f} ahead of {esc(leaderboard[1]['tool'])}"
                   if second is not None else "")
         sig_raw = (best.get("significant_vs_runner_up") or "").strip().lower()
-        sig_clause = {
+        sig_clause = "" if len(leaderboard) == 1 else {
             "true": " This lead is statistically significant against its closest competitor "
                     "(paired sign-flip permutation test, Holm-adjusted).",
             "false": " This lead is NOT statistically significant (paired permutation test) -- "
@@ -1308,6 +1308,13 @@ def size_text(size):
         if size < 1024 or unit == "TB":
             return f"{size:.1f} {unit}" if unit != "B" else f"{size} B"
         size /= 1024
+
+
+def explorer_roots(project, results_dir, data_dir=None, log_dir=None):
+    """The three folders the artifact explorer lists: the run's own, so a study run does not list the repository's logs and data."""
+    return [("Results", results_dir),
+            ("Logs", Path(log_dir).resolve() if log_dir else project / "logs"),
+            ("Data", Path(data_dir).resolve() if data_dir else project / "data")]
 
 
 def file_tree(root, report_path, excluded_paths=()):
@@ -2645,6 +2652,7 @@ def resolve_results_dir(scores_path, out):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--project-root", required=True)
+    ap.add_argument("--log-dir", help="The run's LOG_DIR, listed in the artifact explorer (default: PROJECT_ROOT/logs).")
     ap.add_argument("--data-dir", help="Optional DATA_DIR, to surface per-sample difficulty_features.tsv "
                                        "(python/compute_difficulty_features.py) when RUN_DIFFICULTY_FEATURES=1.")
     ap.add_argument("--scores", required=True)
@@ -3413,7 +3421,7 @@ def main():
             "</tr></thead><tbody>{}</tbody></table></details>".format(esc(tool), esc(summary), body)
         )
 
-    roots = [("Results", results_dir), ("Logs", project / "logs"), ("Data", project / "data")]
+    roots = explorer_roots(project, results_dir, args.data_dir, args.log_dir)
     explorers = []
     artifact_count = 0
     artifact_bytes = 0
@@ -3481,7 +3489,7 @@ def main():
     import report_dimensions
     dimension_nav_html, dimension_sections_html = report_dimensions.render(
         args.dimensions_prefix or str(out.with_suffix("")) + ".absent", esc, lambda path: relative_link(Path(path), out),
-        scores_path=args.scores, samples_path=args.sample_sheet)
+        scores_path=args.scores, samples_path=args.sample_sheet, scorecard=composites_enabled())
     # Isolates without a reference: the coverage of the benchmark's evidence and what can be observed about the predictions. Descriptive, never a score.
     import report_reads_only
     reads_only_nav_html, reads_only_sections_html = report_reads_only.render(

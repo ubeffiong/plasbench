@@ -573,6 +573,7 @@ python3 "$HERE/../python/build_html_report.py" \
     ${REPORT_FLAGS[@]+"${REPORT_FLAGS[@]}"} \
     --project-root "$PROJECT_ROOT" \
     --data-dir "$DATA_DIR" \
+    --log-dir "$LOG_DIR" \
     --scores "$SCORES" \
     --tool-status "$RESULTS_DIR/tool_status.tsv" \
     --leaderboard "$RESULTS_DIR/benchmark.leaderboard.tsv" \

@@ -705,7 +705,8 @@ class Manifest:
             if not there and not prefix_files:
                 spec["db_missing"] = db
         values = dict(inputs)
-        values.update({"outdir": outdir, "threads": str(self.get("run", "threads") or threads), "sample": sample,
+        spec["threads"] = str(self.get("run", "threads") or threads)    # what the command is given; stage 4 records it in the cost table
+        values.update({"outdir": outdir, "threads": spec["threads"], "sample": sample,
                        "tool_dir": str(self.folder), "db": db,
                        "src": str(src) if src else ""})
         if mode == "import":

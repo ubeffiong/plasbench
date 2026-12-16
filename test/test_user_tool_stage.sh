@@ -92,10 +92,11 @@ STATUS="$TMP/results/tool_status.tsv"
 col() { awk -F'\t' -v t="$1" -v c="$2" '$2==t {print $c}' "$STATUS"; }
 fail() { echo "FAIL: $*" >&2; cat "$STATUS" >&2 2>/dev/null || true; tail -30 "$TMP/stage.log" >&2; exit 1; }
 
-run_stage USER_TOOLS=all || fail "stage 4 must finish"
+run_stage USER_TOOLS=all USER_TOOL_THREADS=3 THREADS=7 || fail "stage 4 must finish"
 [[ "$(col ut_binner 3)" == "completed" ]] || fail "ut_binner should complete"
 [[ "$(grep -c '^>' "$TMP/results/s1/pred_ut_binner.plasmid.fasta")" == "2" ]] || fail "two binned contigs expected"
 [[ "$(tail -n +2 "$TMP/results/s1/pred_ut_binner.bins.tsv" | tr '\t\n' ': ')" == "B1:c1 B1:c2 " ]] || fail "bins B1 = c1, c2 expected"
+[[ "$(awk -F'\t' '$2=="ut_binner" {print $3}' "$TMP/results/tool_run_resources.tsv")" == "3" ]] || fail "the cost table records the threads the tool was given"
 echo "command mode: the tool runs, its contig->bin table is mapped (ids stripped) into bins -> PASS"
 
 [[ "$(col ut_labels 3)" == "completed" ]] || fail "ut_labels should complete"

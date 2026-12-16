@@ -141,7 +141,7 @@ record_status() {
         local tvar threads attempt_seconds="" rss_note=""
         tvar="$(printf '%s' "$tool" | tr '[:lower:]' '[:upper:]')_THREADS"
         [[ "$tool" == gplas2_* ]] && tvar="GPLAS_THREADS"
-        threads="${!tvar:-${THREADS:-}}"
+        threads="${USER_TOOL_JOB_THREADS:-${!tvar:-${THREADS:-}}}"     # a user tool's own count (set in run_user_tool)
         [[ -s "$LOG_DIR/${sample}.${tool}.attempt_times" ]] && attempt_seconds="$(paste -sd, "$LOG_DIR/${sample}.${tool}.attempt_times")"
         if [[ -z "$rss" ]]; then
             if [[ ! -x "$TIME_BIN" ]]; then rss_note="/usr/bin/time not installed"
@@ -1221,6 +1221,7 @@ run_user_tool() {
                  --long-reads "$SDIR/${LONG_READS_FILE:-long_reads.fastq.gz}" --outdir "$OUT" \
                  --threads "${USER_TOOL_THREADS:-4}" 2>>"$LOGF")
     [[ -n "${SPEC[task_ids]:-}" ]] && read -r -a IDS <<< "${SPEC[task_ids]}"
+    local USER_TOOL_JOB_THREADS="${SPEC[threads]:-}"
     if [[ -z "${SPEC[mode]:-}" ]]; then
         user_tool_status_all "skipped" "manifest unusable: plasbench tools validate $TOOL"; return 0
     fi

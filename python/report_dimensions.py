@@ -91,7 +91,7 @@ def section(esc, sid, title, lead, body, link_html=""):
     return (f"<section id='{sid}'><h2>{esc(title)}</h2><p class='lead'>{lead}{link_html}</p>{body}</section>")
 
 
-def render(prefix, esc, link, scores_path=None, samples_path=None):
+def render(prefix, esc, link, scores_path=None, samples_path=None, scorecard=True):
     """(nav_html, sections_html). `link(path)` returns a relative href for a downloadable table."""
     data = {name: read_tsv(f"{prefix}.{name}.tsv") for name in TABLES}
 
@@ -295,7 +295,9 @@ def render(prefix, esc, link, scores_path=None, samples_path=None):
                 rows.append([track, name, tool, cell["n"], flt(cell["mean_f1"]), flt(cell["mean_plasmid_recall"]),
                              "underpowered (small n)" if sc.underpowered(cell["n"]) else ""])
         summary = sc.exclusive_counts_text(groups)
-        note_text = (f" The <a href='#scorecard-scenarios'>scorecard by scenario</a> uses the same tags but lets an isolate "
+        # The scorecard section exists only when composite scores are shown, so it is only linked then.
+        named = "<a href='#scorecard-scenarios'>scorecard by scenario</a>" if scorecard else "scorecard by scenario (shown when composite scores are on)"
+        note_text = (f" The {named} uses the same tags but lets an isolate "
                      f"count under every tag it has (<span data-tag-counts='{esc(sc.tag_counts_text(members))}'>"
                      f"{esc(sc.tag_counts_text(members))}</span>).")
     else:
