@@ -1544,7 +1544,8 @@ def main():
         database_recovery(summary, args.database_containment, os.path.dirname(os.path.abspath(args.out_prefix)))
     comparisons = [row for *_, track_comparisons in per_track for row in track_comparisons]
     # Does each group's leader still lead when sequence the endpoint ignores is charged (strict_agreement.py)? Added columns only.
-    unconfirmed = strict_agreement.annotate(per_track, args.scores, failed, design, {r["sample"] for r in all_rows if r["f1"] is not None},
+    # failures count on the headline isolates only, as in the registered ranking
+    unconfirmed = strict_agreement.annotate(per_track, args.scores, failed, design, {r["sample"] for r in rows if r["f1"] is not None},
                                             compare=compute_comparisons, clusters=clusters)
     generic_note = generic_model_note(args.tool_status)
     if generic_note:

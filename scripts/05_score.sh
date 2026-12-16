@@ -310,6 +310,8 @@ score_sample() {
             fi
         else
             : > "$PAF"   # tool predicted nothing -> empty PAF (all FN)
+            # and no placement at all, so the resolved strict columns are measured (0) rather than left blank
+            if [[ "$REPORT_MAPPING_AMBIGUITY" == "1" ]]; then : > "$AMBIGUITY_PAF"; AMBIGUITY_ARGS=(--ambiguity-paf "$AMBIGUITY_PAF"); fi
         fi
         local AMR_ARGS=()
         if [[ -s "$AMR" ]]; then
