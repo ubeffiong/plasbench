@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- insertion sequences on the reference plasmids (phase 2 of the insertion sequence plan)
+
+- When an IS caller ran, stage 6 writes `benchmark.is_content.tsv` (per truth plasmid: copies, families, repeated elements, elements also on the chromosome, resistance genes within 1 kb, callers and versions) and `benchmark.is_diversity.tsv` (family richness, Shannon and Simpson, all plasmids and per species; per plasmid only with at least 5 copies), and the report shows an "Insertion sequences" section. Unmeasured values are blank, never zero. Descriptive: no score or rank changes. Tested by `test/test_is_content.py`.
+
 ### Added -- insertion sequence census (phase 1 of the insertion sequence plan)
 
 - `python/is_census.py` counts insertion sequences on the reference plasmids of a cohort: copies, families, repeated elements, elements also on the chromosome, resistance genes within 1 kb, studies per group, caller agreement, run time and a fixed sample of loci to check by hand. The go criterion was fixed first, in `config/is_census_criterion.tsv`. `scripts/is_census_annotate.sh` prepares the references and runs the callers; no tool is run. Isolates of the registered study are refused unless that foreknowledge is acknowledged. No score or rank changes. Tested by `test/test_is_census.py`.

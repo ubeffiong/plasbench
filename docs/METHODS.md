@@ -806,6 +806,8 @@ says how many hosts were seen, because runtimes from different machines are not 
 
 ## More strata for recovery (descriptive)
 
+`python/is_content.py` (stage 6, only when an IS caller ran) describes the reference plasmids themselves in `benchmark.is_content.tsv` and `benchmark.is_diversity.tsv`. Family names are ISEScan's; Shannon is -sum(p ln p) and Simpson 1 - sum(p^2) over copies by family, per plasmid only with at least 5 copies; a value that was not measured is blank. These are annotated loci, so they depend on the callers and their versions.
+
 `python/stratify_recovery.py` also stratifies each truth plasmid's recovery by: `insertion_sequences` (`none`, `1-4`, `5+` on the plasmid, only where an IS caller reported ok, so `none` was measured; counted per locus, so an element found by both IS callers counts once: `python/is_loci.py`),
 `arg_context` (a plasmid with a resistance gene: `arg_near_is` when the gene lies within 1 kb of an insertion sequence, else `arg_not_near_is`), `chromosome_shared` (`<1%`, `1-10%`, `>=10%` of its
 k-mers also on a chromosome; a blank was not measured) and `assembly_n50` (`<20kb`, `20-100kb`, `>=100kb`: the contiguity of the isolate's own short-read assembly, applied to each of its plasmids).
