@@ -2335,11 +2335,9 @@ def main(argv=None):
         if args.study and args.results_dir:
             parser.error("give --study or --results-dir, not both")
         if args.write_script:
-            dropped = [flag for flag, given in (("--cleanup", getattr(args, "cleanup", None)), ("--submit-profile", getattr(args, "submit_profile", None)),
-                                                ("--batch-size", args.command == "run" and batching.wants_batches(args))) if given]
+            dropped = [flag for flag, given in (("--cleanup", getattr(args, "cleanup", None)), ("--submit-profile", getattr(args, "submit_profile", None))) if given]
             if dropped:
-                parser.error(f"--write-script writes the stages only and would leave out {', '.join(dropped)}; run without --write-script, "
-                             "or for batches use `plasbench hpc script`")
+                parser.error(f"--write-script writes the stages only and would leave out {', '.join(dropped)}; run without --write-script")
         if getattr(args, "cleanup", None) and args.command != "run":
             parser.error("--cleanup frees disk space after a run: use it with `plasbench run`, or run `plasbench clean` on its own")
         if getattr(args, "keep_data_in_study", False) and args.data_dir:
