@@ -5,7 +5,7 @@
       --out-prefix results/benchmark
 
 Four tables, all descriptive; none changes a score or ranking:
-  is_elements     curated elements (composite or unit transposons, integrons, gene cassettes, ICEs, IMEs) per tool: kept_whole, broken,
+  mge_structural_preservation  curated elements (composite or unit transposons, integrons, gene cassettes, ICEs, IMEs) per tool: preserved, broken,
                   partially_preserved, lost or unplaceable; for an integron with curated cassettes, whether their order survived in one record
   is_neighbours   the gene on each side of every IS copy: whether one record still holds both
   is_plasmids     IS copies and families of each plasmid beside its replicons and mobility
@@ -38,15 +38,15 @@ ELEMENT_TYPES = ("composite_transposon", "unit_transposon", "integron", "gene_ca
 NEIGHBOUR_BP = 5000           # a gene further than this from an IS is not its neighbour
 MAX_PAIRS = 20                # copy pairs compared for the similarity of one shared element
 
-ELEMENT_FIELDS = ("sample", "study", "tool", "analysis_track", "sequence_id", "element_type", "name", "start", "end", "outcome",
+ELEMENT_FIELDS = ("feature_id", "sample", "study", "tool", "analysis_track", "sequence_id", "feature_type", "name", "start", "end", "outcome",
                   "cassettes", "cassette_order_kept", "is_components", "is_components_recovered")
 NEIGHBOUR_FIELDS = ("sample", "study", "tool", "analysis_track", "sequence_id", "is_element", "is_start", "is_end", "side", "gene",
                     "distance", "kept")
 PLASMID_FIELDS = ("sample", "study", "organism", "sequence_id", "replicons", "mobility", "is_copies", "is_families", "is_elements")
 SHARED_FIELDS = ("sample", "study", "element", "plasmid_copies", "chromosome_copies", "similarity_min", "similarity_max")
-SUMMARY_FIELDS = ("tool", "analysis_track", "measure", "group", "n", "n_plasmids", "kept", "broken", "lost", "unplaceable",
-                  "kept_fraction", "underpowered", "partially_preserved")
-SUFFIXES = ("is_elements", "is_neighbours", "is_plasmids", "is_shared", "is_context_summary")
+SUMMARY_FIELDS = ("tool", "analysis_track", "measure", "group", "n", "n_plasmids", "preserved", "broken", "missing", "unplaceable",
+                  "preserved_fraction", "underpowered", "partially_preserved")
+SUFFIXES = ("mge_structural_preservation", "is_neighbours", "is_plasmids", "is_shared", "is_context_summary")
 
 
 def read_elements(sample_dir, lengths):
@@ -101,14 +101,15 @@ def components(element, loci):
 
 
 def element_outcome(prediction, element, loci=()):
-    """kept_whole (one record holds it), partially_preserved, unplaceable, broken (some of it is recovered) or lost.
+    """preserved (one record holds it whole, so order and orientation are those of the reference), partially_preserved, unplaceable,
+    broken (some of it is recovered) or missing.
 
     partially_preserved: a transposon with two or more IS copies inside, where one record still holds everything between the outer two
     together with one of them."""
     sequence, start, end = element["sequence_id"], element["start"], element["end"]
     found = prediction.retained.get(sequence, [])
     if any(retention.covered(c, start, end) >= prediction.options["full_coverage"] for c in found):
-        return "kept_whole"
+        return "preserved"
     parts = components(element, loci)
     if len(parts) >= 2 and parts[0][1] < parts[-1][0]:
         cargo = (parts[0][1], parts[-1][0])
@@ -118,7 +119,7 @@ def element_outcome(prediction, element, loci=()):
         return "unplaceable"
     if any(retention.covered(c, start, end) > 0 for c in found):
         return "broken"
-    return "lost" if prediction.checked else ""
+    return "missing" if prediction.checked else ""
 
 
 def cassette_state(prediction, integron, elements):
@@ -226,7 +227,9 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options):
             recovered = sum(any(retention.covered(c, *part) >= options["full_coverage"]
                                 for c in prediction.retained.get(element["sequence_id"], [])) for part in parts)
             count, order = cassette_state(prediction, element, elements) if element["element_type"] == "integron" else (0, "")
-            elements_out.append(dict(base, sequence_id=element["sequence_id"], element_type=element["element_type"], name=element["name"],
+            elements_out.append(dict(base, feature_id=is_loci.feature_id(sample, element["sequence_id"], element["element_type"], element["name"],
+                                                           element["start"], element["end"]),
+                                     sequence_id=element["sequence_id"], feature_type=element["element_type"], name=element["name"],
                                      start=element["start"], end=element["end"], outcome=element_outcome(prediction, element, loci),
                                      cassettes=count or "", cassette_order_kept=order,
                                      is_components=len(parts) if parts else "", is_components_recovered=recovered if parts else ""))
@@ -245,19 +248,19 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options):
 def summarise(elements, neighbour_rows):
     groups = defaultdict(list)     # (tool, track, measure, group) -> [(plasmid, outcome)]
     for row in elements:
-        groups[(row["tool"], row["analysis_track"], "element", row["element_type"])].append(((row["sample"], row["sequence_id"]), row["outcome"]))
+        groups[(row["tool"], row["analysis_track"], "element", row["feature_type"])].append(((row["sample"], row["sequence_id"]), row["outcome"]))
     for row in neighbour_rows:
         if row["kept"]:
-            outcome = "kept_whole" if row["kept"] == "yes" else "broken"
+            outcome = "preserved" if row["kept"] == "yes" else "broken"
             groups[(row["tool"], row["analysis_track"], "neighbour_of_is", "all")].append(((row["sample"], row["sequence_id"]), outcome))
     table = []
     for (tool, track, measure, group), items in sorted(groups.items()):
         assessed = [outcome for _, outcome in items if outcome]
         plasmids = len({plasmid for plasmid, outcome in items if outcome})
         table.append({"tool": tool, "analysis_track": track, "measure": measure, "group": group, "n": len(assessed), "n_plasmids": plasmids,
-                      "kept": assessed.count("kept_whole"), "broken": assessed.count("broken"), "lost": assessed.count("lost"),
+                      "preserved": assessed.count("preserved"), "broken": assessed.count("broken"), "missing": assessed.count("missing"),
                       "unplaceable": assessed.count("unplaceable"), "partially_preserved": assessed.count("partially_preserved"),
-                      "kept_fraction": retention.number(assessed.count("kept_whole") / len(assessed) if assessed else None),
+                      "preserved_fraction": retention.number(assessed.count("preserved") / len(assessed) if assessed else None),
                       "underpowered": "true" if plasmids < retention.MIN_PLASMIDS else "false"})
     return table
 
@@ -273,7 +276,7 @@ def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix):
     runs |= {(s, tool, tracks.get(tool, "short_read")) for tool, names in failed.items() for s in names if s in samples and (s, tool) not in have}
     elements, neighbour_rows, plasmids, shared = assess(results_dir, data_dir, runs, studies, failed, retention.alignment_filters(),
                                                         retention.settings())
-    tables = {"is_elements": (ELEMENT_FIELDS, elements), "is_neighbours": (NEIGHBOUR_FIELDS, neighbour_rows),
+    tables = {"mge_structural_preservation": (ELEMENT_FIELDS, elements), "is_neighbours": (NEIGHBOUR_FIELDS, neighbour_rows),
               "is_plasmids": (PLASMID_FIELDS, plasmids), "is_shared": (SHARED_FIELDS, shared),
               "is_context_summary": (SUMMARY_FIELDS, summarise(elements, neighbour_rows))}
     for name, (fields, rows) in tables.items():

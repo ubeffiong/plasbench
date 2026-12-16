@@ -3321,7 +3321,7 @@ def main():
             linkage_counts[x.get("tool", "")][x.get("linkage", "")] += 1
         states = ("linked", "rearranged", "same_bin_not_joined", "different_bins", "separate_records", "unplaceable", "unrecovered")
         linkage_rows = [dict({k: str(v[k]) for k in states}, tool=tool) for tool, v in sorted(linkage_counts.items())]
-        retention_links = is_links((("is_retention", "Every copy."), ("is_retention_summary", "By family."), ("is_retention_pairs", "Paired tests."),
+        retention_links = is_links((("mge_recovery", "Every copy."), ("is_retention_summary", "By family."), ("is_retention_pairs", "Paired tests."),
                                     ("is_retention_sensitivity", "Other thresholds."), ("is_linkage", "Gene linkage."),
                                     ("arg_mge_preservation", "Linkage by tool."), ("mge_placement", "Placement."),
                                     ("mge_stratification", "By plasmid type."), ("mge_boundaries", "Boundaries."), ("arg_mge_pairs", "Paired linkage tests.")))
@@ -3401,13 +3401,13 @@ def main():
         is_section += ("<section id='is-retention'><h2>What each tool keeps of the insertion sequences</h2><div class='panel'><p>Not run: no insertion "
                        "sequence retention table was available (stage 6 writes it with python/is_retention.py when the references have insertion "
                        "sequence calls).</p></div></section>")
-    context_names = (("is_elements", "Curated elements."), ("is_neighbours", "Neighbouring genes."), ("is_plasmids", "By replicon and mobility."),
+    context_names = (("mge_structural_preservation", "Curated elements."), ("is_neighbours", "Neighbouring genes."), ("is_plasmids", "By replicon and mobility."),
                      ("is_shared", "Shared with the chromosome."), ("is_context_summary", "Summary."))
     if any(is_file(name) for name, _ in context_names):
         context_rows = read_tsv(is_file("is_context_summary")) if is_file("is_context_summary") else []
         bars = ""
-        colours = (("kept", "#1b7837", "kept whole"), ("partially_preserved", "#7fbf7b", "partly preserved"), ("broken", "#e08214", "broken"),
-                   ("unplaceable", "#999999", "unplaceable"), ("lost", "#b2182b", "missing"))
+        colours = (("preserved", "#1b7837", "preserved"), ("partially_preserved", "#7fbf7b", "partly preserved"), ("broken", "#e08214", "broken"),
+                   ("unplaceable", "#999999", "unplaceable"), ("missing", "#b2182b", "missing"))
         for x in context_rows:
             total = sum(int(x.get(k) or 0) for k, _, _ in colours)
             if x.get("measure") != "element" or not total:
@@ -3426,8 +3426,8 @@ def main():
                        "chromosome. Elements other than insertion sequences are reported only where someone curated them. <strong>Descriptive only: "
                        "it changes no score or rank.</strong> %s</p>%s</section>" % (is_links(context_names), is_table(context_rows, (
                            ("tool", "Tool"), ("analysis_track", "Track"), ("measure", "Measure"), ("group", "Group"), ("n", "Assessed"),
-                           ("n_plasmids", "Plasmids"), ("kept", "Kept whole"), ("partially_preserved", "Partly preserved"), ("broken", "Broken"), ("lost", "Lost"),
-                           ("unplaceable", "Unplaceable"), ("kept_fraction", "Kept share"), ("underpowered", "Underpowered")))))
+                           ("n_plasmids", "Plasmids"), ("preserved", "Preserved"), ("partially_preserved", "Partly preserved"), ("broken", "Broken"), ("missing", "Missing"),
+                           ("unplaceable", "Unplaceable"), ("preserved_fraction", "Preserved share"), ("underpowered", "Underpowered")))))
     elif args.is_results_prefix:
         is_nav += "<a href='#is-context'>Mobile element context</a>"
         is_section += ("<section id='is-context'><h2>Mobile element context</h2><div class='panel'><p>Not run: no mobile element context table was "

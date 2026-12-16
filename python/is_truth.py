@@ -56,10 +56,7 @@ TABLES = (("truth_mge_features", FEATURE_FIELDS), ("arg_mge_links", LINK_FIELDS)
           ("mge_provenance", PROVENANCE_FIELDS))
 
 
-def feature_id(isolate, plasmid, kind, name, start, end):
-    """The same locus gets the same id in every run."""
-    text = "|".join(map(str, (isolate, plasmid, kind, name, start, end)))
-    return "MGE_" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+feature_id = is_loci.feature_id
 
 
 def distance(a_start, a_end, b_start, b_end, length, circular):

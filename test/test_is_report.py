@@ -107,7 +107,7 @@ def run(folder):
     for phrase in ("Uncertain, left out", "Adequately powered", "Recovery rates", "Boundaries:", "Where each recovered copy was put",
                    "Joined share by family", "number of IS copies", "Resistance genes within 1 kb"):
         check(f"retention section shows: {phrase}", phrase in retention)
-    check("composite preservation is drawn", "composite transposon" in context and "kept whole" in context, context[:600])
+    check("composite preservation is drawn", "composite transposon" in context and "preserved" in context, context[:600])
     with open(results / "benchmark.is_retention_summary.tsv", encoding="utf-8") as handle:
         summary = {(r["tool"], r["family"]): r for r in csv.DictReader(handle, delimiter="\t")}
     check("a tool that keeps everything and one that breaks differ",

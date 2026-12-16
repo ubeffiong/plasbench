@@ -102,8 +102,8 @@ with tempfile.TemporaryDirectory() as folder:
     table(results / "part.bin_matches.tsv", ["bin_id", "true_plasmid", "match_status"], [["b1", "p1", "matched"]])
     args = (str(root / "results"), str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), "", str(root / "out"))
     ic.run(*args)
-    elements = {r["tool"]: r for r in read(root / "out.is_elements.tsv")}
-    check("a transposon in one record is kept whole", elements["whole"]["outcome"] == "kept_whole", elements["whole"])
+    elements = {r["tool"]: r for r in read(root / "out.mge_structural_preservation.tsv")}
+    check("a transposon in one record is preserved", elements["whole"]["outcome"] == "preserved", elements["whole"])
     check("a composite missing one IS from the record is partially preserved",
           (elements["part"]["outcome"], elements["part"]["is_components"], elements["part"]["is_components_recovered"]) ==
           ("partially_preserved", "2", "2"), elements["part"])
@@ -121,7 +121,7 @@ with tempfile.TemporaryDirectory() as folder:
     paf(results / "whole.pred_vs_ref.paf", [])
     paf(results / "whole.pred_vs_ref.all.paf", [("x", "p1", 2000, 2800, 0), ("x", "p1", 6000, 6800, 0)])
     ir.run(*args)
-    why = {r["reason"] for r in read(root / "out.is_retention.tsv") if r["tool"] == "whole" and r["outcome"] == "unplaceable"}
+    why = {r["reason"] for r in read(root / "out.mge_recovery.tsv") if r["tool"] == "whole" and r["outcome"] == "unplaceable"}
     check("an unplaceable copy says why", why == {"several_reference_locations"}, why)
 
     (data / "annotation_provenance.json").write_text(json.dumps({"callers": {}}), encoding="utf-8")

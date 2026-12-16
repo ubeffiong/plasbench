@@ -34,6 +34,13 @@ def _rank(feature):
     return (order, -float(feature.get("score") or 0.0), feature.get("label", ""), feature["start"], feature["end"])
 
 
+def feature_id(isolate, plasmid, kind, name, start, end):
+    """The stable identifier of one reference locus: the same isolate, sequence, type, name and coordinates give the same id in every run."""
+    import hashlib
+    text = "|".join(map(str, (isolate, plasmid, kind, name, start, end)))
+    return "MGE_" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
 def family(locus):
     return locus.get("family") or (locus.get("label", "") if locus.get("source") == "isescan" else "")
 

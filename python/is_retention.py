@@ -4,7 +4,8 @@
   python python/is_retention.py --results-dir results --data-dir data --samples sheet.tsv --scores results/scores.tsv \
       --out-prefix results/benchmark
 
-For every annotated IS copy and tool it gives one outcome (joined, one_side_joined, unjoined, truncated, unplaceable, missed), the
+For every annotated IS copy and tool (benchmark.mge_recovery.tsv, one row per reference locus and tool, keyed by the feature_id of
+benchmark.truth_mge_features.tsv) it gives one outcome (joined, one_side_joined, unjoined, truncated, unplaceable, missed), the
 bases missing at each end, and where the record was put (which bin). For each resistance gene within 1 kb of an IS it says whether the
 two are still linked. It reads only alignments that stage 5 already wrote. It changes no score or ranking, and nothing is written when
 no isolate has annotated IS copies (IS calling is opt-in).
@@ -47,10 +48,10 @@ MIN_PLASMIDS = 5          # the underpowered rule of stratify_recovery.py
 SENSITIVITY_FLANKS = (50, 200, 500)
 SENSITIVITY_COVERAGES = (0.90, 0.95, 1.0)
 
-COPY_FIELDS = ("sample", "study", "tool", "analysis_track", "molecule", "sequence_id", "start", "end", "element", "family", "outcome",
+COPY_FIELDS = ("feature_id", "feature_type", "sample", "study", "tool", "analysis_track", "molecule", "sequence_id", "start", "end", "element", "family", "outcome",
                "placements_checked", "missing_5", "missing_3", "orientation", "ends_within_tolerance", "placement", "record",
                "bins_holding", "reason", "confidence")
-LINK_FIELDS = ("sample", "study", "tool", "analysis_track", "sequence_id", "gene", "gene_start", "gene_end", "element", "is_start",
+LINK_FIELDS = ("feature_id", "sample", "study", "tool", "analysis_track", "sequence_id", "gene", "gene_start", "gene_end", "element", "is_start",
                "is_end", "distance", "linkage", "family", "confidence")
 SUMMARY_FIELDS = ("tool", "analysis_track", "family", "n_copies", "n_plasmids", "n_studies") + OUTCOMES + (
     "not_assessed", "recovered_fraction", "full_length_fraction", "truncated_fraction", "unplaceable_fraction", "missed_fraction",
@@ -58,7 +59,7 @@ SUMMARY_FIELDS = ("tool", "analysis_track", "family", "n_copies", "n_plasmids", 
 PAIR_FIELDS = ("family", "analysis_track", "tool_a", "tool_b", "paired_plasmids", "paired_studies", "mean_joined_difference",
                "p_value", "p_value_holm", "underpowered")
 SENSITIVITY_FIELDS = ("tool", "analysis_track", "flank_bp", "full_coverage", "n_copies", "joined_fraction")
-SUFFIXES = ("is_retention", "is_linkage", "is_retention_summary", "is_retention_pairs", "is_retention_sensitivity",
+SUFFIXES = ("mge_recovery", "is_linkage", "is_retention_summary", "is_retention_pairs", "is_retention_sensitivity",
             "arg_mge_preservation", "mge_placement", "mge_stratification", "mge_boundaries", "arg_mge_pairs")
 BOUNDARY_FIELDS = ("tool", "analysis_track", "n_measured", "n_plasmids", "full_length", "partial", "exact_both_ends",
                    "within_tolerance", "mean_missing_5", "max_missing_5", "mean_missing_3", "max_missing_3", "underpowered")
@@ -348,7 +349,8 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options):
             molecule = truth[sequence_id][0]
             level = is_loci.confidence(locus.get("source", ""), locus.get("completeness", ""), start, end, lengths[sequence_id],
                                        sequence_id in circular)
-            row = dict(base, confidence=level, molecule=molecule, sequence_id=sequence_id, start=start, end=end, element=locus.get("label", ""),
+            row = dict(base, confidence=level, feature_type=IS,
+                       feature_id=is_loci.feature_id(sample, sequence_id, IS, locus.get("label", ""), start, end), molecule=molecule, sequence_id=sequence_id, start=start, end=end, element=locus.get("label", ""),
                        family=family_of(locus), placements_checked="yes" if prediction.checked else "no")
             if molecule != "PLASMID":
                 # A chromosomal copy only matters when a tool reports it as plasmid, and only a uniquely placed one can be said to be.
@@ -382,7 +384,8 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options):
                 distance = max(0, max(gene_start, locus["start"]) - min(gene_end, locus["end"]))
                 if locus["sequence_id"] != sequence_id or distance > NEAR_IS_BP:
                     continue
-                links.append(dict(base, confidence=is_loci.confidence(locus.get("source", ""), locus.get("completeness", ""), locus["start"],
+                links.append(dict(base, feature_id=is_loci.feature_id(sample, sequence_id, IS, locus.get("label", ""), locus["start"], locus["end"]),
+                                  confidence=is_loci.confidence(locus.get("source", ""), locus.get("completeness", ""), locus["start"],
                                   locus["end"], lengths[sequence_id], sequence_id in circular), family=family_of(locus), sequence_id=sequence_id, gene=name, gene_start=gene_start, gene_end=gene_end,
                                   element=locus.get("label", ""), is_start=locus["start"], is_end=locus["end"], distance=distance,
                                   linkage=linkage(prediction, sequence_id, (gene_start, gene_end), (locus["start"], locus["end"]), membership)))
@@ -590,7 +593,7 @@ def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix):
     census.write_tsv(paths["mge_stratification"], STRATUM_FIELDS, stratification(copies, studies))
     census.write_tsv(paths["mge_boundaries"], BOUNDARY_FIELDS, boundary_table(copies))
     census.write_tsv(paths["arg_mge_pairs"], PAIR_FIELDS, compare_linkage(links, studies))
-    census.write_tsv(paths["is_retention"], COPY_FIELDS, copies)
+    census.write_tsv(paths["mge_recovery"], COPY_FIELDS, copies)
     census.write_tsv(paths["is_linkage"], LINK_FIELDS, links)
     census.write_tsv(paths["is_retention_summary"], SUMMARY_FIELDS, summarise(copies, studies))
     census.write_tsv(paths["is_retention_pairs"], PAIR_FIELDS, compare(copies, studies))

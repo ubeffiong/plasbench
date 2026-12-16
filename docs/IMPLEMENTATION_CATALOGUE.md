@@ -819,11 +819,9 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.is_content.tsv` | is_content.py | is-content | shown | Insertion sequences on the reference plasmids: Written only when an IS caller ran. |
 | `benchmark.is_context_summary.tsv` | is_context.py | is-context | shown | Mobile element context by tool: Written only when there are IS calls or curated elements. |
 | `benchmark.is_diversity.tsv` | is_content.py | is-content | shown | Insertion sequence family diversity: Written only when an IS caller ran. |
-| `benchmark.is_elements.tsv` | is_context.py | is-context | partly | Curated mobile elements kept by each tool: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_linkage.tsv` | is_retention.py | is-retention | shown | Resistance gene and insertion sequence linkage: Written only when there are IS calls or curated elements. |
 | `benchmark.is_neighbours.tsv` | is_context.py | is-context | partly | Genes beside insertion sequences: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_plasmids.tsv` | is_context.py | is-context | partly | Insertion sequences by replicon and mobility: Offered as a download. Written only when there are IS calls or curated elements. |
-| `benchmark.is_retention.tsv` | is_retention.py | is-retention | partly | Insertion sequence recovery in place, per copy: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_retention_pairs.tsv` | is_retention.py | is-retention | partly | Paired tests of joined insertion sequences: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_retention_sensitivity.tsv` | is_retention.py | is-retention | partly | Insertion sequence recovery at other thresholds: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_retention_summary.tsv` | is_retention.py | is-retention | shown | Insertion sequence recovery by tool and family: Written only when there are IS calls or curated elements. |
@@ -850,8 +848,10 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.mge_context.tsv` | is_truth.py | is-truth | partly | Mobile element context of each reference plasmid: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.mge_placement.tsv` | is_retention.py | is-retention | shown | Where recovered insertion sequences were put: Written only when there are IS calls or curated elements. |
 | `benchmark.mge_provenance.tsv` | is_truth.py | is-truth | shown | Which insertion sequence callers ran: Written only when there are IS calls or curated elements. |
+| `benchmark.mge_recovery.tsv` | is_retention.py | is-retention | partly | Insertion sequence recovery in place, per copy: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.mge_run.tsv` | is_truth.py | is-truth | partly | Mobile element run metadata: Written only when there are IS calls or curated elements. |
 | `benchmark.mge_stratification.tsv` | is_retention.py | is-retention | shown | Insertion sequence recovery by reference plasmid type: Written only when there are IS calls or curated elements. |
+| `benchmark.mge_structural_preservation.tsv` | is_context.py | is-context | partly | Curated mobile elements kept by each tool: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.missing_regions.tsv` | alignment_accuracy.py | accuracy-dimension | shown | Missing regions: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.ngoc.tsv` | feature_preservation.py | feature-preservation | shown | Gene order conservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.outcome_states.tsv` | aggregate_results.py | outcome-states | shown | Run outcome states: Table. |
