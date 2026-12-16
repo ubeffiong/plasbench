@@ -58,6 +58,41 @@ check("a publication cohort carries its citation and compare command", bool(card
 check("a panel release is listed with its status", any(p["panel_id"] == "teixeira2025-detection" for p in cards["pub-teixeira2025"]["panels"]))
 check("a metagenomic sheet's card says so", cards["metagenomics-real-v1"]["facts"]["kind"] == "metagenomic" and cards["metagenomics-real-v1"]["facts"]["samples"])
 
+# insertion sequences: counted only from a census record, never shown as zero
+import shutil, tempfile  # noqa: E401,E402
+sys.path.insert(0, str(ROOT / "python"))
+import is_census  # noqa: E402
+
+tmp = Path(tempfile.mkdtemp(prefix="pb-about-is-"))
+(tmp / "cohorts").mkdir()
+sheet = tmp / "cohorts" / "mine.tsv"
+sheet.write_text("sample_id\torganism\ns1\tA b\ns2\tA b\ns3\tA b\n", encoding="utf-8")
+none = cohort_about._insertion_sequences(tmp, "mine")
+check("no census record means not counted, with no number", none["counted"] is False and not re.search(r"\d", none["text"]), none)
+prefix = tmp / "census"
+Path(f"{prefix}.isolates.tsv").write_text("sample\tcallers\ns1\tisescan\ns2\tisescan\n", encoding="utf-8")
+Path(f"{prefix}.groups.tsv").write_text("group\tn_plasmids\tn_studies\nis_bearing\t4\t2\nis_5_plus\t1\t1\narg_near_is\t3\t2\n", encoding="utf-8")
+record = is_census.cohort_card(str(prefix), sheet, {"decision": "incomplete", "isolates_measured": 2, "plasmids": 6})
+(tmp / "cohorts" / "mine.is_census.json").write_text(json.dumps(record), encoding="utf-8")
+got = cohort_about._insertion_sequences(tmp, "mine")
+check("a census record is shown with its counts and what it left out", got["counted"] and not got["stale"] and "2 of 3 isolates" in got["text"] and "4 (from 2 studies)" in got["text"] and "other 1 isolates are not counted" in got["text"], got)
+sheet.write_text(sheet.read_text(encoding="utf-8").replace("\n", "\r\n"), encoding="utf-8", newline="")
+check("other line endings are not a changed sheet", cohort_about._insertion_sequences(tmp, "mine")["stale"] is False)
+with open(sheet, "a", encoding="utf-8") as handle:
+    handle.write("s4\tA b\n")
+got = cohort_about._insertion_sequences(tmp, "mine")
+check("a changed sheet is said to be changed", got["stale"] and "changed since" in got["text"], got)
+sheet.write_text("sample_id\ns1\n", encoding="utf-8")
+try:
+    is_census.cohort_card(str(prefix), sheet, {"decision": "go", "isolates_measured": 2, "plasmids": 6})
+    check("a census wider than the cohort is refused", False)
+except SystemExit:
+    check("a census wider than the cohort is refused", True)
+(tmp / "cohorts" / "mine.is_census.json").write_text("{broken", encoding="utf-8")
+check("a broken record is not counted, not an error", cohort_about._insertion_sequences(tmp, "mine")["counted"] is False)
+shutil.rmtree(tmp, ignore_errors=True)
+check("an isolate cohort's card has the line", "Insertion sequences on the plasmids:" in cohort_about.render_text(cards["public-v1"]))
+
 # the command line and the window show it
 done = subprocess.run([sys.executable, "-m", "plasbench", "cohorts", "info", "public-v1"], cwd=ROOT, capture_output=True, text=True, timeout=120)
 check("plasbench cohorts info prints the card first", done.returncode == 0 and done.stdout.startswith("ABOUT public-v1") and "Why it exists" in done.stdout, done.stdout[:200] + done.stderr[-200:])

@@ -3235,7 +3235,86 @@ def main():
     def is_links(names):
         return " ".join("<a href='%s' download>%s</a>" % (relative_link(is_file(name), out), label) for name, label in names if is_file(name))
 
+    catalogue_names = (("truth_mge_features", "Every element."), ("arg_mge_links", "Resistance gene links."),
+                       ("mge_context", "Per plasmid."), ("mge_provenance", "Callers."))
+    if is_file("truth_mge_features"):
+        features = read_tsv(is_file("truth_mge_features"))
+        counted = Counter((x.get("feature_type", ""), x.get("confidence", "")) for x in features)
+        catalogue_rows = [dict({level: str(counted[(kind, level)]) for level in ("high", "moderate", "uncertain")}, kind=kind.replace("_", " "))
+                          for kind in sorted({k for k, _ in counted})]
+        ran = read_tsv(is_file("mge_provenance")) if is_file("mge_provenance") else []
+        measured = {x["isolate_id"] for x in ran if x.get("status") == "measured"}
+        sources = sorted({"%s %s %s" % (x.get("caller", ""), x.get("version", ""), x.get("database", "")) for x in ran
+                          if x.get("caller_status") == "ok"})
+        is_nav += "<a href='#is-truth'>Mobile element reference</a>"
+        is_section += ("<section id='is-truth'><h2>Mobile elements on the reference plasmids</h2><p class='lead'>What the tools are judged "
+                       "against: %d element(s) from %d of %d isolate(s) with a finished caller. Annotation: %s. <strong>Exploratory: callers can "
+                       "be wrong or incomplete.</strong> %s</p>%s</section>"
+                       % (len(features), len(measured), len({x["isolate_id"] for x in ran}), html.escape("; ".join(sources) or "curated only"),
+                          is_links(catalogue_names), is_table(catalogue_rows, (("kind", "Element type"), ("high", "High confidence"),
+                                                                               ("moderate", "Moderate"), ("uncertain", "Uncertain")))))
+    elif args.is_results_prefix:
+        is_nav += "<a href='#is-truth'>Mobile element reference</a>"
+        is_section += ("<section id='is-truth'><h2>Mobile elements on the reference plasmids</h2><div class='panel'><p>Not run: no reference "
+                       "catalogue was available (stage 6 writes it with python/is_truth.py when an insertion sequence caller ran).</p></div>"
+                       "</section>")
+
+    def outcome_bars(rows):
+        """One stacked bar per tool: the outcomes of its plasmid copies (not assessed copies are left out)."""
+        colours = (("joined", "#1b7837"), ("one_side_joined", "#7fbf7b"), ("unjoined", "#d9d98c"), ("truncated", "#e08214"),
+                   ("unplaceable", "#999999"), ("missed", "#b2182b"))
+        out_bars = ["<div class='panel'><p>%s</p>" % " ".join("<span style='display:inline-block;width:.8em;height:.8em;background:%s'></span> %s"
+                                                              % (c, k.replace("_", " ")) for k, c in colours)]
+        for x in rows:
+            counts = [(int(x.get(k) or 0), c, k) for k, c in colours]
+            total = sum(n for n, _, _ in counts)
+            if not total:
+                continue
+            parts = "".join("<span title='%s: %d' style='display:inline-block;height:1.1em;width:%.2f%%;background:%s'></span>"
+                            % (k.replace("_", " "), n, 100.0 * n / total, c) for n, c, k in counts if n)
+            out_bars.append("<div style='display:flex;gap:.6em;align-items:center'><span style='min-width:11em'>%s (n=%d)</span>"
+                            "<span style='flex:1;white-space:nowrap;font-size:0;line-height:1rem'>%s</span></div>"
+                            % (html.escape(x.get("tool", "")), total, parts))
+        return "".join(out_bars) + "</div>"
+
+    def family_heatmap(rows):
+        """Joined share by tool and family; a cell without assessed copies stays blank and an underpowered one is starred."""
+        tools = sorted({x.get("tool", "") for x in rows})
+        families = sorted({x.get("family", "") for x in rows} - {"all", "IS26"})
+        if not tools or not families:
+            return ""
+        cells = {(x.get("tool"), x.get("family")): x for x in rows}
+        body = ""
+        for family in families:
+            body += "<tr><th>%s</th>" % html.escape(family)
+            for tool in tools:
+                x = cells.get((tool, family)) or {}
+                if x.get("joined_fraction"):
+                    share = float(x["joined_fraction"])
+                    body += ("<td style='background:hsl(210,60%%,%d%%);color:%s' title='%s plasmid(s)'>%.2f%s</td>"
+                             % (95 - round(60 * share), "#fff" if share > 0.6 else "#000", html.escape(x.get("n_plasmids", "")), share,
+                                "*" if x.get("underpowered") == "true" else ""))
+                else:
+                    body += "<td>-</td>"
+            body += "</tr>"
+        return ("<p class='lead'>Joined share by family. * = fewer than 5 plasmids.</p><div class='panel'><table><thead><tr><th>Family</th>%s"
+                "</tr></thead><tbody>%s</tbody></table></div>" % ("".join("<th>%s</th>" % html.escape(t) for t in tools), body))
+
+    def linkage_bars(counts):
+        colours = (("linked", "#1b7837"), ("rearranged", "#d9d98c"), ("same_bin_not_joined", "#7fbf7b"), ("different_bins", "#e08214"),
+                   ("separate_records", "#c2a5cf"), ("unplaceable", "#999999"), ("unrecovered", "#b2182b"))
+        bars = ["<div class='panel'><p>%s</p>" % " ".join("<span style='display:inline-block;width:.8em;height:.8em;background:%s'></span> %s"
+                                                          % (c, k.replace("_", " ")) for k, c in colours)]
+        for tool, count in sorted(counts.items()):
+            total = sum(count.values())
+            parts = "".join("<span title='%s: %d' style='display:inline-block;height:1.1em;width:%.2f%%;background:%s'></span>"
+                            % (k.replace("_", " "), count[k], 100.0 * count[k] / total, c) for k, c in colours if count[k])
+            bars.append("<div style='display:flex;gap:.6em;align-items:center'><span style='min-width:11em'>%s (n=%d)</span>"
+                        "<span style='flex:1;white-space:nowrap;font-size:0;line-height:1rem'>%s</span></div>" % (html.escape(tool), total, parts))
+        return "".join(bars) + "</div>"
+
     if is_file("is_retention_summary"):
+        family_rows_all = read_tsv(is_file("is_retention_summary"))
         summary_rows = [x for x in read_tsv(is_file("is_retention_summary")) if x.get("family") in ("all", "IS26")]
         linkage_counts = defaultdict(Counter)
         for x in read_tsv(is_file("is_linkage")) if is_file("is_linkage") else []:
@@ -3243,7 +3322,9 @@ def main():
         states = ("linked", "rearranged", "same_bin_not_joined", "different_bins", "separate_records", "unplaceable", "unrecovered")
         linkage_rows = [dict({k: str(v[k]) for k in states}, tool=tool) for tool, v in sorted(linkage_counts.items())]
         retention_links = is_links((("is_retention", "Every copy."), ("is_retention_summary", "By family."), ("is_retention_pairs", "Paired tests."),
-                                    ("is_retention_sensitivity", "Other thresholds."), ("is_linkage", "Gene linkage.")))
+                                    ("is_retention_sensitivity", "Other thresholds."), ("is_linkage", "Gene linkage."),
+                                    ("arg_mge_preservation", "Linkage by tool."), ("mge_placement", "Placement."),
+                                    ("mge_stratification", "By plasmid type.")))
         is_nav += "<a href='#is-retention'>IS kept by tools</a>"
         is_section += ("<section id='is-retention'><h2>What each tool keeps of the insertion sequences</h2><p class='lead'>Every insertion sequence "
                        "copy of the reference plasmids, followed into each tool's predicted sequences. <em>Joined</em> means one record holds the copy "
@@ -3256,6 +3337,28 @@ def main():
         if linkage_rows:
             is_section += ("<p class='lead'>Resistance genes within 1 kb of an insertion sequence. A shared bin is not linkage.</p>"
                            + is_table(linkage_rows, (("tool", "Tool"),) + tuple((k, k.replace("_", " ").capitalize()) for k in states)))
+        is_section += outcome_bars([x for x in summary_rows if x.get("family") == "all"])
+        is_section += family_heatmap(family_rows_all)
+        if linkage_counts:
+            is_section += linkage_bars(linkage_counts)
+        if is_file("arg_mge_preservation"):
+            is_section += ("<p class='lead'>Share of resistance gene and IS pairs kept linked (unplaceable pairs left out).</p>"
+                           + is_table([x for x in read_tsv(is_file("arg_mge_preservation")) if x.get("family") == "all"], (
+                               ("tool", "Tool"), ("analysis_track", "Track"), ("n_pairs", "Pairs"), ("n_plasmids", "Plasmids"),
+                               ("preserved_fraction", "Linked share"), ("ci_low", "95% low"), ("ci_high", "95% high"),
+                               ("underpowered", "Underpowered"))))
+        if is_file("mge_placement"):
+            is_section += ("<p class='lead'>Where each recovered copy was put.</p>" + is_table(read_tsv(is_file("mge_placement")), (
+                ("tool", "Tool"), ("analysis_track", "Track"), ("n_copies", "Copies"), ("own_plasmid_bin", "Own plasmid"),
+                ("other_plasmid_bin", "Wrong plasmid"), ("unmatched_bin", "Unmatched bin"), ("no_bin", "No bin"),
+                ("in_several_bins", "In several bins"), ("chromosomal_copies_reported_as_plasmid", "Chromosomal reported as plasmid"),
+                ("correct_fraction", "Correct share"), ("underpowered", "Underpowered"))))
+        if is_file("mge_stratification"):
+            is_section += ("<details><summary>By reference plasmid type (exploratory, not independent, no test)</summary>%s</details>"
+                           % is_table(read_tsv(is_file("mge_stratification")), (
+                               ("tool", "Tool"), ("stratifier", "Split by"), ("stratum", "Group"), ("n_plasmids", "Plasmids"),
+                               ("joined_fraction", "Joined share"), ("ci_low", "95% low"), ("ci_high", "95% high"),
+                               ("underpowered", "Underpowered"))))
         is_section += "</section>"
     elif args.is_results_prefix:
         is_nav += "<a href='#is-retention'>IS kept by tools</a>"
@@ -3272,7 +3375,7 @@ def main():
                        "chromosome. Elements other than insertion sequences are reported only where someone curated them. <strong>Descriptive only: "
                        "it changes no score or rank.</strong> %s</p>%s</section>" % (is_links(context_names), is_table(context_rows, (
                            ("tool", "Tool"), ("analysis_track", "Track"), ("measure", "Measure"), ("group", "Group"), ("n", "Assessed"),
-                           ("n_plasmids", "Plasmids"), ("kept", "Kept whole"), ("broken", "Broken"), ("lost", "Lost"),
+                           ("n_plasmids", "Plasmids"), ("kept", "Kept whole"), ("partially_preserved", "Partly preserved"), ("broken", "Broken"), ("lost", "Lost"),
                            ("unplaceable", "Unplaceable"), ("kept_fraction", "Kept share"), ("underpowered", "Underpowered")))))
     elif args.is_results_prefix:
         is_nav += "<a href='#is-context'>Mobile element context</a>"

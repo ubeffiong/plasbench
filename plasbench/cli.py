@@ -643,6 +643,7 @@ ANALYSES = {
     "is-census": ("is_census.py", "Count insertion sequences on the reference plasmids of an annotated cohort"),
     "is-retention": ("is_retention.py", "What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage"),
     "is-context": ("is_context.py", "Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing"),
+    "is-truth": ("is_truth.py", "The reference catalogue of insertion sequences and curated mobile elements, with confidence and resistance gene links"),
     "stratify-recovery": ("stratify_recovery.py", "Per-plasmid recovery by replicon, MOB, size band and AMR carriage"),
     "rank-sensitivity": ("rank_sensitivity.py", "How much the ranking depends on scoring choices"),
     "archive-run": ("archive_run.py", "Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild)"),

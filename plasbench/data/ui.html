@@ -5970,6 +5970,7 @@ function aboutCard(a, compact) {
     <div class="row" style="gap:8px;flex-wrap:wrap"><b>About ${esc(a.name)}: ${esc(a.title)}</b>${pageTip("coh_about")}<span class="tag">${esc(a.kind)}</span>${lockTag}</div>
     ${row("Why it exists", a.why)}${row("Where it came from", a.where_from)}${row("How the isolates were chosen", a.how)}${row("Decided", a.decided)}
     ${row("What is in it", facts)}${row("Evidence grade", a.grade)}${row("Is the truth independent?", a.independence)}${indep}${studies}
+    ${row("Insertion sequences on the plasmids", (a.insertion_sequences || {}).text)}
     <div class="ab-2"><div><b class="small">Use it for</b>${ul(a.use_for)}</div><div><b class="small">Do not use it for</b>${ul(a.not_for)}</div></div>
     ${(a.limits || []).length ? `<div><b class="small">Limits</b>${ul(a.limits)}</div>` : ""}
     ${selection}${panels}

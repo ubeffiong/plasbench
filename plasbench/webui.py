@@ -2463,7 +2463,7 @@ def make_handler(project: Project, jobs: Jobs):
                 from . import cohort_about, cohort_info
                 name = q.get("name", "")
                 path = project.root / "cohorts" / f"{name}.tsv"
-                sig = loadcache.sig(path, path.with_name(f"{name}.lock.json"), path.with_name(f"{name}.selection.json"), path.with_name(f"{name}.publication.json"))
+                sig = loadcache.sig(path, path.with_name(f"{name}.lock.json"), path.with_name(f"{name}.selection.json"), path.with_name(f"{name}.publication.json"), path.with_name(f"{name}.is_census.json"))
                 return self.jsend(200, loadcache.memo(("cohort-about", name), sig, lambda: cohort_about.about(project.root, name)))
             if route == "sheet/preview":      # the Filter isolates step: what a cohort / sheet holds (summary=1) and, with filters=<json>, how many isolates they keep
                 from . import sheet_preview

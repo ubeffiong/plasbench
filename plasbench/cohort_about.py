@@ -99,6 +99,33 @@ def _publication(report: dict | None) -> dict | None:
             "published_outcomes": report.get("published_tables") or []}
 
 
+def _insertion_sequences(root: Path, name: str) -> dict:
+    """The insertion sequence census of a cohort, from cohorts/<name>.is_census.json (python/is_census.py --cohort-card). Without the record
+    nothing is counted: the card says so and shows no number, because "not searched" is never zero."""
+    try:
+        record = json.loads((root / "cohorts" / f"{name}.is_census.json").read_text(encoding="utf-8"))
+        groups = record["groups"]
+        measured, total = int(record["measured_isolates"]), int(record["cohort_isolates"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"counted": False, "text": "Not counted for this cohort."}
+    from . import roots
+    roots.ensure_python_on_path(None)
+    import is_census
+    stale = record.get("sheet_sha256") != is_census.sheet_digest(root / "cohorts" / f"{name}.tsv")
+
+    def group(key):
+        g = groups.get(key) or {}
+        return f"{g.get('plasmids', 0)} (from {g.get('studies', 0)} studies)"
+
+    text = (f"{measured} of {total} isolates searched with {', '.join(record.get('callers') or []) or 'callers not recorded'}: {record.get('plasmids')} plasmids; "
+            f"with an insertion sequence {group('is_bearing')}; with five or more {group('is_5_plus')}; with a resistance gene near one {group('arg_near_is')}.")
+    if measured < total:
+        text += f" The other {total - measured} isolates are not counted."
+    if stale:
+        text += " The sheet has changed since this was counted."
+    return {"counted": True, "stale": stale, "decision": record.get("decision"), "text": text}
+
+
 def next_steps(name: str, kind: str) -> list:
     if kind == "isolate":
         return [f"plasbench cohorts info {name}", f"plasbench cohort-summary --cohort {name}", f"plasbench run --cohort {name} --max-isolates 5",
@@ -118,7 +145,8 @@ def about(root, name: str, info: dict | None = None) -> dict:
             "why": notes.get("why", ""), "where_from": notes.get("where_from", ""), "how": notes.get("how", ""), "decided": notes.get("decided", ""),
             "grade": notes.get("grade", ""), "independence": notes.get("independence", ""), "use_for": notes.get("use_for", []), "not_for": notes.get("not_for", []),
             "limits": notes.get("limits", []), "docs": notes.get("docs", []), "facts": _facts(info, rows), "selection": _selection(info.get("selection")),
-            "publication": _publication(info.get("publication")), "panels": _panels(root, name), "next": next_steps(name, info.get("kind", "isolate")),
+            "publication": _publication(info.get("publication")),
+            "insertion_sequences": _insertion_sequences(root, name) if (notes.get("kind") != "metagenomic" and info.get("kind") == "isolate") else None, "panels": _panels(root, name), "next": next_steps(name, info.get("kind", "isolate")),
             "sheet": f"cohorts/{name}.tsv"}
 
 
@@ -135,6 +163,8 @@ def render_text(card: dict) -> str:
         out.append(f"  What is in it: {f.get('isolates')} isolates, {str(f['species']) + ' species' if f.get('species') else str(f.get('organism_names')) + ' distinct organism names'}, {f.get('bioprojects')} BioProjects, {f.get('plasmids_in_truth')} plasmids in the truth")
         if f.get("independence"):
             out.append("  Truth independence of the reads: " + "; ".join(f"{i['n']} {i['label']}" for i in f["independence"]))
+    if card.get("insertion_sequences"):
+        out.append("  Insertion sequences on the plasmids: " + card["insertion_sequences"]["text"])
     lock = f.get("lock") or {}
     out.append("  Verification lock: " + ("none" if not lock.get("present") else f"{lock.get('verified')} verified" + ("" if lock.get("matches_sheet") else ", but the sheet changed since")))
     if card["use_for"]:

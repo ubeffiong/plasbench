@@ -84,7 +84,7 @@ def main():
         record = json.load(open(provenance, encoding="utf-8"))
 
     # family and n_calls (insertion sequences only, one row per locus: is_loci.py) were added in December 2026.
-    assert header == ["sequence_id", "start", "end", "feature_type", "label", "source", "version", "family", "n_calls"], header
+    assert header == ["sequence_id", "start", "end", "feature_type", "label", "source", "version", "family", "n_calls", "strand", "completeness"], header
     statuses = {name: value["status"] for name, value in record["callers"].items()}
     assert set(statuses) >= {"mob_typer", "abricate_amr", "amrfinder", "isescan"}, statuses
     assert all(value in ("ok", "not_evaluated", "failed") for value in statuses.values()), statuses

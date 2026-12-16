@@ -20,6 +20,11 @@ history is lost, only the numbering is cleaner. See
 - Recovery by stratum adds `is_family`: the IS families on each truth plasmid.
 - Fixed: grouping an already grouped IS table lost the family name where both callers had found the element.
 - Descriptive only; no score or rank changes. Not yet checked against real caller output.
+- Mobile element benchmarking: a reference catalogue with confidence classes (`plasbench analysis is-truth`), resistance gene linkage, placement and stratified summaries, and a partially preserved outcome for transposons. The IS annotation now records strand and completeness. Exploratory: no score or rank changes.
+
+### Added -- insertion sequences on the "About this cohort" card (phase 2 of the insertion sequence plan)
+
+- The card (window and `plasbench cohorts info NAME`) shows how many of a cohort's plasmids carry insertion sequences, and a resistance gene near one, with the studies behind each count. The numbers come from `cohorts/<name>.is_census.json`, written by `python/is_census.py --cohort-card ... --cohort-sheet ...`; without that file the card says "not counted", never zero.
 
 ### Added -- optional add-ons and a tool coverage page
 

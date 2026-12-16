@@ -1,7 +1,7 @@
 # Insertion sequences in PlasBench: plan
 
-Status, 16 December 2026: phases 3 and 5 are implemented (`python/is_retention.py`, `python/is_context.py`) and tested on constructed cases only; the hand check of real outcomes and the curated element tables are still to do, and nothing from them should be claimed for a real cohort before the phase 1 census. phase 0 is implemented (`python/is_loci.py`); its resolver rules still need confirming on real caller output. Phase 1 has its
-census code (`python/is_census.py`, criterion in `config/is_census_criterion.tsv`); the census has not been run. Phase 2 writes its tables and report section when a run had IS calling on; the summary on the "About this cohort" card is not done. Phase 6 is implemented (`is-screen`, `is-db`). Phase 4 has the simulated truth, scoring and report for ISEScan, ISFinder BLAST and MobileElementFinder (`is-detection`), detection on assemblies of simulated reads (`assemble`, `lift`), and a first real run of ISEScan and MobileElementFinder on a small simulation (16 Dec 2026; a pipeline check, not a performance figure). ISMapper (needs reads and a reference, finds sites, not loci on an assembly) and OASIS (no licence) are not used. A hand-curated real set needs an expert and is not done; the scorer takes a folder with `sequences.fna` and `truth.tsv`. The
+Status, 16 December 2026: phase 0 is implemented (`python/is_loci.py`); its resolver rules still need confirming on real caller output. Phase 1 has its
+census code (`python/is_census.py`, criterion in `config/is_census_criterion.tsv`); the census has not been run. Phase 2 writes its tables and report section when a run had IS calling on; the "About this cohort" card shows a cohort's census from `cohorts/<name>.is_census.json` (written by `is_census.py --cohort-card`), and says "not counted" where there is none. Phase 6 is implemented (`is-screen`, `is-db`). Phase 4 has the simulated truth, scoring and report for ISEScan, ISFinder BLAST and MobileElementFinder (`is-detection`), detection on assemblies of simulated reads (`assemble`, `lift`), and a first real run of ISEScan and MobileElementFinder on a small simulation (16 Dec 2026; a pipeline check, not a performance figure). ISMapper (needs reads and a reference, finds sites, not loci on an assembly) and OASIS (no licence) are not used. A hand-curated real set needs an expert and is not done; the scorer takes a folder with `sequences.fna` and `truth.tsv`. Phases 3 and 5 are implemented (`python/is_retention.py`, `python/is_context.py`, `python/is_truth.py`) and tested on constructed cases only; the hand check of real outcomes and the curated element tables are still to do, and nothing from them should be claimed for a real cohort before the phase 1 census. The
 findings in section 3 come from reading the code; none has been reproduced in a run.
 
 ## 1. Purpose and scope
@@ -104,6 +104,8 @@ genes near an IS, caller and database version. A summary goes on the "About this
 * Diversity is computed on complete references. A fragmented prediction is never read as lower diversity.
 
 ## 8. Phase 3: measure what tools keep
+
+**Reference catalogue and summaries (built 16 Dec 2026).** `python/is_truth.py` writes the reference catalogue (stable ids, confidence, context) before any tool is judged; `is_retention.py` also summarises linkage, placement and plasmid strata; `is_context.py` reports partially preserved transposons. Definitions: docs/METHODS.md. Still open and needing a person: checking a sample of calls by hand on real data, and curating composite transposons and other elements.
 
 **3a. IS recovery in place.** Per truth IS copy and tool, exactly one outcome:
 

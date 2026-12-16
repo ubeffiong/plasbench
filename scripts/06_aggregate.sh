@@ -202,6 +202,9 @@ job_is_content() {
 # What each tool keeps of the insertion sequences and mobile elements of the reference plasmids (python/is_retention.py, is_context.py):
 # read from the stage 5 alignments, descriptive, and only when there are IS calls or curated elements.
 job_is_retention() {
+    python3 "$HERE/../python/is_truth.py" \
+        --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "mobile element reference catalogue failed; scores are unaffected"
     python3 "$HERE/../python/is_retention.py" \
         --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" \
         --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark" \

@@ -6,7 +6,7 @@
 
 Four tables, all descriptive; none changes a score or ranking:
   is_elements     curated elements (composite or unit transposons, integrons, gene cassettes, ICEs, IMEs) per tool: kept_whole, broken,
-                  lost or unplaceable; for an integron with curated cassettes, whether their order survived in one record
+                  partially_preserved, lost or unplaceable; for an integron with curated cassettes, whether their order survived in one record
   is_neighbours   the gene on each side of every IS copy: whether one record still holds both
   is_plasmids     IS copies and families of each plasmid beside its replicons and mobility
   is_shared       elements found on both a plasmid and the chromosome, with copy numbers and sequence similarity
@@ -39,13 +39,13 @@ NEIGHBOUR_BP = 5000           # a gene further than this from an IS is not its n
 MAX_PAIRS = 20                # copy pairs compared for the similarity of one shared element
 
 ELEMENT_FIELDS = ("sample", "study", "tool", "analysis_track", "sequence_id", "element_type", "name", "start", "end", "outcome",
-                  "cassettes", "cassette_order_kept")
+                  "cassettes", "cassette_order_kept", "is_components", "is_components_recovered")
 NEIGHBOUR_FIELDS = ("sample", "study", "tool", "analysis_track", "sequence_id", "is_element", "is_start", "is_end", "side", "gene",
                     "distance", "kept")
 PLASMID_FIELDS = ("sample", "study", "organism", "sequence_id", "replicons", "mobility", "is_copies", "is_families", "is_elements")
 SHARED_FIELDS = ("sample", "study", "element", "plasmid_copies", "chromosome_copies", "similarity_min", "similarity_max")
 SUMMARY_FIELDS = ("tool", "analysis_track", "measure", "group", "n", "n_plasmids", "kept", "broken", "lost", "unplaceable",
-                  "kept_fraction", "underpowered")
+                  "kept_fraction", "underpowered", "partially_preserved")
 SUFFIXES = ("is_elements", "is_neighbours", "is_plasmids", "is_shared", "is_context_summary")
 
 
@@ -92,12 +92,28 @@ def together(prediction, sequence_id, first, second):
                for c in prediction.retained.get(sequence_id, []))
 
 
-def element_outcome(prediction, element):
-    """kept_whole (one record holds it), unplaceable, broken (some of it is recovered) or lost."""
+def components(element, loci):
+    """The IS copies wholly inside a transposon, in order; [] for other element types."""
+    if element["element_type"] not in ("composite_transposon", "unit_transposon"):
+        return []
+    return sorted(((f["start"], f["end"]) for f in loci if f["sequence_id"] == element["sequence_id"]
+                   and f["start"] >= element["start"] and f["end"] <= element["end"]))
+
+
+def element_outcome(prediction, element, loci=()):
+    """kept_whole (one record holds it), partially_preserved, unplaceable, broken (some of it is recovered) or lost.
+
+    partially_preserved: a transposon with two or more IS copies inside, where one record still holds everything between the outer two
+    together with one of them."""
     sequence, start, end = element["sequence_id"], element["start"], element["end"]
     found = prediction.retained.get(sequence, [])
     if any(retention.covered(c, start, end) >= prediction.options["full_coverage"] for c in found):
         return "kept_whole"
+    parts = components(element, loci)
+    if len(parts) >= 2 and parts[0][1] < parts[-1][0]:
+        cargo = (parts[0][1], parts[-1][0])
+        if any(together(prediction, sequence, cargo, part) for part in (parts[0], parts[-1])):
+            return "partially_preserved"
     if prediction.unplaceable(sequence, start, end, prediction.options["full_coverage"]):
         return "unplaceable"
     if any(retention.covered(c, start, end) > 0 for c in found):
@@ -205,10 +221,14 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options):
         for element in elements:
             if truth[element["sequence_id"]][0] != "PLASMID":
                 continue          # chromosomal elements are outside the plasmid benchmark
+            parts = components(element, loci)
+            recovered = sum(any(retention.covered(c, *part) >= options["full_coverage"]
+                                for c in prediction.retained.get(element["sequence_id"], [])) for part in parts)
             count, order = cassette_state(prediction, element, elements) if element["element_type"] == "integron" else (0, "")
             elements_out.append(dict(base, sequence_id=element["sequence_id"], element_type=element["element_type"], name=element["name"],
-                                     start=element["start"], end=element["end"], outcome=element_outcome(prediction, element),
-                                     cassettes=count or "", cassette_order_kept=order))
+                                     start=element["start"], end=element["end"], outcome=element_outcome(prediction, element, loci),
+                                     cassettes=count or "", cassette_order_kept=order,
+                                     is_components=len(parts) if parts else "", is_components_recovered=recovered if parts else ""))
         for locus in loci:
             sequence = locus["sequence_id"]
             if truth.get(sequence, ("",))[0] != "PLASMID":
@@ -235,7 +255,7 @@ def summarise(elements, neighbour_rows):
         plasmids = len({plasmid for plasmid, outcome in items if outcome})
         table.append({"tool": tool, "analysis_track": track, "measure": measure, "group": group, "n": len(assessed), "n_plasmids": plasmids,
                       "kept": assessed.count("kept_whole"), "broken": assessed.count("broken"), "lost": assessed.count("lost"),
-                      "unplaceable": assessed.count("unplaceable"),
+                      "unplaceable": assessed.count("unplaceable"), "partially_preserved": assessed.count("partially_preserved"),
                       "kept_fraction": retention.number(assessed.count("kept_whole") / len(assessed) if assessed else None),
                       "underpowered": "true" if plasmids < retention.MIN_PLASMIDS else "false"})
     return table

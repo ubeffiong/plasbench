@@ -37,7 +37,7 @@ import is_loci  # noqa: E402
 from aggregate_results import holm_adjust, read_failed_samples  # noqa: E402
 from plasbench_common import iter_paf, paf_identity, query_coverage_filter, read_bin_membership, read_truth_table  # noqa: E402
 from resampling import interval, paired_permutation_pvalue  # noqa: E402
-from stratify_recovery import NEAR_IS_BP, read_feature_rows  # noqa: E402
+from stratify_recovery import NEAR_IS_BP, is_band, read_feature_rows  # noqa: E402
 
 IS = "insertion_sequence"
 OUTCOMES = ("joined", "one_side_joined", "unjoined", "truncated", "unplaceable", "missed")
@@ -48,15 +48,24 @@ SENSITIVITY_FLANKS = (50, 200, 500)
 SENSITIVITY_COVERAGES = (0.90, 0.95, 1.0)
 
 COPY_FIELDS = ("sample", "study", "tool", "analysis_track", "molecule", "sequence_id", "start", "end", "element", "family", "outcome",
-               "placements_checked", "missing_5", "missing_3", "orientation", "ends_within_tolerance", "placement", "record")
+               "placements_checked", "missing_5", "missing_3", "orientation", "ends_within_tolerance", "placement", "record",
+               "bins_holding", "reason")
 LINK_FIELDS = ("sample", "study", "tool", "analysis_track", "sequence_id", "gene", "gene_start", "gene_end", "element", "is_start",
-               "is_end", "distance", "linkage")
+               "is_end", "distance", "linkage", "family")
 SUMMARY_FIELDS = ("tool", "analysis_track", "family", "n_copies", "n_plasmids", "n_studies") + OUTCOMES + (
     "not_assessed", "joined_fraction", "ci_low", "ci_high", "ends_within_fraction", "chromosomal_copies_reported_as_plasmid", "underpowered")
 PAIR_FIELDS = ("family", "analysis_track", "tool_a", "tool_b", "paired_plasmids", "paired_studies", "mean_joined_difference",
                "p_value", "p_value_holm", "underpowered")
 SENSITIVITY_FIELDS = ("tool", "analysis_track", "flank_bp", "full_coverage", "n_copies", "joined_fraction")
-SUFFIXES = ("is_retention", "is_linkage", "is_retention_summary", "is_retention_pairs", "is_retention_sensitivity")
+SUFFIXES = ("is_retention", "is_linkage", "is_retention_summary", "is_retention_pairs", "is_retention_sensitivity",
+            "arg_mge_preservation", "mge_placement", "mge_stratification")
+ASSOCIATION_FIELDS = ("tool", "analysis_track", "family", "n_pairs", "n_plasmids", "n_studies") + LINKS + (
+    "preserved_fraction", "ci_low", "ci_high", "underpowered")
+PLACEMENT_FIELDS = ("tool", "analysis_track", "n_copies") + PLACEMENTS + ("in_several_bins", "correct_fraction",
+                                                                          "chromosomal_copies_reported_as_plasmid", "underpowered")
+STRATUM_FIELDS = ("tool", "analysis_track", "stratifier", "stratum", "n_copies", "n_plasmids", "n_studies", "joined_fraction", "ci_low",
+                  "ci_high", "underpowered", "status")
+DENSITY_EDGES = (1.0, 2.0)          # IS copies per 10 kb: below the first, between, at or above the second
 
 
 def settings(path=ROOT / "config" / "is_retention.tsv"):
@@ -137,7 +146,10 @@ class Prediction:
             if row["tname"] != sequence_id:
                 continue
             left, right = sorted((row["tstart"], row["tend"]))
-            if (min(right, end) - max(left, start)) / (end - start) < full:
+            length = self.lengths.get(sequence_id, 0) if sequence_id in self.circular else 0
+            # A locus that crosses the origin has a negative start: the alignment may hold either of its two parts, or the whole on a repeat of the circle.
+            held = sum(max(0, min(right + shift, end) - max(left + shift, start)) for shift in ((-length, 0) if length and start < 0 else (0,)))
+            if held / (end - start) < full:
                 continue
             qstart, qend = sorted((row["qstart"], row["qend"]))
             busy = self.used.get(row["qname"], []) + (taken.get(row["qname"], []) if taken is not None else [])
@@ -225,12 +237,69 @@ def isolate_truth(sample_dir):
     circular = set()
     if (sample_dir / "truth_circular.tsv").is_file():
         circular = {r["sequence_id"] for r in census.read_tsv(sample_dir / "truth_circular.tsv") if r.get("sequence_id")}
+    loci = join_at_origin(loci, {name: length for name, (_, length) in truth.items()}, circular)
     return truth, circular, loci, resistance_genes(sample_dir, rows)
+
+
+def unplaceable_reason(prediction, sequence_id, record):
+    """Why a matching record was not credited to this place."""
+    places = {(r["tname"], min(r["tstart"], r["tend"]), max(r["tstart"], r["tend"])) for r in prediction.placements if r["qname"] == record}
+    return "several_reference_locations" if len(places) > 1 else "below_placement_filters"
+
+
+def bins_holding(prediction, sequence_id, start, end, membership):
+    """How many different bins hold a record that covers the whole copy (more than one: the copy was put in several predicted plasmids)."""
+    if membership is None:
+        return ""
+    full = prediction.options["full_coverage"]
+    return len({membership[c[2]] for c in prediction.retained.get(sequence_id, []) if covered(c, start, end) >= full and c[2] in membership})
+
+
+def strata_of(loci, sequence_id, length, genes, composites):
+    """The descriptors of one reference plasmid that results are split by; fixed before any tool result."""
+    mine = [f for f in loci if f["sequence_id"] == sequence_id]
+    labels = [f.get("label", "") for f in mine]
+    density = len(mine) * 10000.0 / length if length else 0.0
+    families = {family_of(f) for f in mine} - {"not_recorded"}
+    near = any(g[0] == sequence_id and max(0, max(g[1], f["start"]) - min(g[2], f["end"])) <= NEAR_IS_BP for g in genes for f in mine)
+    return {"is_burden": is_band(len(mine)),
+            "is_density_per_10kb": "<%g" % DENSITY_EDGES[0] if density < DENSITY_EDGES[0] else
+                                   ">=%g" % DENSITY_EDGES[1] if density >= DENSITY_EDGES[1] else "%g-%g" % DENSITY_EDGES,
+            "is_families": "not_recorded" if not families else "1" if len(families) == 1 else "2+",
+            "repeated_element": "yes" if any(labels.count(n) > 1 for n in set(labels) if n) else "no",
+            "arg_near_is": "yes" if near else "no",
+            "composite_transposon": "not_curated" if composites is None else "yes" if sequence_id in composites else "no"}
+
+
+def curated_composites(sample_dir):
+    """Sequences with a curated composite transposon; None when nothing was curated (which is not the same as none)."""
+    path = Path(sample_dir) / "truth_mobile_elements.tsv"
+    if not path.is_file():
+        return None
+    return {r.get("sequence_id") for r in census.read_tsv(path) if (r.get("element_type") or "").strip().lower() == "composite_transposon"}
 
 
 def family_of(locus):
     family = locus.get("family") or (locus.get("label", "") if locus.get("source") == "isescan" else "")
     return family or "not_recorded"
+
+
+def join_at_origin(loci, lengths, circular):
+    """One element that a caller reported as two pieces at both ends of a circular sequence, as one locus with a negative start."""
+    out = list(loci)
+    for sequence_id in sorted(circular):
+        length = lengths.get(sequence_id, 0)
+        mine = [f for f in out if f["sequence_id"] == sequence_id]
+        first = next((f for f in mine if f["start"] <= 0), None)
+        last = next((f for f in mine if f is not first and length and f["end"] >= length), None)
+        if first is None or last is None:
+            continue
+        same_name = first.get("label") and first.get("label") == last.get("label")
+        if not same_name and not (family_of(first) == family_of(last) != "not_recorded"):
+            continue
+        joined = dict(first, start=last["start"] - length, end=first["end"])
+        out = [joined if f is first else f for f in out if f is not last]
+    return out
 
 
 def groups_of(locus_row):
@@ -283,6 +352,7 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options):
         prediction, membership, matches = loaded
         base = {"sample": sample, "study": studies.get(sample, (census.UNKNOWN_STUDY, ""))[0], "tool": tool, "analysis_track": track}
         taken, grid_taken = {}, {}
+        composites = curated_composites(Path(data_dir) / sample)
         for locus in sorted(loci, key=lambda f: (f["sequence_id"], f["start"])):
             sequence_id, start, end = locus["sequence_id"], locus["start"], locus["end"]
             if sequence_id not in truth or end <= start or end > lengths[sequence_id]:
@@ -297,7 +367,11 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options):
                     copies.append(dict(row, outcome="", placement="reported_as_plasmid", record=chain[2]))
                 continue
             outcome, chain, record = prediction.copy_outcome(sequence_id, start, end, taken)
-            row.update(outcome=outcome, record=record, placement=placement(outcome, record, sequence_id, membership, matches))
+            row.update(outcome=outcome, record=record, placement=placement(outcome, record, sequence_id, membership, matches),
+                       bins_holding=bins_holding(prediction, sequence_id, start, end, membership) if chain else "",
+                       reason=unplaceable_reason(prediction, sequence_id, record) if outcome == "unplaceable"
+                       else "no_all_placements_alignment" if not outcome else "",
+                       _strata=strata_of(loci, sequence_id, lengths[sequence_id], genes, composites))
             if chain:
                 left, right = max(0, chain[0] - start), max(0, end - chain[1])
                 reverse = locus.get("strand") == "-"
@@ -318,7 +392,7 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options):
                 distance = max(0, max(gene_start, locus["start"]) - min(gene_end, locus["end"]))
                 if locus["sequence_id"] != sequence_id or distance > NEAR_IS_BP:
                     continue
-                links.append(dict(base, sequence_id=sequence_id, gene=name, gene_start=gene_start, gene_end=gene_end,
+                links.append(dict(base, family=family_of(locus), sequence_id=sequence_id, gene=name, gene_start=gene_start, gene_end=gene_end,
                                   element=locus.get("label", ""), is_start=locus["start"], is_end=locus["end"], distance=distance,
                                   linkage=linkage(prediction, sequence_id, (gene_start, gene_end), (locus["start"], locus["end"]), membership)))
     return copies, links, grid
@@ -401,6 +475,74 @@ def compare(copies, studies):
     return table
 
 
+def proportion(marks, groups):
+    """(mean, low, high) of per-plasmid shares, with the study-clustered interval."""
+    if not marks:
+        return None, None, None
+    low, high = interval(marks, groups, bounds=(0.0, 1.0))
+    return mean(marks), low, high
+
+
+def association_table(links):
+    """Resistance gene and IS pairs per tool and family. The preserved share leaves unplaceable pairs out: they are not failures."""
+    grouped = defaultdict(list)
+    for row in links:
+        for family in ("all", row["family"]):
+            grouped[(row["tool"], row["analysis_track"], family)].append(row)
+    table = []
+    for (tool, track, family), rows in sorted(grouped.items()):
+        shares = defaultdict(list)
+        for r in rows:
+            if r["linkage"] != "unplaceable":
+                shares[(r["sample"], r["sequence_id"], r["study"])].append(r["linkage"] == "linked")
+        keys = sorted(shares)
+        value, low, high = proportion([sum(shares[k]) / len(shares[k]) for k in keys], [k[2] for k in keys])
+        out = {"tool": tool, "analysis_track": track, "family": family, "n_pairs": len(rows), "n_plasmids": len(keys),
+               "n_studies": len({k[2] for k in keys}), "preserved_fraction": number(value), "ci_low": number(low), "ci_high": number(high),
+               "underpowered": "true" if len(keys) < MIN_PLASMIDS else "false"}
+        out.update({name: sum(r["linkage"] == name for r in rows) for name in LINKS})
+        table.append(out)
+    return table
+
+
+def placement_table(copies):
+    """Where each recovered copy was put. correct_fraction is own-plasmid bin over the copies placed in a bin or left out of every bin."""
+    grouped = defaultdict(list)
+    for row in copies:
+        grouped[(row["tool"], row["analysis_track"])].append(row)
+    table = []
+    for (tool, track), rows in sorted(grouped.items()):
+        plasmid = [r for r in rows if r["molecule"] == "PLASMID"]
+        out = {"tool": tool, "analysis_track": track, "n_copies": len(plasmid),
+               "in_several_bins": sum(int(r.get("bins_holding") or 0) > 1 for r in plasmid),
+               "chromosomal_copies_reported_as_plasmid": len(rows) - len(plasmid),
+               "underpowered": "true" if len({(r["sample"], r["sequence_id"]) for r in plasmid}) < MIN_PLASMIDS else "false"}
+        out.update({name: sum(r.get("placement") == name for r in plasmid) for name in PLACEMENTS})
+        judged = sum(out[n] for n in ("own_plasmid_bin", "other_plasmid_bin", "unmatched_bin", "no_bin"))
+        out["correct_fraction"] = number(out["own_plasmid_bin"] / judged if judged else None)
+        table.append(out)
+    return table
+
+
+def stratification(copies, studies):
+    """Joined share by reference plasmid descriptors. Exploratory: the strata are not independent and no test is run."""
+    grouped = defaultdict(list)
+    for row in copies:
+        if row["molecule"] == "PLASMID":
+            for stratifier, stratum in row["_strata"].items():
+                grouped[(row["tool"], row["analysis_track"], stratifier, stratum)].append(row)
+    table = []
+    for (tool, track, stratifier, stratum), rows in sorted(grouped.items()):
+        shares = per_plasmid(rows)
+        keys = sorted(shares)
+        groups = [studies.get(sample, (census.UNKNOWN_STUDY, ""))[0] for sample, _ in keys]
+        value, low, high = proportion([shares[k] for k in keys], groups)
+        table.append({"tool": tool, "analysis_track": track, "stratifier": stratifier, "stratum": stratum, "n_copies": len(rows),
+                      "n_plasmids": len(keys), "n_studies": len(set(groups)), "joined_fraction": number(value), "ci_low": number(low),
+                      "ci_high": number(high), "underpowered": "true" if len(keys) < MIN_PLASMIDS else "false", "status": "exploratory"})
+    return table
+
+
 def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix):
     studies = census.read_cohort([sheet]) if sheet and Path(sheet).is_file() else {}
     scored = census.read_tsv(scores) if scores and Path(scores).is_file() else []
@@ -419,6 +561,9 @@ def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix):
             if path.is_file():
                 path.unlink()
         return 0
+    census.write_tsv(paths["arg_mge_preservation"], ASSOCIATION_FIELDS, association_table(links))
+    census.write_tsv(paths["mge_placement"], PLACEMENT_FIELDS, placement_table(copies))
+    census.write_tsv(paths["mge_stratification"], STRATUM_FIELDS, stratification(copies, studies))
     census.write_tsv(paths["is_retention"], COPY_FIELDS, copies)
     census.write_tsv(paths["is_linkage"], LINK_FIELDS, links)
     census.write_tsv(paths["is_retention_summary"], SUMMARY_FIELDS, summarise(copies, studies))

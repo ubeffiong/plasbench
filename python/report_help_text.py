@@ -389,6 +389,13 @@ HELP = {
         "Look for a type with low recovery for every tool.",
         "Shows biases: tools can be good at common plasmid types and poor at others.",
         "Rare types have few examples."),
+    "is-truth": H(
+        "The reference list of mobile elements on the reference plasmids that the tools are judged against.",
+        "Insertion sequence calls on the complete reference plasmids, curated elements and resistance gene calls.",
+        "Each element has a confidence: high (curated, or both callers), moderate (one caller) or uncertain (partial, or at the end of a sequence that is not circular).",
+        "There is nothing to rank: check the counts and the confidence before reading the tool results.",
+        "A tool comparison is only as good as this list; uncertain entries should not be read as fact.",
+        "Built from callers that can be wrong or incomplete. Transposons and other elements appear only where someone curated them."),
     "is-retention": H(
         "Whether each tool keeps the insertion sequences of the reference plasmids, and the resistance genes beside them.",
         "Insertion sequence calls on the reference plasmids and each tool's sequences aligned to the references.",
