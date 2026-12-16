@@ -399,7 +399,7 @@ def run_callers(sim, out_dir, isfinder, threads):
 
 
 def parse_mefinder(path):
-    """MobileElementFinder's CSV (leading '#' lines, then a header) -> (feature rows, version). Only insertion sequences are kept:
+    """MobileElementFinder's CSV (leading comment lines, then a header) -> (feature rows, version). Only insertion sequences are kept:
     composite transposons and unit transposons are other kinds of element and would count as false positives. The contig column
     holds the whole FASTA header; the sequence id is its first word. MobileElementFinder names elements, it does not give an ISEScan
     family, so `family` stays blank and family accuracy is not measured for it."""
