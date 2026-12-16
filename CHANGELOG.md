@@ -13,6 +13,22 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- insertion sequences counted once per element, and kept when the protein table is scored
+
+- One element called by both ISEScan (family, for example IS6) and ISFinder BLAST (element, for example IS26), or hit by several
+  related ISFinder entries, was written to `truth_features.tsv` once per call: only identical coordinates and labels were merged.
+  Calls are now grouped into one row per locus (`python/is_loci.py`: same sequence, reciprocal overlap at least 80%; nested and
+  tandem copies stay separate). The row keeps ISEScan's coordinates, the best ISFinder name as `label`, ISEScan's family in the new
+  `family` column, and every caller in `source`. A new `n_calls` column says how many calls it merges.
+- With protein annotation on, feature preservation scored only the protein table, so whole insertion sequences had no recovery
+  row (their transposase genes were counted as `mobile_element`). They are now read from `truth_features.tsv` as their own kind
+  (`feature_preservation.py --extra-features`); the `all` row and NGOC are unchanged.
+- Values affected, only for runs with an IS caller on: the `insertion_sequences` and `arg_context` strata of
+  `benchmark.stratified.tsv` and the recommendations built on them, the `repeat_rich` scenario tag, `insertion_sequence` rows of
+  `benchmark.feature_preservation.tsv` and, without protein annotation, its `all` row and the composite's feature-recovery part.
+  `scores.tsv` and the ranks do not change. Action: re-run stage 2 (the annotation cache revision changed, so old annotations are
+  not reused) and stages 5 and 6. Test: `test/test_is_loci.py`.
+
 ### Fixed -- found by running the new tables on the real cohort 1 outputs
 
 - The report section "Which tool, for what" read `benchmark.stratified.tsv` (the organism-level decision table) for the plasmid strata; the strata are in `benchmark.recovery_by_replicon.tsv`. The constructed test had used the wrong name too, so a test now ties every input name to what stage 6 writes.
