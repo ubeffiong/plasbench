@@ -1240,6 +1240,7 @@ plasbench validate-cohort --samples my.tsv --online
 | `--online` | Verify NCBI assembly/SRA linkage and library metadata. | `plasbench validate-cohort --samples my_samples.tsv --online` |
 | `--email` | Contact email sent to NCBI E-utilities. | `plasbench validate-cohort --samples my_samples.tsv --email email` |
 | `--api-key` | NCBI API key; defaults to NCBI_API_KEY when omitted. | `plasbench validate-cohort --samples my_samples.tsv --api-key api_key` |
+| `--workers` | Parallel NCBI verifications with --online (default 1; 4 is safe with an API key). | `plasbench validate-cohort --samples my_samples.tsv --workers 4` |
 | `--write-lock` | Write NCBI verification evidence as JSON; requires --online. | `plasbench validate-cohort --samples my_samples.tsv --write-lock write_lock` |
 | `--verify-lock` | Require a verification lock that matches the cohort TSV. | `plasbench validate-cohort --samples my_samples.tsv --verify-lock verify_lock` |
 | `--ledger` | cohorts/accepted_accessions.tsv (build-ledger); rejects a row whose BioSample is already in a prior released cohort. | `plasbench validate-cohort --samples my_samples.tsv --ledger ledger` |
@@ -2009,6 +2010,7 @@ plasbench import-contributed-cohort --out-dir imported
 | `--country` | Keep only these countries. | `plasbench import-contributed-cohort --out-dir folder --country country` |
 | `--region` | Keep only these regions. | `plasbench import-contributed-cohort --out-dir folder --region region` |
 | `--allow-short-read-first` | Also accept truth assembled short-read-first. | `plasbench import-contributed-cohort --out-dir folder --allow-short-read-first` |
+| `--all-members` | Keep every passing isolate: no one-per-cluster rule and no per-species cap. | `plasbench import-contributed-cohort --out-dir folder --all-members` |
 | `--max-clusters-per-species` | At most this many clusters per species. | `plasbench import-contributed-cohort --out-dir folder --max-clusters-per-species 4` |
 | `--min-clusters` | Smallest number of clusters required. | `plasbench import-contributed-cohort --out-dir folder --min-clusters 4` |
 | `--seed` | Random seed (the same seed gives the same result). | `plasbench import-contributed-cohort --out-dir folder --seed 4` |
@@ -2094,6 +2096,8 @@ plasbench resolve-contributed-cohort --candidates imported/candidates.tsv --out-
 | `--target-per-species` | Isolates wanted per species. | `plasbench resolve-contributed-cohort --candidates candidates --out-dir folder --target-per-species 4` |
 | `--min-recent` | Smallest number of recent isolates required. | `plasbench resolve-contributed-cohort --candidates candidates --out-dir folder --min-recent 4` |
 | `--cache` | JSON cache of earlier per-candidate results. | `plasbench resolve-contributed-cohort --candidates candidates --out-dir folder --cache cache` |
+| `--allow-shared-bioproject` | Allow several selected isolates from one BioProject (the analysis then has to resample studies). | `plasbench resolve-contributed-cohort --candidates candidates --out-dir folder --allow-shared-bioproject` |
+| `--workers` | Parallel NCBI lookups (default 4). | `plasbench resolve-contributed-cohort --candidates candidates --out-dir folder --workers 4` |
 
 - **Exit codes:** 0 done; 1 failed (the message says why); 2 wrong usage
 - **If it fails:** plasbench net ; plasbench troubleshoot download
@@ -4815,6 +4819,7 @@ plasbench analysis stratify-recovery --help
 | `--out OUT` |  |
 | `--min-plasmids MIN_PLASMIDS` | groups smaller than this are flagged underpowered (default: 5) |
 | `--truth-provenance TRUTH_PROVENANCE` | truth_provenance.py output; drops the CPRR identity criterion where it is invalid |
+| `--sample-sheet SAMPLE_SHEET` | isolates with simulated reads are left out when the sheet also holds real ones |
 
 - **Script:** `python/stratify_recovery.py`
 
