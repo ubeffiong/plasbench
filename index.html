@@ -111,6 +111,18 @@ footer{margin-top:3.5rem;border-top:1px solid var(--line);padding-top:1rem;color
   <p>Each is scored on its own, and short-read, long-read and hybrid results are never merged into one ranking.</p>
 </section>
 
+<section id="measures">
+  <h2>What PlasBench measures</h2>
+  <p>Beyond one accuracy number, PlasBench shows <strong>how and why</strong> a reconstruction fails, how performance depends on the plasmid and the sequencing, and what each tool costs to run. The full table, with the command, output file, report section and test for each, is in <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/CAPABILITIES.md">docs/CAPABILITIES.md</a>.</p>
+  <div class="cols">
+    <div><h3>Accuracy</h3><p>Base-level precision, recall and F1; length-weighted binning F1; complete plasmid reconstruction; study-clustered intervals and paired tests.</p></div>
+    <div><h3>Error diagnosis</h3><p>Extra, missing, split and joined sequence (PlasEval-style); per-plasmid outcome: perfect, fragmented, merged, partial, missed; chromosome contamination; repeat-resolved bounds.</p></div>
+    <div><h3>Plasmid biology</h3><p>Recovery by replicon type, mobility, size and resistance genes; a multivariable model of the drivers; copy number and repeat content.</p></div>
+    <div><h3>Cost and conditions</h3><p>Runtime, memory, CPU and scaling per tool; depth and read-quality ladders; reads simulated from a real reference.</p></div>
+  </div>
+  <p>Accuracy per thread-hour is reported with an interval. Stress simulation changes one plasmid condition at a time (copy number, number of plasmids, similarity, inserted repeats, contamination) and reports where a tool stops working; it is simulated truth, not accuracy on real isolates. Not built yet, and listed as such: per-run disk and I/O. How this compares with neighbouring benchmarks, with sources: <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/GAP_ANALYSIS.md">docs/GAP_ANALYSIS.md</a>.</p>
+</section>
+
 <section>
   <h2>Who can take part</h2>
   <p><strong>Anyone.</strong> There is no requirement of degree, affiliation, country or career stage. Students, early-career researchers and people without an institution are welcome. Requirements apply to what you contribute.</p>
