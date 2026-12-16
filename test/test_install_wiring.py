@@ -92,6 +92,7 @@ MANUAL = {
     "winget": "Windows: plasbench install-git installs Git for Windows (Git Bash) with it, when present",
     "xcode-select": "macOS: plasbench install-git opens Apple's command line tools installer (includes git)",
     "deadends": "no bioconda package; INSTALL.md documents the manual build",
+    "mefinder": "MobileElementFinder, GPL-3 and optional: the user installs it (INSTALL.md); only `plasbench analysis is-detection run-mefinder` calls it and it stops with a message when missing",
     "blastn": "only the one-off compare_scoring_methods.py cross-check uses it, and it states its own requirement",
     "setsid": "util-linux; scripts/lib.sh uses it only for the run-lock heartbeat loop and checks for it first (falls back to a plain background loop)",
     "ps": "procps, part of every Linux base system and macOS; scripts/lib.sh proc_stats and python/run_status.py use it for the CPU and memory figures of a running command, and report without those figures when it is missing",
