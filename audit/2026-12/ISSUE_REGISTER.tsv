@@ -59,3 +59,4 @@ PB-057	P1	Medium	python/user_tools.py _check_install	A user manifest could name,
 PB-058	P3	Low	test/test_stage4_outcomes.sh	Fails on untouched main: its stage 6 fixture is a reads-only sheet, which is now scored by nothing	Use a referenced sheet	no	reproduced	fixed	test/test_stage4_outcomes.sh
 PB-059	P2	Medium	python/build_capabilities.py:68	write_text(newline=) fails on Python 3.9, which the package supports	Write bytes	no	reproduced	fixed	test/test_benchmark_program.py
 PB-060	P3	Low	config/tool_evidence_use.tsv	Fails on untouched main: four add-on tools have no evidence-use rows	Rows added: unknown, except the PlasBin-HMF graph input stated by its add-on file	no	reproduced	fixed	test/test_tool_evidence_use.py
+PB-061	P3	Low	test/test_report_merge.py	Fails on untouched main: a fixed count of top-level report sections, passed by new analyses	Check that absorbed sections are not top-level	no	reproduced	fixed	test/test_report_merge.py

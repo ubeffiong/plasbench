@@ -106,7 +106,13 @@ def main():
         html = open(report, encoding="utf-8").read()
         ids = top_ids(html)
         check("top-level section ids are unique", len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1])
-        check("far fewer top-level sections than the 73 the page had", len(ids) < 45, len(ids))
+        # What merging is for, checked directly: a count of sections fails whenever a genuinely new analysis is added.
+        absorbed = []
+        for spec in rm.MERGES:
+            if spec["id"] in ids:
+                for old, _label in spec["tabs"]:
+                    absorbed += [each for each in (old if isinstance(old, (tuple, list)) else [old]) if each != spec["id"] and each in ids]
+        check("no section a container absorbs is still a top-level section", not absorbed, absorbed)
         composites = "id='scorecard'" in html   # the weighted scorecard is opt-in (REPORT_COMPOSITES=1); without it its container and the sections merged into it are absent
         check("the containers are present", all(c in ids for c in ("leaderboard", "robustness") + (("scorecard",) if composites else ()) + ("bin-diagnostics", "cohort-qc", "health", "recommendations", "recommender-eval", "scores", "appendix-reference")))
         check("every absorbed id is still an element id on the page", all(f"id='{o}'" in html or f'id="{o}"' in html for o, (container, _tab) in report_aliases.LEGACY_IDS.items() if composites or container != "scorecard"))
