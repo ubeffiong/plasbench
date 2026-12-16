@@ -88,11 +88,11 @@ def _failed(error, version=None):
 POLL_SECONDS = 5.0
 
 
-def run(command, timeout):
+def run(command, timeout, cwd=None):
     """Return (stdout, "") or (None, reason); never raise into the run. The command's own process group is killed on a timeout (ISEScan starts workers), and it never reads
     this process's stdin."""
     try:
-        proc = subprocess.Popen(command, text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        proc = subprocess.Popen(command, cwd=cwd, text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 start_new_session=(os.name == "posix"))
     except OSError as exc:
         return None, f"{command[0]} did not start: {exc}"
@@ -155,6 +155,18 @@ def callers_switched_off(environ=None):
     environ = os.environ if environ is None else environ
     return sorted(name for name, key in CALLER_SWITCHES.items()
                   if str(environ.get(key, "0" if name in OPT_IN_CALLERS else "1")).strip().lower() in ("0", "no", "off", "false", ""))
+
+
+def newly_switched_on(provenance_path, environ=None):
+    """Callers a stored annotation did not run because they were off, and that are on now: the reason to annotate again instead of reusing it."""
+    try:
+        callers = json.loads(Path(provenance_path).read_text(encoding="utf-8")).get("callers") or {}
+    except (OSError, ValueError):
+        return []
+    off = callers_switched_off(environ)
+    found = {"abricate" if name.startswith("abricate") else name for name, status in callers.items()
+             if str((status or {}).get("reason", "")).startswith(("not switched on", "switched off"))}
+    return sorted(name for name in found if name in CALLER_SWITCHES and name not in off)
 
 
 def annotation_timeouts(total_bp, environ=None):
@@ -326,7 +338,10 @@ def call_isescan(reference, timeout, sequences, workdir, threads=1, plan=None):
             outdir.mkdir(parents=True, exist_ok=True)
             seqfile = Path(workdir) / "isescan_plasmids.fna"
             write_subset_fasta(reference, plan["searched"], seqfile)
-    _, error = run([executable, "--seqfile", str(seqfile), "--output", str(outdir), "--nthread", str(threads)], timeout)
+    # ISEScan writes "<input's folder>_<input's name>.list" into the CURRENT folder. With a shared current folder every isolate used the same name, and one isolate
+    # annotated beside another deleted its list. It therefore runs in this isolate's own work folder, with absolute paths.
+    Path(workdir).mkdir(parents=True, exist_ok=True)
+    _, error = run([executable, "--seqfile", os.path.abspath(seqfile), "--output", os.path.abspath(outdir), "--nthread", str(threads)], timeout, cwd=os.path.abspath(workdir))
     if error:
         return [], dict(_failed(error, version), **scope_record)
     features = []
@@ -540,6 +555,8 @@ def main():
     parser.add_argument("--reference", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path, help="feature_truth TSV")
     parser.add_argument("--provenance", type=Path, help="JSON record of caller status and versions")
+    parser.add_argument("--newly-switched-on", action="store_true",
+                        help="annotate nothing: print the callers --provenance records as off that are on now, and exit 0 when there is one, else 1")
     parser.add_argument("--amr-database", default="ncbi", help="abricate AMR database (default: ncbi)")
     parser.add_argument("--replicon-database", default="plasmidfinder",
                         help="Abricate replicon database(s), comma or space separated (default plasmidfinder); the first is "
@@ -560,6 +577,10 @@ def main():
                         help="shared folder of finished annotations, keyed by the reference's checksum and the callers' versions "
                              "(default: ANNOTATION_CACHE_DIR; empty turns the cache off)")
     args = parser.parse_args()
+    if args.newly_switched_on:
+        names = newly_switched_on(args.provenance) if args.provenance else []
+        print(", ".join(names))
+        return 0 if names else 1
     if not args.reference.is_file():
         raise SystemExit(f"ERROR: reference not found: {args.reference}")
 
