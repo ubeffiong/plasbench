@@ -254,6 +254,7 @@ python3 "$PY/build_html_report.py" \
     --recommendations "$DEMO/benchmark.recommendations.tsv" \
     --recommendation-validation "$DEMO/benchmark.recommendation_validation.tsv" \
     --manifest "$DEMO/run_manifest.json" \
+    --log-dir "$DEMO/logs" \
     --recovery-by-replicon "$DEMO/benchmark.recovery_by_replicon.tsv" \
     --truth-label-audit "$DEMO/benchmark.truth_label_audit.tsv" \
     --truth-marker-overlap "$DEMO/benchmark.truth_marker_overlap.tsv" \
