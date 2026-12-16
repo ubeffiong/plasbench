@@ -669,3 +669,6 @@ test_is_retention.py	2
 test_is_context.py	2
 test_taxon_coverage.py	3
 test_mobile_context.py	1
+test_is_window_hints.py	1
+test_import_mefinder.py	1
+test_curate_is_real.py	1

@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 338 analysis modules, 23 registered tools and baselines (20 real tools), 286 registered
-outputs, 57 run switches, 669 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 340 analysis modules, 23 registered tools and baselines (20 real tools), 286 registered
+outputs, 57 run switches, 672 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-338 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+340 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -394,6 +394,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `compute_assembly_stats.py` | Compute per-sample reference-assembly stats for cohort QC anomaly flagging. |
 | `compute_difficulty_features.py` | Compute per-isolate DIFFICULTY features from the truth reference (and, |
 | `curate_cohort.py` | Turn candidate assembly/SRA pairs into a strict, reviewable PlasBench cohort. |
+| `curate_is_real.py` | A small set of real insertion sequences checked by evidence the callers do not use (docs/INSERTION_SEQUENCE_PLAN.md, phase 4). |
 | `detect_dimers.py` | find truth plasmids that are tandem multimers of themselves (dimers, trimers and higher, up to 6 copies) and, |
 | `discover_design_cohort.py` | find NCBI isolates that satisfy the headline |
 | `discover_ncbi_cohort.py` | Discover strict candidate pairs from NCBI for one or more organism names. |
@@ -658,6 +659,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `gfa_nodes_to_fasta.py` | Write the segments of an assembly graph (GFA) as a FASTA, named by segment. |
 | `hidden_reference_validation.py` | does any reference-free evidence track accuracy? (the gate before it may sit beside a tool) |
 | `hpc_env.py` | What this job or login session may actually use: CPUs, memory, scratch space, scheduler, file systems. |
+| `import_mefinder.py` | MobileElementFinder's transposon calls as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `install_diagnosis.py` | Say WHY a package install failed when the cause is a read-only environment, in the style of assembler_diagnosis.py. |
 | `intake.py` | Bring your own isolates: get the sheet right, point at your folders, check that PlasBench can see and use what you have. |
 | `is_census.py` | Census of insertion sequences (IS) on the reference plasmids of a cohort (docs/INSERTION_SEQUENCE_PLAN.md, phase 1). |

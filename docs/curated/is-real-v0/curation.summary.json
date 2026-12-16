@@ -1,0 +1,50 @@
+{
+  "criteria": {
+    "min_coverage": 0.95,
+    "min_identity": 95.0,
+    "min_inverted_repeat_bp": 10,
+    "min_target_site_duplication_bp": 4
+  },
+  "curated": 7,
+  "curator": "Claude (AI assistant), 16 Dec 2026",
+  "isolates_skipped": [],
+  "limits": [
+    "Candidates came from ISEScan and ISFinder BLAST: an element neither found is not here, so recall on this set is a ceiling on sensitivity.",
+    "Evidence is computed by this script, not read by a person; the curator named above should check a sample.",
+    "A locus that fails a sign is not curated; that does not make it a false call."
+  ],
+  "loci_examined": 125,
+  "not_curated_by_reason": {
+    "match to IS1294": 1,
+    "match to IS1A": 2,
+    "match to IS1R": 1,
+    "match to IS1X2": 1,
+    "match to IS1X4": 1,
+    "match to IS26": 2,
+    "match to IS609": 1,
+    "match to ISAba26": 1,
+    "match to ISAs17": 1,
+    "match to ISCfr26": 1,
+    "match to ISCfr3": 1,
+    "match to ISCfr4": 1,
+    "match to ISEc25": 1,
+    "match to ISEc38": 1,
+    "match to ISEc52": 2,
+    "match to ISKpn14": 1,
+    "match to ISKpn21": 2,
+    "match to ISKpn25": 2,
+    "match to ISKpn26": 2,
+    "match to ISKpn33": 2,
+    "match to ISKpn38": 1,
+    "match to ISLad2": 2,
+    "match to ISLad6": 2,
+    "match to ISPa16": 1,
+    "match to ISSen9": 1,
+    "match to ISStma11": 2,
+    "match to ISThi1": 2,
+    "no full-length match to the reference elements": 5,
+    "no target site duplication of 4 bases": 109,
+    "no terminal inverted repeat of 10 bases": 47
+  },
+  "sequences": 4
+}
