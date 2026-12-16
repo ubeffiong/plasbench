@@ -1351,7 +1351,9 @@ def file_tree(root, report_path, excluded_paths=()):
 
 
 def score_band(value):
-    """Return a display class; thresholds are visual aids, not pass/fail calls."""
+    """Return a display class; thresholds are visual aids, not pass/fail calls. An undefined value (None) is in no band."""
+    if value is None:
+        return "undefined"
     if value >= 0.90:
         return "high"
     if value >= 0.70:
@@ -1376,7 +1378,7 @@ def score_row(row, metadata, tool_versions):
         depth_value = None
     truth_bp = int(number(row["true_plasmid_bp"]))
     version = tool_versions.get(row["tool"], "not recorded")
-    band = score_band(number(row["f1"]))
+    band = score_band(optional_number(row["f1"]))
     # Self-built truth (truth_source=self_assembled_hybrid, see docs/COHORTS.md):
     # the reference was assembled in-house from this isolate's own long+short
     # reads (python/build_hybrid_truth.py), not downloaded as an existing NCBI
@@ -1477,7 +1479,9 @@ def interpretation(leaderboard, status_counts):
             notes.append(f"{winner['tool']} is not confirmed as the leader: {unconfirmed}.")
 
     for row in leaderboard:
-        precision, recall = number(row["mean_precision"]), number(row["mean_recall"])
+        precision, recall = optional_number(row["mean_precision"]), optional_number(row["mean_recall"])
+        if precision is None or recall is None:
+            continue
         delta = precision - recall
         if delta >= 0.15:
             notes.append(f"{row['tool']} is more precise than complete (precision {precision:.3f}, recall {recall:.3f}); missed plasmid sequence is the larger limitation.")
@@ -1899,9 +1903,11 @@ def performance_chart(leaderboard):
         y = 30 + index * row_height
         parts.append(f"<text x='0' y='{y + 14}' class='label'>{esc(row['tool'])}</text>")
         for metric_index, (label, color) in enumerate(colors):
-            value = number(row[f"mean_{label.lower()}"])
+            value = optional_number(row[f"mean_{label.lower()}"])
             bar_y = y + metric_index * 9
             parts.append(f"<rect x='{label_width}' y='{bar_y}' width='{chart_width}' height='6' fill='#e0e8e1'/>")
+            if value is None:        # no bar: a missing mean is not a mean of zero
+                continue
             parts.append(f"<rect x='{label_width}' y='{bar_y}' width='{chart_width * value:.1f}' height='6' fill='{color}'><title>{esc(row['tool'])} {label}: {value:.3f}</title></rect>")
     legend = "".join(f"<span><i style='background:{color}'></i>{label}</span>" for label, color in colors)
     return "<div class='chart-legend'>" + legend + "</div>" + "".join(parts) + "</svg>"
@@ -3380,17 +3386,20 @@ def main():
     for tool in tools:
         rows = score_by_tool.get(tool, [])
         if rows:
-            mean_f1 = sum(number(row["f1"]) for row in rows) / len(rows)
-            range_text = f"{min(number(row['f1']) for row in rows):.3f}–{max(number(row['f1']) for row in rows):.3f}"
+            # An isolate with no true plasmid has no F1: it is left out of the mean and range, never counted as 0.
+            defined = [value for value in (optional_number(row["f1"]) for row in rows) if value is not None]
+            f1_text = (f"mean F1 {sum(defined) / len(defined):.3f} · F1 range {min(defined):.3f}–{max(defined):.3f}" if defined else "F1 not defined on these isolates")
+            if defined and len(defined) < len(rows):
+                f1_text += f" (over the {len(defined)} with an F1)"
             body = "".join(
                 "<tr><td>{sample}</td><td>{p}</td><td>{r}</td><td><strong class='score {band}'>{f1}</strong></td>"
                 "<td>{fp:,}</td><td>{unmapped:,}</td></tr>".format(
                     sample=esc(row["sample"]), p=esc(row["precision"]), r=esc(row["recall"]), f1=esc(row["f1"]),
-                    band=score_band(number(row["f1"])), fp=int(number(row["FP_bp"])),
+                    band=score_band(optional_number(row["f1"])), fp=int(number(row["FP_bp"])),
                     unmapped=int(number(row["unmapped_pred_bp"])),
                 ) for row in sorted(rows, key=lambda item: number(item["f1"]), reverse=True)
             )
-            summary = f"{len(rows)} scored sample(s) · mean F1 {mean_f1:.3f} · F1 range {range_text}"
+            summary = f"{len(rows)} scored sample(s) · {f1_text}"
         else:
             body = "<tr><td colspan='6'>No completed sample was scored for this tool; consult execution health.</td></tr>"
             summary = "No score rows"
@@ -3530,7 +3539,7 @@ function filterScores(){{let visible=0;const min=depthMin.value===''?null:Number
 [sf,tf,vf,bf,of,originf,cf,qf,sizef].forEach(el=>el.onchange=filterScores);[depthMin,depthMax].forEach(el=>el.oninput=filterScores);filterScores();
 document.getElementById('export-scores').onclick=()=>{{const rows=Array.from(document.querySelectorAll('#score-table tr')).filter(r=>!r.hidden).map(r=>Array.from(r.cells).map(c=>'"'+c.innerText.replaceAll('"','""')+'"').join(','));const blob=new Blob([rows.join('\\n')+'\\n'],{{type:'text/csv'}}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='plasbench-filtered-scores.csv';link.click();URL.revokeObjectURL(link.href);}};
 const statusFilter=document.getElementById('status-filter');function filterStatus(){{let visible=0;document.querySelectorAll('#status-table tbody tr').forEach(r=>{{const hide=statusFilter.value&&r.dataset.status!==statusFilter.value;r.hidden=hide;if(!hide)visible++;}});document.getElementById('status-count').textContent=visible+' visible execution row(s)';}}statusFilter.onchange=filterStatus;filterStatus();
-document.querySelectorAll('table.sortable th').forEach((head,index)=>head.addEventListener('click',()=>{{const table=head.closest('table'),body=table.tBodies[0],rows=Array.from(body.rows),ascending=head.dataset.order!=='asc';rows.sort((a,b)=>{{const av=a.cells[index]?.innerText.trim()||'',bv=b.cells[index]?.innerText.trim()||'',an=Number(av.replace(/[^0-9.-]/g,'')),bn=Number(bv.replace(/[^0-9.-]/g,''));const result=Number.isNaN(an)||Number.isNaN(bn)?av.localeCompare(bv):an-bn;return ascending?result:-result;}});rows.forEach(row=>body.appendChild(row));table.querySelectorAll('th').forEach(h=>delete h.dataset.order);head.dataset.order=ascending?'asc':'desc';}}));
+document.querySelectorAll('table.sortable th').forEach(head=>{{head.tabIndex=0;const sort=()=>{{const table=head.closest('table'),body=table.tBodies[0],col=head.cellIndex,rows=Array.from(body.rows),ascending=head.dataset.order!=='asc',text=r=>r.cells[col]?.innerText.trim()||'',num=v=>/^-?[0-9]/.test(v)?parseFloat(v.replaceAll(',','')):NaN;rows.sort((a,b)=>{{const av=text(a),bv=text(b),an=num(av),bn=num(bv);const result=Number.isNaN(an)||Number.isNaN(bn)?av.localeCompare(bv,undefined,{{numeric:true}}):an-bn;return ascending?result:-result;}});rows.forEach(row=>body.appendChild(row));table.querySelectorAll('th').forEach(h=>{{delete h.dataset.order;h.removeAttribute('aria-sort')}});head.dataset.order=ascending?'asc':'desc';head.setAttribute('aria-sort',ascending?'ascending':'descending');}};head.addEventListener('click',sort);head.addEventListener('keydown',e=>{{if(e.key==='Enter'||e.key===' '){{e.preventDefault();sort();}}}});}});
 </script>
 </body></html>"""
     if enterprise_html:        # the link only when the section exists (it is embedded with --embed-dashboard), never a dangling #enterprise
