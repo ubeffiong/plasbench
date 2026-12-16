@@ -8,7 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
+sys.path.insert(0, str(ROOT))
 import simulate_stress as ss  # noqa: E402
+from plasbench import sheetcheck  # noqa: E402
 import stress_thresholds as st  # noqa: E402
 
 FAILURES = []
@@ -83,6 +85,10 @@ def main():
         sheet = list(csv.DictReader(open(tmp / "out" / "stress_samples.tsv", encoding="utf-8"), delimiter="\t"))
         check("baseline plus two values, two replicates each, make 6 isolates", code == 0 and len(manifest) == 6 and len(sheet) == 6, len(manifest))
         check("every isolate is a simulated, local isolate of one study per genome", all(r["truth_source"] == "simulated" and r["assembly_accession"] == "LOCAL" and r["source_study"] == "stress:g1" for r in sheet))
+        # the pipeline runs these with --local-inputs: that path skips the curated-cohort checks only for a sheet with none of the curated columns (other than organism),
+        # and needs each sample's reference and truth.tsv staged; its reads are named <sra_run>_1/2.fastq.gz, so sra_run must be the sample id
+        check("the sheet is one the --local-inputs path accepts", not (set(sheet[0]) & set(sheetcheck.CURATED_COLUMNS) - {"organism"}) and list(sheet[0])[:3] == ["sample_id", "assembly_accession", "sra_run"]
+              and all(r["sra_run"] == r["sample_id"] for r in sheet), list(sheet[0]))
         check("each has a reference, a truth table and a record of what was done", all((tmp / "out" / r["sample_id"] / f).is_file() for r in sheet for f in ("reference.fna", "truth.tsv", "stress.json")))
         check("the manifest says what was asked and what was measured", {m["requested"] for m in manifest} == {"", "0.01", "0.1"} and all(m["measured"] for m in manifest))
         ss.main(["--reference", str(tmp / "ref.fna"), "--base", "g1", "--out-dir", str(tmp / "out"), "--knob", "similarity", "--values", "0.01,0.1", "--replicates", "2", "--seed", "1", "--no-reads"])
