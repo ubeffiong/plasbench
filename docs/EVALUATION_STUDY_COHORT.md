@@ -63,7 +63,7 @@ two tools ([decision record](decisions/2026-12-04-repeat-scoring.md)). On 8 Dece
 ## How to run it
 
 ```
-plasbench check --samples cohorts/evaluation-study-v1.tsv --study evaluation-study-v1
+plasbench check
 plasbench run --samples cohorts/evaluation-study-v1.tsv --study evaluation-study-v1 --batch-size 20
 plasbench batches consolidate --study evaluation-study-v1
 plasbench report --study evaluation-study-v1

@@ -168,10 +168,17 @@ def contract_problems(unit, primary, others):
     return []
 
 
+# What intake writes beside a stored submission (python/submission_intake.py, submission_states.py).
+INTAKE_FILES = ("intake.json", "validation.json", "normalized.tsv", "history.jsonl")
+
+
 def _unlisted_files(bundle, listed):
-    """Bundle files (and links) the manifest does not account for. A bundle is closed."""
+    """Bundle files (and links) the manifest does not account for. A bundle is closed; a stored intake copy (it holds
+    intake.json) also holds the files intake wrote, so it can be validated and scored again."""
+    ignored = set(INTAKE_FILES) if (bundle / "intake.json").is_file() else set()
     return sorted(item.relative_to(bundle).as_posix() for item in bundle.rglob("*")
-                  if (item.is_symlink() or not item.is_dir()) and item.relative_to(bundle).as_posix() not in listed)
+                  if (item.is_symlink() or not item.is_dir()) and item.relative_to(bundle).as_posix() not in listed
+                  and (item.is_symlink() or item.relative_to(bundle).as_posix() not in ignored))
 
 
 def _safe_bundle_file(bundle, relative, label, errors):

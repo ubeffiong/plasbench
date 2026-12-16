@@ -71,7 +71,7 @@ function route(initial){
  try{h=decodeURIComponent(raw)}catch(e){}
  if(!h){show(byId[DEFAULT]);if(!initial)window.scrollTo(0,0);return}
  if(h.indexOf('view-')===0&&byId[h.slice(5)]){show(byId[h.slice(5)]);window.scrollTo(0,0);return}
- var el=document.getElementById(h);
+ var el=document.getElementById(h.split('?')[0]);   /* a query after the id (#plasmid-maps?msample=...) is for the viewer, not part of the id */
  var v=viewOf(el);
  if(el&&v){show(v);openAncestors(el);nudge(v);scrollToEl(el);return}
  show(byId[DEFAULT])}

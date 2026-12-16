@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plasbench_common import read_tsv_rows, reference_expected  # noqa: E402
+from plasbench_common import TOOL_DONE_STATES, read_tsv_rows, reference_expected  # noqa: E402
 
 FIELDS = ["sample", "outcome", "stage", "reason", "reference_status"]
 
@@ -40,7 +40,7 @@ def by_sample(rows):
 def judge(row, stages, tables):
     """(outcome, stage, reason) of one sheet row: 'through', or 'dropped' at the first stage that lost it."""
     sample = row["sample_id"].strip()
-    for stage, name, good in (("1", "download", ("ok",)), ("3", "assembly", ("completed", "reused"))):
+    for stage, name, good in (("1", "download", ("ok",)), ("3", "assembly", TOOL_DONE_STATES)):
         if stage in stages and tables[name] is not None:
             found = tables[name].get(sample)
             if not found:
@@ -52,7 +52,7 @@ def judge(row, stages, tables):
         found = tables["tools"].get(sample)
         if not found:
             return "dropped", "tools", "no tool status was recorded for it"
-        completed = {r.get("tool") for r in found if r.get("status") == "completed"}
+        completed = {r.get("tool") for r in found if r.get("status") in TOOL_DONE_STATES}
         if not completed:
             return "dropped", "tools", "no tool completed on it: " + "; ".join(sorted({r.get("reason") or r.get("status") or "" for r in found}))[:300]
     has_truth = reference_expected(row)
@@ -80,7 +80,7 @@ def unreached(sheet, results_dir, stage):
         return [i for i in ids if i not in found or any(mark in (found[i][-1].get("reason") or "") for mark in UNREACHED)]
     if stage == "4":
         return [i for i in ids if i not in found]
-    completed = {r.get("sample") for r in table(os.path.join(results_dir, "tool_status.tsv")) or [] if r.get("status") == "completed"}
+    completed = {r.get("sample") for r in table(os.path.join(results_dir, "tool_status.tsv")) or [] if r.get("status") in TOOL_DONE_STATES}
     failures = by_sample(table(os.path.join(results_dir, "score_failures.tsv")))
     with_truth = {r["sample_id"].strip() for r in sheet_rows(sheet) if reference_expected(r)}
     return [i for i in ids if i in completed and i in with_truth and i not in found and i not in failures]

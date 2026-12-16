@@ -3,6 +3,17 @@
 `SCORING_VERSION` (`python/plasbench_common.py`, written to `run_manifest.json`) versions the scoring rules separately from
 the software. Results are comparable only within one major version.
 
+## 3.0 (16 December 2026)
+
+Not registered externally at this date ([PROTOCOL_REGISTRATION.md](PROTOCOL_REGISTRATION.md)), so no protocol amendment applies. The frozen
+parameter values in `config/prereg.tsv` are unchanged.
+
+| Change | Values affected | Action for earlier results |
+|---|---|---|
+| Query coverage is judged over all of a record's alignments to one reference sequence, not one alignment row at a time | Any score, rank or interval of a prediction with a record split into pieces under 20% of its length: base-level, binning, strict, per-plasmid, scorable-truth and ambiguity columns. Values can rise (rotated circular plasmids) or fall (small chromosomal pieces now counted) | Re-run stages 5 and 6 |
+| Recommendations count a failed run as 0 | `benchmark.recommendations.tsv`, `benchmark.stratified.tsv`, the recommended tool. `scores.tsv` and the leaderboard do not change | Re-run stage 6 |
+| Recommendation validation and the recommender evaluation judge one task at a time | `benchmark.recommendation_validation.tsv` (new column `task`), `benchmark.recommender_*`, `benchmark.leave_taxon_out.tsv` | Re-run stage 6 |
+
 ## 5 December 2026: how H2 is judged when nothing can be filtered
 
 No number in `scores.tsv` and no rank changes. When every reference already qualifies, H2 is now `not_assessable` (it read `not_supported`).

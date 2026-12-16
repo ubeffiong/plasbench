@@ -81,6 +81,8 @@ stage_timing_begin 8
 on_exit_add remove_tmp_sheet
 printf 'sample_id\tassembly_accession\tsra_run\n%s\tNA\t%s\n' "$SAMPLE" "$SRA" > "$TMP_SHEET"
 
+# This isolate's rows are added to the status tables of RESULTS_DIR; the rows of the benchmark's own isolates stay (keep_other_rows, scripts/lib.sh).
+export PLASBENCH_KEEP_OTHER_ROWS=1
 log "=== Operational reconstruction: $SAMPLE (tool: $TOOL, source: $TOOL_SOURCE) ==="
 log "--- stage 1: download reads only (no reference; this sample is not truth-scored) ---"
 SAMPLE_SHEET="$TMP_SHEET" bash "$HERE/01_download.sh"

@@ -117,6 +117,10 @@ def _installer_command(root, row_name: str, yes: bool):
 def databases(args, root) -> int:
     rows = envcheck.database_rows(settings_core.project(root))
     action = args.action
+    unknown = [n for n in (args.name or []) if n not in {r["name"] for r in rows}]
+    if action in ("list", "status") and unknown:
+        print(f"plasbench databases: unknown database '{unknown[0]}'. Names: " + ", ".join(r["name"] for r in rows), file=sys.stderr)
+        return 2
     if action in ("list", "status"):
         if args.json:
             print(json.dumps({"store": str(_store(root)), "databases": rows}, indent=2))

@@ -78,17 +78,43 @@ report_missing() {   # report_missing KIND DESCRIPTION [HOW-TO-FIX]
     rm -f "$f"
 }
 
+# resource (124 timeout, 137 SIGKILL/OOM), infrastructure (125/126/127: the
+# container or command could not start; or the log shows the disk filled), else tool.
+classify_failure() {
+    local code="$1" log_file="$2"
+    case "$code" in
+        124|137) echo "resource"; return ;;
+        125|126|127) echo "infrastructure"; return ;;
+    esac
+    # Ran out of memory without the kernel's SIGKILL (exit 137): SPAdes/mimalloc
+    # "Cannot allocate memory", C++ std::bad_alloc, Python MemoryError. Like a
+    # timeout, that says the machine was too small, not that the tool is wrong.
+    if [[ -s "$log_file" ]] && grep -qiE "cannot allocate memory|unable to allocate (os )?memory|std::bad_alloc|MemoryError|out of memory" "$log_file"; then
+        echo "resource"; return
+    fi
+    # A tool that cannot even start (missing or incompatible Python dependency)
+    # is an installation fault, not the tool's result: never scored, rerun after fixing.
+    if [[ -s "$log_file" ]] && grep -qiE "no space left on device|disk quota exceeded|cannot connect to the docker daemon|ImportError|ModuleNotFoundError|cannot import name|No module named" "$log_file"; then
+        echo "infrastructure"; return
+    fi
+    echo "tool"
+}
+
 # ---- run_adaptive: run a command; when it fails for lack of a resource, adapt ONCE and run it again --------------------------------------------------
 # run_adaptive TOOL ISOLATE -- COMMAND...   AUTO_RESOURCES=1 (default; 0 = run once, as before). On a nonzero exit it asks python/resource_adapt.py (config/resource_signatures.tsv) why,
 # from the exit code and the tail of ADAPT_LOG (the tool's own log, when the caller names it). The verdict is either a change to apply and a retry, or "skip": the failure is
 # returned unchanged and the caller records it as before. Changes are made through a documented contract, as environment variables for the retried command only:
 #   THREADS, MEMORY_GB and PB_MEMORY_MB (the budget), TMPDIR (work folder), PB_ULIMIT_N (the command runs under `ulimit -n`, never above the hard limit), TOOL_TIMEOUT_SECONDS,
 #   JAVA_TOOL_OPTIONS=-Xmx<budget>m. A command only benefits if it reads these when it starts (a function or wrapper script does; arguments already expanded do not).
+# A caller whose arguments are already expanded sets ADAPT_FIXED_ARGS=1, so that no thread or memory change is offered or recorded. ADAPT_CLEAN_DIR names the command's
+# output folder: it is emptied (or removed, when the command made it) before a retry.
 # At most RESOURCE_MAX_ATTEMPTS (default 2) adjustments, each once per cause. Never changes a scientific parameter. The helper never aborts the wrapped command: its own failures are
 # swallowed (a missing python3, a ps-less container) and the command's exit status is what it returns.
 run_adaptive() {
     local tool="$1" isolate="$2"; shift 2
     [[ "${1:-}" == "--" ]] && shift
+    local clean="${ADAPT_CLEAN_DIR:-}" clean_existed=0
+    [[ -n "$clean" && -d "$clean" ]] && clean_existed=1
     local rc=0 attempt=0 verdict log="${ADAPT_LOG:-}" state="${RESULTS_DIR:-.}/resource_state.d/${tool}.${isolate}.txt" progress=0 mtime now
     local o_threads="${THREADS:-}" o_mem="${MEMORY_GB:-}" o_tmp="${TMPDIR:-}" o_timeout="${TOOL_TIMEOUT_SECONDS:-}" o_ulimit="${PB_ULIMIT_N:-}" o_java="${JAVA_TOOL_OPTIONS:-}" o_mb="${PB_MEMORY_MB:-}"
     local vact vcause vmem vthr vtmp vul vto vmsg avail
@@ -106,7 +132,7 @@ run_adaptive() {
             [[ "$mtime" =~ ^[0-9]+$ && $(( now - mtime )) -lt 300 ]] && progress=1
         fi
         avail="$(python3 -I "${PROJECT_ROOT:-.}/python/preflight_resources.py" available 2>/dev/null </dev/null || true)"
-        verdict="$(python3 -I "${PROJECT_ROOT:-.}/python/resource_adapt.py" decide --tool "$tool" --isolate "$isolate" --exit-code "$rc" ${log:+--log "$log"}             --threads "${THREADS:-1}" --memory-gb "${MEMORY_GB:-0}" ${avail:+--available-gb "$avail"} --tmpdir "${TMPDIR:-}" --state "$state"             --timeout "${TOOL_TIMEOUT_SECONDS:-0}" --progress "$progress" 2>/dev/null </dev/null || true)"
+        verdict="$(python3 -I "${PROJECT_ROOT:-.}/python/resource_adapt.py" decide --tool "$tool" --isolate "$isolate" --exit-code "$rc" ${log:+--log "$log"}             --threads "${THREADS:-1}" --memory-gb "${MEMORY_GB:-0}" ${avail:+--available-gb "$avail"} --tmpdir "${TMPDIR:-}" --state "$state"             --timeout "${TOOL_TIMEOUT_SECONDS:-0}" --progress "$progress" --fixed-args "${ADAPT_FIXED_ARGS:-0}" 2>/dev/null </dev/null || true)"
         IFS=$'\t' read -r vact vcause vmem vthr vtmp vul vto _ vmsg <<< "$verdict"
         if [[ "$vact" != "retry" ]]; then
             if [[ "$vact" == "skip" ]]; then
@@ -123,6 +149,9 @@ run_adaptive() {
         [[ "$vul" =~ ^[0-9]+$ ]] && export PB_ULIMIT_N="$vul"
         [[ "$vto" =~ ^[0-9]+$ ]] && export TOOL_TIMEOUT_SECONDS="$vto"
         attempt=$(( attempt + 1 ))
+        if [[ -n "$clean" && "$clean" != "/" && -d "$clean" ]]; then
+            if [[ "$clean_existed" -eq 1 ]]; then find "$clean" -mindepth 1 -delete 2>/dev/null || true; else rm -rf "$clean"; fi
+        fi
     done
     # the changes were for this command only
     THREADS="$o_threads"; MEMORY_GB="$o_mem"; TMPDIR="$o_tmp"; TOOL_TIMEOUT_SECONDS="$o_timeout"; PB_ULIMIT_N="$o_ulimit"; JAVA_TOOL_OPTIONS="$o_java"; PB_MEMORY_MB="$o_mb"
@@ -898,6 +927,17 @@ merge_shards() {
     # trailing `true` keeps the function's exit status 0 regardless of how
     # the loop's last iteration came out.
     true
+}
+
+# keep_other_rows OLD NEW KEY_COLUMNS: with PLASBENCH_KEEP_OTHER_ROWS=1, append to the newly merged table NEW the rows of the table OLD whose key (its first 1 or 2
+# columns) NEW does not have. A stage run for one isolate (stage 8) must not replace the benchmark's status tables: stage 6 reads failed runs from them, so losing
+# those rows would silently raise the ranks of the tools that failed.
+keep_other_rows() {
+    local old="$1" new="$2" keys="$3"
+    [[ "${PLASBENCH_KEEP_OTHER_ROWS:-0}" == "1" && -s "$old" && -s "$new" ]] || return 0
+    awk -F'\t' -v n="$keys" '{ k = (n == 2) ? $1 FS $2 : $1 } NR == FNR { here[k] = 1; next } FNR > 1 && !(k in here)' "$new" "$old" > "$new.keep"
+    cat "$new.keep" >> "$new"
+    rm -f "$new.keep"
 }
 
 # Iterate real rows of the sample sheet (skip blank lines, comments, header).

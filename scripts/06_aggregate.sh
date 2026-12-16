@@ -187,7 +187,7 @@ job_stratify_recovery() {
     [[ -s "$RESULTS_DIR/benchmark.truth_provenance.tsv" ]] && \
         args=(--truth-provenance "$RESULTS_DIR/benchmark.truth_provenance.tsv")
     python3 "$HERE/../python/stratify_recovery.py" \
-        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" "${args[@]}" \
+        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" "${args[@]}" --sample-sheet "$SAMPLE_SHEET" \
         --out "$RESULTS_DIR/benchmark.recovery_by_replicon.tsv" \
         || warn "recovery-by-replicon breakdown failed; leaderboard is unaffected"
 }
@@ -281,7 +281,7 @@ job_candidate_multiplicity() {
         --out "$RESULTS_DIR/benchmark.candidates.tsv" || warn "could not merge the per-candidate tables"
     # One error profile per tool, comparable across binners and tools that write sequences (descriptive; read by no scorer, ranking or recommender).
     python3 "$HERE/../python/plasmid_diagnosis.py" --multiplicity "$RESULTS_DIR/benchmark.candidate_multiplicity.tsv" --scores "$SCORES" \
-        --out-prefix "$RESULTS_DIR/benchmark" || warn "the plasmid diagnosis profile was not written; the other results are unaffected"
+        --sample-sheet "$SAMPLE_SHEET" --out-prefix "$RESULTS_DIR/benchmark" || warn "the plasmid diagnosis profile was not written; the other results are unaffected"
     python3 "$HERE/../python/merge_tables.py" --results-dir "$RESULTS_DIR" --suffix .multiplicity_intervals.tsv \
         --out "$RESULTS_DIR/benchmark.candidate_intervals.tsv" || warn "could not merge the candidate-interval tables"
 }
@@ -358,7 +358,7 @@ job_rank_sensitivity() {
 # (python/ranking_stability.py: benchmark.study_sensitivity.tsv, .species_sensitivity.tsv, .ranking_stability.tsv.)
 # Descriptive only. RUN_RANKING_STABILITY=0 skips it.
 job_ranking_stability() {
-    python3 "$HERE/../python/ranking_stability.py" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET"         --out-prefix "$RESULTS_DIR/benchmark"         || warn "ranking-stability analysis failed; leaderboard is unaffected"
+    python3 "$HERE/../python/ranking_stability.py" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET" --tool-status "$SCORED_STATUS" --truth-provenance "$RESULTS_DIR/benchmark.truth_provenance.tsv" --out-prefix "$RESULTS_DIR/benchmark"         || warn "ranking-stability analysis failed; leaderboard is unaffected"
 }
 
 # The two longest jobs start first.
@@ -447,7 +447,7 @@ if [[ "${COHORT_QC_FLAGS_ENABLED:-1}" -eq 1 ]]; then
 fi
 
 python3 "$HERE/../python/validate_recommendations.py" \
-    --scores "$SCORES" --samples "$SAMPLE_SHEET" \
+    --scores "$SCORES" --samples "$SAMPLE_SHEET" --tool-status "$SCORED_STATUS" \
     --min-train-samples "$RECOMMENDATION_MIN_SAMPLES" \
     --out "$RESULTS_DIR/benchmark.recommendation_validation.tsv"
 
@@ -581,6 +581,7 @@ python3 "$HERE/../python/build_html_report.py" \
     ${REPORT_FLAGS[@]+"${REPORT_FLAGS[@]}"} \
     --project-root "$PROJECT_ROOT" \
     --data-dir "$DATA_DIR" \
+    --log-dir "$LOG_DIR" \
     --scores "$SCORES" \
     --tool-status "$RESULTS_DIR/tool_status.tsv" \
     --leaderboard "$RESULTS_DIR/benchmark.leaderboard.tsv" \

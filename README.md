@@ -690,7 +690,9 @@ computed **per reference base**. Implementation: `python/score_plasmids.py`
 3. **Mapping.** The FASTA is mapped to the reference with
    `minimap2 --secondary=no`. Primary alignments only, so repeats cannot inflate
    a claim across several replicons. Optional filters: minimum alignment length,
-   identity, MAPQ and query coverage.
+   identity, MAPQ and query coverage. Query coverage counts all of a record's
+   alignments to one reference sequence together, so a circular plasmid that starts
+   elsewhere than its reference is kept whole.
 4. **Coverage.** Overlapping alignments are merged, so each reference base counts once.
 5. **Confusion matrix** (positive class = plasmid):
 
@@ -850,7 +852,7 @@ Both are blank unless the matching curated truth file is supplied.
 | `--min-alignment-length` | 1 | Drop alignments shorter than this many bases. |
 | `--min-alignment-identity` | 0.0 | Drop alignments with matches / block length below this. |
 | `--min-alignment-mapq` | 0 | Drop alignments with lower mapping quality. |
-| `--min-alignment-query-coverage` | 0.0 | Drop alignments covering less than this fraction of the predicted record. |
+| `--min-alignment-query-coverage` | 0.0 | Drop a record's alignments to a reference sequence when together they cover less than this fraction of the record. |
 | `--plasmid-recovery-threshold` | 0.90 | Completeness needed to count a plasmid as recovered. |
 | `--amr-gene-recovery-threshold` | 0.90 | Coverage needed to count an AMR gene as recovered. |
 
@@ -3188,7 +3190,7 @@ evidence rather than asserted:
 
 **2. Independent studies.** Tool *recommendations* — as opposed to a leaderboard — require
 leave-one-study-out validation, which needs at least **two** distinct `source_study`
-groups. A cohort drawn from a single study can still be benchmarked and ranked, but
+groups. Each task is validated on its own tools, and a failed run counts as zero. A cohort drawn from a single study can still be benchmarked and ranked, but
 PlasBench will withhold every operational recommendation with the reason
 `independent-study validation unavailable`. This is deliberate: a ranking is a
 measurement, a recommendation is advice, and advice needs evidence that it generalises
@@ -3582,7 +3584,8 @@ recommendation) stands. The existing recommender outputs are unchanged; the tabl
 plasbench select-unknown --sample-id new_isolate_01 \
                          --organism "Klebsiella pneumoniae" \
                          --gram-group Gram-negative \
-                         --recommendations results/benchmark.recommendations.tsv
+                         --recommendations results/benchmark.recommendations.tsv \
+                         --results-dir results
 
 # Reconstruct with that one method -- not every benchmarked tool
 plasbench reconstruct --sample new_isolate_01 --sra SRR12345678 \

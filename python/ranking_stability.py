@@ -9,6 +9,8 @@ evaluation task this script re-ranks the tools on the task's pre-registered head
   * leaving out each SPECIES in turn          -> <prefix>.species_sensitivity.tsv
   * giving every study the same weight        -> <prefix>.ranking_stability.tsv (equal-study-weighted ranking)
 
+The values are the leaderboard's own (run_inputs): the headline population, with failed runs as zero.
+
 and summarises, per (track, task), whether the leader changes, how far the order moves (Kendall tau against the full
 ranking) and how much of the cohort the largest study and species make up. Descriptive only: it reads scores.tsv, never
 alters it or the leaderboard, and a missing sample sheet only removes the study and species rows.
@@ -29,20 +31,21 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from headline_design import ranking_metric, read_rows  # noqa: E402
+import headline_design as hd  # noqa: E402
+import run_inputs  # noqa: E402
+from headline_design import ranking_metric  # noqa: E402
 from plasbench_common import number  # noqa: E402
 from rank_sensitivity import kendall_tau, ranked  # noqa: E402
 from study_groups import group_samples, _text, species_of  # noqa: E402
-from tool_capabilities import evaluation_task  # noqa: E402
 
 TAB, NL = chr(9), chr(10)
 LEAVE_COLUMNS = ["analysis_track", "evaluation_task", "metric", "left_out", "isolates_removed", "isolates_remaining", "status",
                  "leader", "baseline_leader", "leader_changed", "kendall_tau", "tools_whose_rank_changed", "ranking"]
+DEFAULT_REGISTRY = os.path.join(HERE, "..", "config", "tool_capabilities.tsv")
 STABILITY_COLUMNS = ["analysis_track", "evaluation_task", "metric", "n_tools", "n_isolates", "n_studies", "n_species", "largest_study",
                      "largest_study_share", "largest_species", "largest_species_share", "baseline_leader", "study_leave_outs",
                      "study_leader_changes", "study_min_tau", "species_leave_outs", "species_leader_changes", "species_min_tau",
                      "equal_study_leader", "equal_study_tau", "verdict", "baseline_ranking"]
-DEFAULT_REGISTRY = os.path.join(HERE, "..", "config", "tool_capabilities.tsv")
 
 
 def read_scores(path):
@@ -58,8 +61,19 @@ def read_metadata(path):
                 if r.get("sample_id")}
 
 
+def values_from_run(run):
+    """{(track, task, metric): {tool: {sample: headline value}}}, formed the way the leaderboard forms them: the headline population, failed runs as zero and the
+    reassembly metric (sample_cprr) attached. A table that ignored failures named a different leader from the leaderboard and called it stable."""
+    out = {}
+    for track, task, rows, failed, plasmid_samples in run_inputs.groups(run, run.selection.rows):
+        metric = ranking_metric(track, task)
+        by_tool, _shared, _zeros = hd.shared_values(rows, metric, failed, known_tools=set(failed), eligible_samples=plasmid_samples & {r["sample"] for r in rows})
+        out[(track, task, metric)] = {tool: values for tool, values in by_tool.items() if values}
+    return out
+
+
 def values_by_task(rows, tasks):
-    """{(track, task): {tool: {sample: headline value}}}; a pair without a number is left out."""
+    """{(track, task): {tool: {sample: headline value}}}; a pair without a number is left out. Raw score rows only (assembler_sensitivity); the stability tables use values_from_run."""
     out = defaultdict(lambda: defaultdict(dict))
     for r in rows:
         tool, sample = r.get("tool"), r.get("sample")
@@ -153,9 +167,9 @@ def verdict(changes_study, changes_species, tau_values, n_study, n_species):
     return "fragile: " + " and ".join(parts) + "; report the ranking with this caveat"
 
 
-def analyse(rows, metadata, tasks, min_isolates=3):
+def analyse(by_group, metadata, min_isolates=3):
     study_rows, species_rows, summary = [], [], []
-    for key, per_tool in sorted(values_by_task(rows, tasks).items()):
+    for key, per_tool in sorted(by_group.items()):
         track, task, metric = key
         baseline = ranked(per_tool)
         if len(per_tool) < 2 or not baseline:
@@ -208,13 +222,18 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--scores", required=True)
     ap.add_argument("--sample-sheet")
-    ap.add_argument("--registry", default=DEFAULT_REGISTRY)
+    ap.add_argument("--tool-status", help="default: tool_status.tsv beside the scores")
+    ap.add_argument("--truth-provenance", help="default: benchmark.truth_provenance.tsv beside the scores")
     ap.add_argument("--out-prefix", required=True)
     ap.add_argument("--min-isolates", type=int, default=3, help="a leave-out step that leaves fewer isolates is not ranked")
     a = ap.parse_args(argv)
-    tasks = {r["tool"]: evaluation_task(r) for r in read_rows(a.registry) if r.get("tool")}
-    rows = read_scores(a.scores)
-    study_rows, species_rows, summary = analyse(rows, read_metadata(a.sample_sheet), tasks, a.min_isolates)
+    loader = argparse.ArgumentParser()
+    run_inputs.add_arguments(loader)
+    shared = ["--results-dir", os.path.dirname(os.path.abspath(a.scores)), "--scores", a.scores]
+    for option, value in (("--sample-sheet", a.sample_sheet), ("--tool-status", a.tool_status), ("--truth-provenance", a.truth_provenance)):
+        if value:
+            shared += [option, value]
+    study_rows, species_rows, summary = analyse(values_from_run(run_inputs.load(loader.parse_args(shared))), read_metadata(a.sample_sheet), a.min_isolates)
     write_tsv(a.out_prefix + ".study_sensitivity.tsv", LEAVE_COLUMNS, study_rows)
     write_tsv(a.out_prefix + ".species_sensitivity.tsv", LEAVE_COLUMNS, species_rows)
     write_tsv(a.out_prefix + ".ranking_stability.tsv", STABILITY_COLUMNS, summary)

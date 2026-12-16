@@ -685,6 +685,7 @@ body.gd-open #gdrawer,body.ai-open #aidrawer{transform:none;visibility:visible}
 /* main-area tabs: the page, plus documents opened from it (diffs, commits) */
 /* Fixed under the application bar: the page tabs stay in view while the page scrolls (negative margins stretch the strip over the main area's padding so nothing shows above or beside it). */
 .mtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);position:sticky;top:var(--hdr);z-index:55;background:var(--bg);margin:-18px -24px 14px;padding:12px 24px 0;min-height:var(--mtabh);box-sizing:border-box;overflow-x:auto;scrollbar-width:thin}
+@media (max-width:900px){.mtabs{margin:-14px -12px 14px;padding:8px 12px 0}}   /* after the rule above, which would otherwise win and make the page 12 px too wide */
 .mtab{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid transparent;border-bottom:0;border-radius:3px 3px 0 0;background:transparent;color:var(--mut);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;max-width:280px;flex:none}
 .mtab>span{overflow:hidden;text-overflow:ellipsis}.mtab:hover{color:var(--fg);background:var(--surface-2)}
 .mtab.on{background:var(--surface);border-color:var(--line);color:var(--fg);margin-bottom:-1px;font-weight:600}

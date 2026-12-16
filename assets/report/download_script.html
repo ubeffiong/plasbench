@@ -1,25 +1,25 @@
 <script id="pb-dl-script">
 /* Download buttons (python/report_isolates.py): each [data-pb-dl] link is checked once, when it appears, and greyed out when the file cannot be reached from where the page is
    open (the report was moved out of its results folder). Over http(s) the check is a HEAD request; from a local file:// page the browser forbids reading files, so the file is
-   requested as a script (it loads when the file exists and fails when it does not; its content is never run as code that does anything, and the resulting parse error is silenced). */
+   requested as a print-only stylesheet (the link loads when the file exists and fails when it does not; the file is applied to nothing and, unlike loading it as a script,
+   raises no error in the console). */
 (function () {
   'use strict';
   var cache = Object.create(null), probing = null;
   var REASON = 'Not available here: the selected reconstruction file was not found. Open this report from inside the project’s results folder to download it.';
-  function viaScript(url, done) {
-    var s = document.createElement('script'), finished = false, abs = new URL(url, document.baseURI).href;
-    function mute(e) { if (e && (e.filename === abs || (e.target === s))) { e.preventDefault(); } }
-    window.addEventListener('error', mute, true);
-    function fin(ok) { if (finished) return; finished = true; window.removeEventListener('error', mute, true); if (s.parentNode) s.parentNode.removeChild(s); done(ok); }
-    s.onload = function () { fin(true); };
-    s.onerror = function () { fin(false); };
-    s.async = true; s.src = url; document.head.appendChild(s);
+  function viaLink(url, done) {
+    var l = document.createElement('link');
+    function fin(ok) { if (l.parentNode) l.parentNode.removeChild(l); done(ok); }
+    l.rel = 'stylesheet'; l.media = 'print';
+    l.onload = function () { fin(true); };
+    l.onerror = function () { fin(false); };
+    l.href = url; document.head.appendChild(l);
   }
   function exists(url) {
     if (cache[url]) return cache[url];
     cache[url] = new Promise(function (resolve) {
-      if (location.protocol === 'file:' || !window.fetch) { viaScript(url, resolve); return; }
-      fetch(url, {method: 'HEAD', cache: 'no-store'}).then(function (r) { resolve(r.ok); }, function () { viaScript(url, resolve); });
+      if (location.protocol === 'file:' || !window.fetch) { viaLink(url, resolve); return; }
+      fetch(url, {method: 'HEAD', cache: 'no-store'}).then(function (r) { resolve(r.ok); }, function () { viaLink(url, resolve); });
     });
     return cache[url];
   }

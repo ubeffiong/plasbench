@@ -81,6 +81,17 @@ filter_to_scored_plasmids() {
         col && ($col in keep)' "$1" "$2" > "$3"
 }
 
+# The per-tool files score_sample writes into a sample's results folder (not predictions, and not the protein annotation, which is cached by date).
+DERIVED_TOOL_TABLES="accuracy amr_placement bestmatch bin_matches bin_quality bin_summary calibration contig_classification copy_number cprr dissim feature_preservation missing_regions multiplicity multiplicity_candidates multiplicity_intervals ngoc per_plasmid plasmid_outcomes pr_curve pr_summary quast_diagnostics"
+remove_derived_tables() {
+    local folder="$1" kind
+    [[ -d "$folder" ]] || return 0
+    for kind in $DERIVED_TOOL_TABLES; do
+        rm -f "$folder"/*."$kind".tsv
+    done
+    rm -rf "$folder"/*.plaseval*
+}
+
 score_sample() {
     local SAMPLE="$1" ASM="$2" SRA="$3"
     run_event sample_start "sample=$SAMPLE" "step=scoring"
@@ -94,6 +105,9 @@ score_sample() {
     local TRUTH_PROTEINS="$SDIR/truth_proteins.tsv"
     local SCORE_SHARD="$SCORE_SHARDS/${SAMPLE}.tsv"
     local FAILURE_SHARD="$FAILURE_SHARDS/${SAMPLE}.tsv"
+    # Every per-tool table below is derived from this run's predictions and is merged back by file name (merge_bin_metrics, merge_tables, stratify_recovery).
+    # One left by an earlier run must never survive: not when a tool is skipped or failed now, not when its bins are gone, not when a scorer fails.
+    remove_derived_tables "$RDIR"
     if [[ ! -s "$REF" || ! -s "$TRUTH" ]]; then
         if [[ ! -s "$REF" ]] && reads_only_row "$SAMPLE"; then
             log "$SAMPLE is reads-only (no reference provided): not scored"
@@ -155,7 +169,10 @@ score_sample() {
     local ASM_COVERAGE="$SDIR/plasmid_assembly_coverage.tsv"
     local CONTIG_READY=0 ASM_COV_ARGS=()
     if [[ "${RUN_CONTIG_CLASSIFICATION:-1}" == "1" && -s "$CONTIGS" ]]; then
-        local CONTIG_PARAMS="len=$CONTIG_MIN_LENGTH id=$CONTIG_MIN_IDENTITY cov=$CONTIG_MIN_COVERAGE preset=$MINIMAP2_PRESET"
+        # the truth file's digest is part of the key: another truth scheme may be an older file, which a time comparison would miss
+        local TRUTH_SHA CONTIG_PARAMS
+        TRUTH_SHA="$(pb_sha256 "$SCORE_TRUTH")"
+        CONTIG_PARAMS="len=$CONTIG_MIN_LENGTH id=$CONTIG_MIN_IDENTITY cov=$CONTIG_MIN_COVERAGE preset=$MINIMAP2_PRESET truth=$TRUTH_SHA"
         if [[ ! -s "$CONTIG_LABELS" || "$CONTIG_LABELS" -ot "$CONTIGS" || "$CONTIG_LABELS" -ot "$SCORE_TRUTH" \
               || "$(cat "$CONTIG_LABELS.params" 2>/dev/null)" != "$CONTIG_PARAMS" ]]; then
             local CONTIG_LOG="$LOG_DIR/${SAMPLE}.contig_classification.log"
@@ -178,7 +195,7 @@ score_sample() {
         # alignment-free k-mer labels, compared with the minimap2 labels in stage 6.
         local KMER_LABELS="$SDIR/contig_labels.kmer.tsv"
         if [[ "${RUN_CONTIG_CROSSCHECK:-1}" == "1" && "$CONTIG_READY" -eq 1 ]] \
-                && [[ ! -s "$KMER_LABELS" || "$KMER_LABELS" -ot "$CONTIGS" || "$KMER_LABELS" -ot "$SCORE_TRUTH" ]]; then
+                && [[ ! -s "$KMER_LABELS" || "$KMER_LABELS" -ot "$CONTIGS" || "$KMER_LABELS" -ot "$SCORE_TRUTH" || "$KMER_LABELS" -ot "$CONTIG_LABELS" ]]; then
             python3 "$HERE/../python/contig_crosscheck.py" label --contigs "$CONTIGS" --reference "$REF" \
                 --truth "$SCORE_TRUTH" --out "$KMER_LABELS" --min-length "$CONTIG_MIN_LENGTH" \
                 --min-containment "$CONTIG_MIN_COVERAGE" --scaled "${CONTIG_CROSSCHECK_SCALED:-10}" \
@@ -296,6 +313,8 @@ score_sample() {
             fi
         else
             : > "$PAF"   # tool predicted nothing -> empty PAF (all FN)
+            # and no placement at all, so the resolved strict columns are measured (0) rather than left blank
+            if [[ "$REPORT_MAPPING_AMBIGUITY" == "1" ]]; then : > "$AMBIGUITY_PAF"; AMBIGUITY_ARGS=(--ambiguity-paf "$AMBIGUITY_PAF"); fi
         fi
         local AMR_ARGS=()
         if [[ -s "$AMR" ]]; then
