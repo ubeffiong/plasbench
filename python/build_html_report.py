@@ -671,6 +671,7 @@ def report_cards(leaderboard, scores):
             "composite": composite,
             "parts": parts,
             "measured": total_weight,
+            "n_scores": int(scored), "n_contamination": len(dirt),
         })
     return cards
 
@@ -886,8 +887,11 @@ def grade_rows_html(cards):
             f1=("-" if c["parts"]["mean_f1"] is None else f"{c['parts']['mean_f1']:.3f}"),
             recall=("-" if c["parts"]["mean_plasmid_recall"] is None
                     else f"{c['parts']['mean_plasmid_recall']:.0%}"),
+            # F1 and recall are the leaderboard's (the ranking's isolates); contamination is over every isolate with a figure. Say so when the two differ.
             contam=("not measured" if c["parts"]["contamination"] is None
-                    else f"{c['parts']['contamination']:.1%}"),
+                    else f"{c['parts']['contamination']:.1%}"
+                    + (f" <small>(over {c['n_contamination']} isolates; F1 over {c['n_scores']})</small>"
+                       if c.get("n_scores") and c.get("n_contamination") != c.get("n_scores") else "")),
             done=("-" if c["parts"]["completion"] is None else f"{c['parts']['completion']:.0%}"))
         for c in cards)
 
