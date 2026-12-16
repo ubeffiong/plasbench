@@ -26,7 +26,7 @@ from tool_capabilities import read_capabilities
 from recommendation_model import (DEFAULT_DECISION_PROFILE, DECISION_PROFILES, attach_assembly_stats,
                                   decision_score, load_assembly_stats, load_model)
 from plasbench_common import merge_intervals as _merge_intervals, interval_overlap_bp as interval_overlap  # noqa: E402
-from plasbench_common import reference_free_samples  # noqa: E402
+from plasbench_common import reference_free_samples, simulated_to_exclude  # noqa: E402
 import strict_agreement
 
 
@@ -534,6 +534,10 @@ def main():
     for row in raw_scores:
         if row.get("sample") and row["sample"] not in metadata:
             metadata[row["sample"]] = {"sample_id": row["sample"]}
+    # A method is not recommended from simulated reads when the cohort holds real isolates.
+    simulated = simulated_to_exclude(metadata.values())
+    raw_scores = [row for row in raw_scores if row.get("sample") not in simulated]
+    metadata = {sample: values for sample, values in metadata.items() if sample not in simulated}
     rows = [annotate(row, metadata) for row in raw_scores]
     # Coverage is measured over the isolates that could have been scored: reads-only rows are not part of the benchmark.
     reference_free = reference_free_samples(metadata.values(), {row.get("sample") for row in raw_scores})

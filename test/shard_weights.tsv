@@ -642,3 +642,4 @@ test_stale_derived_tables.sh	3
 test_cli_exit_and_batch_zero.py	3
 test_report_blank_and_sort.py	3
 test_which_tool_tracks_and_simulated.py	3
+test_simulated_and_undefined_training.py	3
