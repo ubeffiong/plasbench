@@ -28,7 +28,7 @@ history is lost, only the numbering is cleaner. See
 ### Added -- insertion sequence screening and a detection benchmark (phases 4 and 6 of the insertion sequence plan)
 
 - `plasbench analysis is-screen` screens any set of plasmid FASTA files (loci, families, diversity, resistance gene neighbours, sharing), flags input that may be fragmented and needs no truth. `plasbench analysis is-db` records the version and checksums of a user's own element FASTA.
-- `plasbench analysis is-detection` builds simulated truth (known elements inserted into backbones), runs ISEScan and ISFinder BLAST, scores detection by locus and writes its own report, which states that simulation is easier than nature. Assembly from simulated reads, other callers and a hand-curated real set are not done.
+- `plasbench analysis is-detection` builds simulated truth (known elements inserted into backbones), runs ISEScan and ISFinder BLAST, scores detection by locus and writes its own report, which states that simulation is easier than nature. `assemble` and `lift` score detection on assemblies of simulated reads, `run-mefinder` adds MobileElementFinder, and a caller that ran and found nothing now scores recall 0 (a caller that failed is not scored). Real runs of ISEScan and MobileElementFinder on a small simulation found and fixed two bugs. A hand-curated real set is not done (needs an expert).
 - `plasbench analysis is-census` runs the phase 1 census. No score or rank changes. Tested by `test/test_is_detection.py`.
 
 ### Added -- insertion sequences on the reference plasmids (phase 2 of the insertion sequence plan)

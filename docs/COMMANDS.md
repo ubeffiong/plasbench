@@ -3701,6 +3701,9 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis is-detection build`](#plasbench-analysis-is-detection-build) | The build step of analysis is-detection. |
 | [`plasbench analysis is-detection holdout`](#plasbench-analysis-is-detection-holdout) | The holdout step of analysis is-detection. |
 | [`plasbench analysis is-detection run`](#plasbench-analysis-is-detection-run) | The run step of analysis is-detection. |
+| [`plasbench analysis is-detection run-mefinder`](#plasbench-analysis-is-detection-run-mefinder) | The run-mefinder step of analysis is-detection. |
+| [`plasbench analysis is-detection assemble`](#plasbench-analysis-is-detection-assemble) | The assemble step of analysis is-detection. |
+| [`plasbench analysis is-detection lift`](#plasbench-analysis-is-detection-lift) | The lift step of analysis is-detection. |
 | [`plasbench analysis is-detection score`](#plasbench-analysis-is-detection-score) | The score step of analysis is-detection. |
 | [`plasbench analysis label-schemes build`](#plasbench-analysis-label-schemes-build) | The build step of analysis label-schemes. |
 | [`plasbench analysis label-schemes collect`](#plasbench-analysis-label-schemes-collect) | The collect step of analysis label-schemes. |
@@ -5808,6 +5811,58 @@ plasbench analysis is-detection run --help
 | `--threads THREADS` |  |
 
 - **Script:** `python/is_detection.py run`
+
+## plasbench analysis is-detection run-mefinder
+
+The run-mefinder step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection run-mefinder --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sim SIM` |  |
+| `--out OUT` |  |
+| `--threads THREADS` |  |
+
+- **Script:** `python/is_detection.py run-mefinder`
+
+## plasbench analysis is-detection assemble
+
+The assemble step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection assemble --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sim SIM` |  |
+| `--out OUT` |  |
+| `--depth DEPTH` |  |
+| `--threads THREADS` |  |
+| `--memory-gb MEMORY_GB` |  |
+| `--seed SEED` |  |
+
+- **Script:** `python/is_detection.py assemble`
+
+## plasbench analysis is-detection lift
+
+The lift step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection lift --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sim SIM` |  |
+| `--contigs CONTIGS` |  |
+| `--paf PAF` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/is_detection.py lift`
 
 ## plasbench analysis is-detection score
 

@@ -8,6 +8,10 @@ plasmid backbones that no caller found an IS on.
   build    --backbones B.fna --elements E.fna --backbone-calls calls.tsv --out sim      sim/sequences.fna, sim/truth.tsv
   holdout  --elements E.fna --family IS6 --out reduced.fna                              a reference database without a family
   run      --sim sim --out calls [--isfinder-fasta DB]                                  runs ISEScan and ISFinder BLAST
+  run-mefinder --sim sim --out calls_mef                                                MobileElementFinder (GPL-3, your own install)
+  assemble --sim sim --out sim_asm                                                      reads are simulated per sequence, assembled,
+                                                                                        and the truth moved onto the contigs
+  lift     --sim sim --contigs contigs.fasta --paf hits.paf --out sim_asm               the same for an assembly of your own
   score    --sim sim --calls calls/features.tsv --out report                            report.metrics.tsv, report.md
 
 Elements: FASTA, one element per record. The family is the header's `family=NAME`, else what follows `|`, else not known (family
@@ -24,8 +28,12 @@ LIMIT, repeated in every report: simulated insertions are easier than nature. St
 """
 
 import argparse
+import csv
+import json
 import os
 import random
+import re
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -35,6 +43,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import is_census as census  # noqa: E402
 from is_screen import read_fasta  # noqa: E402
+from plasbench_common import subprocess_timeout  # noqa: E402
 
 LIMIT = "Simulated insertions are easier than nature: these figures are an upper bound on what to expect from real plasmids."
 TRUTH_FIELDS = ("sequence_id", "start", "end", "element", "family", "orientation", "variant", "divergence", "complete")
@@ -229,7 +238,7 @@ def write_report(sim, calls_path, out_prefix, seconds=""):
     record = census.provenance(Path(calls_path).parent)
     finished, spent = [], []
     if record:
-        for name in ("isescan", "isfinder"):
+        for name in ("isescan", "isfinder", "mefinder"):
             status = (record.get("callers") or {}).get(name) or {}
             if status.get("status") == "ok":
                 finished.append(name)
@@ -254,6 +263,128 @@ def write_report(sim, calls_path, out_prefix, seconds=""):
     return rows
 
 
+CIGAR = re.compile(r"(\d+)([MIDNSHP=X])")
+MIN_LIFTED_BP = 100
+
+
+def parse_paf(lines):
+    """Alignments of contigs (query) on the simulated sequences (target); only those with a cg CIGAR."""
+    out = []
+    for line in lines:
+        f = line.rstrip("\n").split("\t")
+        cigar = next((x[5:] for x in f[12:] if x.startswith("cg:Z:")), "")
+        if len(f) >= 12 and cigar:
+            out.append({"query": f[0], "qstart": int(f[2]), "qend": int(f[3]), "strand": f[4], "target": f[5],
+                        "tstart": int(f[7]), "tend": int(f[8]), "cigar": cigar})
+    return out
+
+
+def project(hit, start, end):
+    """The part of target [start, end) this alignment covers, as (contig start, contig end, covered target bases), or None."""
+    t, q, covered, positions = hit["tstart"], 0, 0, []
+    for length, op in CIGAR.findall(hit["cigar"]):
+        length = int(length)
+        if op in "M=X":
+            a, b = max(t, start), min(t + length, end)
+            if b > a:
+                covered += b - a
+                positions += [q + (a - t), q + (b - t)]
+            t += length
+            q += length
+        elif op in "DN":
+            t += length
+        elif op == "I":
+            q += length
+    if not positions:
+        return None
+    lo, hi = min(positions), max(positions)
+    if hit["strand"] == "-":
+        return hit["qend"] - hi, hit["qend"] - lo, covered
+    return hit["qstart"] + lo, hit["qstart"] + hi, covered
+
+
+def lift(truth, hits):
+    """(truth on contigs, lost truth copies, collapsed copies). A copy no contig holds is lost by the assembly, not by a caller.
+    Copies that land on the same contig interval are a collapsed repeat: one locus for a caller to find."""
+    rows, lost, collapsed = [], 0, 0
+    for t in truth:
+        start, end = int(t["start"]), int(t["end"])
+        best = {}
+        for hit in hits:
+            if hit["target"] != t["sequence_id"]:
+                continue
+            found = project(hit, start, end)
+            if found and found[2] >= MIN_LIFTED_BP and found[2] > best.get(hit["query"], (0, 0, 0, ""))[2]:
+                best[hit["query"]] = found + (hit["strand"],)
+        if not best:
+            lost += 1
+            continue
+        for query, (a, b, covered, strand) in sorted(best.items()):
+            twin = any(r["sequence_id"] == query and min(b, r["end"]) - max(a, r["start"]) >= 0.5 * max(b - a, r["end"] - r["start"]) for r in rows)
+            if twin:
+                collapsed += 1
+                continue
+            flipped = {"+": "-", "-": "+"}.get(t.get("orientation", "+"), "+")
+            rows.append(dict(t, sequence_id=query, start=a, end=b, orientation=t.get("orientation", "+") if strand == "+" else flipped,
+                             complete="yes" if t.get("complete") == "yes" and covered >= 0.95 * (end - start) else "no"))
+    return rows, lost, collapsed
+
+
+def write_lifted(sim, contigs, hits, out_dir):
+    """A new simulation folder whose sequences are the contigs; `run` and `score` work on it unchanged."""
+    truth, lost, collapsed = lift(census.read_tsv(Path(sim) / "truth.tsv"), hits)
+    negative = {h["query"] for h in hits if h["target"].endswith("__neg")} - {h["query"] for h in hits if not h["target"].endswith("__neg")}
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / "sequences.fna", "w", encoding="utf-8", newline="\n") as handle:
+        for name, sequence in contigs:
+            handle.write(">%s\n%s\n" % (name + ("__neg" if name in negative and not name.endswith("__neg") else ""), sequence))
+    for row in truth:
+        if row["sequence_id"] in negative:
+            row["sequence_id"] += "__neg"
+    census.write_tsv(out_dir / "truth.tsv", TRUTH_FIELDS, truth)
+    summary = {"truth_copies_on_contigs": len(truth), "truth_copies_lost_by_assembly": lost, "copies_collapsed": collapsed, "contigs": len(contigs)}
+    (out_dir / "assembly_summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return summary
+
+
+def assemble(sim, out_dir, depth=60, threads=2, memory=4, seed=1):
+    """Simulate paired reads for EACH sequence, assemble it alone with SPAdes, align its contigs back and move the truth onto them.
+    One sequence at a time, so an element shared by two simulated plasmids is not collapsed across them."""
+    tools = {name: shutil.which(name) for name in ("iss", "spades.py", "minimap2")}
+    missing = [n for n, p in tools.items() if not p]
+    if missing:
+        raise SystemExit("ERROR: not installed: %s" % ", ".join(missing))
+    out_dir = Path(out_dir).resolve()
+    contigs, hits, failed = [], [], []
+    for number, (name, sequence) in enumerate(read_fasta(Path(sim) / "sequences.fna")):
+        work = out_dir / "work" / ("s%d" % number)
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "ref.fna").write_text(">%s\n%s\n" % (name, sequence), encoding="utf-8")
+        (work / "coverage.tsv").write_text("%s\t%s\n" % (name, depth), encoding="utf-8")
+        try:
+            with open(work / "log.txt", "w", encoding="utf-8") as log:
+                def call(command, **kwargs):
+                    subprocess.run(command, check=True, cwd=str(work), stderr=log, stdin=subprocess.DEVNULL, timeout=subprocess_timeout(), **kwargs)
+                call([tools["iss"], "generate", "--genomes", "ref.fna", "--coverage_file", "coverage.tsv", "--model", "novaseq",
+                      "--seed", str(seed), "--cpus", "1", "--output", "reads"], stdout=log)
+                call([tools["spades.py"], "--isolate", "-1", "reads_R1.fastq", "-2", "reads_R2.fastq", "-t", str(threads), "-m", str(memory),
+                      "-o", "spades"], stdout=log)
+                found = [("%s__c%d" % (name[:-5] if name.endswith("__neg") else name, i), s) for i, (_, s) in
+                         enumerate(read_fasta(work / "spades" / "contigs.fasta")) if len(s) >= 200]
+                (work / "contigs.fna").write_text("".join(">%s\n%s\n" % c for c in found), encoding="utf-8")
+                with open(work / "hits.paf", "w", encoding="utf-8") as paf:
+                    call([tools["minimap2"], "-c", "-x", "asm5", "-N", "50", "ref.fna", "contigs.fna"], stdout=paf)
+        except (subprocess.SubprocessError, OSError) as exc:
+            failed.append("%s: %s" % (name, exc))
+            continue
+        contigs += found
+        hits += parse_paf((work / "hits.paf").read_text(encoding="utf-8").splitlines())
+    if failed:
+        raise SystemExit("ERROR: %d sequence(s) could not be simulated or assembled (see work/*/log.txt); first: %s" % (len(failed), failed[0]))
+    return write_lifted(sim, contigs, hits, out_dir)
+
+
 def run_callers(sim, out_dir, isfinder, threads):
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -265,6 +396,58 @@ def run_callers(sim, out_dir, isfinder, threads):
     if isfinder:
         command += ["--isfinder-fasta", str(Path(isfinder).resolve())]
     subprocess.run(command, check=True, env=env, cwd=str(out_dir))      # ISEScan writes a working file into the current folder
+
+
+def parse_mefinder(path):
+    """MobileElementFinder's CSV (leading '#' lines, then a header) -> (feature rows, version). Only insertion sequences are kept:
+    composite transposons and unit transposons are other kinds of element and would count as false positives. The contig column
+    holds the whole FASTA header; the sequence id is its first word. MobileElementFinder names elements, it does not give an ISEScan
+    family, so `family` stays blank and family accuracy is not measured for it."""
+    version, lines = "", []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            if line.lower().startswith("#mge_finder version"):
+                version = line.split(":", 1)[1].strip()
+        elif line.strip():
+            lines.append(line)
+    rows = []
+    for r in csv.DictReader(lines):
+        if (r.get("type") or "").strip().lower() != "insertion sequence":
+            continue
+        start, end = sorted((int(r["start"]), int(r["end"])))
+        rows.append({"sequence_id": (r["contig"].split() or [""])[0], "start": start - 1, "end": end,
+                     "feature_type": "insertion_sequence", "label": r["name"], "source": "mefinder",
+                     "version": "mefinder %s" % version if version else "mefinder", "family": "", "n_calls": 1})
+    return rows, version
+
+
+def run_mefinder(sim, out_dir, threads):
+    """Run MobileElementFinder on sim/sequences.fna and write features.tsv + annotation_provenance.json like `run` does."""
+    import time
+    exe = shutil.which("mefinder")
+    if not exe:
+        raise SystemExit("ERROR: mefinder is not installed (install the MobileElementFinder package from PyPI; it needs BLAST+). GPL-3: install it yourself, PlasBench ships none of it")
+    out_dir = Path(out_dir).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    started = time.time()
+    # It fails (KeyError) on some sequence names, found with names like bb8__c0__neg; it gets plain ids and the names are put back.
+    names = {}
+    with open(out_dir / "mef_input.fna", "w", encoding="utf-8") as handle:
+        for i, (name, sequence) in enumerate(read_fasta(Path(sim) / "sequences.fna")):
+            names["s%d" % i] = name
+            handle.write(">s%d\n%s\n" % (i, sequence))
+    subprocess.run([exe, "find", "--contig", str(out_dir / "mef_input.fna"), "-t", str(threads), str(out_dir / "mef")],
+                   check=True, cwd=str(out_dir), stdin=subprocess.DEVNULL, timeout=subprocess_timeout())
+    rows, version = parse_mefinder(out_dir / "mef.csv")
+    for row in rows:
+        row["sequence_id"] = names.get(row["sequence_id"], row["sequence_id"])
+    census.write_tsv(str(out_dir / "features.tsv"), FEATURE_FIELDS, rows)
+    (out_dir / "annotation_provenance.json").write_text(json.dumps(
+        {"callers": {"mefinder": {"status": "ok", "version": version, "seconds": round(time.time() - started)}}}, indent=2), encoding="utf-8")
+    return len(rows)
+
+
+FEATURE_FIELDS = ["sequence_id", "start", "end", "feature_type", "label", "source", "version", "family", "n_calls"]
 
 
 def main(argv=None):
@@ -287,6 +470,22 @@ def main(argv=None):
     r.add_argument("--out", required=True)
     r.add_argument("--isfinder-fasta", default=os.environ.get("ISFINDER_FASTA", ""))
     r.add_argument("--threads", type=int, default=2)
+    m = sub.add_parser("run-mefinder", help="run MobileElementFinder (a separate install) on the simulated sequences")
+    m.add_argument("--sim", required=True)
+    m.add_argument("--out", required=True)
+    m.add_argument("--threads", type=int, default=2)
+    a = sub.add_parser("assemble", help="simulate reads, assemble each sequence and move the truth onto the contigs")
+    a.add_argument("--sim", required=True)
+    a.add_argument("--out", required=True)
+    a.add_argument("--depth", type=int, default=60)
+    a.add_argument("--threads", type=int, default=2)
+    a.add_argument("--memory-gb", type=int, default=4)
+    a.add_argument("--seed", type=int, default=1)
+    li = sub.add_parser("lift", help="move the truth onto the contigs of your own assembly (minimap2 -c -x asm5 sim/sequences.fna contigs.fasta)")
+    li.add_argument("--sim", required=True)
+    li.add_argument("--contigs", required=True)
+    li.add_argument("--paf", required=True)
+    li.add_argument("--out", required=True)
     s = sub.add_parser("score", help="score caller features against the simulated truth")
     s.add_argument("--sim", required=True)
     s.add_argument("--calls", required=True)
@@ -305,6 +504,16 @@ def main(argv=None):
         kept, held = holdout(args.elements, set(args.family), args.out)
         print("Database without %s: %d element(s) kept, %d held out. ISEScan's models cannot be reduced, so this tests ISFinder BLAST only."
               % (", ".join(args.family), kept, held))
+    elif args.command in ("assemble", "lift"):
+        if args.command == "assemble":
+            summary = assemble(args.sim, args.out, args.depth, args.threads, args.memory_gb, args.seed)
+        else:
+            hits = parse_paf(Path(args.paf).read_text(encoding="utf-8").splitlines())
+            summary = write_lifted(args.sim, list(read_fasta(args.contigs)), hits, args.out)
+        print("%(truth_copies_on_contigs)d truth copies on %(contigs)d contig(s); %(truth_copies_lost_by_assembly)d lost by the assembly, "
+              "%(copies_collapsed)d collapsed" % summary)
+    elif args.command == "run-mefinder":
+        print("MobileElementFinder: %d insertion sequence call(s) in %s/features.tsv" % (run_mefinder(args.sim, args.out, args.threads), args.out))
     elif args.command == "run":
         run_callers(args.sim, args.out, args.isfinder_fasta, args.threads)
     else:

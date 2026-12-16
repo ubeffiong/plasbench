@@ -102,6 +102,25 @@ with tempfile.TemporaryDirectory() as tmp:
     (empty / "annotation_provenance.json").write_text(json.dumps({"callers": {"isescan": {"status": "failed"}}}), encoding="utf-8")
     check("a failed caller is not scored as finding nothing", fails(lambda: det.write_report(sim, empty / "features.tsv", empty / "r")))
 
+    def paf(q, qlen, qs, qe, strand, target, ts, te, cigar):
+        return "\t".join(map(str, (q, qlen, qs, qe, strand, target, 5000, ts, te, 100, 100, 60, "cg:Z:" + cigar)))
+
+    hits = det.parse_paf([paf("c1", 3000, 0, 3000, "+", "s", 1000, 4000, "3000M")])
+    check("a truth interval is moved onto the contig", det.project(hits[0], 2000, 2800) == (1000, 1800, 800))
+    reverse = det.parse_paf([paf("c1", 3000, 0, 3000, "-", "s", 1000, 4000, "3000M")])
+    check("and onto a reverse-complemented contig", det.project(reverse[0], 2000, 2800) == (1200, 2000, 800))
+    indel = det.parse_paf([paf("c1", 3010, 0, 3010, "+", "s", 0, 3000, "500M10I2500M")])
+    check("an insertion in the contig shifts the positions", det.project(indel[0], 1000, 1800) == (1010, 1810, 800))
+    base = {"sequence_id": "s", "element": "E", "family": "IS6", "orientation": "+", "variant": "full", "divergence": 0, "complete": "yes"}
+    two = [dict(base, start=2000, end=2800), dict(base, start=4500, end=5000)]
+    rows, lost, collapsed = det.lift(two, hits)
+    check("a copy no contig holds is lost by the assembly, not by a caller", (len(rows), lost, collapsed) == (1, 1, 0))
+    cut = det.parse_paf([paf("c1", 1400, 0, 1400, "+", "s", 1000, 2400, "1400M")])
+    check("a copy cut by the contig end is partial", det.lift(two[:1], cut)[0][0]["complete"] == "no")
+    repeat = det.parse_paf([paf("r", 800, 0, 800, "+", "s", 1000, 1800, "800M"), paf("r", 800, 0, 800, "+", "s", 3000, 3800, "800M")])
+    rows, lost, collapsed = det.lift([dict(base, start=1000, end=1800), dict(base, start=3000, end=3800)], repeat)
+    check("a collapsed repeat is one locus", (len(rows), collapsed) == (1, 1))
+
     kept, held = det.holdout(elements, {"IS6"}, tmp / "reduced.fna")
     check("a held-out family leaves the database", (kept, held) == (2, 1) and "IS26" not in (tmp / "reduced.fna").read_text(encoding="utf-8"))
     check("holding out an unknown family is refused", fails(lambda: det.holdout(elements, {"ISx"}, tmp / "x.fna")))
@@ -135,6 +154,31 @@ with tempfile.TemporaryDirectory() as tmp:
     summary = is_screen.screen([plasmid], tmp / "screen2", annotate=broken)
     rows = census.read_tsv(tmp / "screen2" / "screen.sequences.tsv")
     check("a failed caller gives blanks, never zero", summary["is_copies"] is None and rows[0]["is_copies"] == "" == rows[0]["amr_genes"])
+
+# MobileElementFinder output, in the shape its real run wrote (comment lines, header, quoted contig header text).
+MEF = """#date: 2026-12-16_14:23
+#sample: reference
+#mge_finder version: 1.1.2
+#mgedb version: 1.1.1
+mge_no,name,synonyms,prediction,type,allele_len,depth,e_value,identity,coverage,gaps,substitution,contig,start,end,cigar
+1,ISKpn26,,predicted,insertion sequence,1196,,0,1.0,1.0,0,0,"s1 a long header, complete genome",792022,793217,M1196
+2,Tn3,,predicted,unit transposon,5000,,0,1.0,1.0,0,0,"s1 a long header, complete genome",10,5010,M5000
+3,cn_1,,predicted,composite transposon,4000,,0,1.0,1.0,0,0,s2,100,4100,M4000
+4,ISEc9,ISEcp1,predicted,insertion sequence,1656,,0,1.0,1.0,0,0,s2,2000,1000,M1656
+"""
+with tempfile.TemporaryDirectory() as t:
+    mef_path = Path(t) / "mef.csv"
+    mef_path.write_text(MEF, encoding="utf-8")
+    mef_rows, mef_version = det.parse_mefinder(mef_path)
+    check("MobileElementFinder: only insertion sequences kept", [r["label"] for r in mef_rows] == ["ISKpn26", "ISEc9"])
+    check("MobileElementFinder: 1-based inclusive becomes 0-based half open, reversed ends sorted",
+          (mef_rows[0]["start"], mef_rows[0]["end"], mef_rows[1]["start"], mef_rows[1]["end"]) == (792021, 793217, 999, 2000))
+    check("MobileElementFinder: sequence id is the first word of the header, version read",
+          mef_rows[0]["sequence_id"] == "s1" and mef_version == "1.1.2" and mef_rows[0]["family"] == "")
+    truth = [{"sequence_id": "s1", "start": "792021", "end": "793217", "family": "IS5", "element": "ISKpn26", "variant": "full"}]
+    scored = det.score(truth, mef_rows[:1], callers=["mefinder"])
+    check("MobileElementFinder rows score; family accuracy not measured without a family",
+          scored[0]["caller"] == "mefinder" and scored[0]["recall"] == "1.0000" and scored[0]["family_accuracy"] == "")
 
 if FAILURES:
     print("%d FAILED" % len(FAILURES))
