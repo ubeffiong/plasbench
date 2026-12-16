@@ -880,8 +880,8 @@ def grade_rows_html(cards):
     """The report-card table rows (tool, [grade,] Base F1, plasmid recall, contamination, runs completed) for `cards` from report_cards(); the grade only with REPORT_COMPOSITES=1."""
     graded = composites_enabled()
     return "".join(
-        "<tr><td>{tool}</td>" + ("<td><span class='grade grade-{low}'>{grade}</span></td>" if graded else "") +
-        "<td>{f1}</td><td>{recall}</td><td>{contam}</td><td>{done}</td></tr>".format(
+        ("<tr><td>{tool}</td>" + ("<td><span class='grade grade-{low}'>{grade}</span></td>" if graded else "") +
+         "<td>{f1}</td><td>{recall}</td><td>{contam}</td><td>{done}</td></tr>").format(
             tool=esc(c["tool"]), low=c["grade"].lower(), grade=c["grade"],
             f1=("-" if c["parts"]["mean_f1"] is None else f"{c['parts']['mean_f1']:.3f}"),
             recall=("-" if c["parts"]["mean_plasmid_recall"] is None

@@ -13,13 +13,13 @@ unticked item. Do not treat an unticked item as done.
 ## Checklist
 - [ ] Phase 0: baseline (suite, demo, lint, hashes of results)
 - [ ] Phase 1: reconnaissance (architecture, CLI, stages, tests)
-- [ ] Phase 2: defect discovery
-  - [ ] Scoring and truth independence
-  - [ ] Aggregation, statistics, recommendations
-  - [ ] Workflow and resume
-  - [ ] Command line
-  - [ ] Report and window
-  - [ ] Adapters, imports, validation, repair, security
+- [x] Phase 2: defect discovery (register: `ISSUE_REGISTER.tsv`; security items are held outside tracked files)
+  - [x] Scoring and truth independence
+  - [x] Aggregation, statistics, recommendations
+  - [x] Workflow and resume
+  - [x] Command line
+  - [x] Report and window
+  - [x] Adapters, imports, validation, repair, security
 - [ ] Phase 3: P0 and P1 fixes
 - [ ] Checkpoint with the owner
 - [ ] Phase 4: P2 and P3
