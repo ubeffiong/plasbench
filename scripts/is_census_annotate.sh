@@ -8,6 +8,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 SHEET="${1:?cohort sheet}"
 DATA="${2:?data folder}"
 THREADS="${THREADS:-2}"
+# ISEScan writes a working file into the current folder, so run from the data folder.
+SHEET="$(cd "$(dirname "$SHEET")" && pwd)/$(basename "$SHEET")"
+mkdir -p "$DATA" && DATA="$(cd "$DATA" && pwd)" && cd "$DATA" || exit 2
 for need in datasets unzip python3; do command -v "$need" >/dev/null 2>&1 || { echo "ERROR: $need is not on PATH (conda activate plasbench)" >&2; exit 2; }; done
 failed=0
 while IFS=$'\t' read -r sample accession; do

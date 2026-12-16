@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-34 implemented, 1 partly, 2 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+35 implemented, 1 partly, 2 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -30,6 +30,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
+| **Insertion sequences on the reference plasmids** | What insertion sequences, in which families and next to which resistance genes, do the truth plasmids carry? | Implemented | - | `benchmark.is_content.tsv` | `is-content` | [docs/METHODS.md](../docs/METHODS.md) | `test_is_content.py` |
 | **Recovery by replicon, mobility, size and AMR carriage** | Does a tool recover large plasmids, small plasmids, resistance plasmids or a given replicon type differently? | Implemented | `plasbench analysis stratify-recovery` | `benchmark.stratified.tsv` | `stratified` | [docs/METHODS.md](../docs/METHODS.md) | `test_stratify_recovery.py` |
 | **Insertion sequence census** | Do the reference plasmids of a cohort carry enough insertion sequences, from enough independent studies, to study what tools do with them? | Implemented | - | - | - | [docs/INSERTION_SEQUENCE_PLAN.md](../docs/INSERTION_SEQUENCE_PLAN.md) | `test_is_census.py` |
 | **Multivariable drivers of recovery** | With size, repeats, replicon family, resistance genes, species and depth together, what actually drives recovery (study-clustered intervals)? | Implemented | `plasbench analysis performance-drivers` | `benchmark.performance_drivers.tsv` | `learn-drivers` | [docs/METHODS.md](../docs/METHODS.md) | `test_performance_drivers.py` |

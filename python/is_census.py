@@ -145,6 +145,9 @@ def census_isolate(sample, study, organism, data_dir):
                    is_elements=len(set(labels)), repeated_elements=sum(1 for name in set(labels) if labels.count(name) > 1),
                    elements_shared_with_chromosome=len(set(labels) & on_chromosome) if chromosome_searched else "",
                    amr_genes="", amr_genes_near_is="")
+        row["_families"] = [f.get("family") or (f["label"] if f.get("source") == "isescan" else "") for f in mine] if "isescan" in ran else []
+        row["_caller_versions"] = "; ".join("%s %s" % (name, (callers.get(name) or {}).get("version", "unreported")) for name in ran)
+        row["_database"] = (callers.get("isfinder") or {}).get("database", "") if "isfinder" in ran else ""
         if amr_measured:
             genes = merge_intervals([r for r in rows if r.get("sequence_id") == sequence and r.get("feature_type") == "amr"])
             row["amr_genes"] = len(genes)
