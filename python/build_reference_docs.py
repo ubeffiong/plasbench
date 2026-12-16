@@ -168,7 +168,7 @@ def tool_commands_page():
     sys.path.insert(0, os.path.join(ROOT, "python"))
     import user_tools
     lines += ["## Add-on tools (shipped, not switched on)", "",
-              "These ship under `tools.d/available`. They are **not** listed by `plasbench tools list`, `support-tools list` or the window until you add them. Each has been tested with stand-ins only.", "",
+              "These ship under `tools.d/available`. They are **not** listed by `plasbench tools list`, `support-tools list` or the window until you add them. How far each has been checked differs: some have one recorded run on one isolate, others were checked with stand-ins only or never run. [TOOL_COVERAGE.md](TOOL_COVERAGE.md) says which, and tool-inventory/RUNS.md holds the runs.", "",
               "| Add-on | Task | What it is | To use it |", "|---|---|---|---|"]
     for a in user_tools.shipped_addons(ROOT):
         lines.append(f"| {cell(a['display_name'])} (`{a['name']}`) | {cell(a['task'])} | {cell(a['description'])} | `plasbench tools add {a['folder']}` then `plasbench install-tools {a['name']}` and `plasbench run --tool {a['name']} --cohort public-v1` |")
