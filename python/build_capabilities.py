@@ -65,7 +65,7 @@ def main(argv=None):
             print("docs/CAPABILITIES.md is stale: run python python/build_capabilities.py")
             return 1
         return 0
-    OUT.write_text(text, encoding="utf-8", newline="\n")
+    OUT.write_bytes(text.encode("utf-8"))      # LF endings; write_text(newline=) needs Python 3.10
     print(f"wrote {OUT.relative_to(ROOT)} ({len(text)} characters)")
     return 0
 

@@ -114,6 +114,11 @@ with tempfile.TemporaryDirectory() as t:
     stored = Path(taken["folder"])
     check("a zip is verified and stored by its content digest", taken["state"] == "ingested" and stored.name == taken["digest"] and (stored / "intake.json").is_file(), taken)
     check("the stored copy is read-only", all(not (f.stat().st_mode & 0o222) for f in stored.rglob("*") if f.is_file() and f.name != "history.jsonl"))
+    again = contract.validate(stored / "submission.json", panel_path=DETECTION)
+    check("a stored intake copy can be validated again (its intake files are not unlisted)", again["valid"], again["errors"])
+    out_of = lambda *roles: [{"path": f"{i}.fasta", "role": r} for i, r in enumerate(roles)]
+    check("the predicted FASTA is chosen by its role, never the first file", intake.predicted_fasta(out_of("chromosome_sequences", "plasmid_records"), "plasmid_bins")["path"] == "1.fasta"
+          and intake.predicted_fasta(out_of("chromosome_sequences"), "plasmid_bins") is None and intake.predicted_fasta(out_of("a", "b"), "plasmid_bins") is None)
     check("the same content is not stored twice", intake.ingest(out / "submission.json", DETECTION, archive)["state"] == "already ingested" and len(intake.read_index(archive)) == 1)
     for name, change, words in (("same ID, other content", lambda p: p.update(license="CC0-1.0"), "different content"),
                                 ("same files, other ID", lambda p: p.update(submission_id="another"), "already ingested as")):

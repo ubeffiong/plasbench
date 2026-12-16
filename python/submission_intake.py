@@ -30,6 +30,18 @@ from benchmark_panels import ROOT, read_tsv  # noqa: E402
 from submission_bundle import BundleError, accepted, panel_release, registry  # noqa: E402
 
 
+def predicted_fasta(outputs, output_unit):
+    """The output that holds the predicted plasmid sequences: the FASTA whose role is the tool's output unit or names plasmid
+    sequences; failing that, the only FASTA that is not contigs or chromosome. None when there is none or the choice would be a guess."""
+    fastas = [o for o in outputs if o["path"].lower().endswith((".fasta", ".fa", ".fna")) and o["role"] != "assembly_contigs"]
+    for wanted in (output_unit, "plasmid_records", "plasmid_fasta", "predicted_plasmids"):
+        for output in fastas:
+            if output["role"] == wanted:
+                return output
+    others = [o for o in fastas if not any(word in o["role"].lower() for word in ("chromosom", "assembly", "contigs"))]
+    return others[0] if len(others) == 1 else None
+
+
 def derived_fasta(bundle, outputs, destination):
     """Predicted plasmid FASTA from a contig-label table and the submitter's contigs (role assembly_contigs); None when either is absent."""
     table = next((o for o in outputs if o["role"] == "contig_labels" and o["path"].lower().endswith(".tsv")), None)
@@ -296,7 +308,7 @@ def prepare(manifest_path, panel_path, out):
         sample, state = result["sample_id"], result["status"]
         if state == "completed":
             outputs = result["outputs"]
-            fasta = next((o for o in outputs if o["role"] != "assembly_contigs" and o["path"].lower().endswith((".fasta", ".fa", ".fna"))), None)
+            fasta = predicted_fasta(outputs, payload["tool"]["output_unit"])
             folder = results / sample
             folder.mkdir()
             target = folder / f"pred_{tool}.plasmid.fasta"
