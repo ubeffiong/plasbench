@@ -17,7 +17,11 @@ history is lost, only the numbering is cleaner. See
 
 Each fix has a regression test unless said otherwise. Findings, evidence and what is still open: [audit/2026-12/](audit/2026-12/).
 
-**Fixes that can change numbers in existing results.** Re-running stages 5 and 6 (and stage 4 where a run is named) applies them; no scoring definition or ranking rule was changed.
+**Fixes that can change numbers in existing results.** Re-running stages 5 and 6 (and stage 4 where a run is named) applies them. Apart from the three scoring decisions listed first, no scoring definition or ranking rule was changed.
+
+- **Scoring version 3.0** ([docs/SCORING_CHANGES.md](docs/SCORING_CHANGES.md)). Query coverage (0.20) is now judged over all of a record's alignments to one reference sequence. A circular plasmid that started elsewhere than its reference lost the smaller piece, and with it recall.
+- A failed run now counts as 0 in recommendations, as it already did on the leaderboard, so a tool can no longer be recommended for its successful runs only.
+- Recommendation validation and the recommender evaluation now compare the tools of one task only (new column `task` in `benchmark.recommendation_validation.tsv`).
 
 - A re-scored isolate could keep binning, complete-reconstruction and per-plasmid values from an earlier run (`lw_bin_f1` 1.0 on a row whose F1 is 0); the per-tool files are now removed before scoring.
 - Running one sample, or a subset, replaced the status tables, so failed runs of other isolates (scored 0) left the ranking. Rows are now merged.

@@ -340,7 +340,7 @@ Each prediction FASTA is mapped to the truth with `minimap2 --secondary=no -c -x
 | Alignment length | 200 bp | Ignore short spurious hits. |
 | Identity (matches / block length) | 0.90 | Ignore poor matches. |
 | MAPQ | 20 | Repeats that map equally well to several places have MAPQ near 0; excluding them stops an arbitrary choice of "primary" placement from deciding TP or FP. |
-| Query coverage per alignment | 0.20 | Ignore small local placements of a long contig. |
+| Query coverage per record and reference sequence | 0.20 | Ignore small local placements of a long contig. |
 
 Filters apply to each alignment, not to the whole record. A record that is half plasmid and half chromosome contributes both of its primary pieces, so it is charged for its chromosome half. Any secondary alignment row (`tp:A:S`) in a supplied PAF is ignored with a warning. Overlapping alignments are merged, so each reference base counts once.
 

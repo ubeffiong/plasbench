@@ -416,20 +416,20 @@ Each row names the claim, the file and line (`path:line`), and a short string th
 
 | ID | Claim | Evidence | Symbol |
 |---|---|---|---|
-| E1 | TP is reference plasmid bases covered by the prediction | `python/score_plasmids.py:241` | `tp = 0` |
-| E2 | FN is plasmid bases minus TP | `python/score_plasmids.py:251` | `fn = total_plasmid - tp` |
-| E3 | Unmapped predicted bases are counted separately and are not FP | `python/score_plasmids.py:176` | `unmapped_pred_bp += max` |
-| E4 | Scorer CLI default minimum alignment length is 1 | `python/score_plasmids.py:618` | `--min-alignment-length` |
-| E5 | Scorer CLI default minimum identity is 0 | `python/score_plasmids.py:620` | `--min-alignment-identity` |
-| E6 | Scorer CLI default minimum MAPQ is 0 | `python/score_plasmids.py:622` | `--min-alignment-mapq` |
-| E7 | Scorer CLI default query coverage is 0 | `python/score_plasmids.py:624` | `--min-alignment-query-coverage` |
+| E1 | TP is reference plasmid bases covered by the prediction | `python/score_plasmids.py:248` | `tp = 0` |
+| E2 | FN is plasmid bases minus TP | `python/score_plasmids.py:258` | `fn = total_plasmid - tp` |
+| E3 | Unmapped predicted bases are counted separately and are not FP | `python/score_plasmids.py:180` | `unmapped_pred_bp += max` |
+| E4 | Scorer CLI default minimum alignment length is 1 | `python/score_plasmids.py:625` | `--min-alignment-length` |
+| E5 | Scorer CLI default minimum identity is 0 | `python/score_plasmids.py:627` | `--min-alignment-identity` |
+| E6 | Scorer CLI default minimum MAPQ is 0 | `python/score_plasmids.py:629` | `--min-alignment-mapq` |
+| E7 | Scorer CLI default query coverage is 0 | `python/score_plasmids.py:631` | `--min-alignment-query-coverage` |
 | E8 | Pipeline default minimum alignment length is 200 | `config/config.sh:781` | `MIN_ALIGNMENT_LENGTH` |
 | E9 | Pipeline default identity is 0.90 | `config/config.sh:782` | `MIN_ALIGNMENT_IDENTITY` |
 | E10 | Pipeline default MAPQ is 20 | `config/config.sh:783` | `MIN_ALIGNMENT_MAPQ` |
 | E11 | Pipeline default query coverage is 0.20 | `config/config.sh:784` | `MIN_ALIGNMENT_QUERY_COVERAGE` |
-| E12 | A fixed 0.99995 completeness band | `python/score_plasmids.py:780` | `0.99995` |
-| E13 | Bin purity gate default 0.9 | `python/score_bins.py:466` | `--min-bin-purity` |
-| E14 | Split threshold default 0.1 | `python/score_bins.py:467` | `--split-threshold` |
+| E12 | A fixed 0.99995 completeness band | `python/score_plasmids.py:787` | `0.99995` |
+| E13 | Bin purity gate default 0.9 | `python/score_bins.py:467` | `--min-bin-purity` |
+| E14 | Split threshold default 0.1 | `python/score_bins.py:468` | `--split-threshold` |
 | E15 | Length-weighted binning precision uses bases that aligned | `python/score_bins.py:338` | `def length_weighted_binning` |
 | E16 | Ungated one-to-one Hungarian match | `python/score_bins.py:92` | `def maximum_weight` |
 | E17 | CPRR is computed after the match | `python/score_bins.py:355` | `def correct_reconstruction` |

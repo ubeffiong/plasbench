@@ -263,9 +263,12 @@ both plasmid and chromosome. It is a mapping-ambiguity diagnostic and does not
 alter F1.
 
 Retained alignments must meet configured length, identity, MAPQ, and per-record
-query-coverage thresholds. Each threshold is applied to each alignment row, not to the
-query as a whole: a record that maps well but is split into several alignments each
-covering less than the query-coverage threshold (default 0.20) is dropped entirely. Which
+query-coverage thresholds. Length, identity and MAPQ apply to each alignment row. Query
+coverage (default 0.20) applies to a record and one reference sequence: the union of the
+query intervals of the rows that pass the other filters, divided by the record length
+(scoring version 3.0). A record split into several alignments on one molecule (a circular
+plasmid that starts elsewhere than its reference) is therefore kept whole. Pieces on
+different reference sequences are never added together. Which
 copy of a repeat minimap2 reports as primary is arbitrary at low MAPQ, so it is the MAPQ
 filter, not `--secondary=no`, that keeps repeat placements from deciding TP or FP. A
 chimeric record still contributes every one of its primary pieces, so a record that is half
@@ -1005,7 +1008,9 @@ environments.
 
 Stage 6 writes `benchmark.recommendation_validation.tsv`, a leave-one-study-out
 check that selects a simple training-only method ranking and evaluates it on
-each held-out `source_study`. It withholds an assessment when cohort diversity
+each held-out `source_study`. Each task (column `task`) is validated on its own
+tools, and only the recommended task's rows gate the recommendation. A failed run
+counts as F1 0, as on the leaderboard. It withholds an assessment when cohort diversity
 or training sample size is inadequate. It is descriptive release evidence, not
 external clinical validation. Track-specific leaderboard files are emitted as
 `benchmark.short_read.leaderboard.tsv`, `benchmark.long_read.leaderboard.tsv`,
@@ -1224,7 +1229,7 @@ approximation with tie-corrected variance and a 0.5 continuity correction), Holm
 `equivalent = yes` when the mean difference and its interval lie inside ±`SMALLEST_DIFFERENCE`.
 
 **Recommender evaluation** (`evaluate_recommender.py`, `evaluate_warnings.py`, `leave_taxon_out.py`).
-Leave-one-study-out. Recommender = best training tool in the held-out isolate's organism (fallback:
+Leave-one-study-out, on the tools of one task (`--task`, default binning reconstruction). Recommender = best training tool in the held-out isolate's organism (fallback:
 single best training tool). Per held-out isolate: regret = best F1 − recommended F1; near-optimal when
 regret ≤ `NEAR_OPTIMAL_MARGIN`; top-1; single-best regret; gap closed = 1 − recommender regret /
 single-best regret; Kendall's tau between training and held-out rankings; F2 and F0.5 profiles. Oracle gap
@@ -1236,6 +1241,11 @@ of `organism`) or phylum; `split=holdout` isolates are evaluated once only, with
 
 **Recommendation floor (D11).** When the best eligible tool's expected F1 in a scope is below
 `RECOMMENDATION_MIN_EXPECTED_SCORE` (0.40), no tool is recommended and the reason says so.
+
+**Failed runs in a recommendation.** On a plasmid-bearing isolate a failed run counts as a run that
+predicted nothing: F1, recall and plasmid recall 0 (bin F1 and AMR-gene recall 0 where the isolate has
+them), precision blank. `n_scored`, `coverage` and eligibility still count scored runs only, and the
+decision score keeps its separate `failure_rate` term. Infrastructure failures are never counted.
 
 **Operational refusal states.** The nearest-reference screen adds `insufficient_sequence` (record
 shorter than 1 kb: not compared) and `ambiguous_between_references` (a reference in another cluster
