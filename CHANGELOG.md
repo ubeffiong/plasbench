@@ -25,6 +25,79 @@ history is lost, only the numbering is cleaner. See
 - The sample report in `docs/sample_report` predated the reads-only and "Which tool" sections.
 - The original-gplas add-on could not read current SPAdes graphs (`DP:f:` before `KC:i:`).
 
+### Added -- insertion sequence screening and a detection benchmark (phases 4 and 6 of the insertion sequence plan)
+
+- `plasbench analysis is-screen` screens any set of plasmid FASTA files (loci, families, diversity, resistance gene neighbours, sharing), flags input that may be fragmented and needs no truth. `plasbench analysis is-db` records the version and checksums of a user's own element FASTA.
+- `plasbench analysis is-detection` builds simulated truth (known elements inserted into backbones), runs ISEScan and ISFinder BLAST, scores detection by locus and writes its own report, which states that simulation is easier than nature. Assembly from simulated reads, other callers and a hand-curated real set are not done.
+- `plasbench analysis is-census` runs the phase 1 census. No score or rank changes. Tested by `test/test_is_detection.py`.
+
+### Added -- insertion sequences on the reference plasmids (phase 2 of the insertion sequence plan)
+
+- When an IS caller ran, stage 6 writes `benchmark.is_content.tsv` (per truth plasmid: copies, families, repeated elements, elements also on the chromosome, resistance genes within 1 kb, callers and versions) and `benchmark.is_diversity.tsv` (family richness, Shannon and Simpson, all plasmids and per species; per plasmid only with at least 5 copies), and the report shows an "Insertion sequences" section. Unmeasured values are blank, never zero. Descriptive: no score or rank changes. Tested by `test/test_is_content.py`.
+
+### Added -- insertion sequence census (phase 1 of the insertion sequence plan)
+
+- `python/is_census.py` counts insertion sequences on the reference plasmids of a cohort: copies, families, repeated elements, elements also on the chromosome, resistance genes within 1 kb, studies per group, caller agreement, run time and a fixed sample of loci to check by hand. The go criterion was fixed first, in `config/is_census_criterion.tsv`. `scripts/is_census_annotate.sh` prepares the references and runs the callers; no tool is run. Isolates of the registered study are refused unless that foreknowledge is acknowledged. No score or rank changes. Tested by `test/test_is_census.py`.
+
+### Fixed -- insertion sequences counted once per element, and kept when the protein table is scored
+
+- One element called by both ISEScan (family, for example IS6) and ISFinder BLAST (element, for example IS26), or hit by several
+  related ISFinder entries, was written to `truth_features.tsv` once per call: only identical coordinates and labels were merged.
+  Calls are now grouped into one row per locus (`python/is_loci.py`: same sequence, reciprocal overlap at least 80%; nested and
+  tandem copies stay separate). The row keeps ISEScan's coordinates, the best ISFinder name as `label`, ISEScan's family in the new
+  `family` column, and every caller in `source`. A new `n_calls` column says how many calls it merges.
+- With protein annotation on, feature preservation scored only the protein table, so whole insertion sequences had no recovery
+  row (their transposase genes were counted as `mobile_element`). They are now read from `truth_features.tsv` as their own kind
+  (`feature_preservation.py --extra-features`); the `all` row and NGOC are unchanged.
+- Values affected, only for runs with an IS caller on: the `insertion_sequences` and `arg_context` strata of
+  `benchmark.stratified.tsv` and the recommendations built on them, the `repeat_rich` scenario tag, `insertion_sequence` rows of
+  `benchmark.feature_preservation.tsv` and, without protein annotation, its `all` row and the composite's feature-recovery part.
+  `scores.tsv` and the ranks do not change. Action: re-run stage 2 (the annotation cache revision changed, so old annotations are
+  not reused) and stages 5 and 6. Test: `test/test_is_loci.py`.
+
+### Fixed -- whole-repository audit (December 2026)
+
+Each fix has a regression test unless said otherwise. Findings, evidence and what is still open: [audit/2026-12/](audit/2026-12/).
+
+**Fixes that can change numbers in existing results.** Re-running stages 5 and 6 (and stage 4 where a run is named) applies them. Apart from the three scoring decisions listed first, no scoring definition or ranking rule was changed.
+
+- **Scoring version 3.0** ([docs/SCORING_CHANGES.md](docs/SCORING_CHANGES.md)). Query coverage (0.20) is now judged over all of a record's alignments to one reference sequence. A circular plasmid that started elsewhere than its reference lost the smaller piece, and with it recall.
+- A failed run now counts as 0 in recommendations, as it already did on the leaderboard, so a tool can no longer be recommended for its successful runs only.
+- Recommendation validation and the recommender evaluation now compare the tools of one task only (new column `task` in `benchmark.recommendation_validation.tsv`).
+
+- A re-scored isolate could keep binning, complete-reconstruction and per-plasmid values from an earlier run (`lw_bin_f1` 1.0 on a row whose F1 is 0); the per-tool files are now removed before scoring.
+- Running one sample, or a subset, replaced the status tables, so failed runs of other isolates (scored 0) left the ranking. Rows are now merged.
+- A resumed run (`reused` results) counted every isolate as not completed, in isolate accounting and in cleanup.
+- Rank stability (with the leave-one-study and leave-one-species tables) used other populations and ignored failures, so it could name a different leader than the leaderboard; reassembly tools now get stability rows.
+- Strict scoring: an empty prediction is 0 on a plasmid-bearing isolate (was blank), and only headline isolates' failures count.
+- Simulated and stress isolates no longer enter fallback or provisional rankings, recommendations or recommender training when real isolates exist.
+- AMR placement: a binner that binned nothing no longer gets gene credit. PR AUC is blank, not 0, on plasmid-free isolates.
+- A binning tool's infrastructure failure is now applied to every task row of a multi-task tool, and long-read failures keep their exit code, so neither is scored against the tool.
+- Stale results that could be reused: long-read results after new reads or settings, contig labels after a truth-scheme change, predictions after a converter script changed, the reference of an accession the sheet no longer names, and a damaged prediction file. These are now rebuilt.
+- Report: an undefined F1 is no longer shown or averaged as 0.
+- Smaller descriptive tables: cost per thread-hour, stress thresholds, contig best-plasmid, AMR-placement context, record of truth technology.
+
+**Stage scripts, tools and command line**
+
+- A memory or thread retry is offered only when the change reaches the command, and starts from a clean output folder; stage 4 no longer reports adjustments from an earlier run.
+- Stage 7 records exit codes and infrastructure failures, reuses a result only for the same reads and settings, and passes the MOB-suite database. `reconstruct` uses the configured Docker or Apptainer runtime.
+- A user tool that writes an empty FASTA folder is refused rather than recorded as finding no plasmid; its environment may not take a built-in name; it is verified in its own environment; its thread count is what the cost table records.
+- Extraction of a user tool's archive is hardened.
+- Relative paths typed on the command line are resolved from the current folder. `python -m plasbench` returns the command's exit status. `--batch-size 0` and `--batch 0` are refused (they ran the whole cohort).
+- Missing studies, sheets, databases and panel manifests are reported; impossible HPC resources are refused; `runs forget` accepts a deleted folder; `troubleshoot --log/--text` explains; `--write-script` refuses options it would drop.
+- New options already used in the documentation: `import-contributed-cohort --all-members`, `resolve-contributed-cohort --allow-shared-bioproject --workers`, `validate-cohort --workers`.
+- A submission intake that was killed no longer blocks the archive: the next one takes over its lock and removes its staging folder.
+- Stage 6 writes the run manifest faster: tool versions are asked for several at a time (same contents).
+- Archived submissions can be validated and scored; Python 3.9 works again for `build_capabilities.py`.
+
+**Report**
+
+- The side-by-side summary no longer prints `{tool}`; column sorting and plasmid-map links work; "Which tool, for what" keeps analysis tracks apart and labels simulated data as such; one-tool tasks claim no runner-up; the artifact explorer lists the run's own logs and data; recovery by plasmid type says it leaves failed runs out. Opening the report from disk no longer logs a script error for every download button. Neither the report nor the window scrolls sideways at phone width.
+
+**Documentation and tests**
+
+- METHODS now states the excluded contig labels, repeat handling and when gene co-localisation is blank. Documented `plasbench` commands are parsed by a test.
+
 ### Fixed -- found by running the new tables on the real cohort 1 outputs
 
 - The report section "Which tool, for what" read `benchmark.stratified.tsv` (the organism-level decision table) for the plasmid strata; the strata are in `benchmark.recovery_by_replicon.tsv`. The constructed test had used the wrong name too, so a test now ties every input name to what stage 6 writes.

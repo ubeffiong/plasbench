@@ -121,7 +121,8 @@ def cmd_label(args):
     for contig, length in lengths.items():
         p_frac = merged_length(query_intervals[contig]["PLASMID"]) / length if length else 0.0
         c_frac = merged_length(query_intervals[contig]["CHROMOSOME"]) / length if length else 0.0
-        best = max(plasmid_bp[contig], key=plasmid_bp[contig].get) if plasmid_bp[contig] else ""
+        # by union of the contig's bases, so overlapping alignments do not count twice
+        best = max(plasmid_bp[contig], key=lambda pl: merged_length(plasmid_query[(contig, pl)])) if plasmid_bp[contig] else ""
         union_frac = (merged_length(query_intervals[contig]["PLASMID"] + query_intervals[contig]["CHROMOSOME"]) / length
                       if length else 0.0)
         member_plasmids = sorted(pl for pl in plasmid_bp[contig]

@@ -111,4 +111,32 @@ stage7 RUN_HYBRACTER_LONG=1 PLASSEMBLER_DB="$TMP/does-not-exist" || { echo "FAIL
 status_field hybracter_long 5 | grep -qi "database missing" || { echo "FAIL: expected a missing-database reason" >&2; cat "$TMP/results/tool_status.tsv" >&2; exit 1; }
 echo "missing long reads / short reads / database each skip with a specific reason -> PASS"
 
+# A result is reused only while the reads and settings that made it are unchanged. (rerun keeps the results folder.)
+rerun() {
+    PATH="$TMP/bin:$PATH" DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/results" LOG_DIR="$TMP/logs" TMP_DIR="$TMP/tmp" \
+    SAMPLE_SHEET="$TMP/sheet.tsv" REQUIRE_CURATED_METADATA=0 RUN_FLYE_MOB_RECON=0 RUN_PLASSEMBLER=0 PLASSEMBLER_DB="$TMP/db" \
+    env "$@" bash "$ROOT/scripts/07_long_read_reconstruct.sh" > "$TMP/stage.log" 2>&1
+}
+last() { awk -F'\t' -v c="$1" '$2=="hybracter_long" {v=$c} END {print v}' "$TMP/results/tool_status.tsv"; }
+stage7 RUN_HYBRACTER_LONG=1
+rerun RUN_HYBRACTER_LONG=1; [[ "$(last 3)" == "reused" ]] || { echo "FAIL: unchanged inputs must be reused, got $(last 3)" >&2; exit 1; }
+printf 'newer reads' | gzip > "$TMP/data/s1/long_reads.fastq.gz"
+rerun RUN_HYBRACTER_LONG=1; [[ "$(last 3)" == "completed" ]] || { echo "FAIL: new long reads must run the tool again, got $(last 3)" >&2; exit 1; }
+rerun RUN_HYBRACTER_LONG=1 HYBRACTER_CHROMOSOME_LENGTH=123456; [[ "$(last 3)" == "completed" ]] || { echo "FAIL: a changed setting must run the tool again" >&2; exit 1; }
+rm -f "$TMP/data/s1/long_reads.fastq.gz"
+rerun RUN_HYBRACTER_LONG=1 HYBRACTER_CHROMOSOME_LENGTH=123456; [[ "$(last 3)" == "reused" ]] || { echo "FAIL: cleaned reads must not discard the result, got $(last 3)" >&2; exit 1; }
+printf 'x' | gzip > "$TMP/data/s1/long_reads.fastq.gz"
+echo "long-read results are reused only for the same reads and settings -> PASS"
+
+# A command that could not start is not the tool's failure; a real failure keeps its exit code.
+cp "$TMP/bin/hybracter" "$TMP/hybracter.ok"
+printf '#!/usr/bin/env bash\nexit 127\n' > "$TMP/bin/hybracter"
+stage7 RUN_HYBRACTER_LONG=1
+[[ "$(last 3)" == "infrastructure_failure" && "$(last 5)" == *"exit_code=127"* ]] || { echo "FAIL: exit 127 is an infrastructure failure, got $(last 3) / $(last 5)" >&2; exit 1; }
+printf '#!/usr/bin/env bash\nexit 3\n' > "$TMP/bin/hybracter"
+stage7 RUN_HYBRACTER_LONG=1
+[[ "$(last 3)" == "failed" && "$(last 5)" == *"exit_code=3"* && "$(last 7)" =~ ^[0-9]*$ ]] || { echo "FAIL: exit 3: failed with its code and a numeric or blank memory, got $(last 3) / $(last 5) / $(last 7)" >&2; exit 1; }
+cp "$TMP/hybracter.ok" "$TMP/bin/hybracter"
+echo "stage 7 records exit codes and infrastructure failures as stage 4 does -> PASS"
+
 echo "ALL HYBRACTER TESTS PASSED"

@@ -1240,6 +1240,7 @@ plasbench validate-cohort --samples my.tsv --online
 | `--online` | Verify NCBI assembly/SRA linkage and library metadata. | `plasbench validate-cohort --samples my_samples.tsv --online` |
 | `--email` | Contact email sent to NCBI E-utilities. | `plasbench validate-cohort --samples my_samples.tsv --email email` |
 | `--api-key` | NCBI API key; defaults to NCBI_API_KEY when omitted. | `plasbench validate-cohort --samples my_samples.tsv --api-key api_key` |
+| `--workers` | Parallel NCBI verifications with --online (default 1; 4 is safe with an API key). | `plasbench validate-cohort --samples my_samples.tsv --workers 4` |
 | `--write-lock` | Write NCBI verification evidence as JSON; requires --online. | `plasbench validate-cohort --samples my_samples.tsv --write-lock write_lock` |
 | `--verify-lock` | Require a verification lock that matches the cohort TSV. | `plasbench validate-cohort --samples my_samples.tsv --verify-lock verify_lock` |
 | `--ledger` | cohorts/accepted_accessions.tsv (build-ledger); rejects a row whose BioSample is already in a prior released cohort. | `plasbench validate-cohort --samples my_samples.tsv --ledger ledger` |
@@ -1639,7 +1640,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, is-census, is-db, is-detection, is-screen, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -2009,6 +2010,7 @@ plasbench import-contributed-cohort --out-dir imported
 | `--country` | Keep only these countries. | `plasbench import-contributed-cohort --out-dir folder --country country` |
 | `--region` | Keep only these regions. | `plasbench import-contributed-cohort --out-dir folder --region region` |
 | `--allow-short-read-first` | Also accept truth assembled short-read-first. | `plasbench import-contributed-cohort --out-dir folder --allow-short-read-first` |
+| `--all-members` | Keep every passing isolate: no one-per-cluster rule and no per-species cap. | `plasbench import-contributed-cohort --out-dir folder --all-members` |
 | `--max-clusters-per-species` | At most this many clusters per species. | `plasbench import-contributed-cohort --out-dir folder --max-clusters-per-species 4` |
 | `--min-clusters` | Smallest number of clusters required. | `plasbench import-contributed-cohort --out-dir folder --min-clusters 4` |
 | `--seed` | Random seed (the same seed gives the same result). | `plasbench import-contributed-cohort --out-dir folder --seed 4` |
@@ -2094,6 +2096,8 @@ plasbench resolve-contributed-cohort --candidates imported/candidates.tsv --out-
 | `--target-per-species` | Isolates wanted per species. | `plasbench resolve-contributed-cohort --candidates candidates --out-dir folder --target-per-species 4` |
 | `--min-recent` | Smallest number of recent isolates required. | `plasbench resolve-contributed-cohort --candidates candidates --out-dir folder --min-recent 4` |
 | `--cache` | JSON cache of earlier per-candidate results. | `plasbench resolve-contributed-cohort --candidates candidates --out-dir folder --cache cache` |
+| `--allow-shared-bioproject` | Allow several selected isolates from one BioProject (the analysis then has to resample studies). | `plasbench resolve-contributed-cohort --candidates candidates --out-dir folder --allow-shared-bioproject` |
+| `--workers` | Parallel NCBI lookups (default 4). | `plasbench resolve-contributed-cohort --candidates candidates --out-dir folder --workers 4` |
 
 - **Exit codes:** 0 done; 1 failed (the message says why); 2 wrong usage
 - **If it fails:** plasbench net ; plasbench troubleshoot download
@@ -3621,6 +3625,10 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis flag-cohort-outliers`](#plasbench-analysis-flag-cohort-outliers) | Advisory outlier flags for cohort assembly statistics |
 | [`plasbench analysis flag-database-overlap`](#plasbench-analysis-flag-database-overlap) | Screen truth genomes that may already be in a tool's database |
 | [`plasbench analysis freeze-prereg`](#plasbench-analysis-freeze-prereg) | Freeze (--write) or verify (--verify) the pre-registered scoring parameters |
+| [`plasbench analysis is-census`](#plasbench-analysis-is-census) | Count insertion sequences on the reference plasmids of an annotated cohort |
+| [`plasbench analysis is-db`](#plasbench-analysis-is-db) | Record the version and checksums of your own insertion sequence FASTA (ISFinder or other) |
+| [`plasbench analysis is-detection`](#plasbench-analysis-is-detection) | Benchmark insertion sequence detection on simulated truth: build, holdout, run, score |
+| [`plasbench analysis is-screen`](#plasbench-analysis-is-screen) | Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing) |
 | [`plasbench analysis label-schemes`](#plasbench-analysis-label-schemes) | Truth labels under the three labelling schemes (NCBI primary) |
 | [`plasbench analysis leave-taxon-out`](#plasbench-analysis-leave-taxon-out) | Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once |
 | [`plasbench analysis make-sbom`](#plasbench-analysis-make-sbom) | Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only) |
@@ -3690,9 +3698,17 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis evidence-status any`](#plasbench-analysis-evidence-status-any) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis flag-database-overlap per_tool`](#plasbench-analysis-flag-database-overlap-per_tool) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
 | [`plasbench analysis flag-database-overlap fixed_date`](#plasbench-analysis-flag-database-overlap-fixed_date) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
+| [`plasbench analysis is-detection build`](#plasbench-analysis-is-detection-build) | The build step of analysis is-detection. |
+| [`plasbench analysis is-detection holdout`](#plasbench-analysis-is-detection-holdout) | The holdout step of analysis is-detection. |
+| [`plasbench analysis is-detection run`](#plasbench-analysis-is-detection-run) | The run step of analysis is-detection. |
+| [`plasbench analysis is-detection score`](#plasbench-analysis-is-detection-score) | The score step of analysis is-detection. |
 | [`plasbench analysis label-schemes build`](#plasbench-analysis-label-schemes-build) | The build step of analysis label-schemes. |
 | [`plasbench analysis label-schemes collect`](#plasbench-analysis-label-schemes-collect) | The collect step of analysis label-schemes. |
 | [`plasbench analysis label-schemes truth-file`](#plasbench-analysis-label-schemes-truth-file) | The truth-file step of analysis label-schemes. |
+| [`plasbench analysis leave-taxon-out binning_reconstruction`](#plasbench-analysis-leave-taxon-out-binning_reconstruction) | leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never |
+| [`plasbench analysis leave-taxon-out sequence_reassembly`](#plasbench-analysis-leave-taxon-out-sequence_reassembly) | leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never |
+| [`plasbench analysis leave-taxon-out classification`](#plasbench-analysis-leave-taxon-out-classification) | leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never |
+| [`plasbench analysis leave-taxon-out all`](#plasbench-analysis-leave-taxon-out-all) | leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never |
 | [`plasbench analysis plaseval-replication aware`](#plasbench-analysis-plaseval-replication-aware) | Score the PlasEval paper's published plasmid bins with PlasBench, and compare with the original |
 | [`plasbench analysis plaseval-replication drop`](#plasbench-analysis-plaseval-replication-drop) | Score the PlasEval paper's published plasmid bins with PlasBench, and compare with the original |
 | [`plasbench analysis prereg list`](#plasbench-analysis-prereg-list) | The list step of analysis prereg. |
@@ -3707,6 +3723,10 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis rank-sensitivity ncbi`](#plasbench-analysis-rank-sensitivity-ncbi) | rank_sensitivity.py -- how much does the leaderboard depend on scoring choices? |
 | [`plasbench analysis rank-sensitivity nonchromosomal`](#plasbench-analysis-rank-sensitivity-nonchromosomal) | rank_sensitivity.py -- how much does the leaderboard depend on scoring choices? |
 | [`plasbench analysis rank-sensitivity evidence`](#plasbench-analysis-rank-sensitivity-evidence) | rank_sensitivity.py -- how much does the leaderboard depend on scoring choices? |
+| [`plasbench analysis recommender-eval binning_reconstruction`](#plasbench-analysis-recommender-eval-binning_reconstruction) | evaluate_recommender.py -- does recommending a tool per isolate beat simply using |
+| [`plasbench analysis recommender-eval sequence_reassembly`](#plasbench-analysis-recommender-eval-sequence_reassembly) | evaluate_recommender.py -- does recommending a tool per isolate beat simply using |
+| [`plasbench analysis recommender-eval classification`](#plasbench-analysis-recommender-eval-classification) | evaluate_recommender.py -- does recommending a tool per isolate beat simply using |
+| [`plasbench analysis recommender-eval all`](#plasbench-analysis-recommender-eval-all) | evaluate_recommender.py -- does recommending a tool per isolate beat simply using |
 | [`plasbench analysis record-disk-usage start`](#plasbench-analysis-record-disk-usage-start) | disk_usage_record.py -- how much disk a run holds, recorded at the start and end of every stage (results/disk_usage.tsv). |
 | [`plasbench analysis record-disk-usage end`](#plasbench-analysis-record-disk-usage-end) | disk_usage_record.py -- how much disk a run holds, recorded at the start and end of every stage (results/disk_usage.tsv). |
 | [`plasbench analysis safeguard-ablation `](#plasbench-analysis-safeguard-ablation-) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
@@ -4229,6 +4249,8 @@ plasbench analysis feature-preservation --help
 | `--truth TRUTH` |  |
 | `--paf PAF` |  |
 | `--features FEATURES` | feature table; repeatable |
+| `--extra-features EXTRA_FEATURES` | second feature table; only --extra-kinds rows are read, reported as their own kinds, never in `all` or NGOC |
+| `--extra-kinds EXTRA_KINDS` | comma-separated kinds read from --extra-features |
 | `--circular-plasmids CIRCULAR_PLASMIDS` | truth_circular.tsv; adds the last-first pair for those plasmids |
 | `--sample SAMPLE` |  |
 | `--tool TOOL` |  |
@@ -4304,6 +4326,65 @@ plasbench analysis freeze-prereg --help
 
 - **Script:** `python/freeze_prereg.py`
 
+## plasbench analysis is-census
+
+Count insertion sequences on the reference plasmids of an annotated cohort
+
+```bash
+plasbench analysis is-census --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--samples SAMPLES` | cohort sheet with sample_id and cluster_key or bioproject; repeatable |
+| `--data-dir DATA_DIR` | the data folder stage 2 annotated |
+| `--out-prefix OUT_PREFIX` |  |
+| `--acknowledge-foreknowledge` | include isolates of the registered study; you must declare it in the protocol |
+
+- **Script:** `python/is_census.py`
+
+## plasbench analysis is-db
+
+Record the version and checksums of your own insertion sequence FASTA (ISFinder or other)
+
+```bash
+plasbench analysis is-db --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--version VERSION` | the release or download date you took the sequences from |
+| `--out OUT` |  |
+
+- **Script:** `python/is_db.py`
+
+## plasbench analysis is-detection
+
+Benchmark insertion sequence detection on simulated truth: build, holdout, run, score
+
+```bash
+plasbench analysis is-detection --help
+```
+
+- **Script:** `python/is_detection.py`
+
+## plasbench analysis is-screen
+
+Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing)
+
+```bash
+plasbench analysis is-screen --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--out-dir OUT_DIR` |  |
+| `--isfinder-fasta ISFINDER_FASTA` | your own ISFinder FASTA (never shipped) |
+| `--no-amr` | do not run AMRFinderPlus |
+| `--threads THREADS` |  |
+
+- **Script:** `python/is_screen.py`
+
 ## plasbench analysis label-schemes
 
 Truth labels under the three labelling schemes (NCBI primary)
@@ -4331,6 +4412,8 @@ plasbench analysis leave-taxon-out --help
 | `--min-train-samples MIN_TRAIN_SAMPLES` |  |
 | `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction) |
 | `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
 
 - **Script:** `python/leave_taxon_out.py`
@@ -4587,6 +4670,8 @@ plasbench analysis recommender-eval --help
 | `--oracle-gap-floor ORACLE_GAP_FLOOR` |  |
 | `--min-expected-score MIN_EXPECTED_SCORE` |  |
 | `--clonal-groups CLONAL_GROUPS` | benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py) |
 | `--no-sensitivity` | skip the K / scaling / missingness / drop-one-feature sensitivity table (faster) |
 
 - **Script:** `python/evaluate_recommender.py`
@@ -4815,6 +4900,7 @@ plasbench analysis stratify-recovery --help
 | `--out OUT` |  |
 | `--min-plasmids MIN_PLASMIDS` | groups smaller than this are flagged underpowered (default: 5) |
 | `--truth-provenance TRUTH_PROVENANCE` | truth_provenance.py output; drops the CPRR identity criterion where it is invalid |
+| `--sample-sheet SAMPLE_SHEET` | isolates with simulated reads are left out when the sheet also holds real ones |
 
 - **Script:** `python/stratify_recovery.py`
 
@@ -5670,6 +5756,76 @@ plasbench analysis flag-database-overlap fixed_date --help
 
 - **Script:** `python/flag_database_overlap.py fixed_date`
 
+## plasbench analysis is-detection build
+
+The build step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection build --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--backbones BACKBONES [BACKBONES ...]` |  |
+| `--elements ELEMENTS` |  |
+| `--backbone-calls BACKBONE_CALLS` | caller features of the backbones (truth_features format); a backbone with an IS call is not used |
+| `--backbones-unchecked` | use backbones no caller has screened (their real IS count as false positives) |
+| `--out OUT` |  |
+| `--seed SEED` |  |
+| `--negatives NEGATIVES` | share of backbones left without an insertion |
+
+- **Script:** `python/is_detection.py build`
+
+## plasbench analysis is-detection holdout
+
+The holdout step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection holdout --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--elements ELEMENTS` |  |
+| `--family FAMILY` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/is_detection.py holdout`
+
+## plasbench analysis is-detection run
+
+The run step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection run --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sim SIM` |  |
+| `--out OUT` |  |
+| `--isfinder-fasta ISFINDER_FASTA` |  |
+| `--threads THREADS` |  |
+
+- **Script:** `python/is_detection.py run`
+
+## plasbench analysis is-detection score
+
+The score step of analysis is-detection.
+
+```bash
+plasbench analysis is-detection score --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sim SIM` |  |
+| `--calls CALLS` |  |
+| `--out OUT` |  |
+| `--run-time RUN_TIME` |  |
+
+- **Script:** `python/is_detection.py score`
+
 ## plasbench analysis label-schemes build
 
 The build step of analysis label-schemes.
@@ -5717,6 +5873,98 @@ plasbench analysis label-schemes truth-file --help
 ```
 
 - **Script:** `python/label_schemes.py truth-file`
+
+## plasbench analysis leave-taxon-out binning_reconstruction
+
+leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never
+
+```bash
+plasbench analysis leave-taxon-out binning_reconstruction --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--samples SAMPLES` |  |
+| `--tool-status TOOL_STATUS` |  |
+| `--out-prefix OUT_PREFIX` |  |
+| `--min-train-samples MIN_TRAIN_SAMPLES` |  |
+| `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
+| `--min-expected-score MIN_EXPECTED_SCORE` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction) |
+| `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
+
+- **Script:** `python/leave_taxon_out.py binning_reconstruction`
+
+## plasbench analysis leave-taxon-out sequence_reassembly
+
+leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never
+
+```bash
+plasbench analysis leave-taxon-out sequence_reassembly --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--samples SAMPLES` |  |
+| `--tool-status TOOL_STATUS` |  |
+| `--out-prefix OUT_PREFIX` |  |
+| `--min-train-samples MIN_TRAIN_SAMPLES` |  |
+| `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
+| `--min-expected-score MIN_EXPECTED_SCORE` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction) |
+| `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
+
+- **Script:** `python/leave_taxon_out.py sequence_reassembly`
+
+## plasbench analysis leave-taxon-out classification
+
+leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never
+
+```bash
+plasbench analysis leave-taxon-out classification --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--samples SAMPLES` |  |
+| `--tool-status TOOL_STATUS` |  |
+| `--out-prefix OUT_PREFIX` |  |
+| `--min-train-samples MIN_TRAIN_SAMPLES` |  |
+| `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
+| `--min-expected-score MIN_EXPECTED_SCORE` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction) |
+| `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
+
+- **Script:** `python/leave_taxon_out.py classification`
+
+## plasbench analysis leave-taxon-out all
+
+leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never
+
+```bash
+plasbench analysis leave-taxon-out all --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--samples SAMPLES` |  |
+| `--tool-status TOOL_STATUS` |  |
+| `--out-prefix OUT_PREFIX` |  |
+| `--min-train-samples MIN_TRAIN_SAMPLES` |  |
+| `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
+| `--min-expected-score MIN_EXPECTED_SCORE` |  |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction) |
+| `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
+
+- **Script:** `python/leave_taxon_out.py all`
 
 ## plasbench analysis plaseval-replication aware
 
@@ -5946,6 +6194,110 @@ plasbench analysis rank-sensitivity evidence --help
 | `--min-alignment-query-coverage MIN_ALIGNMENT_QUERY_COVERAGE` |  |
 
 - **Script:** `python/rank_sensitivity.py evidence`
+
+## plasbench analysis recommender-eval binning_reconstruction
+
+evaluate_recommender.py -- does recommending a tool per isolate beat simply using
+
+```bash
+plasbench analysis recommender-eval binning_reconstruction --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--samples SAMPLES` |  |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: failed runs score 0 (D6) |
+| `--dataset-features DATASET_FEATURES` | benchmark.dataset_features.tsv (characterise_dataset.py): the truth-free features of the feature-conditioned arm |
+| `--out-prefix OUT_PREFIX` |  |
+| `--min-train-samples MIN_TRAIN_SAMPLES` |  |
+| `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
+| `--oracle-gap-floor ORACLE_GAP_FLOOR` |  |
+| `--min-expected-score MIN_EXPECTED_SCORE` |  |
+| `--clonal-groups CLONAL_GROUPS` | benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py) |
+| `--no-sensitivity` | skip the K / scaling / missingness / drop-one-feature sensitivity table (faster) |
+
+- **Script:** `python/evaluate_recommender.py binning_reconstruction`
+
+## plasbench analysis recommender-eval sequence_reassembly
+
+evaluate_recommender.py -- does recommending a tool per isolate beat simply using
+
+```bash
+plasbench analysis recommender-eval sequence_reassembly --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--samples SAMPLES` |  |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: failed runs score 0 (D6) |
+| `--dataset-features DATASET_FEATURES` | benchmark.dataset_features.tsv (characterise_dataset.py): the truth-free features of the feature-conditioned arm |
+| `--out-prefix OUT_PREFIX` |  |
+| `--min-train-samples MIN_TRAIN_SAMPLES` |  |
+| `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
+| `--oracle-gap-floor ORACLE_GAP_FLOOR` |  |
+| `--min-expected-score MIN_EXPECTED_SCORE` |  |
+| `--clonal-groups CLONAL_GROUPS` | benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py) |
+| `--no-sensitivity` | skip the K / scaling / missingness / drop-one-feature sensitivity table (faster) |
+
+- **Script:** `python/evaluate_recommender.py sequence_reassembly`
+
+## plasbench analysis recommender-eval classification
+
+evaluate_recommender.py -- does recommending a tool per isolate beat simply using
+
+```bash
+plasbench analysis recommender-eval classification --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--samples SAMPLES` |  |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: failed runs score 0 (D6) |
+| `--dataset-features DATASET_FEATURES` | benchmark.dataset_features.tsv (characterise_dataset.py): the truth-free features of the feature-conditioned arm |
+| `--out-prefix OUT_PREFIX` |  |
+| `--min-train-samples MIN_TRAIN_SAMPLES` |  |
+| `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
+| `--oracle-gap-floor ORACLE_GAP_FLOOR` |  |
+| `--min-expected-score MIN_EXPECTED_SCORE` |  |
+| `--clonal-groups CLONAL_GROUPS` | benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py) |
+| `--no-sensitivity` | skip the K / scaling / missingness / drop-one-feature sensitivity table (faster) |
+
+- **Script:** `python/evaluate_recommender.py classification`
+
+## plasbench analysis recommender-eval all
+
+evaluate_recommender.py -- does recommending a tool per isolate beat simply using
+
+```bash
+plasbench analysis recommender-eval all --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--samples SAMPLES` |  |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: failed runs score 0 (D6) |
+| `--dataset-features DATASET_FEATURES` | benchmark.dataset_features.tsv (characterise_dataset.py): the truth-free features of the feature-conditioned arm |
+| `--out-prefix OUT_PREFIX` |  |
+| `--min-train-samples MIN_TRAIN_SAMPLES` |  |
+| `--near-optimal-margin NEAR_OPTIMAL_MARGIN` |  |
+| `--oracle-gap-floor ORACLE_GAP_FLOOR` |  |
+| `--min-expected-score MIN_EXPECTED_SCORE` |  |
+| `--clonal-groups CLONAL_GROUPS` | benchmark.clonal_groups.tsv: adds the leave-one-clonal-group-out and the study-and-clonal holdouts |
+| `--capabilities CAPABILITIES` | evaluation_task says which task each tool belongs to |
+| `--task {binning_reconstruction,sequence_reassembly,classification,all}` | the task whose tools are recommended (default: binning_reconstruction, as select_operational_method.py) |
+| `--no-sensitivity` | skip the K / scaling / missingness / drop-one-feature sensitivity table (faster) |
+
+- **Script:** `python/evaluate_recommender.py all`
 
 ## plasbench analysis record-disk-usage start
 

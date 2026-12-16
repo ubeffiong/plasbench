@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -120,6 +121,13 @@ def command_version(name):
     if info:
         answer["install_provenance"] = {k: info[k] for k in ("profile", "commit", "ref", "installed_at", "repo", "env_prefix", "source_tree_sha256", "dependency_files_sha256")}
     return answer
+
+
+def command_versions(names):
+    """command_version for every name, several at a time: each waits for a program to start, which in series took most of stage 6's time."""
+    names = list(names)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return dict(zip(names, pool.map(command_version, names)))
 
 
 def _command_version(name):
@@ -620,7 +628,7 @@ def main():
         "input_checksums": {"sample_sheet": checksum_record(
             sample_sheet, manifest_warnings, "sample sheet"), "truth_tables": truth_tables},
         "read_downloads": read_downloads(args.data_dir, samples),
-        "samples": samples, "tools": {name: command_version(name) for name in TOOLS},
+        "samples": samples, "tools": command_versions(TOOLS),
         # Where each isolate's AMR truth came from (python/amr_truth_store.py): tier and curators of a store entry, or why none was used.
         "amr_truth": amr_truth_records(args.data_dir, samples),
         # Support tools and companions (not scored): MultiQC, fastp, SPAdes, annotation callers, databases: state and version when this manifest was written.

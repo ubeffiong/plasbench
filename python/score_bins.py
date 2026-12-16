@@ -32,7 +32,7 @@ import sys
 from collections import defaultdict
 from plasbench_common import (  # noqa: E402
     merge_intervals, interval_overlap_bp as overlap, iter_paf, paf_identity, CPRR_SWEEP_THRESHOLDS, union_length, read_bin_membership, iter_fasta,
-    read_truth_split,
+    read_truth_split, query_coverage_filter,
 )
 from matching import max_weight_matching  # noqa: E402
 import repeat_resolution  # noqa: E402
@@ -105,16 +105,16 @@ def bin_ambiguity(path, membership, plasmids, chromosomes, min_length=1, min_ide
     if not path:
         return {}
     by_query = defaultdict(lambda: defaultdict(list))
+    passing = []
     # Secondary rows are KEPT here on purpose: this PAF is the all-mapping one and the
     # secondary placements are exactly what the ambiguity measure counts.
     for row in iter_paf(path, label="ambiguity PAF"):
         if row["qname"] not in membership: continue
-        qlen = row["qlen"]
-        start, stop = sorted((row["qstart"], row["qend"]))
-        identity = paf_identity(row["matches"], row["block_length"])
-        query_coverage = abs(stop - start) / qlen if qlen else 0.0
         # No MAPQ filter here: a sequence placed on several molecules has MAPQ 0, and that is exactly what this measure reports.
-        if row["block_length"] < min_length or identity < min_identity or query_coverage < min_query_coverage: continue
+        if row["block_length"] < min_length or paf_identity(row["matches"], row["block_length"]) < min_identity: continue
+        passing.append(row)
+    for row in query_coverage_filter(passing, min_query_coverage):
+        start, stop = sorted((row["qstart"], row["qend"]))
         target = row["tname"]
         if target in plasmids: by_query[row["qname"]]["PLASMID"].append((start, stop))
         elif target in chromosomes: by_query[row["qname"]]["CHROMOSOME"].append((start, stop))
@@ -411,6 +411,7 @@ def collect_bin_intervals(path, membership, plasmids, chromosomes, min_length=1,
     # score discards cannot still count toward bin completeness/purity.
     # Shared reader: a malformed row is dropped, counted and warned about once (AU-021).
     secondary_ignored = 0
+    passing = []
     for paf_row in iter_paf(path, label="bin PAF"):
         if paf_row["qname"] not in membership: continue
         # Primary-only, as score_plasmids.py: a user-supplied PAF may hold secondary rows
@@ -418,15 +419,15 @@ def collect_bin_intervals(path, membership, plasmids, chromosomes, min_length=1,
         if "tp:A:S" in paf_row["tags"]:
             secondary_ignored += 1
             continue
+        if (paf_row["block_length"] < min_length or paf_identity(paf_row["matches"], paf_row["block_length"]) < min_identity
+                or paf_row["mapq"] < min_mapq):
+            continue
+        passing.append(paf_row)
+    for paf_row in query_coverage_filter(passing, min_query_coverage):
         qname, target = paf_row["qname"], paf_row["tname"]
         qlen, qstart, qend = paf_row["qlen"], paf_row["qstart"], paf_row["qend"]
         start, stop = paf_row["tstart"], paf_row["tend"]
-        matches, block_length, mapq = paf_row["matches"], paf_row["block_length"], paf_row["mapq"]
-        identity = paf_identity(matches, block_length)
-        query_coverage = abs(qend - qstart) / qlen if qlen else 0.0
-        if (block_length < min_length or identity < min_identity
-                or mapq < min_mapq or query_coverage < min_query_coverage):
-            continue
+        matches, block_length = paf_row["matches"], paf_row["block_length"]
         bin_id = membership[qname]
         # Same rule as score_plasmids.py: a target length that disagrees with the truth means
         # the PAF was made against a different reference, so refuse rather than score it (AU-048).
@@ -486,7 +487,7 @@ def main():
     parser.add_argument("--min-alignment-mapq", type=int, default=0,
                         help="Minimum PAF mapping quality retained for bin scoring (default: 0).")
     parser.add_argument("--min-alignment-query-coverage", type=float, default=0.0,
-                        help="Minimum fraction of a predicted record covered by an individual PAF alignment (default: 0).")
+                        help="Minimum fraction of a predicted record that its alignments to one reference sequence cover together (default: 0).")
     parser.add_argument("--pred-fasta", help="The predicted sequences. With it, the bases of a bin's contigs that align to no truth "
                         "sequence are counted (bin_unaligned_bp) and a stricter length-weighted precision that charges them is written "
                         "(lw_bin_precision_strict). Without it those columns are blank, never 0.")

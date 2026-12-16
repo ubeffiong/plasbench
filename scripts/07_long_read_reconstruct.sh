@@ -27,6 +27,9 @@ source "$HERE/lib.sh"
 mkdir -p "$RESULTS_DIR"
 stage_timing_begin 7
 
+# Where MOB-suite's database is when its own folder is read-only (the container), as in stage 4.
+MOB_DB_ARGS=(); mapfile -t MOB_DB_ARGS < <(mobsuite_db_args)
+
 # First raw (untrimmed) paired read file for one mate, in sorted glob order;
 # prints nothing when there is none. Replaces `ls | grep -v .trim. | head -1`.
 first_raw_read() {
@@ -62,13 +65,66 @@ ADAPT="$HERE/../adapters/adapt_mob_recon.sh"
 STATUS="$RESULTS_DIR/tool_status.tsv"
 [[ -s "$STATUS" ]] || printf 'sample\ttool\tstatus\tprediction_fasta\treason\truntime_seconds\tpeak_rss_kb\n' > "$STATUS"
 
+# profile_run RSS_FILE COMMAND...: S7_RC keeps the command's exit status for s7_failed.
+S7_RC=0
 profile_run() {
     local rss="$1"; shift
+    S7_RC=0
     if [[ -x /usr/bin/time ]]; then
-        /usr/bin/time -f '%M' -o "$rss" "$@"
+        /usr/bin/time -a -f '%M' -o "$rss" "$@" || S7_RC=$?
     else
-        "$@"
+        "$@" || S7_RC=$?
     fi
+    return "$S7_RC"
+}
+
+# The largest figure in the file: a failed command also writes a "Command exited with ..." line, which is not a memory figure.
+s7_rss() { [[ -s "$1" ]] && awk '$1 ~ /^[0-9]+$/ && NF == 1 { if ($1 + 0 > m) m = $1 + 0; seen = 1 } END { if (seen) printf "%d", m }' "$1" || true; }
+
+s7_completed() {   # SAMPLE TOOL PRED NOTE START RSS_FILE
+    printf '%s\t%s\tcompleted\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$(( $(date +%s) - $5 ))" "$(s7_rss "$6")" >> "$STATUS"
+}
+
+# s7_failed SAMPLE TOOL REASON START RSS_FILE LOG: the same outcome states as stage 4. The exit code goes into the reason, and a command
+# that could not start (or a full disk) is an infrastructure failure, which is never scored against the tool.
+s7_failed() {
+    local status=failed reason="$3" code=""
+    [[ "$S7_RC" == "0" ]] || { code="$S7_RC"; reason="$reason; exit_code=$code"; }
+    if [[ "$(classify_failure "$code" "$6")" == "infrastructure" ]]; then
+        status=infrastructure_failure; reason="$reason; infrastructure failure: rerun, not scored"
+    fi
+    printf '%s\t%s\t%s\t\t%s\t%s\t%s\n' "$1" "$2" "$status" "$reason" "$(( $(date +%s) - $4 ))" "$(s7_rss "$5")" >> "$STATUS"
+}
+
+# What decides a long-read result: the tool's executable, its settings and the reads. The completion marker holds it.
+# s7_fingerprint EXECUTABLE "SETTING_VARIABLE ..." READS...
+s7_fingerprint() {
+    local exe="$1" vars="$2" path v settings="" f; shift 2
+    path="$(command -v "$exe" 2>/dev/null)" || path=""
+    if [[ -n "$path" ]]; then path="$(pb_realpath "$path")"; printf 'executable=%s %s\n' "$path" "$(pb_file_sig "$path")"; fi
+    for v in $vars; do settings+="$v=${!v:-};"; done
+    printf 'settings=%s\n' "$settings"
+    for f in "$@"; do
+        [[ -n "$f" && -s "$f" ]] && printf 'input:%s=%s\n' "${f##*/}" "$(pb_sha256 "$f")"
+    done
+    return 0
+}
+
+# s7_reusable DONE PRED EXECUTABLE "SETTINGS" READS...: may the earlier result stand? Reads that were removed since (plasbench clean)
+# are not held against it; a marker written before fingerprints existed stands unless the reads are newer than it.
+s7_reusable() {
+    local done_file="$1" pred="$2"; shift 2
+    [[ -e "$done_file" && -s "$pred" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]] || return 1
+    local f line stored
+    if [[ ! -s "$done_file" ]]; then
+        for f in "${@:3}"; do [[ -n "$f" && -s "$f" && "$f" -nt "$done_file" ]] && return 1; done
+        return 0
+    fi
+    stored="$(cat "$done_file")"
+    while IFS= read -r line; do
+        grep -qxF -- "$line" <<< "$stored" || return 1
+    done < <(s7_fingerprint "$@")
+    return 0
 }
 
 for_sample() {
@@ -99,7 +155,8 @@ for_sample() {
         warn "$tool: no long reads for $sample at $reads; skipped"
         printf '%s\t%s\tskipped\t\tlong-read FASTQ unavailable\t\t\n' "$sample" "$tool" >> "$STATUS"; return
     fi
-    if [[ -e "$done_file" && -s "$pred" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]]; then
+    local -a fp=(flye "FLYE_READ_TYPE" "$reads")
+    if s7_reusable "$done_file" "$pred" "${fp[@]}"; then
         log "  $tool: reusing completed result for $sample"
         printf '%s\t%s\treused\t%s\tcompleted result reused\t\t\n' "$sample" "$tool" "$pred" >> "$STATUS"; return
     fi
@@ -109,14 +166,14 @@ for_sample() {
     [[ "$eligibility" == "override" ]] && note="$note; FLYE_MOB_RECON_ALLOW_CIRCULAR_TRUTH=1 -- truth may derive from these long reads"
     log "  $tool: Flye ($FLYE_READ_TYPE) then MOB-Recon for $sample"
     if profile_run "$rss" flye "--$FLYE_READ_TYPE" "$reads" --out-dir "$flye_dir" --threads "$FLYE_MOB_RECON_THREADS" > "$LOG_DIR/$sample.$tool.log" 2>&1 && \
-       profile_run "$rss" mob_recon --infile "$flye_dir/assembly.fasta" --outdir "$mob_dir" --num_threads "$FLYE_MOB_RECON_THREADS" --force >> "$LOG_DIR/$sample.$tool.log" 2>&1 && \
+       profile_run "$rss" mob_recon ${MOB_DB_ARGS[@]+"${MOB_DB_ARGS[@]}"} --infile "$flye_dir/assembly.fasta" --outdir "$mob_dir" --num_threads "$FLYE_MOB_RECON_THREADS" --force >> "$LOG_DIR/$sample.$tool.log" 2>&1 && \
        bash "$ADAPT" "$mob_dir" "$flye_dir/assembly.fasta" "$pred" >> "$LOG_DIR/$sample.$tool.log" 2>&1; then
-        touch "$done_file"
-        printf '%s\t%s\tcompleted\t%s\t%s\t%s\t%s\n' "$sample" "$tool" "$pred" "$note" "$(( $(date +%s) - start ))" "$(tr -d '[:space:]' < "$rss" 2>/dev/null || true)" >> "$STATUS"
+        s7_fingerprint "${fp[@]}" > "$done_file"
+        s7_completed "$sample" "$tool" "$pred" "$note" "$start" "$rss"
     else
         rm -f "$pred" "$done_file"
         warn "$tool failed for $sample; see $LOG_DIR/$sample.$tool.log"
-        printf '%s\t%s\tfailed\t\tsee log\t%s\t%s\n' "$sample" "$tool" "$(( $(date +%s) - start ))" "$(tr -d '[:space:]' < "$rss" 2>/dev/null || true)" >> "$STATUS"
+        s7_failed "$sample" "$tool" "see log" "$start" "$rss" "$LOG_DIR/$sample.$tool.log"
     fi
 }
 
@@ -150,7 +207,8 @@ run_plassembler_for_sample() {
     fi
 
     # a finished result is reused before any input is asked for: `plasbench clean` may have removed the reads (docs/CLEANUP.md)
-    if [[ -e "$done_file" && -s "$pred" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]]; then
+    local -a fp=(plassembler "PLASSEMBLER_CHROMOSOME_LENGTH PLASSEMBLER_DB" "$reads" "$r1" "$r2")
+    if s7_reusable "$done_file" "$pred" "${fp[@]}"; then
         log "  $tool: reusing completed result for $sample"
         printf '%s\t%s\treused\t%s\tcompleted result reused\t\t\n' "$sample" "$tool" "$pred" >> "$STATUS"; return
     fi
@@ -180,14 +238,12 @@ run_plassembler_for_sample() {
             > "$LOG_DIR/$sample.$tool.log" 2>&1 && \
        bash "$HERE/../adapters/adapt_plassembler.sh" "$out_dir" "" "$pred" \
             >> "$LOG_DIR/$sample.$tool.log" 2>&1; then
-        touch "$done_file"
-        printf '%s\t%s\tcompleted\t%s\t%s\t%s\t%s\n' "$sample" "$tool" "$pred" "$note" \
-            "$(( $(date +%s) - start ))" "$(tr -d '[:space:]' < "$rss" 2>/dev/null || true)" >> "$STATUS"
+        s7_fingerprint "${fp[@]}" > "$done_file"
+        s7_completed "$sample" "$tool" "$pred" "$note" "$start" "$rss"
     else
         rm -f "$pred" "$done_file"
         warn "$tool failed for $sample; see $LOG_DIR/$sample.$tool.log"
-        printf '%s\t%s\tfailed\t\tsee log\t%s\t%s\n' "$sample" "$tool" \
-            "$(( $(date +%s) - start ))" "$(tr -d '[:space:]' < "$rss" 2>/dev/null || true)" >> "$STATUS"
+        s7_failed "$sample" "$tool" "see log" "$start" "$rss" "$LOG_DIR/$sample.$tool.log"
     fi
 }
 
@@ -219,7 +275,9 @@ run_hybracter_for_sample() {
     fi
 
     # a finished result is reused before any input is asked for: `plasbench clean` may have removed the reads (docs/CLEANUP.md)
-    if [[ -e "$done_file" && -s "$pred" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]]; then
+    local -a fp=(hybracter "HYBRACTER_CHROMOSOME_LENGTH PLASSEMBLER_DB" "$reads")
+    [[ "$mode" == "hybrid" ]] && fp+=("$(first_raw_read "$DATA_DIR/$sample" 1)" "$(first_raw_read "$DATA_DIR/$sample" 2)")
+    if s7_reusable "$done_file" "$pred" "${fp[@]}"; then
         log "  $tool: reusing completed result for $sample"
         printf '%s\t%s\treused\t%s\tcompleted result reused\t\t\n' "$sample" "$tool" "$pred" >> "$STATUS"; return
     fi
@@ -262,14 +320,12 @@ run_hybracter_for_sample() {
     fi
     if [[ "$ok" -eq 1 ]] && bash "$HERE/../adapters/adapt_hybracter.sh" "$out_dir" "" "$pred" \
             >> "$LOG_DIR/$sample.$tool.log" 2>&1; then
-        touch "$done_file"
-        printf '%s\t%s\tcompleted\t%s\t%s\t%s\t%s\n' "$sample" "$tool" "$pred" "$note" \
-            "$(( $(date +%s) - start ))" "$(tr -d '[:space:]' < "$rss" 2>/dev/null || true)" >> "$STATUS"
+        s7_fingerprint "${fp[@]}" > "$done_file"
+        s7_completed "$sample" "$tool" "$pred" "$note" "$start" "$rss"
     else
         rm -f "$pred" "$done_file"
         warn "$tool failed for $sample; see $LOG_DIR/$sample.$tool.log"
-        printf '%s\t%s\tfailed\t\tsee log\t%s\t%s\n' "$sample" "$tool" \
-            "$(( $(date +%s) - start ))" "$(tr -d '[:space:]' < "$rss" 2>/dev/null || true)" >> "$STATUS"
+        s7_failed "$sample" "$tool" "see log" "$start" "$rss" "$LOG_DIR/$sample.$tool.log"
     fi
 }
 
@@ -309,7 +365,8 @@ run_trycycler_mob_recon_for_sample() {
         return
     fi
     # a finished result is reused before any input is asked for: `plasbench clean` may have removed the reads (docs/CLEANUP.md)
-    if [[ -e "$done_file" && -s "$pred" && "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]]; then
+    local -a fp=(trycycler "TRYCYCLER_READ_TYPE TRYCYCLER_ASSEMBLY_COUNT TRYCYCLER_MEDAKA_POLISH" "$reads")
+    if s7_reusable "$done_file" "$pred" "${fp[@]}"; then
         log "  $tool: reusing completed result for $sample"
         printf '%s\t%s\treused\t%s\tcompleted result reused\t\t\n' "$sample" "$tool" "$pred" >> "$STATUS"; return
     fi
@@ -327,8 +384,7 @@ run_trycycler_mob_recon_for_sample() {
     fail_sample() {
         rm -f "$pred" "$done_file"
         warn "$tool failed for $sample: $1; see $runlog"
-        printf '%s\t%s\tfailed\t\t%s\t%s\t%s\n' "$sample" "$tool" "see log: $1" \
-            "$(( $(date +%s) - start ))" "$(tr -d '[:space:]' < "$rss" 2>/dev/null || true)" >> "$STATUS"
+        s7_failed "$sample" "$tool" "see log: $1" "$start" "$rss" "$runlog"
     }
 
     log "  $tool: subsampling $sample into $TRYCYCLER_ASSEMBLY_COUNT independent read set(s) ..."
@@ -417,12 +473,11 @@ run_trycycler_mob_recon_for_sample() {
     local combined="$work_dir/consensus_assembly.fasta"
     cat "${consensus_files[@]}" > "$combined"
     local mob_dir="$work_dir/mob_recon"
-    if profile_run "$rss" mob_recon --infile "$combined" --outdir "$mob_dir" --num_threads "$TRYCYCLER_THREADS" --force >> "$runlog" 2>&1 && \
+    if profile_run "$rss" mob_recon ${MOB_DB_ARGS[@]+"${MOB_DB_ARGS[@]}"} --infile "$combined" --outdir "$mob_dir" --num_threads "$TRYCYCLER_THREADS" --force >> "$runlog" 2>&1 && \
        bash "$HERE/../adapters/adapt_mob_recon.sh" "$mob_dir" "$combined" "$pred" >> "$runlog" 2>&1; then
-        touch "$done_file"
+        s7_fingerprint "${fp[@]}" > "$done_file"
         [[ "${#dropped[@]}" -gt 0 ]] && note="$note; dropped ${#dropped[@]} of ${#all_clusters[@]} cluster(s): ${dropped[*]}"
-        printf '%s\t%s\tcompleted\t%s\t%s\t%s\t%s\n' "$sample" "$tool" "$pred" "$note" \
-            "$(( $(date +%s) - start ))" "$(tr -d '[:space:]' < "$rss" 2>/dev/null || true)" >> "$STATUS"
+        s7_completed "$sample" "$tool" "$pred" "$note" "$start" "$rss"
     else
         fail_sample "MOB-Recon on the consensus assembly"
     fi

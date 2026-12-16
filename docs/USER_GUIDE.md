@@ -1465,7 +1465,9 @@ diagnostics. It is not proof of plasmid closure or biological correctness.
 
 `benchmark.recommendations.tsv` is a separate operational-method suggestion
 that is withheld until a method satisfies `RECOMMENDATION_MIN_SAMPLES` and
-`RECOMMENDATION_MIN_COVERAGE`. It may be rerun without reconstruction:
+`RECOMMENDATION_MIN_COVERAGE`. A failed run on an isolate with plasmids counts as
+zero (F1, recall, plasmid recall), as on the leaderboard, and each task is compared
+only with itself. It may be rerun without reconstruction:
 
 ```bash
 plasbench select-candidates --scores results/scores.tsv \

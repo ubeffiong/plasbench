@@ -753,6 +753,14 @@ def script_command(args, root, runner=None, environ=None, planner=None):
     if args.array and args.single:
         print("[plasbench] ERROR: --array and --single exclude each other.", file=sys.stderr)
         return 2
+    for attr in ("cpus", "mem_gb", "batch_size", "n_tasks"):
+        value = getattr(args, attr, None)
+        if value is not None and value < 1:
+            print(f"[plasbench] ERROR: --{attr.replace('_', '-')} must be at least 1, not {value}.", file=sys.stderr)
+            return 2
+    if args.out and not Path(args.out).parent.is_dir():
+        print(f"[plasbench] ERROR: the folder for --out does not exist: {Path(args.out).parent}", file=sys.stderr)
+        return 2
     for attr in ("samples", "data_dir", "workspace"):     # the job runs `cd $PLASBENCH_DIR`, so a relative path would point somewhere else
         value = getattr(args, attr, None)
         if value:
@@ -841,7 +849,10 @@ def resolve_results_dir(root, study=None, results_dir=None):
     if results_dir:
         return Path(results_dir)
     if study:
-        return studies.study_path(root, study) / "results"
+        folder = studies.study_path(root, study)
+        if not folder.is_dir():
+            raise ValueError(f"there is no study named {study} (looked for {folder})")
+        return folder / "results"
     listed = studies.list_studies(root)
     return (Path(listed[0]["path"]) / "results") if listed else (Path(root) / "results")
 
@@ -1136,6 +1147,8 @@ def dispatch(args, root, parser=None):
         if args.hpc_command == "prestage":
             return prestage_command(args, root)
         return script_command(args, root)
-    if c == "results":
-        return results_show(root, args)
-    return logs_command(root, args)
+    try:
+        return results_show(root, args) if c == "results" else logs_command(root, args)
+    except ValueError as exc:
+        print(f"[plasbench] ERROR: {exc}", file=sys.stderr)
+        return 2

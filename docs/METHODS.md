@@ -263,9 +263,12 @@ both plasmid and chromosome. It is a mapping-ambiguity diagnostic and does not
 alter F1.
 
 Retained alignments must meet configured length, identity, MAPQ, and per-record
-query-coverage thresholds. Each threshold is applied to each alignment row, not to the
-query as a whole: a record that maps well but is split into several alignments each
-covering less than the query-coverage threshold (default 0.20) is dropped entirely. Which
+query-coverage thresholds. Length, identity and MAPQ apply to each alignment row. Query
+coverage (default 0.20) applies to a record and one reference sequence: the union of the
+query intervals of the rows that pass the other filters, divided by the record length
+(scoring version 3.0). A record split into several alignments on one molecule (a circular
+plasmid that starts elsewhere than its reference) is therefore kept whole. Pieces on
+different reference sequences are never added together. Which
 copy of a repeat minimap2 reports as primary is arbitrary at low MAPQ, so it is the MAPQ
 filter, not `--secondary=no`, that keeps repeat placements from deciding TP or FP. A
 chimeric record still contributes every one of its primary pieces, so a record that is half
@@ -547,8 +550,10 @@ true plasmid: length, covered bp, completeness, recovered at the configured thre
 It never changes `scores.tsv`. `python/stratify_recovery.py` joins it to the replicon
 (Inc/rep) and relaxase (MOB) labels in `data/<sample>/truth_features.tsv` written by
 `annotate_reference.py`. Stage 6 (`scripts/06_aggregate.sh`) runs it automatically and
-writes `benchmark.recovery_by_replicon.tsv`; a failure there only warns. It can also be
-run by hand:
+writes `benchmark.recovery_by_replicon.tsv`; a failure there only warns. Its fractions cover
+the runs that produced a prediction: a failed or skipped run contributes no plasmid (unlike the
+ranking, which scores a failure as zero), so read them with each tool's failure count. It can also
+be run by hand:
 
 ### The metric registry and the evaluation ladder
 
@@ -806,7 +811,13 @@ says how many hosts were seen, because runtimes from different machines are not 
 
 ## More strata for recovery (descriptive)
 
-`python/stratify_recovery.py` also stratifies each truth plasmid's recovery by: `insertion_sequences` (`none`, `1-4`, `5+` on the plasmid, only where an IS caller reported ok, so `none` was measured),
+`python/is_content.py` (stage 6, only when an IS caller ran) describes the reference plasmids themselves in `benchmark.is_content.tsv` and `benchmark.is_diversity.tsv`. Family names are ISEScan's; Shannon is -sum(p ln p) and Simpson 1 - sum(p^2) over copies by family, per plasmid only with at least 5 copies; a value that was not measured is blank. These are annotated loci, so they depend on the callers and their versions.
+
+**Screening (no truth).** `plasbench analysis is-screen` annotates any set of plasmid FASTA files and reports loci, families, diversity, resistance genes within 1 kb and elements shared between sequences. A file with several records, and an IS within 50 bp of a sequence end, are flagged: they may be a fragmented assembly. `plasbench analysis is-db` records the version and checksums of your own element FASTA; no sequence ships with PlasBench.
+
+**Detection benchmark (a separate track).** `plasbench analysis is-detection` inserts known elements into backbones no caller found an IS on (full, 1, 5 and 10 % diverged, partial, nested, tandem and cut at a contig end), keeps some backbones empty, and scores the callers by locus: precision, recall and F1 at reciprocal overlap 0.5 and 0.8, family and element assignment, boundary error, copy-number error and calls on empty backbones. It never mixes with reconstruction results. Simulated insertions are easier than nature, so these figures are an upper bound. A held-out family tests ISFinder BLAST only: ISEScan's profile models cannot be reduced.
+
+`python/stratify_recovery.py` also stratifies each truth plasmid's recovery by: `insertion_sequences` (`none`, `1-4`, `5+` on the plasmid, only where an IS caller reported ok, so `none` was measured; counted per locus, so an element found by both IS callers counts once: `python/is_loci.py`),
 `arg_context` (a plasmid with a resistance gene: `arg_near_is` when the gene lies within 1 kb of an insertion sequence, else `arg_not_near_is`), `chromosome_shared` (`<1%`, `1-10%`, `>=10%` of its
 k-mers also on a chromosome; a blank was not measured) and `assembly_n50` (`<20kb`, `20-100kb`, `>=100kb`: the contiguity of the isolate's own short-read assembly, applied to each of its plasmids).
 A stratum is given only where what it needs was measured; groups under `--min-plasmids` are flagged `underpowered`. Many strata are examined (the run prints how many), so no single stratum is a
@@ -934,7 +945,10 @@ Per feature kind: *full length* (at least 95% covered), *truncated* (covered, le
 feature pairs in the reference that are adjacent in the reconstruction, on the same record and orientation, in the order that
 orientation implies, with no other projected feature between them (the last-first pair too for circular truth). A feature
 covered less than 50% breaks its pairs. With a gene table the value is gene-order conservation; with landmark features only it is
-landmark-order conservation, and `ngoc_features` says how many features it rests on.
+landmark-order conservation, and `ngoc_features` says how many features it rests on. When the gene table is used, insertion
+sequences are still read from the landmark table as their own kind, outside the `all` row and NGOC. Each feature is judged on its
+own: a feature covered by pieces of several predicted records still counts as full length, and two features recovered on
+different records of the same bin are not checked for staying together.
 
 **Bin quality** (`python/bin_quality.py`, `benchmark.bin_quality.tsv`). Each bin is matched to the truth plasmid it overlaps
 most; completeness is that plasmid's covered fraction and contamination is one minus the bin's aligned bases on it over all its
@@ -1003,7 +1017,9 @@ environments.
 
 Stage 6 writes `benchmark.recommendation_validation.tsv`, a leave-one-study-out
 check that selects a simple training-only method ranking and evaluates it on
-each held-out `source_study`. It withholds an assessment when cohort diversity
+each held-out `source_study`. Each task (column `task`) is validated on its own
+tools, and only the recommended task's rows gate the recommendation. A failed run
+counts as F1 0, as on the leaderboard. It withholds an assessment when cohort diversity
 or training sample size is inadequate. It is descriptive release evidence, not
 external clinical validation. Track-specific leaderboard files are emitted as
 `benchmark.short_read.leaderboard.tsv`, `benchmark.long_read.leaderboard.tsv`,
@@ -1128,7 +1144,7 @@ are aligned to the truth reference (`minimap2 -c --secondary=yes -N 5`). A conti
 `CONTIG_MIN_LENGTH` (1 kb) is SHORT. A contig is PLASMID or CHROMOSOME when at least
 `CONTIG_MIN_COVERAGE` (0.80) of it aligns at `CONTIG_MIN_IDENTITY` (0.95) or better to that kind of
 truth. A contig that aligns that well to both is AMBIGUOUS, and one that aligns to neither is
-UNPLACED. SHORT, AMBIGUOUS and UNPLACED contigs are excluded from contig-level scoring (not
+UNPLACED. SHORT, AMBIGUOUS, CHIMERIC (defined below) and UNPLACED contigs are excluded from contig-level scoring (not
 multi-assigned) and counted. Truth is the file of the scored labelling scheme (`truth.tsv` under the
 primary NCBI scheme; under the evidence scheme, evidence-AMBIGUOUS replicons do not label contigs).
 
@@ -1222,7 +1238,7 @@ approximation with tie-corrected variance and a 0.5 continuity correction), Holm
 `equivalent = yes` when the mean difference and its interval lie inside ±`SMALLEST_DIFFERENCE`.
 
 **Recommender evaluation** (`evaluate_recommender.py`, `evaluate_warnings.py`, `leave_taxon_out.py`).
-Leave-one-study-out. Recommender = best training tool in the held-out isolate's organism (fallback:
+Leave-one-study-out, on the tools of one task (`--task`, default binning reconstruction). Recommender = best training tool in the held-out isolate's organism (fallback:
 single best training tool). Per held-out isolate: regret = best F1 − recommended F1; near-optimal when
 regret ≤ `NEAR_OPTIMAL_MARGIN`; top-1; single-best regret; gap closed = 1 − recommender regret /
 single-best regret; Kendall's tau between training and held-out rankings; F2 and F0.5 profiles. Oracle gap
@@ -1234,6 +1250,11 @@ of `organism`) or phylum; `split=holdout` isolates are evaluated once only, with
 
 **Recommendation floor (D11).** When the best eligible tool's expected F1 in a scope is below
 `RECOMMENDATION_MIN_EXPECTED_SCORE` (0.40), no tool is recommended and the reason says so.
+
+**Failed runs in a recommendation.** On a plasmid-bearing isolate a failed run counts as a run that
+predicted nothing: F1, recall and plasmid recall 0 (bin F1 and AMR-gene recall 0 where the isolate has
+them), precision blank. `n_scored`, `coverage` and eligibility still count scored runs only, and the
+decision score keeps its separate `failure_rate` term. Infrastructure failures are never counted.
 
 **Operational refusal states.** The nearest-reference screen adds `insufficient_sequence` (record
 shorter than 1 kb: not compared) and `ambiguous_between_references` (a reference in another cluster
@@ -1264,7 +1285,9 @@ harmonic mean. The match is per bin and not one-to-one. A defined recall with no
 cells P and T are the intermediate bins; a predicted bin cut into k cells costs the sum of the cell costs minus the largest (split), and a
 truth bin built from k cells costs the same way (join), a cell costing L(cell)^alpha over its summed length. The sum is divided by the
 sum over both bin sets of the contig costs, giving a value in [0, 1] (0 identical, 1 disjoint; both sets empty is 0, one empty is 1).
-Repeated contigs are excluded rather than paired.
+A contig that sits in several bins, on either side, is a repeat: by default
+(`DISSIMILARITY_REPEATS=aware`) its copies are paired so that the dissimilarity is lowest, as PlasEval does (a capped search says so);
+with `drop` only the first copy is scored.
 
 **CHIMERIC.** A contig whose plasmid-aligned and chromosome-aligned segments are each at least `--chimeric-min-segment` (0.20) of it, and
 jointly at least `--min-coverage` (0.80), while neither alone reaches 0.80.

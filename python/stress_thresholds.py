@@ -36,6 +36,8 @@ def isolate_values(scores, leaderboard, tool_status, metric):
         out[(track, tool)].update(by_sample)
     for r in tool_status:
         if r.get("status") == "failed":
+            if r.get("tool") and not any(tool == r["tool"] for _track, tool in out):
+                out[("short_read", r["tool"])]      # failed on every stress isolate: it must still appear, at zero
             for (track, tool), by_sample in list(out.items()):
                 if tool == r.get("tool"):
                     by_sample.setdefault(r.get("sample"), 0.0)

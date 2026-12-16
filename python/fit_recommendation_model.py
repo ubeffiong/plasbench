@@ -35,15 +35,16 @@ from recommendation_model import (  # noqa: E402
 )
 from select_operational_method import annotate, number, read_tsv, sample_metadata  # noqa: E402
 from study_groups import group_samples_by_study  # noqa: E402
-from plasbench_common import sha256  # noqa: E402
+from plasbench_common import sha256, simulated_to_exclude  # noqa: E402
 
 LAMBDA_GRID = (0.1, 1.0, 10.0)
 
 
 def target_value(row, target):
+    """The row's value to learn, or None when it is undefined (an isolate with no true plasmid): never 0, which would teach that the tool failed there."""
     if target == "f1":
-        return number(row, "f1", 0.0)
-    return number(row, "plasmid_recall", number(row, "f1", 0.0))
+        return number(row, "f1", None)
+    return number(row, "plasmid_recall", number(row, "f1", None))
 
 
 def fold_predict(training_rows, held_rows, target, spec, lambda_):
@@ -272,7 +273,9 @@ def main():
     for row in raw_scores:
         if row.get("sample") and row["sample"] not in metadata:
             metadata[row["sample"]] = {"sample_id": row["sample"]}
-    rows = [annotate(row, metadata) for row in raw_scores]
+    # Learned from real isolates with a defined score: not from simulated reads beside real ones, and not from an isolate where there was nothing to find.
+    simulated = simulated_to_exclude(metadata.values())
+    rows = [annotate(row, metadata) for row in raw_scores if row.get("sample") not in simulated and target_value(row, "f1") is not None]
     attach_assembly_stats(rows, load_assembly_stats(args.data_dir))
     studies = group_samples_by_study(rows, metadata)
 

@@ -227,6 +227,9 @@ def from_fasta_dir(path, mapping, prov, group=None):
         if not folder.is_dir():
             raise OutputError(f"{path} is not a folder (format = fasta_dir)")
         files = sorted({f for pattern in mapping.fasta_glob.split(",") for f in folder.glob(pattern.strip()) if f.is_file()})
+        # No plasmid FASTA among other output means "found none"; a folder with no file at all means the tool wrote nothing.
+        if not files and not any(f.is_file() for f in folder.rglob("*")):
+            raise OutputError(f"{path} is empty: the tool wrote nothing ([output] path)")
     used, records, bins = set(), [], []
     for f in files:
         stem = re.sub(r"\.(fa|fasta|fna)(\.gz)?$", "", f.name)

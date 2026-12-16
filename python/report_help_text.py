@@ -103,7 +103,7 @@ HELP = {
     "recommendations": H(
         "Which reconstruction method to use where. This is advice for choosing, not the ranking.",
         "Per-isolate scores grouped by organism, plasmid size, read depth and resistance genes.",
-        "A tool is recommended for a group only when enough isolates support it. The choice weighs accuracy first, then failure rate, structure checks, runtime and memory.",
+        "A tool is recommended for a group only when enough isolates support it. The choice weighs accuracy first, then failure rate, structure checks, runtime and memory. A failed run on an isolate that has plasmids counts as zero accuracy.",
         "'Primary' is the first choice for that group; the reason column says why. A group with too little data gets no recommendation.",
         "Turns the benchmark into a practical choice for a real laboratory.",
         "Only reconstruction tools are compared here, never classifiers. The advice is only as good as the cohort behind it."),
@@ -130,7 +130,7 @@ HELP = {
         "A benchmark-validated candidate is still a prediction. Confirm important plasmids with long reads."),
     "recommender-eval": H(
         "A research check: does choosing a tool per isolate really beat always using the single best tool?",
-        "Scores of each tool on each isolate, with each study held out in turn.",
+        "Scores of each tool of the recommended task on each isolate, with each study held out in turn.",
         "The recommender is trained without a study and tested on it (leave-one-study-out). Regret is how much F1 is lost against the best tool for that isolate.",
         "The verdict line says whether per-isolate choice helps or whether to simply use the leaderboard.",
         "Guards against recommendations that look clever but add nothing.",

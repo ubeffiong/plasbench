@@ -414,6 +414,8 @@ assemble_sample_inner() {
     ASM_MEM_USED="" ASM_NEEDED_GB="" ASM_ATTEMPTS="" ASM_MODE=""
     local SDIR="$DATA_DIR/$SAMPLE"
     local R1="$SDIR/${SRA}_1.fastq.gz" R2="$SDIR/${SRA}_2.fastq.gz"
+    # An exclusion made by assembly selection ends with it: turning selection off must not keep the sample out.
+    [[ "$ASSEMBLY_SELECTION_MODE" != "off" ]] || rm -f "$SDIR/.assembly_ineligible"
     if [[ ! -s "$R1" || ! -s "$R2" ]]; then
         if [[ -s "$SDIR/contigs.fasta" ]] && python3 -I "$HERE/../python/cleanup_state.py" reads-removed "$SDIR" < /dev/null; then
             record_assembly_status "$SAMPLE" "reused" "$SDIR/contigs.fasta" "completed assembly reused (reads removed by cleanup)"
@@ -496,6 +498,10 @@ assemble_sample_inner() {
     # --- assemble ---
     if [[ -s "$CONTIGS" ]]; then
         log "  base assembly present, skipping"
+        local made_with=""; [[ -s "$SDIR/.assembler" ]] && made_with="$(cat "$SDIR/.assembler")"
+        if [[ -n "$made_with" && "$made_with" != "$ASSEMBLER" ]]; then
+            warn "$SAMPLE: the assembly here was made with $made_with, not $ASSEMBLER; it is reused as it is (delete $CONTIGS to assemble again)"
+        fi
         # Trimmed reads may not exist yet on a reused-assembly re-run with
         # RUN_DIFFICULTY_FEATURES newly turned on (they are only re-derived
         # above if missing); fall back to the untrimmed pair, which is
@@ -514,6 +520,8 @@ assemble_sample_inner() {
     # A fresh assembly starts from an empty folder: one interrupted earlier (the machine stopped, the disk filled)
     # must not be resumed half-written, and the copied contigs are only put in place once complete.
     rm -rf "$ASMDIR" "$CONTIGS.partial" "$GRAPH.partial"
+    # candidate assemblies of an earlier assembly must not be offered to selection, where one could replace the new contigs
+    rm -rf "$SDIR/assemblies"; rm -f "$SDIR/.assembler"
     if [[ "$ASSEMBLER" == "spades" ]]; then
         need spades.py
         # On a slow data folder SPAdes works in a local folder and reads a local copy of the trimmed reads (it reads them several times); copied once, times kept.
@@ -564,6 +572,7 @@ assemble_sample_inner() {
         record_assembly_status "$SAMPLE" "rejected" "" "assembly selection: $ASM_SELECT_REASON" "$(( $(date +%s) - START ))"
         return 0
     fi
+    printf '%s\n' "$ASSEMBLER" > "$SDIR/.assembler"
     local RETRY_PART="${ASM_RETRY_NOTE:+SPAdes $ASM_RETRY_NOTE}"
     record_assembly_status "$SAMPLE" "completed" "$CONTIGS" "${RETRY_PART}${RETRY_PART:+${ASM_SELECT_NOTE:+; }}${ASM_SELECT_NOTE:-}" "$(( $(date +%s) - START ))"
 }
@@ -618,6 +627,7 @@ while IFS=$'\t' read -r -u 3 SAMPLE ASM SRA; do
     shards+=("$STATUS_SHARDS/${SAMPLE}.tsv")
 done 3< <(read_samples "$SAMPLE_SHEET")
 merge_shards "$STATUS.tmp" "$(printf 'sample\tstatus\tcontigs\treason\truntime_seconds\tcause\tadvice\tmemory_gb_used\tneeded_gb\tattempts\tassembly_mode')" "${shards[@]}"
+keep_other_rows "$STATUS" "$STATUS.tmp" 1
 mv -f "$STATUS.tmp" "$STATUS"      # whole or not at all: a reader (or a crash) never sees a half-written table
 rm -rf "$STATUS_SHARDS"
 if [[ "${AUTO_RESOURCES:-1}" == "1" ]]; then
@@ -628,6 +638,7 @@ if [[ "$ASSEMBLY_SELECTION_MODE" != "off" ]] && compgen -G "$ASM_SHARDS/*.tsv" >
     { head -1 "$(ls "$ASM_SHARDS"/*.tsv | head -1)"
       while IFS=$'	' read -r -u 4 sample _; do [[ -n "${sample:-}" && -s "$ASM_SHARDS/${sample}.tsv" ]] && tail -n +2 "$ASM_SHARDS/${sample}.tsv"; done 4< <(read_samples "$SAMPLE_SHEET")
       true; } > "$RESULTS_DIR/assembly_candidates.tsv.tmp"
+    keep_other_rows "$RESULTS_DIR/assembly_candidates.tsv" "$RESULTS_DIR/assembly_candidates.tsv.tmp" 2
     mv -f "$RESULTS_DIR/assembly_candidates.tsv.tmp" "$RESULTS_DIR/assembly_candidates.tsv"
 fi
 rm -rf "$ASM_SHARDS"

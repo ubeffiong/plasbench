@@ -28,7 +28,7 @@ Standard library only.
 
 from collections import defaultdict
 
-from plasbench_common import iter_paf, paf_identity
+from plasbench_common import iter_paf, paf_identity, query_coverage_filter
 
 CATEGORIES = ("multimap_chromosome_bp", "multimap_plasmid_bp", "multimap_mixed_bp", "noalignment_pred_bp")
 
@@ -53,13 +53,11 @@ def uncovered(start, end, covered):
     return free
 
 
-def retained(row, min_length, min_identity, min_mapq, min_query_coverage):
-    """True when the registered filters of score_plasmids.py keep this primary row."""
-    if "tp:A:S" in row["tags"]:
-        return False
-    coverage = abs(row["qend"] - row["qstart"]) / row["qlen"] if row["qlen"] else 0.0
-    return (row["block_length"] >= min_length and paf_identity(row["matches"], row["block_length"]) >= min_identity
-            and row["mapq"] >= min_mapq and coverage >= min_query_coverage)
+def retained(rows, min_length, min_identity, min_mapq, min_query_coverage):
+    """The primary rows the registered filters of score_plasmids.py keep."""
+    passing = [row for row in rows if "tp:A:S" not in row["tags"] and row["block_length"] >= min_length
+               and paf_identity(row["matches"], row["block_length"]) >= min_identity and row["mapq"] >= min_mapq]
+    return query_coverage_filter(passing, min_query_coverage)
 
 
 def project(row, start, end):
@@ -86,8 +84,9 @@ def resolve(primary_paf, all_paf, truth, pred_lengths, covered_by_query, min_len
     if not all_paf or not os.path.isfile(all_paf) or not os.path.isfile(primary_paf):
         return None
     taken = defaultdict(list)       # record -> query intervals the registered score already uses
-    for row in iter_paf(primary_paf, strict=True):
-        if row["qname"] in pred_lengths and row["tname"] in truth and retained(row, min_length, min_identity, min_mapq, min_query_coverage):
+    ours = [row for row in iter_paf(primary_paf, strict=True) if row["qname"] in pred_lengths]
+    for row in retained(ours, min_length, min_identity, min_mapq, min_query_coverage):
+        if row["tname"] in truth:
             taken[row["qname"]].append(tuple(sorted((row["qstart"], row["qend"]))))
     placements, elsewhere, seen = defaultdict(list), defaultdict(list), set()
     for path in (primary_paf, all_paf):

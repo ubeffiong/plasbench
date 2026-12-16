@@ -23,15 +23,16 @@ import argparse
 import csv
 import statistics
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aggregate_results import bootstrap_ci  # noqa: E402
-from select_operational_method import annotate  # noqa: E402
+from select_operational_method import annotate, failed_run_rows  # noqa: E402
+from tool_capabilities import read_capabilities  # noqa: E402
 from study_groups import group_samples_by_study  # noqa: E402
 
-FIELDS = ["scope", "group", "held_out_study", "held_out_samples", "selected_method_from_training",
+FIELDS = ["task", "scope", "group", "held_out_study", "held_out_samples", "selected_method_from_training",
           "training_samples", "held_out_mean_f1", "held_out_f1_ci_low", "held_out_f1_ci_high",
           "selection_method", "status", "note"]
 
@@ -59,6 +60,8 @@ def evaluate_fold(scope, group, group_rows, held_samples, min_train_samples, stu
     """One held-out-study x one-stratum evaluation, or None if this stratum
     has no held-out isolates at all in this fold (doesn't apply, not a gap)."""
     training = [row for row in group_rows if row["sample"] not in held_samples]
+    # A failed run counts as F1 0 in both means (failed_run_rows); the training-sample gate counts scored runs only, as eligibility does.
+    failed_runs = Counter(row["tool"] for row in training if row.get("run_failed"))
     held_rows = [row for row in group_rows if row["sample"] in held_samples]
     if not held_rows:
         return None
@@ -70,7 +73,7 @@ def evaluate_fold(scope, group, group_rows, held_samples, min_train_samples, stu
         # coerced to a crash or a misleading 0.0.
         if row["f1"]:
             by_tool[row["tool"]].append(float(row["f1"]))
-    eligible = {tool: values for tool, values in by_tool.items() if len(values) >= min_train_samples}
+    eligible = {tool: values for tool, values in by_tool.items() if len(values) - failed_runs[tool] >= min_train_samples}
     training_samples = len({row["sample"] for row in training})
     held_sample_count = len({row["sample"] for row in held_rows})
     base = {"scope": scope, "group": group, "held_out_study": study, "held_out_samples": held_sample_count,
@@ -100,32 +103,42 @@ def main():
     parser.add_argument("--samples", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--min-train-samples", type=int, default=5)
+    parser.add_argument("--tool-status", help="tool_status.tsv: a failed run counts as F1 0")
+    parser.add_argument("--capabilities", default=str(Path(__file__).resolve().parent.parent / "config" / "tool_capabilities.tsv"),
+                        help="evaluation_task says which task each tool belongs to; each task is validated on its own tools")
     args = parser.parse_args()
     metadata = {row["sample_id"]: row for row in rows(args.samples) if row.get("sample_id")}
     raw_scores = rows(args.scores)
     for row in raw_scores:
         if row.get("sample") and row["sample"] not in metadata:
             metadata[row["sample"]] = {"sample_id": row["sample"]}
-    scores = [annotate(row, metadata) for row in raw_scores]
+    scores = [annotate(row, metadata) for row in raw_scores + failed_run_rows(raw_scores, args.tool_status)]
     studies = group_samples_by_study(scores, metadata)
+    registry = read_capabilities(Path(args.capabilities))
+    by_task = defaultdict(list)     # tasks are never compared with each other; a tool the registry does not place is judged with the others it does not place
+    for row in scores:
+        by_task[(registry.get(row["tool"]) or {}).get("evaluation_task") or "unclassified"].append(row)
 
     output = []
-    if len(studies) < 2:
-        output.append(withheld_row("overall", "all",
-                                   "At least two source_study groups are required for leave-one-study-out validation."))
-    else:
-        for study, held_samples in sorted(studies.items()):
-            overall = evaluate_fold("overall", "all", scores, held_samples, args.min_train_samples, study)
-            if overall:
-                output.append(overall)
-            for field in STRATA:
-                groups = defaultdict(list)
-                for row in scores:
-                    groups[row[field]].append(row)
-                for group_value, group_rows in sorted(groups.items()):
-                    result = evaluate_fold(field, group_value, group_rows, held_samples, args.min_train_samples, study)
-                    if result:
-                        output.append(result)
+    for task, task_rows in sorted(by_task.items()):
+        results = []
+        if len(studies) < 2:
+            results.append(withheld_row("overall", "all",
+                                        "At least two source_study groups are required for leave-one-study-out validation."))
+        else:
+            for study, held_samples in sorted(studies.items()):
+                overall = evaluate_fold("overall", "all", task_rows, held_samples, args.min_train_samples, study)
+                if overall:
+                    results.append(overall)
+                for field in STRATA:
+                    groups = defaultdict(list)
+                    for row in task_rows:
+                        groups[row[field]].append(row)
+                    for group_value, group_rows in sorted(groups.items()):
+                        result = evaluate_fold(field, group_value, group_rows, held_samples, args.min_train_samples, study)
+                        if result:
+                            results.append(result)
+        output.extend({"task": task, **result} for result in results)
     with open(args.out, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t")
         writer.writeheader()

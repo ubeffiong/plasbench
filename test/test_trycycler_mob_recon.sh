@@ -137,3 +137,7 @@ status_field 5 | grep -qi "long-read" || { echo "FAIL: expected a missing-long-r
 echo "missing long reads skips with a specific reason -> PASS"
 
 echo "ALL TRYCYCLER MOB_RECON TESTS PASSED"
+
+# every mob_recon call of stage 7 takes the same database arguments as stage 4 (a read-only container has no default database)
+if grep -E 'profile_run "\$rss" mob_recon ' "$ROOT/scripts/07_long_read_reconstruct.sh" | grep -v MOB_DB_ARGS; then echo "FAIL: mob_recon without the database arguments" >&2; exit 1; fi
+echo "stage 7 passes the MOB-suite database arguments -> PASS"

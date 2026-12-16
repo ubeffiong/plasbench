@@ -88,4 +88,20 @@ echo "enforce, none eligible: the sample is excluded with the reason, nothing su
 run_stage ASSEMBLY_SELECTION_MODE=off || fail "stage 3 (off) should finish"
 [[ ! -e "$TMP/results/assembly_candidates.tsv" && ! -d "$TMP/data/s1/assemblies" ]] || fail "off writes no selection files"
 echo "off: behaviour as before -> PASS"
+
+# selection turned off after an exclusion: the earlier marker must not keep the sample out of the tools
+printf 'old reason\n' > "$TMP/data/s1/.assembly_ineligible"
+env PATH="$TMP/bin:$PATH" DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/results" LOG_DIR="$TMP/logs" TMP_DIR="$TMP/tmp" SAMPLE_SHEET="$TMP/sheet.tsv" \
+    REQUIRE_CURATED_METADATA=0 SHORT_READ_QC_MODE=off ASSEMBLER=spades ASSEMBLY_SELECTION_MODE=off bash "$ROOT/scripts/03_assemble.sh" > "$TMP/stage.log" 2>&1 || fail "stage 3 re-run"
+[[ ! -e "$TMP/data/s1/.assembly_ineligible" ]] || fail "a stale .assembly_ineligible marker must be removed when selection is off"
+echo "off after an exclusion: the sample is included again -> PASS"
+# contigs removed to assemble again: a candidate left by the earlier assembly must not replace the new one
+rm -f "$TMP/data/s1/contigs.fasta"
+mkdir -p "$TMP/data/s1/assemblies/spades"; printf '>stale_candidate\nACGT\n' > "$TMP/data/s1/assemblies/spades/contigs.fasta"
+env PATH="$TMP/bin:$PATH" DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/results" LOG_DIR="$TMP/logs" TMP_DIR="$TMP/tmp" SAMPLE_SHEET="$TMP/sheet.tsv" \
+    REQUIRE_CURATED_METADATA=0 SHORT_READ_QC_MODE=off ASSEMBLER=spades ASSEMBLY_ALSO= ASSEMBLY_READ_SUPPORT=0 ASSEMBLY_MIN_TOTAL_MB=0.00001 ASSEMBLY_MAX_TOTAL_MB=1 \
+    ASSEMBLY_SELECTION_MODE=enforce ASSEMBLY_SELECTION_POLICY=quality bash "$ROOT/scripts/03_assemble.sh" > "$TMP/stage.log" 2>&1 || fail "stage 3 (assemble again)"
+[[ -s "$TMP/data/s1/contigs.fasta" ]] && ! grep -q stale_candidate "$TMP/data/s1/contigs.fasta" "$TMP/data/s1/assemblies/spades/contigs.fasta" || fail "a stale candidate survived a new assembly"
+[[ "$(cat "$TMP/data/s1/.assembler")" == "spades" ]] || fail "the assembler of the contigs is recorded"
+echo "a new assembly drops the earlier candidates and records its assembler -> PASS"
 echo "ALL ASSEMBLY SELECTION STAGE TESTS PASSED"

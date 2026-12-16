@@ -20,7 +20,6 @@ for lock in environment.genomad mobsuite gplas2; do
 done
 PLATON_SHA="$(printf 'a%.0s' $(seq 64))"; MOB_SHA="$(printf 'b%.0s' $(seq 64))"
 printf 'label\turl\tsha256\tsize\tstatus\tnote\nPlaton database\thttps://zenodo.org/records/1/files/db.tar.gz\t%s\t1\tpinned\tx\nMOB-suite database\thttps://zenodo.org/records/2/files/data.tar.gz\t%s\t1\tpinned\tx\n' "$PLATON_SHA" "$MOB_SHA" > "$PB/config/download_checksums.tsv"
-for d in env_dummy; do :; done
 # download scripts that only log
 for s in download_mobsuite_db download_platon_db download_genomad_db; do printf '#!/usr/bin/env bash\necho "DOWNLOAD %s" >> "%s"\n' "$s" "$CALLS" > "$PB/env/$s.sh"; done
 
@@ -45,7 +44,7 @@ mkdir -p "$HOME"
 RUN() { (cd "$PB" && bash docs/registration/opbi_run.sh "$@"); }
 
 mkenv() { mkdir -p "$ENVS/$1"; cp "$2" "$ENVS/$1/explicit.txt"; }   # an environment whose packages are exactly the lock's
-fresh() { rm -rf "$ENVS"/* "$CALLS" "$TMP/edit_where"; : > "$CALLS"; }
+fresh() { rm -rf "${ENVS:?}"/* "$CALLS" "$TMP/edit_where"; : > "$CALLS"; }
 all_envs() { mkenv plasbench "$PB/env/environment.genomad.lock.yml"; mkenv plasbench-mobsuite "$PB/env/mobsuite.lock.yml"; mkenv plasbench-gplas2 "$PB/env/gplas2.lock.yml"; echo "$PB" > "$TMP/edit_where"; }
 
 # 1. everything already as locked: setup creates nothing

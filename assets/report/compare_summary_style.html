@@ -64,6 +64,7 @@
 :root[data-theme=dark] .cs-star{color:#bcd6ff}
 .cs .cs-facts{width:100%;border-collapse:collapse;font-size:12px;margin:3px 0 0;border:0;background:none}
 .cs .cs-facts th,.cs .cs-facts td{padding:1px 6px;border:0;border-bottom:1px dotted var(--ct-line);text-align:right;white-space:nowrap;font-weight:400;text-transform:none;letter-spacing:0;font-size:12px;height:auto;position:static}
+@media (max-width:600px){.cs .cs-facts{display:block;overflow-x:auto}}   /* a table wider than a phone scrolls inside its card, not the page */
 .cs .cs-facts th{background:none;color:var(--ct-ink)}
 .cs .cs-facts th:first-child{text-align:left;font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis}
 .cs .cs-facts thead th{font-weight:600;color:var(--ct-muted);vertical-align:bottom}

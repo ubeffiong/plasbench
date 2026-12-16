@@ -1,0 +1,5 @@
+key	value	note
+fixed_on	2026-12-16	Written before any census was run and before any tool result was looked at for it (docs/INSERTION_SEQUENCE_PLAN.md section 6). A change after a census is run is a dated amendment, not an edit.
+min_plasmids	5	The underpowered rule of the other strata (python/stratify_recovery.py --min-plasmids).
+min_studies	5	Independent studies a study-clustered interval needs (python/resampling.py MIN_CLUSTERS_CI).
+required_groups	is_bearing,arg_near_is	Both groups must meet both minima for "go": plasmids with at least one insertion sequence, and plasmids with a resistance gene within 1 kb of one.

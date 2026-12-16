@@ -46,7 +46,11 @@ ambiguity. It is a reproducible prioritisation, not a biological truth oracle.
 
 Operational recommendations are calculated overall and for available strata:
 organism, truth technology, sample origin, truth-derived plasmid-size band, and
-read-depth band. A method is withheld unless it meets both configured evidence
+read-depth band. Only the tools of one task are compared (`--task`, default binning
+reconstruction), and that task's leave-one-study-out validation must have been assessed.
+On an isolate with plasmids a failed run counts as a run that predicted nothing
+(F1, recall and plasmid recall 0); infrastructure failures are not counted, and coverage
+still counts scored runs only. A method is withheld unless it meets both configured evidence
 gates:
 
 ```bash

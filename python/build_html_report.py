@@ -671,6 +671,7 @@ def report_cards(leaderboard, scores):
             "composite": composite,
             "parts": parts,
             "measured": total_weight,
+            "n_scores": int(scored), "n_contamination": len(dirt),
         })
     return cards
 
@@ -760,7 +761,7 @@ def guided_findings(leaderboard, cards, scores, status_counts):
         margin = (f", {best_f1 - second:+.3f} ahead of {esc(leaderboard[1]['tool'])}"
                   if second is not None else "")
         sig_raw = (best.get("significant_vs_runner_up") or "").strip().lower()
-        sig_clause = {
+        sig_clause = "" if len(leaderboard) == 1 else {
             "true": " This lead is statistically significant against its closest competitor "
                     "(paired sign-flip permutation test, Holm-adjusted).",
             "false": " This lead is NOT statistically significant (paired permutation test) -- "
@@ -886,8 +887,11 @@ def grade_rows_html(cards):
             f1=("-" if c["parts"]["mean_f1"] is None else f"{c['parts']['mean_f1']:.3f}"),
             recall=("-" if c["parts"]["mean_plasmid_recall"] is None
                     else f"{c['parts']['mean_plasmid_recall']:.0%}"),
+            # F1 and recall are the leaderboard's (the ranking's isolates); contamination is over every isolate with a figure. Say so when the two differ.
             contam=("not measured" if c["parts"]["contamination"] is None
-                    else f"{c['parts']['contamination']:.1%}"),
+                    else f"{c['parts']['contamination']:.1%}"
+                    + (f" <small>(over {c['n_contamination']} isolates; F1 over {c['n_scores']})</small>"
+                       if c.get("n_scores") and c.get("n_contamination") != c.get("n_scores") else "")),
             done=("-" if c["parts"]["completion"] is None else f"{c['parts']['completion']:.0%}"))
         for c in cards)
 
@@ -1306,6 +1310,13 @@ def size_text(size):
         size /= 1024
 
 
+def explorer_roots(project, results_dir, data_dir=None, log_dir=None):
+    """The three folders the artifact explorer lists: the run's own, so a study run does not list the repository's logs and data."""
+    return [("Results", results_dir),
+            ("Logs", Path(log_dir).resolve() if log_dir else project / "logs"),
+            ("Data", Path(data_dir).resolve() if data_dir else project / "data")]
+
+
 def file_tree(root, report_path, excluded_paths=()):
     root = Path(root)
     if not root.exists():
@@ -1351,7 +1362,9 @@ def file_tree(root, report_path, excluded_paths=()):
 
 
 def score_band(value):
-    """Return a display class; thresholds are visual aids, not pass/fail calls."""
+    """Return a display class; thresholds are visual aids, not pass/fail calls. An undefined value (None) is in no band."""
+    if value is None:
+        return "undefined"
     if value >= 0.90:
         return "high"
     if value >= 0.70:
@@ -1376,7 +1389,7 @@ def score_row(row, metadata, tool_versions):
         depth_value = None
     truth_bp = int(number(row["true_plasmid_bp"]))
     version = tool_versions.get(row["tool"], "not recorded")
-    band = score_band(number(row["f1"]))
+    band = score_band(optional_number(row["f1"]))
     # Self-built truth (truth_source=self_assembled_hybrid, see docs/COHORTS.md):
     # the reference was assembled in-house from this isolate's own long+short
     # reads (python/build_hybrid_truth.py), not downloaded as an existing NCBI
@@ -1477,7 +1490,9 @@ def interpretation(leaderboard, status_counts):
             notes.append(f"{winner['tool']} is not confirmed as the leader: {unconfirmed}.")
 
     for row in leaderboard:
-        precision, recall = number(row["mean_precision"]), number(row["mean_recall"])
+        precision, recall = optional_number(row["mean_precision"]), optional_number(row["mean_recall"])
+        if precision is None or recall is None:
+            continue
         delta = precision - recall
         if delta >= 0.15:
             notes.append(f"{row['tool']} is more precise than complete (precision {precision:.3f}, recall {recall:.3f}); missed plasmid sequence is the larger limitation.")
@@ -1899,9 +1914,11 @@ def performance_chart(leaderboard):
         y = 30 + index * row_height
         parts.append(f"<text x='0' y='{y + 14}' class='label'>{esc(row['tool'])}</text>")
         for metric_index, (label, color) in enumerate(colors):
-            value = number(row[f"mean_{label.lower()}"])
+            value = optional_number(row[f"mean_{label.lower()}"])
             bar_y = y + metric_index * 9
             parts.append(f"<rect x='{label_width}' y='{bar_y}' width='{chart_width}' height='6' fill='#e0e8e1'/>")
+            if value is None:        # no bar: a missing mean is not a mean of zero
+                continue
             parts.append(f"<rect x='{label_width}' y='{bar_y}' width='{chart_width * value:.1f}' height='6' fill='{color}'><title>{esc(row['tool'])} {label}: {value:.3f}</title></rect>")
     legend = "".join(f"<span><i style='background:{color}'></i>{label}</span>" for label, color in colors)
     return "<div class='chart-legend'>" + legend + "</div>" + "".join(parts) + "</svg>"
@@ -2635,6 +2652,7 @@ def resolve_results_dir(scores_path, out):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--project-root", required=True)
+    ap.add_argument("--log-dir", help="The run's LOG_DIR, listed in the artifact explorer (default: PROJECT_ROOT/logs).")
     ap.add_argument("--data-dir", help="Optional DATA_DIR, to surface per-sample difficulty_features.tsv "
                                        "(python/compute_difficulty_features.py) when RUN_DIFFICULTY_FEATURES=1.")
     ap.add_argument("--scores", required=True)
@@ -2655,6 +2673,8 @@ def main():
     ap.add_argument("--truth-marker-overlap", help="Optional benchmark.truth_marker_overlap.tsv (truth_marker_overlap.py): which tools share a database with the truth evidence.")
     ap.add_argument("--truth-exclusion-sensitivity", help="Optional benchmark.truth_exclusion_sensitivity.tsv (truth_exclusion_sensitivity.py): the headline F1 with and without the evidence-based truth exclusion.")
     ap.add_argument("--truth-exclusion-reconstruction", help="Optional benchmark.truth_exclusion_sensitivity_reconstruction.tsv: paired reconstruction re-scores under both truth label schemes.")
+    ap.add_argument("--is-content", help="Optional per-plasmid insertion sequence table (is_content.py).")
+    ap.add_argument("--is-diversity", help="Optional insertion sequence family diversity table (is_content.py).")
     ap.add_argument("--stratified", help="Optional evidence-gated stratified performance TSV (select_operational_method.py).")
     ap.add_argument("--orthogonal-summary", help="Optional orthogonal-validation summary JSON (validate_orthogonal_evidence.py).")
     ap.add_argument("--embed-dashboard", action="store_true", default=os.environ.get("REPORT_EMBED_DASHBOARD", "0") == "1",
@@ -3178,6 +3198,29 @@ def main():
         for r in stratified_rows
     ) or ("<tr><td colspan='8'>No stratified table was available "
           "(select_operational_method.py writes benchmark.stratified.tsv during stage 6).</td></tr>")
+    is_section, is_nav = "", ""
+    if args.is_content and Path(args.is_content).is_file():
+        is_rows = read_tsv(args.is_content)
+        done = [x for x in is_rows if x.get("status") == "measured"]
+        bearing = [x for x in done if x.get("is_copies") not in ("", "0")]
+        near = [x for x in done if x.get("amr_genes_near_is") not in ("", "0")]
+        diversity_rows = read_tsv(args.is_diversity) if args.is_diversity and Path(args.is_diversity).is_file() else []
+        body = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % html.escape(x.get(k) or "") for k in
+                                               ("name", "n_plasmids", "n_studies", "is_copies", "family_richness", "shannon_families",
+                                                "simpson_families", "families")) for x in diversity_rows)
+        links = " ".join("<a href='%s' download>%s</a>" % (relative_link(Path(p), out), label) for p, label in
+                         ((args.is_content, "Per-plasmid table."), (args.is_diversity, "Diversity table."))
+                         if p and Path(p).is_file())
+        skipped = len({x.get("sample") for x in is_rows if x.get("status") != "measured"})
+        is_nav = "<a href='#is-content'>Insertion sequences</a>"
+        is_section = ("<section id='is-content'><h2>Insertion sequences on the reference plasmids</h2><p class='lead'>What the truth carries, "
+                      "not what any tool did. %d plasmid(s) searched: %d carry at least one insertion sequence and %d have a resistance gene within "
+                      "1 kb of one. %d isolate(s) were not searched and are not counted as having none. These are annotated loci: they depend on the "
+                      "callers and versions in the table. <strong>Descriptive only: it changes no score or rank.</strong> %s</p>"
+                      "<div class='panel'><table class='sortable'><thead><tr><th>Group</th><th>Plasmids</th><th>Studies</th><th>IS copies</th>"
+                      "<th>Families</th><th>Shannon</th><th>Simpson</th><th>Copies per family</th></tr></thead><tbody>%s</tbody></table></div></section>"
+                      % (len(done), len(bearing), len(near), skipped, links,
+                         body or "<tr><td colspan='8'>Family names need ISEScan, which did not run.</td></tr>"))
     stratified_download = ""
     if args.stratified and Path(args.stratified).is_file():
         stratified_download = " <a href='{}' download>Download the table</a>.".format(
@@ -3272,13 +3315,14 @@ def main():
         if recommended_task else "")
 
     validation_rows = "".join(
-        "<tr><td>{study}</td><td>{held}</td><td>{tool}</td><td>{train}</td><td>{f1}</td><td>{status}</td><td>{note}</td></tr>".format(
+        "<tr><td>{task}</td><td>{study}</td><td>{held}</td><td>{tool}</td><td>{train}</td><td>{f1}</td><td>{status}</td><td>{note}</td></tr>".format(
+            task=esc(row.get("task") or "not recorded"),
             study=esc(row.get("held_out_study") or "-"), held=esc(row.get("held_out_samples") or "0"),
             tool=esc(row.get("selected_method_from_training") or "No selection"),
             train=esc(row.get("training_samples") or "0"), f1=esc(row.get("held_out_mean_f1") or "-"),
             status=esc(row.get("status") or "not assessed"), note=esc(row.get("note") or "-"))
         for row in recommendation_validation
-    ) or "<tr><td colspan='7'>No leave-one-study-out validation file was available.</td></tr>"
+    ) or "<tr><td colspan='8'>No leave-one-study-out validation file was available.</td></tr>"
 
     def comparison_row(row):
         delta = row.get("smallest_difference")
@@ -3380,17 +3424,20 @@ def main():
     for tool in tools:
         rows = score_by_tool.get(tool, [])
         if rows:
-            mean_f1 = sum(number(row["f1"]) for row in rows) / len(rows)
-            range_text = f"{min(number(row['f1']) for row in rows):.3f}–{max(number(row['f1']) for row in rows):.3f}"
+            # An isolate with no true plasmid has no F1: it is left out of the mean and range, never counted as 0.
+            defined = [value for value in (optional_number(row["f1"]) for row in rows) if value is not None]
+            f1_text = (f"mean F1 {sum(defined) / len(defined):.3f} · F1 range {min(defined):.3f}–{max(defined):.3f}" if defined else "F1 not defined on these isolates")
+            if defined and len(defined) < len(rows):
+                f1_text += f" (over the {len(defined)} with an F1)"
             body = "".join(
                 "<tr><td>{sample}</td><td>{p}</td><td>{r}</td><td><strong class='score {band}'>{f1}</strong></td>"
                 "<td>{fp:,}</td><td>{unmapped:,}</td></tr>".format(
                     sample=esc(row["sample"]), p=esc(row["precision"]), r=esc(row["recall"]), f1=esc(row["f1"]),
-                    band=score_band(number(row["f1"])), fp=int(number(row["FP_bp"])),
+                    band=score_band(optional_number(row["f1"])), fp=int(number(row["FP_bp"])),
                     unmapped=int(number(row["unmapped_pred_bp"])),
                 ) for row in sorted(rows, key=lambda item: number(item["f1"]), reverse=True)
             )
-            summary = f"{len(rows)} scored sample(s) · mean F1 {mean_f1:.3f} · F1 range {range_text}"
+            summary = f"{len(rows)} scored sample(s) · {f1_text}"
         else:
             body = "<tr><td colspan='6'>No completed sample was scored for this tool; consult execution health.</td></tr>"
             summary = "No score rows"
@@ -3400,7 +3447,7 @@ def main():
             "</tr></thead><tbody>{}</tbody></table></details>".format(esc(tool), esc(summary), body)
         )
 
-    roots = [("Results", results_dir), ("Logs", project / "logs"), ("Data", project / "data")]
+    roots = explorer_roots(project, results_dir, args.data_dir, args.log_dir)
     explorers = []
     artifact_count = 0
     artifact_bytes = 0
@@ -3467,7 +3514,7 @@ def main():
     import report_dimensions
     dimension_nav_html, dimension_sections_html = report_dimensions.render(
         args.dimensions_prefix or str(out.with_suffix("")) + ".absent", esc, lambda path: relative_link(Path(path), out),
-        scores_path=args.scores, samples_path=args.sample_sheet)
+        scores_path=args.scores, samples_path=args.sample_sheet, scorecard=composites_enabled())
     # Isolates without a reference: the coverage of the benchmark's evidence and what can be observed about the predictions. Descriptive, never a score.
     import report_reads_only
     reads_only_nav_html, reads_only_sections_html = report_reads_only.render(
@@ -3491,14 +3538,14 @@ def main():
 </style></head><body>
 <script>window.pbEsc=s=>String(s==null?'':s).replace(/[&<>\\u0022\\u0027]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','\\u0022':'&quot;','\\u0027':'&#39;'}}[c]));</script>
 <header><p class="eyebrow">Benchmarking plasmid reconstruction and classification tools against complete reference assemblies.</p><h1>PlasBench: A Reproducible, Evidence-Calibrated Benchmarking Framework for Plasmid Reconstruction Tools</h1><p><strong>Run:</strong> {esc(run_label)} · generated {esc(generated)} · offline HTML with direct artifact downloads</p></header>{demo_banner}
-<main><nav class='nav' aria-label='Report sections'><a href='#summary'>Summary</a><a href='#metadata'>Run metadata</a><a href='#chart'>Metric chart</a><a href='#leaderboard'>Method ranking</a><a href='#recommendations'>Recommendations</a><a href='#validation'>Study validation</a><a href='#extended'>Extended analyses</a><a href='#selected'>Selected reconstructions</a><a href='#scores'>All scores</a><a href='#statistics'>Statistics</a><a href='#bin-diagnostics'>Bin diagnostics</a><a href='#zero-plasmid'>Zero-plasmid isolates</a><a href='#graded-tiers'>Graded plasmid recovery</a><a href='#isolate-difficulty'>Isolate difficulty</a><a href='#cohort-qc'>Cohort QC flags</a><a href='#replicon-recovery'>Recovery by replicon</a><a href='#quast-diagnostics'>QUAST diagnostics</a><a href='#rank-robustness'>Ranking robustness</a><a href='#truth-label-audit'>Truth-label audit</a><a href='#stratified'>Performance by stratum</a><a href='#orthogonal-evidence'>Orthogonal evidence</a>{dimension_nav_html}<a href='#health'>Run health</a><a href='#tools'>Tool drill-down</a><a href='#samples'>Sample drill-down</a><a href='#keys'>Keys and legend</a><a href='#files'>File explorer</a><a href='#method'>Method</a></nav>
+<main><nav class='nav' aria-label='Report sections'><a href='#summary'>Summary</a><a href='#metadata'>Run metadata</a><a href='#chart'>Metric chart</a><a href='#leaderboard'>Method ranking</a><a href='#recommendations'>Recommendations</a><a href='#validation'>Study validation</a><a href='#extended'>Extended analyses</a><a href='#selected'>Selected reconstructions</a><a href='#scores'>All scores</a><a href='#statistics'>Statistics</a><a href='#bin-diagnostics'>Bin diagnostics</a><a href='#zero-plasmid'>Zero-plasmid isolates</a><a href='#graded-tiers'>Graded plasmid recovery</a><a href='#isolate-difficulty'>Isolate difficulty</a><a href='#cohort-qc'>Cohort QC flags</a><a href='#replicon-recovery'>Recovery by replicon</a><a href='#quast-diagnostics'>QUAST diagnostics</a><a href='#rank-robustness'>Ranking robustness</a><a href='#truth-label-audit'>Truth-label audit</a><a href='#stratified'>Performance by stratum</a>{is_nav}<a href='#orthogonal-evidence'>Orthogonal evidence</a>{dimension_nav_html}<a href='#health'>Run health</a><a href='#tools'>Tool drill-down</a><a href='#samples'>Sample drill-down</a><a href='#keys'>Keys and legend</a><a href='#files'>File explorer</a><a href='#method'>Method</a></nav>
 <div class='metrics'><div class='metric'><small>Samples observed</small><strong>{len(samples)}</strong></div><div class='metric'><small>Tools observed</small><strong>{len(tools)}</strong></div><div class='metric'><small>Benchmark winner: {best_metric}</small><strong>{best_f1}</strong><small>{best_value}{best_scope} · method ranking only</small></div><div class='metric'><small>Execution issues</small><strong>{status_counts['failed'] + status_counts['skipped']}</strong><small>{status_counts['failed']} failed · {status_counts['skipped']} skipped</small></div></div>
 {summary_html}
 <section id='metadata'><h2>Run and output metadata</h2><div class='metadata'><div><small>Run folder</small>{esc(run_folder)}</div><div><small>Input cohort / sheet</small>{esc(cohort_label)}</div><div><small>Report generated</small>{esc(generated)}</div><div><small>Score observations</small>{len(scores)} sample-tool row(s)</div><div><small>Tracked artifacts</small>{artifact_count} file(s) · {esc(size_text(artifact_bytes))}</div><div><small>Execution states</small>{status_counts['completed']} completed · {status_counts['reused']} reused · {status_counts['failed']} failed · {status_counts['skipped']} skipped</div><div><small>Scoring inputs</small>scores.tsv, tool_status.tsv, benchmark.leaderboard.tsv</div><div><small>Reference scope</small>Complete assembly reference bases; plasmid is the positive class</div>{manifest_html}{optional_not_run_html}</div></section>
 <section id='chart'><h2>Performance profile</h2><p class='lead'>Mean precision, recall, and F1 by tool. Green is precision, amber is recall, and dark green is F1; bar length spans 0 to 1.</p><div class='chart-card'>{chart_html}</div></section>
 <section id='leaderboard'><h2>Benchmark method ranking</h2><p class='lead'>This compares methods across this benchmark cohort. It is not, by itself, a claim that the top method has produced a biologically confirmed plasmid for every sample. Plasmid recall gives equal weight to each truth plasmid, limiting domination by a large replicon. Perfect reference recovery requires F1 and plasmid recall of 1 with no ambiguous, unmapped, or off-truth predicted bases. Strict reconstruction additionally requires perfect available bin diagnostics; neither label proves nucleotide identity or circular closure. Mean bin F1 is shown only for declared binning methods; “not applicable” is not a zero. Mean PR-AUC is shown only for tools exposing a per-record probability (ML classifiers); it never replaces mean F1 in the ranking. Select a column heading to sort.</p>{leaderboard_panels}</section>
 <section id='recommendations'><h2>Operational method recommendations</h2><p class='lead'>These are coverage-gated, multi-objective method recommendations, not proof that any individual predicted sequence is correct. Accuracy is primary; failure rate, structural diagnostics, runtime, and memory are included as lower-weighted practical considerations. Each scored isolate also has a reusable <code>selected_candidate/</code> folder containing the chosen already-generated FASTA and a JSON explanation.</p>{recommendation_task_note}{recommendation_why}{recommendation_evidence}<div class='panel'><table class='sortable'><thead><tr><th>Scope</th><th>Group</th><th>Primary method</th><th>State</th><th>Scored</th><th>Coverage</th><th>Mean F1</th><th>Mean plasmid recall</th><th>Median runtime s</th><th>Median peak RSS KiB</th><th>Decision note</th><th>Decision score</th></tr></thead><tbody>{recommendation_rows}</tbody></table></div></section>
-<section id='validation'><h2>Leave-one-study-out validation</h2><p class='lead'>For each source study, the method is selected using all other studies and then evaluated only on the held-out study. A withheld result means the cohort does not yet have enough independent study evidence; it is not a failed method.</p><div class='panel'><table class='sortable'><thead><tr><th>Held-out study</th><th>Held-out samples</th><th>Training-selected method</th><th>Training samples</th><th>Held-out mean F1</th><th>Status</th><th>Interpretation</th></tr></thead><tbody>{validation_rows}</tbody></table></div></section>
+<section id='validation'><h2>Leave-one-study-out validation</h2><p class='lead'>For each source study, the method is selected using all other studies and then evaluated only on the held-out study. A withheld result means the cohort does not yet have enough independent study evidence; it is not a failed method.</p><div class='panel'><table class='sortable'><thead><tr><th>Task</th><th>Held-out study</th><th>Held-out samples</th><th>Training-selected method</th><th>Training samples</th><th>Held-out mean F1</th><th>Status</th><th>Interpretation</th></tr></thead><tbody>{validation_rows}</tbody></table></div></section>
 {extended_section}
 <section id='selected'><h2>Selected reconstructions</h2><p class='lead'>Each card translates its <code>selection_report.json</code> into a research-facing decision. Downloading the selected FASTA does not rerun any reconstruction; it retrieves the original output retained from the completed tool run.</p>{''.join(selection_cards) or "<p class='muted'>No sample-level selection reports were produced.</p>"}</section>
 <section id='scores'><h2>All sample-tool scores</h2><p class='lead'>Filter by performance, tool provenance, or cohort metadata; export the exact visible subset. Unambiguous, ambiguous, and unmapped predicted bases are separate categories. AMR and circular-truth recovery are unavailable (-) unless curated truth annotations were supplied. The circular-truth column is coverage of the plasmids whose truth is circular (circular_plasmid_recall); it does not test that a predicted sequence is circular or closed.</p><div class='controls'><label>Sample <select id='sample-filter'><option value=''>All samples</option>{''.join(f"<option>{esc(s)}</option>" for s in samples)}</select></label><label>Tool <select id='tool-filter'><option value=''>All tools</option>{tool_options}</select></label><label>Tool version <select id='version-filter'><option value=''>All versions</option><option>not recorded</option>{''.join(f"<option>{esc(v)}</option>" for v in versions)}</select></label><label>Organism <select id='organism-filter'><option value=''>All organisms</option>{''.join(f"<option>{esc(v)}</option>" for v in organisms)}</select></label><label>Origin <select id='origin-filter'><option value=''>All origins</option>{''.join(f"<option>{esc(v)}</option>" for v in origins)}</select></label><label>Truth technology <select id='tech-filter'><option value=''>All technologies</option>{''.join(f"<option>{esc(v)}</option>" for v in technologies)}</select></label><label>Curation grade <select id='tier-filter' title='The cohort column truth_quality_tier: how far a curator has reviewed the row (A = a reviewed publication or collection names the study, B = complete but not curator-approved, C = not verified). It is not the reference tier used by the headline.'><option value=''>All grades</option>{''.join(f"<option>{esc(v)}</option>" for v in tiers)}</select></label><label>Plasmid size <select id='size-filter'><option value=''>All sizes</option><option value='small'>Small (&lt;10 kb)</option><option value='medium'>Medium (10–100 kb)</option><option value='large'>Large (≥100 kb)</option></select></label><label>Depth ≥ <input id='depth-min' type='number' min='0' step='any' placeholder='any'></label><label>Depth ≤ <input id='depth-max' type='number' min='0' step='any' placeholder='any'></label><label>F1 band <select id='band-filter'><option value=''>All bands</option><option value='high'>High (≥0.90)</option><option value='medium'>Medium (0.70–0.89)</option><option value='low'>Low (&lt;0.70)</option></select></label><button id='export-scores' type='button'>Download filtered CSV</button><span id='score-count' class='count'></span></div><div class='panel'><table id='score-table' class='sortable'><thead><tr><th>Sample</th><th>Tool</th><th>Tool version</th><th>Origin</th><th>Read depth ×</th><th>True plasmid bp</th><th>TP bp</th><th>FP bp</th><th>FN bp</th><th>Unambiguous predicted bp</th><th>Ambiguous predicted bp</th><th>Unmapped predicted bp</th><th>Precision</th><th>Recall</th><th>AMR recovery</th><th>Coverage of circular truth plasmids</th><th>F1</th></tr></thead><tbody>{score_rows}</tbody></table></div></section>
@@ -3509,11 +3556,11 @@ def main():
 <section id='isolate-difficulty'><h2>Isolate difficulty</h2><p class='lead'>Truth-derived signals for how intrinsically hard THIS isolate is to correctly separate into plasmid vs. chromosome, independent of any tool's own performance on it -- never a tool-performance measure, and never wired into the recommendation model (see docs/METHODS.md). Off by default (RUN_DIFFICULTY_FEATURES); each field is independently optional and shown as "not available" rather than a guessed value when its own prerequisite (an assembly graph, short reads, or the external tool) was missing.</p><div class='panel'><table class='sortable'><thead><tr><th>Sample</th><th>GFA dead-end count</th><th>Plasmid/chromosome depth ratio</th><th>Plasmid/chromosome Mash distance</th></tr></thead><tbody>{difficulty_html}</tbody></table></div>
 <h3>Dataset characteristics</h3><p class='lead'>Every isolate in one table, composed from the measurements the pipeline already makes (assembly statistics, read depth and quality, repeat content of the truth, the signals above). Each column says whether it is <strong>knowable without a reference</strong> (an isolate's own reads, assembly and organism: the only kind a live recommendation may use) or <strong>needs the reference</strong> (shown to explain results, never a model input). A value that was not measured says so; it is never a zero.</p><div class='panel'>{dataset_features_html}</div></section>
 <section id='cohort-qc'><h2>Cohort QC flags</h2><p class='lead'>Statistical, not rule-based: an isolate whose assembly N50, contig count, GC%, or plasmid count is a robust outlier (modified z-score) relative to the rest of this accepted cohort. <strong>Advisory only — never blocks or excludes a sample.</strong> An outlier may be the most scientifically interesting isolate in the cohort, not a bad one; review it, don't discard it on this signal alone. Only flagged values are shown here.{cohort_qc_download}</p><div class='panel'><table class='sortable'><thead><tr><th>Sample</th><th>Field</th><th>Value</th><th>Cohort median</th><th>Cohort MAD</th><th>Modified z-score</th><th>Note</th></tr></thead><tbody>{cohort_qc_html}</tbody></table></div></section>
-<section id='replicon-recovery'><h2>Recovery by plasmid type</h2><p class='lead'>Which kinds of plasmid each tool recovers, by Inc/rep and relaxase (MOB) label annotated on the truth references, by plasmid size band, and by antimicrobial-resistance-gene carriage. Per-plasmid recovery is skewed, so the median and interquartile range sit beside the mean. <strong>Descriptive only: it never ranks tools and never changes the leaderboard.</strong> A plasmid with several labels counts once under each. A plasmid with no label of that type is <em>untyped</em>; plasmids in samples with no annotation are left out rather than called untyped. Groups with few plasmids are flagged, so read patterns, not ranks. <strong>CPRR</strong> is the share of the group's plasmids reconstructed correctly (whole, alone and accurately), so a tool cannot look good only on small, simple plasmids. Tracks are never mixed.{replicon_recovery_download}</p><div class='panel'><table class='sortable'><thead><tr><th>Track</th><th>Tool</th><th>Label type</th><th>Label</th><th>Plasmids</th><th>Samples</th><th>Mean completeness</th><th>Median (IQR)</th><th>Recovered fraction</th><th>CPRR</th><th>Note</th></tr></thead><tbody>{replicon_recovery_html}</tbody></table></div></section>
+<section id='replicon-recovery'><h2>Recovery by plasmid type</h2><p class='lead'>Which kinds of plasmid each tool recovers, by Inc/rep and relaxase (MOB) label annotated on the truth references, by plasmid size band, and by antimicrobial-resistance-gene carriage. Per-plasmid recovery is skewed, so the median and interquartile range sit beside the mean. Fractions cover only the runs that produced a prediction: a failed or skipped run adds nothing here, so read a tool's row with its failures under Run health. <strong>Descriptive only: it never ranks tools and never changes the leaderboard.</strong> A plasmid with several labels counts once under each. A plasmid with no label of that type is <em>untyped</em>; plasmids in samples with no annotation are left out rather than called untyped. Groups with few plasmids are flagged, so read patterns, not ranks. <strong>CPRR</strong> is the share of the group's plasmids reconstructed correctly (whole, alone and accurately), so a tool cannot look good only on small, simple plasmids. Tracks are never mixed.{replicon_recovery_download}</p><div class='panel'><table class='sortable'><thead><tr><th>Track</th><th>Tool</th><th>Label type</th><th>Label</th><th>Plasmids</th><th>Samples</th><th>Mean completeness</th><th>Median (IQR)</th><th>Recovered fraction</th><th>CPRR</th><th>Note</th></tr></thead><tbody>{replicon_recovery_html}</tbody></table></div></section>
 <section id='quast-diagnostics'><h2>QUAST structural diagnostics</h2><p class='lead'>Optional supplementary check of each tool's predicted plasmid sequence against the truth, run three ways: <em>combined</em> (all truth plasmids), <em>individual</em> (one run per truth plasmid) and <em>chromosome</em> (chromosome only). A high chromosome genome fraction means the tool's plasmid call contains chromosome sequence; misassemblies and duplication ratio flag structural problems that base-level F1 cannot see. <strong>Descriptive only: it never changes the ranking.</strong> Misassembly counts are alignment-derived and are not validated against read or graph support. Means skip blank values.{quast_download}</p><div class='panel'><table class='sortable'><thead><tr><th>Tool</th><th>Reference</th><th>Comparisons</th><th>Mean genome fraction (%)</th><th>Total misassemblies</th><th>Mean duplication ratio</th></tr></thead><tbody>{quast_html}</tbody></table></div></section>
 <section id='rank-robustness'><h2>Ranking robustness</h2><p class='lead'>How much the order of tools depends on scoring choices: each row re-scores the saved alignments with one filter changed (MAPQ, identity, query coverage, minimum alignment length), or ranks by another metric (strict precision, per-plasmid recovery, length-weighted binning F1), or re-ranks the correct plasmid reconstruction rate (CPRR) at other thresholds, and reports Kendall tau against the baseline order and whether the top tool holds. The CPRR rows are compared with the pre-registered 0.95 ranking, as the last column says. <strong>Advisory only: it never changes the leaderboard.</strong> A low tau or a changed top tool means the ranking is sensitive to that choice.{rank_robustness_download}</p><div class='panel'><table class='sortable'><thead><tr><th>Track</th><th>Variant</th><th>Kendall tau vs baseline</th><th>Top tool</th><th>Top tool unchanged</th><th>Compared with</th></tr></thead><tbody>{rank_robustness_html}</tbody></table></div></section>
 <section id='truth-label-audit'><h2>Truth-label audit</h2><p class='lead'>Does each PLASMID or CHROMOSOME label agree with replicon and MOB evidence on the reference? Findings: {audit_summary}. Only sequences to review are listed, with flags for chromid and integrated-plasmid candidates, secondary chromosomes, very large plasmids, multi-replicon and marker-free plasmids, tandem multimers and read-depth anomalies. A flagged sequence may be a chromid, an integrated plasmid, a cryptic plasmid the databases do not know, or a database false positive. <strong>Advisory only: it never edits truth or changes a score.</strong> <em>not_evaluated</em> means the annotation callers did not run, which is not the same as consistent.{truth_label_audit_download}</p><div class='panel'><table class='sortable'><thead><tr><th>Sample</th><th>Sequence</th><th>Truth label</th><th>Length</th><th>Replicon</th><th>MOB</th><th>Finding</th><th>Flags</th></tr></thead><tbody>{truth_label_audit_html}</tbody></table></div>{marker_overlap_html}{exclusion_html}</section>
-<section id='stratified'><h2>Performance by stratum</h2><p class='lead'>The detail behind the recommendations: each tool's coverage and mean F1 within an organism, size, depth or AMR group, and whether the evidence gate allowed a recommendation. <strong>Advisory only: it never changes the leaderboard.</strong> A stratum with few samples is withheld, not guessed.{stratified_download}</p><div class='panel'><table class='sortable'><thead><tr><th>Scope</th><th>Group</th><th>Tool</th><th>Samples scored</th><th>Coverage</th><th>Mean F1</th><th>Recommendation</th><th>Reason</th></tr></thead><tbody>{stratified_html}</tbody></table></div></section>
+{is_section}<section id='stratified'><h2>Performance by stratum</h2><p class='lead'>The detail behind the recommendations: each tool's coverage and mean F1 within an organism, size, depth or AMR group, and whether the evidence gate allowed a recommendation. <strong>Advisory only: it never changes the leaderboard.</strong> A stratum with few samples is withheld, not guessed.{stratified_download}</p><div class='panel'><table class='sortable'><thead><tr><th>Scope</th><th>Group</th><th>Tool</th><th>Samples scored</th><th>Coverage</th><th>Mean F1</th><th>Recommendation</th><th>Reason</th></tr></thead><tbody>{stratified_html}</tbody></table></div></section>
 <section id='orthogonal-evidence'><h2>Orthogonal evidence</h2><p class='lead'>Optional laboratory or independent-technology evidence recorded alongside the run. {orthogonal_boundary}</p><div class='panel'><table><tbody>{orthogonal_html}</tbody></table></div></section>
 {dimension_sections_html}
 <section id='health'><h2>Execution health</h2><p class='lead'>A failed tool run on an isolate with true plasmid counts as F1 = 0 for that tool's ranking; a skipped or unavailable tool is left out, and samples not shared by every ranked tool are left out of everyone's ranking. Runtime is elapsed wall-clock seconds; peak RSS is shown when the host profiler provides it.</p><div class='controls'><label>Status <select id='status-filter'><option value=''>All states</option><option value='completed'>Completed</option><option value='reused'>Reused</option><option value='failed'>Failed</option><option value='skipped'>Skipped</option></select></label><span id='status-count' class='count'></span></div><div class='panel'><table id='status-table' class='sortable'><thead><tr><th>Sample</th><th>Tool</th><th>Status</th><th>Runtime s</th><th>Peak RSS KiB</th><th>Reason / log location</th></tr></thead><tbody>{status_rows}</tbody></table></div></section>
@@ -3529,7 +3576,7 @@ function filterScores(){{let visible=0;const min=depthMin.value===''?null:Number
 [sf,tf,vf,bf,of,originf,cf,qf,sizef].forEach(el=>el.onchange=filterScores);[depthMin,depthMax].forEach(el=>el.oninput=filterScores);filterScores();
 document.getElementById('export-scores').onclick=()=>{{const rows=Array.from(document.querySelectorAll('#score-table tr')).filter(r=>!r.hidden).map(r=>Array.from(r.cells).map(c=>'"'+c.innerText.replaceAll('"','""')+'"').join(','));const blob=new Blob([rows.join('\\n')+'\\n'],{{type:'text/csv'}}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='plasbench-filtered-scores.csv';link.click();URL.revokeObjectURL(link.href);}};
 const statusFilter=document.getElementById('status-filter');function filterStatus(){{let visible=0;document.querySelectorAll('#status-table tbody tr').forEach(r=>{{const hide=statusFilter.value&&r.dataset.status!==statusFilter.value;r.hidden=hide;if(!hide)visible++;}});document.getElementById('status-count').textContent=visible+' visible execution row(s)';}}statusFilter.onchange=filterStatus;filterStatus();
-document.querySelectorAll('table.sortable th').forEach((head,index)=>head.addEventListener('click',()=>{{const table=head.closest('table'),body=table.tBodies[0],rows=Array.from(body.rows),ascending=head.dataset.order!=='asc';rows.sort((a,b)=>{{const av=a.cells[index]?.innerText.trim()||'',bv=b.cells[index]?.innerText.trim()||'',an=Number(av.replace(/[^0-9.-]/g,'')),bn=Number(bv.replace(/[^0-9.-]/g,''));const result=Number.isNaN(an)||Number.isNaN(bn)?av.localeCompare(bv):an-bn;return ascending?result:-result;}});rows.forEach(row=>body.appendChild(row));table.querySelectorAll('th').forEach(h=>delete h.dataset.order);head.dataset.order=ascending?'asc':'desc';}}));
+document.querySelectorAll('table.sortable th').forEach(head=>{{head.tabIndex=0;const sort=()=>{{const table=head.closest('table'),body=table.tBodies[0],col=head.cellIndex,rows=Array.from(body.rows),ascending=head.dataset.order!=='asc',text=r=>r.cells[col]?.innerText.trim()||'',num=v=>/^-?[0-9]/.test(v)?parseFloat(v.replaceAll(',','')):NaN;rows.sort((a,b)=>{{const av=text(a),bv=text(b),an=num(av),bn=num(bv);const result=Number.isNaN(an)||Number.isNaN(bn)?av.localeCompare(bv,undefined,{{numeric:true}}):an-bn;return ascending?result:-result;}});rows.forEach(row=>body.appendChild(row));table.querySelectorAll('th').forEach(h=>{{delete h.dataset.order;h.removeAttribute('aria-sort')}});head.dataset.order=ascending?'asc':'desc';head.setAttribute('aria-sort',ascending?'ascending':'descending');}};head.addEventListener('click',sort);head.addEventListener('keydown',e=>{{if(e.key==='Enter'||e.key===' '){{e.preventDefault();sort();}}}});}});
 </script>
 </body></html>"""
     if enterprise_html:        # the link only when the section exists (it is embedded with --embed-dashboard), never a dangling #enterprise

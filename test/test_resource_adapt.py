@@ -178,6 +178,13 @@ check("a verdict carries resource fields only (no k-mers, thresholds or modes)",
 assemble = (ROOT / "scripts" / "03_assemble.sh").read_text(encoding="utf-8")
 check("--only-assembler appears only behind ASSEMBLER_ALLOW_ONLY_ASSEMBLER", "ASSEMBLER_ALLOW_ONLY_ASSEMBLER" in assemble and assemble.count("--only-assembler") >= 1 and " -k " not in assemble.replace("-k)", ""))
 
+# A command whose arguments are already written cannot be given fewer threads or a different budget: no such change is offered or claimed.
+for code, text in ((137, ""), (1, "You need approx. 5.2GB of free RAM"), (134, "std::bad_alloc")):
+    v = ra.decide("unicycler", "iso1", code, text, {"memory_gb": 4, "threads": 6, "available_gb": 16.0, "fixed_args": 1})
+    check("fixed arguments, exit %d: no thread or memory retry" % code, v["action"] == "skip" and not v["threads"] and not v["memory_gb"], v)
+v = ra.decide("plassembler", "iso1", 1, "java.lang.OutOfMemoryError: Java heap space", {"memory_gb": 4, "threads": 6, "available_gb": 16.0, "fixed_args": 1})
+check("fixed arguments: the Java heap can still be raised (the JVM reads JAVA_TOOL_OPTIONS)", v["action"] == "retry" and v["memory_gb"], v)
+
 # run_adaptive end to end (bash, fake tools)
 if os.name != "posix":
     print("  n/a   run_adaptive end-to-end: needs bash on Linux/macOS (covered on CI)")

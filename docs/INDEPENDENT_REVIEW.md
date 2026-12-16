@@ -416,20 +416,20 @@ Each row names the claim, the file and line (`path:line`), and a short string th
 
 | ID | Claim | Evidence | Symbol |
 |---|---|---|---|
-| E1 | TP is reference plasmid bases covered by the prediction | `python/score_plasmids.py:241` | `tp = 0` |
-| E2 | FN is plasmid bases minus TP | `python/score_plasmids.py:251` | `fn = total_plasmid - tp` |
-| E3 | Unmapped predicted bases are counted separately and are not FP | `python/score_plasmids.py:176` | `unmapped_pred_bp += max` |
-| E4 | Scorer CLI default minimum alignment length is 1 | `python/score_plasmids.py:616` | `--min-alignment-length` |
-| E5 | Scorer CLI default minimum identity is 0 | `python/score_plasmids.py:618` | `--min-alignment-identity` |
-| E6 | Scorer CLI default minimum MAPQ is 0 | `python/score_plasmids.py:620` | `--min-alignment-mapq` |
-| E7 | Scorer CLI default query coverage is 0 | `python/score_plasmids.py:622` | `--min-alignment-query-coverage` |
+| E1 | TP is reference plasmid bases covered by the prediction | `python/score_plasmids.py:248` | `tp = 0` |
+| E2 | FN is plasmid bases minus TP | `python/score_plasmids.py:258` | `fn = total_plasmid - tp` |
+| E3 | Unmapped predicted bases are counted separately and are not FP | `python/score_plasmids.py:180` | `unmapped_pred_bp += max` |
+| E4 | Scorer CLI default minimum alignment length is 1 | `python/score_plasmids.py:625` | `--min-alignment-length` |
+| E5 | Scorer CLI default minimum identity is 0 | `python/score_plasmids.py:627` | `--min-alignment-identity` |
+| E6 | Scorer CLI default minimum MAPQ is 0 | `python/score_plasmids.py:629` | `--min-alignment-mapq` |
+| E7 | Scorer CLI default query coverage is 0 | `python/score_plasmids.py:631` | `--min-alignment-query-coverage` |
 | E8 | Pipeline default minimum alignment length is 200 | `config/config.sh:781` | `MIN_ALIGNMENT_LENGTH` |
 | E9 | Pipeline default identity is 0.90 | `config/config.sh:782` | `MIN_ALIGNMENT_IDENTITY` |
 | E10 | Pipeline default MAPQ is 20 | `config/config.sh:783` | `MIN_ALIGNMENT_MAPQ` |
 | E11 | Pipeline default query coverage is 0.20 | `config/config.sh:784` | `MIN_ALIGNMENT_QUERY_COVERAGE` |
-| E12 | A fixed 0.99995 completeness band | `python/score_plasmids.py:778` | `0.99995` |
-| E13 | Bin purity gate default 0.9 | `python/score_bins.py:466` | `--min-bin-purity` |
-| E14 | Split threshold default 0.1 | `python/score_bins.py:467` | `--split-threshold` |
+| E12 | A fixed 0.99995 completeness band | `python/score_plasmids.py:787` | `0.99995` |
+| E13 | Bin purity gate default 0.9 | `python/score_bins.py:467` | `--min-bin-purity` |
+| E14 | Split threshold default 0.1 | `python/score_bins.py:468` | `--split-threshold` |
 | E15 | Length-weighted binning precision uses bases that aligned | `python/score_bins.py:338` | `def length_weighted_binning` |
 | E16 | Ungated one-to-one Hungarian match | `python/score_bins.py:92` | `def maximum_weight` |
 | E17 | CPRR is computed after the match | `python/score_bins.py:355` | `def correct_reconstruction` |
@@ -444,15 +444,15 @@ Each row names the claim, the file and line (`path:line`), and a short string th
 | E26 | Headline clusters merge clonal groups with union-find | `python/headline_design.py:178` | `UnionFind()` |
 | E27 | Headline fell back to all samples when no sample reached the tiers (FIXED in v0.4.0: the primary analysis is reported unavailable and the numbers are provisional) | `python/headline_design.py:125` | `PRIMARY_UNAVAILABLE = "unavailable"` |
 | E28 | Species need 20 clusters to enter the species-balanced mean | `python/headline_design.py:134` | `min_species_clusters=MIN_SPECIES_CLUSTERS` |
-| E29 | Ranking set is shared across all tools in the group | `python/headline_design.py:361` | `def shared_values` |
-| E30 | Robustness variants are built from base F1 | `python/rank_sensitivity.py:270` | `def build_variants` |
+| E29 | Ranking set is shared across all tools in the group | `python/headline_design.py:364` | `def shared_values` |
+| E30 | Robustness variants are built from base F1 | `python/rank_sensitivity.py:272` | `def build_variants` |
 | E31 | Power analysis uses a normal approximation | `python/power_analysis.py:69` | `NormalDist().inv_cdf` |
 | E32 | Plasmid replicons under the long-read depth floor become ambiguous (default 5x) | `python/label_truth_evidence.py:154` | `--min-long-read-depth` |
-| E33 | Tier is decided from strategy, polish and cohort tier | `python/truth_provenance.py:423` | `reference_tier, tier_reason = tier(` |
-| E34 | Circularity guard for long-read tools | `scripts/lib.sh:1009` | `truth_independent_of_long_reads` |
+| E33 | Tier is decided from strategy, polish and cohort tier | `python/truth_provenance.py:424` | `reference_tier, tier_reason = tier(` |
+| E34 | Circularity guard for long-read tools | `scripts/lib.sh:1049` | `truth_independent_of_long_reads` |
 | E35 | Date-based overlap screen | `python/flag_database_overlap.py:100` | `possible_overlap` |
 | E36 | Mash screen is marked experimental and unvalidated | `python/classify_operational_plasmid.py:4` | `EXPERIMENTAL AND UNVALIDATED` |
-| E37 | The recommender's ridge penalty is chosen on the folds it reports | `python/fit_recommendation_model.py:242` | `lambda was selected on the same LOSO folds` |
+| E37 | The recommender's ridge penalty is chosen on the folds it reports | `python/fit_recommendation_model.py:243` | `lambda was selected on the same LOSO folds` |
 | E38 | The bootstrap test re-implements the algorithm | `test/test_robustness_diagnostics.py:48` | `def reference_bootstrap` |
 | E39 | CI installs minimap2 so the aligner test runs for real | `.github/workflows/ci.yml:110` | `apt-get install -y -qq minimap2` |
 | E40 | Base-level metrics valid only without same-read polishing | `python/truth_provenance.py:16` | `base_level_metrics_valid` |

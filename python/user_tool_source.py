@@ -266,22 +266,40 @@ def _top_level(names):
     return ""
 
 
-def _symlink(link, target):
-    """Create an (already vetted) symlink; where the system will not allow it (Windows without the privilege) the file it
-    points to is copied instead when it is already extracted, otherwise the link is skipped."""
-    try:
-        os.symlink(link, target)
-    except OSError:
-        pointed = Path(os.path.dirname(target)) / link
-        if pointed.is_file():
-            shutil.copyfile(pointed, target)
+def _through_link(dest, target):
+    """True when a folder between `dest` and `target` is a symlink (only links made by this extraction can be: `dest` starts empty)."""
+    parent = Path(target).parent
+    while parent != dest and dest in parent.parents:
+        if parent.is_symlink():
+            return True
+        parent = parent.parent
+    return False
 
 
-def safe_extract(archive, dest, limit):
-    """Extract a zip or tar archive into `dest` (created, must be empty), refusing every unsafe member with the member's name.
-    A single top-level folder is stripped. Returns the number of files written."""
-    archive, dest = Path(archive), Path(dest)
-    dest.mkdir(parents=True, exist_ok=True)
+def _make_links(dest, links, archive_name):
+    """Create the archive's symlinks after every file and folder, then check them all again: what a link resolves to depends on the links made after it.
+    Where the system will not allow a symlink (Windows without the privilege) the file it points to is copied, never over an existing path."""
+    made = []
+    for name, link, target in links:
+        if _through_link(dest, target) or os.path.lexists(target):
+            raise SourceError(f"{archive_name}: '{name}' would be written through a link or over another member; refusing")
+        if not _link_ok(dest, str(target), link):
+            raise SourceError(f"{archive_name}: '{name}' is a symlink to '{link}', outside the folder; refusing")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.symlink(link, target)
+            made.append((name, link, target))
+        except OSError:
+            pointed = target.parent / link
+            if pointed.is_file() and _inside(dest, pointed):
+                shutil.copyfile(pointed, target)
+    for name, link, target in made:
+        if not _inside(dest, target):
+            raise SourceError(f"{archive_name}: '{name}' is a symlink to '{link}', which resolves outside the folder; refusing")
+
+
+def _extract(archive, dest, limit, links):
+    """Write the files and folders; collect the symlinks in `links` for _make_links."""
     cap, count, files = limit * 4, 0, 0
     if zipfile.is_zipfile(archive):
         with zipfile.ZipFile(archive) as zf:
@@ -304,8 +322,7 @@ def safe_extract(archive, dest, limit):
                     link = zf.read(info).decode("utf-8", "replace")
                     if not _link_ok(dest, str(target), link):
                         raise SourceError(f"{archive.name}: '{info.filename}' is a symlink to '{link}', outside the folder; refusing")
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    _symlink(link, target)
+                    links.append((info.filename, link, target))
                     continue
                 if mode in (stat.S_IFCHR, stat.S_IFBLK, stat.S_IFIFO, stat.S_IFSOCK):
                     raise SourceError(f"{archive.name}: '{info.filename}' is a device or special file; refusing")
@@ -345,8 +362,7 @@ def safe_extract(archive, dest, limit):
             if member.issym():
                 if not _link_ok(dest, str(target), member.linkname):
                     raise SourceError(f"{archive.name}: '{member.name}' is a symlink to '{member.linkname}', outside the folder; refusing")
-                target.parent.mkdir(parents=True, exist_ok=True)
-                _symlink(member.linkname, target)
+                links.append((member.name, member.linkname, target))
             elif member.islnk():
                 source = _norm(member.linkname)
                 if top and source.startswith(top + "/"):
@@ -369,6 +385,21 @@ def safe_extract(archive, dest, limit):
                 files += 1
             else:
                 raise SourceError(f"{archive.name}: '{member.name}' is an unsupported entry type; refusing")
+    return files
+
+
+def safe_extract(archive, dest, limit):
+    """Extract a zip or tar archive into `dest` (created, must be empty), refusing every unsafe member with the member's name.
+    A single top-level folder is stripped. Returns the number of files written. A refused archive leaves nothing behind."""
+    archive, dest = Path(archive), Path(dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    links = []
+    try:
+        files = _extract(archive, dest, limit, links)
+        _make_links(dest, links, archive.name)
+    except SourceError:
+        shutil.rmtree(dest, ignore_errors=True)
+        raise
     return files
 
 
