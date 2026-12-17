@@ -55,6 +55,7 @@ Usage:
 """
 
 import argparse
+import gzip
 import json
 import shutil
 import subprocess
@@ -94,15 +95,28 @@ def tool_version(path, *version_flags):
         return f"unknown ({exc})"
 
 
+MINIMUM_YIELD = 0.9  # share of the requested bases that must be present, else the simulation failed
+
+
+def fastq_bases(path):
+    """Bases in a gzipped FASTQ."""
+    with gzip.open(path, "rt") as handle:
+        return sum(len(line.rstrip()) for number, line in enumerate(handle) if number % 4 == 1)
+
+
 def simulate_short_reads(iss_path, reference, records, depth, model, seed, threads, work_dir, per_record=None):
     coverage_file = work_dir / "coverage.tsv"
     with open(coverage_file, "w") as handle:
         for seq_id, _ in records:
             handle.write(f"{seq_id}\t{(per_record or {}).get(seq_id, depth):g}\n")
     prefix = work_dir / "iss_out"
+    # InSilicoSeq 2.0.1 sizes its work chunks from --n_reads (default 1,000,000) even with --coverage_file, and keeps only as many chunks as there are CPUs: every read pair past
+    # the default is silently dropped, so a 5 Mb genome asked for 60x got about 29x and its later records (the plasmids) nothing. A worker left without a chunk also crashes it.
+    # So: --n_reads above what the depths need (no model here has reads shorter than 100 bp) and ONE worker, which makes exactly one chunk holding everything.
+    wanted_bases = sum(length * (per_record or {}).get(seq_id, depth) for seq_id, length in records)
     command = [iss_path, "generate", "--genomes", str(reference), "--coverage_file", str(coverage_file),
-               "--model", model, "--output", str(prefix), "--compress", "--cpus", str(threads),
-               "--seed", str(seed)]
+               "--model", model, "--output", str(prefix), "--compress", "--cpus", "1",
+               "--n_reads", str(int(wanted_bases / 100) + 1000), "--seed", str(seed)]
     result = subprocess.run(command, capture_output=True, text=True, timeout=subprocess_timeout())
     if result.returncode != 0:
         sys.stderr.write(f"[simulate_reads] iss generate failed (exit {result.returncode}):\n{result.stderr[-4000:]}\n")
@@ -111,6 +125,10 @@ def simulate_short_reads(iss_path, reference, records, depth, model, seed, threa
     r2 = Path(f"{prefix}_R2.fastq.gz")
     if not r1.is_file() or not r2.is_file():
         sys.stderr.write("[simulate_reads] iss generate reported success but did not write both R1/R2 files\n")
+        return None, command
+    made_bases = fastq_bases(r1) + fastq_bases(r2)
+    if made_bases < MINIMUM_YIELD * wanted_bases:
+        sys.stderr.write(f"[simulate_reads] iss generate wrote {made_bases} bases where the requested depths need {int(wanted_bases)}; the reads are not at the depth asked for\n")
         return None, command
     return (r1, r2), command
 

@@ -7,6 +7,7 @@ Generated from `config/resource_signatures.tsv` by `python3 python/resource_adap
 |---|---|---|---|---|---|---|
 | spades_hammer_need | `spades|unicycler|plasmidspades` | memory | `You need approx\.?\s*(?P<need>[0-9]+(?:\.[0-9]+)?)\s*(?P<unit>TB\|GB\|GiB\|MB\|MiB\|KB)?` | - | raise_memory > skip | real |
 | spades_m_limit | `spades|unicycler|plasmidspades` | memory | `(memory limit\|[Mm]emory).{0,40}(exceed\|reached\|too low)\|not enough memory` | - | raise_memory > halve_threads > skip | sample |
+| spades_limit_alloc | `spades|unicycler|plasmidspades` | memory | `mmap\(2\) failed\. Reason: Cannot allocate memory\|mimalloc: error: unable to allocate OS memory` | - | fit_memory > raise_memory > halve_threads > skip | real |
 | bad_alloc | `.*` | memory | `std::bad_alloc\|bad_alloc` | 134 | fit_memory > halve_threads > skip | real |
 | cannot_allocate | `.*` | memory | `[Cc]annot allocate memory\|unable to allocate (os )?memory\|memory allocation (failed\|error)` | - | fit_memory > halve_threads > skip | real |
 | python_memoryerror | `.*` | memory | `(?<![A-Za-z])MemoryError` | - | fit_memory > halve_threads > skip | real |

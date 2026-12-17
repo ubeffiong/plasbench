@@ -71,8 +71,11 @@ with tempfile.TemporaryDirectory() as tmp:
     # a fake ISEScan that reports per sequence: same plasmid features with either scope
     calls = []
 
-    def fake_run(command, timeout):
+    folders = []
+
+    def fake_run(command, timeout, cwd=None):
         calls.append(command)
+        folders.append(cwd)
         seqfile, outdir = command[command.index("--seqfile") + 1], Path(command[command.index("--output") + 1])
         names = [line[1:].split()[0] for line in Path(seqfile).read_text(encoding="utf-8").splitlines() if line.startswith(">")]
         outdir.mkdir(parents=True, exist_ok=True)
@@ -94,6 +97,17 @@ with tempfile.TemporaryDirectory() as tmp:
     check("the plasmid scope reports no chromosome feature, and says the chromosome was not searched",
           all(f["sequence_id"] != "chr1" for f in feats_pl) and status_pl["chromosome_searched"] is False and status_pl["sequences_not_searched"] == ["chr1"], status_pl)
     check("scope 'all' records that the chromosome was searched", status_all["chromosome_searched"] is True and status_all["scope"] == "all", status_all)
+    # ISEScan names its list file after the input's folder and name, in the current folder: two isolates must not share that folder
+    check("ISEScan runs inside the isolate's own work folder, so parallel isolates cannot delete each other's list file",
+          [Path(f) for f in folders[:2]] == [(tmp / "w1").resolve(), (tmp / "w2").resolve()] or [Path(f).name for f in folders[:2]] == ["w1", "w2"], folders)
+    check("... with absolute input and output paths", all(os.path.isabs(c[c.index(flag) + 1]) for c in calls for flag in ("--seqfile", "--output")), calls)
+    # a resumed run: a caller that was off when the isolate was annotated and is on now is not silently left out
+    old = tmp / "old_provenance.json"
+    old.write_text(json.dumps({"callers": {"isescan": {"status": "not_evaluated", "reason": "not switched on (ANNOTATE_WITH_ISESCAN=1 turns it on)"},
+                                            "amrfinder": {"status": "timed_out", "reason": "timed out"}, "abricate_amr": {"status": "ok"}}}), encoding="utf-8")
+    check("switched on since: ISEScan", ar.newly_switched_on(old, {"ANNOTATE_WITH_ISESCAN": "1"}) == ["isescan"])
+    check("still off: the stored annotation is reused", ar.newly_switched_on(old, {}) == [])
+    check("no stored record: nothing to redo", ar.newly_switched_on(tmp / "absent.json", {"ANNOTATE_WITH_ISESCAN": "1"}) == [])
     # a stale result of an earlier scope in the same work folder is never read back
     stale = tmp / "w1" / "isescan_plasmids"
     (stale / "old").mkdir(parents=True, exist_ok=True)
