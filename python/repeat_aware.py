@@ -32,6 +32,16 @@ fragmentation  (benchmark.is_region_fragmentation.tsv, benchmark.is_region_fragm
   windows and the number of reference copies of that sequence are beside it. Classes: continuous, fragmented_same_bin, fragmented_different_bins,
   fragmented_bin_unknown (no bin file), one_flank_missing, both_flanks_missing, unplaced, not_evaluable.
 
+arg  (benchmark.arg_recovery.tsv, benchmark.arg_mge_linkage.tsv, benchmark.arg_mge_summary.tsv)
+  ARG recovery is by sequence: a reference resistance gene is recovered when one record's alignment chain covers it (fully_recovered, partially_recovered,
+  split_across_contigs, unplaced, missed, not_evaluable); a gene name in a reconstructed annotation is never used. Linkage is judged on pairs of a gene and
+  a mobile element on the same plasmid: an IS copy within 1, 5 or 10 kb (the tier is the smallest that holds the distance; the exact distance, relative
+  orientation and the features between them are kept) and any curated structure (composite transposon, resistance island, integron) that holds the gene.
+  Classes: physical_linkage_preserved (one chain holds both and what lies between), same_bin_not_linked, different_bins, separate_records (no bin file),
+  linkage_disrupted (both recovered on one record but not as one colinear chain, or a broken curated structure), arg_recovered_mge_missing,
+  mge_recovered_arg_missing, both_missing, unplaced, not_evaluable. A shared bin is never reported as physical linkage. The proximity tiers are
+  analytical distances, not evidence of mobility.
+
 Standard library only.
 """
 
@@ -72,8 +82,20 @@ FRAGMENT_FIELDS = ("study_id", "isolate_id", "reference_replicon_id", "tool_id",
 FRAGMENT_SUMMARY_FIELDS = ("tool_id", "analysis_track", "window_bp", "window_type", "n_windows", "n_plasmids", "n_studies") + FRAGMENT_CLASSES + (
     "continuous_rate", "ci_low", "ci_high", "records_mean", "records_median", "break_in_is_rate", "break_in_window_rate", "both_flanks_rate",
     "continuous_difference_vs_control", "difference_ci_low", "difference_ci_high", "underpowered")
-SUFFIXES = ("reference_repeat_groups", "is_copy_recovery", "is_copy_recovery_summary", "is_region_fragmentation", "is_region_fragmentation_summary")
+ARG_CLASSES = ("fully_recovered", "partially_recovered", "split_across_contigs", "unplaced", "missed", "not_evaluable")
+LINK_CLASSES = ("physical_linkage_preserved", "same_bin_not_linked", "different_bins", "separate_records", "linkage_disrupted", "arg_recovered_mge_missing",
+                "mge_recovered_arg_missing", "both_missing", "unplaced", "not_evaluable")
+ARG_FIELDS = ("study_id", "isolate_id", "reference_replicon_id", "tool_id", "analysis_track", "arg_id", "gene", "start", "end", "recovery_class",
+              "reference_coverage", "reconstructed_record", "bin_id", "replicon_assignment", "nearest_is_tier", "in_curated_structure", "evidence")
+LINK_FIELDS = ("study_id", "isolate_id", "reference_replicon_id", "tool_id", "analysis_track", "arg_id", "gene", "mge_id", "mge_type", "mge_name", "proximity_tier",
+               "distance_bp", "orientation", "features_between", "in_curated_structure", "arg_state", "mge_state", "linkage_class", "arg_replicon_assignment",
+               "mge_replicon_assignment", "correct_replicon", "evidence")
+ARG_SUMMARY_FIELDS = ("tool_id", "analysis_track", "measure", "group", "numerator", "denominator", "n_plasmids", "n_studies", "rate", "ci_low", "ci_high", "underpowered")
+TIERS = ("1kb", "5kb", "10kb")
+SUFFIXES = ("reference_repeat_groups", "is_copy_recovery", "is_copy_recovery_summary", "is_region_fragmentation", "is_region_fragmentation_summary",
+            "arg_recovery", "arg_mge_linkage", "arg_mge_summary")
 COPY_TABLES = ("reference_repeat_groups", "is_copy_recovery", "is_copy_recovery_summary")
+ARG_TABLES = ("arg_recovery", "arg_mge_linkage", "arg_mge_summary")
 
 
 def settings(path=ROOT / "config" / "repeat_aware.tsv"):
@@ -574,6 +596,224 @@ def summarise_fragmentation(rows, studies, minimum):
     return table
 
 
+# ---- resistance genes: recovery, and linkage to the mobile elements beside them ----
+
+import hashlib  # noqa: E402
+import is_context  # noqa: E402
+
+
+def arg_features(sample_dir):
+    """[{sequence_id, start, end, gene, strand}] from the curated truth_amr.tsv when present, else the AMR rows of truth_features.tsv."""
+    path = Path(sample_dir) / "truth_amr.tsv"
+    source = retention.read_feature_rows(str(path)) if path.is_file() else [r for r in retention.read_feature_rows(str(Path(sample_dir) / "truth_features.tsv"))
+                                                                         if r.get("feature_type") == "amr"]
+    out = {}
+    for r in source:
+        if r["start"] == r["end"]:
+            continue
+        key = (r.get("sequence_id"), min(r["start"], r["end"]), max(r["start"], r["end"]), r.get("gene") or r.get("label") or "")
+        out[key] = {"sequence_id": key[0], "start": key[1], "end": key[2], "gene": key[3], "strand": (r.get("strand") or "").strip()}
+    return sorted(out.values(), key=lambda g: (g["sequence_id"], g["start"], g["gene"]))
+
+
+def interval_state(prediction, sequence_id, start, end, full):
+    """(class, chain or None, record) of one reference interval, as the copy outcome does for an IS copy but with the classes of the brief."""
+    chain = retention.best_chain(prediction.retained.get(sequence_id, []), start, end)
+    if chain and retention.covered(chain, start, end) >= full:
+        return "fully_recovered", chain, chain[2]
+    if split_across_records(prediction, sequence_id, start, end, full):
+        return "split_across_contigs", chain, chain[2] if chain else ""
+    record = prediction.unplaceable(sequence_id, start, end, full)
+    if record:
+        return "unplaced", None, record
+    if chain:
+        return "partially_recovered", chain, chain[2]
+    return ("missed" if prediction.checked else "not_evaluable"), None, ""
+
+
+def replicon_assignment(state, record, sequence_id, membership, matches):
+    if state == "fully_recovered" or state == "partially_recovered" or state == "split_across_contigs":
+        return retention.placement("joined", record, sequence_id, membership, matches)
+    if state == "missed":
+        return "not_in_prediction"
+    return "unplaced" if state == "unplaced" else ""
+
+
+def tier_of(distance):
+    for tier, limit in zip(TIERS, (1000, 5000, 10000)):
+        if distance <= limit:
+            return tier
+    return ""
+
+
+def orientation(first, second):
+    if first in ("+", "-") and second in ("+", "-"):
+        return "same" if first == second else "opposite"
+    return ""
+
+
+def link_class(arg_state, mge_state, same_chain, same_record, bins):
+    """The linkage class of one pair from the two recovery states and how the records relate (bins: (arg bin, mge bin) or None when there is no bin file)."""
+    states = (arg_state, mge_state)
+    if "not_evaluable" in states:
+        return "not_evaluable"
+    if "unplaced" in states:
+        return "unplaced"
+    if arg_state == "fully_recovered" and mge_state == "fully_recovered":
+        if same_chain:
+            return "physical_linkage_preserved"
+        if same_record:
+            return "linkage_disrupted"
+        if bins is None:
+            return "separate_records"
+        return "same_bin_not_linked" if bins[0] and bins[0] == bins[1] else "different_bins"
+    if arg_state == "fully_recovered":
+        return "arg_recovered_mge_missing"
+    if mge_state == "fully_recovered":
+        return "mge_recovered_arg_missing"
+    return "both_missing"
+
+
+def structure_state(outcome):
+    """The element outcome of is_context.py in the vocabulary of recovery states."""
+    return {"preserved": "fully_recovered", "partially_preserved": "partially_recovered", "broken": "partially_recovered", "unplaceable": "unplaced",
+            "missing": "missed", "": "not_evaluable"}.get(outcome, "not_evaluable")
+
+
+def assess_args(results_dir, data_dir, runs, studies, failed, filters, options, params, cache=None):
+    """(ARG rows, linkage rows) over [(sample, tool, analysis track)]."""
+    arg_rows, link_rows = [], []
+    cache = {} if cache is None else cache
+    full = options["full_coverage"]
+    for sample, tool, track in sorted(runs):
+        if sample not in cache:
+            cache[sample] = load_isolate(data_dir, sample, params)
+        if cache[sample] is None:
+            continue
+        (truth_table, circular, _, _), loci, grouped = cache[sample]
+        lengths = {name: length for name, (_, length) in truth_table.items()}
+        loaded = retention.predictions(results_dir, sample, tool, lengths, circular, filters, options, sample in failed.get(tool, ()))
+        if loaded is None:
+            continue
+        prediction, membership, matches = loaded
+        study = studies.get(sample, (census.UNKNOWN_STUDY, ""))[0]
+        sample_dir = Path(data_dir) / sample
+        genes = [g for g in arg_features(sample_dir) if truth_table.get(g["sequence_id"], ("",))[0] == "PLASMID" and 0 <= g["start"] and g["end"] <= lengths[g["sequence_id"]]]
+        try:
+            elements = [e for e in is_context.read_elements(sample_dir, lengths) if e["element_type"] in ("composite_transposon", "unit_transposon", "resistance_island", "integron")]
+            curated = (sample_dir / "truth_mobile_elements.tsv").is_file()
+        except ValueError:
+            elements, curated = [], False
+        states = {}
+        for g in genes:
+            g["id"] = "ARG_" + hashlib.sha256(("|".join(map(str, (sample, g["sequence_id"], g["start"], g["end"], g["gene"])))).encode("utf-8")).hexdigest()[:12]
+            states[g["id"]] = interval_state(prediction, g["sequence_id"], g["start"], g["end"], full)
+        mge_states = {}
+        for i, l in enumerate(loci):
+            mge_states[i] = interval_state(prediction, l["sequence_id"], l["start"], l["end"], full)
+        for g in genes:
+            state, chain, record = states[g["id"]]
+            inside = [e for e in elements if e["sequence_id"] == g["sequence_id"] and e["start"] <= g["start"] and g["end"] <= e["end"]]
+            near = [(max(0, max(g["start"], l["start"]) - min(g["end"], l["end"])), i) for i, l in enumerate(loci) if l["sequence_id"] == g["sequence_id"]]
+            near = [(d, i) for d, i in near if d <= 10000]
+            assignment = replicon_assignment(state, record, g["sequence_id"], membership, matches)
+            arg_rows.append({
+                "study_id": study, "isolate_id": sample, "reference_replicon_id": g["sequence_id"], "tool_id": tool, "analysis_track": track, "arg_id": g["id"],
+                "gene": g["gene"], "start": g["start"], "end": g["end"], "recovery_class": state,
+                "reference_coverage": retention.number(retention.covered(chain, g["start"], g["end"])) if chain else "", "reconstructed_record": record,
+                "bin_id": (membership or {}).get(record, "") if record else "", "replicon_assignment": assignment,
+                "nearest_is_tier": tier_of(min(d for d, _ in near)) if near else "",
+                "in_curated_structure": ("yes" if inside else "no") if curated else "not_curated",
+                "evidence": "" if prediction.checked else "no all-placements alignment: a record held outside the primary alignment cannot be seen"})
+            for d, i in sorted(near):
+                l = loci[i]
+                mstate, mchain, mrecord = mge_states[i]
+                span = (min(g["start"], l["start"]), max(g["end"], l["end"]))
+                same_chain = state == mstate == "fully_recovered" and any(
+                    retention.covered(c, g["start"], g["end"]) >= full and retention.covered(c, l["start"], l["end"]) >= full and retention.covered(c, *span) >= full
+                    for c in prediction.retained.get(g["sequence_id"], []))
+                bins = None if membership is None else (membership.get(record, ""), membership.get(mrecord, ""))
+                between = sum(1 for j, o in enumerate(loci) if j != i and o["sequence_id"] == g["sequence_id"] and o["start"] >= span[0] and o["end"] <= span[1]) + sum(
+                    1 for o in genes if o is not g and o["sequence_id"] == g["sequence_id"] and o["start"] >= span[0] and o["end"] <= span[1])
+                klass = link_class(state, mstate, same_chain, bool(record) and record == mrecord, bins)
+                massign = replicon_assignment(mstate, mrecord, l["sequence_id"], membership, matches)
+                link_rows.append({
+                    "study_id": study, "isolate_id": sample, "reference_replicon_id": g["sequence_id"], "tool_id": tool, "analysis_track": track,
+                    "arg_id": g["id"], "gene": g["gene"], "mge_id": is_loci.feature_id(sample, l["sequence_id"], IS, l.get("label", ""), l["start"], l["end"]),
+                    "mge_type": "insertion_sequence", "mge_name": l.get("label", ""), "proximity_tier": tier_of(d), "distance_bp": d,
+                    "orientation": orientation(g["strand"], (l.get("strand") or "").strip()), "features_between": between,
+                    "in_curated_structure": ("yes" if inside else "no") if curated else "not_curated", "arg_state": state, "mge_state": mstate, "linkage_class": klass,
+                    "arg_replicon_assignment": assignment, "mge_replicon_assignment": massign,
+                    "correct_replicon": "" if not massign else "yes" if massign == "own_plasmid_bin" else "no",
+                    "evidence": "a shared bin is not physical linkage" if klass == "same_bin_not_linked" else ""})
+            for e in inside:
+                outcome = is_context.element_outcome(prediction, e, loci)
+                mstate = structure_state(outcome)
+                same_chain = outcome == "preserved" and state == "fully_recovered"
+                klass = link_class(state, mstate, same_chain, outcome in ("partially_preserved", "broken") and state == "fully_recovered", None if membership is None else ("x", "x"))
+                if outcome in ("partially_preserved", "broken") and state == "fully_recovered":
+                    klass = "linkage_disrupted"
+                holder = retention.best_chain(prediction.retained.get(e["sequence_id"], []), e["start"], e["end"])
+                massign = replicon_assignment(mstate, holder[2] if holder else "", e["sequence_id"], membership, matches)
+                link_rows.append({
+                    "study_id": study, "isolate_id": sample, "reference_replicon_id": g["sequence_id"], "tool_id": tool, "analysis_track": track,
+                    "arg_id": g["id"], "gene": g["gene"], "mge_id": "%s:%s:%d-%d" % (sample, e["name"], e["start"], e["end"]), "mge_type": e["element_type"],
+                    "mge_name": e["name"], "proximity_tier": "in_structure", "distance_bp": 0, "orientation": "", "features_between": "",
+                    "in_curated_structure": "yes", "arg_state": state, "mge_state": mstate, "linkage_class": klass, "arg_replicon_assignment": assignment,
+                    "mge_replicon_assignment": massign, "correct_replicon": "" if not massign else "yes" if massign == "own_plasmid_bin" else "no",
+                    "evidence": "curated structure outcome: %s" % (outcome or "not assessed")})
+    return arg_rows, link_rows
+
+
+def rate_row(tool, track, measure, group, items, studies, minimum):
+    """items: [(sample, plasmid, success)]; the rate is the mean of per-plasmid shares with an isolate-clustered interval."""
+    if not items:
+        return None
+    per = defaultdict(lambda: [0, 0])
+    for sample, plasmid, ok in items:
+        cell = per[(sample, plasmid)]
+        cell[0] += bool(ok)
+        cell[1] += 1
+    keys = sorted(per)
+    study = lambda sample: studies.get(sample, (census.UNKNOWN_STUDY, ""))[0]
+    values = [per[k][0] / per[k][1] for k in keys]
+    low, high = interval(values, [study(sample) for sample, _ in keys], bounds=(0.0, 1.0))
+    return {"tool_id": tool, "analysis_track": track, "measure": measure, "group": group, "numerator": sum(bool(i[2]) for i in items), "denominator": len(items),
+            "n_plasmids": len(keys), "n_studies": len({study(s) for s, _ in keys}), "rate": retention.number(retention.mean(values)), "ci_low": retention.number(low),
+            "ci_high": retention.number(high), "underpowered": "true" if len(keys) < minimum else "false"}
+
+
+def summarise_args(arg_rows, link_rows, studies, minimum):
+    table = []
+    for tool, track in sorted({(r["tool_id"], r["analysis_track"]) for r in arg_rows}):
+        mine = [r for r in arg_rows if r["tool_id"] == tool and r["analysis_track"] == track and r["recovery_class"] != "not_evaluable"]
+        mine_links = [r for r in link_rows if r["tool_id"] == tool and r["analysis_track"] == track and r["linkage_class"] != "not_evaluable"]
+        item = lambda rows, test: [(r["isolate_id"], r["reference_replicon_id"], test(r)) for r in rows]
+        wanted = [("arg_recovery", "all", item(mine, lambda r: r["recovery_class"] == "fully_recovered")),
+                  ("arg_partial_or_split", "all", item(mine, lambda r: r["recovery_class"] in ("partially_recovered", "split_across_contigs"))),
+                  ("arg_missed", "all", item(mine, lambda r: r["recovery_class"] == "missed"))]
+        for tier in TIERS + ("in_structure", "all"):
+            if tier == "all":
+                sub = mine_links
+            elif tier == "in_structure":
+                sub = [r for r in mine_links if r["proximity_tier"] == "in_structure"]
+            else:
+                limit = (1000, 5000, 10000)[TIERS.index(tier)]
+                sub = [r for r in mine_links if r["mge_type"] == "insertion_sequence" and int(r["distance_bp"]) <= limit]     # cumulative: within 5 kb includes within 1 kb
+            wanted += [("linkage_preserved", tier, item(sub, lambda r: r["linkage_class"] == "physical_linkage_preserved")),
+                       ("linkage_disrupted", tier, item(sub, lambda r: r["linkage_class"] in ("linkage_disrupted", "same_bin_not_linked", "different_bins", "separate_records"))),
+                       ("arg_recovered_mge_missing", tier, item(sub, lambda r: r["linkage_class"] == "arg_recovered_mge_missing")),
+                       ("mge_recovered_arg_missing", tier, item(sub, lambda r: r["linkage_class"] == "mge_recovered_arg_missing")),
+                       ("same_bin_not_linked", tier, item(sub, lambda r: r["linkage_class"] == "same_bin_not_linked"))]
+        placed = [r for r in mine_links if r["correct_replicon"]]
+        wanted.append(("correct_replicon_of_arg_associated_mge", "all", item(placed, lambda r: r["correct_replicon"] == "yes")))
+        for measure, group, items in wanted:
+            row = rate_row(tool, track, measure, group, items, studies, minimum)
+            if row:
+                table.append(row)
+    return table
+
+
 def summarise(rows, studies, minimum):
     """One row per tool and scope (all, repeated groups only): rates over the copies that could be assessed, with isolate-clustered intervals."""
     table = []
@@ -641,10 +881,11 @@ def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix, stage="al
     rows = assess(results_dir, data_dir, runs, studies, failed, filters, options, params, groups, cache) if want("copies") else []
     windows = [int(config[k]) for k in ("window_bp_1", "window_bp_2", "window_bp_3")]
     fragments = assess_fragmentation(results_dir, data_dir, runs, studies, failed, filters, options, params, windows, cache) if want("fragmentation") else []
+    arg_rows, link_rows = assess_args(results_dir, data_dir, runs, studies, failed, filters, options, params, cache) if want("arg") else ([], [])
     paths = {name: Path("%s.%s.tsv" % (out_prefix, name)) for name in SUFFIXES}
-    if not rows and not fragments:
+    if not rows and not fragments and not arg_rows:
         for name, path in paths.items():
-            if path.is_file() and (want("copies") if name in COPY_TABLES else want("fragmentation")):
+            if path.is_file() and (want("copies") if name in COPY_TABLES else want("arg") if name in ARG_TABLES else want("fragmentation")):
                 path.unlink()
         return 0
     if rows:
@@ -654,12 +895,16 @@ def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix, stage="al
     if fragments:
         census.write_tsv(paths["is_region_fragmentation"], FRAGMENT_FIELDS, fragments)
         census.write_tsv(paths["is_region_fragmentation_summary"], FRAGMENT_SUMMARY_FIELDS, summarise_fragmentation(fragments, studies, int(config["min_plasmids"])))
-    return len(rows) + len(fragments)
+    if arg_rows:
+        census.write_tsv(paths["arg_recovery"], ARG_FIELDS, arg_rows)
+        census.write_tsv(paths["arg_mge_linkage"], LINK_FIELDS, link_rows)
+        census.write_tsv(paths["arg_mge_summary"], ARG_SUMMARY_FIELDS, summarise_args(arg_rows, link_rows, studies, int(config["min_plasmids"])))
+    return len(rows) + len(fragments) + len(arg_rows)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=("copies", "fragmentation", "all"), help="copies: IS copy recovery, collapse and ambiguity; fragmentation: IS windows; all runs every stage written so far")
+    parser.add_argument("stage", choices=("copies", "fragmentation", "arg", "all"), help="copies: IS copy recovery, collapse and ambiguity; fragmentation: IS windows; arg: resistance gene recovery and linkage; all runs every stage written so far")
     parser.add_argument("--results-dir", required=True)
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--samples", default="", help="the run's sample sheet (the study of each isolate)")

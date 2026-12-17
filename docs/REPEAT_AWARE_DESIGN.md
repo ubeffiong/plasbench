@@ -100,3 +100,11 @@ HTML report (`python/build_html_report.py`, new section "Repeat complexity and r
   not_evaluable = a blank outcome (no all-placements alignment). One record that holds the whole element carries its order and orientation as the reference has them; no separate order or
   orientation column is written because there is nothing further a single colinear chain can show. The report names the mapping.
 * **Not claimed:** no break is attributed to an IS because it is near one; `fragmented_bin_unknown` is used when no bin file exists, so no claim about bins is made.
+
+## Step 3 notes: resistance genes
+
+* `python/repeat_aware.py arg` writes `benchmark.arg_recovery.tsv`, `benchmark.arg_mge_linkage.tsv` and `benchmark.arg_mge_summary.tsv`. Recovery is by alignment chain over the reference gene, never by a gene name.
+* Pairs are a plasmid gene and an IS copy within 10 kb (tiers 1, 5, 10 kb, cumulative in the summary; exact distance, relative orientation when both strands are recorded and the features between are kept), plus any
+  curated composite transposon, unit transposon, resistance island or integron that holds the gene (`proximity_tier = in_structure`, using the outcomes of `is_context.py`).
+* `same_bin_not_linked` and `separate_records` (no bin file) are kept apart from physical linkage. `correct_replicon` says whether the element's record went to its own plasmid's bin.
+* Not done: orientation of an ARG relative to a curated structure (the table has no strand for it).

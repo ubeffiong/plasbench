@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 346 analysis modules, 23 registered tools and baselines (20 real tools), 306 registered
-outputs, 58 run switches, 681 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 346 analysis modules, 23 registered tools and baselines (20 real tools), 309 registered
+outputs, 58 run switches, 682 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -775,7 +775,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-306 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+309 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -784,9 +784,12 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.accuracy.masked.tsv` | mask_accuracy.py | accuracy-dimension | partly | Accuracy with low-confidence truth masked: Quoted beside the accuracy table. |
 | `benchmark.accuracy.tsv` | alignment_accuracy.py | accuracy-dimension | shown | Nucleotide accuracy: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.amr_placement.tsv` | score_amr_placement.py | amr-placement | shown | AMR placement: Per-tool correct-plasmid rate bars beside the 3D ring tower; table collapsed under the view. |
+| `benchmark.arg_mge_linkage.tsv` | repeat_aware.py | repeat-aware | partly | Resistance gene and mobile element linkage per pair, by proximity tier: Offered as a download. Written only when there are IS calls and resistance genes. |
 | `benchmark.arg_mge_links.tsv` | is_truth.py | is-truth | partly | Reference resistance gene and insertion sequence links: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.arg_mge_pairs.tsv` | is_retention.py | is-retention | partly | Paired tests of resistance gene linkage: Written only when there are IS calls or curated elements. |
 | `benchmark.arg_mge_preservation.tsv` | is_retention.py | is-retention | shown | Resistance gene links kept by each tool: Written only when there are IS calls or curated elements. |
+| `benchmark.arg_mge_summary.tsv` | repeat_aware.py | repeat-aware | partly | Resistance gene recovery and linkage preserved, by tool and tier: Offered as a download. Written only when there are IS calls and resistance genes. |
+| `benchmark.arg_recovery.tsv` | repeat_aware.py | repeat-aware | partly | Resistance gene recovery by sequence, per gene and tool: Offered as a download. Written only when there are IS calls and resistance genes. |
 | `benchmark.assembler_sensitivity.html` | assembler_sensitivity.py | learn-stability | partly | Assembler sensitivity, standalone page: The same analysis as a stand-alone page beside the report; written only when ASSEMBLER_SENSITIVITY_RUNS is set. |
 | `benchmark.assembler_sensitivity.tsv` | assembler_sensitivity.py | learn-stability | partly | Assembler sensitivity: Per task: does the leader change with the assembly? Written only when ASSEMBLER_SENSITIVITY_RUNS is set. |
 | `benchmark.assembly_adequacy.tsv` | assembly_adequacy.py | learn-adequacy | shown | Assembly adequacy: Table. |
