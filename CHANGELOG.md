@@ -13,6 +13,13 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- a person's review of the 14 curated composite transposons
+- `python/is_curate.py apply-review` writes a person's review into the curated tables (`cohorts/curation/publication-v1/human_review.tsv`, written text in `docs/MOBILE_ELEMENT_REVIEW_2026-12-17.md`): 9 accepted (`reviewed`), 3 relabelled with the new element type `resistance_island` (`reviewed_changed`, moderate; scored for structure, not counted as composite transposons), 2 `reviewed_ambiguous` (confidence `uncertain`, outside headline figures). The report's structure view says which.
+- A structure that MobileElementFinder lists twice is kept once (`import-mefinder`, `is-context`); hand check of the three element callers on the Klebsiella trial isolate recorded in `docs/INSERTION_SEQUENCE_PLAN.md`.
+
+### Fixed
+- `python/is_census.py` wrote the cohort card with `Path.write_text(newline=)`, which Python 3.9 lacks.
+
 ### Added -- element callers wired into stage 2
 
 - `ANNOTATE_WITH_INTEGRONFINDER`, `ANNOTATE_WITH_MEFINDER` and `ANNOTATE_WITH_CONJSCAN` (all off by default, each a separate GPL-3 install you point to) write `truth_mobile_elements.tsv` with integrons, gene cassettes, composite and unit transposons, ICEs and IMEs, each marked as a caller's prediction, not curated truth. `plasbench analysis import-integronfinder` and `import-conjscan` convert existing output. A table holding a curated row is never overwritten. No score or rank changes.

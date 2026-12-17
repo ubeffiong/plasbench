@@ -136,7 +136,7 @@ def linear_svg(p, families):
                 out.append("<polygon points='%s' fill='%s'><title>%s · %s confidence</title></polygon>"
                            % (arrow(x(a), x(b), top + 3, 20, e.get("strand")), family_colour(e.get("family", ""), families),
                               esc(element_label(e)), esc(e.get("confidence", ""))))
-        elif e["feature_type"] in ("composite_transposon", "unit_transposon", "integron", "gene_cassette", "ice", "ime"):
+        elif e["feature_type"] in ("composite_transposon", "unit_transposon", "resistance_island", "integron", "gene_cassette", "ice", "ime"):
             for a, b in spans(e["start"], e["end"], length):
                 out.append("<path d='M%.1f %d v-7 H%.1f v7' fill='none' stroke='#333' stroke-width='1.4'><title>%s</title></path>"
                            % (x(a), top - 1, x(b), esc("%s %s %s-%s" % (e["feature_type"].replace("_", " "), e.get("element_name", ""), e["start"], e["end"]))))
@@ -260,7 +260,7 @@ def composites_of(p):
     inside = [e for e in p["elements"] if e["feature_type"] == "insertion_sequence"]
     out = []
     for e in p["elements"]:
-        if e["feature_type"] == "composite_transposon":
+        if e["feature_type"] in ("composite_transposon", "resistance_island"):
             ends = sorted((i for i in inside if i["start"] >= e["start"] - 50 and i["end"] <= e["end"] + 50), key=lambda i: i["start"])
             if len(ends) >= 2:
                 out.append((e, ends[0], ends[-1]))
@@ -306,11 +306,13 @@ def structure_html(p, families):
             verdict = (p.get("structure", {}).get(comp["feature_id"], {}).get(tool) or {}).get("outcome") or "not assessed"
             draw(30 + 40 * (index + 1), tool, left_out, right_out, state, verdict)
         svg.append("</svg>")
-        waiting = comp.get("review_status") not in ("", "reviewed", "caller_prediction", None)
-        predicted = comp.get("review_status") == "caller_prediction"
+        status = comp.get("review_status") or ""
+        said = {"reviewed": "; reviewed by a person", "reviewed_changed": "; changed by a person's review: not a plain composite transposon, a resistance island",
+                "reviewed_ambiguous": "; a person could not confirm the boundaries (uncertain, not in headline figures)",
+                "caller_prediction": "; a caller's prediction, not curated", "": ""}.get(status, "; curated by an AI assistant, awaiting review by a person")
         out.append("<h4>%s <small>%s-%s, %d resistance gene(s) between the copies%s</small></h4>%s"
-                   % (esc(comp.get("element_name") or "composite transposon"), comp["start"], comp["end"], len(cargo),
-                      "; curated by an AI assistant, awaiting review by a person" if waiting else "; a caller's prediction, not curated" if predicted else "", "".join(svg)))
+                   % (esc(comp.get("element_name") or comp.get("feature_type", "composite_transposon").replace("_", " ")), comp["start"], comp["end"], len(cargo),
+                      said, "".join(svg)))
     out.append("<p class='lead'>Frames: the outcome of each flanking copy. The line between them is solid green when one record of the tool covers the whole cargo, "
                "dashed grey when it covers only part, dashed red when none of it. The word at the right is the structure's outcome from the structural table.</p>")
     return "".join(out)

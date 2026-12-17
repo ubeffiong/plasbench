@@ -141,6 +141,12 @@ with tempfile.TemporaryDirectory() as folder:
           [["p1", 2000, 6800, "composite_transposon", "Tn1", "", "reviewed"]])
     it.run(str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), str(root / "out"))
     check("a reviewed one is high", [f["confidence"] for f in read(root / "out.truth_mge_features.tsv") if f["feature_type"] == "composite_transposon"] == ["high"])
+    for status, element, expected in (("reviewed_changed", "resistance_island", "moderate"), ("reviewed_ambiguous", "composite_transposon", "uncertain")):
+        table(data / "truth_mobile_elements.tsv", ["sequence_id", "start", "end", "element_type", "name", "parent", "review_status"],
+              [["p1", 2000, 6800, element, "Tn1", "", status]])
+        it.run(str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), str(root / "out"))
+        got = [f["confidence"] for f in read(root / "out.truth_mge_features.tsv") if f["feature_type"] == element]
+        check("a person's review '%s' gives %s confidence" % (status, expected), got == [expected], got)
 
     (data / "annotation_provenance.json").write_text(json.dumps({"callers": {}}), encoding="utf-8")
     (data / "truth_mobile_elements.tsv").unlink()

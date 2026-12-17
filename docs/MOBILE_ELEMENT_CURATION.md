@@ -41,7 +41,7 @@ The 18 genomes of the non-registered publication-v1 set that were annotated on 1
 
 ## Limits, stated plainly
 
-- **Curated by an AI assistant, not by a person.** Every entry has `review_status = pending_human_review`. The catalogue gives such an entry moderate confidence (never high) until a person sets `reviewed`, and the report counts the entries still waiting.
+- **Curated by an AI assistant, then reviewed by the project owner on 17 December 2026** ([review](MOBILE_ELEMENT_REVIEW_2026-12-17.md), `human_review.tsv`): nine lines accepted (`reviewed`), three relabelled `resistance_island` (`reviewed_changed`, moderate) and two kept as `reviewed_ambiguous` (uncertain, outside headline figures). The text below describes the state before that review: every entry had `review_status = pending_human_review`. The catalogue gives such an entry moderate confidence (never high) until a person sets `reviewed`, and the report counts the entries still waiting.
 - Names are not registry names. The elements are called `PCT-IS6-<start>`; matching them to TnCentral entries (for example a named IS26 transposon) needs a person with access to the registry's sequences.
 - Similarity is not an aligner's identity, and the IS calls are ISEScan's with no ISfinder confirmation. Orientation comes from the sequence of the two copies.
 - Only composite transposons were curated. Integrons, unit transposons and ICEs are not.

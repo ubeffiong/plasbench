@@ -125,7 +125,7 @@ def check(data_dir, samples, curated_dir=None):
             continue
         found = {(p["sequence_id"], p["left_start"], p["right_end"]): p for p in isolate_pairs(sample, data_dir)}
         for row in census.read_tsv(path):
-            if (row.get("element_type") or "").strip().lower() != "composite_transposon":
+            if (row.get("element_type") or "").strip().lower() not in IS_PAIR_TYPES:
                 continue
             key = (row.get("sequence_id"), int(row["start"]), int(row["end"]))
             pair = found.get(key)
@@ -143,9 +143,11 @@ def check(data_dir, samples, curated_dir=None):
     return problems
 
 
+IS_PAIR_TYPES = ("composite_transposon", "resistance_island")      # both are two insertion sequence copies around a segment
 DECISION_FIELDS = ("sample", "sequence_id", "left_start", "right_end", "decision", "evidence_strength", "reason", "curator", "curated_on")
 ELEMENT_FIELDS = ("sequence_id", "start", "end", "element_type", "name", "parent", "left_is", "right_is", "orientation", "similarity",
-                  "cargo_genes", "other_is_inside", "evidence_strength", "criteria_version", "curator", "review_status", "curated_on", "sources")
+                  "cargo_genes", "other_is_inside", "evidence_strength", "criteria_version", "curator", "review_status", "curated_on", "sources",
+                  "reviewed_by", "reviewed_on", "review_note")
 SOURCES = ("Composite transposon: two insertion sequences flanking passenger genes, direct or inverted (TnCentral/TnPedia, "
            "tncentral.ncc.unesp.br; Wikipedia 'Insertion sequence'). IS26 pseudo-compound transposon: directly oriented IS26 copies around a "
            "segment (Harmer, Moran and Hall 2014, mBio; Harmer, Pong and Hall 2020).")
@@ -186,7 +188,8 @@ def build(rows, decisions, out_dir, curator, curated_on):
             "left_is": "%s-%s" % (row["left_start"], row["left_end"]), "right_is": "%s-%s" % (row["right_start"], row["right_end"]),
             "orientation": row["orientation"], "similarity": row["similarity"], "cargo_genes": row["cargo_genes"],
             "other_is_inside": row["other_is_inside"], "evidence_strength": decision["evidence_strength"], "criteria_version": CRITERIA_VERSION,
-            "curator": curator, "review_status": "pending_human_review", "curated_on": curated_on, "sources": SOURCES})
+            "curator": curator, "review_status": "pending_human_review", "curated_on": curated_on, "sources": SOURCES,
+            "reviewed_by": "", "reviewed_on": "", "review_note": ""})
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     for sample, items in by_sample.items():
         census.write_tsv(Path(out_dir) / ("%s.mobile_elements.tsv" % sample), ELEMENT_FIELDS, sorted(items, key=lambda r: (r["sequence_id"], int(r["start"]))))
@@ -229,7 +232,7 @@ def review(data_dir, samples, curated_dir):
         sequences = {name: seq for name, _, seq in iter_fasta(folder / "reference.fna", wanted=wanted)}
         genes = [r for r in census.read_tsv(folder / "truth_features.tsv") if r.get("feature_type") == "amr"]
         for row in census.read_tsv(path):
-            if (row.get("element_type") or "").strip().lower() != "composite_transposon":
+            if (row.get("element_type") or "").strip().lower() not in IS_PAIR_TYPES:
                 continue
             seq = sequences.get(row["sequence_id"], "")
             ends = [tuple(int(v) for v in row[k].split("-")) for k in ("left_is", "right_is")]
@@ -263,9 +266,48 @@ def review(data_dir, samples, curated_dir):
     return out
 
 
+HUMAN_REVIEW_FIELDS = ("sample", "sequence_id", "start", "end", "review", "reviewer", "reviewed_on", "note")
+# What a person's review does to a curated row. accept: confirmed (high confidence). change: still two copies of one insertion sequence
+# around a segment, but not a plain composite transposon (the segment holds other insertion sequences or an integron), so it is relabelled
+# resistance_island and stays moderate. ambiguous: the boundary could not be confirmed, so the row is kept but is "uncertain" and never counted
+# in a headline figure.
+REVIEW_EFFECT = {"accept": ("reviewed", None), "change": ("reviewed_changed", "resistance_island"), "ambiguous": ("reviewed_ambiguous", None)}
+
+
+def apply_review(reviews, curated_dir):
+    """Writes a person's review into the curated tables of curated_dir; returns (rows changed, reviews that matched no row)."""
+    by_sample = defaultdict(dict)
+    for r in reviews:
+        if r["review"] not in REVIEW_EFFECT:
+            raise ValueError("review must be one of %s, not %r" % (", ".join(REVIEW_EFFECT), r["review"]))
+        by_sample[r["sample"]][(r["sequence_id"], int(r["start"]), int(r["end"]))] = r
+    changed, matched = 0, set()
+    for sample, wanted in by_sample.items():
+        path = Path(curated_dir) / ("%s.mobile_elements.tsv" % sample)
+        if not path.is_file():
+            continue
+        rows = census.read_tsv(path)
+        for row in rows:
+            key = (row["sequence_id"], int(row["start"]), int(row["end"]))
+            review = wanted.get(key)
+            if review is None:
+                continue
+            status, kind = REVIEW_EFFECT[review["review"]]
+            row["review_status"] = status
+            if kind and row["element_type"] != kind:
+                row["name"] = row["name"].replace("PCT-", "RI-", 1)
+                row["element_type"] = kind
+            row["reviewed_by"], row["reviewed_on"], row["review_note"] = review["reviewer"], review["reviewed_on"], review["note"]
+            matched.add((sample,) + key)
+            changed += 1
+        census.write_tsv(path, ELEMENT_FIELDS, rows)
+    unmatched = sorted((s,) + k for s, w in by_sample.items() for k in w if (s,) + k not in matched)
+    return changed, unmatched
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("candidates", "decide", "build", "check", "review"))
+    parser.add_argument("command", choices=("candidates", "decide", "build", "check", "review", "apply-review"))
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--samples", required=True, help="a cohort sheet (sample_id column)")
     parser.add_argument("--candidates", default="", help="decide, build: the table `candidates` wrote")
@@ -275,6 +317,7 @@ def main(argv=None):
     parser.add_argument("--curated-on", default="")
     parser.add_argument("--out-dir", default="", help="build: the folder for the per-isolate tables")
     parser.add_argument("--out", default="", help="candidates: the table to write (default: print a count)")
+    parser.add_argument("--reviews", default="", help="apply-review: a TSV (sample, sequence_id, start, end, review, reviewer, reviewed_on, note); review is accept, change or ambiguous")
     parser.add_argument("--curated-dir", default="", help="check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table)")
     args = parser.parse_args(argv)
     samples = set(census.read_cohort([args.samples]))
@@ -309,6 +352,14 @@ def main(argv=None):
         print("%d curated composite transposon(s) re-examined by sequence: %d supported, %d weakened. Review status is unchanged."
               % (len(rows), len(rows) - len(weak), len(weak)))
         return 0
+    if args.command == "apply-review":
+        if not args.reviews or not args.curated_dir:
+            raise SystemExit("ERROR: apply-review needs --reviews and --curated-dir")
+        changed, unmatched = apply_review(census.read_tsv(args.reviews), args.curated_dir)
+        for key in unmatched:
+            print("no curated row for %s" % (key,), file=sys.stderr)
+        print("%d curated row(s) updated from the review; %d review line(s) matched no row" % (changed, len(unmatched)))
+        return 1 if unmatched else 0
     problems = check(args.data_dir, samples, args.curated_dir or None)
     for sample, name, problem in problems:
         print("%s: %s: %s" % (sample, name, problem), file=sys.stderr)

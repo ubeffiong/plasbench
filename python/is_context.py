@@ -34,7 +34,7 @@ from aggregate_results import read_failed_samples  # noqa: E402
 from plasbench_common import iter_fasta, read_truth_table  # noqa: E402
 from stratify_recovery import read_feature_rows  # noqa: E402
 
-ELEMENT_TYPES = ("composite_transposon", "unit_transposon", "integron", "gene_cassette", "ice", "ime")
+ELEMENT_TYPES = ("composite_transposon", "unit_transposon", "resistance_island", "integron", "gene_cassette", "ice", "ime")
 NEIGHBOUR_BP = 5000           # a gene further than this from an IS is not its neighbour
 MAX_PAIRS = 20                # copy pairs compared for the similarity of one shared element
 
@@ -100,7 +100,7 @@ def together(prediction, sequence_id, first, second):
 
 def components(element, loci):
     """The IS copies wholly inside a transposon, in order; [] for other element types."""
-    if element["element_type"] not in ("composite_transposon", "unit_transposon"):
+    if element["element_type"] not in ("composite_transposon", "unit_transposon", "resistance_island"):
         return []
     return sorted(((f["start"], f["end"]) for f in loci if f["sequence_id"] == element["sequence_id"]
                    and f["start"] >= element["start"] and f["end"] <= element["end"]))

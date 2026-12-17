@@ -284,7 +284,8 @@ def main(argv=None):
           % (summary["isolates_measured"], summary["isolates"], summary["plasmids"], summary["decision"]))
     if args.cohort_card:
         card = cohort_card(args.out_prefix, args.cohort_sheet, summary)
-        Path(args.cohort_card).write_text(json.dumps(card, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        with open(args.cohort_card, "w", encoding="utf-8", newline="\n") as handle:      # Path.write_text(newline=) needs Python 3.10
+            handle.write(json.dumps(card, indent=2, sort_keys=True) + "\n")
         print("Cohort card record: %s" % args.cohort_card)
     return 0
 

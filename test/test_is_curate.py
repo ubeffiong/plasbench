@@ -89,6 +89,32 @@ with tempfile.TemporaryDirectory() as folder:
     check("terminal repeats are found as the reverse complement of the far end",
           cur.terminal_repeats("GGCACTGTTGCAAA" + "T" * 20 + cur.reverse_complement("GGCACTGTTGCAAA"))[2] == 14)
 
+    # A person's review: accept confirms, change relabels as a resistance island, ambiguous keeps the row but makes it uncertain.
+    base = {"sample": "s1", "sequence_id": written[0]["sequence_id"], "start": written[0]["start"], "end": written[0]["end"],
+            "reviewer": "tester", "reviewed_on": "2026-12-17", "note": "checked"}
+    for verdict, status, kind in (("accept", "reviewed", "composite_transposon"), ("change", "reviewed_changed", "resistance_island"),
+                                  ("ambiguous", "reviewed_ambiguous", "composite_transposon")):
+        table(out / "s1.mobile_elements.tsv", list(written[0]), [list(written[0].values())])
+        changed, unmatched = cur.apply_review([dict(base, review=verdict)], str(out))
+        row = read(out / "s1.mobile_elements.tsv")[0]
+        check("review %s -> %s, %s" % (verdict, status, kind), (changed, unmatched, row["review_status"], row["element_type"], row["reviewed_by"], row["review_note"]) ==
+              (1, [], status, kind, "tester", "checked"), row)
+    table(out / "s1.mobile_elements.tsv", list(written[0]), [list(written[0].values())])
+    cur.apply_review([dict(base, review="change")], str(out))
+    check("a changed row is named RI- and still passes the check against the reference",
+          read(out / "s1.mobile_elements.tsv")[0]["name"].startswith("RI-") and cur.check(str(root / "data"), {"s1"}, str(out)) == [])
+    check("a review line that matches no row is reported", cur.apply_review([dict(base, review="accept", start="1")], str(out))[1] != [])
+    try:
+        cur.apply_review([dict(base, review="maybe")], str(out))
+        check("an unknown review word is refused", False)
+    except ValueError:
+        check("an unknown review word is refused", True)
+    table(out / "s1.mobile_elements.tsv", list(written[0]), [list(written[0].values())])
+    cur.apply_review([dict(base, review="change")], str(out))
+    check("a resistance island counts as a structure for the benchmark and is not a composite transposon",
+          "resistance_island" in ic.ELEMENT_TYPES and ic.components({"element_type": "resistance_island", "sequence_id": "p1", "start": 0, "end": 10},
+                                                                      [{"sequence_id": "p1", "start": 1, "end": 3}, {"sequence_id": "p1", "start": 6, "end": 9}]) != [])
+
     # The review status reaches the catalogue: moderate until a person has reviewed it.
     table(data / "truth_mobile_elements.tsv", ["sequence_id", "start", "end", "element_type", "name", "parent", "review_status"],
           [["p1", c, d + 820, "composite_transposon", "T1", "", "pending_human_review"],

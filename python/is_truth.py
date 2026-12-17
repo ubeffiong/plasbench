@@ -115,6 +115,8 @@ def isolate_tables(sample, study, data_dir):
         pending = bool(entry.get("curated")) and entry.get("review_status", "") not in ("", "reviewed")
         if pending and level == "high":
             level = "moderate"
+        if entry.get("curated") and entry.get("review_status") == "reviewed_ambiguous":
+            level = "uncertain"         # a person looked and could not confirm the boundaries: kept and shown, never in a headline figure
         identifier = feature_id(sample, plasmid, entry["feature_type"], entry["name"], start, end)
         sides = {side: (gene.get("gene") or gene.get("label") or "", gap) for side, gene, gap in
                  is_context.neighbours(entry, [g for g in genes if g.get("sequence_id") == plasmid])}
