@@ -27,6 +27,7 @@ SECTION = "which-tool"
 STATUS = {"measured": ("●", "Measured"), "underpowered": ("◐", "Underpowered"), "simulated": ("▲", "Simulated only"), "not_assessed": ("○", "Not assessed")}
 NOT_A_RANKING = ("This is a reading aid, not a ranking. Nothing here is added into a score, no tool is called best, and no recommendation reads it. Each cell says how it was "
                  "obtained, and a blank was not measured; it is not zero. A stratum is a descriptive subgroup: many were examined, so one stratum is a lead to check, not a finding.")
+MIN_PLASMIDS = 5  # the strata's own default (stratify_recovery.py --min-plasmids): below it a share is shown as underpowered
 FEATURE_TITLES = {"size_band": "Plasmid size", "replicon": "Replicon type", "mob": "Mobility (MOB) type", "amr": "Carries a resistance gene", "insertion_sequences": "Insertion sequences on the plasmid",
                   "arg_context": "Resistance gene and insertion sequences", "chromosome_shared": "Sequence shared with the chromosome", "assembly_n50": "Contiguity of the isolate's own assembly"}
 OUTCOMES = (("whole", "Whole"), ("fragmented", "Fragmented"), ("duplicated", "Duplicated"), ("chimeric", "Chimeric with chromosome"), ("missed", "Missed"))
@@ -75,7 +76,7 @@ def diagnosis_block(rows):
     table = []
     for r in sorted(rows, key=lambda r: (r.get("analysis_track", ""), r.get("tool", ""))):
         table.append([r.get("analysis_track", ""), display_tool_name(r.get("tool", "")), r.get("plasmids", "")] + [pct(r.get(f"share_{key}")) or rc.missing("not measured") for key, _ in OUTCOMES]
-                     + [chip("measured")])
+                     + [chip("measured" if (number(r.get("plasmids")) or 0) >= MIN_PLASMIDS else "underpowered")])
     return rc.Raw("<p>What happens to each reference plasmid, for every tool alike (binners and tools that write sequences). The shares need not add to 100%: a plasmid can be both "
                   "fragmented and duplicated.</p>" + rc.panel(["Track", "Tool", "Plasmids"] + [title for _, title in OUTCOMES] + ["Evidence"], table, sortable=True))
 
@@ -88,7 +89,7 @@ def cost_block(rows):
         value = number(r.get("endpoint_per_thread_hour"))
         interval = f" ({number(r.get('ci_low')):.3f} to {number(r.get('ci_high')):.3f})" if number(r.get("ci_low")) is not None and number(r.get("ci_high")) is not None else ""
         table.append([r.get("analysis_track", ""), r.get("task", ""), display_tool_name(r.get("tool", "")), r.get("isolates", ""), f"{value:.3f}{interval}" if value is not None else rc.missing(r.get("status", "not measured")),
-                      r.get("peak_memory_gb", "") or rc.missing("not measured"), r.get("dominated_by", "") or "—", r.get("status", ""), chip("measured" if r.get("status") == "ok" else "underpowered")])
+                      r.get("peak_memory_gb", "") or rc.missing("not measured"), r.get("dominated_by", "") or "—", r.get("status", ""), chip("measured" if r.get("status") == "ok" else "underpowered" if value is not None else "not_assessed")])
     return rc.Raw("<p>The ranking metric per thread-hour, with a study-clustered interval. A runtime is only comparable when the runs were on the same kind of machine. Tools are compared only when measured on the same isolates; results the ranking excludes for possible database overlap are excluded here too.</p>"
                   + rc.panel(["Track", "Task", "Tool", "Isolates", "Endpoint per thread-hour", "Peak memory (GB)", "Dominated by", "Status", "Evidence"], table, sortable=True))
 
@@ -104,13 +105,23 @@ def stress_block(rows):
                   + rc.panel(["Tool", "Condition", "First value below the level", "Status", "Evidence"], table, sortable=True))
 
 
+def overlap_note(rows):
+    """The strata and failure tables describe every run, including those the ranking leaves out; say which tools that affects."""
+    tools = sorted({r.get("tool", "") for r in rows if r.get("overlap_status") == "possible_overlap"})
+    if not tools:
+        return ""
+    return ("<p><strong>Possible database overlap:</strong> " + ", ".join(rc.esc(display_tool_name(t)) for t in tools) + " may have some of these plasmids in its own reference database. "
+            "The two tables below include those runs, so read its figures there as possibly higher than on unseen plasmids; the ranking and the cost table leave them out "
+            "when that exclusion is on.</p>")
+
+
 def render(prefix, esc, link):
     """(nav_html, sections_html): always one section, so a reader of any report sees which questions this run could and could not answer."""
     read = lambda name: rc.read_tsv(f"{prefix}.{name}.tsv") or []  # noqa: E731
     downloads = "".join(f" <a href='{esc(link(f'{prefix}.{name}.tsv'))}' download>{esc(name.replace('_', ' '))} table</a>"
                         for name in ("recovery_by_replicon", "plasmid_diagnosis", "cost_accuracy", "stress_thresholds") if os.path.isfile(f"{prefix}.{name}.tsv"))
     lead = "Which tool does well for which plasmids, how it fails, and at what cost. " + esc(NOT_A_RANKING) + (" Download:" + downloads + "." if downloads else "")
-    body = ("<h3>By plasmid characteristic</h3>" + str(stratum_block(read("recovery_by_replicon")))
+    body = (overlap_note(read("database_overlap")) + "<h3>By plasmid characteristic</h3>" + str(stratum_block(read("recovery_by_replicon")))
             + "<h3>How plasmids fail</h3>" + str(diagnosis_block(read("plasmid_diagnosis")))
             + "<h3>What it costs</h3>" + str(cost_block(read("cost_accuracy")))
             + "<h3>Where it breaks (simulated)</h3>" + str(stress_block(read("stress_thresholds"))))

@@ -59,7 +59,12 @@ def main():
         write(f"{prefix}.stress_thresholds.tsv", STRESS, [
             {"row_type": "threshold", "tool": "tool_a", "knob": "similarity", "threshold": "0.1", "status": "threshold"},
             {"row_type": "point", "tool": "tool_a", "knob": "similarity", "threshold": "", "status": "ok"}])
+        write(f"{prefix}.database_overlap.tsv", ["sample", "tool", "overlap_status"], [{"sample": "s1", "tool": "tool_b", "overlap_status": "possible_overlap"}, {"sample": "s1", "tool": "tool_a", "overlap_status": "after_database"}])
         nav, html = rwt.render(prefix, esc, link)
+        note = re.search(r"Possible database overlap:</strong>(.*?)</p>", html)
+        check("a tool whose database may hold these plasmids is named, and only that tool", note and "Tool b" in note.group(1) and "Tool a" not in note.group(1), note and note.group(1))
+        check("a cost row with no ratio is not assessed, not underpowered", "Not assessed" in str(rwt.cost_block([{"tool": "x", "status": "excluded_database_overlap"}])))
+        check("an error profile of two plasmids is underpowered", "Underpowered" in str(rwt.diagnosis_block([{"tool": "x", "plasmids": "2"}])))
         check("the nav link names the section", "Which tool, for what" in nav)
         check("the characteristic table has both tools as columns", "Tool a" in html and "Tool b" in html)
         check("a stratum with few plasmids is labelled underpowered, not hidden", "Underpowered" in html and "3 plasmids" in html)
