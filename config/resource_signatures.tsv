@@ -1,6 +1,7 @@
 id	tool	message_regex	exit_codes	cause	need_unit	scales_with_threads	ladder	label	note
 spades_hammer_need	spades|unicycler|plasmidspades	You need approx\.?\s*(?P<need>[0-9]+(?:\.[0-9]+)?)\s*(?P<unit>TB|GB|GiB|MB|MiB|KB)?	-	memory	GB	1	raise_memory,skip	real	spades.log of the incident run: "ERROR K-mer Counting (kmer_data.cpp : 350) The reads contain too many k-mers to fit into available memory. You need approx. 5.24277GB of free RAM."
 spades_m_limit	spades|unicycler|plasmidspades	(memory limit|[Mm]emory).{0,40}(exceed|reached|too low)|not enough memory	-	memory	GB	1	raise_memory,halve_threads,skip	sample	SPAdes stopping at its own -m limit; wording from SPAdes documentation, not captured
+spades_limit_alloc	spades|unicycler|plasmidspades	mmap\(2\) failed\. Reason: Cannot allocate memory|mimalloc: error: unable to allocate OS memory	-	memory	GB	1	fit_memory,raise_memory,halve_threads,skip	real	SPAdes refused an allocation at its own -m limit (seen with -m 2 while 7 GB were free); fit_memory first covers a budget larger than the free memory
 bad_alloc	.*	std::bad_alloc|bad_alloc	134	memory	GB	1	fit_memory,halve_threads,skip	real	C++ runtime text used by test/test_stage3_failure_diagnosis.sh (a sample of the format, exit 134 = SIGABRT)
 cannot_allocate	.*	[Cc]annot allocate memory|unable to allocate (os )?memory|memory allocation (failed|error)	-	memory	GB	1	fit_memory,halve_threads,skip	real	C library ENOMEM text
 python_memoryerror	.*	(?<![A-Za-z])MemoryError	-	memory	GB	1	fit_memory,halve_threads,skip	real	Python exception name

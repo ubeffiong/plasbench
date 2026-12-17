@@ -11,6 +11,7 @@ binaries are invoked; subprocess/shutil.which are monkeypatched, matching
 this project's established convention for testing code that shells out to
 bioinformatics tools.
 """
+import gzip
 import io
 import os
 import subprocess
@@ -105,16 +106,25 @@ def main():
                 coverage_path = Path(command[command.index("--coverage_file") + 1])
                 captured_coverage["rows"] = coverage_path.read_text().strip().splitlines()
                 prefix = command[command.index("--output") + 1]
-                Path(f"{prefix}_R1.fastq.gz").write_bytes(b"r1")
-                Path(f"{prefix}_R2.fastq.gz").write_bytes(b"r2")
+                captured_coverage["command"] = command
+                for end in (1, 2):
+                    with gzip.open(f"{prefix}_R{end}.fastq.gz", "wt") as handle:
+                        handle.write("@r\n" + "A" * captured_coverage.get("bases", 4500) + "\n+\n" + "I" * captured_coverage.get("bases", 4500) + "\n")
                 return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
 
             sr.subprocess.run = fake_run_iss
             result, _ = sr.simulate_short_reads("iss", fasta, records, 60, "novaseq", 42, 4, work_dir)
             assert result is not None, "expected a (r1, r2) result"
             r1, r2 = result
-            assert r1.read_bytes() == b"r1" and r2.read_bytes() == b"r2"
+            assert r1.is_file() and r2.is_file()
             assert captured_coverage["rows"] == ["chr1\t60", "plas1\t60"], captured_coverage["rows"]
+            # InSilicoSeq 2.0.1 silently drops reads past --n_reads / when it has more workers than chunks: one worker, and more reads allowed than the depths need
+            command = captured_coverage["command"]
+            assert command[command.index("--cpus") + 1] == "1", command
+            assert int(command[command.index("--n_reads") + 1]) >= (100 + 50) * 60 / 100, command
+            # and a short yield is a failure, not a quietly shallow result (100 bp chr + 50 bp plasmid at 60x need 9000 bases; this writes 4000)
+            captured_coverage["bases"] = 2000
+            assert sr.simulate_short_reads("iss", fasta, records, 60, "novaseq", 42, 4, work_dir)[0] is None
         print("simulate_short_reads writes a uniform-depth coverage_file and finds the real _R1/_R2.fastq.gz output -> PASS")
 
         # --- simulate_short_reads: iss exits non-zero -> None, not a crash. ---
