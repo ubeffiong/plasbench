@@ -58,8 +58,11 @@ def catalogue_path() -> Path:
     override = os.environ.get("PLASBENCH_NETWORK_SERVICES", "").strip()
     if override:
         return Path(override)
-    from . import roots
-    return roots.project_root() / "config" / CATALOGUE_NAME
+    try:
+        from . import roots
+        return roots.project_root() / "config" / CATALOGUE_NAME
+    except ImportError:                    # run as a script (python3 -I plasbench/netcheck.py ...), as scripts/lib.sh and is_census_annotate.sh do
+        return Path(__file__).resolve().parent.parent / "config" / CATALOGUE_NAME
 
 
 _WARNED: list = []
