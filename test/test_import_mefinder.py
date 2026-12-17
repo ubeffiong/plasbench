@@ -51,6 +51,16 @@ with tempfile.TemporaryDirectory() as tmp:
     import is_context as ctx  # the same reader the analysis uses
     check("is_context.read_elements accepts the rows", len(ctx.read_elements(out.parent, {"s1": 100000, "s2": 100000})) == 3)
 
+    # found in the real Klebsiella run: MobileElementFinder listed two structures twice (same name, same interval)
+    twice = CSV + "7,cn_9_IS26,,predicted,composite transposon,9000,,0,1.0,1.0,0,0,s2,2000,11000,\n"
+    path.write_text(twice, encoding="utf-8")
+    rows2, dropped3, _ = im.convert(path)
+    check("a structure MobileElementFinder lists twice is kept once", [r["name"] for r in rows2].count("cn_9_IS26") == 1 and dropped3["composite transposon (listed twice)"] == 1, dropped3)
+    both = Path(tmp) / "dup"
+    both.mkdir()
+    census.write_tsv(both / "truth_mobile_elements.tsv", im.FIELDS, rows2 + [rows2[0]])
+    check("is_context.read_elements counts a repeated row once", len(ctx.read_elements(both, {"s1": 100000, "s2": 100000})) == len(rows2))
+
 if failures:
     print("%d FAILED" % len(failures))
     sys.exit(1)

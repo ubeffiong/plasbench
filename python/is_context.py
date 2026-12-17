@@ -69,6 +69,8 @@ def read_elements(sample_dir, lengths):
         status = (row.get("review_status") or "").strip()
         if not status and "not curated" in source.lower():
             status = "caller_prediction"        # written by import_mefinder.py / import_integronfinder.py / import_conjscan.py: a caller's output, not a person's
+        if any(o["sequence_id"] == sequence and o["start"] == start and o["end"] == end and o["element_type"] == kind and o["name"] == name for o in out):
+            continue                     # the same element listed twice is one element
         out.append({"sequence_id": sequence, "start": start, "end": end, "element_type": kind, "name": name,
                     "parent": (row.get("parent") or "").strip(), "review_status": status, "source": source})
     return out
