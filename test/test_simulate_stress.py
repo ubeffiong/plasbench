@@ -96,13 +96,13 @@ def main():
 
     manifest, scores = [], {}
     for g in range(6):
-        for knob, value, f1 in (("baseline", "", 0.9), ("similarity", "0.01", 0.88), ("similarity", "0.05", 0.80), ("similarity", "0.1", 0.45), ("copy_number", "4", 0.9), ("copy_number", "1", 0.85), ("copy_number", "0.25", 0.3)):
+        for knob, value, f1 in (("baseline", "", 0.9), ("similarity", "0.1", 0.88), ("similarity", "0.05", 0.60), ("similarity", "0.01", 0.45), ("copy_number", "4", 0.9), ("copy_number", "1", 0.85), ("copy_number", "0.25", 0.3)):
             sample = f"s{g}_{knob}_{value}"
             manifest.append({"sample": sample, "base": f"g{g}", "knob": knob, "requested": value})
             scores[sample] = f1
     rows = st.build({("short_read", "tool"): scores}, manifest, 0.8)
     thresholds = {r["knob"]: r for r in rows if r["row_type"] == "threshold"}
-    check("similarity: the first value below 80 percent of the baseline is 0.1", thresholds["similarity"]["threshold"] == "0.1" and thresholds["similarity"]["status"] == "threshold", thresholds["similarity"])
+    check("similarity is scanned from the most diverged copy down: 0.05 is the first below 80 percent of the baseline", thresholds["similarity"]["threshold"] == "0.05" and thresholds["similarity"]["status"] == "threshold", thresholds["similarity"])
     check("copy_number is scanned from high to low: 0.25 is the first below the level", thresholds["copy_number"]["threshold"] == "0.25", thresholds["copy_number"])
     points = [r for r in rows if r["row_type"] == "point" and r["knob"] == "similarity"]
     check("a point has an interval with 6 genomes", all(p["ci_low"] != "" for p in points) and points[0]["genomes"] == 6)
@@ -111,6 +111,17 @@ def main():
     zero = st.build({("t", "x"): {s: 0.0 for s in scores}}, manifest, 0.8)
     check("a baseline that scored exactly 0 is `baseline_zero` on points and thresholds alike, not `no_baseline`",
           {r["status"] for r in zero if r["row_type"] == "threshold"} == {"baseline_zero"} and "no_baseline" not in {r["status"] for r in zero}, {r["status"] for r in zero})
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "scores.tsv").write_text("sample\ttool\tanalysis_track\tf1\tlw_bin_f1\nb\tbinner\tshort_read\t0.1\t0.9\n", encoding="utf-8")
+        (tmp / "benchmark.leaderboard.tsv").write_text("analysis_track\ttool\ttask\tranking_metric\nshort_read\tbinner\tbinning_reconstruction\tlw_bin_f1\n", encoding="utf-8")
+        (tmp / "tool_status.tsv").write_text("sample\ttool\tstatus\nb\tbinner\tcompleted\ns\tbinner\tfailed\n", encoding="utf-8")
+        (tmp / "manifest.tsv").write_text("sample\tbase\tknob\trequested\nb\tg\tbaseline\t\ns\tg\tsimilarity\t0.01\n", encoding="utf-8")
+        st.main(["--scores", str(tmp / "scores.tsv"), "--manifest", str(tmp / "manifest.tsv"), "--out-prefix", str(tmp / "benchmark")])
+        out = list(csv.DictReader(open(tmp / "benchmark.stress_thresholds.tsv", encoding="utf-8"), delimiter="\t"))
+        check("the documented command reads each tool on its ranking metric and scores a failed run 0",
+              [(r["row_type"], r["metric"], r["baseline_mean"], r["threshold"]) for r in out] == [("point", "lw_bin_f1", "0.9000", ""), ("threshold", "lw_bin_f1", "0.9000", "0.01")], out)
 
     sheet_py = (ROOT / "python" / "headline_design.py").read_text(encoding="utf-8")
     check("the headline design refuses simulated isolates", 'sample in self.simulated' in sheet_py)

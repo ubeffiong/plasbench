@@ -23,6 +23,15 @@ even with several GB free, and the isolate failed. The limit is now raised to 1.
 The cost table kept results that the ranking excludes for possible database overlap, silently dropped reused results (which have no runtime) and then compared tools measured on different isolates.
 It now follows the same exclusion, counts both kinds of gap, and compares only tools measured on the same isolates. The per-tool "candidates per recovered plasmid" also no longer counts chimeric records that only touch a plasmid.
 
+### Fixed -- stress thresholds scanned `similarity` backwards and scored every tool on F1
+
+- `similarity` is how far the plasmid copy has diverged, so a LOWER value is harder; it was scanned upwards, which reports the hardest condition as the first failure when more than one falls below the level.
+- The documented `stress-thresholds` command read every tool on F1 and left failed runs out. It now takes each tool's ranking metric from the run's leaderboard and the failures from `tool_status.tsv`, and says which metric in a new `metric` column.
+
+### Fixed -- wording of the "Which tool, for what" section
+
+- A diagnosis cell under 5 plasmids reads underpowered, a cost cell with no ratio reads not assessed, and tools with possible database overlap are named above the strata and failure tables.
+
 ### Fixed -- insertion sequences lost when isolates were annotated side by side or a run was resumed
 
 ISEScan writes a list file into the current folder under a name that was the same for every isolate, so one isolate could delete another's and ISEScan failed there.
