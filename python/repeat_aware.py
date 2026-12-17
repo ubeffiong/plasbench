@@ -24,6 +24,14 @@ copies  (benchmark.reference_repeat_groups.tsv, benchmark.is_copy_recovery.tsv, 
   and flags (flank_state, group size, reconstructed regions). A collapse needs flank evidence: regions that ARE anchored to one copy each are taken
   out first; only the rest are counted. A failed run recovered nothing (as on the leaderboard).
 
+fragmentation  (benchmark.is_region_fragmentation.tsv, benchmark.is_region_fragmentation_summary.tsv)
+  For every IS copy on a reference plasmid and every window size (config/repeat_aware.tsv), the reference window [start - w, end + w] (wrapping on a circular
+  plasmid) is looked at: how many records and alignment blocks cover it, whether one record holds it whole, whether a record ends inside the IS or inside
+  the flank, and whether the two flanks are on one record, on records of one bin or of different bins. Windows of the same size centred where no IS lies
+  are measured the same way, so that a break near an IS is compared with a break anywhere. A break near an IS is never put down to the IS: the control
+  windows and the number of reference copies of that sequence are beside it. Classes: continuous, fragmented_same_bin, fragmented_different_bins,
+  fragmented_bin_unknown (no bin file), one_flank_missing, both_flanks_missing, unplaced, not_evaluable.
+
 Standard library only.
 """
 
@@ -56,7 +64,16 @@ COPY_FIELDS = ("study_id", "isolate_id", "reference_replicon_id", "tool_id", "an
 SUMMARY_FIELDS = ("tool_id", "analysis_track", "scope", "n_copies", "n_plasmids", "n_studies", "n_repeated_copies", "n_repeated_groups") + CLASSES + (
     "copy_recovery_rate", "ci_low", "ci_high", "collapse_rate", "missing_rate", "partial_rate", "copy_number_difference_mean", "family_recovery_rate",
     "full_length_rate", "underpowered")
-SUFFIXES = ("reference_repeat_groups", "is_copy_recovery", "is_copy_recovery_summary")
+FRAGMENT_CLASSES = ("continuous", "fragmented_same_bin", "fragmented_different_bins", "fragmented_bin_unknown", "one_flank_missing", "both_flanks_missing",
+                    "unplaced", "not_evaluable")
+FRAGMENT_FIELDS = ("study_id", "isolate_id", "reference_replicon_id", "tool_id", "analysis_track", "feature_id", "window_type", "window_bp", "window_start",
+                   "window_end", "reference_copies_in_group", "n_records", "n_blocks", "covered_fraction", "left_flank_fraction", "right_flank_fraction",
+                   "fragmentation_class", "break_in_is", "break_in_window", "nearest_break_bp", "bins", "has_gap", "evidence")
+FRAGMENT_SUMMARY_FIELDS = ("tool_id", "analysis_track", "window_bp", "window_type", "n_windows", "n_plasmids", "n_studies") + FRAGMENT_CLASSES + (
+    "continuous_rate", "ci_low", "ci_high", "records_mean", "records_median", "break_in_is_rate", "break_in_window_rate", "both_flanks_rate",
+    "continuous_difference_vs_control", "difference_ci_low", "difference_ci_high", "underpowered")
+SUFFIXES = ("reference_repeat_groups", "is_copy_recovery", "is_copy_recovery_summary", "is_region_fragmentation", "is_region_fragmentation_summary")
+COPY_TABLES = ("reference_repeat_groups", "is_copy_recovery", "is_copy_recovery_summary")
 
 
 def settings(path=ROOT / "config" / "repeat_aware.tsv"):
@@ -296,22 +313,27 @@ def read_reference(sample_dir):
     return {name: sequence for name, _, sequence in iter_fasta(str(path))}
 
 
-def assess(results_dir, data_dir, runs, studies, failed, filters, options, params, groups_out=None):
+def load_isolate(data_dir, sample, params):
+    """(truth tuple, plasmid IS loci, copy groups) of one isolate, or None when it has no annotated IS."""
+    truth = retention.isolate_truth(Path(data_dir) / sample)
+    if truth is None:
+        return None
+    reference = read_reference(Path(data_dir) / sample)
+    loci = [l for l in truth[2] if l["sequence_id"] in truth[0] and truth[0][l["sequence_id"]][0] == "PLASMID"
+            and l["end"] > l["start"] and l["end"] <= truth[0][l["sequence_id"]][1]]
+    loci.sort(key=lambda f: (f["sequence_id"], f["start"]))
+    grouped = copy_groups(loci, reference, truth[1], params["identity"], params["coverage"]) if reference else {}
+    return truth, loci, grouped
+
+
+def assess(results_dir, data_dir, runs, studies, failed, filters, options, params, groups_out=None, cache=None):
     """(copy rows) over [(sample, tool, analysis track)]; groups_out receives the reference group rows once per isolate."""
-    rows, cache, seen_groups = [], {}, set()
+    rows, seen_groups = [], set()
+    cache = {} if cache is None else cache
     full = options["full_coverage"]
     for sample, tool, track in sorted(runs):
         if sample not in cache:
-            truth = retention.isolate_truth(Path(data_dir) / sample)
-            if truth is None:
-                cache[sample] = None
-            else:
-                reference = read_reference(Path(data_dir) / sample)
-                loci = [l for l in truth[2] if l["sequence_id"] in truth[0] and truth[0][l["sequence_id"]][0] == "PLASMID"
-                        and l["end"] > l["start"] and l["end"] <= truth[0][l["sequence_id"]][1]]
-                loci.sort(key=lambda f: (f["sequence_id"], f["start"]))
-                grouped = copy_groups(loci, reference, truth[1], params["identity"], params["coverage"]) if reference else {}
-                cache[sample] = (truth, loci, grouped)
+            cache[sample] = load_isolate(data_dir, sample, params)
         if cache[sample] is None:
             continue
         (truth_table, circular, all_loci, _), loci, grouped = cache[sample]
@@ -371,6 +393,187 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options, param
     return rows
 
 
+# ---- fragmentation of the reference window around each IS copy ----
+
+MISSING_FLANK = 0.05      # a flank with less than this share covered by any record counts as not recovered
+
+
+def union_length(pieces, start, end):
+    covered, edge = 0, start
+    for a, b in sorted((max(a, start), min(b, end)) for a, b in pieces if min(b, end) > max(a, start)):
+        if b > edge:
+            covered += b - max(a, edge)
+            edge = b
+    return covered
+
+
+def distinct_chains(chains_here, length, ring):
+    """Chains once each: on a ring every chain also sits one turn before and after, so two copies of one chain are one."""
+    seen, out = set(), []
+    for c in sorted(chains_here, key=lambda c: (c[2], c[0], c[1])):
+        key = (c[2], c[0] % length if ring and length else c[0], c[1] - c[0])
+        if key not in seen:
+            seen.add(key)
+            out.append(c)
+    return out
+
+
+def window_state(prediction, membership, sequence_id, start, end, w, full):
+    """The dict of one window [start - w, end + w] of one plasmid under one tool; None when the window cannot be assessed (larger than a ring, or empty)."""
+    length = prediction.lengths.get(sequence_id, 0)
+    ring = sequence_id in prediction.circular
+    ws, we = start - w, end + w
+    if not ring:
+        ws, we = max(0, ws), min(length, we)
+    if we <= ws or (ring and we - ws > length):
+        return None
+    chains_here = [c for c in prediction.retained.get(sequence_id, []) if min(c[1], we) > max(c[0], ws)]
+    chains_here = distinct_chains(chains_here, length, ring)
+    pieces = [(c[0], c[1]) for c in chains_here]
+    left_len, right_len = max(0, start - ws), max(0, we - end)
+    covered = union_length(pieces, ws, we) / (we - ws)
+    left = union_length(pieces, ws, start) / left_len if left_len else None
+    right = union_length(pieces, end, we) / right_len if right_len else None
+    records = sorted({c[2] for c in chains_here})
+    breaks = [b for c in chains_here for b in (c[0], c[1]) if ws < b < we and (ring or 0 < b < length)]
+    distance = min((0 if start <= b <= end else min(abs(b - start), abs(b - end)) for b in breaks), default=None)
+    gap = covered < 1.0
+    if not chains_here:
+        near = prediction.checked and any(r["tname"] == sequence_id and min(max(r["tstart"], r["tend"]), we) - max(min(r["tstart"], r["tend"]), ws) > 0.5 * (end - start)
+                                          for r in prediction.placements)
+        klass = "unplaced" if near else "both_flanks_missing"
+    elif (left is not None and left < MISSING_FLANK) and (right is not None and right < MISSING_FLANK):
+        klass = "both_flanks_missing"
+    elif (left is not None and left < MISSING_FLANK) or (right is not None and right < MISSING_FLANK):
+        klass = "one_flank_missing"
+    elif any(retention.covered(c, ws, we) >= full for c in chains_here):
+        klass = "continuous"
+    elif membership is None:
+        klass = "fragmented_bin_unknown"
+    else:
+        bins = {membership.get(r, "") for r in records}
+        klass = "fragmented_same_bin" if len(bins) == 1 and "" not in bins else "fragmented_different_bins"
+    return {"start": ws, "end": we, "records": records, "blocks": len(chains_here), "covered": covered, "left": left, "right": right, "class": klass,
+            "break_in_is": any(start <= b <= end for b in breaks), "break_in_window": bool(breaks), "distance": distance, "gap": gap,
+            "bins": sorted({membership.get(r, "") for r in records}) if membership is not None else []}
+
+
+def control_windows(sample, sequence_id, length, ring, loci, w):
+    """[(start, end)]: one window per IS copy of the same size, centred where no IS window lies; fixed by the names, so every tool is measured on the same ones."""
+    import random
+    rng = random.Random("%s|%s|%d" % (sample, sequence_id, w))
+    taken = [(l["start"] - w, l["end"] + w) for l in loci]
+    out = []
+    for l in loci:
+        size = l["end"] - l["start"]
+        for _ in range(200):
+            centre = rng.randrange(length)
+            a, b = centre - size // 2, centre - size // 2 + size
+            if not ring and (a - w < 0 or b + w > length):
+                continue
+            if ring and size + 2 * w > length:
+                break
+            if all(min(b + w, y) - max(a - w, x) <= 0 and (not ring or (min(b + w + length, y) - max(a - w + length, x) <= 0 and min(b + w - length, y) - max(a - w - length, x) <= 0))
+                   for x, y in taken + [(c[0] - w, c[1] + w) for c in out]):
+                out.append((a, b))
+                break
+    return out
+
+
+def assess_fragmentation(results_dir, data_dir, runs, studies, failed, filters, options, params, windows, cache=None):
+    """Window rows (IS windows and control windows) over [(sample, tool, analysis track)]."""
+    rows = []
+    cache = {} if cache is None else cache
+    full = options["full_coverage"]
+    for sample, tool, track in sorted(runs):
+        if sample not in cache:
+            cache[sample] = load_isolate(data_dir, sample, params)
+        if cache[sample] is None:
+            continue
+        (truth_table, circular, _, _), loci, grouped = cache[sample]
+        lengths = {name: length for name, (_, length) in truth_table.items()}
+        loaded = retention.predictions(results_dir, sample, tool, lengths, circular, filters, options, sample in failed.get(tool, ()))
+        if loaded is None:
+            continue
+        prediction, membership, _ = loaded
+        study = studies.get(sample, (census.UNKNOWN_STUDY, ""))[0]
+        by_sequence = defaultdict(list)
+        for i, l in enumerate(loci):
+            by_sequence[l["sequence_id"]].append(i)
+        for sequence_id, indexes in sorted(by_sequence.items()):
+            members = [loci[i] for i in indexes]
+            for w in windows:
+                items = [("is", is_loci.feature_id(sample, sequence_id, IS, loci[i].get("label", ""), loci[i]["start"], loci[i]["end"]), loci[i]["start"],
+                          loci[i]["end"], grouped.get(i, ("", 1))[1]) for i in indexes]
+                items += [("control", "CTRL_%s_%d_%d" % (sequence_id, a, w), a, b, "")
+                          for a, b in control_windows(sample, sequence_id, lengths[sequence_id], sequence_id in circular, members, w)]
+                for kind, fid, a, b, size in items:
+                    state = window_state(prediction, membership, sequence_id, a, b, w, full)
+                    base = {"study_id": study, "isolate_id": sample, "reference_replicon_id": sequence_id, "tool_id": tool, "analysis_track": track,
+                            "feature_id": fid, "window_type": kind, "window_bp": w, "reference_copies_in_group": size}
+                    if state is None:
+                        rows.append(dict(base, window_start="", window_end="", fragmentation_class="not_evaluable",
+                                         evidence="the window is empty or larger than the circular plasmid"))
+                        continue
+                    num = retention.number
+                    rows.append(dict(base, window_start=state["start"], window_end=state["end"], n_records=len(state["records"]), n_blocks=state["blocks"],
+                                     covered_fraction=num(state["covered"]), left_flank_fraction=num(state["left"]), right_flank_fraction=num(state["right"]),
+                                     fragmentation_class=state["class"], break_in_is="yes" if state["break_in_is"] else "no",
+                                     break_in_window="yes" if state["break_in_window"] else "no",
+                                     nearest_break_bp="" if state["distance"] is None else state["distance"], bins=";".join(state["bins"]),
+                                     has_gap="yes" if state["gap"] else "no",
+                                     evidence="a record end inside the window is not by itself caused by the IS; compare the control windows" if state["break_in_window"] else ""))
+    return rows
+
+
+def summarise_fragmentation(rows, studies, minimum):
+    cells = defaultdict(list)
+    for r in rows:
+        cells[(r["tool_id"], r["analysis_track"], r["window_bp"], r["window_type"])].append(r)
+    study = lambda sample: studies.get(sample, (census.UNKNOWN_STUDY, ""))[0]
+    per_plasmid = {}
+    for key, members in cells.items():
+        shares = defaultdict(lambda: [0, 0])
+        for m in members:
+            if m["fragmentation_class"] != "not_evaluable":
+                cell = shares[(m["isolate_id"], m["reference_replicon_id"])]
+                cell[0] += m["fragmentation_class"] == "continuous"
+                cell[1] += 1
+        per_plasmid[key] = {k: v[0] / v[1] for k, v in shares.items()}
+    table = []
+    for key, members in sorted(cells.items(), key=lambda kv: (kv[0][0], kv[0][1], int(kv[0][2]), kv[0][3])):
+        tool, track, w, kind = key
+        counts = {name: sum(m["fragmentation_class"] == name for m in members) for name in FRAGMENT_CLASSES}
+        assessed = [m for m in members if m["fragmentation_class"] != "not_evaluable"]
+        shares = per_plasmid[key]
+        keys = sorted(shares)
+        values = [shares[k] for k in keys]
+        low, high = interval(values, [study(sample) for sample, _ in keys], bounds=(0.0, 1.0)) if values else (None, None)
+        counts_records = sorted(m["n_records"] for m in assessed if m.get("n_records") not in ("", None))
+        rate = lambda n, d: retention.number(n / d if d else None)
+        out = {"tool_id": tool, "analysis_track": track, "window_bp": w, "window_type": kind, "n_windows": len(members), "n_plasmids": len(keys),
+               "n_studies": len({study(s) for s, _ in keys}), "continuous_rate": retention.number(retention.mean(values)), "ci_low": retention.number(low),
+               "ci_high": retention.number(high),
+               "records_mean": retention.number(retention.mean(counts_records)),
+               "records_median": retention.number((counts_records[len(counts_records) // 2] if len(counts_records) % 2 else
+                                                   (counts_records[len(counts_records) // 2 - 1] + counts_records[len(counts_records) // 2]) / 2) if counts_records else None),
+               "break_in_is_rate": rate(sum(m.get("break_in_is") == "yes" for m in assessed), len(assessed)),
+               "break_in_window_rate": rate(sum(m.get("break_in_window") == "yes" for m in assessed), len(assessed)),
+               "both_flanks_rate": rate(sum(m["fragmentation_class"] not in ("one_flank_missing", "both_flanks_missing", "unplaced") for m in assessed), len(assessed)),
+               "underpowered": "true" if len(keys) < minimum else "false"}
+        out.update(counts)
+        if kind == "is":
+            control = per_plasmid.get((tool, track, w, "control"), {})
+            shared = [k for k in keys if k in control]
+            if shared:
+                diffs = [shares[k] - control[k] for k in shared]
+                dlow, dhigh = interval(diffs, [study(sample) for sample, _ in shared], bounds=(-1.0, 1.0))
+                out.update(continuous_difference_vs_control=retention.number(retention.mean(diffs)), difference_ci_low=retention.number(dlow),
+                           difference_ci_high=retention.number(dhigh))
+        table.append(out)
+    return table
+
+
 def summarise(rows, studies, minimum):
     """One row per tool and scope (all, repeated groups only): rates over the copies that could be assessed, with isolate-clustered intervals."""
     table = []
@@ -420,7 +623,7 @@ def summarise(rows, studies, minimum):
     return table
 
 
-def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix):
+def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix, stage="all"):
     studies = census.read_cohort([sheet]) if sheet and Path(sheet).is_file() else {}
     scored = census.read_tsv(scores) if scores and Path(scores).is_file() else []
     runs = {(r["sample"], r["tool"], r.get("analysis_track") or "short_read") for r in scored if r.get("sample") and r.get("tool")}
@@ -432,23 +635,31 @@ def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix):
              if sample in samples and (sample, tool) not in scored_pairs}
     config = settings()
     params = {"identity": float(config["group_identity"]), "coverage": float(config["group_coverage"])}
-    groups = []
-    rows = assess(results_dir, data_dir, runs, studies, failed, retention.alignment_filters(), retention.settings(), params, groups)
+    groups, cache = [], {}
+    filters, options = retention.alignment_filters(), retention.settings()
+    want = lambda name: stage in (name, "all")
+    rows = assess(results_dir, data_dir, runs, studies, failed, filters, options, params, groups, cache) if want("copies") else []
+    windows = [int(config[k]) for k in ("window_bp_1", "window_bp_2", "window_bp_3")]
+    fragments = assess_fragmentation(results_dir, data_dir, runs, studies, failed, filters, options, params, windows, cache) if want("fragmentation") else []
     paths = {name: Path("%s.%s.tsv" % (out_prefix, name)) for name in SUFFIXES}
-    if not rows:
-        for path in paths.values():
-            if path.is_file():
+    if not rows and not fragments:
+        for name, path in paths.items():
+            if path.is_file() and (want("copies") if name in COPY_TABLES else want("fragmentation")):
                 path.unlink()
         return 0
-    census.write_tsv(paths["reference_repeat_groups"], GROUP_FIELDS, groups)
-    census.write_tsv(paths["is_copy_recovery"], COPY_FIELDS, rows)
-    census.write_tsv(paths["is_copy_recovery_summary"], SUMMARY_FIELDS, summarise(rows, studies, int(config["min_plasmids"])))
-    return len(rows)
+    if rows:
+        census.write_tsv(paths["reference_repeat_groups"], GROUP_FIELDS, groups)
+        census.write_tsv(paths["is_copy_recovery"], COPY_FIELDS, rows)
+        census.write_tsv(paths["is_copy_recovery_summary"], SUMMARY_FIELDS, summarise(rows, studies, int(config["min_plasmids"])))
+    if fragments:
+        census.write_tsv(paths["is_region_fragmentation"], FRAGMENT_FIELDS, fragments)
+        census.write_tsv(paths["is_region_fragmentation_summary"], FRAGMENT_SUMMARY_FIELDS, summarise_fragmentation(fragments, studies, int(config["min_plasmids"])))
+    return len(rows) + len(fragments)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=("copies", "all"), help="copies: IS copy recovery, collapse and ambiguity (all runs every stage written so far)")
+    parser.add_argument("stage", choices=("copies", "fragmentation", "all"), help="copies: IS copy recovery, collapse and ambiguity; fragmentation: IS windows; all runs every stage written so far")
     parser.add_argument("--results-dir", required=True)
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--samples", default="", help="the run's sample sheet (the study of each isolate)")
@@ -456,8 +667,8 @@ def main(argv=None):
     parser.add_argument("--tool-status", default="", help="tool_status.tsv: a failed run recovered nothing")
     parser.add_argument("--out-prefix", required=True)
     args = parser.parse_args(argv)
-    count = run(args.results_dir, args.data_dir, args.samples, args.scores, args.tool_status, args.out_prefix)
-    print("Repeat-aware copy recovery: %d copy assessment(s)%s" % (count, "" if count else "; no table written (no annotated IS copy)"))
+    count = run(args.results_dir, args.data_dir, args.samples, args.scores, args.tool_status, args.out_prefix, args.stage)
+    print("Repeat-aware %s: %d assessment(s)%s" % (args.stage, count, "" if count else "; no table written (no annotated IS copy)"))
     return 0
 
 

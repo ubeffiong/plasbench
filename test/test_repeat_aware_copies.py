@@ -135,7 +135,7 @@ with tempfile.TemporaryDirectory() as folder:
     table(root / "scores.tsv", ["sample", "tool", "analysis_track"], [["s1", "tool", "short_read"], ["s1", "hole", "short_read"], ["s1", "unchecked", "short_read"], ["s1", "one", "short_read"]])
     table(root / "status.tsv", ["sample", "tool", "status", "reason"], [["s1", "broken", "failed", "exit 1"]])
     table(root / "sheet.tsv", ["sample_id", "cluster_key"], [["s1", "study1"]])
-    count = ra.run(str(root / "results"), str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), str(root / "status.tsv"), str(root / "out"))
+    count = ra.run(str(root / "results"), str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), str(root / "status.tsv"), str(root / "out"), "copies")
     rows = {(r["tool_id"], r["start"]): r for r in read(root / "out.is_copy_recovery.tsv")}
     check("the run assessed every copy of every tool, including the failed run", count == 10, count)
     check("the two identical copies form one reference group of two", {r["reference_copies_in_group"] for r in rows.values()} == {"2"})

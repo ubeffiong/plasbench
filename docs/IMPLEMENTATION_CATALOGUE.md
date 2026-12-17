@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 346 analysis modules, 23 registered tools and baselines (20 real tools), 304 registered
-outputs, 58 run switches, 680 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 346 analysis modules, 23 registered tools and baselines (20 real tools), 306 registered
+outputs, 58 run switches, 681 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -775,7 +775,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-304 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+306 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -836,6 +836,8 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.is_linkage.tsv` | is_retention.py | is-retention | shown | Resistance gene and insertion sequence linkage: Written only when there are IS calls or curated elements. |
 | `benchmark.is_neighbours.tsv` | is_context.py | is-context | partly | Genes beside insertion sequences: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_plasmids.tsv` | is_context.py | is-context | partly | Insertion sequences by replicon and mobility: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.is_region_fragmentation.tsv` | repeat_aware.py | repeat-aware | partly | Reference windows around insertion sequence copies: how each tool covers them, with control windows: Offered as a download. Written only when there are IS calls. |
+| `benchmark.is_region_fragmentation_summary.tsv` | repeat_aware.py | repeat-aware | partly | Window continuity by tool and window size, insertion sequence versus control windows: Offered as a download. Written only when there are IS calls. |
 | `benchmark.is_retention_pairs.tsv` | is_retention.py | is-retention | partly | Paired tests of joined insertion sequences: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_retention_sensitivity.tsv` | is_retention.py | is-retention | partly | Insertion sequence recovery at other thresholds: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_retention_summary.tsv` | is_retention.py | is-retention | shown | Insertion sequence recovery by tool and family: Written only when there are IS calls or curated elements. |

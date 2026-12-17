@@ -3774,6 +3774,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis record-disk-usage start`](#plasbench-analysis-record-disk-usage-start) | disk_usage_record.py -- how much disk a run holds, recorded at the start and end of every stage (results/disk_usage.tsv). |
 | [`plasbench analysis record-disk-usage end`](#plasbench-analysis-record-disk-usage-end) | disk_usage_record.py -- how much disk a run holds, recorded at the start and end of every stage (results/disk_usage.tsv). |
 | [`plasbench analysis repeat-aware copies`](#plasbench-analysis-repeat-aware-copies) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
+| [`plasbench analysis repeat-aware fragmentation`](#plasbench-analysis-repeat-aware-fragmentation) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | [`plasbench analysis repeat-aware all`](#plasbench-analysis-repeat-aware-all) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | [`plasbench analysis safeguard-ablation `](#plasbench-analysis-safeguard-ablation-) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
 | [`plasbench analysis safeguard-ablation independent`](#plasbench-analysis-safeguard-ablation-independent) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
@@ -6798,6 +6799,25 @@ plasbench analysis repeat-aware copies --help
 | `--out-prefix OUT_PREFIX` |  |
 
 - **Script:** `python/repeat_aware.py copies`
+
+## plasbench analysis repeat-aware fragmentation
+
+Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md).
+
+```bash
+plasbench analysis repeat-aware fragmentation --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | the run's sample sheet (the study of each isolate) |
+| `--scores SCORES` | scores.tsv: which tools ran on which isolates |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: a failed run recovered nothing |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/repeat_aware.py fragmentation`
 
 ## plasbench analysis repeat-aware all
 

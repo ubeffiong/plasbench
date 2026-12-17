@@ -88,3 +88,15 @@ HTML report (`python/build_html_report.py`, new section "Repeat complexity and r
 - Shared bin is never physical linkage.
 - Stdlib-only logistic regression is approximate for small data: results labelled exploratory when under-powered.
 - Existing census and trial in WSL are unaffected; this work does not run them.
+
+## Step 2 notes: structure and fragmentation
+
+* **Window fragmentation** is `python/repeat_aware.py fragmentation` (`benchmark.is_region_fragmentation.tsv` and `..._summary.tsv`). Windows are 1, 5 and 10 kb either side of each copy
+  (`config/repeat_aware.tsv`). Each tool's windows are set beside control windows of the same size centred where no IS lies, one control per copy, fixed by sample and plasmid name so every tool
+  is measured on the same ones. The summary carries the IS-minus-control difference in continuity with an isolate-clustered interval; a break near an IS is never put down to the IS alone.
+* **Curated structure preservation is not rewritten.** `is_context.py` already scores curated composite transposons, unit transposons, resistance islands and integrons
+  (`benchmark.mge_structural_preservation.tsv`, outcomes preserved / partially_preserved / broken / unplaceable / missing). The brief's names map onto them:
+  fully_preserved = preserved, partially_preserved = partially_preserved, structurally_disrupted = broken, missing = missing, unplaced = unplaceable,
+  not_evaluable = a blank outcome (no all-placements alignment). One record that holds the whole element carries its order and orientation as the reference has them; no separate order or
+  orientation column is written because there is nothing further a single colinear chain can show. The report names the mapping.
+* **Not claimed:** no break is attributed to an IS because it is near one; `fragmented_bin_unknown` is used when no bin file exists, so no claim about bins is made.

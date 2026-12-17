@@ -40,7 +40,7 @@ check("the windows and tiers rise", float(settings["window_bp_1"]) < float(setti
 check("the identity and coverage thresholds are fractions", 0 < float(settings["group_identity"]) <= 1 and 0 < float(settings["group_coverage"]) <= 1)
 check("the strata default to none / 1 to 4 / 5 or more", int(settings["stratum_low_max"]) == 4)
 
-NEW = ("reference_repeat_groups", "is_copy_recovery", "is_copy_recovery_summary", "is_region_fragmentation", "arg_recovery", "arg_mge_linkage", "repeat_complexity",
+NEW = ("reference_repeat_groups", "is_copy_recovery", "is_copy_recovery_summary", "is_region_fragmentation_summary", "is_region_fragmentation", "arg_recovery", "arg_mge_linkage", "repeat_complexity",
        "reference_mge_features", "repeat_resolution_ambiguity", "repeat_complexity_performance")
 clash = sorted(set(NEW) & (set(EXISTING["is_retention"]) | set(EXISTING["is_context"])))
 check("no new table reuses an existing table name", not clash, clash)

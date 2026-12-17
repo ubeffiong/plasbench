@@ -389,6 +389,8 @@ def _file_entries():
         S("benchmark.reference_repeat_groups.tsv", ag, "Groups of alike insertion sequence copies on the reference plasmids", "repeat_aware.py", "repeat-aware", "partly", "Offered as a download. Written only when there are IS calls."),
         S("benchmark.is_copy_recovery.tsv", ag, "Insertion sequence copies kept, collapsed or ambiguous, per copy", "repeat_aware.py", "repeat-aware", "partly", "Offered as a download. Written only when there are IS calls."),
         S("benchmark.is_copy_recovery_summary.tsv", ag, "Insertion sequence copy recovery by tool", "repeat_aware.py", "repeat-aware", "partly", "Offered as a download. Written only when there are IS calls."),
+        S("benchmark.is_region_fragmentation.tsv", ag, "Reference windows around insertion sequence copies: how each tool covers them, with control windows", "repeat_aware.py", "repeat-aware", "partly", "Offered as a download. Written only when there are IS calls."),
+        S("benchmark.is_region_fragmentation_summary.tsv", ag, "Window continuity by tool and window size, insertion sequence versus control windows", "repeat_aware.py", "repeat-aware", "partly", "Offered as a download. Written only when there are IS calls."),
         S("benchmark.arg_mge_pairs.tsv", ag, "Paired tests of resistance gene linkage", "is_retention.py", "is-retention", "partly", "Written only when there are IS calls or curated elements."),
         S("benchmark.mge_run.tsv", ag, "Mobile element run metadata", "is_truth.py", "is-truth", "partly", "Written only when there are IS calls or curated elements."),
         S("benchmark.stratified.tsv", ag, "Performance by stratum", "select_operational_method.py", "stratified", "shown", "Table."),
