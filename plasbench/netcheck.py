@@ -62,7 +62,7 @@ def catalogue_path() -> Path:
         from . import roots
         return roots.project_root() / "config" / CATALOGUE_NAME
     except ImportError:                    # run as a script (python3 -I plasbench/netcheck.py ...), as scripts/lib.sh and is_census_annotate.sh do
-        return Path(__file__).resolve().parent.parent / "config" / CATALOGUE_NAME
+        return Path(__file__).resolve().parents[1] / "config" / CATALOGUE_NAME      # the package folder is not importable here, so this one place knows the layout
 
 
 _WARNED: list = []
