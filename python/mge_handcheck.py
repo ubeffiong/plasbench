@@ -92,9 +92,13 @@ def judge(sequence, primary, everything, start, end):
         if repeated(best, [x for x in here if x[0] == best], every, start, end):
             return "unplaceable", best, best_share, together
         return "kept_whole", best, best_share, together
+    # A record whose bases are already placed by the prediction's own alignments cannot be credited a second time.
+    used = defaultdict(list)
+    for name, qs, qe, tn, ts, te in primary:
+        used[name].append((qs, qe))
     other = defaultdict(list)
     for name, qs, qe, tn, ts, te in everything:
-        if tn == sequence:
+        if tn == sequence and not any(min(qe, b) - max(qs, a) > 0.5 * (qe - qs) for a, b in used[name]):
             other[name].append((ts, te))
     if any(covered(iv, start, end) >= FULL for iv in other.values()):
         return "unplaceable", best, best_share, together

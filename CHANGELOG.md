@@ -24,6 +24,9 @@ history is lost, only the numbering is cleaner. See
 - IS loci: calls from different callers that name different families but cover mostly the same bases (shorter at least 90% inside, overlap at least 0.50) are one locus; nests and adjacent copies stay separate.
 - ICE and IME rows are extended to an attL/attR direct repeat when one is found (a candidate, labelled as such). No score or rank changes.
 
+### Changed -- a copy covered by under 5 % is missed, not truncated
+- `config/is_retention.tsv` has a new setting, `lost_below` (0.05): a copy whose best alignment chain covers less than 5 % of it is `missed`, no longer `truncated` (a 35 bp overlap of a 1.2 kb copy is not a recovered copy). On the 12-tool *E. coli* run 13 of 83 truncated copies became missed. The hand-check table was regenerated (30 of 30 agree on seed 12345; seeds 1 to 5 give 146 of 150); `mge-handcheck` no longer credits a record already placed by the prediction's own alignments a second time. The two composite transposons of 23 and 51 kb in the Klebsiella evidence log are dropped. See docs/MGE_HANDCHECK.md for the definitions and the open items (a second isolate, `person_agree`).
+
 ### Added -- a hand check of mobile element outcomes
 - `python/mge_handcheck.py` (`plasbench analysis mge-handcheck`): a fixed-seed sample of about 30 recovery outcomes, judged again from the raw alignments without the pipeline's code, with `agree`, `note` and a blank `person_agree` column. On the 12-tool *E. coli* run: 29 of 30 agree. See docs/MGE_HANDCHECK.md. Rules for curating a caller's rows added to docs/MOBILE_ELEMENT_CURATION.md; evidence log of the Klebsiella trial isolate's 32 caller rows in docs/curated/klebsiella-trial-v0/.
 

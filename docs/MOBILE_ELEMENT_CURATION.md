@@ -39,6 +39,10 @@ The 18 genomes of the non-registered publication-v1 set that were annotated on 1
 - **Two structures were weakened** (`PCT-IS6-103601`, in both isolates of the same plasmid): `blaTEM` overlaps the right-hand copy by 46 bp and an IS3 call overlaps its start, so the right boundary is less certain. Their evidence strength was lowered from strong to moderate. The other 12 stand.
 - Public resources were used as a guide, not as a source of these exact structures. No public record of these cargo combinations was found, so matching them to registry names is left to a person.
 
+## Size of a composite transposon
+
+A structure of more than about 20 kb is not counted as one composite transposon. Its ends may carry matching terminal repeats, but it probably holds several units, an array or a resistance island; it is dropped from the composite list (or, once a person has curated it, recorded as a `resistance_island` or split into its units) and the reason is written in the evidence log. On 17 December 2026 the two such rows of the Klebsiella trial isolate (23 and 51 kb) were dropped.
+
 ## Rules for curating a caller's rows
 
 A caller's row (`source` contains "not curated") is a candidate, never truth. A person or an assistant keeps it only when the sequence supports it, and replaces `source` with what supported it (the date and the evidence, for example "curated from the reference sequence, ISfinder and IntegronFinder, 2026-12-17"); a row whose `source` does not say "not curated" is read as curated truth (row by row, not by table). Rows that cannot be confirmed are removed, not kept as doubtful. Every decision, kept or dropped, is written down with its reason (see docs/curated/klebsiella-trial-v0/ for an example).
