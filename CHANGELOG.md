@@ -19,6 +19,9 @@ history is lost, only the numbering is cleaner. See
 - IS loci: calls from different callers that name different families but cover mostly the same bases (shorter at least 90% inside, overlap at least 0.50) are one locus; nests and adjacent copies stay separate.
 - ICE and IME rows are extended to an attL/attR direct repeat when one is found (a candidate, labelled as such). No score or rank changes.
 
+### Added -- a hand check of mobile element outcomes
+- `python/mge_handcheck.py` (`plasbench analysis mge-handcheck`): a fixed-seed sample of about 30 recovery outcomes, judged again from the raw alignments without the pipeline's code, with `agree`, `note` and a blank `person_agree` column. On the 12-tool *E. coli* run: 29 of 30 agree. See docs/MGE_HANDCHECK.md. Rules for curating a caller's rows added to docs/MOBILE_ELEMENT_CURATION.md; evidence log of the Klebsiella trial isolate's 32 caller rows in docs/curated/klebsiella-trial-v0/.
+
 ### Added -- a person's review of the 14 curated composite transposons
 - `python/is_curate.py apply-review` writes a person's review into the curated tables (`cohorts/curation/publication-v1/human_review.tsv`, written text in `docs/MOBILE_ELEMENT_REVIEW_2026-12-17.md`): 9 accepted (`reviewed`), 3 relabelled with the new element type `resistance_island` (`reviewed_changed`, moderate; scored for structure, not counted as composite transposons), 2 `reviewed_ambiguous` (confidence `uncertain`, outside headline figures). The report's structure view says which.
 - A structure that MobileElementFinder lists twice is kept once (`import-mefinder`, `is-context`); hand check of the three element callers on the Klebsiella trial isolate recorded in `docs/INSERTION_SEQUENCE_PLAN.md`.

@@ -649,6 +649,7 @@ ANALYSES = {
     "is-retention": ("is_retention.py", "What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage"),
     "is-context": ("is_context.py", "Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing"),
     "is-truth": ("is_truth.py", "The reference catalogue of insertion sequences and curated mobile elements, with confidence and resistance gene links"),
+    "mge-handcheck": ("mge_handcheck.py", "A fixed-seed sample of mobile element outcomes, judged again from the raw alignments (kept whole, broken, lost, unplaceable), with the agreement rate"),
     "is-curate": ("is_curate.py", "Evidence for curating composite transposons on reference plasmids, and a check of a curated table"),
     "stratify-recovery": ("stratify_recovery.py", "Per-plasmid recovery by replicon, MOB, size band and AMR carriage"),
     "rank-sensitivity": ("rank_sensitivity.py", "How much the ranking depends on scoring choices"),
