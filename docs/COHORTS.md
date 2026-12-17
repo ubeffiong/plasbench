@@ -583,6 +583,15 @@ A `baseline` condition (nothing changed) is always built, because every threshol
 MEASURED in the derived reference (realised divergence, repeat copies found, bp added), so a condition that did not do what it says is visible. Each isolate gets a
 `truth_source=simulated` row in `stress_samples.tsv` (`source_study=stress:<base>`: all conditions of one genome are one cluster).
 
+Run the isolates as local inputs, in a study of their own (the data directory is the `--out-dir` above). `--local-inputs` uses the staged reads and `truth.tsv`, downloads
+nothing and does not ask for the curated cohort columns. Reference annotation is not needed for thresholds and is slow, so switch it off:
+
+```bash
+plasbench analysis simulate-stress --reference ref.fna --base g1 --out-dir ~/stress --knob similarity --values 0.01,0.05
+RUN_REFERENCE_ANNOTATION=0 plasbench run --samples ~/stress/stress_samples.tsv --data-dir ~/stress --local-inputs --study stress-g1
+plasbench analysis stress-thresholds --scores <study>/results/scores.tsv --manifest ~/stress/stress_manifest.tsv --out-prefix <study>/results/benchmark
+```
+
 `python/stress_thresholds.py` (`plasbench analysis stress-thresholds`) reads the scores of those isolates and writes `benchmark.stress_thresholds.tsv`: per tool and condition the mean
 endpoint with a bootstrap interval that resamples reference GENOMES (at least 5 are needed; fewer leaves the interval blank), its ratio to the unchanged isolate, and the first value
 (scanning from the baseline toward the harder end; lower is harder for `copy_number`) at which it falls below `--level` (default 0.8) of the baseline. The statuses are `ok`,

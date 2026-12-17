@@ -43,9 +43,20 @@ assert sys.argv[1] == "generate"
 prefix = sys.argv[sys.argv.index("--output") + 1]
 coverage_file = sys.argv[sys.argv.index("--coverage_file") + 1]
 shutil.copyfile(coverage_file, os.environ["ISS_COVERAGE_CAPTURE"])
+# simulate_reads.py checks that the reads hold the depth asked for, so write that many bases: the length of each record times its depth, split over two mates.
+genomes = sys.argv[sys.argv.index("--genomes") + 1]
+lengths, name = {}, None
+for line in open(genomes):
+    if line.startswith(">"):
+        name = line[1:].split()[0]
+        lengths[name] = 0
+    else:
+        lengths[name] += len(line.strip())
+wanted = sum(lengths[line.split("\t")[0]] * float(line.split("\t")[1]) for line in open(coverage_file) if line.strip())
 for mate in ("R1", "R2"):
     with gzip.open(f"{prefix}_{mate}.fastq.gz", "wt") as out:
-        out.write("@r\nACGT\n+\nIIII\n")
+        size = max(4, int(wanted / 2) + 1)
+        out.write("@r\n" + "A" * size + "\n+\n" + "I" * size + "\n")
 EOF
 cat > "$TMP/bin/badread_fake.py" <<'EOF'
 import os, sys

@@ -155,9 +155,12 @@ truth_sample() {
     FEATURES="$SDIR/truth_features.tsv"
     if [[ "${RUN_REFERENCE_ANNOTATION:-0}" -eq 1 ]]; then
         run_event sample_start "sample=$SAMPLE" "step=reference annotation"
-        if [[ -s "$FEATURES" && "$FEATURES" -nt "$REF" ]]; then
+        NEW_CALLERS=""
+        if [[ -s "$FEATURES" && "$FEATURES" -nt "$REF" ]] \
+           && ! NEW_CALLERS="$(python3 "$HERE/../python/annotate_reference.py" --reference "$REF" --out "$FEATURES" --provenance "$SDIR/annotation_provenance.json" --newly-switched-on)"; then
             log "  reference annotation already present for $SAMPLE"
         else
+            [[ -z "$NEW_CALLERS" ]] || log "  annotating $SAMPLE again: switched on since it was annotated: $NEW_CALLERS"
             WATCH_LOG="$LOG_DIR/${SAMPLE}.annotation.log" run_with_heartbeat "$SAMPLE / reference annotation" python3 "$HERE/../python/annotate_reference.py" --reference "$REF" --out "$FEATURES"                 --provenance "$SDIR/annotation_provenance.json" --amr-database "$ANNOTATION_AMR_DB"                 --replicon-database "$ANNOTATION_REPLICON_DB" --isfinder-fasta "${ISFINDER_FASTA:-}" --threads "$THREADS"                 >> "$LOG_DIR/${SAMPLE}.annotation.log" 2>&1 ||                 warn "reference annotation failed for $SAMPLE; contextual features are unavailable"
         fi
     fi
