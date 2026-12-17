@@ -38,9 +38,12 @@ def family_colour(family, order):
 
 
 def number(value, default=None):
+    """An integer from a table cell; blank, missing or not a finite number gives `default` (never 0)."""
+    if value in ("", None):
+        return default
     try:
         return int(float(value))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
 
 

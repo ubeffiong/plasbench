@@ -18,7 +18,6 @@ whether a tool keeps the conjugation module, not the whole element. Gene positio
 """
 
 import argparse
-import csv
 import re
 import sys
 from collections import Counter, defaultdict
@@ -27,6 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import is_census as census  # noqa: E402
+from plasbench_common import read_tsv_rows  # noqa: E402
 
 FIELDS = ("sequence_id", "start", "end", "element_type", "name", "parent", "source")
 MAX_GAP_BP = 30000
@@ -45,8 +45,7 @@ def read_positions(proteins):
 
 def read_solution(path):
     """Rows of MacSyFinder's best_solution.tsv ('#' comment lines allowed)."""
-    lines = [l for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
-    rows = list(csv.DictReader(lines, delimiter="\t"))
+    rows = read_tsv_rows(str(path))
     if rows and not {"replicon", "hit_id", "model_fqn", "sys_id"} <= set(rows[0]):
         raise SystemExit("ERROR: %s has no replicon, hit_id, model_fqn and sys_id columns: not MacSyFinder's best_solution.tsv" % path)
     return rows

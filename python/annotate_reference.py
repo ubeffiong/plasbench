@@ -437,9 +437,7 @@ def _with_tool_path(executable, command):
 def chromosome_ids(truth_path):
     """Sequence ids the truth table labels CHROMOSOME (CONJScan's Chromosome models apply to those only); an empty set when there is no usable table."""
     try:
-        with open(truth_path, encoding="utf-8-sig", newline="") as handle:
-            return {r["sequence_id"] for r in csv.DictReader((l for l in handle if not l.startswith("#")), delimiter="\t")
-                    if (r.get("molecule_type") or "").upper() == "CHROMOSOME"}
+        return {r["sequence_id"] for r in read_tsv_rows(str(truth_path), missing=list) if (r.get("molecule_type") or "").upper() == "CHROMOSOME"}
     except (OSError, KeyError):
         return set()
 
@@ -634,6 +632,7 @@ PARSER_REVISION = 5          # 2: AMRFinderPlus 3.x gene names were read as "amr
 
 
 from plasbench_common import sha256 as file_sha256  # noqa: E402
+from plasbench_common import read_tsv_rows  # noqa: E402
 
 
 def caller_fingerprint(amr_database, replicon_database, isfinder_fasta):
