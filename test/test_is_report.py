@@ -65,8 +65,10 @@ def build(folder):
             "isescan": {"status": "ok", "version": "1.7", "chromosome_searched": True},
             "isfinder": {"status": "ok", "version": "blast", "database": "my_is.fna", "database_sha256": "ab" * 32},
             "amrfinder": {"status": "ok"}}}), encoding="utf-8")
-        table(data / sample / "truth_mobile_elements.tsv", ["sequence_id", "start", "end", "element_type", "name", "parent"],
-              [["p", 5000, 9800, "composite_transposon", "TnC", ""]])
+        caller = "integronfinder 2.0, predicted (a caller's prediction, not curated)"       # what import_integronfinder.py / stage 2 write
+        table(data / sample / "truth_mobile_elements.tsv", ["sequence_id", "start", "end", "element_type", "name", "parent", "source"],
+              [["p", 5000, 9800, "composite_transposon", "TnC", "", ""], ["p", 12000, 15000, "integron", "In1", "", caller],
+               ["p", 12500, 13000, "gene_cassette", "cassette1", "In1", caller]])
         jitter = random.randint(0, 200)
         whole = [("w", "p", 2000 + jitter, 28000, 60, 30000)]
         broken = [("a", "p", 2000, 5300, 60, 30000), ("c", "p", 5800, 9000, 60, 30000), ("d", "p", 9800, 20000 + jitter, 60, 30000),
@@ -89,6 +91,7 @@ def build(folder):
 def stage(results, data, sheet, out):
     prefix = results / "benchmark"
     script("is_truth.py", "--data-dir", data, "--samples", sheet, "--scores", results / "scores.tsv", "--out-prefix", prefix)
+    script("is_census.py", "--samples", sheet, "--data-dir", data, "--out-prefix", str(prefix) + ".is_census")
     for name in ("is_retention.py", "is_context.py"):
         script(name, "--results-dir", results, "--data-dir", data, "--samples", sheet, "--scores", results / "scores.tsv",
                "--tool-status", results / "tool_status.tsv", "--out-prefix", prefix)
@@ -107,6 +110,11 @@ def run(folder):
     for phrase in ("Uncertain, left out", "Adequately powered", "Recovery rates", "Boundaries:", "Where each recovered copy was put",
                    "Joined share by family", "number of IS copies", "Resistance genes within 1 kb"):
         check(f"retention section shows: {phrase}", phrase in retention)
+    check("an element caller's output is reported as a prediction, never as curated", "not curated" in catalogue and "caller's prediction" in catalogue, catalogue[:900])
+    check("integrons and cassettes from a caller reach the structural table and the report", "integron" in context and "gene cassette" in context.replace("_", " "), context[:600])
+    census = section(page, "is-census")
+    check("the census is in the report: decision, counts, groups and independent studies",
+          "Decision:" in census and "5 of 5" in census and "Independent studies" in census and "href='#is-census'" in page, census[:700])
     check("composite preservation is drawn", "composite transposon" in context and "preserved" in context, context[:600])
     with open(results / "benchmark.is_retention_summary.tsv", encoding="utf-8") as handle:
         summary = {(r["tool"], r["family"]): r for r in csv.DictReader(handle, delimiter="\t")}
@@ -123,6 +131,7 @@ def run(folder):
     check("copies are framed by outcome: joined for the keeper, a dashed frame for a missed copy",
           "stroke='#1b7837'" in maps and "stroke-dasharray='3 2'" in maps)
     check("a tool whose run failed is labelled, not drawn as an empty success", "no record of this tool aligns to this plasmid" in maps)
+    check("its copies are framed as not aligned, not as measured misses", "no aligned record on this plasmid" in maps)
     check("the circular map carries a clickable outcome for every tool", "class='mge-hit'" in maps and "data-info=" in maps and "mge-circle" in maps)
     check("the composite transposon is drawn with its flanking copies and cargo", "TnC" in maps and "1 resistance gene(s) between the copies" in maps)
     check("the burden plot states denominators and intervals", "95% interval" in retention and "n=" in retention, retention[-600:])
@@ -143,6 +152,9 @@ def run(folder):
     page = stage(results, data, folder / "sheet.tsv", folder / "without.html")
     for name in ("is-truth", "is-retention", "is-context"):
         check(f"without IS calls {name} is listed as not run, with no figures", f"data-notrun='{name}'" in page and not section(page, name))
+    census = section(page, "is-census")
+    check("without IS calls the census says incomplete with no isolate measured, never a zero count of insertion sequences",
+          "incomplete" in census and "0 of 5" in census and "Not measured" in census, census[:600])
     check("without IS calls no map is drawn", "<svg" not in section(page, "mge-maps"))
 
 

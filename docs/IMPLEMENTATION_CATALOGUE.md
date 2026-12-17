@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 343 analysis modules, 23 registered tools and baselines (20 real tools), 297 registered
-outputs, 57 run switches, 675 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 345 analysis modules, 23 registered tools and baselines (20 real tools), 301 registered
+outputs, 57 run switches, 678 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-343 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+345 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -660,6 +660,8 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `gfa_nodes_to_fasta.py` | Write the segments of an assembly graph (GFA) as a FASTA, named by segment. |
 | `hidden_reference_validation.py` | does any reference-free evidence track accuracy? (the gate before it may sit beside a tool) |
 | `hpc_env.py` | What this job or login session may actually use: CPUs, memory, scratch space, scheduler, file systems. |
+| `import_conjscan.py` | MacSyFinder + CONJScan conjugation systems as ICE and IME rows of `truth_mobile_elements.tsv` (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
+| `import_integronfinder.py` | IntegronFinder's integrons and gene cassettes as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `import_mefinder.py` | MobileElementFinder's transposon calls as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `install_diagnosis.py` | Say WHY a package install failed when the cause is a read-only environment, in the style of assembler_diagnosis.py. |
 | `intake.py` | Bring your own isolates: get the sheet right, point at your folders, check that PlasBench can see and use what you have. |
@@ -772,7 +774,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-297 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+301 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -821,6 +823,10 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.hypothesis_outcomes.tsv` | safeguard_ablation.py | files | partly | Research hypothesis outcomes: config/research_hypotheses.tsv judged on this run. Listed in the Run files panel. |
 | `benchmark.input_consistency.tsv` | run_consistency.py | leaderboard | partly | Run tables that disagree: Empty when the tables agree; otherwise a banner above the ranking and this list. |
 | `benchmark.input_fingerprint.json` | aggregate_results.py | leaderboard | partly | Input fingerprint: Which score table and tool set the leaderboard was ranked from; the report refuses a leaderboard paired with different scores. |
+| `benchmark.is_census.groups.tsv` | is_census.py | is-census | shown | Insertion sequence census: adequacy groups: Written by stage 6 unless the sheet holds isolates of the registered study. |
+| `benchmark.is_census.handcheck.tsv` | is_census.py | is-census | partly | Insertion sequence census: loci to check by hand: Written by stage 6 unless the sheet holds isolates of the registered study. |
+| `benchmark.is_census.isolates.tsv` | is_census.py | is-census | partly | Insertion sequence census: per isolate: Written by stage 6 unless the sheet holds isolates of the registered study. |
+| `benchmark.is_census.plasmids.tsv` | is_census.py | is-census | partly | Insertion sequence census: per plasmid: Written by stage 6 unless the sheet holds isolates of the registered study. |
 | `benchmark.is_content.tsv` | is_content.py | is-content | shown | Insertion sequences on the reference plasmids: Written only when an IS caller ran. |
 | `benchmark.is_context_summary.tsv` | is_context.py | is-context | shown | Mobile element context by tool: Written only when there are IS calls or curated elements. |
 | `benchmark.is_diversity.tsv` | is_content.py | is-content | shown | Insertion sequence family diversity: Written only when an IS caller ran. |

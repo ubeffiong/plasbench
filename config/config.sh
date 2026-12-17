@@ -812,6 +812,9 @@ export RUN_REFERENCE_ANNOTATION="${RUN_REFERENCE_ANNOTATION:-1}"
 export ANNOTATE_WITH_MOB_TYPER="${ANNOTATE_WITH_MOB_TYPER:-1}"   # replicon and relaxase typing (MOB-typer)
 export ANNOTATE_WITH_ABRICATE="${ANNOTATE_WITH_ABRICATE:-1}"     # AMR genes and replicons by BLAST (abricate)
 export ANNOTATE_WITH_AMRFINDER="${ANNOTATE_WITH_AMRFINDER:-1}"   # AMR genes (AMRFinderPlus; needs its database)
+export ANNOTATE_WITH_INTEGRONFINDER="${ANNOTATE_WITH_INTEGRONFINDER:-0}"  # integrons and gene cassettes (IntegronFinder, your own install; INTEGRON_FINDER=/full/path if not on PATH; opt-in)
+export ANNOTATE_WITH_MEFINDER="${ANNOTATE_WITH_MEFINDER:-0}"     # composite and unit transposons (MobileElementFinder, your own GPL-3 install; MEFINDER=/full/path; opt-in)
+export ANNOTATE_WITH_CONJSCAN="${ANNOTATE_WITH_CONJSCAN:-0}"     # ICE and IME conjugation modules on the chromosome (MacSyFinder with CONJScan models, your own GPL-3 install; MACSYFINDER=/full/path; opt-in)
 export ANNOTATE_WITH_ISESCAN="${ANNOTATE_WITH_ISESCAN:-0}"       # insertion sequences (ISEScan; the slowest caller; opt-in: set 1, or RUN_PROFILE=thorough)
 # ISESCAN_SCOPE: plasmids (default) = ISEScan searches only the replicons the truth table labels PLASMID; the chromosome is NOT searched and is recorded as "not evaluated
 # (chromosome not searched)", never as "no insertion sequences". all = every sequence of the reference (the earlier behaviour; the annotation cache never mixes the two).

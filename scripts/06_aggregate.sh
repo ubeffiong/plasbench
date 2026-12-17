@@ -213,6 +213,10 @@ job_is_retention() {
         --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" \
         --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "mobile element context tables failed; scores are unaffected"
+    # Is this cohort enough for the evaluation above (python/is_census.py)? Reads only the stage 2 annotation and the sheet. The isolates of the
+    # registered study are refused there unless the protocol declares the look; the job then reports that and writes nothing.
+    python3 "$HERE/../python/is_census.py" --samples "$SAMPLE_SHEET" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark.is_census" \
+        || warn "insertion sequence census not written (the sheet holds isolates of the registered study, or no annotation exists); scores are unaffected"
 }
 
 # Truth-label screen (python/audit_truth_labels.py): does each PLASMID/CHROMOSOME

@@ -3398,6 +3398,33 @@ def main():
         is_section += ("<section id='is-retention'><h2>What each tool keeps of the insertion sequences</h2><div class='panel'><p>Not run: no insertion "
                        "sequence retention table was available (stage 6 writes it with python/is_retention.py when the references have insertion "
                        "sequence calls).</p></div></section>")
+    census_json = Path("%s.is_census.summary.json" % args.is_results_prefix) if args.is_results_prefix else None
+    if census_json and census_json.is_file():
+        census_summary = json.loads(census_json.read_text(encoding="utf-8"))
+        census_groups = read_tsv(Path("%s.is_census.groups.tsv" % args.is_results_prefix)) if Path("%s.is_census.groups.tsv" % args.is_results_prefix).is_file() else []
+        census_isolates = read_tsv(Path("%s.is_census.isolates.tsv" % args.is_results_prefix)) if Path("%s.is_census.isolates.tsv" % args.is_results_prefix).is_file() else []
+        unmeasured = Counter(x.get("reason") or "not measured" for x in census_isolates if x.get("status") != "measured")
+        decision = census_summary.get("decision", "")
+        words = {"go": "Enough independent studies carry insertion sequences and resistance genes beside them for study-clustered estimates.",
+                 "no_go": "Too few independent studies or plasmids carry them: the mobile element results are descriptive only and must not be given confidence intervals as if they were established.",
+                 "incomplete": "Some isolates have not been measured, so the answer could still change; read the mobile element results as exploratory."}
+        census_names = (("is_census.plasmids", "Per plasmid."), ("is_census.isolates", "Per isolate."), ("is_census.groups", "Groups."),
+                        ("is_census.handcheck", "Hand check."))
+        is_nav += "<a href='#is-census'>Cohort adequacy</a>"
+        is_section += ("<section id='is-census'><h2>Is this cohort enough for the mobile element results?</h2><p class='lead'>Decision: <strong>%s</strong>. %s %d of %d "
+                       "isolate(s) measured, %d plasmid(s). A census of the reference annotation: it scores no tool and reads no prediction. Isolates not "
+                       "searched or whose caller failed are left blank, never counted as zero. %s</p>%s%s</section>"
+                       % (html.escape(decision.replace("_", " ")), html.escape(words.get(decision, "")), census_summary.get("isolates_measured", 0),
+                          census_summary.get("isolates", 0), census_summary.get("plasmids", 0), is_links(census_names),
+                          is_table(census_groups, (("group", "Group"), ("n_plasmids", "Plasmids"), ("n_isolates", "Isolates"), ("n_studies", "Independent studies"),
+                                                   ("meets_criterion", "Meets the criterion"))),
+                          ("<p class='lead'>Not measured: %s.</p>" % html.escape("; ".join("%d %s" % (n, r) for r, n in unmeasured.most_common())))
+                          if unmeasured else ""))
+    elif args.is_results_prefix:
+        is_nav += "<a href='#is-census'>Cohort adequacy</a>"
+        is_section += ("<section id='is-census'><h2>Is this cohort enough for the mobile element results?</h2><div class='panel'><p>Not run: no census was "
+                       "written. Stage 6 writes it with python/is_census.py; it is refused when the sheet holds isolates of the registered study "
+                       "(declare the look in the protocol, then run `plasbench analysis is-census ... --acknowledge-foreknowledge`).</p></div></section>")
     context_names = (("mge_structural_preservation", "Curated elements."), ("is_neighbours", "Neighbouring genes."), ("is_plasmids", "By replicon and mobility."),
                      ("is_shared", "Shared with the chromosome."), ("is_context_summary", "Summary."))
     if any(is_file(name) for name, _ in context_names):

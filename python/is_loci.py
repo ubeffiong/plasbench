@@ -7,6 +7,11 @@ one element two or more times. This module groups the calls by position:
 
   * Two calls on the same sequence are the same locus when they overlap by at least MIN_RECIPROCAL_OVERLAP of EACH call's length
     (reciprocal overlap). Nested and adjacent copies overlap little relative to the longer call, so they stay separate: they are real.
+  * Calls that name the SAME family (ISEScan's family against the family in the ISFinder header) are the same locus from a looser
+    SAME_FAMILY_OVERLAP: callers disagree on boundaries by a few hundred bases, and on 63 loci found by both callers in a real check the
+    overlap ranged from 0.55 to 1.0 where the family agreed. A generic label (`new`, `ISNCY`, unknown) never counts as agreement. Without a
+    family on both sides the strict rule stands, and an ISEScan call far longer than the ISFinder hit (an element plus its neighbours) is
+    still kept apart: its overlap is below 0.5.
   * Within ISFinder, the best hit names the locus: highest identity x subject coverage, then the alphabetically first name.
   * Across callers, ISEScan's coordinates are kept (it reports the element with its inverted repeats); the ISFinder name becomes the
     label and ISEScan's family is kept in `family`. `source` lists every caller, for example `isescan+isfinder`.
@@ -15,6 +20,8 @@ Features of other types pass through unchanged. Standard library only.
 """
 
 MIN_RECIPROCAL_OVERLAP = 0.80
+SAME_FAMILY_OVERLAP = 0.50
+GENERIC_FAMILIES = {"", "new", "isncy", "unknown"}
 IS_TYPE = "insertion_sequence"
 CALLER_ORDER = ("isescan", "isfinder")       # the first caller that reported a locus sets its coordinates
 
@@ -25,6 +32,21 @@ def reciprocal_overlap(a, b):
     if overlap <= 0:
         return 0.0
     return overlap / max(a[1] - a[0], b[1] - b[0])
+
+
+def family_key(feature):
+    """The family of a call in one vocabulary (ISEScan writes IS200_IS605, ISFinder IS200/IS605); '' when the call names none or only a generic one."""
+    family = feature.get("family") or (feature.get("label", "") if feature.get("source") == "isescan" else "")
+    family = family.replace("/", "_").strip().lower()
+    return "" if family in GENERIC_FAMILIES else family
+
+
+def same_locus(call, record, min_reciprocal=MIN_RECIPROCAL_OVERLAP):
+    overlap = reciprocal_overlap((call["start"], call["end"]), (record["start"], record["end"]))
+    if overlap >= min_reciprocal:
+        return True
+    family = family_key(call)
+    return bool(family) and family == family_key(record) and overlap >= min(SAME_FAMILY_OVERLAP, min_reciprocal)
 
 
 def _rank(feature):
@@ -79,7 +101,7 @@ def resolve(features, min_reciprocal=MIN_RECIPROCAL_OVERLAP):
     for call in sorted(calls, key=_rank):
         group = None
         for locus in loci.get(call["sequence_id"], []):
-            if reciprocal_overlap((call["start"], call["end"]), (locus["record"]["start"], locus["record"]["end"])) >= min_reciprocal:
+            if same_locus(call, locus["record"], min_reciprocal):
                 group = locus
                 break
         if group is None:

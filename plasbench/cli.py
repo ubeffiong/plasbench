@@ -642,6 +642,8 @@ ANALYSES = {
     "is-detection": ("is_detection.py", "Benchmark insertion sequence detection on simulated truth: build, holdout, run, score"),
     "is-census": ("is_census.py", "Count insertion sequences on the reference plasmids of an annotated cohort"),
     "curate-is-real": ("curate_is_real.py", "Pick real insertion sequences backed by a full-length match, terminal inverted repeats and a target site duplication, as a small truth set for detection"),
+    "import-integronfinder": ("import_integronfinder.py", "Turn IntegronFinder's integrons and gene cassettes into a truth_mobile_elements.tsv (a caller's predictions, not curated truth)"),
+    "import-conjscan": ("import_conjscan.py", "Turn MacSyFinder/CONJScan conjugation systems into ICE and IME rows of a truth_mobile_elements.tsv (module predictions, not curated truth)"),
     "import-mefinder": ("import_mefinder.py", "Turn MobileElementFinder's composite and unit transposon calls into a truth_mobile_elements.tsv (a caller's predictions, not curated truth)"),
     "mobile-context": ("mobile_context.py", "Describe the mobile element context of annotated reference plasmids: candidate composite transposons, genes beside each IS, replicon and MOB types, sharing with the chromosome"),
     "is-retention": ("is_retention.py", "What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage"),

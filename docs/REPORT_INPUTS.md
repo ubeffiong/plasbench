@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (183 files)
+## Per run (results folder top level) (187 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -212,6 +212,10 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.mge_placement.tsv` | is_retention.py | 6 aggregation | the stage 5 alignments, scores.tsv, tool_status.tsv, the sample sheet and the per-sample truth tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `is-retention` |
 | `benchmark.mge_stratification.tsv` | is_retention.py | 6 aggregation | the stage 5 alignments, scores.tsv, tool_status.tsv, the sample sheet and the per-sample truth tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `is-retention` |
 | `benchmark.mge_boundaries.tsv` | is_retention.py | 6 aggregation | the stage 5 alignments, scores.tsv, tool_status.tsv, the sample sheet and the per-sample truth tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `is-retention` |
+| `benchmark.is_census.plasmids.tsv` | is_census.py | 6 aggregation | the sample sheet and the per-sample annotation (stage 2); none of a tool's output | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `is-census` |
+| `benchmark.is_census.isolates.tsv` | is_census.py | 6 aggregation | the sample sheet and the per-sample annotation (stage 2); none of a tool's output | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `is-census` |
+| `benchmark.is_census.groups.tsv` | is_census.py | 6 aggregation | the sample sheet and the per-sample annotation (stage 2); none of a tool's output | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `is-census` |
+| `benchmark.is_census.handcheck.tsv` | is_census.py | 6 aggregation | the sample sheet and the per-sample annotation (stage 2); none of a tool's output | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `is-census` |
 | `benchmark.mge_map_blocks.tsv` | is_retention.py | 6 aggregation | the stage 5 alignments, scores.tsv, tool_status.tsv, the sample sheet and the per-sample truth tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `is-retention` |
 | `benchmark.arg_mge_pairs.tsv` | is_retention.py | 6 aggregation | the stage 5 alignments, scores.tsv, tool_status.tsv, the sample sheet and the per-sample truth tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `is-retention` |
 | `benchmark.mge_run.tsv` | is_truth.py | 6 aggregation | the per-sample truth tables, annotation provenance, scores.tsv and the sample sheet | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `is-truth` |

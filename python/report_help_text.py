@@ -396,6 +396,13 @@ HELP = {
         "There is nothing to rank: check the counts and the confidence before reading the tool results.",
         "A tool comparison is only as good as this list; uncertain entries should not be read as fact.",
         "Built from callers that can be wrong or incomplete. Transposons and other elements appear only where someone curated them."),
+    "is-census": H(
+        "Whether the cohort holds enough independent studies with insertion-sequence plasmids to support the mobile element results.",
+        "The stage 2 annotation of the reference plasmids and the cohort sheet; no tool's prediction is read.",
+        "Counts plasmids and independent studies in the groups fixed in config/is_census_criterion.tsv before any census was run.",
+        "go means every required group has enough plasmids and studies; no_go means it does not; incomplete means some isolates are unmeasured.",
+        "A cohort of many plasmids from one study is less evidence than the same number from many studies.",
+        "Describes the reference annotation only. Annotation callers can be wrong or incomplete. Changes no score or rank."),
     "is-retention": H(
         "Whether each tool keeps the insertion sequences of the reference plasmids, and the resistance genes beside them.",
         "Insertion sequence calls on the reference plasmids and each tool's sequences aligned to the references.",

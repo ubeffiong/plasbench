@@ -133,7 +133,7 @@ def linear_svg(p, families):
                 out.append("<polygon points='%s' fill='%s'><title>%s · %s confidence</title></polygon>"
                            % (arrow(x(a), x(b), top + 3, 20, e.get("strand")), family_colour(e.get("family", ""), families),
                               esc(element_label(e)), esc(e.get("confidence", ""))))
-        elif e["feature_type"] in ("composite_transposon", "unit_transposon", "integron", "ice"):
+        elif e["feature_type"] in ("composite_transposon", "unit_transposon", "integron", "gene_cassette", "ice", "ime"):
             for a, b in spans(e["start"], e["end"], length):
                 out.append("<path d='M%.1f %d v-7 H%.1f v7' fill='none' stroke='#333' stroke-width='1.4'><title>%s</title></path>"
                            % (x(a), top - 1, x(b), esc("%s %s %s-%s" % (e["feature_type"].replace("_", " "), e.get("element_name", ""), e["start"], e["end"]))))
@@ -165,6 +165,11 @@ def linear_svg(p, families):
             if not outcome:
                 continue
             for a, b in spans(e["start"], e["end"], length):
+                if not found:      # nothing of this tool aligns here: a failed or unrun tool must not look like a measured zero
+                    out.append("<rect x='%.1f' y='%d' width='%.1f' height='24' fill='none' stroke='#aaa' stroke-width='1.5' stroke-dasharray='1 3'>"
+                               "<title>%s: no aligned record on this plasmid (recovered nothing, or the run failed or was not run); the tables give the outcome (%s)</title></rect>"
+                               % (x(a) - 1, y, max(3, x(b) - x(a)) + 2, esc(tool), esc(outcome.replace("_", " "))))
+                    continue
                 out.append("<rect x='%.1f' y='%d' width='%.1f' height='24' fill='none' stroke='%s' stroke-width='2'%s><title>%s: %s%s</title></rect>"
                            % (x(a) - 1, y, max(3, x(b) - x(a)) + 2, OUTCOME_COLOUR.get(outcome, "#555"),
                               " stroke-dasharray='3 2'" if outcome == "missed" else "", esc(tool), esc(outcome.replace("_", " ")),
@@ -179,7 +184,7 @@ def legend(p, families):
     parts.append("<span><i style='background:%s'></i>resistance gene near an IS</span>" % ARG_COLOUR)
     parts.append("<span><i style='background:%s'></i>stretch of one tool record that aligns here (colour alternates between records)</span>" % RECORD_COLOURS[0])
     parts += ["<span><i class='frame' style='border-color:%s'></i>%s</span>" % (c, k.replace("_", " ")) for k, c in OUTCOMES]
-    parts.append("<span>(a frame on the linear map and a dot on the circular map show each copy's outcome)</span>")
+    parts.append("<span>(a frame on the linear map and a dot on the circular map show each copy's outcome; a dotted grey frame means nothing of that tool aligns here)</span>")
     return "<p class='mge-legend'>%s</p>" % " ".join(parts)
 
 
@@ -319,8 +324,9 @@ def burden_plot(rows):
     tools = sorted({r.get("tool", "") for r in rows})
     strata = sorted({r.get("stratum", "") for r in rows}, key=lambda v: (number(v.split("-")[0].rstrip("+")) if v[:1].isdigit() else -1, v))
     cell, left, top = 150, 130, 26
-    out = ["<svg viewBox='0 0 %d %d' class='mge-svg' role='img' aria-label='Joined share by insertion sequence burden, with 95 percent intervals'>"
-           % (left + cell * len(strata) + 20, top + 36 * len(tools) + 36)]
+    width = left + cell * len(strata) + 20
+    out = ["<svg viewBox='0 0 %d %d' style='max-width:%dpx' class='mge-svg' role='img' aria-label='Joined share by insertion sequence burden, with 95 percent intervals'>"
+           % (width, top + 36 * len(tools) + 36, width)]
     for i, name in enumerate(strata):
         out.append("<text x='%d' y='16' font-size='11' text-anchor='middle'>%s IS</text>" % (left + cell * i + cell / 2, esc(name)))
     out.append("<text x='%d' y='%d' font-size='9' fill='#555'>0</text><text x='%d' y='%d' font-size='9' fill='#555'>1</text>"

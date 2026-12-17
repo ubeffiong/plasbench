@@ -24,7 +24,7 @@
 **Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:
 `plasbench commands`, `plasbench commands run`, `plasbench commands --search "disk space"`. Without a window (servers, HPC):
 [docs/HPC.md](docs/HPC.md), [command-line recipes](docs/CLI_RECIPES.md), [window-to-command table](docs/CLI_PARITY.md), [troubleshooting](docs/TROUBLESHOOTING.md). Large cohorts:
-[filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
+[insertion sequences](docs/INSERTION_SEQUENCES.md), [filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
 
 **How it uses your computer or cluster** (what runs in parallel, memory-aware sizing, what to type on a laptop, a server or a cluster): [docs/RESOURCES_AND_PARALLEL.md](docs/RESOURCES_AND_PARALLEL.md).
 
@@ -1714,6 +1714,9 @@ plasbench install-tools multiqc            # install an optional companion (see 
 | abricate (`abricate`) | Finds antimicrobial-resistance genes and plasmid replicons on the reference by BLAST against its own bundled databases (ncbi, plasmidfinder). | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
 | AMRFinderPlus (`amrfinder`) | NCBI's curated AMR-gene finder, run once on each reference. | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
 | ISEScan (`isescan`) | Finds insertion sequences on the reference plasmids (minutes per genome). | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| IntegronFinder (`integron_finder`) | Finds integrons and their gene cassettes on the reference (minutes per genome). | annotation | optional | 2 | Install it in its own conda environment: conda create -n pb-integron -c conda-forge -c bioconda integron_finder. Then set INTEGRON_FINDER to that environment's bin/integron_finder and ANNOTATE_WITH_INTEGRONFINDER=1. |
+| MacSyFinder (CONJScan) (`macsyfinder`) | Finds conjugation modules, so ICEs and IMEs, on the chromosome (minutes per genome). | annotation | optional | 2 | Install it in its own conda environment: conda create -n pb-integron -c conda-forge -c bioconda macsyfinder prodigal hmmer; then macsydata install --user CONJScan. Set MACSYFINDER to that environment's bin/macsyfinder and ANNOTATE_WITH_CONJSCAN=1. |
+| MobileElementFinder (`mefinder`) | Finds composite and unit transposons on the reference (about a minute per genome). | annotation | optional | 2 | pip install MobileElementFinder in its own environment (it needs BLAST+). Then set MEFINDER to its bin/mefinder and ANNOTATE_WITH_MEFINDER=1. |
 | barrnap (`barrnap`) | Finds rRNA genes; they are chromosomal evidence used to check the plasmid/chromosome labels of the truth. | annotation | optional | 2 | `plasbench install-tools utilities` |
 | MOB-typer (`mob_typer`) | Replicon and relaxase typing of the reference plasmids. | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
 | Bakta (`bakta`) | Annotates the genes of predicted plasmids so their protein content can be compared. | annotation | optional | 5 | `plasbench install-tools annotation` |
