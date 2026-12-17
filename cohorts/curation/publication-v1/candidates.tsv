@@ -1,0 +1,93 @@
+sample	sequence_id	left_start	left_end	right_start	right_end	family	left_length	right_length	similarity	orientation	span	cargo_genes	other_is_inside	c1_same_full_length	c2_similar	c3_orientation_known_for_family	c4_adjacent	c5_span_ok	meets_all
+citrobacter_freundii_samn03733741	NZ_CP011611.1	14246	15066	17666	18486	IS6	820	820	0.9988	direct	4240	aac(3)-IIe		yes	yes	yes	yes	yes	yes
+citrobacter_freundii_samn03733741	NZ_CP011611.1	14246	15066	26439	27259	IS6	820	820	0.9988	inverted	13013	aac(3)-IIe;aac(6')-Ib-cr5;arr-3;blaOXA-1;catB3;qacEdelta1;sul1	IS3:16299-17952;IS6:17666-18486	yes	yes	no	no	yes	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	14246	15066	43990	44810	IS6	820	820	0.9988	inverted	30564	aac(3)-IIe;aac(6')-Ib-cr5;arr-3;blaKPC-2;blaOXA-1;blaTEM-1;catB3;qacEdelta1;sul1;tet(D)	IS3:16299-17952;IS6:17666-18486;IS6:26439-27259;IS21:34795-37063;IS1182:38302-40052	yes	yes	no	no	no	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	17666	18486	26439	27259	IS6	820	820	1.0000	inverted	9593	aac(6')-Ib-cr5;arr-3;blaOXA-1;catB3;qacEdelta1;sul1		yes	yes	no	yes	yes	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	17666	18486	43990	44810	IS6	820	820	1.0000	inverted	27144	aac(6')-Ib-cr5;arr-3;blaKPC-2;blaOXA-1;blaTEM-1;catB3;qacEdelta1;sul1;tet(D)	IS6:26439-27259;IS21:34795-37063;IS1182:38302-40052	yes	yes	no	no	no	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	17666	18486	46209	47029	IS6	820	820	1.0000	inverted	29363	aac(6')-Ib-cr5;arr-3;blaKPC-2;blaOXA-1;blaTEM-1;catA2;catB3;qacEdelta1;sul1;tet(D)	IS6:26439-27259;IS21:34795-37063;IS1182:38302-40052;IS6:43990-44810	yes	yes	no	no	no	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	26439	27259	43990	44810	IS6	820	820	1.0000	direct	18371	blaKPC-2;blaTEM-1;tet(D)	IS21:34795-37063;IS1182:38302-40052	yes	yes	yes	yes	yes	yes
+citrobacter_freundii_samn03733741	NZ_CP011611.1	26439	27259	46209	47029	IS6	820	820	1.0000	direct	20590	blaKPC-2;blaTEM-1;catA2;tet(D)	IS21:34795-37063;IS1182:38302-40052;IS6:43990-44810	yes	yes	yes	no	no	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	26439	27259	56391	57211	IS6	820	820	0.9988	inverted	30772	blaKPC-2;blaTEM-1;catA2;sul2;tet(D)	IS21:34795-37063;IS1182:38302-40052;IS6:43990-44810;IS6:46209-47029;IS91:48452-50896;IS110:52086-53403	yes	yes	no	no	no	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	43990	44810	46209	47029	IS6	820	820	1.0000	direct	3039	catA2		yes	yes	yes	yes	yes	yes
+citrobacter_freundii_samn03733741	NZ_CP011611.1	43990	44810	56391	57211	IS6	820	820	0.9988	inverted	13221	catA2;sul2	IS6:46209-47029;IS91:48452-50896;IS110:52086-53403	yes	yes	no	no	yes	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	43990	44810	65901	66721	IS6	820	820	0.9988	inverted	22731	catA2;sul2	IS6:46209-47029;IS91:48452-50896;IS110:52086-53403;IS6:56391-57211;IS30:57312-57579	yes	yes	no	no	no	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	43990	44810	69923	70743	IS6	820	820	0.9988	direct	26753	catA2;sul2	IS6:46209-47029;IS91:48452-50896;IS110:52086-53403;IS6:56391-57211;IS30:57312-57579;IS6:65901-66721	yes	yes	yes	no	no	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	46209	47029	56391	57211	IS6	820	820	0.9988	inverted	11002	sul2	IS91:48452-50896;IS110:52086-53403	yes	yes	no	yes	yes	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	46209	47029	65901	66721	IS6	820	820	0.9988	inverted	20512	sul2	IS91:48452-50896;IS110:52086-53403;IS6:56391-57211;IS30:57312-57579	yes	yes	no	no	no	no
+citrobacter_freundii_samn03733741	NZ_CP011611.1	46209	47029	69923	70743	IS6	820	820	0.9988	direct	24534	sul2	IS91:48452-50896;IS110:52086-53403;IS6:56391-57211;IS30:57312-57579;IS6:65901-66721	yes	yes	yes	no	no	no
+citrobacter_freundii_samn03733754	NZ_CP011653.1	7770	8590	12335	13155	IS6	820	820	0.9988	direct	5385	tet(A)		yes	yes	yes	yes	yes	yes
+enterobacter_asburiae_samn03733641	NZ_CP011589.1	11531	12351	38942	39762	IS6	820	820	1.0000	inverted	28231	blaKPC-3	IS21:18452-20720;IS1182:21959-23709	yes	yes	no	yes	no	no
+enterobacter_hormaechei_samn03733769	NZ_CP011580.1	43187	47730	68380	69818	IS21	4543	1438	0.1525	direct	26631	floR2;tet(G)		no	no	no	yes	yes	no
+enterobacter_hormaechei_samn03733827	NZ_CP011583.1	8360	9677	38001	39318	IS110	1317	1317	1.0000	inverted	30958	blaTEM-1	IS1:10374-11142;IS5:17083-18139;IS5:21766-22825;IS1:35459-36222	yes	yes	no	yes	no	no
+enterobacter_hormaechei_samn03733827	NZ_CP011583.1	10374	11142	35459	36222	IS1	768	763	0.9249	direct	25848	blaTEM-1	IS5:17083-18139;IS5:21766-22825	yes	no	yes	yes	yes	no
+enterobacter_hormaechei_samn03733830	NZ_CP011649.1	43187	47730	68380	69818	IS21	4543	1438	0.1525	direct	26631	floR2;tet(G)		no	no	no	yes	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	6717	7537	18432	19252	IS6	820	820	1.0000	inverted	12535	dfrA14	IS110:10997-12314;IS6:15568-16388	yes	yes	no	no	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	6717	7537	22446	23223	IS6	820	777	0.2204	direct	16506	dfrA14;mph(A)	IS110:10997-12314;IS6:15568-16388;IS6:18432-19252	yes	no	yes	no	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	6717	7537	23047	23867	IS6	820	820	0.9976	direct	17150	dfrA14;mph(A)	IS110:10997-12314;IS6:15568-16388;IS6:18432-19252	yes	yes	yes	no	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	15568	16388	18432	19252	IS6	820	820	0.9988	direct	3684	dfrA14		yes	yes	yes	yes	yes	yes
+escherichia_coli_samd00056131	NZ_AP017618.1	15568	16388	22446	23223	IS6	820	777	0.2204	inverted	7655	dfrA14;mph(A)	IS6:18432-19252	yes	no	no	no	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	15568	16388	23047	23867	IS6	820	820	0.9988	inverted	8299	dfrA14;mph(A)	IS6:18432-19252	yes	yes	no	no	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	18432	19252	22446	23223	IS6	820	777	0.2204	inverted	4791	mph(A)		yes	no	no	yes	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	18432	19252	23047	23867	IS6	820	820	0.9976	inverted	5435	mph(A)		yes	yes	no	yes	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	79244	79486	105654	107307	IS3	242	1653	0.1953	inverted	28063	aac(3)-IIe;erm(B)	IS1:81217-81985;IS6:98341-99161;IS91:100821-103605;IS6:103601-104421	no	no	no	yes	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	98341	99161	103601	104421	IS6	820	820	1.0000	direct	6080	erm(B)		yes	yes	yes	yes	yes	yes
+escherichia_coli_samd00056131	NZ_AP017618.1	98341	99161	107021	107841	IS6	820	820	1.0000	direct	9500	aac(3)-IIe;erm(B)	IS91:100821-103605;IS6:103601-104421	yes	yes	yes	no	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	98341	99161	113077	113897	IS6	820	820	1.0000	inverted	15556	aac(3)-IIe;blaCTX-M-27;blaTEM;erm(B)	IS91:100821-103605;IS6:103601-104421;IS3:105654-107307;IS6:107021-107841	yes	yes	no	no	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	103601	104421	107021	107841	IS6	820	820	1.0000	direct	4240	aac(3)-IIe		yes	yes	yes	yes	yes	yes
+escherichia_coli_samd00056131	NZ_AP017618.1	103601	104421	113077	113897	IS6	820	820	1.0000	inverted	10296	aac(3)-IIe;blaCTX-M-27;blaTEM	IS3:105654-107307;IS6:107021-107841	yes	yes	no	no	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	105654	107307	114510	115211	IS3	1653	701	0.2447	direct	9557	blaCTX-M-27;blaTEM	IS6:113077-113897	no	no	no	yes	yes	no
+escherichia_coli_samd00056131	NZ_AP017618.1	107021	107841	113077	113897	IS6	820	820	1.0000	inverted	6876	blaCTX-M-27;blaTEM		yes	yes	no	yes	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	6717	7537	18432	19252	IS6	820	820	1.0000	inverted	12535	dfrA14	IS110:10997-12314;IS6:15568-16388	yes	yes	no	no	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	6717	7537	22446	23223	IS6	820	777	0.2204	direct	16506	dfrA14;mph(A)	IS110:10997-12314;IS6:15568-16388;IS6:18432-19252	yes	no	yes	no	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	6717	7537	23047	23867	IS6	820	820	0.9976	direct	17150	dfrA14;mph(A)	IS110:10997-12314;IS6:15568-16388;IS6:18432-19252	yes	yes	yes	no	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	15568	16388	18432	19252	IS6	820	820	0.9988	direct	3684	dfrA14		yes	yes	yes	yes	yes	yes
+escherichia_coli_samd00056132	NZ_AP017621.1	15568	16388	22446	23223	IS6	820	777	0.2204	inverted	7655	dfrA14;mph(A)	IS6:18432-19252	yes	no	no	no	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	15568	16388	23047	23867	IS6	820	820	0.9988	inverted	8299	dfrA14;mph(A)	IS6:18432-19252	yes	yes	no	no	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	18432	19252	22446	23223	IS6	820	777	0.2204	inverted	4791	mph(A)		yes	no	no	yes	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	18432	19252	23047	23867	IS6	820	820	0.9976	inverted	5435	mph(A)		yes	yes	no	yes	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	79244	79486	105654	107307	IS3	242	1653	0.1953	inverted	28063	aac(3)-IIe;erm(B)	IS1:81217-81985;IS6:98341-99161;IS91:100821-103605;IS6:103601-104421	no	no	no	yes	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	98341	99161	103601	104421	IS6	820	820	1.0000	direct	6080	erm(B)		yes	yes	yes	yes	yes	yes
+escherichia_coli_samd00056132	NZ_AP017621.1	98341	99161	107021	107841	IS6	820	820	1.0000	direct	9500	aac(3)-IIe;erm(B)	IS91:100821-103605;IS6:103601-104421	yes	yes	yes	no	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	98341	99161	113077	113897	IS6	820	820	1.0000	inverted	15556	aac(3)-IIe;blaCTX-M-27;blaTEM;erm(B)	IS91:100821-103605;IS6:103601-104421;IS3:105654-107307;IS6:107021-107841	yes	yes	no	no	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	103601	104421	107021	107841	IS6	820	820	1.0000	direct	4240	aac(3)-IIe		yes	yes	yes	yes	yes	yes
+escherichia_coli_samd00056132	NZ_AP017621.1	103601	104421	113077	113897	IS6	820	820	1.0000	inverted	10296	aac(3)-IIe;blaCTX-M-27;blaTEM	IS3:105654-107307;IS6:107021-107841	yes	yes	no	no	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	105654	107307	114510	115211	IS3	1653	701	0.2447	direct	9557	blaCTX-M-27;blaTEM	IS6:113077-113897	no	no	no	yes	yes	no
+escherichia_coli_samd00056132	NZ_AP017621.1	107021	107841	113077	113897	IS6	820	820	1.0000	inverted	6876	blaCTX-M-27;blaTEM		yes	yes	no	yes	yes	no
+klebsiella_oxytoca_samn03733663	NZ_CP011596.1	62741	63798	75786	76843	IS5	1057	1057	0.9839	inverted	14102	aph(3')-Ia	IS5:64443-65494;ISNCY:68112-69907;IS5:70777-71834	yes	yes	yes	no	yes	no
+klebsiella_oxytoca_samn03733663	NZ_CP011596.1	64443	65494	75786	76843	IS5	1051	1057	0.9620	inverted	12400	aph(3')-Ia	ISNCY:68112-69907;IS5:70777-71834	yes	no	yes	no	yes	no
+klebsiella_oxytoca_samn03733663	NZ_CP011596.1	68112	69907	76732	78563	ISNCY	1795	1831	0.5400	direct	10451	aph(3')-Ia	IS5:70777-71834	yes	no	no	yes	yes	no
+klebsiella_oxytoca_samn03733663	NZ_CP011596.1	70777	71834	75786	76843	IS5	1057	1057	0.9745	direct	6066	aph(3')-Ia		yes	no	yes	yes	yes	no
+klebsiella_oxytoca_samn03733663	NZ_CP011596.1	70777	71834	97660	98717	IS5	1057	1057	0.9678	direct	27940	aph(3')-Ia	IS5:75786-76843;ISNCY:76732-78563	yes	no	yes	no	yes	no
+klebsiella_oxytoca_samn03733750	NZ_CP011614.1	14801	15972	26573	27890	IS110	1171	1317	0.6777	direct	13089	ant(2'')-Ia;aphA16;blaOXA-2;qacEdelta1;sul1	new:16032-17358;IS6:23028-23914	no	no	no	yes	yes	no
+klebsiella_oxytoca_samn03733750	NZ_CP011614.1	16032	17358	31907	33252	new	1326	1345	0.9779	direct	17220	ant(2'')-Ia;aphA16;blaOXA-2;qacEdelta1;sul1	IS6:23028-23914;IS110:26573-27890;IS6:30878-31698	yes	no	no	yes	yes	no
+klebsiella_oxytoca_samn03733750	NZ_CP011614.1	23028	23914	38765	40471	IS6	886	1706	0.6836	direct	17443	aac(6')-Ib-cr5;arr-3;blaOXA-1;catB3;qacEdelta1;sul1	IS110:26573-27890;IS6:30878-31698;new:31907-33252	no	no	yes	no	yes	no
+klebsiella_oxytoca_samn03733750	NZ_CP011614.1	30878	31698	38765	40471	IS6	820	1706	0.6492	inverted	9593	aac(6')-Ib-cr5;arr-3;blaOXA-1;catB3;qacEdelta1;sul1	new:31907-33252	no	no	no	yes	yes	no
+klebsiella_oxytoca_samn03733750	NZ_CP011617.1	64068	65125	77113	78170	IS5	1057	1057	0.9830	inverted	14102	aph(3')-Ia	IS5:65770-66821;ISNCY:69439-71234;IS5:72104-73161	yes	yes	yes	no	yes	no
+klebsiella_oxytoca_samn03733750	NZ_CP011617.1	65770	66821	77113	78170	IS5	1051	1057	0.9620	inverted	12400	aph(3')-Ia	ISNCY:69439-71234;IS5:72104-73161	yes	no	yes	no	yes	no
+klebsiella_oxytoca_samn03733750	NZ_CP011617.1	69439	71234	78059	79890	ISNCY	1795	1831	0.5400	direct	10451	aph(3')-Ia	IS5:72104-73161	yes	no	no	yes	yes	no
+klebsiella_oxytoca_samn03733750	NZ_CP011617.1	72104	73161	77113	78170	IS5	1057	1057	0.9745	direct	6066	aph(3')-Ia		yes	no	yes	yes	yes	no
+klebsiella_oxytoca_samn03733750	NZ_CP011617.1	72104	73161	98987	100044	IS5	1057	1057	0.9678	direct	27940	aph(3')-Ia	IS5:77113-78170;ISNCY:78059-79890	yes	no	yes	no	yes	no
+klebsiella_oxytoca_srr2965655_032	NZ_CP011627.1	1494	2260	13018	13585	IS1	766	567	0.4051	inverted	12091	blaTEM-1		no	no	no	yes	yes	no
+klebsiella_oxytoca_srr2965655_032	NZ_CP011634.1	52042	54566	77646	87680	new	2524	10034	0.4020	inverted	35638	aac(6')-Il;aadA1;blaOXA-2;qacEdelta1;sul1	new:56535-67000	no	no	no	no	no	no
+klebsiella_oxytoca_srr2965655_032	NZ_CP011634.1	56535	67000	77646	87680	new	10465	10034	0.1594	direct	31145	aac(6')-Il;aadA1;blaOXA-2;qacEdelta1;sul1		yes	no	no	yes	no	no
+klebsiella_oxytoca_srr2965655_032	NZ_CP011634.1	148360	150884	173964	183998	new	2524	10034	0.4020	inverted	35638	aac(6')-Il;aadA1;blaOXA-2;qacEdelta1;sul1	new:152853-163318	no	no	no	no	no	no
+klebsiella_oxytoca_srr2965655_032	NZ_CP011634.1	152853	163318	173964	183998	new	10465	10034	0.1594	direct	31145	aac(6')-Il;aadA1;blaOXA-2;qacEdelta1;sul1		yes	no	no	yes	no	no
+klebsiella_oxytoca_srr2965655_032	NZ_CP011635.1	197532	197827	218451	219508	IS5	295	1057	0.3831	direct	21976	blaKPC-2;blaTEM-1	IS21:205457-207725;IS1182:208964-210714	no	no	yes	yes	yes	no
+klebsiella_pneumoniae_samn03024583	NZ_CP011644.1	34363	35183	37329	38638	IS6	820	1309	0.4209	direct	4275	aac(3)-IVa;aph(4)-Ia		no	no	yes	yes	yes	no
+klebsiella_pneumoniae_samn03024590	NZ_CP011622.1	91957	93274	108783	110100	IS110	1317	1317	1.0000	direct	18143	ant(2'')-Ia;qacE;qacEdelta1;qnrA1;sul1	IS91:100083-101975;IS6:105084-106239	yes	yes	no	yes	yes	no
+phytobacter_ursingii_samn03733692	NZ_CP011599.1	34356	35527	44331	45648	IS110	1171	1317	0.6777	direct	11292	ant(2'')-Ia;blaOXA-2;qacEdelta1;sul1	IS6:40632-41787	no	no	no	yes	yes	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	163956	164776	166175	166995	IS6	820	820	1.0000	direct	3039	catA2		yes	yes	yes	yes	yes	yes
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	163956	164776	176852	177672	IS6	820	820	1.0000	direct	13716	aac(3)-IIg;aac(6')-IIc;arr;catA2;ere(A);qacEdelta1;sul1	IS6:166175-166995;IS1380:169993-172424	yes	yes	yes	no	yes	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	163956	164776	187099	187919	IS6	820	820	1.0000	inverted	23963	aac(3)-IIg;aac(6')-IIc;arr;catA2;ere(A);qacEdelta1;sul1;sul2	IS6:166175-166995;IS1380:169993-172424;IS6:176852-177672;IS110:180725-182042	yes	yes	no	no	no	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	166175	166995	176852	177672	IS6	820	820	1.0000	direct	11497	aac(3)-IIg;aac(6')-IIc;arr;ere(A);qacEdelta1;sul1	IS1380:169993-172424	yes	yes	yes	yes	yes	yes
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	166175	166995	187099	187919	IS6	820	820	1.0000	inverted	21744	aac(3)-IIg;aac(6')-IIc;arr;ere(A);qacEdelta1;sul1;sul2	IS1380:169993-172424;IS6:176852-177672;IS110:180725-182042	yes	yes	no	no	no	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	176852	177672	187099	187919	IS6	820	820	1.0000	inverted	11067	sul2	IS110:180725-182042	yes	yes	no	yes	yes	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	180725	182042	201525	202842	IS110	1317	1317	0.9355	inverted	22117	sul2	IS6:187099-187919	yes	no	no	yes	yes	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	215929	216986	246969	248026	IS5	1057	1057	0.9678	inverted	32097	aadA2;aph(3'')-Ib;aph(6)-Id;blaTEM-1;catA2;dfrA19;qacEdelta1;sul1	IS6:227495-228315;IS6:229714-230534;IS91:235336-237643;IS6:243742-244562	yes	no	yes	yes	no	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	227495	228315	229714	230534	IS6	820	820	1.0000	direct	3039	catA2		yes	yes	yes	yes	yes	yes
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	227495	228315	243742	244562	IS6	820	820	1.0000	direct	17067	aadA2;aph(3'')-Ib;aph(6)-Id;catA2;dfrA19;qacEdelta1;sul1	IS6:229714-230534;IS91:235336-237643	yes	yes	yes	no	yes	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	229714	230534	243742	244562	IS6	820	820	1.0000	direct	14848	aadA2;aph(3'')-Ib;aph(6)-Id;dfrA19;qacEdelta1;sul1	IS91:235336-237643	yes	yes	yes	yes	yes	yes
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	246969	248026	273852	274909	IS5	1057	1057	0.9678	direct	27940	aph(3')-Ia	ISNCY:267123-268954;IS5:268843-269900	yes	no	yes	no	yes	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	267123	268954	275541	277389	ISNCY	1831	1848	0.5094	direct	10266	aph(3')-Ia	IS5:273852-274909	yes	no	no	yes	yes	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	268843	269900	273852	274909	IS5	1057	1057	0.9745	direct	6066	aph(3')-Ia		yes	no	yes	yes	yes	no
+phytobacter_ursingii_samn03733692	NZ_CP011601.1	268843	269900	279852	281201	IS5	1057	1349	0.2577	inverted	12358	aph(3')-Ia	IS5:273852-274909;ISNCY:275541-277389	no	no	yes	no	yes	no

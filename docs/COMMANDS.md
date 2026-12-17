@@ -1641,7 +1641,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, curate-is-real, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-db, is-detection, is-retention, is-screen, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, curate-is-real, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-db, is-detection, is-retention, is-screen, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3655,10 +3655,12 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis import-mefinder`](#plasbench-analysis-import-mefinder) | Turn MobileElementFinder's composite and unit transposon calls into a truth_mobile_elements.tsv (a caller's predictions, not curated truth) |
 | [`plasbench analysis is-census`](#plasbench-analysis-is-census) | Count insertion sequences on the reference plasmids of an annotated cohort |
 | [`plasbench analysis is-context`](#plasbench-analysis-is-context) | Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing |
+| [`plasbench analysis is-curate`](#plasbench-analysis-is-curate) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table |
 | [`plasbench analysis is-db`](#plasbench-analysis-is-db) | Record the version and checksums of your own insertion sequence FASTA (ISFinder or other) |
 | [`plasbench analysis is-detection`](#plasbench-analysis-is-detection) | Benchmark insertion sequence detection on simulated truth: build, holdout, run, score |
 | [`plasbench analysis is-retention`](#plasbench-analysis-is-retention) | What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage |
 | [`plasbench analysis is-screen`](#plasbench-analysis-is-screen) | Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing) |
+| [`plasbench analysis is-truth`](#plasbench-analysis-is-truth) | The reference catalogue of insertion sequences and curated mobile elements, with confidence and resistance gene links |
 | [`plasbench analysis label-schemes`](#plasbench-analysis-label-schemes) | Truth labels under the three labelling schemes (NCBI primary) |
 | [`plasbench analysis leave-taxon-out`](#plasbench-analysis-leave-taxon-out) | Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once |
 | [`plasbench analysis make-sbom`](#plasbench-analysis-make-sbom) | Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only) |
@@ -3729,6 +3731,12 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis evidence-status any`](#plasbench-analysis-evidence-status-any) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis flag-database-overlap per_tool`](#plasbench-analysis-flag-database-overlap-per_tool) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
 | [`plasbench analysis flag-database-overlap fixed_date`](#plasbench-analysis-flag-database-overlap-fixed_date) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
+| [`plasbench analysis is-curate candidates`](#plasbench-analysis-is-curate-candidates) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
+| [`plasbench analysis is-curate decide`](#plasbench-analysis-is-curate-decide) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
+| [`plasbench analysis is-curate build`](#plasbench-analysis-is-curate-build) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
+| [`plasbench analysis is-curate check`](#plasbench-analysis-is-curate-check) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
+| [`plasbench analysis is-curate review`](#plasbench-analysis-is-curate-review) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
+| [`plasbench analysis is-curate apply-review`](#plasbench-analysis-is-curate-apply-review) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
 | [`plasbench analysis is-detection build`](#plasbench-analysis-is-detection-build) | The build step of analysis is-detection. |
 | [`plasbench analysis is-detection holdout`](#plasbench-analysis-is-detection-holdout) | The holdout step of analysis is-detection. |
 | [`plasbench analysis is-detection run`](#plasbench-analysis-is-detection-run) | The run step of analysis is-detection. |
@@ -4442,6 +4450,8 @@ plasbench analysis is-census --help
 | `--data-dir DATA_DIR` | the data folder stage 2 annotated |
 | `--out-prefix OUT_PREFIX` |  |
 | `--acknowledge-foreknowledge` | include isolates of the registered study; you must declare it in the protocol |
+| `--cohort-sheet COHORT_SHEET` | with --cohort-card: the cohort the card describes; the census may cover part of it, never more |
+| `--cohort-card COHORT_CARD` | also write the record the 'About this cohort' card shows, normally cohorts/<name>.is_census.json |
 
 - **Script:** `python/is_census.py`
 
@@ -4463,6 +4473,30 @@ plasbench analysis is-context --help
 | `--out-prefix OUT_PREFIX` |  |
 
 - **Script:** `python/is_context.py`
+
+## plasbench analysis is-curate
+
+Evidence for curating composite transposons on reference plasmids, and a check of a curated table
+
+```bash
+plasbench analysis is-curate --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | a cohort sheet (sample_id column) |
+| `--candidates CANDIDATES` | decide, build: the table `candidates` wrote |
+| `--decisions DECISIONS` | decide: the table to write; build: the table to read |
+| `--notes NOTES` | decide: a TSV (sample, sequence_id, left_start, right_end, reason) of unresolved cases |
+| `--curator CURATOR` |  |
+| `--curated-on CURATED_ON` |  |
+| `--out-dir OUT_DIR` | build: the folder for the per-isolate tables |
+| `--out OUT` | candidates: the table to write (default: print a count) |
+| `--reviews REVIEWS` | apply-review: a TSV (sample, sequence_id, start, end, review, reviewer, reviewed_on, note); review is accept, change or ambiguous |
+| `--curated-dir CURATED_DIR` | check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table) |
+
+- **Script:** `python/is_curate.py`
 
 ## plasbench analysis is-db
 
@@ -4524,6 +4558,23 @@ plasbench analysis is-screen --help
 | `--threads THREADS` |  |
 
 - **Script:** `python/is_screen.py`
+
+## plasbench analysis is-truth
+
+The reference catalogue of insertion sequences and curated mobile elements, with confidence and resistance gene links
+
+```bash
+plasbench analysis is-truth --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | the run's sample sheet (the study of each isolate) |
+| `--scores SCORES` | scores.tsv: only the isolates of this run are described |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/is_truth.py`
 
 ## plasbench analysis label-schemes
 
@@ -5911,6 +5962,150 @@ plasbench analysis flag-database-overlap fixed_date --help
 | `--date-basis {earliest_public,assembly,read}` | which date counts as public: assembly, read, or earliest_public (default) |
 
 - **Script:** `python/flag_database_overlap.py fixed_date`
+
+## plasbench analysis is-curate candidates
+
+Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md).
+
+```bash
+plasbench analysis is-curate candidates --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | a cohort sheet (sample_id column) |
+| `--candidates CANDIDATES` | decide, build: the table `candidates` wrote |
+| `--decisions DECISIONS` | decide: the table to write; build: the table to read |
+| `--notes NOTES` | decide: a TSV (sample, sequence_id, left_start, right_end, reason) of unresolved cases |
+| `--curator CURATOR` |  |
+| `--curated-on CURATED_ON` |  |
+| `--out-dir OUT_DIR` | build: the folder for the per-isolate tables |
+| `--out OUT` | candidates: the table to write (default: print a count) |
+| `--reviews REVIEWS` | apply-review: a TSV (sample, sequence_id, start, end, review, reviewer, reviewed_on, note); review is accept, change or ambiguous |
+| `--curated-dir CURATED_DIR` | check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table) |
+
+- **Script:** `python/is_curate.py candidates`
+
+## plasbench analysis is-curate decide
+
+Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md).
+
+```bash
+plasbench analysis is-curate decide --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | a cohort sheet (sample_id column) |
+| `--candidates CANDIDATES` | decide, build: the table `candidates` wrote |
+| `--decisions DECISIONS` | decide: the table to write; build: the table to read |
+| `--notes NOTES` | decide: a TSV (sample, sequence_id, left_start, right_end, reason) of unresolved cases |
+| `--curator CURATOR` |  |
+| `--curated-on CURATED_ON` |  |
+| `--out-dir OUT_DIR` | build: the folder for the per-isolate tables |
+| `--out OUT` | candidates: the table to write (default: print a count) |
+| `--reviews REVIEWS` | apply-review: a TSV (sample, sequence_id, start, end, review, reviewer, reviewed_on, note); review is accept, change or ambiguous |
+| `--curated-dir CURATED_DIR` | check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table) |
+
+- **Script:** `python/is_curate.py decide`
+
+## plasbench analysis is-curate build
+
+Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md).
+
+```bash
+plasbench analysis is-curate build --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | a cohort sheet (sample_id column) |
+| `--candidates CANDIDATES` | decide, build: the table `candidates` wrote |
+| `--decisions DECISIONS` | decide: the table to write; build: the table to read |
+| `--notes NOTES` | decide: a TSV (sample, sequence_id, left_start, right_end, reason) of unresolved cases |
+| `--curator CURATOR` |  |
+| `--curated-on CURATED_ON` |  |
+| `--out-dir OUT_DIR` | build: the folder for the per-isolate tables |
+| `--out OUT` | candidates: the table to write (default: print a count) |
+| `--reviews REVIEWS` | apply-review: a TSV (sample, sequence_id, start, end, review, reviewer, reviewed_on, note); review is accept, change or ambiguous |
+| `--curated-dir CURATED_DIR` | check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table) |
+
+- **Script:** `python/is_curate.py build`
+
+## plasbench analysis is-curate check
+
+Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md).
+
+```bash
+plasbench analysis is-curate check --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | a cohort sheet (sample_id column) |
+| `--candidates CANDIDATES` | decide, build: the table `candidates` wrote |
+| `--decisions DECISIONS` | decide: the table to write; build: the table to read |
+| `--notes NOTES` | decide: a TSV (sample, sequence_id, left_start, right_end, reason) of unresolved cases |
+| `--curator CURATOR` |  |
+| `--curated-on CURATED_ON` |  |
+| `--out-dir OUT_DIR` | build: the folder for the per-isolate tables |
+| `--out OUT` | candidates: the table to write (default: print a count) |
+| `--reviews REVIEWS` | apply-review: a TSV (sample, sequence_id, start, end, review, reviewer, reviewed_on, note); review is accept, change or ambiguous |
+| `--curated-dir CURATED_DIR` | check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table) |
+
+- **Script:** `python/is_curate.py check`
+
+## plasbench analysis is-curate review
+
+Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md).
+
+```bash
+plasbench analysis is-curate review --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | a cohort sheet (sample_id column) |
+| `--candidates CANDIDATES` | decide, build: the table `candidates` wrote |
+| `--decisions DECISIONS` | decide: the table to write; build: the table to read |
+| `--notes NOTES` | decide: a TSV (sample, sequence_id, left_start, right_end, reason) of unresolved cases |
+| `--curator CURATOR` |  |
+| `--curated-on CURATED_ON` |  |
+| `--out-dir OUT_DIR` | build: the folder for the per-isolate tables |
+| `--out OUT` | candidates: the table to write (default: print a count) |
+| `--reviews REVIEWS` | apply-review: a TSV (sample, sequence_id, start, end, review, reviewer, reviewed_on, note); review is accept, change or ambiguous |
+| `--curated-dir CURATED_DIR` | check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table) |
+
+- **Script:** `python/is_curate.py review`
+
+## plasbench analysis is-curate apply-review
+
+Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md).
+
+```bash
+plasbench analysis is-curate apply-review --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | a cohort sheet (sample_id column) |
+| `--candidates CANDIDATES` | decide, build: the table `candidates` wrote |
+| `--decisions DECISIONS` | decide: the table to write; build: the table to read |
+| `--notes NOTES` | decide: a TSV (sample, sequence_id, left_start, right_end, reason) of unresolved cases |
+| `--curator CURATOR` |  |
+| `--curated-on CURATED_ON` |  |
+| `--out-dir OUT_DIR` | build: the folder for the per-isolate tables |
+| `--out OUT` | candidates: the table to write (default: print a count) |
+| `--reviews REVIEWS` | apply-review: a TSV (sample, sequence_id, start, end, review, reviewer, reviewed_on, note); review is accept, change or ambiguous |
+| `--curated-dir CURATED_DIR` | check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table) |
+
+- **Script:** `python/is_curate.py apply-review`
 
 ## plasbench analysis is-detection build
 

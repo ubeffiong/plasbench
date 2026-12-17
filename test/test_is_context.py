@@ -62,11 +62,11 @@ with tempfile.TemporaryDirectory() as folder:
     table(root / "sheet.tsv", ["sample_id", "cluster_key", "organism"], [["s1", "study1", "Escherichia coli"]])
     args = (str(root / "results"), str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), "", str(root / "out"))
     ic.run(*args)
-    elements = {r["name"]: r for r in read(root / "out.is_elements.tsv")}
+    elements = {r["name"]: r for r in read(root / "out.mge_structural_preservation.tsv")}
     check("a composite transposon cut by the record end is broken", elements["Tn1"]["outcome"] == "broken", elements["Tn1"])
     check("an integron inside one record is kept, with its cassette order", (elements["In1"]["outcome"], elements["In1"]["cassettes"],
-          elements["In1"]["cassette_order_kept"]) == ("kept_whole", "2", "yes"), elements["In1"])
-    check("an element nothing covers is lost", elements["Tn2"]["outcome"] == "lost", elements["Tn2"])
+          elements["In1"]["cassette_order_kept"]) == ("preserved", "2", "yes"), elements["In1"])
+    check("an element nothing covers is missing", elements["Tn2"]["outcome"] == "missing", elements["Tn2"])
     neighbours = {r["side"]: r for r in read(root / "out.is_neighbours.tsv")}
     check("the genes beside the IS are the nearest on each side", (neighbours["left"]["gene"], neighbours["right"]["gene"]) == ("blaKPC", "sul1"),
           neighbours)
@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as folder:
     check("an IS on plasmid and chromosome is reported as shared, identical on either strand",
           [(r["element"], r["plasmid_copies"], r["chromosome_copies"], r["similarity_max"]) for r in shared] == [("IS26", "1", "1", "1.0000")], shared)
     summary = {(r["measure"], r["group"]): r for r in read(root / "out.is_context_summary.tsv")}
-    check("the summary counts by element type and marks small numbers", summary[("element", "integron")]["kept"] == "1"
+    check("the summary counts by element type and marks small numbers", summary[("element", "integron")]["preserved"] == "1"
           and summary[("element", "integron")]["underpowered"] == "true", summary)
 
     table(data / "truth_mobile_elements.tsv", ["sequence_id", "start", "end", "element_type", "name"], [["p1", 1, 99999, "integron", "x"]])

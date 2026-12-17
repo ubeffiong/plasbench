@@ -56,6 +56,43 @@ def _rank(feature):
     return (order, -float(feature.get("score") or 0.0), feature.get("label", ""), feature["start"], feature["end"])
 
 
+def feature_id(isolate, plasmid, kind, name, start, end):
+    """The stable identifier of one reference locus: the same isolate, sequence, type, name and coordinates give the same id in every run."""
+    import hashlib
+    text = "|".join(map(str, (isolate, plasmid, kind, name, start, end)))
+    return "MGE_" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def family(locus):
+    return locus.get("family") or (locus.get("label", "") if locus.get("source") == "isescan" else "")
+
+
+def join_at_origin(loci, lengths, circular):
+    """One element that a caller reported as two pieces at both ends of a circular sequence, as one locus with a NEGATIVE start
+    (start + sequence length is where it begins). Its completeness is split_at_origin."""
+    out = list(loci)
+    for sequence_id in sorted(circular):
+        length = lengths.get(sequence_id, 0)
+        mine = [f for f in out if f["sequence_id"] == sequence_id]
+        first = next((f for f in mine if f["start"] <= 0), None)
+        last = next((f for f in mine if f is not first and length and f["end"] >= length), None)
+        if first is None or last is None:
+            continue
+        same_name = first.get("label") and first.get("label") == last.get("label")
+        if not same_name and not (family(first) and family(first) == family(last)):
+            continue
+        joined = dict(first, start=last["start"] - length, end=first["end"], completeness="split_at_origin")
+        out = [joined if f is first else f for f in out if f is not last]
+    return out
+
+
+def confidence(callers, completeness, start, end, length, circular):
+    """high (curated, or both callers), moderate (one caller) or uncertain (partial, or at the end of a sequence that is not circular)."""
+    if completeness == "partial" or (not circular and (start <= 0 or end >= length)):
+        return "uncertain"
+    return "high" if callers == "curated" or "+" in callers else "moderate"
+
+
 def resolve(features, min_reciprocal=MIN_RECIPROCAL_OVERLAP):
     """(features with IS calls grouped into loci, summary dict). Input dicts are not modified."""
     others = [f for f in features if f.get("feature_type") != IS_TYPE]

@@ -130,6 +130,10 @@ def census_isolate(sample, study, organism, data_dir):
     chromosome_searched = "isfinder" in ran or (callers.get("isescan") or {}).get("chromosome_searched") is not False
     rows = read_feature_rows(str(sample_dir / "truth_features.tsv"))
     loci = is_loci.resolve([r for r in rows if r.get("feature_type") == IS])[0]     # tables written before grouping are grouped here
+    lengths = {r["sequence_id"]: int(r["length"]) for r in truth if str(r.get("length", "")).isdigit()}
+    circular_path = sample_dir / "truth_circular.tsv"
+    circular = {r["sequence_id"] for r in read_tsv(circular_path)} if circular_path.is_file() else set()
+    loci = is_loci.join_at_origin(loci, lengths, circular)      # one element split at the origin is one copy
     amr_measured = any((callers.get(name) or {}).get("status") == "ok" for name in AMR_CALLERS)
     on_chromosome = {f["label"] for f in loci if f["sequence_id"] in chromosomes}
     out = []
@@ -242,6 +246,27 @@ def run(samples, data_dir, out_prefix, criterion, acknowledged=False, registered
     return summary
 
 
+def sheet_digest(path):
+    """sha256 of a sheet with line endings normalised, so a checkout on another system does not look like a changed sheet."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def cohort_card(out_prefix, cohort_sheet, summary):
+    """The record behind the insertion sequence line of a cohort's "About this cohort" card (plasbench/cohort_about.py): counts from this
+    census restricted to the sheet it describes. The census must cover only isolates of that sheet; isolates it left out are counted."""
+    ids = {(r.get("sample_id") or "").strip() for r in read_tsv(cohort_sheet)} - {""}
+    isolates = read_tsv("%s.isolates.tsv" % out_prefix)
+    extra = sorted({r["sample"] for r in isolates} - ids)
+    if extra:
+        raise SystemExit("ERROR: the census holds %d isolate(s) that are not in %s (for example %s); its counts would not describe that cohort" % (len(extra), cohort_sheet, extra[0]))
+    groups = {g["group"]: g for g in read_tsv("%s.groups.tsv" % out_prefix)}
+    return {"cohort": Path(cohort_sheet).stem, "sheet_sha256": sheet_digest(cohort_sheet), "decision": summary["decision"],
+            "cohort_isolates": len(ids), "censused_isolates": len(isolates), "measured_isolates": summary["isolates_measured"], "plasmids": summary["plasmids"],
+            "callers": sorted({c for r in isolates for c in (r.get("callers") or "").replace(";", ",").split(",") if c}),
+            "groups": {name: {"plasmids": int(g["n_plasmids"]), "studies": int(g["n_studies"])} for name, g in groups.items()
+                       if name in ("is_bearing", "is_5_plus", "arg_carrying", "arg_near_is")}}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--samples", action="append", required=True, help="cohort sheet with sample_id and cluster_key or bioproject; repeatable")
@@ -249,10 +274,19 @@ def main(argv=None):
     parser.add_argument("--out-prefix", required=True)
     parser.add_argument("--acknowledge-foreknowledge", action="store_true",
                         help="include isolates of the registered study; you must declare it in the protocol")
+    parser.add_argument("--cohort-sheet", help="with --cohort-card: the cohort the card describes; the census may cover part of it, never more")
+    parser.add_argument("--cohort-card", help="also write the record the 'About this cohort' card shows, normally cohorts/<name>.is_census.json")
     args = parser.parse_args(argv)
+    if bool(args.cohort_card) != bool(args.cohort_sheet):
+        parser.error("--cohort-card and --cohort-sheet go together")
     summary = run(args.samples, args.data_dir, args.out_prefix, read_criterion(), args.acknowledge_foreknowledge)
     print("Insertion sequence census: %d of %d isolate(s) measured, %d plasmid(s). Decision: %s"
           % (summary["isolates_measured"], summary["isolates"], summary["plasmids"], summary["decision"]))
+    if args.cohort_card:
+        card = cohort_card(args.out_prefix, args.cohort_sheet, summary)
+        with open(args.cohort_card, "w", encoding="utf-8", newline="\n") as handle:      # Path.write_text(newline=) needs Python 3.10
+            handle.write(json.dumps(card, indent=2, sort_keys=True) + "\n")
+        print("Cohort card record: %s" % args.cohort_card)
     return 0
 
 

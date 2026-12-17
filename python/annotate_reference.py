@@ -22,8 +22,8 @@ Supported callers (all optional):
                 (chromosomal evidence for label_truth_evidence.py)
 
 Output is the `feature_truth` TSV the visualization already consumes:
-sequence_id, start, end, feature_type, label, source, version, family, n_calls
-The last two are filled only for insertion sequences, which are grouped into one row per locus (is_loci.py): `family` is
+sequence_id, start, end, feature_type, label, source, version, family, n_calls, strand, completeness
+The last four are filled only for insertion sequences, which are grouped into one row per locus (is_loci.py): `family` is
 ISEScan's family, `n_calls` how many caller hits the row merges, and `source` lists every caller (isescan+isfinder).
 Coordinates are 0-based half-open on the reference, matching the scorer.
 
@@ -50,7 +50,9 @@ import is_loci  # noqa: E402  (one record per insertion sequence locus, whicheve
 
 FIELDS = ("sequence_id", "start", "end", "feature_type", "label", "source", "version")
 # Written columns: FIELDS, then two that only insertion sequences fill (is_loci.py): ISEScan's family, and how many calls the locus merges.
-OUT_FIELDS = FIELDS + ("family", "n_calls")
+OUT_FIELDS = FIELDS + ("family", "n_calls", "strand", "completeness")
+# ISFinder BLAST: a hit covering at least this share of the curated element is complete, a shorter one partial.
+ISFINDER_COMPLETE_COVERAGE = 0.99
 CALLERS = ("mob_typer", "abricate", "amrfinder", "isescan", "isfinder", "barrnap")
 # ISFinder BLAST thresholds: a hit counts as an IS copy when it aligns at least this identity over at least this share of
 # the curated IS sequence (a partial hit is a fragment, not an element).
@@ -213,9 +215,16 @@ def parse_tabular(text, mapping, feature_type, source, version, sequence_filter=
             continue
         label = (row.get(mapping["label"]) or "").strip() or feature_type
         # Callers report 1-based inclusive coordinates; the scorer is 0-based half-open.
-        features.append({"sequence_id": sequence, "start": max(0, start - 1), "end": end,
-                         "feature_type": feature_type, "label": label,
-                         "source": source, "version": version})
+        feature = {"sequence_id": sequence, "start": max(0, start - 1), "end": end,
+                   "feature_type": feature_type, "label": label,
+                   "source": source, "version": version}
+        if "strand" in mapping and (row.get(mapping["strand"]) or "").strip() in ("+", "-"):
+            feature["strand"] = row[mapping["strand"]].strip()
+        if "completeness" in mapping:      # ISEScan's `type`: c = complete, p = partial
+            state = {"c": "complete", "p": "partial"}.get((row.get(mapping["completeness"]) or "").strip().lower())
+            if state:
+                feature["completeness"] = state
+        features.append(feature)
     return features
 
 
@@ -343,7 +352,7 @@ def call_isescan(reference, timeout, sequences, workdir, threads=1, plan=None):
     for path in outdir.rglob("*.csv"):
         features.extend(parse_tabular(path.read_text(encoding="utf-8").replace(",", "\t"),
                                       {"sequence": "seqID", "start": "isBegin", "end": "isEnd",
-                                       "label": "family"}, "insertion_sequence", "isescan",
+                                       "label": "family", "strand": "strand", "completeness": "type"}, "insertion_sequence", "isescan",
                                       version, sequences))
     return features, dict({"status": "ok", "version": version, "features": len(features)}, **scope_record)
 
@@ -371,6 +380,7 @@ def parse_isfinder_blast(text, sequences, version, min_identity=ISFINDER_MIN_IDE
             identity, length = float(fields[2]), int(fields[3])
             qstart, qend = int(fields[4]), int(fields[5])
             slen = int(fields[8])
+            sstart, send = int(fields[6]), int(fields[7])
         except ValueError:
             continue
         sequence = fields[0].split()[0]
@@ -382,7 +392,8 @@ def parse_isfinder_blast(text, sequences, version, min_identity=ISFINDER_MIN_IDE
         name, family = split_isfinder_header(fields[1].split()[0])
         features.append({"sequence_id": sequence, "start": max(0, start - 1), "end": end,
                          "feature_type": "insertion_sequence", "label": name, "family": family,
-                         "source": "isfinder", "version": version,
+                         "source": "isfinder", "version": version, "strand": "+" if sstart <= send else "-",
+                         "completeness": "complete" if length / slen >= ISFINDER_COMPLETE_COVERAGE else "partial",
                          "score": identity / 100.0 * min(1.0, length / slen)})     # ranks hits on one locus; not written
     return features
 
@@ -402,7 +413,8 @@ def call_isfinder(reference, fasta, timeout, sequences):
     if text is None:
         return [], _failed(error, version)
     features = parse_isfinder_blast(text, sequences, version)
-    return features, {"status": "ok", "version": version, "database": Path(fasta).name, "features": len(features)}
+    return features, {"status": "ok", "version": version, "database": Path(fasta).name, "database_sha256": file_sha256(fasta),
+                      "features": len(features)}
 
 
 def _find_executable(variable, *names):
@@ -425,9 +437,7 @@ def _with_tool_path(executable, command):
 def chromosome_ids(truth_path):
     """Sequence ids the truth table labels CHROMOSOME (CONJScan's Chromosome models apply to those only); an empty set when there is no usable table."""
     try:
-        with open(truth_path, encoding="utf-8-sig", newline="") as handle:
-            return {r["sequence_id"] for r in csv.DictReader((l for l in handle if not l.startswith("#")), delimiter="\t")
-                    if (r.get("molecule_type") or "").upper() == "CHROMOSOME"}
+        return {r["sequence_id"] for r in read_tsv_rows(str(truth_path), missing=list) if (r.get("molecule_type") or "").upper() == "CHROMOSOME"}
     except (OSError, KeyError):
         return set()
 
@@ -618,10 +628,11 @@ def call_mob_typer(reference, timeout, sequences, threads=1):
 
 
 CACHE_SCHEMA = "1"
-PARSER_REVISION = 4          # 2: AMRFinderPlus 3.x gene names were read as "amr"; 3: insertion sequence calls grouped into loci (is_loci.py); 4: calls of the same family merge from 50% overlap
+PARSER_REVISION = 5          # 2: AMRFinderPlus 3.x gene names were read as "amr"; 3: insertion sequence calls grouped into loci (is_loci.py); 4: calls of the same family merge from 50% overlap; 5: insertion sequence strand and completeness are recorded
 
 
 from plasbench_common import sha256 as file_sha256  # noqa: E402
+from plasbench_common import read_tsv_rows  # noqa: E402
 
 
 def caller_fingerprint(amr_database, replicon_database, isfinder_fasta):

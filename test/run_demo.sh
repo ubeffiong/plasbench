@@ -247,6 +247,7 @@ python3 "$PY/select_operational_method.py" --scores "$SCORES" --sample-sheet "$S
 
 # The demo runs no insertion sequence caller, so this writes nothing and the report has no section for it.
 python3 "$PY/is_content.py" --data-dir "$DEMO" --samples "$SAMPLES" --scores "$SCORES" --out-prefix "$DEMO/benchmark"
+python3 "$PY/is_truth.py" --data-dir "$DEMO" --samples "$SAMPLES" --scores "$SCORES" --out-prefix "$DEMO/benchmark"
 python3 "$PY/is_retention.py" --results-dir "$DEMO" --data-dir "$DEMO" --samples "$SAMPLES" --scores "$SCORES" --tool-status "$STATUS" \
     --out-prefix "$DEMO/benchmark"
 python3 "$PY/is_context.py" --results-dir "$DEMO" --data-dir "$DEMO" --samples "$SAMPLES" --scores "$SCORES" --tool-status "$STATUS" \

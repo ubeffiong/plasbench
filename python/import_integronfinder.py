@@ -14,7 +14,6 @@ CALLER'S PREDICTIONS, not curated truth: the `source` column says so. Standard l
 """
 
 import argparse
-import csv
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -22,6 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import is_census as census  # noqa: E402
+from plasbench_common import read_tsv_rows  # noqa: E402
 
 FIELDS = ("sequence_id", "start", "end", "element_type", "name", "parent", "source")
 KINDS = ("complete", "In0", "CALIN")
@@ -29,14 +29,11 @@ KINDS = ("complete", "In0", "CALIN")
 
 def read_integrons(path):
     """(rows, version) of an IntegronFinder `.integrons` file: '#' comment lines, then a tab-separated table."""
-    version, lines = "", []
+    version = ""
     for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if line.startswith("#"):
-            if line.startswith("# integron_finder"):
-                version = line[1:].split(None, 1)[1].strip() if len(line.split(None, 2)) > 2 else line[1:].strip()
-        elif line.strip():
-            lines.append(line)
-    return list(csv.DictReader(lines, delimiter="\t")), version
+        if line.startswith("# integron_finder"):
+            version = line[1:].split(None, 1)[1].strip() if len(line.split(None, 2)) > 2 else line[1:].strip()
+    return read_tsv_rows(str(path)), version
 
 
 def convert(path, types=("complete",)):

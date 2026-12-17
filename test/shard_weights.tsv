@@ -667,6 +667,9 @@ test_is_content.py	2
 test_is_detection.py	3
 test_is_retention.py	2
 test_is_context.py	2
+test_is_truth.py	2
+test_is_curate.py	3
+test_is_report.py	5
 test_taxon_coverage.py	3
 test_mobile_context.py	1
 test_is_window_hints.py	1

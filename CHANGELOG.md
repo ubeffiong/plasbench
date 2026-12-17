@@ -13,6 +13,13 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- a person's review of the 14 curated composite transposons
+- `python/is_curate.py apply-review` writes a person's review into the curated tables (`cohorts/curation/publication-v1/human_review.tsv`, written text in `docs/MOBILE_ELEMENT_REVIEW_2026-12-17.md`): 9 accepted (`reviewed`), 3 relabelled with the new element type `resistance_island` (`reviewed_changed`, moderate; scored for structure, not counted as composite transposons), 2 `reviewed_ambiguous` (confidence `uncertain`, outside headline figures). The report's structure view says which.
+- A structure that MobileElementFinder lists twice is kept once (`import-mefinder`, `is-context`); hand check of the three element callers on the Klebsiella trial isolate recorded in `docs/INSERTION_SEQUENCE_PLAN.md`.
+
+### Fixed
+- `python/is_census.py` wrote the cohort card with `Path.write_text(newline=)`, which Python 3.9 lacks.
+
 ### Added -- element callers wired into stage 2
 
 - `ANNOTATE_WITH_INTEGRONFINDER`, `ANNOTATE_WITH_MEFINDER` and `ANNOTATE_WITH_CONJSCAN` (all off by default, each a separate GPL-3 install you point to) write `truth_mobile_elements.tsv` with integrons, gene cassettes, composite and unit transposons, ICEs and IMEs, each marked as a caller's prediction, not curated truth. `plasbench analysis import-integronfinder` and `import-conjscan` convert existing output. A table holding a curated row is never overwritten. No score or rank changes.
@@ -22,11 +29,20 @@ history is lost, only the numbering is cleaner. See
 
 - `plasbench analysis is-retention` (also stage 6): for every IS copy of the reference plasmids, whether each tool returns it joined to its flanks, truncated or not at all; boundaries, bin placement, resistance gene linkage, recovery by family and paired tests. Settings in `config/is_retention.tsv`.
 - `plasbench analysis is-context` (also stage 6): curated mobile elements and the genes beside each IS kept whole, broken or lost; IS families by replicon and mobility; elements shared with the chromosome. Curated elements go in `data/<sample>/truth_mobile_elements.tsv`.
+- Report section "Where each tool kept or lost the mobile elements" (`python/report_mge_maps.py`): a linear comparison of the reference plasmid and each tool on shared coordinates (insertion sequence arrows by family, resistance genes, composite transposon brackets, a frame round each copy for its outcome), a clickable circular map and a per-tool view of each curated composite transposon (left copy, cargo, right copy). The burden plot now shows 95 % intervals and the copies and plasmids behind each point. Stage 6 writes `benchmark.mge_map_blocks.tsv` (where each tool's records lie on the reference plasmids) for it. A tool with no aligned record is labelled, not drawn as an empty success. Descriptive; it changes no score or rank.
+- Stage 6 also writes the insertion sequence census of the run's own cohort (`benchmark.is_census.*`, `python/is_census.py`; refused, with a warning, when the sheet holds isolates of the registered study) and the report gains "Is this cohort enough for the mobile element results?" with the decision, counts and independent studies; unmeasured isolates are listed, never counted as zero. Elements written by the element callers (IntegronFinder, MobileElementFinder, CONJScan) are recorded as `caller_prediction`, moderate confidence at most, and shown as predictions, not curated truth.
 - Recovery by stratum adds `is_family`: the IS families on each truth plasmid.
 - README and User Guide gain a section on the insertion sequence commands and their limits.
 - Fixed: the installation check did not know MobileElementFinder, an optional install you do yourself (INSTALL.md).
 - Fixed: grouping an already grouped IS table lost the family name where both callers had found the element.
 - Descriptive only; no score or rank changes. Not yet checked against real caller output.
+- `plasbench analysis is-curate` and docs/MOBILE_ELEMENT_CURATION.md: written criteria and evidence for curating composite transposons; 14 IS26-like pseudo-compound transposons curated for the census genomes (pending human review, `cohorts/curation/publication-v1/`).
+- Uncertain reference calls are counted apart from every headline IS figure; boundary summaries, recovery rates, paired linkage tests and run metadata added; annotations are recomputed once (parser revision 4).
+- Mobile element benchmarking: a reference catalogue with confidence classes (`plasbench analysis is-truth`), resistance gene linkage, placement and stratified summaries, and a partially preserved outcome for transposons. The IS annotation now records strand and completeness. Exploratory: no score or rank changes.
+
+### Added -- insertion sequences on the "About this cohort" card (phase 2 of the insertion sequence plan)
+
+- The card (window and `plasbench cohorts info NAME`) shows how many of a cohort's plasmids carry insertion sequences, and a resistance gene near one, with the studies behind each count. The numbers come from `cohorts/<name>.is_census.json`, written by `python/is_census.py --cohort-card ... --cohort-sheet ...`; without that file the card says "not counted", never zero.
 
 ### Added -- optional add-ons and a tool coverage page
 

@@ -94,7 +94,7 @@ with tempfile.TemporaryDirectory() as folder:
     table(root / "sheet.tsv", ["sample_id", "cluster_key"], [["s1", "study1"]])
     n = ir.run(str(root / "results"), str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), str(root / "status.tsv"),
                str(root / "out"))
-    copies = {(r["tool"], r["sequence_id"], r["start"]): r for r in read(root / "out.is_retention.tsv")}
+    copies = {(r["tool"], r["sequence_id"], r["start"]): r for r in read(root / "out.mge_recovery.tsv")}
     first, second = copies[("tool", "p1", "2000")], copies[("tool", "p1", "6000")]
     check("the copy inside the long record is joined, in its own plasmid's bin", (first["outcome"], first["placement"]) ==
           ("joined", "own_plasmid_bin"), first)
@@ -113,6 +113,6 @@ with tempfile.TemporaryDirectory() as folder:
 
     table(data / "truth_features.tsv", header, [])
     ir.run(str(root / "results"), str(root / "data"), str(root / "sheet.tsv"), str(root / "scores.tsv"), "", str(root / "out"))
-    check("without IS calls nothing is written and old tables go", not (root / "out.is_retention.tsv").exists())
+    check("without IS calls nothing is written and old tables go", not (root / "out.mge_recovery.tsv").exists())
 
 sys.exit(1 if failures else 0)

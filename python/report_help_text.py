@@ -389,6 +389,20 @@ HELP = {
         "Look for a type with low recovery for every tool.",
         "Shows biases: tools can be good at common plasmid types and poor at others.",
         "Rare types have few examples."),
+    "is-truth": H(
+        "The reference list of mobile elements on the reference plasmids that the tools are judged against.",
+        "Insertion sequence calls on the complete reference plasmids, curated elements and resistance gene calls.",
+        "Each element has a confidence: high (curated, or both callers), moderate (one caller) or uncertain (partial, or at the end of a sequence that is not circular).",
+        "There is nothing to rank: check the counts and the confidence before reading the tool results.",
+        "A tool comparison is only as good as this list; uncertain entries should not be read as fact.",
+        "Built from callers that can be wrong or incomplete. Transposons and other elements appear only where someone curated them."),
+    "is-census": H(
+        "Whether the cohort holds enough independent studies with insertion-sequence plasmids to support the mobile element results.",
+        "The stage 2 annotation of the reference plasmids and the cohort sheet; no tool's prediction is read.",
+        "Counts plasmids and independent studies in the groups fixed in config/is_census_criterion.tsv before any census was run.",
+        "go means every required group has enough plasmids and studies; no_go means it does not; incomplete means some isolates are unmeasured.",
+        "A cohort of many plasmids from one study is less evidence than the same number from many studies.",
+        "Describes the reference annotation only. Annotation callers can be wrong or incomplete. Changes no score or rank."),
     "is-retention": H(
         "Whether each tool keeps the insertion sequences of the reference plasmids, and the resistance genes beside them.",
         "Insertion sequence calls on the reference plasmids and each tool's sequences aligned to the references.",
@@ -396,6 +410,13 @@ HELP = {
         "A higher joined share is better. Read the underpowered flag first: few plasmids cannot separate tools.",
         "Short reads break at repeats, so a plasmid can score well while the genes beside its insertion sequences are cut apart.",
         "Depends on the caller that annotated the references. Exploratory; it changes no score or rank."),
+    "mge-maps": H(
+        "Where on each reference plasmid each tool kept, cut or lost the insertion sequences, the genes beside them and composite transposons.",
+        "The reference catalogue, the outcome of every insertion sequence copy and the stage 5 alignments of each tool's records.",
+        "The reference is the top row and each tool a row beneath it on the same coordinates; frames show each copy's outcome, and the circular map and structure view show the same plasmid as rings and as left copy, cargo and right copy.",
+        "Look for a copy framed green (joined) in every row, and for where a record ends beside a copy that is not.",
+        "Shows why a tool lost an element: a break at a repeat, a truncated copy, a copy put on another plasmid, or a run that produced nothing.",
+        "Drawn from the reference and the alignments, not from any caller's opinion of the reconstruction. Showing only the most insertion-sequence-rich plasmids. Exploratory; it changes no score or rank."),
     "is-context": H(
         "Whether mobile elements and the genes beside insertion sequences stay together.",
         "Insertion sequence calls, neighbouring genes, any hand-curated elements and the alignments of each tool.",
