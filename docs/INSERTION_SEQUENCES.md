@@ -43,7 +43,7 @@ Each is also in the window: **All commands, then `analysis`**, choose the name, 
 
 ## Known limits
 
-* The ISFinder FASTA is not shipped; callers differ in what they call an element (ISEScan sometimes spans an element and its neighbours), and a locus with a ragged boundary can be counted twice at the 0.8 overlap rule.
+* The ISFinder FASTA is not shipped; callers differ in what they call an element (ISEScan sometimes spans an element and its neighbours). Two calls count as one locus at 0.80 reciprocal overlap, or 0.50 when both name the same non-generic family; a ragged boundary between different families can still be counted twice.
 * IS families that make no target site duplication (IS110, IS200/IS605, IS91) cannot pass `curate-is-real`.
-* Integrons, gene cassettes and ICEs have no caller wired in; `is-context` takes them from a curated table you supply.
+* Integrons, gene cassettes, composite and unit transposons, ICEs and IMEs come from opt-in callers (`ANNOTATE_WITH_INTEGRONFINDER`, `ANNOTATE_WITH_MEFINDER`, `ANNOTATE_WITH_CONJSCAN`) that are predictions, not curated truth; a curated table you supply is never overwritten. CONJScan runs on chromosome sequences only and gives the conjugation module span, not att-site boundaries.
 * The census on the registered cohort has to be declared in the protocol (`--acknowledge-foreknowledge`); it reads reference sequences only and scores nothing.
