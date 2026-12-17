@@ -60,7 +60,7 @@ def build(multiplicity, scores, whole=0.95, missed=0.05):
             g[k] += 1 if f[k] else 0
         if not f["missed"]:
             g["rec"] += 1
-            g["cand"] += number(r.get("n_touching")) or 0
+            g["cand"] += number(r.get("n_candidates")) or 0
     rows = []
     for (tr, tool), g in sorted(groups.items()):
         n = g["n"]

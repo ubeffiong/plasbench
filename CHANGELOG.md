@@ -18,6 +18,11 @@ history is lost, only the numbering is cleaner. See
 When SPAdes ran into its `-m` limit it logged `mmap(2) failed. Reason: Cannot allocate memory`, which was read as the computer running out: only the threads were halved,
 even with several GB free, and the isolate failed. The limit is now raised to 1.5 x when that fits in the free memory.
 
+### Fixed -- cost per accuracy compared unlike sets of isolates
+
+The cost table kept results that the ranking excludes for possible database overlap, silently dropped reused results (which have no runtime) and then compared tools measured on different isolates.
+It now follows the same exclusion, counts both kinds of gap, and compares only tools measured on the same isolates. The per-tool "candidates per recovered plasmid" also no longer counts chimeric records that only touch a plasmid.
+
 ### Fixed -- insertion sequences lost when isolates were annotated side by side or a run was resumed
 
 ISEScan writes a list file into the current folder under a name that was the same for every isolate, so one isolate could delete another's and ISEScan failed there.

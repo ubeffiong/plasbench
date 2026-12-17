@@ -800,7 +800,8 @@ a lead to repeat on a new study, not proof. The provenance file also carries `co
 `python/cost_accuracy.py` puts accuracy and cost in one table per analysis track, task and tool (`benchmark.cost_accuracy.tsv`). The endpoint is the leaderboard's own ranking metric;
 a failed run scores 0 and its compute still counts; a completed run with no score is left out. Compute is runtime x threads (from `tool_run_resources.tsv`) in thread-hours.
 `endpoint_per_thread_hour` is the sum of the endpoint over the sum of the compute, with a 95% percentile interval that resamples whole studies (at least 5 independent clusters).
-`dominated_by` lists the tools that are at least as accurate, no more costly and no larger in median peak memory, and strictly better on one. It is a description, not a
+As in the ranking, a result flagged as possibly in the tool's own database is left out while `EXCLUDE_DATABASE_OVERLAP=1` (counted in `excluded_database_overlap`); a reused result has no recorded runtime and is counted in `runtime_missing`.
+`dominated_by` compares only tools measured on the same isolates, and lists those that are at least as accurate, no more costly and no larger in median peak memory, and strictly better on one. It is a description, not a
 recommendation, and no scorer, ranking or recommender reads it. `results/run_hosts.tsv` records the machine (CPU model, cores, memory, OS; the host name is only hashed), and the table
 says how many hosts were seen, because runtimes from different machines are not comparable. Runtimes are recorded in whole seconds, so a tool that costs under 5 thread-seconds per isolate (the trivial baseline reads 0 or 1 s) gets no ratio and the status `cost_below_resolution`; its accuracy and cost are still shown. On cohort 1 the baseline's ratio had come out at 14,620 per thread-hour.
 

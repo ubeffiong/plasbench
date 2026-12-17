@@ -87,10 +87,10 @@ def cost_block(rows):
     for r in sorted(rows, key=lambda r: (r.get("analysis_track", ""), r.get("task", ""), r.get("tool", ""))):
         value = number(r.get("endpoint_per_thread_hour"))
         interval = f" ({number(r.get('ci_low')):.3f} to {number(r.get('ci_high')):.3f})" if number(r.get("ci_low")) is not None and number(r.get("ci_high")) is not None else ""
-        table.append([r.get("analysis_track", ""), r.get("task", ""), display_tool_name(r.get("tool", "")), f"{value:.3f}{interval}" if value is not None else rc.missing(r.get("status", "not measured")),
+        table.append([r.get("analysis_track", ""), r.get("task", ""), display_tool_name(r.get("tool", "")), r.get("isolates", ""), f"{value:.3f}{interval}" if value is not None else rc.missing(r.get("status", "not measured")),
                       r.get("peak_memory_gb", "") or rc.missing("not measured"), r.get("dominated_by", "") or "—", r.get("status", ""), chip("measured" if r.get("status") == "ok" else "underpowered")])
-    return rc.Raw("<p>The ranking metric per thread-hour, with a study-clustered interval. A runtime is only comparable when the runs were on the same kind of machine.</p>"
-                  + rc.panel(["Track", "Task", "Tool", "Endpoint per thread-hour", "Peak memory (GB)", "Dominated by", "Status", "Evidence"], table, sortable=True))
+    return rc.Raw("<p>The ranking metric per thread-hour, with a study-clustered interval. A runtime is only comparable when the runs were on the same kind of machine. Tools are compared only when measured on the same isolates; results the ranking excludes for possible database overlap are excluded here too.</p>"
+                  + rc.panel(["Track", "Task", "Tool", "Isolates", "Endpoint per thread-hour", "Peak memory (GB)", "Dominated by", "Status", "Evidence"], table, sortable=True))
 
 
 def stress_block(rows):
