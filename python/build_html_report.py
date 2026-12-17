@@ -20,6 +20,7 @@ import report_compare_table  # noqa: E402
 import data_nature  # noqa: E402
 import run_consistency  # noqa: E402
 import report_mge_maps  # noqa: E402  (maps of the mobile elements of each reference plasmid)
+import report_repeat_aware  # noqa: E402  (repeat complexity and reconstruction: panels A to E)
 import strict_agreement  # noqa: E402  (leader_confirmed_strict: a leader is named best only when strict scoring agrees)
 from resampling import MIN_CLUSTERS_CI  # noqa: E402
 
@@ -3467,6 +3468,19 @@ def main():
         is_section += maps or ("<section id='mge-maps'><h2>Where each tool kept or lost the mobile elements</h2><div class='panel'><p>Not run: the maps need "
                                "the alignment blocks (benchmark.mge_map_blocks.tsv, written by stage 6) and at least one plasmid with insertion "
                                "sequences and tool outcomes. Nothing is drawn rather than something empty.</p></div></section>")
+    if args.is_results_prefix:
+        ra_names = ("repeat_complexity", "repeat_complexity_sensitivity", "repeat_resolution_ambiguity_summary", "repeat_complexity_performance",
+                    "repeat_complexity_models", "repeat_complexity_pairs", "is_copy_recovery_summary", "is_region_fragmentation_summary",
+                    "arg_mge_summary", "arg_mge_linkage")
+        ra_tables = {name: (read_tsv(is_file(name)) if is_file(name) else []) for name in ra_names}
+        ra_tables["_links"] = is_links(tuple((name, label) for name, label in (
+            ("is_copy_recovery", "Every copy."), ("reference_repeat_groups", "Copy groups."), ("is_region_fragmentation", "Windows."),
+            ("arg_recovery", "Genes."), ("arg_mge_linkage", "Gene and element pairs."), ("repeat_complexity", "Repeat profile."),
+            ("repeat_resolution_ambiguity", "Resolution per group."), ("repeat_complexity_performance", "Performance by stratum."),
+            ("repeat_complexity_models", "Models."), ("repeat_complexity_pairs", "Paired tests."))))
+        ra_html = report_repeat_aware.section(ra_tables, maps_present="id='mge-maps'" in is_section and "Not run: the maps need" not in is_section)
+        is_nav += "<a href='#repeat-aware'>Repeat complexity</a>"
+        is_section += ra_html or report_repeat_aware.missing()
     stratified_download = ""
     if args.stratified and Path(args.stratified).is_file():
         stratified_download = " <a href='{}' download>Download the table</a>.".format(

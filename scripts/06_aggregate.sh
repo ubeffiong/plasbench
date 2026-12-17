@@ -219,6 +219,15 @@ job_is_retention() {
         || warn "insertion sequence census not written (the sheet holds isolates of the registered study, or no annotation exists); scores are unaffected"
 }
 
+# Repeat-aware view of the same reference plasmids (python/repeat_aware.py, docs/REPEAT_AWARE_DESIGN.md): identical copies kept apart, collapse told from ambiguity.
+# Descriptive and written to new tables only; it reads the stage 5 alignments and changes no score or ranking.
+job_repeat_aware() {
+    python3 "$HERE/../python/repeat_aware.py" all \
+        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" \
+        --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "repeat-aware tables failed; scores are unaffected"
+}
+
 # Truth-label screen (python/audit_truth_labels.py): does each PLASMID/CHROMOSOME
 # label agree with replicon/MOB evidence? Never edits truth or scores.
 job_audit_truth_labels() {
@@ -388,6 +397,7 @@ job_ranking_stability() {
 advisory_job job_stratify_recovery
 advisory_job job_is_content
 advisory_job job_is_retention
+[[ "${RUN_REPEAT_AWARE:-1}" == "1" ]] && advisory_job job_repeat_aware
 advisory_job job_audit_truth_labels
 [[ "${RUN_ASSEMBLY_ADEQUACY:-1}" == "1" ]] && advisory_job job_assembly_adequacy
 advisory_job job_copy_number

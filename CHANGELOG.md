@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- repeat-aware and mobile-element-aware reconstruction evaluation
+
+- New `plasbench analysis repeat-aware` (`python/repeat_aware.py`, stages `copies`, `fragmentation`, `arg`, `complexity`, `all`; stage 6 runs `all` as an advisory job, `RUN_REPEAT_AWARE`): identical IS copies grouped by sequence similarity and followed into each tool's records (collapse told from ambiguity), windows around IS compared with matched control windows, resistance gene recovery and gene-to-element linkage by 1/5/10 kb tier, a repeat profile per reference plasmid, repeat-resolution ambiguity, performance by repeat stratum with isolate-clustered intervals, exploratory models and Holm-adjusted paired comparisons.
+- New report section `repeat-aware` (panels A to E) with denominators on every figure and exploratory flags. Standard library only. No existing table, score or rank changes; a shared bin is never counted as physical linkage.
+
 ### Changed -- insertion sequence limits narrowed
 
 - `curate-is-real` accepts IS110, IS1111, IS200/IS605 and IS91 loci on a stricter full-length match (99%, 98% identity), marked `match_only`; they make no target site duplication.

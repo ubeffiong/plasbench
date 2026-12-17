@@ -825,6 +825,7 @@ All settings are environment variables read by `config/config.sh` (override them
 | `CLONAL_MASH_DISTANCE` | 0.0005 | Clonal-group threshold. |
 | `EXCLUDE_DATABASE_OVERLAP` | 0 | 1 drops possible-overlap rows before ranking (default is report only). |
 | `RUN_RANK_SENSITIVITY` | 1 | Write `benchmark.rank_robustness.tsv`. |
+| `RUN_REPEAT_AWARE` | 1 | Write the repeat-aware insertion sequence tables (`benchmark.is_copy_recovery*.tsv`, `reference_repeat_groups`): identical copies kept apart, collapse told from ambiguity. Only when IS calls exist. |
 | `HEADLINE_INDEPENDENCE` | independent | Evaluation-independence classes the primary analysis accepts (comma-separated from independent, partially_independent, dependent, unknown), in addition to the tier limit. |
 | `HEADLINE_MIN_CLUSTERS` | 5 | Independent clusters the references in the headline tiers must come from for the primary analysis to be available (else provisional). |
 | `ALLOW_PRIMARY_FALLBACK` | 0 | 1 keeps the all-sample numbers as the headline when the primary analysis is unavailable, with the warning in every label. |
