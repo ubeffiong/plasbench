@@ -92,10 +92,29 @@ LINK_FIELDS = ("study_id", "isolate_id", "reference_replicon_id", "tool_id", "an
                "mge_replicon_assignment", "correct_replicon", "evidence")
 ARG_SUMMARY_FIELDS = ("tool_id", "analysis_track", "measure", "group", "numerator", "denominator", "n_plasmids", "n_studies", "rate", "ci_low", "ci_high", "underpowered")
 TIERS = ("1kb", "5kb", "10kb")
+COMPLEXITY_FIELDS = ("study_id", "isolate_id", "reference_replicon_id", "length", "is_copy_count", "is_family_count", "is_density_per_100kb", "repeat_burden_bp",
+                     "repeat_burden_fraction", "repeated_family_count", "repeated_group_count", "grouped_copy_count", "identical_copy_count", "arg_count",
+                     "arg_associated_is_count", "composite_transposon_count", "shared_with_chromosome_count", "is_stratum")
+PERFORMANCE_FIELDS = ("tool_id", "analysis_track", "stratifier", "stratum", "outcome", "n_plasmids", "n_isolates", "n_studies", "value", "ci_low", "ci_high",
+                      "underpowered")
+MODEL_FIELDS = ("tool_id", "analysis_track", "outcome", "predictor", "model", "n_plasmids", "n_isolates", "estimate", "odds_ratio", "ci_low", "ci_high", "se", "p_value",
+                "converged", "exploratory", "note")
+PAIR_FIELDS = ("analysis_track", "stratifier", "stratum", "outcome", "tool_a", "tool_b", "paired_plasmids", "paired_studies", "mean_difference", "p_value",
+               "p_value_holm", "underpowered")
+AMBIGUITY_CLASSES = ("uniquely_resolved", "partially_resolved", "repeat_ambiguous", "replicon_ambiguous", "insufficient_evidence", "not_evaluable")
+AMBIGUITY_FIELDS = ("study_id", "isolate_id", "reference_replicon_id", "tool_id", "analysis_track", "group_id", "reference_copies", "identity_min", "identity_max",
+                    "group_families", "reconstructed_regions", "n_anchored", "n_ambiguous", "n_collapsed", "n_missed", "n_partial", "resolution_class", "evidence")
+AMBIGUITY_SUMMARY_FIELDS = ("tool_id", "analysis_track") + AMBIGUITY_CLASSES + ("n_groups", "n_plasmids", "uniquely_resolved_rate", "repeat_ambiguous_rate",
+                                                                               "ambiguous_among_unresolved", "underpowered")
+SENSITIVITY_FIELDS = ("group_identity", "group_coverage", "n_plasmids_with_repeated_groups", "n_repeated_groups", "n_grouped_copies", "n_identical_copies")
 SUFFIXES = ("reference_repeat_groups", "is_copy_recovery", "is_copy_recovery_summary", "is_region_fragmentation", "is_region_fragmentation_summary",
-            "arg_recovery", "arg_mge_linkage", "arg_mge_summary")
+            "arg_recovery", "arg_mge_linkage", "arg_mge_summary",
+            "repeat_complexity", "repeat_complexity_sensitivity", "repeat_resolution_ambiguity", "repeat_resolution_ambiguity_summary",
+            "repeat_complexity_performance", "repeat_complexity_models", "repeat_complexity_pairs")
 COPY_TABLES = ("reference_repeat_groups", "is_copy_recovery", "is_copy_recovery_summary")
 ARG_TABLES = ("arg_recovery", "arg_mge_linkage", "arg_mge_summary")
+COMPLEXITY_TABLES = ("repeat_complexity", "repeat_complexity_sensitivity", "repeat_resolution_ambiguity", "repeat_resolution_ambiguity_summary",
+                     "repeat_complexity_performance", "repeat_complexity_models", "repeat_complexity_pairs")
 
 
 def settings(path=ROOT / "config" / "repeat_aware.tsv"):
@@ -168,7 +187,7 @@ def locus_sequence(reference, locus, circular_ids):
     return sequence[start:end]
 
 
-def copy_groups(loci, reference, circular_ids, identity, coverage):
+def copy_groups(loci, reference, circular_ids, identity, coverage, sims_out=None):
     """{feature index: (group id, group size, min identity, max identity)}: connected sets of copies of one sequence, grouped by similarity."""
     by_sequence = defaultdict(list)
     for index, locus in enumerate(loci):
@@ -181,15 +200,18 @@ def copy_groups(loci, reference, circular_ids, identity, coverage):
             i = parent[i]
         return i
 
-    sims = {}
+    sims, covers = {}, {}
     texts = {i: locus_sequence(reference, loci[i], circular_ids).upper() for i in range(len(loci))}
     for members in by_sequence.values():
         for a_pos, a in enumerate(members):
             for b in members[a_pos + 1:]:
                 ident, cover = pair_similarity(texts[a], texts[b])
                 sims[(a, b)] = ident
+                covers[(a, b)] = cover
                 if ident >= identity and cover >= coverage:
                     parent[find(a)] = find(b)
+    if sims_out is not None:
+        sims_out.update({k: (v, covers[k]) for k, v in sims.items()})
     groups = defaultdict(list)
     for i in range(len(loci)):
         groups[find(i)].append(i)
@@ -344,8 +366,9 @@ def load_isolate(data_dir, sample, params):
     loci = [l for l in truth[2] if l["sequence_id"] in truth[0] and truth[0][l["sequence_id"]][0] == "PLASMID"
             and l["end"] > l["start"] and l["end"] <= truth[0][l["sequence_id"]][1]]
     loci.sort(key=lambda f: (f["sequence_id"], f["start"]))
-    grouped = copy_groups(loci, reference, truth[1], params["identity"], params["coverage"]) if reference else {}
-    return truth, loci, grouped
+    sims = {}
+    grouped = copy_groups(loci, reference, truth[1], params["identity"], params["coverage"], sims) if reference else {}
+    return truth, loci, grouped, sims
 
 
 def assess(results_dir, data_dir, runs, studies, failed, filters, options, params, groups_out=None, cache=None):
@@ -358,7 +381,7 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options, param
             cache[sample] = load_isolate(data_dir, sample, params)
         if cache[sample] is None:
             continue
-        (truth_table, circular, all_loci, _), loci, grouped = cache[sample]
+        (truth_table, circular, all_loci, _), loci, grouped, _sims = cache[sample]
         lengths = {name: length for name, (_, length) in truth_table.items()}
         loaded = retention.predictions(results_dir, sample, tool, lengths, circular, filters, options, sample in failed.get(tool, ()))
         if loaded is None:
@@ -512,7 +535,7 @@ def assess_fragmentation(results_dir, data_dir, runs, studies, failed, filters, 
             cache[sample] = load_isolate(data_dir, sample, params)
         if cache[sample] is None:
             continue
-        (truth_table, circular, _, _), loci, grouped = cache[sample]
+        (truth_table, circular, _, _), loci, grouped, _sims = cache[sample]
         lengths = {name: length for name, (_, length) in truth_table.items()}
         loaded = retention.predictions(results_dir, sample, tool, lengths, circular, filters, options, sample in failed.get(tool, ()))
         if loaded is None:
@@ -690,7 +713,7 @@ def assess_args(results_dir, data_dir, runs, studies, failed, filters, options, 
             cache[sample] = load_isolate(data_dir, sample, params)
         if cache[sample] is None:
             continue
-        (truth_table, circular, _, _), loci, grouped = cache[sample]
+        (truth_table, circular, _, _), loci, grouped, _sims = cache[sample]
         lengths = {name: length for name, (_, length) in truth_table.items()}
         loaded = retention.predictions(results_dir, sample, tool, lengths, circular, filters, options, sample in failed.get(tool, ()))
         if loaded is None:
@@ -814,6 +837,379 @@ def summarise_args(arg_rows, link_rows, studies, minimum):
     return table
 
 
+# ---- repeat complexity of each reference plasmid, ambiguity of repeated groups, and performance against both ----
+
+from resampling import paired_permutation_pvalue, t_cdf  # noqa: E402
+from aggregate_results import holm_adjust  # noqa: E402
+import stratify_recovery  # noqa: E402
+
+IDENTICAL = 0.99          # two copies at least this alike (with the grouping coverage) are called identical
+
+
+def stratum_of(count, low_max):
+    return "none" if count == 0 else "low" if count <= low_max else "high"
+
+
+def band(value, edges, labels):
+    for edge, label in zip(edges, labels):
+        if value < edge:
+            return label
+    return labels[-1]
+
+
+def complexity_profiles(data_dir, samples, studies, params, config, cache):
+    """(profile rows, sensitivity rows): the reference side only, so tool-independent. Isolates with no annotated IS at all are not here (they cannot be told from isolates never annotated)."""
+    rows, sens = [], defaultdict(lambda: [set(), 0, 0, 0])
+    identity, coverage = params["identity"], params["coverage"]
+    low_max = int(config["stratum_low_max"])
+    near_bp = int(config["arg_tier_bp_1"])
+    for sample in sorted(samples):
+        if sample not in cache:
+            cache[sample] = load_isolate(data_dir, sample, params)
+        if cache[sample] is None:
+            continue
+        (truth_table, circular, all_loci, _), loci, grouped, sims = cache[sample]
+        study = studies.get(sample, (census.UNKNOWN_STUDY, ""))[0]
+        sample_dir = Path(data_dir) / sample
+        lengths = {name: length for name, (_, length) in truth_table.items()}
+        genes = [g for g in arg_features(sample_dir) if truth_table.get(g["sequence_id"], ("",))[0] == "PLASMID"]
+        try:
+            elements = is_context.read_elements(sample_dir, lengths)
+            curated = (sample_dir / "truth_mobile_elements.tsv").is_file()
+        except ValueError:
+            elements, curated = [], False
+        reference = read_reference(sample_dir)
+        chromosome = [l for l in all_loci if truth_table.get(l["sequence_id"], ("",))[0] != "PLASMID" and l["end"] > l["start"]]
+        chromosome_text = [locus_sequence(reference, l, circular).upper() for l in chromosome] if reference else []
+        for threshold in (0.90, 0.95, 0.99):
+            parent = list(range(len(loci)))
+
+            def find(i, parent=parent):
+                while parent[i] != i:
+                    parent[i] = parent[parent[i]]
+                    i = parent[i]
+                return i
+            for (a, b), (ident, cover) in sims.items():
+                if ident >= threshold and cover >= coverage:
+                    parent[find(a)] = find(b)
+            sizes = defaultdict(list)
+            for i in range(len(loci)):
+                sizes[find(i)].append(i)
+            cell = sens[(threshold, coverage)]
+            for members in sizes.values():
+                if len(members) > 1:
+                    cell[0].add((sample, loci[members[0]]["sequence_id"]))
+                    cell[1] += 1
+                    cell[2] += len(members)
+            cell[3] += len({i for (a, b), (ident, cover) in sims.items() if ident >= IDENTICAL and cover >= coverage for i in (a, b)})
+        for sequence_id, (molecule, length) in sorted(truth_table.items()):
+            if molecule != "PLASMID":
+                continue
+            indexes = [i for i, l in enumerate(loci) if l["sequence_id"] == sequence_id]
+            mine = [loci[i] for i in indexes]
+            families = [retention.family_of(l) for l in mine if retention.family_of(l) != "not_recorded"]
+            burden = union_length([(l["start"], l["end"]) for l in mine], 0, length)
+            sizes = defaultdict(int)
+            for i in indexes:
+                sizes[grouped.get(i, ("S%d" % i,))[0]] += 1
+            identical = {i for (a, b), (ident, cover) in sims.items() if a in indexes and ident >= IDENTICAL and cover >= coverage for i in (a, b)}
+            shared = 0
+            if chromosome_text and len(indexes) * len(chromosome_text) <= 4000:
+                for i in indexes:
+                    text = locus_sequence(reference, loci[i], circular).upper()
+                    if any((lambda r: r[0] >= identity and r[1] >= coverage)(pair_similarity(text, other)) for other in chromosome_text):
+                        shared += 1
+            mine_genes = [g for g in genes if g["sequence_id"] == sequence_id]
+            near = sum(1 for l in mine if any(max(0, max(g["start"], l["start"]) - min(g["end"], l["end"])) <= near_bp for g in mine_genes))
+            composites = sum(1 for e in elements if e["sequence_id"] == sequence_id and e["element_type"] == "composite_transposon")
+            rows.append({"study_id": study, "isolate_id": sample, "reference_replicon_id": sequence_id, "length": length, "is_copy_count": len(mine),
+                         "is_family_count": len(set(families)), "is_density_per_100kb": retention.number(len(mine) * 100000.0 / length if length else None),
+                         "repeat_burden_bp": burden, "repeat_burden_fraction": retention.number(burden / length if length else None),
+                         "repeated_family_count": sum(1 for f in set(families) if families.count(f) > 1),
+                         "repeated_group_count": sum(1 for v in sizes.values() if v > 1), "grouped_copy_count": sum(v for v in sizes.values() if v > 1),
+                         "identical_copy_count": len(identical), "arg_count": len(mine_genes), "arg_associated_is_count": near,
+                         "composite_transposon_count": composites if curated else "not_curated", "shared_with_chromosome_count": shared if chromosome_text else "not_assessed",
+                         "is_stratum": stratum_of(len(mine), low_max)})
+    table = [{"group_identity": t, "group_coverage": c, "n_plasmids_with_repeated_groups": len(cell[0]), "n_repeated_groups": cell[1], "n_grouped_copies": cell[2],
+              "n_identical_copies": cell[3]} for (t, c), cell in sorted(sens.items())]
+    return rows, table
+
+
+def resolution_rows(copy_rows):
+    """One row per tool and reference copy group of two or more copies: how far its copies are resolved. Built from the copy table; no new alignment."""
+    groups = defaultdict(list)
+    for r in copy_rows:
+        if int(r["reference_copies_in_group"]) > 1:
+            groups[(r["study_id"], r["isolate_id"], r["reference_replicon_id"], r["tool_id"], r["analysis_track"], r["group_id"])].append(r)
+    out = []
+    for key, members in sorted(groups.items()):
+        classes = [m["recovery_class"] for m in members]
+        count = lambda name: classes.count(name)
+        n = len(members)
+        anchored = count("fully_recovered")
+        ambiguous, collapsed, missed = count("ambiguous_copy_assignment"), count("potentially_collapsed"), count("missed")
+        partial = count("partially_recovered") + count("split_across_contigs") + count("unplaced")
+        wrong = any(m["recovery_class"] == "fully_recovered" and m["replicon_assignment"] in ("other_plasmid_bin", "unmatched_bin", "no_bin") for m in members)
+        if count("not_evaluable") == n:
+            klass, why = "not_evaluable", "no all-placements alignment"
+        elif anchored == n and wrong:
+            klass, why = "replicon_ambiguous", "every copy is recovered, but a record is in another plasmid's bin or none"
+        elif anchored == n:
+            klass, why = "uniquely_resolved", "every copy is held by a record with unique flank"
+        elif anchored:
+            klass, why = "partially_resolved", "some copies are anchored; the rest are ambiguous, collapsed, partial or missed"
+        elif ambiguous or collapsed:
+            klass, why = "repeat_ambiguous", "no copy is anchored by unique flank; the output cannot say which copy is which" + ("; fewer regions than copies" if collapsed else "")
+        elif partial:
+            klass, why = "partially_resolved", "only parts of the copies are recovered"
+        else:
+            klass, why = "insufficient_evidence", "no reconstructed evidence of the copies at all"
+        first = members[0]
+        out.append({"study_id": key[0], "isolate_id": key[1], "reference_replicon_id": key[2], "tool_id": key[3], "analysis_track": key[4], "group_id": key[5],
+                    "reference_copies": n, "identity_min": "", "identity_max": "", "group_families": "",
+                    "reconstructed_regions": first["reconstructed_regions_in_group"], "n_anchored": anchored, "n_ambiguous": ambiguous, "n_collapsed": collapsed,
+                    "n_missed": missed, "n_partial": partial, "resolution_class": klass, "evidence": why})
+    return out
+
+
+def fill_group_identity(rows, groups_table):
+    info = {(g["isolate_id"], g["reference_replicon_id"], g["group_id"]): g for g in groups_table}
+    for r in rows:
+        g = info.get((r["isolate_id"], r["reference_replicon_id"], r["group_id"]))
+        if g:
+            r["identity_min"], r["identity_max"], r["group_families"] = g["identity_min"], g["identity_max"], g["group_families"]
+    return rows
+
+
+def summarise_resolution(rows, studies, minimum):
+    table = []
+    for tool, track in sorted({(r["tool_id"], r["analysis_track"]) for r in rows}):
+        mine = [r for r in rows if r["tool_id"] == tool and r["analysis_track"] == track]
+        counts = {c: sum(r["resolution_class"] == c for r in mine) for c in AMBIGUITY_CLASSES}
+        assessed = len(mine) - counts["not_evaluable"]
+        unresolved = assessed - counts["uniquely_resolved"]
+        rate = lambda n, d: retention.number(n / d if d else None)
+        plasmids = {(r["isolate_id"], r["reference_replicon_id"]) for r in mine}
+        out = {"tool_id": tool, "analysis_track": track, "n_groups": len(mine), "n_plasmids": len(plasmids),
+               "uniquely_resolved_rate": rate(counts["uniquely_resolved"], assessed), "repeat_ambiguous_rate": rate(counts["repeat_ambiguous"], assessed),
+               "ambiguous_among_unresolved": rate(counts["repeat_ambiguous"], unresolved), "underpowered": "true" if len(plasmids) < minimum else "false"}
+        out.update(counts)
+        table.append(out)
+    return table
+
+
+def read_per_plasmid(results_dir, runs):
+    """{(sample, tool, track): {sequence_id: (completeness, recovered, replicon_correct or None)}} from the existing per-plasmid scores."""
+    out = {}
+    for sample, tool, track in sorted(runs):
+        path = Path(results_dir) / sample / ("%s.per_plasmid.tsv" % tool)
+        if not path.is_file():
+            continue
+        verdicts = stratify_recovery.read_cprr_verdicts(str(Path(results_dir) / sample / ("%s.cprr.tsv" % tool)))
+        table = {}
+        for r in census.read_tsv(path):
+            try:
+                table[r["sequence_id"]] = (float(r["completeness"]), int(r["recovered"]), None if verdicts is None else (r["sequence_id"] in verdicts and verdicts[r["sequence_id"]][0]))
+            except (KeyError, ValueError):
+                continue
+        out[(sample, tool, track)] = table
+    return out
+
+
+def plasmid_outcomes(profile, per_plasmid, copy_rows, fragments, arg_rows, link_rows, window):
+    """{(sample, plasmid, tool, track): {outcome: value}}: the existing primary measures and the new ones, one value per plasmid."""
+    outcomes = defaultdict(dict)
+    for (sample, tool, track), table in per_plasmid.items():
+        for plasmid, (completeness, recovered, correct) in table.items():
+            cell = outcomes[(sample, plasmid, tool, track)]
+            cell["completeness"], cell["recovered"] = completeness, float(recovered)
+            if correct is not None:
+                cell["replicon_correct"] = float(correct)
+    def share(rows, key, test, name):
+        per = defaultdict(lambda: [0, 0])
+        for r in rows:
+            k = (r["isolate_id"], r["reference_replicon_id"], r["tool_id"], r["analysis_track"])
+            per[k][0] += bool(test(r))
+            per[k][1] += 1
+        for k, (n, d) in per.items():
+            outcomes[k][name] = n / d
+    share([r for r in copy_rows if r["recovery_class"] != "not_evaluable" and r["confidence"] != "uncertain"], None, lambda r: r["recovery_class"] == "fully_recovered", "is_copy_recovery")
+    share([r for r in copy_rows if r["recovery_class"] != "not_evaluable" and int(r["reference_copies_in_group"]) > 1], None, lambda r: r["recovery_class"] == "potentially_collapsed", "repeat_collapse")
+    share([r for r in fragments if r["window_type"] == "is" and str(r["window_bp"]) == str(window) and r["fragmentation_class"] != "not_evaluable"], None, lambda r: r["fragmentation_class"] == "continuous", "window_continuity")
+    share([r for r in arg_rows if r["recovery_class"] != "not_evaluable"], None, lambda r: r["recovery_class"] == "fully_recovered", "arg_recovery")
+    share([r for r in link_rows if r["mge_type"] == "insertion_sequence" and r["linkage_class"] != "not_evaluable" and int(r["distance_bp"]) <= 1000], None,
+          lambda r: r["linkage_class"] == "physical_linkage_preserved", "arg_is_linkage_1kb")
+    return outcomes
+
+
+def strata_for(row, low_max):
+    density = float(row["is_density_per_100kb"] or 0)
+    return {"all": "all", "is_burden": row["is_stratum"], "is_density_per_100kb": band(density, (10.0, 20.0), ("<10", "10-20", ">=20")),
+            "repeated_families": band(int(row["repeated_family_count"]), (1, 2), ("0", "1", "2+")),
+            "identical_copies": band(int(row["identical_copy_count"]), (1, 4), ("0", "1-3", "4+")),
+            "arg_associated_is": "yes" if int(row["arg_associated_is_count"]) else "no",
+            "composite_transposon": row["composite_transposon_count"] if row["composite_transposon_count"] == "not_curated" else ("yes" if int(row["composite_transposon_count"]) else "no"),
+            "shared_with_chromosome": row["shared_with_chromosome_count"] if row["shared_with_chromosome_count"] == "not_assessed" else ("yes" if int(row["shared_with_chromosome_count"]) else "no")}
+
+
+def performance_rows(profile, outcomes, studies, config):
+    low_max, minimum = int(config["stratum_low_max"]), int(config["min_plasmids"])
+    by_plasmid = {(r["isolate_id"], r["reference_replicon_id"]): r for r in profile}
+    cells = defaultdict(list)
+    for (sample, plasmid, tool, track), values in outcomes.items():
+        row = by_plasmid.get((sample, plasmid))
+        if row is None:
+            continue
+        for stratifier, stratum in strata_for(row, low_max).items():
+            for outcome, value in values.items():
+                cells[(tool, track, stratifier, stratum, outcome)].append((sample, plasmid, value))
+    study = lambda sample: studies.get(sample, (census.UNKNOWN_STUDY, ""))[0]
+    table = []
+    for key, items in sorted(cells.items()):
+        tool, track, stratifier, stratum, outcome = key
+        values = [v for _, _, v in items]
+        low, high = interval(values, [study(sample) for sample, _, _ in items], bounds=(0.0, 1.0))
+        samples = {sample for sample, _, _ in items}
+        table.append({"tool_id": tool, "analysis_track": track, "stratifier": stratifier, "stratum": stratum, "outcome": outcome, "n_plasmids": len(items),
+                      "n_isolates": len(samples), "n_studies": len({study(x) for x in samples}), "value": retention.number(retention.mean(values)),
+                      "ci_low": retention.number(low), "ci_high": retention.number(high), "underpowered": "true" if len(items) < minimum else "false"})
+    return table
+
+
+def _solve2(a, b, c, d, e, f):
+    det = a * d - b * c
+    if abs(det) < 1e-12:
+        return None
+    return ((d * e - b * f) / det, (-c * e + a * f) / det)
+
+
+def fit_model(xs, ys, clusters, logistic):
+    """Intercept + one predictor. Returns (b0, b1, se1, converged) with cluster-robust standard errors (isolates are the clusters); None if it cannot be fitted."""
+    n = len(xs)
+    if n < 3 or len(set(xs)) < 2:
+        return None
+    b0, b1, converged = 0.0, 0.0, not logistic
+    for _ in range(50 if logistic else 1):
+        eta = [b0 + b1 * x for x in xs]
+        mu = [1 / (1 + pow(2.718281828459045, -max(-30, min(30, e)))) for e in eta] if logistic else eta
+        w = [m * (1 - m) for m in mu] if logistic else [1.0] * n
+        z = [e + (y - m) / max(wi, 1e-9) for e, y, m, wi in zip(eta, ys, mu, w)] if logistic else ys
+        sw, swx, swxx = sum(w), sum(wi * x for wi, x in zip(w, xs)), sum(wi * x * x for wi, x in zip(w, xs))
+        swz, swxz = sum(wi * zi for wi, zi in zip(w, z)), sum(wi * x * zi for wi, x, zi in zip(w, xs, z))
+        solved = _solve2(sw, swx, swx, swxx, swz, swxz)
+        if solved is None:
+            return None
+        new0, new1 = solved
+        if logistic and abs(new0 - b0) + abs(new1 - b1) < 1e-8:
+            b0, b1, converged = new0, new1, True
+            break
+        b0, b1 = new0, new1
+        if logistic and (abs(b0) > 25 or abs(b1) > 25):
+            return b0, b1, float("nan"), False
+    eta = [b0 + b1 * x for x in xs]
+    mu = [1 / (1 + pow(2.718281828459045, -max(-30, min(30, e)))) for e in eta] if logistic else eta
+    w = [m * (1 - m) for m in mu] if logistic else [1.0] * n
+    sw, swx, swxx = sum(w), sum(wi * x for wi, x in zip(w, xs)), sum(wi * x * x for wi, x in zip(w, xs))
+    det = sw * swxx - swx * swx
+    if abs(det) < 1e-12:
+        return b0, b1, float("nan"), converged
+    bread = ((swxx / det, -swx / det), (-swx / det, sw / det))
+    meat = [[0.0, 0.0], [0.0, 0.0]]
+    scores = defaultdict(lambda: [0.0, 0.0])
+    for x, y, m, c in zip(xs, ys, mu, clusters):
+        scores[c][0] += (y - m)
+        scores[c][1] += (y - m) * x
+    for u0, u1 in scores.values():
+        meat[0][0] += u0 * u0
+        meat[0][1] += u0 * u1
+        meat[1][0] += u1 * u0
+        meat[1][1] += u1 * u1
+    g = len(scores)
+    if g < 2:
+        return b0, b1, float("nan"), converged
+    correction = g / (g - 1)
+    v11 = sum(bread[1][i] * meat[i][j] * bread[j][1] for i in range(2) for j in range(2)) * correction
+    return b0, b1, (v11 ** 0.5 if v11 > 0 else float("nan")), converged
+
+
+def model_rows(profile, outcomes, minimum):
+    by_plasmid = {(r["isolate_id"], r["reference_replicon_id"]): r for r in profile}
+    table = []
+    predictors = ("is_density_per_100kb", "identical_copy_count", "repeated_family_count")
+    binary = ("recovered", "replicon_correct")
+    cells = defaultdict(list)
+    for (sample, plasmid, tool, track), values in outcomes.items():
+        row = by_plasmid.get((sample, plasmid))
+        if row is None:
+            continue
+        for outcome, value in values.items():
+            cells[(tool, track, outcome)].append((sample, row, value))
+    for (tool, track, outcome), items in sorted(cells.items()):
+        for predictor in predictors:
+            xs = [float(r[predictor] or 0) for _, r, _ in items]
+            ys = [v for _, _, v in items]
+            clusters = [sample for sample, _, _ in items]
+            logistic = outcome in binary
+            fit = fit_model(xs, ys, clusters, logistic)
+            base = {"tool_id": tool, "analysis_track": track, "outcome": outcome, "predictor": predictor, "model": "logistic" if logistic else "linear",
+                    "n_plasmids": len(items), "n_isolates": len(set(clusters))}
+            if fit is None:
+                table.append(dict(base, converged="no", exploratory="true", note="not fitted: too few plasmids or the predictor does not vary"))
+                continue
+            b0, b1, se, converged = fit
+            events = sum(1 for y in ys if y >= 0.5) if logistic else None
+            exploratory = len(set(clusters)) < 10 or (logistic and min(events, len(ys) - events) < 10) or not converged
+            g = len(set(clusters))
+            ok = se == se and se > 0
+            p = 2 * (1 - t_cdf(abs(b1 / se), max(1, g - 1))) if ok else None
+            low = b1 - 1.96 * se if ok else None
+            high = b1 + 1.96 * se if ok else None
+            odds = lambda v: None if v is None else pow(2.718281828459045, v)
+            table.append(dict(base, estimate=retention.number(b1), odds_ratio=retention.number(odds(b1)) if logistic else "",
+                              ci_low=retention.number(odds(low) if logistic else low), ci_high=retention.number(odds(high) if logistic else high),
+                              se=retention.number(se if ok else None), p_value=retention.number(p), converged="yes" if converged else "no",
+                              exploratory="true" if exploratory else "false",
+                              note="an association with the reference's repeat burden, not a cause; odds ratio per unit of the predictor" if logistic else
+                                   "an association with the reference's repeat burden, not a cause; change in the outcome per unit of the predictor"))
+    return table
+
+
+def pair_rows(profile, outcomes, studies, config):
+    low_max, minimum = int(config["stratum_low_max"]), int(config["min_plasmids"])
+    by_plasmid = {(r["isolate_id"], r["reference_replicon_id"]): r for r in profile}
+    values = defaultdict(dict)
+    for (sample, plasmid, tool, track), cell in outcomes.items():
+        row = by_plasmid.get((sample, plasmid))
+        if row is None:
+            continue
+        for stratifier in ("all", "is_burden"):
+            stratum = strata_for(row, low_max)[stratifier]
+            for outcome in ("recovered", "is_copy_recovery"):
+                if outcome in cell:
+                    values[(track, stratifier, stratum, outcome)].setdefault(tool, {})[(sample, plasmid)] = cell[outcome]
+    study = lambda sample: studies.get(sample, (census.UNKNOWN_STUDY, ""))[0]
+    table = []
+    for key, tools in sorted(values.items()):
+        track, stratifier, stratum, outcome = key
+        names = sorted(tools)
+        family = []
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                common = sorted(set(tools[a]) & set(tools[b]))
+                if not common:
+                    continue
+                diffs = [tools[a][k] - tools[b][k] for k in common]
+                groups = [study(sample) for sample, _ in common]
+                family.append({"analysis_track": track, "stratifier": stratifier, "stratum": stratum, "outcome": outcome, "tool_a": a, "tool_b": b,
+                               "paired_plasmids": len(common), "paired_studies": len(set(groups)), "mean_difference": retention.number(retention.mean(diffs)),
+                               "p": paired_permutation_pvalue(diffs, groups=groups), "underpowered": "true" if len(common) < minimum else "false"})
+        adjusted = holm_adjust([r["p"] for r in family])
+        for r, v in zip(family, adjusted):
+            r["p_value"], r["p_value_holm"] = retention.number(r.pop("p")), retention.number(v)
+        table.extend(family)
+    return table
+
+
 def summarise(rows, studies, minimum):
     """One row per tool and scope (all, repeated groups only): rates over the copies that could be assessed, with isolate-clustered intervals."""
     table = []
@@ -878,33 +1274,56 @@ def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix, stage="al
     groups, cache = [], {}
     filters, options = retention.alignment_filters(), retention.settings()
     want = lambda name: stage in (name, "all")
-    rows = assess(results_dir, data_dir, runs, studies, failed, filters, options, params, groups, cache) if want("copies") else []
+    need = lambda name: want(name) or want("complexity")
+    rows = assess(results_dir, data_dir, runs, studies, failed, filters, options, params, groups, cache) if need("copies") else []
     windows = [int(config[k]) for k in ("window_bp_1", "window_bp_2", "window_bp_3")]
-    fragments = assess_fragmentation(results_dir, data_dir, runs, studies, failed, filters, options, params, windows, cache) if want("fragmentation") else []
-    arg_rows, link_rows = assess_args(results_dir, data_dir, runs, studies, failed, filters, options, params, cache) if want("arg") else ([], [])
+    fragments = assess_fragmentation(results_dir, data_dir, runs, studies, failed, filters, options, params, windows, cache) if need("fragmentation") else []
+    arg_rows, link_rows = assess_args(results_dir, data_dir, runs, studies, failed, filters, options, params, cache) if need("arg") else ([], [])
+    minimum = int(config["min_plasmids"])
+    profile, sensitivity, ambiguity, performance, models, pairs = [], [], [], [], [], []
+    if want("complexity"):
+        profile, sensitivity = complexity_profiles(data_dir, samples, studies, params, config, cache)
+        ambiguity = fill_group_identity(resolution_rows(rows), groups)
+        outcomes = plasmid_outcomes(profile, read_per_plasmid(results_dir, runs), rows, fragments, arg_rows, link_rows, windows[0])
+        performance, models, pairs = performance_rows(profile, outcomes, studies, config), model_rows(profile, outcomes, minimum), pair_rows(profile, outcomes, studies, config)
     paths = {name: Path("%s.%s.tsv" % (out_prefix, name)) for name in SUFFIXES}
-    if not rows and not fragments and not arg_rows:
-        for name, path in paths.items():
-            if path.is_file() and (want("copies") if name in COPY_TABLES else want("arg") if name in ARG_TABLES else want("fragmentation")):
-                path.unlink()
+    group_of = lambda name: "copies" if name in COPY_TABLES else "arg" if name in ARG_TABLES else "complexity" if name in COMPLEXITY_TABLES else "fragmentation"
+    produced = {"copies": rows, "fragmentation": fragments, "arg": arg_rows, "complexity": profile}
+    for name, path in paths.items():
+        if path.is_file() and want(group_of(name)) and not produced[group_of(name)]:
+            path.unlink()
+    if not (rows or fragments or arg_rows or profile):
         return 0
-    if rows:
+    written = 0
+    if rows and want("copies"):
         census.write_tsv(paths["reference_repeat_groups"], GROUP_FIELDS, groups)
         census.write_tsv(paths["is_copy_recovery"], COPY_FIELDS, rows)
-        census.write_tsv(paths["is_copy_recovery_summary"], SUMMARY_FIELDS, summarise(rows, studies, int(config["min_plasmids"])))
-    if fragments:
+        census.write_tsv(paths["is_copy_recovery_summary"], SUMMARY_FIELDS, summarise(rows, studies, minimum))
+        written += len(rows)
+    if fragments and want("fragmentation"):
         census.write_tsv(paths["is_region_fragmentation"], FRAGMENT_FIELDS, fragments)
-        census.write_tsv(paths["is_region_fragmentation_summary"], FRAGMENT_SUMMARY_FIELDS, summarise_fragmentation(fragments, studies, int(config["min_plasmids"])))
-    if arg_rows:
+        census.write_tsv(paths["is_region_fragmentation_summary"], FRAGMENT_SUMMARY_FIELDS, summarise_fragmentation(fragments, studies, minimum))
+        written += len(fragments)
+    if arg_rows and want("arg"):
         census.write_tsv(paths["arg_recovery"], ARG_FIELDS, arg_rows)
         census.write_tsv(paths["arg_mge_linkage"], LINK_FIELDS, link_rows)
-        census.write_tsv(paths["arg_mge_summary"], ARG_SUMMARY_FIELDS, summarise_args(arg_rows, link_rows, studies, int(config["min_plasmids"])))
-    return len(rows) + len(fragments) + len(arg_rows)
+        census.write_tsv(paths["arg_mge_summary"], ARG_SUMMARY_FIELDS, summarise_args(arg_rows, link_rows, studies, minimum))
+        written += len(arg_rows)
+    if profile and want("complexity"):
+        census.write_tsv(paths["repeat_complexity"], COMPLEXITY_FIELDS, profile)
+        census.write_tsv(paths["repeat_complexity_sensitivity"], SENSITIVITY_FIELDS, sensitivity)
+        census.write_tsv(paths["repeat_resolution_ambiguity"], AMBIGUITY_FIELDS, ambiguity)
+        census.write_tsv(paths["repeat_resolution_ambiguity_summary"], AMBIGUITY_SUMMARY_FIELDS, summarise_resolution(ambiguity, studies, minimum))
+        census.write_tsv(paths["repeat_complexity_performance"], PERFORMANCE_FIELDS, performance)
+        census.write_tsv(paths["repeat_complexity_models"], MODEL_FIELDS, models)
+        census.write_tsv(paths["repeat_complexity_pairs"], PAIR_FIELDS, pairs)
+        written += len(profile)
+    return written
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=("copies", "fragmentation", "arg", "all"), help="copies: IS copy recovery, collapse and ambiguity; fragmentation: IS windows; arg: resistance gene recovery and linkage; all runs every stage written so far")
+    parser.add_argument("stage", choices=("copies", "fragmentation", "arg", "complexity", "all"), help="copies: IS copy recovery, collapse and ambiguity; fragmentation: IS windows; arg: resistance gene recovery and linkage; complexity: repeat burden, ambiguity and performance against it; all runs every stage written so far")
     parser.add_argument("--results-dir", required=True)
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--samples", default="", help="the run's sample sheet (the study of each isolate)")

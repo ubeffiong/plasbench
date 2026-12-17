@@ -108,3 +108,12 @@ HTML report (`python/build_html_report.py`, new section "Repeat complexity and r
   curated composite transposon, unit transposon, resistance island or integron that holds the gene (`proximity_tier = in_structure`, using the outcomes of `is_context.py`).
 * `same_bin_not_linked` and `separate_records` (no bin file) are kept apart from physical linkage. `correct_replicon` says whether the element's record went to its own plasmid's bin.
 * Not done: orientation of an ARG relative to a curated structure (the table has no strand for it).
+
+## Step 4 notes: repeat complexity, resolution ambiguity, performance
+
+- `repeat_complexity` lists every reference plasmid of every isolate that has annotated IS (isolates with none are dropped, so the table never invents zeros for an unannotated run). Plasmids with no IS are the `none` stratum; 1 to 4 is `low`; 5 or more `high`. Composite counts read "not_curated" when no curated table exists, never 0.
+- `repeat_complexity_sensitivity` repeats the grouping at identity 0.90, 0.95 and 0.99 so the reader sees how the repeated-group counts depend on the threshold.
+- `repeat_resolution_ambiguity` classifies each repeated group per tool from the copy rows: uniquely_resolved, partially_resolved, repeat_ambiguous, replicon_ambiguous, insufficient_evidence, not_evaluable. An ambiguous group is never counted as an assembler failure.
+- `repeat_complexity_performance` gives each measure with its n isolates, plasmids and groups and an `underpowered` flag; the new measures sit beside the existing completeness and recovered columns, which are read, not recomputed.
+- `repeat_complexity_models` (IRLS logistic, OLS, cluster-robust errors by isolate) and `repeat_complexity_pairs` (paired permutation, Holm) are marked exploratory when clusters < 10, events < 10 or plasmids < `min_plasmids`. They report associations, not causes. A model that does not converge or has perfect separation is reported as not fitted.
+- The reference-feature tables of the brief (`reference_mge_features` and friends) are not duplicated: see the reuse map.

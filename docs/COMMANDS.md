@@ -3679,7 +3679,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis recommender-eval`](#plasbench-analysis-recommender-eval) | Leave-one-study-out regret, gap closed and oracle-gap verdict |
 | [`plasbench analysis record-disk-usage`](#plasbench-analysis-record-disk-usage) | Append one row to results/disk_usage.tsv: the disk the results, data and temporary folders hold (stages call it at their start and end) |
 | [`plasbench analysis registration-bundle`](#plasbench-analysis-registration-bundle) | Collect the files a public protocol registration needs into one reproducible zip, and list what still blocks it (submits nothing) |
-| [`plasbench analysis repeat-aware`](#plasbench-analysis-repeat-aware) | Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stage copies) |
+| [`plasbench analysis repeat-aware`](#plasbench-analysis-repeat-aware) | Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stages copies, fragmentation, arg, complexity) |
 | [`plasbench analysis repeat-content`](#plasbench-analysis-repeat-content) | K-mer repeat content of the truth replicons |
 | [`plasbench analysis reproduce-teixeira`](#plasbench-analysis-reproduce-teixeira) | Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run) |
 | [`plasbench analysis run-quast-diagnostics`](#plasbench-analysis-run-quast-diagnostics) | Optional QUAST structural diagnostics |
@@ -3776,6 +3776,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis repeat-aware copies`](#plasbench-analysis-repeat-aware-copies) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | [`plasbench analysis repeat-aware fragmentation`](#plasbench-analysis-repeat-aware-fragmentation) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | [`plasbench analysis repeat-aware arg`](#plasbench-analysis-repeat-aware-arg) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
+| [`plasbench analysis repeat-aware complexity`](#plasbench-analysis-repeat-aware-complexity) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | [`plasbench analysis repeat-aware all`](#plasbench-analysis-repeat-aware-all) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | [`plasbench analysis safeguard-ablation `](#plasbench-analysis-safeguard-ablation-) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
 | [`plasbench analysis safeguard-ablation independent`](#plasbench-analysis-safeguard-ablation-independent) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
@@ -4926,7 +4927,7 @@ plasbench analysis registration-bundle --help
 
 ## plasbench analysis repeat-aware
 
-Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stage copies)
+Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stages copies, fragmentation, arg, complexity)
 
 ```bash
 plasbench analysis repeat-aware --help
@@ -6838,6 +6839,25 @@ plasbench analysis repeat-aware arg --help
 | `--out-prefix OUT_PREFIX` |  |
 
 - **Script:** `python/repeat_aware.py arg`
+
+## plasbench analysis repeat-aware complexity
+
+Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md).
+
+```bash
+plasbench analysis repeat-aware complexity --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | the run's sample sheet (the study of each isolate) |
+| `--scores SCORES` | scores.tsv: which tools ran on which isolates |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: a failed run recovered nothing |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/repeat_aware.py complexity`
 
 ## plasbench analysis repeat-aware all
 

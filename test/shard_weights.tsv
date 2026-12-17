@@ -670,6 +670,7 @@ test_repeat_aware_baseline.py	1
 test_repeat_aware_copies.py	1
 test_repeat_aware_fragmentation.py	1
 test_repeat_aware_arg.py	1
+test_repeat_aware_complexity.py	1
 test_is_context.py	2
 test_is_truth.py	2
 test_is_curate.py	3

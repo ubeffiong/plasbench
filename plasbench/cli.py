@@ -647,7 +647,7 @@ ANALYSES = {
     "import-mefinder": ("import_mefinder.py", "Turn MobileElementFinder's composite and unit transposon calls into a truth_mobile_elements.tsv (a caller's predictions, not curated truth)"),
     "mobile-context": ("mobile_context.py", "Describe the mobile element context of annotated reference plasmids: candidate composite transposons, genes beside each IS, replicon and MOB types, sharing with the chromosome"),
     "is-retention": ("is_retention.py", "What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage"),
-    "repeat-aware": ("repeat_aware.py", "Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stage copies)"),
+    "repeat-aware": ("repeat_aware.py", "Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stages copies, fragmentation, arg, complexity)"),
     "is-context": ("is_context.py", "Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing"),
     "is-truth": ("is_truth.py", "The reference catalogue of insertion sequences and curated mobile elements, with confidence and resistance gene links"),
     "is-curate": ("is_curate.py", "Evidence for curating composite transposons on reference plasmids, and a check of a curated table"),

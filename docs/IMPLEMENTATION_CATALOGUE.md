@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 346 analysis modules, 23 registered tools and baselines (20 real tools), 309 registered
-outputs, 58 run switches, 682 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 346 analysis modules, 23 registered tools and baselines (20 real tools), 316 registered
+outputs, 58 run switches, 683 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -775,7 +775,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-309 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+316 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -915,7 +915,14 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.reference_independence.tsv` | aggregate_results.py | headline-design | shown | Reference independence: Per tool and evaluation-independence class. |
 | `benchmark.reference_repeat_groups.tsv` | repeat_aware.py | repeat-aware | partly | Groups of alike insertion sequence copies on the reference plasmids: Offered as a download. Written only when there are IS calls. |
 | `benchmark.reference_tiers.tsv` | aggregate_results.py | headline-design | partly | Reference tiers: Tier counts are shown. |
+| `benchmark.repeat_complexity.tsv` | repeat_aware.py | repeat-aware | partly | Repeat profile of each reference plasmid: IS count, density, families, identical copies: Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_complexity_models.tsv` | repeat_aware.py | repeat-aware | partly | Association of repeat burden with performance (exploratory): Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_complexity_pairs.tsv` | repeat_aware.py | repeat-aware | partly | Paired tool comparisons by repeat stratum: Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_complexity_performance.tsv` | repeat_aware.py | repeat-aware | partly | Performance by repeat complexity stratum, with denominators: Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_complexity_sensitivity.tsv` | repeat_aware.py | repeat-aware | partly | Repeated groups at alternative similarity thresholds: Offered as a download. Written only when there are IS calls. |
 | `benchmark.repeat_content.tsv` | repeat_content.py | learn-truthqc | shown | Repeat content of the truth: Table. |
+| `benchmark.repeat_resolution_ambiguity.tsv` | repeat_aware.py | repeat-aware | partly | Repeat resolution per copy group: resolved, ambiguous or not evaluable: Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_resolution_ambiguity_summary.tsv` | repeat_aware.py | repeat-aware | partly | Repeat resolution by tool: Offered as a download. Written only when there are IS calls. |
 | `benchmark.report.html` | build_html_report.py | None | shown | This report: The report itself. |
 | `benchmark.reproducibility_tools.tsv` | compare_runs.py | reproducibility | shown | Reproducibility across runs: Table. |
 | `benchmark.safeguard_ablation.tsv` | safeguard_ablation.py | files | partly | Safeguard ablation: Ranking with each safeguard removed or added. Listed in the Run files panel. |
