@@ -46,4 +46,4 @@ The one disagreement: PlasmidEC's record covers 35 bp (2.9 %) of an IS4 copy; th
 
 How the check was developed: the first version had no rule for repeated copies and agreed on 24 of 30; every disagreement was a bare record that also aligns elsewhere, which the pipeline calls unplaceable. The repeat rule was added, tried at 50 bp (29 of 30) and then set to the pipeline's own 200 bp (29 of 30), so the rule was not fitted to the count. Because the rule was adjusted after a look at this isolate, 29 of 30 on this one isolate is a sanity check, not a validation figure.
 
-No person has yet filled in `person_agree`.
+No person has yet filled in `person_agree`. The 30 rows are in `docs/curated/ecoli-samn50713113-v0/mge_handcheck.tsv`.

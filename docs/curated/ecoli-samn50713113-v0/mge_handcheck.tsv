@@ -1,0 +1,31 @@
+sample	tool	feature_id	sequence_id	start	end	family	pipeline_outcome	pipeline_class	independent_class	best_record	best_record_coverage	all_records_coverage	agree	note	person_agree
+escherichia_coli_samn50713113	plascope	MGE_20bffa70a5f4	NZ_JBRXAU010000003.1	100559	102113	new	one_side_joined	kept_whole	kept_whole	NODE_25_length_69881_cov_60.811730	1.000	1.000	yes		
+escherichia_coli_samn50713113	gplas2_mob	MGE_915b277456c4	NZ_JBRXAU010000003.1	14894	16096	IS5	joined	kept_whole	kept_whole	S21616_KC:i:3688094_	1.000	1.000	yes		
+escherichia_coli_samn50713113	mob_recon	MGE_c5213ae550e1	NZ_JBRXAU010000003.1	70164	71046	IS6	joined	kept_whole	kept_whole	NODE_48_length_11799_cov_56.620798	1.000	1.000	yes		
+escherichia_coli_samn50713113	plasmidec	MGE_7e0dc6a44eb6	NZ_JBRXAU010000003.1	96602	99170	IS5	one_side_joined	kept_whole	kept_whole	NODE_59_length_3881_cov_60.144059	1.000	1.000	yes		
+escherichia_coli_samn50713113	plasmidhunter	MGE_c5213ae550e1	NZ_JBRXAU010000003.1	70164	71046	IS6	joined	kept_whole	kept_whole	NODE_48_length_11799_cov_56.620798	1.000	1.000	yes		
+escherichia_coli_samn50713113	rfplasmid	MGE_207d6d391bd6	NZ_JBRXAU010000003.1	91178	92487	IS6	joined	kept_whole	kept_whole	NODE_51_length_8226_cov_55.406553	1.000	1.000	yes		
+escherichia_coli_samn50713113	baseline_replicon	MGE_293a6fb5e0c9	NZ_JBRXAU010000003.1	105830	107665	new	joined	kept_whole	kept_whole	NODE_25_length_69881_cov_60.811730	1.000	1.000	yes		
+escherichia_coli_samn50713113	baseline_coverage	MGE_5bd62799a3e2	NZ_JBRXAU010000003.1	81210	82055	IS91	one_side_joined	kept_whole	kept_whole	NODE_81_length_1067_cov_107.034343	1.000	1.000	yes		
+escherichia_coli_samn50713113	genomad	MGE_2e6cf32130bc	NZ_JBRXAU010000003.1	96959	98016	IS5	joined	kept_whole	kept_whole	NODE_59_length_3881_cov_60.144059	1.000	1.000	yes		
+escherichia_coli_samn50713113	platon	MGE_915b277456c4	NZ_JBRXAU010000003.1	14894	16096	IS5	joined	kept_whole	kept_whole	NODE_25_length_69881_cov_60.811730	1.000	1.000	yes		
+escherichia_coli_samn50713113	plasmidhunter	MGE_f1a1fddfd671	NZ_JBRXAU010000003.1	81205	82957	IS91	truncated	broken	broken	NODE_81_length_1067_cov_107.034343	0.609	1.000	yes	covered by several records together, by none alone	
+escherichia_coli_samn50713113	baseline_coverage	MGE_f1a1fddfd671	NZ_JBRXAU010000003.1	81205	82957	IS91	truncated	broken	broken	NODE_81_length_1067_cov_107.034343	0.609	0.609	yes		
+escherichia_coli_samn50713113	genomad	MGE_dd2ccb728f4f	NZ_JBRXAU010000003.1	74277	75097	IS6	truncated	broken	broken	NODE_48_length_11799_cov_56.620798	0.094	0.094	yes		
+escherichia_coli_samn50713113	plasmidspades	MGE_aa6a53622ce0	NZ_JBRXAU010000002.1	8759	9980	IS4	truncated	broken	broken	NODE_6_length_255_cov_43.773438_component_0	0.155	0.224	yes		
+escherichia_coli_samn50713113	plasgraph2	MGE_7fd59c24099a	NZ_JBRXAU010000002.1	13226	14368	IS4	truncated	broken	broken	22137	0.054	0.054	yes		
+escherichia_coli_samn50713113	mob_recon	MGE_ef19a4d5508f	NZ_JBRXAU010000002.1	31012	31780	IS1	truncated	broken	broken	NODE_44_length_17000_cov_124.399043	0.398	0.499	yes		
+escherichia_coli_samn50713113	rfplasmid	MGE_668c504706fc	NZ_JBRXAU010000003.1	61876	62632	IS1	truncated	broken	broken	NODE_48_length_11799_cov_56.620798	0.102	0.102	yes		
+escherichia_coli_samn50713113	gplas2_mob	MGE_2bf8a90a55a9	NZ_JBRXAU010000003.1	94633	95453	IS6	truncated	broken	broken	S15624_KC:i:451508_	0.094	0.187	yes		
+escherichia_coli_samn50713113	plasmidec	MGE_aa6a53622ce0	NZ_JBRXAU010000002.1	8759	9980	IS4	truncated	broken	lost	NODE_30_length_40590_cov_120.526029	0.029	0.029	no	the alignments say lost (best record NODE_30_length_40590_cov_120.526029 covers 3 %, all together 3 %); the table says truncated	
+escherichia_coli_samn50713113	platon	MGE_f1a1fddfd671	NZ_JBRXAU010000003.1	81205	82957	IS91	truncated	broken	broken	NODE_81_length_1067_cov_107.034343	0.609	1.000	yes	covered by several records together, by none alone	
+escherichia_coli_samn50713113	rfplasmid	MGE_44780347adca	NZ_JBRXAU010000002.1	12415	13183	IS1	missed	lost	lost	NODE_79_length_1201_cov_255.091637	0.001	0.001	yes		
+escherichia_coli_samn50713113	plascope	MGE_44780347adca	NZ_JBRXAU010000002.1	12415	13183	IS1	missed	lost	lost	NODE_79_length_1201_cov_255.091637	0.001	0.001	yes		
+escherichia_coli_samn50713113	plasmidec	MGE_44780347adca	NZ_JBRXAU010000002.1	12415	13183	IS1	missed	lost	lost	NODE_79_length_1201_cov_255.091637	0.001	0.001	yes		
+escherichia_coli_samn50713113	platon	MGE_12bd755e7b85	NZ_JBRXAU010000003.1	87717	88911	IS4	missed	lost	lost		0.000	0.000	yes		
+escherichia_coli_samn50713113	plasmidhunter	MGE_44780347adca	NZ_JBRXAU010000002.1	12415	13183	IS1	missed	lost	lost	NODE_79_length_1201_cov_255.091637	0.001	0.001	yes		
+escherichia_coli_samn50713113	platon	MGE_7fd59c24099a	NZ_JBRXAU010000002.1	13226	14368	IS4	unplaceable	unplaceable	unplaceable	NODE_79_length_1201_cov_255.091637	1.000	1.000	yes		
+escherichia_coli_samn50713113	gplas2_mob	MGE_20bffa70a5f4	NZ_JBRXAU010000003.1	100559	102113	new	unplaceable	unplaceable	unplaceable	S16084_KC:i:160490_	0.998	0.998	yes		
+escherichia_coli_samn50713113	baseline_coverage	MGE_7fd59c24099a	NZ_JBRXAU010000002.1	13226	14368	IS4	unplaceable	unplaceable	unplaceable	NODE_79_length_1201_cov_255.091637	1.000	1.000	yes		
+escherichia_coli_samn50713113	plasmidspades	MGE_44780347adca	NZ_JBRXAU010000002.1	12415	13183	IS1	unplaceable	unplaceable	unplaceable	NODE_5_length_769_cov_97.297508_component_0	1.000	1.000	yes		
+escherichia_coli_samn50713113	plasmidhunter	MGE_7fd59c24099a	NZ_JBRXAU010000002.1	13226	14368	IS4	unplaceable	unplaceable	unplaceable	NODE_79_length_1201_cov_255.091637	1.000	1.000	yes		

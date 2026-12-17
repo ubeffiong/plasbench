@@ -230,6 +230,7 @@ pb_run python3 test_repeat_aware_unchanged.py
 pb_run python3 test_is_context.py
 pb_run python3 test_is_truth.py
 pb_run python3 test_is_curate.py
+pb_run python3 test_mge_handcheck.py
 pb_run python3 test_is_report.py
 pb_run python3 test_run_profiles.py
 pb_run python3 test_annotation_retry.py
