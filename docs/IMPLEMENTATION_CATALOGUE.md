@@ -8,7 +8,7 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 342 analysis modules, 23 registered tools and baselines (20 real tools), 296 registered
+**Size at the time of writing:** 343 analysis modules, 23 registered tools and baselines (20 real tools), 297 registered
 outputs, 57 run switches, 675 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-342 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+343 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -591,6 +591,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `report_learnings.py` | HTML sections for the evaluation additions learned from PlasEval, plsMD and GAEMR. |
 | `report_maps.py` | CGView / Proksee-style circular plasmid maps for the PlasBench report. |
 | `report_merge.py` | fold related analyses into one container section with tabs, deleting nothing. |
+| `report_mge_maps.py` | Maps of the mobile elements of each reference plasmid and what each tool kept (report section `mge-maps`). |
 | `report_names.py` | reader-facing tool names, applied when the report is built. |
 | `report_post.py` | the post-processing steps that reshape the finished report page, in one fixed order. |
 | `report_prune.py` | a section or tab that holds only a "Not run" notice is not shown; what was not run is listed once, in Run metadata. |
@@ -771,7 +772,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-296 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+297 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -850,6 +851,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.metric_family_agreement.tsv` | contig_clustering.py | files | partly | Agreement between metric families: Leader and order under each metric family. Listed in the Run files panel. |
 | `benchmark.mge_boundaries.tsv` | is_retention.py | is-retention | shown | Insertion sequence boundary accuracy: Written only when there are IS calls or curated elements. |
 | `benchmark.mge_context.tsv` | is_truth.py | is-truth | partly | Mobile element context of each reference plasmid: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.mge_map_blocks.tsv` | is_retention.py | is-retention | partly | Where each tool's records lie on the reference plasmids (drawn as the maps): The maps are drawn from it. Written only when there are IS calls or curated elements. |
 | `benchmark.mge_placement.tsv` | is_retention.py | is-retention | shown | Where recovered insertion sequences were put: Written only when there are IS calls or curated elements. |
 | `benchmark.mge_provenance.tsv` | is_truth.py | is-truth | shown | Which insertion sequence callers ran: Written only when there are IS calls or curated elements. |
 | `benchmark.mge_recovery.tsv` | is_retention.py | is-retention | partly | Insertion sequence recovery in place, per copy: Offered as a download. Written only when there are IS calls or curated elements. |

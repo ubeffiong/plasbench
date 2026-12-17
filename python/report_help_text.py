@@ -403,6 +403,13 @@ HELP = {
         "A higher joined share is better. Read the underpowered flag first: few plasmids cannot separate tools.",
         "Short reads break at repeats, so a plasmid can score well while the genes beside its insertion sequences are cut apart.",
         "Depends on the caller that annotated the references. Exploratory; it changes no score or rank."),
+    "mge-maps": H(
+        "Where on each reference plasmid each tool kept, cut or lost the insertion sequences, the genes beside them and composite transposons.",
+        "The reference catalogue, the outcome of every insertion sequence copy and the stage 5 alignments of each tool's records.",
+        "The reference is the top row and each tool a row beneath it on the same coordinates; frames show each copy's outcome, and the circular map and structure view show the same plasmid as rings and as left copy, cargo and right copy.",
+        "Look for a copy framed green (joined) in every row, and for where a record ends beside a copy that is not.",
+        "Shows why a tool lost an element: a break at a repeat, a truncated copy, a copy put on another plasmid, or a run that produced nothing.",
+        "Drawn from the reference and the alignments, not from any caller's opinion of the reconstruction. Showing only the most insertion-sequence-rich plasmids. Exploratory; it changes no score or rank."),
     "is-context": H(
         "Whether mobile elements and the genes beside insertion sequences stay together.",
         "Insertion sequence calls, neighbouring genes, any hand-curated elements and the alignments of each tool.",

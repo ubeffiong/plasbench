@@ -115,6 +115,22 @@ def run(folder):
     check("the partial reference call is counted apart, not in the headline",
           (summary[("keeper", "all")]["n_copies"], summary[("keeper", "uncertain_annotation")]["n_copies"]) == ("15", "5"), summary)
     check("five plasmids from five studies are not flagged underpowered", summary[("keeper", "all")]["underpowered"] == "false")
+    # The maps: drawn from the tables, one panel per plasmid, every tool a row, nothing invented for a run that failed.
+    maps = section(page, "mge-maps")
+    check("the maps section is in the report and linked", bool(maps) and "href='#mge-maps'" in page, maps[:300])
+    check("the linear map has the reference row and a row for each tool", maps.count("<svg") >= 3 and "Reference" in maps
+          and all(">%s<" % tool in maps for tool in ("Keeper", "Breaker", "Flaky")))
+    check("copies are framed by outcome: joined for the keeper, a dashed frame for a missed copy",
+          "stroke='#1b7837'" in maps and "stroke-dasharray='3 2'" in maps)
+    check("a tool whose run failed is labelled, not drawn as an empty success", "no record of this tool aligns to this plasmid" in maps)
+    check("the circular map carries a clickable outcome for every tool", "class='mge-hit'" in maps and "data-info=" in maps and "mge-circle" in maps)
+    check("the composite transposon is drawn with its flanking copies and cargo", "TnC" in maps and "1 resistance gene(s) between the copies" in maps)
+    check("the burden plot states denominators and intervals", "95% interval" in retention and "n=" in retention, retention[-600:])
+    check("the maps hold no script that loads anything from the network", "http://" not in maps and "https://" not in maps.replace("http://www.w3.org", ""))
+    with open(results / "benchmark.mge_map_blocks.tsv", encoding="utf-8") as handle:
+        blocks = list(csv.DictReader(handle, delimiter="\t"))
+    check("the alignment blocks table has each tool's records on the plasmid only",
+          blocks and {b["sequence_id"] for b in blocks} == {"p"} and {b["tool"] for b in blocks} == {"keeper", "breaker", "flaky"}, blocks[:2])
     metadata = (results / "benchmark.mge_run.tsv").read_text(encoding="utf-8")
     check("run metadata records the version, resolver and settings",
           all(k in metadata for k in ("plasbench_version", "annotation_parser_revision", "evaluation_flank_bp", "cohort_sheet_sha256")))
@@ -127,6 +143,7 @@ def run(folder):
     page = stage(results, data, folder / "sheet.tsv", folder / "without.html")
     for name in ("is-truth", "is-retention", "is-context"):
         check(f"without IS calls {name} is listed as not run, with no figures", f"data-notrun='{name}'" in page and not section(page, name))
+    check("without IS calls no map is drawn", "<svg" not in section(page, "mge-maps"))
 
 
 if __name__ == "__main__":

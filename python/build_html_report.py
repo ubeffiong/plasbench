@@ -19,6 +19,7 @@ import report_compare_apply  # noqa: E402  (comparison tables that keep each pla
 import report_compare_table  # noqa: E402
 import data_nature  # noqa: E402
 import run_consistency  # noqa: E402
+import report_mge_maps  # noqa: E402  (maps of the mobile elements of each reference plasmid)
 import strict_agreement  # noqa: E402  (leader_confirmed_strict: a leader is named best only when strict scoring agrees)
 from resampling import MIN_CLUSTERS_CI  # noqa: E402
 
@@ -3242,7 +3243,8 @@ def main():
         counted = Counter((x.get("feature_type", ""), x.get("confidence", "")) for x in features)
         catalogue_rows = [dict({level: str(counted[(kind, level)]) for level in ("high", "moderate", "uncertain")}, kind=kind.replace("_", " "))
                           for kind in sorted({k for k, _ in counted})]
-        waiting = sum(1 for x in features if x.get("review_status") not in ("", "reviewed") and x.get("validation_status") == "curated")
+        waiting = sum(1 for x in features if x.get("review_status") not in ("", "reviewed", "caller_prediction") and x.get("validation_status") == "curated")
+        predicted = sum(1 for x in features if x.get("review_status") == "caller_prediction")
         ran = read_tsv(is_file("mge_provenance")) if is_file("mge_provenance") else []
         measured = {x["isolate_id"] for x in ran if x.get("status") == "measured"}
         sources = sorted({"%s %s %s" % (x.get("caller", ""), x.get("version", ""), x.get("database", "")) for x in ran
@@ -3252,7 +3254,8 @@ def main():
                        "against: %d element(s) from %d of %d isolate(s) with a finished caller. Annotation: %s. <strong>Exploratory: callers can "
                        "be wrong or incomplete.</strong>%s %s</p>%s</section>"
                        % (len(features), len(measured), len({x["isolate_id"] for x in ran}), html.escape("; ".join(sources) or "curated only"),
-                          (" %d curated element(s) await review by a person; they count as moderate confidence." % waiting) if waiting else "",
+                          ((" %d curated element(s) await review by a person; they count as moderate confidence." % waiting) if waiting else "")
+                          + ((" %d element(s) are an element caller's prediction, not curated; they count as moderate confidence and are not curated truth." % predicted) if predicted else ""),
                           is_links(catalogue_names), is_table(catalogue_rows, (("kind", "Element type"), ("high", "High confidence"),
                                                                                ("moderate", "Moderate"), ("uncertain", "Uncertain")))))
     elif args.is_results_prefix:
@@ -3367,15 +3370,7 @@ def main():
                                ("max_missing_5", "Max 5'"), ("mean_missing_3", "Mean 3' missing"), ("max_missing_3", "Max 3'"),
                                ("underpowered", "Underpowered"))))
         if is_file("mge_stratification"):
-            burden = [x for x in read_tsv(is_file("mge_stratification")) if x.get("stratifier") == "is_burden"]
-            if burden:
-                is_section += ("<p class='lead'>Joined share against the number of IS copies on the plasmid.</p><div class='panel'>"
-                               + "".join("<div style='display:flex;gap:.6em;align-items:center'><span style='min-width:14em'>%s, %s copies "
-                                         "(%s plasmid(s))</span><span style='flex:1'><span style='display:inline-block;height:1em;width:%.1f%%;"
-                                         "background:#2166ac'></span> %s</span></div>"
-                                         % (html.escape(x.get("tool", "")), html.escape(x.get("stratum", "")), html.escape(x.get("n_plasmids", "")),
-                                            80.0 * float(x.get("joined_fraction") or 0), html.escape(x.get("joined_fraction") or "-"))
-                                         for x in burden) + "</div>")
+            is_section += report_mge_maps.burden_plot(read_tsv(is_file("mge_stratification")))
         is_section += family_heatmap(family_rows_all)
         if linkage_counts:
             is_section += linkage_bars(linkage_counts)
@@ -3435,6 +3430,16 @@ def main():
         is_section += ("<section id='is-context'><h2>Mobile element context</h2><div class='panel'><p>Not run: no mobile element context table was "
                        "available (stage 6 writes it with python/is_context.py when the references have insertion sequence calls or curated elements).</p>"
                        "</div></section>")
+    if is_file("mge_recovery") and is_file("truth_mge_features"):
+        maps = report_mge_maps.section(
+            read_tsv(is_file("truth_mge_features")), read_tsv(is_file("arg_mge_links")) if is_file("arg_mge_links") else [],
+            read_tsv(is_file("mge_context")) if is_file("mge_context") else [], read_tsv(is_file("mge_recovery")),
+            read_tsv(is_file("mge_map_blocks")) if is_file("mge_map_blocks") else [],
+            read_tsv(is_file("mge_structural_preservation")) if is_file("mge_structural_preservation") else [])
+        is_nav += "<a href='#mge-maps'>Maps</a>"
+        is_section += maps or ("<section id='mge-maps'><h2>Where each tool kept or lost the mobile elements</h2><div class='panel'><p>Not run: the maps need "
+                               "the alignment blocks (benchmark.mge_map_blocks.tsv, written by stage 6) and at least one plasmid with insertion "
+                               "sequences and tool outcomes. Nothing is drawn rather than something empty.</p></div></section>")
     stratified_download = ""
     if args.stratified and Path(args.stratified).is_file():
         stratified_download = " <a href='{}' download>Download the table</a>.".format(

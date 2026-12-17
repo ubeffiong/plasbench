@@ -111,6 +111,7 @@ def isolate_tables(sample, study, data_dir):
         completeness = entry.get("completeness") or ("" if entry["caller"] != "curated" else "complete")
         level = is_loci.confidence(entry["caller"], completeness, start, end, length, ring)
         # A table with a review_status column is a curator's work that someone else may not have checked yet: it is moderate until "reviewed".
+        predicted = bool(entry.get("curated")) and entry.get("review_status") == "caller_prediction"      # an element caller's output, never curated truth
         pending = bool(entry.get("curated")) and entry.get("review_status", "") not in ("", "reviewed")
         if pending and level == "high":
             level = "moderate"
@@ -123,8 +124,8 @@ def isolate_tables(sample, study, data_dir):
         features.append(dict(
             base, plasmid_id=plasmid, feature_id=identifier, feature_type=entry["feature_type"], family=entry["family"],
             element_name=entry["name"], start=start, end=end, strand=strand, length=end - start, completeness=completeness,
-            caller=entry["caller"], database_version=entry.get("version", ""), confidence=level,
-            validation_status="curated" if entry["caller"] == "curated" else "uncertain" if level == "uncertain" else "automated",
+            caller=(entry.get("source") or "element caller") if predicted else entry["caller"], database_version=entry.get("version", ""), confidence=level,
+            validation_status="automated" if predicted else "curated" if entry["caller"] == "curated" else "uncertain" if level == "uncertain" else "automated",
             review_status=entry.get("review_status", "") if entry.get("curated") else "",
             upstream_gene=up[0] if up else "", upstream_distance=up[1] if up else "",
             downstream_gene=down[0] if down else "", downstream_distance=down[1] if down else "",

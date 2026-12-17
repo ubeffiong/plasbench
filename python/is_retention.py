@@ -60,7 +60,9 @@ PAIR_FIELDS = ("family", "analysis_track", "tool_a", "tool_b", "paired_plasmids"
                "p_value", "p_value_holm", "underpowered")
 SENSITIVITY_FIELDS = ("tool", "analysis_track", "flank_bp", "full_coverage", "n_copies", "joined_fraction")
 SUFFIXES = ("mge_recovery", "is_linkage", "is_retention_summary", "is_retention_pairs", "is_retention_sensitivity",
-            "arg_mge_preservation", "mge_placement", "mge_stratification", "mge_boundaries", "arg_mge_pairs")
+            "arg_mge_preservation", "mge_placement", "mge_stratification", "mge_boundaries", "arg_mge_pairs", "mge_map_blocks")
+# One row per retained alignment chain: where a tool's record lies on the reference plasmid (the maps in the report draw these; they score nothing).
+BLOCK_FIELDS = ("sample", "tool", "analysis_track", "sequence_id", "start", "end", "record", "bin_id", "plasmid_length", "circular")
 BOUNDARY_FIELDS = ("tool", "analysis_track", "n_measured", "n_plasmids", "full_length", "partial", "exact_both_ends",
                    "within_tolerance", "mean_missing_5", "max_missing_5", "mean_missing_3", "max_missing_3", "underpowered")
 ASSOCIATION_FIELDS = ("tool", "analysis_track", "family", "n_pairs", "n_plasmids", "n_studies") + LINKS + (
@@ -324,7 +326,7 @@ def predictions(results_dir, sample, tool, lengths, circular, filters, options, 
             read_matches(folder / ("%s.bin_matches.tsv" % tool)))
 
 
-def assess(results_dir, data_dir, runs, studies, failed, filters, options):
+def assess(results_dir, data_dir, runs, studies, failed, filters, options, blocks=None):
     """(copy rows, linkage rows, sensitivity counts) over [(sample, tool, analysis track)]."""
     copies, links, grid = [], [], defaultdict(lambda: [0, 0])
     cache = {}
@@ -340,6 +342,16 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options):
             continue
         prediction, membership, matches = loaded
         base = {"sample": sample, "study": studies.get(sample, (census.UNKNOWN_STUDY, ""))[0], "tool": tool, "analysis_track": track}
+        if blocks is not None:
+            for sequence_id, found in sorted(prediction.retained.items()):
+                if sequence_id not in truth or truth[sequence_id][0] != "PLASMID":
+                    continue
+                for start, end, record in sorted(found):
+                    start, end = max(0, start), min(lengths[sequence_id], end)       # a chain placed one turn round a circle is clipped back
+                    if end > start:
+                        blocks.append({"sample": sample, "tool": tool, "analysis_track": track, "sequence_id": sequence_id, "start": start,
+                                       "end": end, "record": record, "bin_id": (membership or {}).get(record, ""),
+                                       "plasmid_length": lengths[sequence_id], "circular": "yes" if sequence_id in circular else "no"})
         taken, grid_taken = {}, {}
         composites = curated_composites(Path(data_dir) / sample)
         for locus in sorted(loci, key=lambda f: (f["sequence_id"], f["start"])):
@@ -581,7 +593,8 @@ def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix):
     runs |= {(sample, tool, tracks.get(tool, "short_read")) for tool, names in failed.items() for sample in names
              if sample in samples and (sample, tool) not in scored_pairs}
     options = settings()
-    copies, links, grid = assess(results_dir, data_dir, runs, studies, failed, alignment_filters(), options)
+    blocks = []
+    copies, links, grid = assess(results_dir, data_dir, runs, studies, failed, alignment_filters(), options, blocks)
     paths = {name: Path("%s.%s.tsv" % (out_prefix, name)) for name in SUFFIXES}
     if not copies:
         for path in paths.values():
@@ -593,6 +606,7 @@ def run(results_dir, data_dir, sheet, scores, tool_status, out_prefix):
     census.write_tsv(paths["mge_stratification"], STRATUM_FIELDS, stratification(copies, studies))
     census.write_tsv(paths["mge_boundaries"], BOUNDARY_FIELDS, boundary_table(copies))
     census.write_tsv(paths["arg_mge_pairs"], PAIR_FIELDS, compare_linkage(links, studies))
+    census.write_tsv(paths["mge_map_blocks"], BLOCK_FIELDS, blocks)
     census.write_tsv(paths["mge_recovery"], COPY_FIELDS, copies)
     census.write_tsv(paths["is_linkage"], LINK_FIELDS, links)
     census.write_tsv(paths["is_retention_summary"], SUMMARY_FIELDS, summarise(copies, studies))

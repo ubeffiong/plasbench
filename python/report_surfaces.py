@@ -381,6 +381,7 @@ def _file_entries():
         S("benchmark.mge_placement.tsv", ag, "Where recovered insertion sequences were put", "is_retention.py", "is-retention", "shown", "Written only when there are IS calls or curated elements."),
         S("benchmark.mge_stratification.tsv", ag, "Insertion sequence recovery by reference plasmid type", "is_retention.py", "is-retention", "shown", "Written only when there are IS calls or curated elements."),
         S("benchmark.mge_boundaries.tsv", ag, "Insertion sequence boundary accuracy", "is_retention.py", "is-retention", "shown", "Written only when there are IS calls or curated elements."),
+        S("benchmark.mge_map_blocks.tsv", ag, "Where each tool's records lie on the reference plasmids (drawn as the maps)", "is_retention.py", "is-retention", "partly", "The maps are drawn from it. Written only when there are IS calls or curated elements."),
         S("benchmark.arg_mge_pairs.tsv", ag, "Paired tests of resistance gene linkage", "is_retention.py", "is-retention", "partly", "Written only when there are IS calls or curated elements."),
         S("benchmark.mge_run.tsv", ag, "Mobile element run metadata", "is_truth.py", "is-truth", "partly", "Written only when there are IS calls or curated elements."),
         S("benchmark.stratified.tsv", ag, "Performance by stratum", "select_operational_method.py", "stratified", "shown", "Table."),

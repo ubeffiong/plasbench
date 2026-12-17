@@ -65,8 +65,12 @@ def read_elements(sample_dir, lengths):
             raise ValueError("%s row %d: element_type must be one of %s and name must be given" % (path, number, ", ".join(ELEMENT_TYPES)))
         if sequence not in lengths or not 0 <= start < end <= lengths[sequence]:
             raise ValueError("%s row %d: the interval is not inside a sequence of truth.tsv" % (path, number))
+        source = (row.get("source") or "").strip()
+        status = (row.get("review_status") or "").strip()
+        if not status and "not curated" in source.lower():
+            status = "caller_prediction"        # written by import_mefinder.py / import_integronfinder.py / import_conjscan.py: a caller's output, not a person's
         out.append({"sequence_id": sequence, "start": start, "end": end, "element_type": kind, "name": name,
-                    "parent": (row.get("parent") or "").strip(), "review_status": (row.get("review_status") or "").strip()})
+                    "parent": (row.get("parent") or "").strip(), "review_status": status, "source": source})
     return out
 
 
