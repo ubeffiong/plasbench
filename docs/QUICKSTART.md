@@ -64,6 +64,8 @@ plasbench analysis --list                                              # every i
 
 With a benchmark run, set `ANNOTATE_WITH_ISESCAN=1` (and `ISFINDER_FASTA=your_file.fna`) to add the report section. All commands: [INSERTION_SEQUENCES.md](INSERTION_SEQUENCES.md).
 
+To see whether repeats, rather than the tool, explain a loss (identical IS copies, fragmentation around them, resistance gene linkage), a run with IS calls adds the **Repeat complexity and reconstruction** report section on its own (`RUN_REPEAT_AWARE=0` turns it off); from finished results: `plasbench analysis repeat-aware all --results-dir results --data-dir data --samples sheet.tsv --scores results/scores.tsv --out-prefix results/benchmark`.
+
 ## Metagenomic communities (experimental, separate track)
 
 ```bash

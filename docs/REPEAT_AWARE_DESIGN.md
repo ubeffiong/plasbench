@@ -117,3 +117,14 @@ HTML report (`python/build_html_report.py`, new section "Repeat complexity and r
 - `repeat_complexity_performance` gives each measure with its n isolates, plasmids and groups and an `underpowered` flag; the new measures sit beside the existing completeness and recovered columns, which are read, not recomputed.
 - `repeat_complexity_models` (IRLS logistic, OLS, cluster-robust errors by isolate) and `repeat_complexity_pairs` (paired permutation, Holm) are marked exploratory when clusters < 10, events < 10 or plasmids < `min_plasmids`. They report associations, not causes. A model that does not converge or has perfect separation is reported as not fitted.
 - The reference-feature tables of the brief (`reference_mge_features` and friends) are not duplicated: see the reuse map.
+
+## Checks on the finished module
+
+**Existing outputs unchanged.** `test/test_repeat_aware_unchanged.py` builds the same constructed run twice, once with the existing stage 6 jobs only and once with `repeat_aware.py` run before and after them. Every existing file is byte-identical (timestamps masked), `scores.tsv` and the leaderboard included; the only new files are the documented repeat-aware tables; the report outside the repeat-aware section is the same page; and a second run of the module changes nothing.
+
+**Real references, simulated tools (17 Dec 2026).** There is no real tool output on real isolates yet (the trial was stopped), so the module was run on the real reference annotation of the six census isolates with the most plasmid IS copies (48 to 87 copies each; 43 plasmids, 355 IS windows, 315 copies, 43 repeated groups). Two stand-in tools were derived from the real references: one returning each plasmid whole, one cut at every IS with a single IS record placed on all copies. This tests the module's behaviour on real repeat structure, not any real tool.
+- The whole-plasmid stand-in scored 1.0 on every measure; the cut stand-in scored 0 on copy recovery with every repeated group called repeat-ambiguous and every repeated copy potentially collapsed (fewer regions than copies), and its IS windows were fragmented against continuous control windows. Both are the expected answers.
+- Grouping at identity 0.90, 0.95 and 0.99 gave 47, 43 and 40 repeated groups, so the threshold matters little here.
+- Group identity was checked against an independent edit-distance calculation on the sequences: a pair of IS4 copies of 1142 and 1221 bp reported at 0.9527 is 133 edits, 79 of them the length difference, giving 1 - (133 - 79) / 1142 = 0.9527 as defined; copies in different groups were not grouped.
+- The run takes minutes for these six isolates, dominated by aligning IS copies in isolates with 50 to 90 copies; it is an advisory job.
+- A run with real assemblers on real isolates remains to be done and inspected case by case.
