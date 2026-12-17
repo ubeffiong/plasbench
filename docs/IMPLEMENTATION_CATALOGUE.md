@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 346 analysis modules, 23 registered tools and baselines (20 real tools), 316 registered
-outputs, 58 run switches, 683 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 347 analysis modules, 23 registered tools and baselines (20 real tools), 316 registered
+outputs, 58 run switches, 684 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-346 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+347 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -600,6 +600,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `report_reads_only.py` | HTML section for isolates without a reference (reads-only): what can be said about them, and what cannot. |
 | `report_recommend_evidence.py` | the evidence panel under the operational recommendation (plan D5). |
 | `report_regenerated.py` | the Run metadata item that says which files of a results folder were rebuilt after the run. |
+| `report_repeat_aware.py` | Report section `repeat-aware`: repeat complexity and reconstruction (panels A to E), drawn only from the tables repeat_aware.py wrote. |
 | `report_reviewers.py` | Three dashboards for the report: short-read QC, assembly selection and reconstruction multiplicity. |
 | `report_scorecard.py` | a weighted benchmark SCORECARD shown beside the existing composite. |
 | `report_scoring_spec.py` | HTML report sections for the scoring specification and |

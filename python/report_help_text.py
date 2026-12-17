@@ -410,6 +410,13 @@ HELP = {
         "A higher joined share is better. Read the underpowered flag first: few plasmids cannot separate tools.",
         "Short reads break at repeats, so a plasmid can score well while the genes beside its insertion sequences are cut apart.",
         "Depends on the caller that annotated the references. Exploratory; it changes no score or rank."),
+    "repeat-aware": H(
+        "Whether plasmids with more insertion sequences, or identical copies of them, are reconstructed worse, and whether a loss is real or only ambiguity.",
+        "The reference insertion sequence and resistance gene calls, the per-plasmid scores and each tool's all-placements alignments.",
+        "Identical copies are grouped by sequence similarity and followed into each tool's records; windows around them are compared with matched control windows; genes are followed by sequence.",
+        "Higher recovery and continuity are better. Read the exploratory flags and the denominators before any comparison.",
+        "Separates a repeat that cannot be resolved from a tool that lost it, and keeps a shared bin apart from physical linkage.",
+        "Associations from a few isolates, not causes. Depends on the reference annotation. Changes no score or rank."),
     "mge-maps": H(
         "Where on each reference plasmid each tool kept, cut or lost the insertion sequences, the genes beside them and composite transposons.",
         "The reference catalogue, the outcome of every insertion sequence copy and the stage 5 alignments of each tool's records.",
