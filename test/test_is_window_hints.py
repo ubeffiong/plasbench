@@ -22,7 +22,7 @@ def check(label, ok, detail=""):
         failures.append(label)
 
 
-is_names = sorted(n for n in cli.ANALYSES if n.startswith("is-") or n in ("mobile-context", "import-mefinder", "import-integronfinder", "import-conjscan", "curate-is-real"))
+is_names = sorted(n for n in cli.ANALYSES if n.startswith("is-") or n in ("mobile-context", "mge-handcheck", "import-mefinder", "import-integronfinder", "import-conjscan", "curate-is-real"))
 check("every insertion sequence analysis has a hint, and no hint names a missing analysis", sorted(hints) == is_names, (sorted(hints), is_names))
 for name, usage in sorted(hints.items()):
     script = ROOT / "python" / cli.ANALYSES[name][0]

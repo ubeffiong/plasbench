@@ -1641,7 +1641,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, curate-is-real, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-db, is-detection, is-retention, is-screen, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, curate-is-real, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-db, is-detection, is-retention, is-screen, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3666,6 +3666,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis make-sbom`](#plasbench-analysis-make-sbom) | Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only) |
 | [`plasbench analysis mask-accuracy`](#plasbench-analysis-mask-accuracy) | Blank accuracy rates where truth was polished with the benchmark's reads |
 | [`plasbench analysis merge-tables`](#plasbench-analysis-merge-tables) | Merge per-run shard tables into one |
+| [`plasbench analysis mge-handcheck`](#plasbench-analysis-mge-handcheck) | A fixed-seed sample of mobile element outcomes, judged again from the raw alignments (kept whole, broken, lost, unplaceable), with the agreement rate |
 | [`plasbench analysis mobile-context`](#plasbench-analysis-mobile-context) | Describe the mobile element context of annotated reference plasmids: candidate composite transposons, genes beside each IS, replicon and MOB types, sharing with the chromosome |
 | [`plasbench analysis panel-cards`](#plasbench-analysis-panel-cards) | Write (or --check) a dataset card for every released benchmark panel: counts from the sheet, what it can and cannot support, what is not recorded |
 | [`plasbench analysis performance-drivers`](#plasbench-analysis-performance-drivers) | A multivariable, study-clustered regression of per-plasmid recovery on size, repeats, replicon family, resistance genes, species, depth and arm |
@@ -4656,6 +4657,22 @@ plasbench analysis merge-tables --help
 | `--out OUT` |  |
 
 - **Script:** `python/merge_tables.py`
+
+## plasbench analysis mge-handcheck
+
+A fixed-seed sample of mobile element outcomes, judged again from the raw alignments (kept whole, broken, lost, unplaceable), with the agreement rate
+
+```bash
+plasbench analysis mge-handcheck --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--out OUT` |  |
+| `--seed SEED` |  |
+
+- **Script:** `python/mge_handcheck.py`
 
 ## plasbench analysis mobile-context
 

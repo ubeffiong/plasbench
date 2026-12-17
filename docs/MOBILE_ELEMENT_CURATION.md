@@ -39,6 +39,18 @@ The 18 genomes of the non-registered publication-v1 set that were annotated on 1
 - **Two structures were weakened** (`PCT-IS6-103601`, in both isolates of the same plasmid): `blaTEM` overlaps the right-hand copy by 46 bp and an IS3 call overlaps its start, so the right boundary is less certain. Their evidence strength was lowered from strong to moderate. The other 12 stand.
 - Public resources were used as a guide, not as a source of these exact structures. No public record of these cargo combinations was found, so matching them to registry names is left to a person.
 
+## Rules for curating a caller's rows
+
+A caller's row (`source` contains "not curated") is a candidate, never truth. A person or an assistant keeps it only when the sequence supports it, and replaces `source` with what supported it (the date and the evidence, for example "curated from the reference sequence, ISfinder and IntegronFinder, 2026-12-17"); a row whose `source` does not say "not curated" is read as curated truth (row by row, not by table). Rows that cannot be confirmed are removed, not kept as doubtful. Every decision, kept or dropped, is written down with its reason (see docs/curated/klebsiella-trial-v0/ for an example).
+
+* **Composite transposon:** two copies of one insertion sequence, in the orientation the family is known to flank transposons in, around a segment; both ends carry the family's terminal inverted repeat (IS26: the 14 bp `GGCACTGTTGCAAA`); the cargo, usually resistance genes, lies wholly between the copies. Reject different families, an orientation the family is not known to flank transposons in, or a gene overlapping an end. An 8 bp target duplication supports a copy-and-paste event; its absence does not reject an IS26 structure, which also moves by targeted conservative transposition.
+* **Unit transposon:** one transposase with its own inverted repeats (and resolvase where the family has one); a solo transposase with no flanking second copy.
+* **Integron:** an integrase (`intI`), its recombination site (`attI`), and one or more cassettes each flanked by `attC`; coordinates span the first to the last. A class 1 integron usually ends in `qacEdelta1` and `sul1`.
+* **Gene cassette:** one reading frame flanked by `attC` with `parent` set to its integron; recorded only to score cassette recovery.
+* **ICE/IME:** an integrase plus a full transfer module. None is expected on a plasmid; a relaxase alone is not an ICE.
+* **Overlap:** where two predictions share a copy, decide whether they are one structure or two nested ones and say which; where one contains another (an integron inside an IS26 structure), keep both if both are supported. A resistance island (`resistance_island`) is two copies around a segment that holds other insertion sequences or an integron.
+* **Coordinates:** 0-based half-open, inside a sequence of `truth.tsv`.
+
 ## Limits, stated plainly
 
 - **Curated by an AI assistant, then reviewed by the project owner on 17 December 2026** ([review](MOBILE_ELEMENT_REVIEW_2026-12-17.md), `human_review.tsv`): nine lines accepted (`reviewed`), three relabelled `resistance_island` (`reviewed_changed`, moderate) and two kept as `reviewed_ambiguous` (uncertain, outside headline figures). The text below describes the state before that review: every entry had `review_status = pending_human_review`. The catalogue gives such an entry moderate confidence (never high) until a person sets `reviewed`, and the report counts the entries still waiting.
