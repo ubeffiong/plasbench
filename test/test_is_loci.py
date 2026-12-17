@@ -79,9 +79,15 @@ def main():
     ragged = is_loci.resolve([raw(1000, 2500, "IS5", "isescan"), raw(1300, 2400, "ISKpn26", "isfinder", "IS5")])[0]
     check("same family and overlap 0.73: one locus, ISFinder's name, ISEScan's family", len(ragged) == 1 and ragged[0]["label"] == "ISKpn26" and ragged[0]["family"] == "IS5", ragged)
     other = is_loci.resolve([raw(1000, 2500, "IS5", "isescan"), raw(1300, 2400, "IS903B", "isfinder", "IS3")])[0]
-    check("a different family at the same overlap stays two loci", len(other) == 2, other)
+    check("two callers naming different families over the same bases (overlap 0.73, 100% inside) are one locus", len(other) == 1 and other[0]["source"] == "isescan+isfinder", other)
     generic = is_loci.resolve([raw(1000, 2500, "ISNCY", "isescan"), raw(1300, 2400, "ISKpn21", "isfinder", "ISNCY")])[0]
-    check("a generic family (ISNCY, new) is not agreement", len(generic) == 2, generic)
+    check("a generic family (ISNCY) is not agreement by itself, but the same bases from two callers are one locus", len(generic) == 1, generic)
+    nest = is_loci.resolve([raw(1000, 2500, "IS5", "isescan"), raw(1300, 1700, "IS1", "isfinder", "IS1")])[0]
+    check("a short element inside a long one (overlap 0.27) is a nest: two loci", len(nest) == 2, nest)
+    partial = is_loci.resolve([raw(1000, 2000, "IS5", "isescan"), raw(1600, 2600, "IS3", "isfinder", "IS3")])[0]
+    check("different callers, different families, overlap 0.25 and only partly inside: two loci", len(partial) == 2, partial)
+    same_caller = is_loci.resolve([raw(1000, 2500, "IS5", "isescan"), raw(1300, 2400, "IS3", "isescan")])[0]
+    check("one caller is never merged with itself across families", len(same_caller) == 2, same_caller)
     low = is_loci.resolve([raw(1000, 5400, "IS1", "isescan"), raw(1000, 1768, "ISKpn14", "isfinder", "IS1")])[0]
     check("same family but overlap 0.17 (an ISEScan call far longer than the element) stays two", len(low) == 2, low)
     slash = is_loci.resolve([raw(1000, 2500, "IS200_IS605", "isescan"), raw(1300, 2400, "IS200C", "isfinder", "IS200/IS605")])[0]

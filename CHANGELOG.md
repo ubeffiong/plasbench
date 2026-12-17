@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- insertion sequence limits narrowed
+
+- `curate-is-real` accepts IS110, IS1111, IS200/IS605 and IS91 loci on a stricter full-length match (99%, 98% identity), marked `match_only`; they make no target site duplication.
+- IS loci: calls from different callers that name different families but cover mostly the same bases (shorter at least 90% inside, overlap at least 0.50) are one locus; nests and adjacent copies stay separate.
+- ICE and IME rows are extended to an attL/attR direct repeat when one is found (a candidate, labelled as such). No score or rank changes.
+
 ### Added -- a person's review of the 14 curated composite transposons
 - `python/is_curate.py apply-review` writes a person's review into the curated tables (`cohorts/curation/publication-v1/human_review.tsv`, written text in `docs/MOBILE_ELEMENT_REVIEW_2026-12-17.md`): 9 accepted (`reviewed`), 3 relabelled with the new element type `resistance_island` (`reviewed_changed`, moderate; scored for structure, not counted as composite transposons), 2 `reviewed_ambiguous` (confidence `uncertain`, outside headline figures). The report's structure view says which.
 - A structure that MobileElementFinder lists twice is kept once (`import-mefinder`, `is-context`); hand check of the three element callers on the Klebsiella trial isolate recorded in `docs/INSERTION_SEQUENCE_PLAN.md`.

@@ -21,6 +21,7 @@ Features of other types pass through unchanged. Standard library only.
 
 MIN_RECIPROCAL_OVERLAP = 0.80
 SAME_FAMILY_OVERLAP = 0.50
+CONTAINED_FRACTION = 0.90        # the shorter of two calls by different callers lies this far inside the longer: one locus whatever families they name
 GENERIC_FAMILIES = {"", "new", "isncy", "unknown"}
 IS_TYPE = "insertion_sequence"
 CALLER_ORDER = ("isescan", "isfinder")       # the first caller that reported a locus sets its coordinates
@@ -46,7 +47,16 @@ def same_locus(call, record, min_reciprocal=MIN_RECIPROCAL_OVERLAP):
     if overlap >= min_reciprocal:
         return True
     family = family_key(call)
-    return bool(family) and family == family_key(record) and overlap >= min(SAME_FAMILY_OVERLAP, min_reciprocal)
+    if bool(family) and family == family_key(record) and overlap >= min(SAME_FAMILY_OVERLAP, min_reciprocal):
+        return True
+    # Two different callers that name different families (ISEScan's cluster and ISFinder's family are not always one name) over mostly the
+    # same bases: one locus. The smaller call must lie almost wholly inside the larger and the two must be of similar length, so a real nest
+    # (a short element inside a long one) and adjacent copies stay separate. One caller never duplicates itself, so same-source pairs are not merged.
+    if call.get("source") and record.get("source") and call["source"] != record["source"] and overlap >= SAME_FAMILY_OVERLAP:
+        shorter = min(call["end"] - call["start"], record["end"] - record["start"])
+        inside = max(0, min(call["end"], record["end"]) - max(call["start"], record["start"]))
+        return shorter > 0 and inside / shorter >= CONTAINED_FRACTION
+    return False
 
 
 def _rank(feature):

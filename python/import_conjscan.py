@@ -15,6 +15,12 @@ whether a tool keeps the conjugation module, not the whole element. Gene positio
 (`# start # end` in each header). Standard library only.
 
   python python/import_conjscan.py --solution out/best_solution.tsv --proteins prot.faa --out data/SAMPLE/truth_mobile_elements.tsv
+
+With --reference (the sequences MacSyFinder's proteins came from), each module's span is extended to its attachment sites when they can be found:
+the longest exact direct repeat (at least 18 bp, at most 100 bp) with one copy within 20 kb to the left of the module and the other within 20 kb to
+the right. That is the signature of a site-specific integration (attL and attR), but it is a candidate, not proof: a repeat that is only chance has
+roughly a 2% chance per element at 18 bp, so the source column says "att-site candidate" with the repeat length and the span stays the module's
+when no repeat is found. Only the element's ends move; the rows say which they are.
 """
 
 import argparse
@@ -30,6 +36,8 @@ from plasbench_common import read_tsv_rows  # noqa: E402
 
 FIELDS = ("sequence_id", "start", "end", "element_type", "name", "parent", "source")
 MAX_GAP_BP = 30000
+ATT_FLANK_BP = 20000      # how far outside the module an att site is looked for
+ATT_MIN_BP, ATT_MAX_BP = 18, 100
 HEADER = re.compile(r"^>(\S+)\s+#\s*(\d+)\s+#\s*(\d+)\s+#")
 
 
@@ -49,6 +57,49 @@ def read_solution(path):
     if rows and not {"replicon", "hit_id", "model_fqn", "sys_id"} <= set(rows[0]):
         raise SystemExit("ERROR: %s has no replicon, hit_id, model_fqn and sys_id columns: not MacSyFinder's best_solution.tsv" % path)
     return rows
+
+
+def find_att_sites(sequence, start, end, flank=ATT_FLANK_BP, min_len=ATT_MIN_BP, max_len=ATT_MAX_BP):
+    """(attL_start, attR_end, length) for the nearest pair of identical direct repeats with one copy up to `flank` bp left of the module [start, end) and the other up to `flank` bp right of it (each window also reaches 200 bp into the module, where an att site can overlap the machinery's flank); None if there is none. A pair is ranked by how close both copies lie to the module."""
+    left_from, left_to = max(0, start - flank), min(len(sequence), start + 200)
+    right_from, right_to = max(0, end - 200), min(len(sequence), end + flank)
+    if right_from <= left_to or left_to - left_from < min_len or right_to - right_from < min_len:
+        return None
+    seq = sequence.upper()
+    index = defaultdict(list)
+    for i in range(left_from, left_to - min_len + 1):
+        index[seq[i:i + min_len]].append(i)
+    best = None
+    for j in range(right_from, right_to - min_len + 1):
+        for i in index.get(seq[j:j + min_len], ()):
+            if j <= i + min_len:
+                continue
+            if i > 0 and j > 0 and seq[i - 1] == seq[j - 1]:
+                continue                                              # not the start of the repeat: its first base is further left
+            length = min_len
+            while length < max_len and i + length < len(seq) and j + length < len(seq) and seq[i + length] == seq[j + length]:
+                length += 1
+            cost = max(0, start - i) + max(0, j + length - end)        # how far the two copies lie outside the module
+            if best is None or (cost, -length) < (best[0], -best[3]):
+                best = (cost, i, j + length, length)
+    return None if best is None else (best[1], best[2], best[3])
+
+
+def refine_boundaries(rows, sequences):
+    """The rows with each ICE or IME extended to its att-site direct repeat where one is found; rows with no sequence or no repeat are returned as they were, with the source saying which. Returns (rows, number extended)."""
+    out, extended = [], 0
+    for row in rows:
+        sequence = sequences.get(row["sequence_id"])
+        found = find_att_sites(sequence, row["start"], row["end"]) if sequence else None
+        row = dict(row)
+        if found:
+            row["start"], row["end"] = found[0], found[1]
+            row["source"] += "; boundaries are an att-site candidate (a %d bp direct repeat), not confirmed" % found[2]
+            extended += 1
+        else:
+            row["source"] += "; module span only (no att-site direct repeat found)" if sequence else "; module span only (no sequence given)"
+        out.append(row)
+    return out, extended
 
 
 def convert(solution, proteins, max_gap=MAX_GAP_BP, version="unreported"):
@@ -103,6 +154,7 @@ def main(argv=None):
     parser.add_argument("--out", required=True, help="data/<sample>/truth_mobile_elements.tsv")
     parser.add_argument("--max-gap", type=int, default=MAX_GAP_BP, help="largest gap (bp) between a T4SS and a relaxase of one ICE (default %d)" % MAX_GAP_BP)
     parser.add_argument("--version", default="unreported")
+    parser.add_argument("--reference", default="", help="the nucleotide FASTA the proteins came from: extends each module to its att-site direct repeat when one is found")
     args = parser.parse_args(argv)
     for name in (args.solution, args.proteins):
         if not Path(name).is_file():
@@ -110,6 +162,10 @@ def main(argv=None):
     if Path(args.out).exists():
         raise SystemExit("ERROR: %s exists; it may hold curated rows. Move it or choose another --out." % args.out)
     rows, skipped = convert(args.solution, args.proteins, args.max_gap, args.version)
+    if args.reference:
+        from plasbench_common import iter_fasta
+        rows, extended = refine_boundaries(rows, {n: q for n, _, q in iter_fasta(args.reference)})
+        print("Att-site direct repeats found for %d of %d element(s)." % (extended, len(rows)))
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     census.write_tsv(args.out, FIELDS, rows)
     print("Wrote %d element(s) (%d ICE, %d IME) to %s; left out %s." % (

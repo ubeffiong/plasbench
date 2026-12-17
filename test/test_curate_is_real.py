@@ -47,6 +47,14 @@ plain = rand(300) + element + rand(300)
 bad = cur.judge("s", {"sequence_id": "p1", "start": 300, "end": 300 + len(element)}, plain, ("IS26", "IS6", "+", 99.9, 1.0))
 check("no duplication: not curated, reason names it", bad["verdict"] == "not_curated" and "target site duplication" in bad["reason"], bad)
 
+# families that make no target site duplication: judged by the full-length match alone, at a stricter match, and marked
+ns = cur.judge("s", {"sequence_id": "p1", "start": 300, "end": 300 + len(element)}, plain, ("IS110x", "IS110", "+", 99.2, 0.995))
+check("IS110, no duplication, strict match: curated, tier match_only", ns["verdict"] == "curated" and ns["tier"] == "match_only", ns)
+check("a normal family keeps tier full", bad["tier"] == "full")
+nw = cur.judge("s", {"sequence_id": "p1", "start": 300, "end": 300 + len(element)}, plain, ("IS200x", "IS200/IS605", "+", 96.0, 0.97))
+check("IS200/IS605 with only the ordinary match is not curated, and the reason says what it needs", nw["verdict"] == "not_curated" and "stricter" in nw["reason"], nw)
+check("IS91 is in the set, a normal family is not", cur.family_key("is91") in cur.NO_TSD_FAMILIES and cur.family_key("IS6") not in cur.NO_TSD_FAMILIES)
+
 with tempfile.TemporaryDirectory() as tmp:
     d = Path(tmp) / "data" / "iso1"
     d.mkdir(parents=True)
@@ -64,7 +72,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("one locus curated; the other plasmid locus fails, the chromosome one is not examined", summary["curated"] == 1 and summary["loci_examined"] == 2, summary)
     check("the truth row has the locus, element, family and a complete flag", (truth[0]["sequence_id"], int(truth[0]["start"]), int(truth[0]["end"]), truth[0]["element"], truth[0]["complete"]) == ("p1", start, end, "IS26", "yes"), truth)
     check("sequences.fna holds only the plasmid with a curated locus", (out / "sequences.fna").read_text(encoding="utf-8").count(">") == 1)
-    check("the summary names the curator, the reasons and the limits", summary["curator"] == "tester" and summary["not_curated_by_reason"] and len(summary["limits"]) == 3 and "not_an_isolate" in json.dumps(summary["isolates_skipped"]))
+    check("the summary names the curator, the reasons and the limits", summary["curator"] == "tester" and summary["not_curated_by_reason"] and len(summary["limits"]) == 4 and "not_an_isolate" in json.dumps(summary["isolates_skipped"]))
     check("the evidence of every examined locus is written", len(census.read_tsv(out / "curation.evidence.tsv")) == 2)
 
 if failures:

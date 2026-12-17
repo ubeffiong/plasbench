@@ -4401,6 +4401,7 @@ plasbench analysis import-conjscan --help
 | `--out OUT` | data/<sample>/truth_mobile_elements.tsv |
 | `--max-gap MAX_GAP` | largest gap (bp) between a T4SS and a relaxase of one ICE (default 30000) |
 | `--version VERSION` |  |
+| `--reference REFERENCE` | the nucleotide FASTA the proteins came from: extends each module to its att-site direct repeat when one is found |
 
 - **Script:** `python/import_conjscan.py`
 
