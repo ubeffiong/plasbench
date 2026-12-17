@@ -2,4 +2,5 @@ key	value	meaning
 flank_bp	200	Unique sequence a record must hold on each side of an IS copy for it to count as joined
 full_coverage	0.95	Share of the copy (or gene, or element) one alignment chain must cover to count as whole
 end_tolerance_bp	10	Bases that may be missing at an end for the boundary to count as kept
+lost_below	0.05	Share of a copy covered by the best chain below which the copy counts as missed, not truncated (a few bases of overlap are not a recovered copy)
 join_gap_bp	50	Largest gap, on the reference and on the record, between two alignments that still form one chain

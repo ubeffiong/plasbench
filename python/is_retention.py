@@ -77,7 +77,8 @@ DENSITY_EDGES = (1.0, 2.0)          # IS copies per 10 kb: below the first, betw
 def settings(path=ROOT / "config" / "is_retention.tsv"):
     values = {row["key"]: row["value"] for row in census.read_tsv(path)}
     return {"flank_bp": int(values["flank_bp"]), "full_coverage": float(values["full_coverage"]),
-            "end_tolerance_bp": int(values["end_tolerance_bp"]), "join_gap_bp": int(values["join_gap_bp"])}
+            "end_tolerance_bp": int(values["end_tolerance_bp"]), "join_gap_bp": int(values["join_gap_bp"]),
+            "lost_below": float(values.get("lost_below", 0))}
 
 
 def alignment_filters(environ=os.environ):
@@ -181,7 +182,7 @@ class Prediction:
         record = self.unplaceable(sequence_id, start, end, full, taken)
         if record:
             return "unplaceable", None, record
-        if chain:
+        if chain and covered(chain, start, end) >= self.options.get("lost_below", 0):
             return "truncated", chain, chain[2]
         return ("missed" if self.checked else ""), None, ""
 
