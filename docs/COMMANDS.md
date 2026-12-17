@@ -1641,7 +1641,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, curate-is-real, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-db, is-detection, is-retention, is-screen, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, curate-is-real, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-db, is-detection, is-retention, is-screen, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3679,6 +3679,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis recommender-eval`](#plasbench-analysis-recommender-eval) | Leave-one-study-out regret, gap closed and oracle-gap verdict |
 | [`plasbench analysis record-disk-usage`](#plasbench-analysis-record-disk-usage) | Append one row to results/disk_usage.tsv: the disk the results, data and temporary folders hold (stages call it at their start and end) |
 | [`plasbench analysis registration-bundle`](#plasbench-analysis-registration-bundle) | Collect the files a public protocol registration needs into one reproducible zip, and list what still blocks it (submits nothing) |
+| [`plasbench analysis repeat-aware`](#plasbench-analysis-repeat-aware) | Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stage copies) |
 | [`plasbench analysis repeat-content`](#plasbench-analysis-repeat-content) | K-mer repeat content of the truth replicons |
 | [`plasbench analysis reproduce-teixeira`](#plasbench-analysis-reproduce-teixeira) | Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run) |
 | [`plasbench analysis run-quast-diagnostics`](#plasbench-analysis-run-quast-diagnostics) | Optional QUAST structural diagnostics |
@@ -3772,6 +3773,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis recommender-eval all`](#plasbench-analysis-recommender-eval-all) | evaluate_recommender.py -- does recommending a tool per isolate beat simply using |
 | [`plasbench analysis record-disk-usage start`](#plasbench-analysis-record-disk-usage-start) | disk_usage_record.py -- how much disk a run holds, recorded at the start and end of every stage (results/disk_usage.tsv). |
 | [`plasbench analysis record-disk-usage end`](#plasbench-analysis-record-disk-usage-end) | disk_usage_record.py -- how much disk a run holds, recorded at the start and end of every stage (results/disk_usage.tsv). |
+| [`plasbench analysis repeat-aware copies`](#plasbench-analysis-repeat-aware-copies) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
+| [`plasbench analysis repeat-aware all`](#plasbench-analysis-repeat-aware-all) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | [`plasbench analysis safeguard-ablation `](#plasbench-analysis-safeguard-ablation-) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
 | [`plasbench analysis safeguard-ablation independent`](#plasbench-analysis-safeguard-ablation-independent) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
 | [`plasbench analysis safeguard-ablation any`](#plasbench-analysis-safeguard-ablation-any) | safeguard_ablation.py -- do PlasBench's evaluation safeguards change what can be concluded? |
@@ -4918,6 +4921,25 @@ plasbench analysis registration-bundle --help
 | `--allow-open` | write the bundle as a draft even when something blocks |
 
 - **Script:** `python/registration_bundle.py`
+
+## plasbench analysis repeat-aware
+
+Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stage copies)
+
+```bash
+plasbench analysis repeat-aware --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | the run's sample sheet (the study of each isolate) |
+| `--scores SCORES` | scores.tsv: which tools ran on which isolates |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: a failed run recovered nothing |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/repeat_aware.py`
 
 ## plasbench analysis repeat-content
 
@@ -6757,6 +6779,44 @@ plasbench analysis record-disk-usage end --help
 | `--out OUT` |  |
 
 - **Script:** `python/disk_usage_record.py end`
+
+## plasbench analysis repeat-aware copies
+
+Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md).
+
+```bash
+plasbench analysis repeat-aware copies --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | the run's sample sheet (the study of each isolate) |
+| `--scores SCORES` | scores.tsv: which tools ran on which isolates |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: a failed run recovered nothing |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/repeat_aware.py copies`
+
+## plasbench analysis repeat-aware all
+
+Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md).
+
+```bash
+plasbench analysis repeat-aware all --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--samples SAMPLES` | the run's sample sheet (the study of each isolate) |
+| `--scores SCORES` | scores.tsv: which tools ran on which isolates |
+| `--tool-status TOOL_STATUS` | tool_status.tsv: a failed run recovered nothing |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/repeat_aware.py all`
 
 ## plasbench analysis safeguard-ablation 
 

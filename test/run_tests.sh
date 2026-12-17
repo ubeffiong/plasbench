@@ -221,6 +221,7 @@ pb_run python3 test_is_content.py
 pb_run python3 test_is_detection.py
 pb_run python3 test_is_retention.py
 pb_run python3 test_repeat_aware_baseline.py
+pb_run python3 test_repeat_aware_copies.py
 pb_run python3 test_is_context.py
 pb_run python3 test_is_truth.py
 pb_run python3 test_is_curate.py
