@@ -13,7 +13,7 @@ of a real, correctly bounded insertion, and writes them as a truth folder `is_de
 
 The chance that two random 4-base sites match is 1 in 256 per locus; at the default of 4 that is a screen, not a proof, and the three signs
 together are what count. A locus that fails any sign is left out and counted by reason in curation.summary.json: it is "not curated", not "not a
-real element". Many real elements have no detectable duplication (a few families make none), so this set is conservative.
+real element". Families that make none (IS110, IS1111, IS200/IS605, IS91) are judged by sign 1 alone at a stricter match and marked "match_only" in the evidence; the others need all three signs.
 
 LIMITS, written into the summary: the candidates come from the callers, so an element neither caller found is not in the set; recall on this set
 is therefore a ceiling on sensitivity and says nothing about missed elements. What the set does test is boundary accuracy, family and element
@@ -40,8 +40,13 @@ from is_screen import read_fasta  # noqa: E402
 from stratify_recovery import read_feature_rows  # noqa: E402
 
 MIN_COVERAGE, MIN_IDENTITY, MIN_IR, MIN_TSD, MAX_TSD = 0.95, 95.0, 10, 4, 12
+# Families whose transposition makes no target site duplication and, for most, no terminal inverted repeat (IS110 and IS1111 by a circular
+# intermediate, IS200/IS605 and IS91 by single strand transfer). They cannot show signs 2 and 3, so they are accepted on sign 1 alone, held to a
+# stricter match, and marked as such in the evidence (tier "match_only") so a reader can leave them out.
+NO_TSD_FAMILIES = frozenset({"IS110", "IS1111", "IS200", "IS605", "IS200_IS605", "IS91"})
+STRICT_COVERAGE, STRICT_IDENTITY = 0.99, 98.0
 TRUTH_FIELDS = ("sequence_id", "start", "end", "element", "family", "orientation", "variant", "divergence", "complete")
-EVIDENCE_FIELDS = ("sample", "sequence_id", "start", "end", "element", "family", "orientation", "identity", "coverage", "ir_bp", "tsd_bp", "tsd", "verdict", "reason")
+EVIDENCE_FIELDS = ("sample", "sequence_id", "start", "end", "element", "family", "orientation", "identity", "coverage", "ir_bp", "tsd_bp", "tsd", "tier", "verdict", "reason")
 _COMP = str.maketrans("ACGTacgt", "TGCAtgca")
 
 
@@ -100,13 +105,18 @@ def split_name(header):
     return "_".join(parts[:-2]), "" if parts[-2].lower() == "unknown" else parts[-2]
 
 
+def family_key(family):
+    """IS200/IS605, IS200_IS605 and is200 are one family here."""
+    return (family or "").strip().upper().replace("/", "_")
+
+
 def judge(sample, locus, reference, hit, min_coverage=MIN_COVERAGE, min_identity=MIN_IDENTITY, min_ir=MIN_IR, min_tsd=MIN_TSD):
     start, end = locus["start"], locus["end"]
     sequence = reference[start:end]
     ir = inverted_repeat(sequence, min_ir)
     tsd_len, tsd = target_site_duplication(reference, start, end)
     row = {"sample": sample, "sequence_id": locus["sequence_id"], "start": start, "end": end, "element": "", "family": "", "orientation": "",
-           "identity": "", "coverage": "", "ir_bp": ir, "tsd_bp": tsd_len, "tsd": tsd, "verdict": "not_curated", "reason": ""}
+           "identity": "", "coverage": "", "ir_bp": ir, "tsd_bp": tsd_len, "tsd": tsd, "tier": "full", "verdict": "not_curated", "reason": ""}
     if hit is None:
         row["reason"] = "no full-length match to the reference elements"
         return row
@@ -115,6 +125,14 @@ def judge(sample, locus, reference, hit, min_coverage=MIN_COVERAGE, min_identity
     reasons = []
     if coverage < min_coverage or identity < min_identity:
         reasons.append("match to %s covers %.0f%% of it at %.1f%% identity" % (element, coverage * 100, identity))
+    elif family_key(family) in NO_TSD_FAMILIES:
+        row["tier"] = "match_only"                       # a family that makes neither signs 2 nor 3: judged by sign 1, held to a stricter match
+        if coverage < STRICT_COVERAGE or identity < STRICT_IDENTITY:
+            reasons.append("family %s makes no target site duplication; the match covers %.0f%% at %.1f%% identity, below the stricter %.0f%% and %.0f%% it needs"
+                           % (family, coverage * 100, identity, STRICT_COVERAGE * 100, STRICT_IDENTITY))
+        row["reason"] = "; ".join(reasons)
+        row["verdict"] = "curated" if not reasons else "not_curated"
+        return row
     if ir < min_ir:
         reasons.append("no terminal inverted repeat of %d bases" % min_ir)
     if tsd_len < min_tsd:
@@ -164,11 +182,12 @@ def curate(data_dir, reference_elements, out_dir, curator="not stated", blastn=N
                 key = part.split(" covers ")[0] if " covers " in part else part
                 reasons[key] = reasons.get(key, 0) + 1
     summary = {"curator": curator, "loci_examined": len(evidence), "curated": len(truth), "sequences": len(sequences), "isolates_skipped": skipped,
-               "not_curated_by_reason": reasons,
+               "not_curated_by_reason": reasons, "curated_match_only": sum(1 for r in evidence if r["tier"] == "match_only" and r["verdict"] == "curated"),
                "criteria": {"min_coverage": MIN_COVERAGE, "min_identity": MIN_IDENTITY, "min_inverted_repeat_bp": MIN_IR, "min_target_site_duplication_bp": MIN_TSD},
                "limits": ["Candidates came from ISEScan and ISFinder BLAST: an element neither found is not here, so recall on this set is a ceiling on sensitivity.",
                           "Evidence is computed by this script, not read by a person; the curator named above should check a sample.",
-                          "A locus that fails a sign is not curated; that does not make it a false call."]}
+                          "A locus that fails a sign is not curated; that does not make it a false call.",
+                          "Loci of families that make no target site duplication (IS110, IS1111, IS200/IS605, IS91) are accepted on the full-length match alone (tier match_only in the evidence, 99% coverage and 98% identity); they carry less evidence than the rest."]}
     (out_dir / "curation.summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return summary
 

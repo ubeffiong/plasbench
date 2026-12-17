@@ -67,6 +67,25 @@ with tempfile.TemporaryDirectory() as tmp:
         caught = "not the one MacSyFinder searched" in str(exc)
     check("a protein file that is not the one searched is rejected", caught)
 
+# att-site boundaries: a direct repeat flanking the module extends the span; none leaves it as it was
+import random as _random
+_rng = _random.Random(11)
+def _dna(n): return "".join(_rng.choice("ACGT") for _ in range(n))
+ATT = "GGATCCTTAGCATTCGAATGCC"                                  # 22 bp
+_left, _mod, _right = _dna(3000), _dna(5000), _dna(3000)
+_seq = _left + ATT + _mod + ATT + _right
+_m_start, _m_end = len(_left) + len(ATT) + 500, len(_left) + len(ATT) + 4000      # a module inside the element
+_found = imp.find_att_sites(_seq, _m_start, _m_end)
+check("a direct repeat on each side of the module is found, with its length", _found == (len(_left), len(_left) + len(ATT) + len(_mod) + len(ATT), len(ATT)), _found)
+check("no repeat: nothing is invented", imp.find_att_sites(_dna(9000), 3000, 6000) is None)
+_rows, _n = imp.refine_boundaries([{"sequence_id": "c", "start": _m_start, "end": _m_end, "element_type": "ice", "name": "x", "parent": "", "source": "macsyfinder"}], {"c": _seq})
+check("refine extends the span and says it is a candidate", _n == 1 and _rows[0]["start"] == len(_left) and "att-site candidate" in _rows[0]["source"], _rows)
+_rows2, _n2 = imp.refine_boundaries([{"sequence_id": "c", "start": 3000, "end": 6000, "element_type": "ime", "name": "y", "parent": "", "source": "macsyfinder"}], {"c": _dna(9000)})
+check("no repeat: the module span stays and the source says so", _n2 == 0 and (_rows2[0]["start"], _rows2[0]["end"]) == (3000, 6000) and "module span only" in _rows2[0]["source"], _rows2)
+_rows3, _ = imp.refine_boundaries([{"sequence_id": "zz", "start": 1, "end": 5, "element_type": "ime", "name": "z", "parent": "", "source": "m"}], {})
+check("no sequence: unchanged, and says so", _rows3[0]["start"] == 1 and "no sequence given" in _rows3[0]["source"])
+
+
 if failures:
     print("%d FAILED" % len(failures))
     sys.exit(1)

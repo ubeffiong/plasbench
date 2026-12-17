@@ -472,6 +472,11 @@ def call_conjscan(reference, timeout, sequences, workdir, threads=1, chromosomes
     if not solution.is_file():
         return [], _failed("MacSyFinder wrote no best_solution.tsv", version)
     rows, _ = import_conjscan.convert(solution, proteins, version=version)
+    try:
+        from plasbench_common import iter_fasta
+        rows, _ = import_conjscan.refine_boundaries(rows, {n: q for n, _, q in iter_fasta(reference)})
+    except (OSError, ValueError):
+        pass                                                  # no sequence to look in: the module spans stay as they are
     rows = [r for r in rows if r["sequence_id"] in chromosomes and (not sequences or r["sequence_id"] in sequences)]
     ELEMENTS.extend(rows)
     return [], {"status": "ok", "version": version, "elements": len(rows), "kind": "mobile_elements", "applies_to": "chromosome sequences only"}
