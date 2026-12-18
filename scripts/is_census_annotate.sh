@@ -32,11 +32,11 @@ PY
     mkdir -p "$dir"
     if [ ! -s "$dir/reference.fna" ] || [ ! -s "$dir/truth.tsv" ]; then
         net_check
-        if ! datasets download genome accession "$accession" --include genome,seq-report --filename "$dir/reference.zip" >/dev/null 2>&1 < /dev/null \
+        if ! datasets download genome accession "$accession" --include genome,seq-report --filename "$dir/reference.zip" > "$dir/reference.download.log" 2>&1 < /dev/null \
            || ! unzip -p "$dir/reference.zip" 'ncbi_dataset/data/*/*_genomic.fna' > "$dir/reference.fna" || [ ! -s "$dir/reference.fna" ] \
            || ! unzip -p "$dir/reference.zip" 'ncbi_dataset/data/*/sequence_report.jsonl' > "$dir/sequence_report.jsonl" \
            || ! python3 "$HERE/../python/make_truth.py" --report "$dir/sequence_report.jsonl" --fasta "$dir/reference.fna" --out "$dir/truth.tsv"; then
-            echo "$sample: WARNING: the reference could not be prepared ($accession)" >&2; failed=$((failed + 1)); continue
+            echo "$sample: WARNING: the reference could not be prepared ($accession); last download message: $(tr '\r' '\n' < "$dir/reference.download.log" 2>/dev/null | grep -v '^\s*$' | tail -n 1 | cut -c1-200)" >&2; failed=$((failed + 1)); continue
         fi
         rm -f "$dir/reference.zip"
     fi
