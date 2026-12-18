@@ -116,14 +116,18 @@ def read_feature_rows(path):
     """Rows of truth_features.tsv with integer start and end; [] when there is none."""
     if not os.path.isfile(path) or os.path.getsize(path) == 0:
         return []
-    rows = []
-    with open(path, newline="", encoding="utf-8") as handle:
+    rows, dropped = [], 0
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         for row in csv.DictReader(handle, delimiter="\t"):
             try:
                 row["start"], row["end"] = int(row["start"]), int(row["end"])
             except (KeyError, ValueError, TypeError):
+                dropped += 1
                 continue
             rows.append(row)
+    if dropped:
+        # A feature with no usable coordinates cannot be placed, but it must not vanish from a denominator without a word.
+        print("WARNING: %s: %d feature row(s) without integer start and end were left out (%d kept)" % (path, dropped, len(rows)), file=sys.stderr)
     return rows
 
 

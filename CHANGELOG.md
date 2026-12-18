@@ -13,6 +13,13 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- findings of the independent review (December 2026)
+
+- Every `read_tsv` reads a file saved with a byte-order mark and CRLF line ends like a plain one (14 of 15 comparable readers returned the first column name with the mark in it); the report builder's reader now names UTF-8 instead of the platform default.
+- One shared `percentile` in `plasbench_common.py` replaces three equivalent copies, one of which raised `IndexError` on no values.
+- `read_feature_rows` names the truth feature rows it leaves out (no integer start and end) on stderr instead of dropping them silently.
+- The demo registration test says when an unregistered file is an untracked leftover. INSTALL names the supported platforms; the insertion sequence guide says the census families are ISEScan's.
+
 ### Added -- repeat-aware and mobile-element-aware reconstruction evaluation
 
 - New `plasbench analysis repeat-aware` (`python/repeat_aware.py`, stages `copies`, `fragmentation`, `arg`, `complexity`, `all`; stage 6 runs `all` as an advisory job, `RUN_REPEAT_AWARE`): identical IS copies grouped by sequence similarity and followed into each tool's records (collapse told from ambiguity), windows around IS compared with matched control windows, resistance gene recovery and gene-to-element linkage by 1/5/10 kb tier, a repeat profile per reference plasmid, repeat-resolution ambiguity, performance by repeat stratum with isolate-clustered intervals, exploratory models and Holm-adjusted paired comparisons.

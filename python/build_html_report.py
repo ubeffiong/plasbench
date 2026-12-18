@@ -75,7 +75,7 @@ def lazy_frame_note(what):
 
 
 def read_tsv(path):
-    with open(path, newline="") as fh:
+    with open(path, newline="", encoding="utf-8-sig") as fh:
         return list(csv.DictReader(fh, delimiter="\t"))
 
 

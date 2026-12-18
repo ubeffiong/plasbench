@@ -78,7 +78,7 @@ def read_lock(results_dir, now=None):
 
 def read_tsv(path):
     try:
-        with open(path, encoding="utf-8") as handle:
+        with open(path, encoding="utf-8-sig") as handle:
             lines = [line.rstrip("\n").split("\t") for line in handle if line.strip()]
     except OSError:
         return []

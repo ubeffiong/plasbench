@@ -58,7 +58,7 @@ def read_fasta(path):
 def read_tsv(path):
     if not path or not os.path.isfile(path):
         return [], []
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle, delimiter="\t")
         return list(reader), list(reader.fieldnames or [])
 

@@ -28,7 +28,7 @@ REQUIRED = {"artifact_id", "url", "md5", "role"}
 
 
 def read_tsv(path: Path) -> list[dict[str, str]]:
-    with path.open(newline="", encoding="utf-8") as handle:
+    with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle, delimiter="\t")
         if not reader.fieldnames or not REQUIRED.issubset(reader.fieldnames):
             missing = REQUIRED - set(reader.fieldnames or [])

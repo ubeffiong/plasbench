@@ -60,7 +60,7 @@ EXTRA_COLUMNS = ["published_sample", "published_studies", "truth_match", "paper_
 
 
 def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         lines = [l for l in handle if l.strip() and not l.startswith("#")]
     reader = csv.DictReader(lines, delimiter=TAB)
     return list(reader), list(reader.fieldnames or [])

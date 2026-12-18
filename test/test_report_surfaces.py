@@ -112,7 +112,11 @@ def main():
         n_files = sum(len(fs) for _, _, fs in os.walk(DEMO))
         check(f"results_demo has files ({n_files})", n_files > 50)
         for path in result["unregistered"]:
-            check(f"file is registered: {path}", False)
+            stale = subprocess.run(["git", "ls-files", "--error-unmatch", os.path.join("results_demo", path)], cwd=ROOT,
+                                   capture_output=True).returncode != 0 and not os.environ.get("PLASBENCH_RESULTS_DEMO")
+            check(f"file is registered: {path}", False,
+                  "an untracked file in results_demo/: if no current code writes it, it is left over from an older run; delete results_demo/ and re-run"
+                  if stale else "")
         check("every file in results_demo is registered", not result["unregistered"])
         check("registered counts add up to every file", sum(r["count"] for r in result["registered"]) == n_files)
         check("no expected output is missing from the demo", not result["missing_expected"], str(result["missing_expected"]))

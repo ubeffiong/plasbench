@@ -37,7 +37,7 @@ NUMERIC = ("precision", "recall", "f1", "plasmid_recall", "bin_f1", "unmapped_pr
 
 
 def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 

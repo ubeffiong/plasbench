@@ -24,7 +24,7 @@ TABLES = ("accuracy", "missing_regions", "feature_preservation", "ngoc", "bin_qu
 def read_tsv(path):
     if not os.path.isfile(path):
         return []
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 

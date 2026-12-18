@@ -39,7 +39,7 @@ from plasbench_common import parse_iso_date  # noqa: E402
 
 
 def open_text(path):
-    return gzip.open(path, "rt", encoding="utf-8", newline="") if str(path).endswith(".gz") else open(path, encoding="utf-8", newline="")
+    return gzip.open(path, "rt", encoding="utf-8-sig", newline="") if str(path).endswith(".gz") else open(path, encoding="utf-8-sig", newline="")
 
 
 def read_tsv(path):

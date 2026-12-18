@@ -112,13 +112,7 @@ def ranks(means):
     return {tool: i for i, tool in enumerate(order, start=1)}
 
 
-def percentile(values, q):
-    if not values:
-        return None
-    ordered = sorted(values)
-    k = (len(ordered) - 1) * q
-    lo, hi = math.floor(k), math.ceil(k)
-    return ordered[lo] if lo == hi else ordered[lo] + (ordered[hi] - ordered[lo]) * (k - lo)
+from plasbench_common import percentile  # noqa: E402,F401  (the one shared implementation)
 
 
 def one_task(scores, failed, capabilities, task):

@@ -17,7 +17,7 @@ REQUIRED_COLUMNS = {
 
 
 def read_tsv(path: Path) -> list[dict[str, str]]:
-    with path.open(newline="", encoding="utf-8") as handle:
+    with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle, delimiter="\t")
         if reader.fieldnames is None or not REQUIRED_COLUMNS.issubset(reader.fieldnames):
             raise ValueError(f"{path} is missing required installer columns")

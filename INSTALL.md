@@ -3,6 +3,8 @@
 Everything installs through **conda** (via Miniforge). The Python scoring scripts use only
 the standard library, so they run even without the conda env — but the bio-tools do not.
 
+**Platforms.** PlasBench is installed and tested on Linux (Ubuntu 24.04), and on Windows 11 through WSL 2 with Ubuntu, which is how the maintainer runs it. Native Windows and macOS are not tested in CI: on native Windows the Python scoring scripts run, but the stage scripts need bash and a number of tests that start them fail there (all of them pass under WSL). Use WSL 2 on Windows.
+
 ---
 
 ## 0. I already downloaded the release file

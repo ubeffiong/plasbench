@@ -227,6 +227,7 @@ pb_run python3 test_repeat_aware_arg.py
 pb_run python3 test_repeat_aware_complexity.py
 pb_run python3 test_repeat_aware_report.py
 pb_run python3 test_repeat_aware_unchanged.py
+pb_run python3 test_reader_tolerance.py
 pb_run python3 test_is_context.py
 pb_run python3 test_is_truth.py
 pb_run python3 test_is_curate.py
