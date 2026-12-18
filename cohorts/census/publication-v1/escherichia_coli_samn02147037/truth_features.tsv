@@ -1,0 +1,15 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_CP023542.1	42308	43681	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1		partial
+NZ_CP023542.1	59043	60475	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	-	complete
+NZ_CP023542.1	66726	69188	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	partial
+NZ_CP023542.1	70016	70229	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1	-	partial
+NZ_CP023542.1	73928	76439	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1	+	complete
+NZ_CP023542.1	84608	85370	insertion_sequence	IS481	isescan	isescan 1.7.3	IS481	1	-	partial
+NZ_CP023542.1	87501	88803	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	complete
+NZ_CP023542.1	108426	110670	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	partial
+NZ_CP023542.1	116527	118133	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	partial
+NZ_CP023542.1	120295	121547	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1		complete
+NZ_CP023542.1	121568	121664	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	+	partial
+NZ_CP023542.1	125516	128408	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1		partial
+NZ_CP023542.1	129764	131261	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1	-	partial
+NZ_CP023542.1	133911	135523	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	partial

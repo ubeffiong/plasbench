@@ -1,0 +1,34 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls
+NZ_CP011644.1	76	1990	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1
+NZ_CP011644.1	3403	4875	insertion_sequence	IS91	isescan	isescan 1.7.3	IS91	1
+NZ_CP011644.1	17766	18825	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1
+NZ_CP011644.1	19875	20145	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1
+NZ_CP011644.1	27184	27973	amr	aadA2	amrfinderplus	3.12.8		
+NZ_CP011644.1	28237	29494	amr	cmlA1	amrfinderplus	3.12.8		
+NZ_CP011644.1	29589	30378	amr	aadA1	amrfinderplus	3.12.8		
+NZ_CP011644.1	31554	32343	amr	sul3	amrfinderplus	3.12.8		
+NZ_CP011644.1	34363	35183	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP011644.1	35233	36007	amr	aac(3)-IVa	amrfinderplus	3.12.8		
+NZ_CP011644.1	36238	37261	amr	aph(4)-Ia	amrfinderplus	3.12.8		
+NZ_CP011644.1	37329	38638	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP011644.1	39806	40848	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1
+NZ_CP011645.1	60405	64445	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1
+NZ_CP011645.1	61092	61971	amr	blaKPC-3	amrfinderplus	3.12.8		
+NZ_CP011645.1	71025	71577	amr	aac(6')-Ib'	amrfinderplus	3.12.8		
+NZ_CP011645.1	71649	72435	amr	aadA1	amrfinderplus	3.12.8		
+NZ_CP011645.1	72497	73319	amr	blaOXA-9	amrfinderplus	3.12.8		
+NZ_CP011645.1	74021	74879	amr	blaTEM-1	amrfinderplus	3.12.8		
+NZ_CP011646.1	10886	12203	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1
+NZ_CP011646.1	37353	38232	amr	blaKPC-3	amrfinderplus	3.12.8		
+NZ_CP011646.1	50294	51062	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1
+NZ_CP011646.1	69255	70023	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1
+NZ_CP011646.1	77282	78171	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1
+NZ_CP011646.1	79426	84480	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1
+NZ_CP011646.1	87644	88527	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1
+NZ_CP011646.1	90156	90976	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP011646.1	91049	91907	amr	blaSHV-12	amrfinderplus	3.12.8		
+NZ_CP011646.1	94115	95814	insertion_sequence	IS91	isescan	isescan 1.7.3	IS91	1
+NZ_CP011647.1	1828956	1829373	amr	fosA	amrfinderplus	3.12.8		
+NZ_CP011647.1	3731876	3732734	amr	blaSHV-11	amrfinderplus	3.12.8		
+NZ_CP011647.1	5315357	5316530	amr	oqxA	amrfinderplus	3.12.8		
+NZ_CP011647.1	5316556	5319706	amr	oqxB	amrfinderplus	3.12.8		

@@ -1,0 +1,6 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_CP144939.1	1132727	1135877	amr	oqxB19	amrfinderplus	3.12.8				
+NZ_CP144939.1	1135903	1137076	amr	oqxA	amrfinderplus	3.12.8				
+NZ_CP144939.1	2641487	2642345	amr	blaSHV-11	amrfinderplus	3.12.8				
+NZ_CP144939.1	4568924	4569341	amr	fosA	amrfinderplus	3.12.8				
+NZ_CP144940.1	14310	14577	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1	-	partial

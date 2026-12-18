@@ -1,0 +1,29 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls
+NZ_CP015160.1	4690	5579	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP015160.1	8221	11456	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1
+NZ_CP015160.1	10756	12576	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1
+NZ_CP015160.1	12120	15129	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP015160.1	14594	16348	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP015160.1	16368	16635	insertion_sequence	IS91	isescan	isescan 1.7.3	IS91	1
+NZ_CP015160.1	27373	29127	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP015160.1	41637	42457	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP015160.1	43359	43830	amr	dfrA17	amrfinderplus	3.12.8		
+NZ_CP015160.1	43963	44749	amr	aadA5	amrfinderplus	3.12.8		
+NZ_CP015160.1	44957	45302	amr	qacEdelta1	amrfinderplus	3.12.8		
+NZ_CP015160.1	45298	46135	amr	sul1	amrfinderplus	3.12.8		
+NZ_CP015160.1	48310	49192	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP015160.1	51451	52354	amr	mph(A)	amrfinderplus	3.12.8		
+NZ_CP015160.1	52423	53243	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP015160.1	53724	54537	amr	sul2	amrfinderplus	3.12.8		
+NZ_CP015160.1	54600	55401	amr	aph(3'')-Ib	amrfinderplus	3.12.8		
+NZ_CP015160.1	55403	56237	amr	aph(6)-Id	amrfinderplus	3.12.8		
+NZ_CP015160.1	57293	58490	amr	tet(A)	amrfinderplus	3.12.8		
+NZ_CP015160.1	59794	60614	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP015160.1	64551	65371	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP015160.1	65419	66355	insertion_sequence	IS4	isescan	isescan 1.7.3	IS4	1
+NZ_CP015160.1	66491	67427	insertion_sequence	IS4	isescan	isescan 1.7.3	IS4	1
+NZ_CP015160.1	67487	68162	amr	aac(3)-IId	amrfinderplus	3.12.8		
+NZ_CP015160.1	68161	68981	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP015160.1	69216	70074	amr	blaTEM-1	amrfinderplus	3.12.8		
+NZ_CP015160.1	197690	198900	insertion_sequence	ISL3	isescan	isescan 1.7.3	ISL3	1
+NZ_CP015160.1	201241	203378	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1

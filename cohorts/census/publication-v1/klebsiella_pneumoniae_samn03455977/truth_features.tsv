@@ -1,0 +1,13 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls
+NZ_CP015134.1	50302	51475	amr	oqxA	amrfinderplus	3.12.8		
+NZ_CP015134.1	51501	54651	amr	oqxB19	amrfinderplus	3.12.8		
+NZ_CP015134.1	1909759	1910173	amr	fosA	amrfinderplus	3.12.8		
+NZ_CP015134.1	3801748	3802606	amr	blaSHV-108	amrfinderplus	3.12.8		
+NZ_CP015135.1	15209	17722	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1
+NZ_CP015135.1	20448	21762	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP015135.1	22920	24369	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1
+NZ_CP015135.1	25010	26175	insertion_sequence	IS630	isescan	isescan 1.7.3	IS630	1
+NZ_CP015135.1	26240	26516	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP015135.1	26503	27733	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1
+NZ_CP015135.1	62150	62917	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1
+NZ_CP015135.1	66776	68006	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1

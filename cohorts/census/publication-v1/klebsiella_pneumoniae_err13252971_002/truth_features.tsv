@@ -1,0 +1,79 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_OZ111512.1	1208895	1212045	amr	oqxB	amrfinderplus	3.12.8				
+NZ_OZ111512.1	1212071	1213244	amr	oqxA	amrfinderplus	3.12.8				
+NZ_OZ111512.1	2815940	2816798	amr	blaSHV-11	amrfinderplus	3.12.8				
+NZ_OZ111512.1	4636024	4636438	amr	fosA	amrfinderplus	3.12.8				
+NZ_OZ111513.1	25857	27894	insertion_sequence	ISL3	isescan	isescan 1.7.3	ISL3	1	-	complete
+NZ_OZ111513.1	41871	42658	insertion_sequence	IS200/IS605	isescan	isescan 1.7.3	IS200/IS605	1	+	complete
+NZ_OZ111513.1	105093	106149	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	+	complete
+NZ_OZ111513.1	110781	113182	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	partial
+NZ_OZ111514.1	4885	5942	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	+	complete
+NZ_OZ111514.1	13328	14096	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1	-	complete
+NZ_OZ111514.1	38274	40390	insertion_sequence	ISL3	isescan	isescan 1.7.3	ISL3	1	-	complete
+NZ_OZ111514.1	56166	56986	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_OZ111514.1	56986	59176	insertion_sequence	new	isescan	isescan 1.7.3	new	1		partial
+NZ_OZ111514.1	65741	68687	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_OZ111514.1	79613	80669	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_OZ111514.1	84297	85354	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_OZ111514.1	86769	87992	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	+	complete
+NZ_OZ111514.1	89823	93673	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	complete
+NZ_OZ111514.1	95512	100227	insertion_sequence	new	isescan	isescan 1.7.3	new	1	+	partial
+NZ_OZ111514.1	100801	101443	amr	qnrB1	amrfinderplus	3.12.8				
+NZ_OZ111514.1	102174	102994	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_OZ111514.1	104160	104631	amr	dfrA14	amrfinderplus	3.12.8				
+NZ_OZ111514.1	105079	106234	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_OZ111514.1	109236	110029	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_OZ111514.1	112674	113494	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_OZ111514.1	142935	143755	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_OZ111514.1	143763	143967	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	partial
+NZ_OZ111514.1	145624	145892	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1	+	partial
+NZ_OZ111514.1	148345	149165	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_OZ111514.1	158490	159586	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	+	partial
+NZ_OZ111514.1	163447	165007	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	partial
+NZ_OZ111514.1	165244	166829	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	-	complete
+NZ_OZ111514.1	177821	179607	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_OZ111514.1	186055	186821	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1		complete
+NZ_OZ111514.1	187550	188772	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1		complete
+NZ_OZ111515.1	36246	37066	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_OZ111515.1	39290	40110	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_OZ111515.1	40111	40552	amr	catB3	amrfinderplus	3.12.8				
+NZ_OZ111515.1	40692	41520	amr	blaOXA-1	amrfinderplus	3.12.8				
+NZ_OZ111515.1	41653	42205	amr	aac(6')-Ib-cr5	amrfinderplus	3.12.8				
+NZ_OZ111515.1	42296	43116	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_OZ111515.1	44842	45484	amr	qnrB	amrfinderplus	3.12.8				
+NZ_OZ111515.1	47766	48586	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_OZ111515.1	48655	49558	amr	mph(A)	amrfinderplus	3.12.8				
+NZ_OZ111515.1	51817	52699	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_OZ111515.1	54874	55711	amr	sul1	amrfinderplus	3.12.8				
+NZ_OZ111515.1	56013	56823	amr	blaNDM-1	amrfinderplus	3.12.8				
+NZ_OZ111515.1	56916	58003	insertion_sequence	IS30	isescan	isescan 1.7.3	IS30	1	-	complete
+NZ_OZ111515.1	58103	58880	amr	aph(3')-VI	amrfinderplus	3.12.8				
+NZ_OZ111515.1	59501	61393	insertion_sequence	IS91	isescan	isescan 1.7.3	IS91	1	-	partial
+NZ_OZ111515.1	61319	62156	amr	sul1	amrfinderplus	3.12.8				
+NZ_OZ111515.1	62152	62497	amr	qacEdelta1	amrfinderplus	3.12.8				
+NZ_OZ111515.1	62722	63172	amr	arr-3	amrfinderplus	3.12.8				
+NZ_OZ111515.1	63259	63889	amr	catB3	amrfinderplus	3.12.8				
+NZ_OZ111515.1	64029	64857	amr	blaOXA-1	amrfinderplus	3.12.8				
+NZ_OZ111515.1	64990	65542	amr	aac(6')-Ib-cr5	amrfinderplus	3.12.8				
+NZ_OZ111515.1	67922	71173	insertion_sequence	new	isescan	isescan 1.7.3	new	1	+	partial
+NZ_OZ111515.1	71960	73157	amr	tet(A)	amrfinderplus	3.12.8				
+NZ_OZ111515.1	74605	75386	insertion_sequence	new	isescan	isescan 1.7.3	new	1		partial
+NZ_OZ111515.1	75827	76647	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_OZ111515.1	79090	80257	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	-	partial
+NZ_OZ111515.1	80639	81459	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_OZ111515.1	82636	84183	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	complete
+NZ_OZ111515.1	84697	85510	amr	sul2	amrfinderplus	3.12.8				
+NZ_OZ111515.1	85573	86374	amr	aph(3'')-Ib	amrfinderplus	3.12.8				
+NZ_OZ111515.1	86376	87210	amr	aph(6)-Id	amrfinderplus	3.12.8				
+NZ_OZ111515.1	87936	88794	amr	blaTEM-1	amrfinderplus	3.12.8				
+NZ_OZ111515.1	89894	91584	insertion_sequence	IS1380	isescan	isescan 1.7.3	IS1380	1	+	complete
+NZ_OZ111515.1	91615	92488	amr	blaCTX-M-15	amrfinderplus	3.12.8				
+NZ_OZ111515.1	95128	95948	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_OZ111515.1	95752	96429	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	partial
+NZ_OZ111515.1	97484	98304	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_OZ111516.1	8206	9348	insertion_sequence	IS4	isescan	isescan 1.7.3	IS4	1		complete
+NZ_OZ111516.1	9391	10159	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1	-	complete
+NZ_OZ111516.1	10322	11117	amr	blaOXA-48	amrfinderplus	3.12.8				
+NZ_OZ111516.1	12594	13815	insertion_sequence	IS4	isescan	isescan 1.7.3	IS4	1	+	complete
+NZ_OZ111516.1	30486	31254	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1	-	complete
+NZ_OZ111516.1	59939	60707	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1		complete

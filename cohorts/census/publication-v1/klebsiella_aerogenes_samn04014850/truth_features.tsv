@@ -1,0 +1,5 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_CP024885.1	2191601	2192018	amr	fosA	amrfinderplus	3.12.8				
+NZ_CP024885.1	2629060	2630203	amr	ampC	amrfinderplus	3.12.8				
+NZ_CP024885.1	3607960	3609133	amr	oqxA	amrfinderplus	3.12.8				
+NZ_CP024885.1	3609159	3612306	amr	oqxB	amrfinderplus	3.12.8				

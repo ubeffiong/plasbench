@@ -1,0 +1,11 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_OZ261680.1	39197	41201	amr	mecA	amrfinderplus	3.12.8				
+NZ_OZ261680.1	41300	42275	amr	mecR1	amrfinderplus	3.12.8				
+NZ_OZ261680.1	117023	118373	amr	tet(38)	amrfinderplus	3.12.8				
+NZ_OZ261681.1	3842	4623	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_OZ261681.1	5306	6099	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_OZ261681.1	6931	8308	amr	tet(K)	amrfinderplus	3.12.8				
+NZ_OZ261681.1	10591	11384	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_OZ261681.1	16089	16467	amr	blaI	amrfinderplus	3.12.8				
+NZ_OZ261681.1	16459	18214	amr	blaR1	amrfinderplus	3.12.8				
+NZ_OZ261681.1	18320	19163	amr	blaZ	amrfinderplus	3.12.8				

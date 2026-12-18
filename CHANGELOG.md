@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- census result files
+
+- `cohorts/census/` keeps the small result files of the insertion sequence census of 151 isolates (feature tables, provenance, truth tables, sequence reports; 3 MB). Downloaded references and ISEScan working folders are not kept, and local paths in the provenance files were made relative.
+
 ### Added -- repeat-aware and mobile-element-aware reconstruction evaluation
 
 - New `plasbench analysis repeat-aware` (`python/repeat_aware.py`, stages `copies`, `fragmentation`, `arg`, `complexity`, `all`; stage 6 runs `all` as an advisory job, `RUN_REPEAT_AWARE`): identical IS copies grouped by sequence similarity and followed into each tool's records (collapse told from ambiguity), windows around IS compared with matched control windows, resistance gene recovery and gene-to-element linkage by 1/5/10 kb tier, a repeat profile per reference plasmid, repeat-resolution ambiguity, performance by repeat stratum with isolate-clustered intervals, exploratory models and Holm-adjusted paired comparisons.

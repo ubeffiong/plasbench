@@ -1,0 +1,3 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_CP024888.1	18252	22243	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1	+	partial
+NZ_CP024888.1	36065	36923	amr	blaTEM-1	amrfinderplus	3.12.8				
