@@ -1,0 +1,16 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_CP060654.1	2768455	2769097	amr	qnrB17	amrfinderplus	3.12.8				
+NZ_CP060654.1	4900628	4901771	amr	blaCMY-183	amrfinderplus	3.12.8				
+NZ_CP060655.1	3	998	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1	+	partial
+NZ_CP060655.1	1166	2045	amr	blaKPC-3	amrfinderplus	3.12.8				
+NZ_CP060655.1	2126	3672	insertion_sequence	IS1182	isescan	isescan 1.7.3	IS1182	1	-	complete
+NZ_CP060655.1	13589	14409	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_CP060655.1	22785	23946	insertion_sequence	IS630	isescan	isescan 1.7.3	IS630	1	-	complete
+NZ_CP060655.1	26239	27059	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_CP060655.1	27413	28615	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	+	complete
+NZ_CP060655.1	91253	92073	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_CP060655.1	99665	100523	amr	blaTEM-1	amrfinderplus	3.12.8				
+NZ_CP060655.1	101225	102047	amr	blaOXA-9	amrfinderplus	3.12.8				
+NZ_CP060655.1	102109	102895	amr	aadA1	amrfinderplus	3.12.8				
+NZ_CP060655.1	102967	103519	amr	aac(6')-Ib'	amrfinderplus	3.12.8				
+NZ_CP060655.1	110258	111405	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1	+	partial

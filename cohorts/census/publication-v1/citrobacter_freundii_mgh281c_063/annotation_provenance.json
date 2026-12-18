@@ -1,0 +1,161 @@
+{
+  "amr_calls": [
+    {
+      "end": 2497579,
+      "feature_type": "amr",
+      "label": "qnrB17",
+      "sequence_id": "NZ_CP060659.1",
+      "source": "amrfinderplus",
+      "start": 2496937,
+      "version": "3.12.8"
+    },
+    {
+      "end": 4629740,
+      "feature_type": "amr",
+      "label": "blaCMY-183",
+      "sequence_id": "NZ_CP060659.1",
+      "source": "amrfinderplus",
+      "start": 4628597,
+      "version": "3.12.8"
+    },
+    {
+      "end": 114026,
+      "feature_type": "amr",
+      "label": "blaKPC-3",
+      "sequence_id": "NZ_CP060660.1",
+      "source": "amrfinderplus",
+      "start": 113147,
+      "version": "3.12.8"
+    },
+    {
+      "end": 123632,
+      "feature_type": "amr",
+      "label": "aac(6')-Ib'",
+      "sequence_id": "NZ_CP060660.1",
+      "source": "amrfinderplus",
+      "start": 123080,
+      "version": "3.12.8"
+    },
+    {
+      "end": 124490,
+      "feature_type": "amr",
+      "label": "aadA1",
+      "sequence_id": "NZ_CP060660.1",
+      "source": "amrfinderplus",
+      "start": 123704,
+      "version": "3.12.8"
+    },
+    {
+      "end": 125374,
+      "feature_type": "amr",
+      "label": "blaOXA-9",
+      "sequence_id": "NZ_CP060660.1",
+      "source": "amrfinderplus",
+      "start": 124552,
+      "version": "3.12.8"
+    },
+    {
+      "end": 126934,
+      "feature_type": "amr",
+      "label": "blaTEM-1",
+      "sequence_id": "NZ_CP060660.1",
+      "source": "amrfinderplus",
+      "start": 126076,
+      "version": "3.12.8"
+    }
+  ],
+  "callers": {
+    "abricate_amr": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "abricate_replicon": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "amrfinder": {
+      "features": 7,
+      "seconds": 249,
+      "status": "ok",
+      "version": "3.12.8"
+    },
+    "barrnap": {
+      "reason": "switched off (ANNOTATE_WITH_BARRNAP=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "conjscan": {
+      "reason": "not switched on (ANNOTATE_WITH_CONJSCAN=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "integron_finder": {
+      "reason": "not switched on (ANNOTATE_WITH_INTEGRONFINDER=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "isescan": {
+      "chromosome_searched": false,
+      "features": 9,
+      "requested_scope": "plasmids",
+      "scope": "plasmids",
+      "seconds": 175,
+      "sequences_not_searched": [
+        "NZ_CP060659.1"
+      ],
+      "sequences_searched": [
+        "NZ_CP060660.1",
+        "NZ_CP060661.1"
+      ],
+      "status": "ok",
+      "version": "isescan 1.7.3"
+    },
+    "isfinder": {
+      "reason": "no --isfinder-fasta given (ISFINDER_FASTA)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mefinder": {
+      "reason": "not switched on (ANNOTATE_WITH_MEFINDER=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mob_typer": {
+      "reason": "switched off (ANNOTATE_WITH_MOB_TYPER=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    }
+  },
+  "feature_classes_not_evaluated": [
+    "mob_typer",
+    "abricate_amr",
+    "abricate_replicon",
+    "isfinder",
+    "integron_finder",
+    "mefinder",
+    "conjscan",
+    "barrnap"
+  ],
+  "features_written": 16,
+  "insertion_sequence_loci": {
+    "calls": 9,
+    "extra_isfinder_hits_merged": 0,
+    "loci": 9,
+    "loci_found_by_both_callers": 0,
+    "min_reciprocal_overlap": 0.8
+  },
+  "meaning": "Absent callers yield 'not evaluated' for their feature class. A missing feature class is not evidence that the feature is absent.",
+  "not_evaluated_sequences": {
+    "insertion_sequence": {
+      "label": "not evaluated (chromosome not searched)",
+      "sequences": [
+        "NZ_CP060659.1"
+      ],
+      "why": "ISESCAN_SCOPE=plasmids: ISEScan searched only the replicons the truth table labels plasmid"
+    }
+  },
+  "reference": "data/is_census/publication-v1/citrobacter_freundii_mgh281c_063/reference.fna",
+  "schema_version": "1.0"
+}

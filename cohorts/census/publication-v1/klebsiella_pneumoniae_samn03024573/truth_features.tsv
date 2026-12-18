@@ -1,0 +1,30 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls
+NZ_CP017934.1	733654	734512	amr	blaSHV-1	amrfinderplus	3.12.8		
+NZ_CP017934.1	2571309	2571726	amr	fosA	amrfinderplus	3.12.8		
+NZ_CP017934.1	4543182	4546332	amr	oqxB19	amrfinderplus	3.12.8		
+NZ_CP017934.1	4546358	4547531	amr	oqxA11	amrfinderplus	3.12.8		
+NZ_CP017935.1	3917	5446	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1
+NZ_CP017935.1	43234	44054	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP017935.1	48441	49261	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP017935.1	50867	51135	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1
+NZ_CP017935.1	53588	54408	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP017935.1	60079	60550	amr	dfrA1	amrfinderplus	3.12.8		
+NZ_CP017935.1	60645	61434	amr	aadA1	amrfinderplus	3.12.8		
+NZ_CP017935.1	61600	61945	amr	qacEdelta1	amrfinderplus	3.12.8		
+NZ_CP017935.1	61941	62778	amr	sul1	amrfinderplus	3.12.8		
+NZ_CP017935.1	66070	66890	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP017935.1	72220	73040	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP017936.1	36458	37629	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1
+NZ_CP017936.1	39183	39735	amr	aac(6')-Ib-cr5	amrfinderplus	3.12.8		
+NZ_CP017936.1	39868	40696	amr	blaOXA-1	amrfinderplus	3.12.8		
+NZ_CP017936.1	40836	41466	amr	catB3	amrfinderplus	3.12.8		
+NZ_CP017936.1	41553	42003	amr	arr-3	amrfinderplus	3.12.8		
+NZ_CP017936.1	42228	42573	amr	qacEdelta1	amrfinderplus	3.12.8		
+NZ_CP017936.1	42569	43406	amr	sul1	amrfinderplus	3.12.8		
+NZ_CP017936.1	44482	46219	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP017936.1	48992	49986	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP017936.1	50213	51270	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1
+NZ_CP017936.1	51358	52216	amr	blaSHV-30	amrfinderplus	3.12.8		
+NZ_CP017937.1	30847	34887	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1
+NZ_CP017937.1	31534	32413	amr	blaKPC-2	amrfinderplus	3.12.8		
+NZ_CP017937.1	41415	42273	amr	blaTEM-1	amrfinderplus	3.12.8		

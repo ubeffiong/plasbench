@@ -1,0 +1,47 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_CP144979.1	1196080	1199230	amr	oqxB19	amrfinderplus	3.12.8				
+NZ_CP144979.1	1199256	1200429	amr	oqxA	amrfinderplus	3.12.8				
+NZ_CP144979.1	2701555	2702413	amr	blaSHV-1	amrfinderplus	3.12.8				
+NZ_CP144979.1	4700167	4700584	amr	fosA	amrfinderplus	3.12.8				
+NZ_CP144979.1	4764030	4764252	amr	fosA7	amrfinderplus	3.12.8				
+NZ_CP144980.1	4538	5595	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144980.1	20531	21052	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1		partial
+NZ_CP144980.1	29183	29951	insertion_sequence	new	isescan	isescan 1.7.3	new	1		complete
+NZ_CP144980.1	30007	31064	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	-	complete
+NZ_CP144980.1	42323	43380	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144980.1	75245	76356	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	+	partial
+NZ_CP144980.1	87498	89437	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	-	complete
+NZ_CP144980.1	93051	94611	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	complete
+NZ_CP144980.1	122829	125338	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	partial
+NZ_CP144980.1	127885	128925	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144980.1	135701	136897	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144980.1	171281	172938	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1	+	partial
+NZ_CP144980.1	184705	185926	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	complete
+NZ_CP144980.1	186084	187280	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	-	complete
+NZ_CP144980.1	188609	190404	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	+	complete
+NZ_CP144980.1	191100	192417	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	-	partial
+NZ_CP144980.1	195703	196523	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_CP144980.1	201880	202700	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	+	complete
+NZ_CP144980.1	212553	213908	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	complete
+NZ_CP144980.1	213900	214941	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144980.1	230352	231383	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	partial
+NZ_CP144981.1	44529	46277	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_CP144981.1	63226	65379	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1	-	complete
+NZ_CP144981.1	65235	66202	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1	-	partial
+NZ_CP144982.1	7	1010	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	+	complete
+NZ_CP144982.1	1014	1203	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	-	partial
+NZ_CP144982.1	3976	4724	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1	-	complete
+NZ_CP144982.1	5008	6065	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144982.1	12139	12337	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	+	partial
+NZ_CP144982.1	12329	13716	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	complete
+NZ_CP144982.1	13708	14749	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144982.1	14756	16601	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1		complete
+NZ_CP144982.1	17261	19147	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	+	partial
+NZ_CP144982.1	18674	19871	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144982.1	36201	37242	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144982.1	38268	39325	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144982.1	40999	43602	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1		partial
+NZ_CP144982.1	55114	56170	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP144982.1	62852	64047	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	+	complete
+NZ_CP144982.1	69198	69330	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	+	partial
+NZ_CP144984.1	0	1614	insertion_sequence	IS1634	isescan	isescan 1.7.3	IS1634	1	+	partial

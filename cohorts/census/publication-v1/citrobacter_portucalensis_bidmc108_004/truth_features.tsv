@@ -1,0 +1,75 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_CP073007.1	606821	607700	amr	blaKPC-3	amrfinderplus	3.12.8				
+NZ_CP073007.1	616754	617306	amr	aac(6')-Ib'	amrfinderplus	3.12.8				
+NZ_CP073007.1	617378	618164	amr	aadA1	amrfinderplus	3.12.8				
+NZ_CP073007.1	618226	619048	amr	blaOXA-9	amrfinderplus	3.12.8				
+NZ_CP073007.1	619750	620608	amr	blaTEM-1	amrfinderplus	3.12.8				
+NZ_CP073007.1	1903634	1904777	amr	blaCMY	amrfinderplus	3.12.8				
+NZ_CP073007.1	2432592	2433450	amr	blaTEM-1	amrfinderplus	3.12.8				
+NZ_CP073007.1	2434152	2434974	amr	blaOXA-9	amrfinderplus	3.12.8				
+NZ_CP073007.1	2435036	2435822	amr	aadA1	amrfinderplus	3.12.8				
+NZ_CP073007.1	2435894	2436446	amr	aac(6')-Ib'	amrfinderplus	3.12.8				
+NZ_CP073007.1	2445500	2446379	amr	blaKPC-3	amrfinderplus	3.12.8				
+NZ_CP073007.1	2744931	2745789	amr	blaTEM-1	amrfinderplus	3.12.8				
+NZ_CP073007.1	2747343	2748201	amr	aac(3)-IId	amrfinderplus	3.12.8				
+NZ_CP073007.1	2755555	2756458	amr	mph(A)	amrfinderplus	3.12.8				
+NZ_CP073007.1	2763101	2763938	amr	sul1	amrfinderplus	3.12.8				
+NZ_CP073007.1	2763934	2764279	amr	qacEdelta1	amrfinderplus	3.12.8				
+NZ_CP073007.1	2764487	2765273	amr	aadA5	amrfinderplus	3.12.8				
+NZ_CP073007.1	2765406	2765877	amr	dfrA17	amrfinderplus	3.12.8				
+NZ_CP073007.1	2773230	2773887	amr	catA1	amrfinderplus	3.12.8				
+NZ_CP073007.1	4861067	4861709	amr	qnrB6	amrfinderplus	3.12.8				
+NZ_CP073007.1	5061555	5062434	amr	blaKPC-3	amrfinderplus	3.12.8				
+NZ_CP073007.1	5071488	5072040	amr	aac(6')-Ib'	amrfinderplus	3.12.8				
+NZ_CP073007.1	5072112	5072898	amr	aadA1	amrfinderplus	3.12.8				
+NZ_CP073007.1	5072960	5073782	amr	blaOXA-9	amrfinderplus	3.12.8				
+NZ_CP073007.1	5074484	5075342	amr	blaTEM-1	amrfinderplus	3.12.8				
+NZ_CP073008.1	7873	8641	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1		complete
+NZ_CP073008.1	9321	10153	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	-	partial
+NZ_CP073008.1	15519	16844	insertion_sequence	ISAS1	isescan	isescan 1.7.3	ISAS1	1	-	complete
+NZ_CP073008.1	16637	17596	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	-	partial
+NZ_CP073008.1	20847	21667	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_CP073008.1	21744	23011	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	complete
+NZ_CP073008.1	26121	27193	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	+	complete
+NZ_CP073008.1	57784	61155	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	partial
+NZ_CP073008.1	68008	70627	insertion_sequence	new	isescan	isescan 1.7.3	new	1	-	partial
+NZ_CP073008.1	70627	71447	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_CP073008.1	71450	72529	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1		complete
+NZ_CP073008.1	101316	102537	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	-	complete
+NZ_CP073008.1	106171	107373	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP073008.1	122745	123858	insertion_sequence	IS200/IS605	isescan	isescan 1.7.3	IS200/IS605	1	+	complete
+NZ_CP073008.1	128775	129557	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	-	partial
+NZ_CP073008.1	129571	130838	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	-	complete
+NZ_CP073008.1	138415	139130	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1		partial
+NZ_CP073008.1	148673	149704	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	complete
+NZ_CP073008.1	150404	154113	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	complete
+NZ_CP073008.1	154257	155505	insertion_sequence	IS200/IS605	isescan	isescan 1.7.3	IS200/IS605	1	+	partial
+NZ_CP073008.1	165121	168296	insertion_sequence	new	isescan	isescan 1.7.3	new	1	+	partial
+NZ_CP073008.1	168280	169339	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	-	complete
+NZ_CP073008.1	169511	170554	insertion_sequence	IS630	isescan	isescan 1.7.3	IS630	1		complete
+NZ_CP073008.1	171190	172233	insertion_sequence	IS630	isescan	isescan 1.7.3	IS630	1	-	complete
+NZ_CP073008.1	172969	173236	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1	-	partial
+NZ_CP073008.1	176043	176811	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1		complete
+NZ_CP073008.1	177077	177896	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_CP073008.1	182922	183742	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_CP073008.1	184785	185605	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_CP073008.1	185609	186681	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP073008.1	188380	189683	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	-	complete
+NZ_CP073008.1	191105	191925	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_CP073008.1	193967	194735	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1		complete
+NZ_CP073008.1	198503	199323	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_CP073008.1	199482	200713	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	complete
+NZ_CP073008.1	304500	305543	insertion_sequence	IS630	isescan	isescan 1.7.3	IS630	1		complete
+NZ_CP073008.1	308367	309135	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1	+	complete
+NZ_CP073009.1	9339	10218	amr	blaKPC-3	amrfinderplus	3.12.8				
+NZ_CP073009.1	19272	19824	amr	aac(6')-Ib'	amrfinderplus	3.12.8				
+NZ_CP073009.1	19896	20682	amr	aadA1	amrfinderplus	3.12.8				
+NZ_CP073009.1	20744	21566	amr	blaOXA-9	amrfinderplus	3.12.8				
+NZ_CP073009.1	22268	23126	amr	blaTEM-1	amrfinderplus	3.12.8				
+NZ_CP073009.1	33883	34898	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_CP073009.1	40515	42041	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	complete
+NZ_CP073009.1	66152	67595	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	+	complete
+NZ_CP073009.1	67418	69561	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	+	partial
+NZ_CP073009.1	85594	86911	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1		complete
+NZ_CP073009.1	92575	93892	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	complete
+NZ_CP073010.1	1787	2568	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1	-	complete

@@ -1,0 +1,98 @@
+{
+  "amr_calls": [],
+  "callers": {
+    "abricate_amr": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "abricate_replicon": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "amrfinder": {
+      "features": 0,
+      "seconds": 136,
+      "status": "ok",
+      "version": "3.12.8"
+    },
+    "barrnap": {
+      "reason": "switched off (ANNOTATE_WITH_BARRNAP=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "conjscan": {
+      "reason": "not switched on (ANNOTATE_WITH_CONJSCAN=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "integron_finder": {
+      "reason": "not switched on (ANNOTATE_WITH_INTEGRONFINDER=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "isescan": {
+      "chromosome_searched": false,
+      "features": 0,
+      "requested_scope": "plasmids",
+      "scope": "plasmids",
+      "seconds": 26,
+      "sequences_not_searched": [
+        "NZ_CP039279.1"
+      ],
+      "sequences_searched": [
+        "NZ_CP039280.1",
+        "NZ_CP039281.1",
+        "NZ_CP039282.1"
+      ],
+      "status": "ok",
+      "version": "isescan 1.7.3"
+    },
+    "isfinder": {
+      "reason": "no --isfinder-fasta given (ISFINDER_FASTA)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mefinder": {
+      "reason": "not switched on (ANNOTATE_WITH_MEFINDER=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mob_typer": {
+      "reason": "switched off (ANNOTATE_WITH_MOB_TYPER=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    }
+  },
+  "feature_classes_not_evaluated": [
+    "mob_typer",
+    "abricate_amr",
+    "abricate_replicon",
+    "isfinder",
+    "integron_finder",
+    "mefinder",
+    "conjscan",
+    "barrnap"
+  ],
+  "features_written": 0,
+  "insertion_sequence_loci": {
+    "calls": 0,
+    "extra_isfinder_hits_merged": 0,
+    "loci": 0,
+    "loci_found_by_both_callers": 0,
+    "min_reciprocal_overlap": 0.8
+  },
+  "meaning": "Absent callers yield 'not evaluated' for their feature class. A missing feature class is not evidence that the feature is absent.",
+  "not_evaluated_sequences": {
+    "insertion_sequence": {
+      "label": "not evaluated (chromosome not searched)",
+      "sequences": [
+        "NZ_CP039279.1"
+      ],
+      "why": "ISESCAN_SCOPE=plasmids: ISEScan searched only the replicons the truth table labels plasmid"
+    }
+  },
+  "reference": "data/is_census/publication-v1/salmonella_enterica_samn10501886/reference.fna",
+  "schema_version": "1.0"
+}

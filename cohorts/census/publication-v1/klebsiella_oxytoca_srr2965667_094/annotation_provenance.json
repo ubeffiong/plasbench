@@ -1,0 +1,128 @@
+{
+  "amr_calls": [
+    {
+      "end": 143095,
+      "feature_type": "amr",
+      "label": "aph(3')-Ia",
+      "sequence_id": "NZ_CP018362.1",
+      "source": "amrfinderplus",
+      "start": 142282,
+      "version": "3.12.8"
+    },
+    {
+      "end": 447339,
+      "feature_type": "amr",
+      "label": "oqxB",
+      "sequence_id": "NZ_CP018362.1",
+      "source": "amrfinderplus",
+      "start": 444189,
+      "version": "3.12.8"
+    },
+    {
+      "end": 448539,
+      "feature_type": "amr",
+      "label": "oqxA",
+      "sequence_id": "NZ_CP018362.1",
+      "source": "amrfinderplus",
+      "start": 447369,
+      "version": "3.12.8"
+    },
+    {
+      "end": 4633742,
+      "feature_type": "amr",
+      "label": "blaOXY-1-1",
+      "sequence_id": "NZ_CP018362.1",
+      "source": "amrfinderplus",
+      "start": 4632869,
+      "version": "3.12.8"
+    },
+    {
+      "end": 5204508,
+      "feature_type": "amr",
+      "label": "blaKPC-2",
+      "sequence_id": "NZ_CP018362.1",
+      "source": "amrfinderplus",
+      "start": 5203629,
+      "version": "3.12.8"
+    }
+  ],
+  "callers": {
+    "abricate_amr": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "abricate_replicon": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "amrfinder": {
+      "features": 5,
+      "seconds": 558,
+      "status": "ok",
+      "version": "3.12.8"
+    },
+    "barrnap": {
+      "reason": "switched off (ANNOTATE_WITH_BARRNAP=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "isescan": {
+      "chromosome_searched": false,
+      "features": 42,
+      "requested_scope": "plasmids",
+      "scope": "plasmids",
+      "seconds": 357,
+      "sequences_not_searched": [
+        "NZ_CP018362.1"
+      ],
+      "sequences_searched": [
+        "NZ_CP018360.1",
+        "NZ_CP018361.1",
+        "NZ_CP018357.1",
+        "NZ_CP018358.1",
+        "NZ_CP018359.1"
+      ],
+      "status": "ok",
+      "version": "isescan 1.7.3"
+    },
+    "isfinder": {
+      "reason": "no --isfinder-fasta given (ISFINDER_FASTA)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mob_typer": {
+      "reason": "switched off (ANNOTATE_WITH_MOB_TYPER=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    }
+  },
+  "feature_classes_not_evaluated": [
+    "mob_typer",
+    "abricate_amr",
+    "abricate_replicon",
+    "isfinder",
+    "barrnap"
+  ],
+  "features_written": 47,
+  "insertion_sequence_loci": {
+    "calls": 42,
+    "extra_isfinder_hits_merged": 0,
+    "loci": 42,
+    "loci_found_by_both_callers": 0,
+    "min_reciprocal_overlap": 0.8
+  },
+  "meaning": "Absent callers yield 'not evaluated' for their feature class. A missing feature class is not evidence that the feature is absent.",
+  "not_evaluated_sequences": {
+    "insertion_sequence": {
+      "label": "not evaluated (chromosome not searched)",
+      "sequences": [
+        "NZ_CP018362.1"
+      ],
+      "why": "ISESCAN_SCOPE=plasmids: ISEScan searched only the replicons the truth table labels plasmid"
+    }
+  },
+  "reference": "data/is_census/publication-v1/klebsiella_oxytoca_srr2965667_094/reference.fna",
+  "schema_version": "1.0"
+}

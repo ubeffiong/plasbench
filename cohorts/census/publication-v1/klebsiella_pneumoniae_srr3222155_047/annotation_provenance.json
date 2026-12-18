@@ -1,0 +1,243 @@
+{
+  "amr_calls": [
+    {
+      "end": 649943,
+      "feature_type": "amr",
+      "label": "fosA",
+      "sequence_id": "NZ_CP014647.1",
+      "source": "amrfinderplus",
+      "start": 649526,
+      "version": "3.12.8"
+    },
+    {
+      "end": 2268815,
+      "feature_type": "amr",
+      "label": "aadA2",
+      "sequence_id": "NZ_CP014647.1",
+      "source": "amrfinderplus",
+      "start": 2268026,
+      "version": "3.12.8"
+    },
+    {
+      "end": 2269326,
+      "feature_type": "amr",
+      "label": "qacEdelta1",
+      "sequence_id": "NZ_CP014647.1",
+      "source": "amrfinderplus",
+      "start": 2268981,
+      "version": "3.12.8"
+    },
+    {
+      "end": 2270159,
+      "feature_type": "amr",
+      "label": "sul1",
+      "sequence_id": "NZ_CP014647.1",
+      "source": "amrfinderplus",
+      "start": 2269322,
+      "version": "3.12.8"
+    },
+    {
+      "end": 2583826,
+      "feature_type": "amr",
+      "label": "blaSHV-11",
+      "sequence_id": "NZ_CP014647.1",
+      "source": "amrfinderplus",
+      "start": 2582968,
+      "version": "3.12.8"
+    },
+    {
+      "end": 4131387,
+      "feature_type": "amr",
+      "label": "oqxA",
+      "sequence_id": "NZ_CP014647.1",
+      "source": "amrfinderplus",
+      "start": 4130214,
+      "version": "3.12.8"
+    },
+    {
+      "end": 4134563,
+      "feature_type": "amr",
+      "label": "oqxB",
+      "sequence_id": "NZ_CP014647.1",
+      "source": "amrfinderplus",
+      "start": 4131413,
+      "version": "3.12.8"
+    },
+    {
+      "end": 4199,
+      "feature_type": "amr",
+      "label": "aac(6')-Ib",
+      "sequence_id": "NZ_CP014648.1",
+      "source": "amrfinderplus",
+      "start": 3647,
+      "version": "3.12.8"
+    },
+    {
+      "end": 12687,
+      "feature_type": "amr",
+      "label": "mph(A)",
+      "sequence_id": "NZ_CP014648.1",
+      "source": "amrfinderplus",
+      "start": 11784,
+      "version": "3.12.8"
+    },
+    {
+      "end": 16490,
+      "feature_type": "amr",
+      "label": "aph(3')-Ia",
+      "sequence_id": "NZ_CP014648.1",
+      "source": "amrfinderplus",
+      "start": 15677,
+      "version": "3.12.8"
+    },
+    {
+      "end": 18369,
+      "feature_type": "amr",
+      "label": "mph(A)",
+      "sequence_id": "NZ_CP014648.1",
+      "source": "amrfinderplus",
+      "start": 17466,
+      "version": "3.12.8"
+    },
+    {
+      "end": 24522,
+      "feature_type": "amr",
+      "label": "sul1",
+      "sequence_id": "NZ_CP014648.1",
+      "source": "amrfinderplus",
+      "start": 23685,
+      "version": "3.12.8"
+    },
+    {
+      "end": 24863,
+      "feature_type": "amr",
+      "label": "qacEdelta1",
+      "sequence_id": "NZ_CP014648.1",
+      "source": "amrfinderplus",
+      "start": 24518,
+      "version": "3.12.8"
+    },
+    {
+      "end": 25818,
+      "feature_type": "amr",
+      "label": "aadA2",
+      "sequence_id": "NZ_CP014648.1",
+      "source": "amrfinderplus",
+      "start": 25029,
+      "version": "3.12.8"
+    },
+    {
+      "end": 26723,
+      "feature_type": "amr",
+      "label": "dfrA12",
+      "sequence_id": "NZ_CP014648.1",
+      "source": "amrfinderplus",
+      "start": 26228,
+      "version": "3.12.8"
+    },
+    {
+      "end": 16862,
+      "feature_type": "amr",
+      "label": "blaKPC-3",
+      "sequence_id": "NZ_CP014650.1",
+      "source": "amrfinderplus",
+      "start": 15983,
+      "version": "3.12.8"
+    },
+    {
+      "end": 27348,
+      "feature_type": "amr",
+      "label": "blaOXA",
+      "sequence_id": "NZ_CP014650.1",
+      "source": "amrfinderplus",
+      "start": 26526,
+      "version": "3.12.8"
+    },
+    {
+      "end": 28908,
+      "feature_type": "amr",
+      "label": "blaTEM-1",
+      "sequence_id": "NZ_CP014650.1",
+      "source": "amrfinderplus",
+      "start": 28050,
+      "version": "3.12.8"
+    }
+  ],
+  "callers": {
+    "abricate_amr": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "abricate_replicon": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "amrfinder": {
+      "features": 18,
+      "seconds": 475,
+      "status": "ok",
+      "version": "3.12.8"
+    },
+    "barrnap": {
+      "reason": "switched off (ANNOTATE_WITH_BARRNAP=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "isescan": {
+      "chromosome_searched": false,
+      "features": 22,
+      "requested_scope": "plasmids",
+      "scope": "plasmids",
+      "seconds": 292,
+      "sequences_not_searched": [
+        "NZ_CP014647.1"
+      ],
+      "sequences_searched": [
+        "NZ_CP014649.1",
+        "NZ_CP014650.1",
+        "NZ_CP014648.1"
+      ],
+      "status": "ok",
+      "version": "isescan 1.7.3"
+    },
+    "isfinder": {
+      "reason": "no --isfinder-fasta given (ISFINDER_FASTA)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mob_typer": {
+      "reason": "switched off (ANNOTATE_WITH_MOB_TYPER=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    }
+  },
+  "feature_classes_not_evaluated": [
+    "mob_typer",
+    "abricate_amr",
+    "abricate_replicon",
+    "isfinder",
+    "barrnap"
+  ],
+  "features_written": 40,
+  "insertion_sequence_loci": {
+    "calls": 22,
+    "extra_isfinder_hits_merged": 0,
+    "loci": 22,
+    "loci_found_by_both_callers": 0,
+    "min_reciprocal_overlap": 0.8
+  },
+  "meaning": "Absent callers yield 'not evaluated' for their feature class. A missing feature class is not evidence that the feature is absent.",
+  "not_evaluated_sequences": {
+    "insertion_sequence": {
+      "label": "not evaluated (chromosome not searched)",
+      "sequences": [
+        "NZ_CP014647.1"
+      ],
+      "why": "ISESCAN_SCOPE=plasmids: ISEScan searched only the replicons the truth table labels plasmid"
+    }
+  },
+  "reference": "data/is_census/publication-v1/klebsiella_pneumoniae_srr3222155_047/reference.fna",
+  "schema_version": "1.0"
+}

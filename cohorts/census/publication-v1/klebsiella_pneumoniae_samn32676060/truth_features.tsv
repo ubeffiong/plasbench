@@ -1,0 +1,5 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_CP153729.1	1157516	1160666	amr	oqxB	amrfinderplus	3.12.8				
+NZ_CP153729.1	1160692	1161865	amr	oqxA	amrfinderplus	3.12.8				
+NZ_CP153729.1	2639217	2640075	amr	blaSHV-108	amrfinderplus	3.12.8				
+NZ_CP153729.1	4455549	4455966	amr	fosA	amrfinderplus	3.12.8				

@@ -1,0 +1,358 @@
+{
+  "amr_calls": [
+    {
+      "end": 1217605,
+      "feature_type": "amr",
+      "label": "oqxB",
+      "sequence_id": "NZ_OZ111475.1",
+      "source": "amrfinderplus",
+      "start": 1214455,
+      "version": "3.12.8"
+    },
+    {
+      "end": 1218804,
+      "feature_type": "amr",
+      "label": "oqxA",
+      "sequence_id": "NZ_OZ111475.1",
+      "source": "amrfinderplus",
+      "start": 1217631,
+      "version": "3.12.8"
+    },
+    {
+      "end": 2829742,
+      "feature_type": "amr",
+      "label": "blaSHV-11",
+      "sequence_id": "NZ_OZ111475.1",
+      "source": "amrfinderplus",
+      "start": 2828884,
+      "version": "3.12.8"
+    },
+    {
+      "end": 4652057,
+      "feature_type": "amr",
+      "label": "fosA",
+      "sequence_id": "NZ_OZ111475.1",
+      "source": "amrfinderplus",
+      "start": 4651643,
+      "version": "3.12.8"
+    },
+    {
+      "end": 81800,
+      "feature_type": "amr",
+      "label": "aph(6)-Id",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 80966,
+      "version": "3.12.8"
+    },
+    {
+      "end": 82603,
+      "feature_type": "amr",
+      "label": "aph(3'')-Ib",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 81802,
+      "version": "3.12.8"
+    },
+    {
+      "end": 84946,
+      "feature_type": "amr",
+      "label": "dfrA19",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 84379,
+      "version": "3.12.8"
+    },
+    {
+      "end": 88497,
+      "feature_type": "amr",
+      "label": "sul1",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 87660,
+      "version": "3.12.8"
+    },
+    {
+      "end": 89609,
+      "feature_type": "amr",
+      "label": "blaNDM-1",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 88799,
+      "version": "3.12.8"
+    },
+    {
+      "end": 93233,
+      "feature_type": "amr",
+      "label": "sul1",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 92396,
+      "version": "3.12.8"
+    },
+    {
+      "end": 93574,
+      "feature_type": "amr",
+      "label": "qacEdelta1",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 93229,
+      "version": "3.12.8"
+    },
+    {
+      "end": 94797,
+      "feature_type": "amr",
+      "label": "ere(A)",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 93759,
+      "version": "3.12.8"
+    },
+    {
+      "end": 96091,
+      "feature_type": "amr",
+      "label": "arr",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 95680,
+      "version": "3.12.8"
+    },
+    {
+      "end": 97028,
+      "feature_type": "amr",
+      "label": "aac(3)-IIg",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 96221,
+      "version": "3.12.8"
+    },
+    {
+      "end": 99694,
+      "feature_type": "amr",
+      "label": "aac(6')-IIc",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 99115,
+      "version": "3.12.8"
+    },
+    {
+      "end": 264055,
+      "feature_type": "amr",
+      "label": "blaTEM-1",
+      "sequence_id": "NZ_OZ111476.1",
+      "source": "amrfinderplus",
+      "start": 263197,
+      "version": "3.12.8"
+    },
+    {
+      "end": 62193,
+      "feature_type": "amr",
+      "label": "qnrB1",
+      "sequence_id": "NZ_OZ111478.1",
+      "source": "amrfinderplus",
+      "start": 61551,
+      "version": "3.12.8"
+    },
+    {
+      "end": 65381,
+      "feature_type": "amr",
+      "label": "dfrA14",
+      "sequence_id": "NZ_OZ111478.1",
+      "source": "amrfinderplus",
+      "start": 64910,
+      "version": "3.12.8"
+    },
+    {
+      "end": 40548,
+      "feature_type": "amr",
+      "label": "catB3",
+      "sequence_id": "NZ_OZ111479.1",
+      "source": "amrfinderplus",
+      "start": 40107,
+      "version": "3.12.8"
+    },
+    {
+      "end": 41516,
+      "feature_type": "amr",
+      "label": "blaOXA-1",
+      "sequence_id": "NZ_OZ111479.1",
+      "source": "amrfinderplus",
+      "start": 40688,
+      "version": "3.12.8"
+    },
+    {
+      "end": 42201,
+      "feature_type": "amr",
+      "label": "aac(6')-Ib-cr5",
+      "sequence_id": "NZ_OZ111479.1",
+      "source": "amrfinderplus",
+      "start": 41649,
+      "version": "3.12.8"
+    },
+    {
+      "end": 51791,
+      "feature_type": "amr",
+      "label": "tet(A)",
+      "sequence_id": "NZ_OZ111479.1",
+      "source": "amrfinderplus",
+      "start": 50594,
+      "version": "3.12.8"
+    },
+    {
+      "end": 59250,
+      "feature_type": "amr",
+      "label": "sul2",
+      "sequence_id": "NZ_OZ111479.1",
+      "source": "amrfinderplus",
+      "start": 58437,
+      "version": "3.12.8"
+    },
+    {
+      "end": 60114,
+      "feature_type": "amr",
+      "label": "aph(3'')-Ib",
+      "sequence_id": "NZ_OZ111479.1",
+      "source": "amrfinderplus",
+      "start": 59313,
+      "version": "3.12.8"
+    },
+    {
+      "end": 60950,
+      "feature_type": "amr",
+      "label": "aph(6)-Id",
+      "sequence_id": "NZ_OZ111479.1",
+      "source": "amrfinderplus",
+      "start": 60116,
+      "version": "3.12.8"
+    },
+    {
+      "end": 62237,
+      "feature_type": "amr",
+      "label": "blaTEM",
+      "sequence_id": "NZ_OZ111479.1",
+      "source": "amrfinderplus",
+      "start": 61676,
+      "version": "3.12.8"
+    },
+    {
+      "end": 11117,
+      "feature_type": "amr",
+      "label": "blaOXA-48",
+      "sequence_id": "NZ_OZ111480.1",
+      "source": "amrfinderplus",
+      "start": 10322,
+      "version": "3.12.8"
+    },
+    {
+      "end": 1028,
+      "feature_type": "amr",
+      "label": "qnrB1",
+      "sequence_id": "NZ_OZ111483.1",
+      "source": "amrfinderplus",
+      "start": 386,
+      "version": "3.12.8"
+    }
+  ],
+  "callers": {
+    "abricate_amr": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "abricate_replicon": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "amrfinder": {
+      "features": 28,
+      "seconds": 267,
+      "status": "ok",
+      "version": "3.12.8"
+    },
+    "barrnap": {
+      "reason": "switched off (ANNOTATE_WITH_BARRNAP=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "conjscan": {
+      "reason": "not switched on (ANNOTATE_WITH_CONJSCAN=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "integron_finder": {
+      "reason": "not switched on (ANNOTATE_WITH_INTEGRONFINDER=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "isescan": {
+      "chromosome_searched": false,
+      "features": 54,
+      "requested_scope": "plasmids",
+      "scope": "plasmids",
+      "seconds": 395,
+      "sequences_not_searched": [
+        "NZ_OZ111475.1"
+      ],
+      "sequences_searched": [
+        "NZ_OZ111476.1",
+        "NZ_OZ111477.1",
+        "NZ_OZ111478.1",
+        "NZ_OZ111479.1",
+        "NZ_OZ111480.1",
+        "NZ_OZ111481.1",
+        "NZ_OZ111482.1",
+        "NZ_OZ111483.1",
+        "NZ_OZ111484.1",
+        "NZ_OZ111485.1"
+      ],
+      "status": "ok",
+      "version": "isescan 1.7.3"
+    },
+    "isfinder": {
+      "reason": "no --isfinder-fasta given (ISFINDER_FASTA)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mefinder": {
+      "reason": "not switched on (ANNOTATE_WITH_MEFINDER=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mob_typer": {
+      "reason": "switched off (ANNOTATE_WITH_MOB_TYPER=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    }
+  },
+  "feature_classes_not_evaluated": [
+    "mob_typer",
+    "abricate_amr",
+    "abricate_replicon",
+    "isfinder",
+    "integron_finder",
+    "mefinder",
+    "conjscan",
+    "barrnap"
+  ],
+  "features_written": 82,
+  "insertion_sequence_loci": {
+    "calls": 54,
+    "extra_isfinder_hits_merged": 0,
+    "loci": 54,
+    "loci_found_by_both_callers": 0,
+    "min_reciprocal_overlap": 0.8
+  },
+  "meaning": "Absent callers yield 'not evaluated' for their feature class. A missing feature class is not evidence that the feature is absent.",
+  "not_evaluated_sequences": {
+    "insertion_sequence": {
+      "label": "not evaluated (chromosome not searched)",
+      "sequences": [
+        "NZ_OZ111475.1"
+      ],
+      "why": "ISESCAN_SCOPE=plasmids: ISEScan searched only the replicons the truth table labels plasmid"
+    }
+  },
+  "reference": "data/is_census/publication-v1/klebsiella_pneumoniae_err13252974_003/reference.fna",
+  "schema_version": "1.0"
+}

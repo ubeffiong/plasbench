@@ -1,0 +1,3 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls
+NZ_CP016576.1	4644558	4644978	amr	fosA7	amrfinderplus	3.12.8		
+NZ_CP016578.1	267	1071	insertion_sequence	IS481	isescan	isescan 1.7.3	IS481	1
