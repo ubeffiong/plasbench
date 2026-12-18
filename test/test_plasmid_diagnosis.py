@@ -18,7 +18,7 @@ def check(label, condition, detail=""):
 
 def row(tool, plasmid, outcome, best, combined, frags=0, redundant=0, chimeric=0, touching=1, sample="s1"):
     return {"sample": sample, "tool": tool, "plasmid": plasmid, "outcome": outcome, "best_candidate_coverage": str(best), "combined_coverage": str(combined), "n_fragments": str(frags),
-            "n_redundant": str(redundant), "n_chimeric_touching": str(chimeric), "n_touching": str(touching)}
+            "n_redundant": str(redundant), "n_chimeric_touching": str(chimeric), "n_touching": str(touching), "n_candidates": str(max(touching - chimeric, 0))}
 
 
 def main():
@@ -41,6 +41,9 @@ def main():
     check("the track comes from the scores, else short_read", rows["binner"]["analysis_track"] == "hybrid" and rows["seq"]["analysis_track"] == "short_read")
     check("a tool that writes sequences gets the same columns", rows["seq"]["share_missed"] == "0.3333" and rows["seq"]["share_chimeric"] == "0.3333" and rows["seq"]["whole"] == 1, rows["seq"])
     check("shares are not forced to sum to one", float(rows["binner"]["share_whole"]) + float(rows["binner"]["share_fragmented"]) == 1.0 and rows["seq"]["whole_only"] == 1)
+
+    one = pd.build([row("t", "p", "single", 1.0, 1.0, chimeric=1, touching=2)], [])[0]
+    check("candidates per recovered plasmid counts its candidates, not a chimera that only touches it", one["mean_candidates_per_recovered_plasmid"] == "1.000", one)
 
     scorers = ("aggregate_results.py", "select_operational_method.py", "recommendation_model.py", "decision_summary.py")
     check("no scorer, ranking or recommender reads the diagnosis table", not any("plasmid_diagnosis" in (ROOT / "python" / s).read_text(encoding="utf-8") for s in scorers))

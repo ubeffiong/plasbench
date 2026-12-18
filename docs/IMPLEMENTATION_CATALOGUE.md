@@ -947,7 +947,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.stats_validation.tsv` | simulate_validation.py | stats-validation | shown | Statistical validation by simulation: Table. |
 | `benchmark.stats_validation_by_studies.tsv` | simulate_validation.py | stats-validation | shown | Statistical validation by number of studies: Table. |
 | `benchmark.stratified.tsv` | select_operational_method.py | stratified | shown | Performance by stratum: Table. |
-| `benchmark.stress_thresholds.tsv` | stress_thresholds.py | which-tool | shown | Where a tool breaks under a simulated condition: Simulated truth only; written by plasbench analysis stress-thresholds, not by stage 6. |
+| `benchmark.stress_thresholds.tsv` | stress_thresholds.py | which-tool | shown | Where a tool breaks under a simulated condition: Simulated truth only; written by plasbench analysis stress-thresholds (after the stress run), not by stage 6. |
 | `benchmark.study_sensitivity.tsv` | ranking_stability.py | learn-stability | shown | Leave-one-study-out rankings: Table. |
 | `benchmark.tool_agreement.tsv` | bin_agreement.py | learn-agreement | shown | Tool-versus-tool dissimilarity: Matrix. |
 | `benchmark.tool_complementarity.tsv` | tool_complementarity.py | files | partly | Tool complementarity, per plasmid: Which tools recovered each plasmid. Listed in the Run files panel. |

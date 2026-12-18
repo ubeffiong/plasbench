@@ -360,7 +360,7 @@ def _file_entries():
         S("benchmark.truth_exclusion_sensitivity_reconstruction.tsv", ag, "Reconstruction headlines under both truth schemes", "truth_exclusion_sensitivity.py", "truth-label-audit", "shown",
           "Paired re-scores from retained stage-5 files; limited to tools with bins and samples with both truth tables."),
         S("benchmark.truth_provenance.tsv", ag, "Truth provenance", "truth_provenance.py", "headline-design", "shown", "Tier shown with the design."),
-        S("benchmark.stress_thresholds.tsv", ag, "Where a tool breaks under a simulated condition", "stress_thresholds.py", "which-tool", "shown", "Simulated truth only; written by plasbench analysis stress-thresholds, not by stage 6."),
+        S("benchmark.stress_thresholds.tsv", ag, "Where a tool breaks under a simulated condition", "stress_thresholds.py", "which-tool", "shown", "Simulated truth only; written by plasbench analysis stress-thresholds (after the stress run), not by stage 6."),
         S("benchmark.is_content.tsv", ag, "Insertion sequences on the reference plasmids", "is_content.py", "is-content", "shown", "Written only when an IS caller ran."),
         S("benchmark.is_diversity.tsv", ag, "Insertion sequence family diversity", "is_content.py", "is-content", "shown", "Written only when an IS caller ran."),
         S("benchmark.mge_recovery.tsv", ag, "Insertion sequence recovery in place, per copy", "is_retention.py", "is-retention", "partly", "Offered as a download. Written only when there are IS calls or curated elements."),

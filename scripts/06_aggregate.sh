@@ -296,7 +296,7 @@ job_hidden_reference_validation() {
 job_cost_accuracy() {
     # Accuracy per thread-hour with a study-clustered interval, and which tools another tool matches on accuracy, compute and memory. Descriptive; read by nothing.
     python3 "$HERE/../python/cost_accuracy.py" --scores "$SCORES" --leaderboard "$RESULTS_DIR/benchmark.leaderboard.tsv" --tool-status "$SCORED_STATUS" \
-        --sample-sheet "$SAMPLE_SHEET" --threads "${THREADS:-1}" --out-prefix "$RESULTS_DIR/benchmark" \
+        --sample-sheet "$SAMPLE_SHEET" --threads "${THREADS:-1}" "${OVERLAP_ARGS[@]+"${OVERLAP_ARGS[@]}"}" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "cost per accuracy was not written; the other results are unaffected"
 }
 job_truth_depth_anomalies() {

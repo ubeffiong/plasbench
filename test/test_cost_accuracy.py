@@ -70,6 +70,16 @@ def main():
         check("an ordinary tool keeps its ratio", built["fast"]["endpoint_per_thread_hour"] != "" and built["fast"]["status"] == "ok")
         check("fewer than 5 studies gives no interval", ca.build(str(tmp / "scores.tsv"), str(tmp / "lb.tsv"), status[:8], resources, str(tmp / "sheet.tsv"), 1.0)[0]["status"] == "too_few_clusters")
 
+        args = (str(tmp / "scores.tsv"), str(tmp / "lb.tsv"))
+        cut = {r["tool"]: r for r in ca.build(*args, status, resources, str(tmp / "sheet.tsv"), 1.0, excluded=frozenset((s, "fast") for s in samples[:3]))}
+        check("a result the ranking excludes for database overlap is not in the cost row", cut["fast"]["isolates"] == 9 and cut["fast"]["excluded_database_overlap"] == 3, cut["fast"])
+        check("tools measured on different isolates are not compared", "fast" not in cut["slow"]["dominated_by"].split(","), cut["slow"])
+        gone = {r["tool"]: r for r in ca.build(*args, status, resources, str(tmp / "sheet.tsv"), 1.0, excluded=frozenset((s, "fast") for s in samples))}
+        check("a tool excluded everywhere says so", gone["fast"]["status"] == "excluded_database_overlap" and not gone["fast"].get("mean_endpoint"), gone["fast"])
+        reused = [dict(r, status="reused", runtime_seconds="") if r["tool"] == "fast" and r["sample"] == "s1" else r for r in status]
+        part = {r["tool"]: r for r in ca.build(*args, reused, resources, str(tmp / "sheet.tsv"), 1.0)}
+        check("a reused result with no runtime is counted as missing, not dropped silently", part["fast"]["runtime_missing"] == 1 and part["fast"]["isolates"] == 11, part["fast"])
+
         out = tmp / "run_hosts.tsv"
         check("a host is recorded once", rh.record(str(out), "4") is True and rh.record(str(out), "4") is False)
         text = out.read_text(encoding="utf-8")

@@ -89,10 +89,11 @@ def cost_block(rows, simulated=False):
     for r in sorted(rows, key=lambda r: (r.get("analysis_track", ""), r.get("task", ""), r.get("tool", ""))):
         value = number(r.get("endpoint_per_thread_hour"))
         interval = f" ({number(r.get('ci_low')):.3f} to {number(r.get('ci_high')):.3f})" if number(r.get("ci_low")) is not None and number(r.get("ci_high")) is not None else ""
-        table.append([r.get("analysis_track", ""), r.get("task", ""), display_tool_name(r.get("tool", "")), f"{value:.3f}{interval}" if value is not None else rc.missing(r.get("status", "not measured")),
-                      r.get("peak_memory_gb", "") or rc.missing("not measured"), r.get("dominated_by", "") or "—", r.get("status", ""), chip("simulated" if simulated and r.get("status") == "ok" else {"ok": "measured", "too_few_clusters": "underpowered"}.get(r.get("status"), "not_assessed"))])
-    return rc.Raw("<p>The ranking metric per thread-hour, with a study-clustered interval. A runtime is only comparable when the runs were on the same kind of machine.</p>"
-                  + rc.panel(["Track", "Task", "Tool", "Endpoint per thread-hour", "Peak memory (GB)", "Dominated by", "Status", "Evidence"], table, sortable=True))
+        state = "measured" if r.get("status") == "ok" else "underpowered" if value is not None else "not_assessed"
+        table.append([r.get("analysis_track", ""), r.get("task", ""), display_tool_name(r.get("tool", "")), r.get("isolates", ""), f"{value:.3f}{interval}" if value is not None else rc.missing(r.get("status", "not measured")),
+                      r.get("peak_memory_gb", "") or rc.missing("not measured"), r.get("dominated_by", "") or "—", r.get("status", ""), chip("simulated" if simulated and state == "measured" else state)])
+    return rc.Raw("<p>The ranking metric per thread-hour, with a study-clustered interval. A runtime is only comparable when the runs were on the same kind of machine. Tools are compared only when measured on the same isolates; results the ranking excludes for possible database overlap are excluded here too.</p>"
+                  + rc.panel(["Track", "Task", "Tool", "Isolates", "Endpoint per thread-hour", "Peak memory (GB)", "Dominated by", "Status", "Evidence"], table, sortable=True))
 
 
 def stress_block(rows):
@@ -106,6 +107,16 @@ def stress_block(rows):
                   + rc.panel(["Tool", "Condition", "First value below the level", "Status", "Evidence"], table, sortable=True))
 
 
+def overlap_note(rows):
+    """The strata and failure tables describe every run, including those the ranking leaves out; say which tools that affects."""
+    tools = sorted({r.get("tool", "") for r in rows if r.get("overlap_status") == "possible_overlap"})
+    if not tools:
+        return ""
+    return ("<p><strong>Possible database overlap:</strong> " + ", ".join(rc.esc(display_tool_name(t)) for t in tools) + " may have some of these plasmids in its own reference database. "
+            "The two tables below include those runs, so read its figures there as possibly higher than on unseen plasmids; the ranking and the cost table leave them out "
+            "when that exclusion is on.</p>")
+
+
 def render(prefix, esc, link):
     """(nav_html, sections_html): always one section, so a reader of any report sees which questions this run could and could not answer."""
     read = lambda name: rc.read_tsv(f"{prefix}.{name}.tsv") or []  # noqa: E731
@@ -114,7 +125,7 @@ def render(prefix, esc, link):
     lead = "Which tool does well for which plasmids, how it fails, and at what cost. " + esc(NOT_A_RANKING) + (" Download:" + downloads + "." if downloads else "")
     sheet = rc.read_tsv(os.path.join(os.path.dirname(os.path.abspath(prefix)), "samples.tsv")) or []
     simulated = bool(sheet) and all((r.get("truth_source") or "").strip() == "simulated" for r in sheet)
-    body = ("<h3>By plasmid characteristic</h3>" + str(stratum_block(read("recovery_by_replicon"), simulated))
+    body = (overlap_note(read("database_overlap")) + "<h3>By plasmid characteristic</h3>" + str(stratum_block(read("recovery_by_replicon"), simulated))
             + "<h3>How plasmids fail</h3>" + str(diagnosis_block(read("plasmid_diagnosis"), simulated))
             + "<h3>What it costs</h3>" + str(cost_block(read("cost_accuracy"), simulated))
             + "<h3>Where it breaks (simulated)</h3>" + str(stress_block(read("stress_thresholds"))))

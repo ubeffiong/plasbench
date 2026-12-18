@@ -11,7 +11,9 @@ in one table per analysis track, evaluation task and tool, from what the run alr
   endpoint_per_thread_hour   sum(endpoint) / sum(thread_hours) over the isolates, with a 95% percentile interval that resamples whole studies
                       (resampling.ratio_bootstrap, at least 5 independent clusters; blank below that).
   peak_memory_gb      median over completed runs.
-  dominated_by        the tools of the same (track, task) that are at least as accurate, at most as costly in thread-hours per isolate and at most as large in median
+  exclusions          the same as the ranking's: with --exclude-database-overlap a sample x tool flagged possible_overlap is left out (excluded_database_overlap counts them).
+  runtime_missing     scored isolates with no recorded runtime (a result reused from an earlier run); they are not in the row's figures.
+  dominated_by        among tools of the same (track, task) measured on exactly the same isolates, those that are at least as accurate, at most as costly in thread-hours per isolate and at most as large in median
                       peak memory, and strictly better on one of the three. No interval and no recommendation: a description of what the numbers show.
 
 Runtimes depend on the machine. When the run recorded more than one host (results/run_hosts.tsv), `hosts` says so and the cost columns are not comparable across them.
@@ -34,7 +36,7 @@ from plasbench_common import number, read_tsv_rows, simulated_to_exclude  # noqa
 
 RESOLUTION_SECONDS = 5  # mean thread-seconds per isolate below which a cost ratio is not reported (runtimes are whole seconds)
 FIELDS = ["analysis_track", "task", "tool", "ranking_metric", "isolates", "clusters", "mean_endpoint", "thread_hours_per_isolate", "total_thread_hours",
-          "endpoint_per_thread_hour", "ci_low", "ci_high", "peak_memory_gb", "hosts", "dominated_by", "status"]
+          "endpoint_per_thread_hour", "ci_low", "ci_high", "peak_memory_gb", "hosts", "dominated_by", "status", "excluded_database_overlap", "runtime_missing"]
 
 
 def thread_hours(row, resources, default_threads):
@@ -64,7 +66,7 @@ def dominated(table):
     return out
 
 
-def build(scores, leaderboard, tool_status, resources, sample_sheet, default_threads, metric="f1", hosts=0):
+def build(scores, leaderboard, tool_status, resources, sample_sheet, default_threads, metric="f1", hosts=0, excluded=frozenset()):
     ranking = power_analysis.read_ranking_groups(leaderboard) if leaderboard and os.path.isfile(leaderboard) else {}
     values = power_analysis.read_scores(scores, metric, ranking or None)
     clusters, _ = sample_clusters(sample_sheet)
@@ -80,11 +82,15 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
         defined[(track, task)].update(by_sample)
     cells = []
     for (track, task, used, tool), by_sample in sorted(values.items()):
-        pairs, memory, ends, sample_ids = [], [], [], []
+        pairs, memory, ends, sample_ids, left_out, untimed = [], [], [], [], 0, 0
         for r in runs.get(tool, []):
             sample = r.get("sample")
+            if (sample, tool) in excluded:
+                left_out += sample in by_sample
+                continue
             hours = thread_hours(r, res, default_threads)
             if hours is None:
+                untimed += sample in by_sample
                 continue
             if sample in leave_out:
                 continue
@@ -100,7 +106,8 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
             kb = number(r.get("peak_rss_kb"))
             if kb is not None and r.get("status") in ("completed", "reused"):
                 memory.append(kb / 1_048_576)
-        cells.append({"track": track, "task": task, "tool": tool, "metric": used, "pairs": pairs, "samples": sample_ids, "memory": memory})
+        cells.append({"track": track, "task": task, "tool": tool, "metric": used, "pairs": pairs, "samples": sample_ids, "memory": memory,
+                      "excluded": left_out, "untimed": untimed})
     rows = []
     groups = defaultdict(list)
     for c in cells:
@@ -108,15 +115,17 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
         total_hours = sum(h for _, h in c["pairs"])
         entry = {"tool": c["tool"], "endpoint": sum(e for e, _ in c["pairs"]) / n if n else None,
                  "cost": total_hours / n if n else None, "memory": statistics.median(c["memory"]) if c["memory"] else None}
-        groups[(c["track"], c["task"])].append(entry)
+        groups[(c["track"], c["task"], frozenset(c["samples"]))].append(entry)
     verdict = {key: dominated(table) for key, table in groups.items()}
     for c in cells:
         n = len(c["pairs"])
-        row = {"analysis_track": c["track"], "task": c["task"], "tool": c["tool"], "ranking_metric": c["metric"], "isolates": n, "hosts": hosts or ""}
+        row = {"analysis_track": c["track"], "task": c["task"], "tool": c["tool"], "ranking_metric": c["metric"], "isolates": n, "hosts": hosts or "",
+               "excluded_database_overlap": c["excluded"], "runtime_missing": c["untimed"]}
         if not n:
-            row["status"] = "no_runs_with_runtime"
+            row["status"] = "excluded_database_overlap" if c["excluded"] and not c["untimed"] else "no_runs_with_runtime"
             rows.append(row)
             continue
+        better = verdict[(c["track"], c["task"], frozenset(c["samples"]))].get(c["tool"], [])
         labels = [clusters.get(s, f"sample:{s}") for s in c["samples"]]
         total_hours = sum(h for _, h in c["pairs"])
         row.update({"clusters": len(set(labels)), "mean_endpoint": f"{sum(e for e, _ in c['pairs']) / n:.4f}", "thread_hours_per_isolate": f"{total_hours / n:.4f}",
@@ -126,7 +135,7 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
         if total_hours * 3600 / n < RESOLUTION_SECONDS:
             # stage 4 records whole seconds: a run that costs a few seconds is known only to within tens of percent, so a ratio built on it (the trivial baseline reads 0 or 1 s)
             # would be a huge, meaningless number. Say so instead.
-            row["dominated_by"] = ",".join(verdict[(c["track"], c["task"])].get(c["tool"], []))
+            row["dominated_by"] = ",".join(better)
             row["status"] = "cost_below_resolution"
             rows.append(row)
             continue
@@ -135,7 +144,6 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
             low, high = resampling.ratio_bootstrap(c["pairs"], labels)
             if low is not None:
                 row["ci_low"], row["ci_high"] = f"{low:.4f}", f"{high:.4f}"
-        better = verdict[(c["track"], c["task"])].get(c["tool"], [])
         row["dominated_by"] = ",".join(better)
         row["status"] = "ok" if row.get("ci_low") else "too_few_clusters"
         rows.append(row)
@@ -147,6 +155,8 @@ def main(argv=None):
     for name in ("scores", "tool-status", "sample-sheet", "out-prefix"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--leaderboard", default="")
+    parser.add_argument("--database-overlap", default="", help="flag_database_overlap.py output")
+    parser.add_argument("--exclude-database-overlap", action="store_true", help="leave out sample x tool pairs flagged possible_overlap, as the ranking does")
     parser.add_argument("--resources", default="", help="tool_run_resources.tsv (default: beside the tool status table)")
     parser.add_argument("--hosts", default="", help="run_hosts.tsv (default: beside the tool status table)")
     parser.add_argument("--threads", type=float, default=1.0, help="threads assumed for a run with no recorded thread count")
@@ -156,7 +166,10 @@ def main(argv=None):
     resources = read_tsv_rows(args.resources or os.path.join(folder, "tool_run_resources.tsv"), comments=False, missing=list)
     hosts = read_tsv_rows(args.hosts or os.path.join(folder, "run_hosts.tsv"), comments=False, missing=list)
     status = read_tsv_rows(args.tool_status, comments=False, missing=list)
-    rows = build(args.scores, args.leaderboard, status, resources, args.sample_sheet, args.threads, args.metric, len({h.get("host_id") for h in hosts}))
+    excluded = frozenset()
+    if args.exclude_database_overlap and os.path.isfile(args.database_overlap):
+        excluded = frozenset((r.get("sample"), r.get("tool")) for r in read_tsv_rows(args.database_overlap, comments=False, missing=list) if r.get("overlap_status") == "possible_overlap")
+    rows = build(args.scores, args.leaderboard, status, resources, args.sample_sheet, args.threads, args.metric, len({h.get("host_id") for h in hosts}), excluded)
     write_tsv(args.out_prefix + ".cost_accuracy.tsv", FIELDS, rows)
     print(f"[cost_accuracy] {len(rows)} row(s) -> {args.out_prefix}.cost_accuracy.tsv (descriptive; read by no scorer, ranking or recommender)")
     return 0

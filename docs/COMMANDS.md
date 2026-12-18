@@ -3690,7 +3690,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis simulate-validation`](#plasbench-analysis-simulate-validation) | Check by simulation that the intervals and tests are calibrated (smoke or full) |
 | [`plasbench analysis split-leaderboard`](#plasbench-analysis-split-leaderboard) | Write the leaderboard as a short core table and detail tables by column group (stage 6 does this automatically) |
 | [`plasbench analysis stratify-recovery`](#plasbench-analysis-stratify-recovery) | Per-plasmid recovery by replicon, MOB, size band and AMR carriage |
-| [`plasbench analysis stress-thresholds`](#plasbench-analysis-stress-thresholds) | Find, per tool and condition, the first value at which the endpoint falls below a share of the unchanged isolate (benchmark.stress_thresholds.tsv; simulated truth only, not real-world accuracy) |
+| [`plasbench analysis stress-thresholds`](#plasbench-analysis-stress-thresholds) | Find, per tool and condition, the first value (going toward the harder end: lower copy number or similarity) at which the tool's ranking metric falls below a share of the unchanged isolate (benchmark.stress_thresholds.tsv; simulated truth only, not real-world accuracy) |
 | [`plasbench analysis tool-complementarity`](#plasbench-analysis-tool-complementarity) | Which tools recover which plasmids, which only one tool recovers, and the upper bounds of combining tools (best tool, union, best tool per isolate) |
 | [`plasbench analysis truth-depth-anomalies`](#plasbench-analysis-truth-depth-anomalies) | Windows of unusual read depth on the truth reference |
 | [`plasbench analysis truth-exclusion-sensitivity`](#plasbench-analysis-truth-exclusion-sensitivity) | The headline F1 with and without the evidence-based truth exclusion |
@@ -5156,7 +5156,7 @@ plasbench analysis stratify-recovery --help
 
 ## plasbench analysis stress-thresholds
 
-Find, per tool and condition, the first value at which the endpoint falls below a share of the unchanged isolate (benchmark.stress_thresholds.tsv; simulated truth only, not real-world accuracy)
+Find, per tool and condition, the first value (going toward the harder end: lower copy number or similarity) at which the tool's ranking metric falls below a share of the unchanged isolate (benchmark.stress_thresholds.tsv; simulated truth only, not real-world accuracy)
 
 ```bash
 plasbench analysis stress-thresholds --help
@@ -5164,12 +5164,12 @@ plasbench analysis stress-thresholds --help
 
 | Option | Meaning |
 |---|---|
-| `--scores SCORES` |  |
-| `--manifest MANIFEST` |  |
-| `--out-prefix OUT_PREFIX` |  |
-| `--leaderboard LEADERBOARD` |  |
-| `--tool-status TOOL_STATUS` |  |
-| `--metric METRIC` |  |
+| `--scores SCORES` | scores.tsv of the stress run |
+| `--manifest MANIFEST` | stress_manifest.tsv written by simulate-stress (what was asked and what was measured) |
+| `--out-prefix OUT_PREFIX` | prefix of the output, e.g. results/benchmark -> results/benchmark.stress_thresholds.tsv |
+| `--leaderboard LEADERBOARD` | the run's leaderboard, to read each tool on the metric it is ranked by (default <out-prefix>.leaderboard.tsv when it exists) |
+| `--tool-status TOOL_STATUS` | tool_status.tsv, so a failed run scores 0 (default: the one beside --scores when it exists) |
+| `--metric METRIC` | scores.tsv column used for a tool the leaderboard does not list (default f1) |
 | `--level LEVEL` | a value counts as failing when the mean endpoint is below this share of the baseline's |
 
 - **Script:** `python/stress_thresholds.py`
