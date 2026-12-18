@@ -247,3 +247,12 @@ ISEScan (plasmid scope) and BLAST against the public ISFinder sequence file (5,9
 * **Linkage "unrecovered" is wider than its name.** Ten of the 213 unrecovered cells (floR with the two uncertain IS91 loci, several tools) have both the gene and the copy covered 95 % or more by several records together; no single record holds either. The label is `unrecovered`, the specification's `one_or_both_unrecovered`.
 * **The two callers do not always merge.** ISEScan (81,205 to 82,957) and ISfinder (81,210 to 82,055) mark the same IS91 stretch, with reciprocal overlap 0.48, below the 0.5 same-family rule: two loci, both `uncertain`. ISEScan 96,602 to 99,170 and ISfinder 96,959 to 98,016 (IS5, 0.41, `moderate`) also stay two loci; the ISEScan span reaches `blaCTX-M-65`.
 * **Not covered by this check.** Curated composite transposons and structural preservation, gene cassettes and integrons, the element callers, a second isolate, and the report's census section. IntegronFinder, MobileElementFinder and CONJScan were off.
+
+## Census of the 151 not-registered isolates (17 December 2026)
+
+* **Result:** 148 of 151 isolates measured, 491 plasmids, decision **go**. It scores no tool and reads no prediction. It was run on the not-registered sheet only, so `--acknowledge-foreknowledge` was not needed and was not passed; any foreknowledge declaration for the registered study remains the owner's to make in the protocol.
+* **Six isolates were first left out** (all of PRJNA292901: `escherichia_coli_samn04014847`, `_855`, `_856`, `_860`, `citrobacter_freundii_samn04014863`, `klebsiella_aerogenes_samn04014850`) because "the reference could not be prepared". The download, unpacking and truth table all worked when repeated by hand, so the failure was transient; its exact cause was not recorded because the script discarded the download's messages. Re-running those six annotated all of them: 142 to 148 isolates measured and 480 to 491 plasmids. The decision stayed **go**.
+* **Three isolates remain unmeasured** because their `truth.tsv` has REVIEW rows (it is not known which sequences are plasmids): `enterobacter_hormaechei_samn03733727`, `klebsiella_pneumoniae_srr1582870_096`, `klebsiella_pneumoniae_srr2965682_092`. They need a person to decide, not a re-run.
+* **Change:** `scripts/is_census_annotate.sh` now keeps the download's messages in `<sample>/reference.download.log` and prints the last line in the warning, so the next failure names its cause.
+* The owner reviewed the census output on 18 December 2026 and found it in order.
+
