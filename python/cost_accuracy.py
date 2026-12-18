@@ -32,7 +32,7 @@ import power_analysis  # noqa: E402
 import resampling  # noqa: E402
 from aggregate_results import sample_clusters  # noqa: E402
 from evidence_coverage import write_tsv  # noqa: E402
-from plasbench_common import number, read_tsv_rows  # noqa: E402
+from plasbench_common import number, read_tsv_rows, simulated_to_exclude  # noqa: E402
 
 RESOLUTION_SECONDS = 5  # mean thread-seconds per isolate below which a cost ratio is not reported (runtimes are whole seconds)
 FIELDS = ["analysis_track", "task", "tool", "ranking_metric", "isolates", "clusters", "mean_endpoint", "thread_hours_per_isolate", "total_thread_hours",
@@ -72,8 +72,14 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
     clusters, _ = sample_clusters(sample_sheet)
     res = {(r.get("sample"), r.get("tool")): r for r in resources}
     runs = defaultdict(list)
+    leave_out = simulated_to_exclude(read_tsv_rows(sample_sheet, missing=list) if sample_sheet else [])
     for r in tool_status:
-        runs[r.get("tool")].append(r)
+        if r.get("sample") not in leave_out:
+            runs[r.get("tool")].append(r)
+    # An endpoint is defined on an isolate when any tool has a value there. A failed run scores 0 only on those: on a plasmid-free isolate there is nothing to fail at.
+    defined = defaultdict(set)
+    for (track, task, _used, _tool), by_sample in values.items():
+        defined[(track, task)].update(by_sample)
     cells = []
     for (track, task, used, tool), by_sample in sorted(values.items()):
         pairs, memory, ends, sample_ids, left_out, untimed = [], [], [], [], 0, 0
@@ -86,7 +92,9 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
             if hours is None:
                 untimed += sample in by_sample
                 continue
-            if r.get("status") == "failed":
+            if sample in leave_out:
+                continue
+            if r.get("status") == "failed" and sample in defined[(track, task)]:
                 end = 0.0
             elif r.get("status") in ("completed", "reused") and sample in by_sample:
                 end = by_sample[sample]

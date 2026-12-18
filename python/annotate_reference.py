@@ -22,7 +22,9 @@ Supported callers (all optional):
                 (chromosomal evidence for label_truth_evidence.py)
 
 Output is the `feature_truth` TSV the visualization already consumes:
-sequence_id, start, end, feature_type, label, source, version
+sequence_id, start, end, feature_type, label, source, version, family, n_calls, strand, completeness
+The last four are filled only for insertion sequences, which are grouped into one row per locus (is_loci.py): `family` is
+ISEScan's family, `n_calls` how many caller hits the row merges, and `source` lists every caller (isescan+isfinder).
 Coordinates are 0-based half-open on the reference, matching the scorer.
 
 Standard library only; the callers themselves are external.
@@ -43,9 +45,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tool_readiness  # noqa: E402  (what a tool needs to work, not only that it starts)
 import awake_clock  # noqa: E402  (time the computer was asleep is not time a caller took)
+import is_loci  # noqa: E402  (one record per insertion sequence locus, whichever callers reported it)
 
 
 FIELDS = ("sequence_id", "start", "end", "feature_type", "label", "source", "version")
+# Written columns: FIELDS, then two that only insertion sequences fill (is_loci.py): ISEScan's family, and how many calls the locus merges.
+OUT_FIELDS = FIELDS + ("family", "n_calls", "strand", "completeness")
+# ISFinder BLAST: a hit covering at least this share of the curated element is complete, a shorter one partial.
+ISFINDER_COMPLETE_COVERAGE = 0.99
 CALLERS = ("mob_typer", "abricate", "amrfinder", "isescan", "isfinder", "barrnap")
 # ISFinder BLAST thresholds: a hit counts as an IS copy when it aligns at least this identity over at least this share of
 # the curated IS sequence (a partial hit is a fragment, not an element).
@@ -53,14 +60,14 @@ ISFINDER_MIN_IDENTITY = 90.0
 ISFINDER_MIN_SUBJECT_COVERAGE = 0.80
 
 
-def tool_version(executable, flags=("--version", "-v", "version")):
+def tool_version(executable, flags=("--version", "-v", "version", "-version")):
     for flag in flags:
         try:
             result = subprocess.run([executable, flag], text=True, capture_output=True, timeout=30, stdin=subprocess.DEVNULL)
         except (OSError, subprocess.TimeoutExpired):
             continue
         output = (result.stdout or result.stderr).strip().splitlines()
-        if output:
+        if output and not output[0].strip().upper().startswith("USAGE"):      # blastn prints its usage for --version; it wants -version
             return output[0].strip()
     return "unreported"
 
@@ -130,7 +137,8 @@ def run(command, timeout, cwd=None):
 # ended in a failure (its usual time is a few minutes), so it is the least reliable. Used only for the "still running, typical N min" note, never to stop a caller.
 # Re-based 2026-11-22 on four real isolates (5 to 9 Mbp) on a 6-CPU WSL2 laptop with the data folder on a Windows drive, scaled to 4 Mbp: MEASURED, but taken while the callers
 # were oversubscribed (13 threads on 6 CPUs, whole-genome ISEScan); the new thread plan and plasmid-only ISEScan should be faster, so these are upper figures. isfinder is unmeasured.
-TYPICAL_SECONDS = {"mob_typer": 360, "abricate": 40, "amrfinder": 240, "isescan": 1400, "barrnap": 240, "isfinder": 30}
+TYPICAL_SECONDS = {"mob_typer": 360, "abricate": 40, "amrfinder": 240, "isescan": 1400, "barrnap": 240, "isfinder": 30,
+                   "integron_finder": 600, "mefinder": 300, "conjscan": 600}      # the last two are estimates, not measurements
 TYPICAL_GENOME_MBP = 4.0
 SLOW_FACTOR = 2.0
 
@@ -145,10 +153,14 @@ def typical_seconds(name, total_bp):
 # One switch per caller (config/config.sh, shown in the window's Workflow and Settings): a caller switched off is not run and is recorded as not evaluated with the reason, never as
 # "no such feature found". All default to on except ISEScan (opt-in: the slowest caller, no score depends on it).
 CALLER_SWITCHES = {"mob_typer": "ANNOTATE_WITH_MOB_TYPER", "abricate": "ANNOTATE_WITH_ABRICATE", "amrfinder": "ANNOTATE_WITH_AMRFINDER",
-                   "isescan": "ANNOTATE_WITH_ISESCAN", "barrnap": "ANNOTATE_WITH_BARRNAP"}
+                   "isescan": "ANNOTATE_WITH_ISESCAN", "barrnap": "ANNOTATE_WITH_BARRNAP",
+                   "integron_finder": "ANNOTATE_WITH_INTEGRONFINDER", "mefinder": "ANNOTATE_WITH_MEFINDER", "conjscan": "ANNOTATE_WITH_CONJSCAN"}
 
 
-OPT_IN_CALLERS = ("isescan",)   # off unless switched on (ANNOTATE_WITH_ISESCAN=1 or RUN_PROFILE=thorough)
+OPT_IN_CALLERS = ("isescan", "integron_finder", "mefinder", "conjscan")   # off unless switched on (ANNOTATE_WITH_ISESCAN=1 or RUN_PROFILE=thorough; the other two need their own install)
+ELEMENT_CALLERS = ("integron_finder", "mefinder", "conjscan")             # these write truth_mobile_elements.tsv (mobile elements), not truth_features.tsv
+ELEMENTS = []                                                 # rows collected by the two callers while they run (threads append; written once at the end)
+ELEMENTS_FILE = "truth_mobile_elements.tsv"
 
 
 def callers_switched_off(environ=None):
@@ -215,9 +227,16 @@ def parse_tabular(text, mapping, feature_type, source, version, sequence_filter=
             continue
         label = (row.get(mapping["label"]) or "").strip() or feature_type
         # Callers report 1-based inclusive coordinates; the scorer is 0-based half-open.
-        features.append({"sequence_id": sequence, "start": max(0, start - 1), "end": end,
-                         "feature_type": feature_type, "label": label,
-                         "source": source, "version": version})
+        feature = {"sequence_id": sequence, "start": max(0, start - 1), "end": end,
+                   "feature_type": feature_type, "label": label,
+                   "source": source, "version": version}
+        if "strand" in mapping and (row.get(mapping["strand"]) or "").strip() in ("+", "-"):
+            feature["strand"] = row[mapping["strand"]].strip()
+        if "completeness" in mapping:      # ISEScan's `type`: c = complete, p = partial
+            state = {"c": "complete", "p": "partial"}.get((row.get(mapping["completeness"]) or "").strip().lower())
+            if state:
+                feature["completeness"] = state
+        features.append(feature)
     return features
 
 
@@ -348,9 +367,19 @@ def call_isescan(reference, timeout, sequences, workdir, threads=1, plan=None):
     for path in outdir.rglob("*.csv"):
         features.extend(parse_tabular(path.read_text(encoding="utf-8").replace(",", "\t"),
                                       {"sequence": "seqID", "start": "isBegin", "end": "isEnd",
-                                       "label": "family"}, "insertion_sequence", "isescan",
+                                       "label": "family", "strand": "strand", "completeness": "type"}, "insertion_sequence", "isescan",
                                       version, sequences))
     return features, dict({"status": "ok", "version": version, "features": len(features)}, **scope_record)
+
+
+def split_isfinder_header(header):
+    """('IS200C', 'IS200/IS605') from 'IS200C_IS200/IS605_IS200': the ISFinder FASTA names a record NAME_FAMILY_GROUP (checked on the 5,970 records
+    of a real download, 11 of them with an underscore in NAME). A header without that shape is a bare element name with no family."""
+    parts = header.split("_")
+    if len(parts) < 3:
+        return header, ""
+    family = parts[-2]
+    return "_".join(parts[:-2]), "" if family.lower() == "unknown" else family
 
 
 def parse_isfinder_blast(text, sequences, version, min_identity=ISFINDER_MIN_IDENTITY,
@@ -366,6 +395,7 @@ def parse_isfinder_blast(text, sequences, version, min_identity=ISFINDER_MIN_IDE
             identity, length = float(fields[2]), int(fields[3])
             qstart, qend = int(fields[4]), int(fields[5])
             slen = int(fields[8])
+            sstart, send = int(fields[6]), int(fields[7])
         except ValueError:
             continue
         sequence = fields[0].split()[0]
@@ -374,9 +404,12 @@ def parse_isfinder_blast(text, sequences, version, min_identity=ISFINDER_MIN_IDE
         if identity < min_identity or slen <= 0 or length / slen < min_subject_coverage:
             continue
         start, end = min(qstart, qend), max(qstart, qend)
+        name, family = split_isfinder_header(fields[1].split()[0])
         features.append({"sequence_id": sequence, "start": max(0, start - 1), "end": end,
-                         "feature_type": "insertion_sequence", "label": fields[1].split()[0],
-                         "source": "isfinder", "version": version})
+                         "feature_type": "insertion_sequence", "label": name, "family": family,
+                         "source": "isfinder", "version": version, "strand": "+" if sstart <= send else "-",
+                         "completeness": "complete" if length / slen >= ISFINDER_COMPLETE_COVERAGE else "partial",
+                         "score": identity / 100.0 * min(1.0, length / slen)})     # ranks hits on one locus; not written
     return features
 
 
@@ -395,7 +428,152 @@ def call_isfinder(reference, fasta, timeout, sequences):
     if text is None:
         return [], _failed(error, version)
     features = parse_isfinder_blast(text, sequences, version)
-    return features, {"status": "ok", "version": version, "database": Path(fasta).name, "features": len(features)}
+    return features, {"status": "ok", "version": version, "database": Path(fasta).name, "database_sha256": file_sha256(fasta),
+                      "features": len(features)}
+
+
+def _find_executable(variable, *names):
+    """The tool named by an environment variable (a full path), else the first of `names` on PATH: IntegronFinder and MobileElementFinder live in
+    their own environments, so PATH alone often does not see them."""
+    path = os.environ.get(variable, "").strip()
+    if path:
+        return path if Path(path).is_file() else None
+    return next((found for found in (shutil.which(n) for n in names) if found), None)
+
+
+def _with_tool_path(executable, command):
+    """The command run with the folder of `executable` first on PATH: IntegronFinder and MacSyFinder live in their own environments beside the HMMER, Infernal and
+    Prodigal they call, and those are found only if that folder is on PATH."""
+    if os.name != "posix":
+        return command
+    return ["env", "PATH=%s%s%s" % (Path(executable).resolve().parent, os.pathsep, os.environ.get("PATH", ""))] + command
+
+
+def chromosome_ids(truth_path):
+    """Sequence ids the truth table labels CHROMOSOME (CONJScan's Chromosome models apply to those only); an empty set when there is no usable table."""
+    try:
+        return {r["sequence_id"] for r in read_tsv_rows(str(truth_path), missing=list) if (r.get("molecule_type") or "").upper() == "CHROMOSOME"}
+    except (OSError, KeyError):
+        return set()
+
+
+def call_conjscan(reference, timeout, sequences, workdir, threads=1, chromosomes=frozenset()):
+    """ICE and IME conjugation modules on the CHROMOSOME (MacSyFinder with the CONJScan/Chromosome models, GPL-3, your own install: MACSYFINDER=/full/path; the models are
+    installed with `macsydata install --user CONJScan`; Prodigal and HMMER are taken from the same environment). Rows go to truth_mobile_elements.tsv. Without a truth table that
+    names the chromosome there is nothing to apply the chromosome models to, and the caller says so."""
+    executable = _find_executable("MACSYFINDER", "macsyfinder")
+    if not executable:
+        return [], {"status": "not_evaluated", "reason": "macsyfinder is not installed (MACSYFINDER=/full/path names it)"}
+    if not chromosomes:
+        return [], {"status": "not_evaluated", "reason": "the truth table does not name a chromosome (CONJScan's Chromosome models need one)"}
+    import import_conjscan
+    version = tool_version(executable, ("--version",))
+    outdir = Path(workdir) / "conjscan"
+    shutil.rmtree(outdir, ignore_errors=True)
+    outdir.mkdir(parents=True, exist_ok=True)
+    beside = Path(executable).resolve().parent / "prodigal"
+    prodigal = str(beside) if beside.is_file() else shutil.which("prodigal")
+    if not prodigal:
+        return [], {"status": "not_evaluated", "reason": "prodigal is not installed (MacSyFinder needs the proteins)", "version": version}
+    proteins = outdir / "proteins.faa"
+    _, error = run(_with_tool_path(executable, [prodigal, "-q", "-i", str(reference), "-a", str(proteins), "-o", os.devnull]), timeout)
+    if error:
+        return [], _failed(error, version)
+    _, error = run(_with_tool_path(executable, [executable, "--sequence-db", str(proteins), "--db-type", "gembase", "--models", "CONJScan/Chromosome", "all",
+                                                "-w", str(max(1, threads)), "-o", str(outdir / "out")]), timeout)
+    if error:
+        return [], _failed(error, version)
+    solution = outdir / "out" / "best_solution.tsv"
+    if not solution.is_file():
+        return [], _failed("MacSyFinder wrote no best_solution.tsv", version)
+    rows, _ = import_conjscan.convert(solution, proteins, version=version)
+    try:
+        from plasbench_common import iter_fasta
+        rows, _ = import_conjscan.refine_boundaries(rows, {n: q for n, _, q in iter_fasta(reference)})
+    except (OSError, ValueError):
+        pass                                                  # no sequence to look in: the module spans stay as they are
+    rows = [r for r in rows if r["sequence_id"] in chromosomes and (not sequences or r["sequence_id"] in sequences)]
+    ELEMENTS.extend(rows)
+    return [], {"status": "ok", "version": version, "elements": len(rows), "kind": "mobile_elements", "applies_to": "chromosome sequences only"}
+
+
+def call_integron_finder(reference, timeout, sequences, workdir, threads=1):
+    """Integrons and their gene cassettes (IntegronFinder, a separate GPL-3 install; INTEGRON_FINDER=/full/path if it is not on PATH).
+    They are mobile elements, not features of truth_features.tsv: the rows go to truth_mobile_elements.tsv (python/import_integronfinder.py)."""
+    executable = _find_executable("INTEGRON_FINDER", "integron_finder")
+    if not executable:
+        return [], {"status": "not_evaluated", "reason": "integron_finder is not installed (INTEGRON_FINDER=/full/path names it)"}
+    import import_integronfinder
+    version = tool_version(executable, ("--version",))
+    outdir = Path(workdir) / "integron_finder"
+    shutil.rmtree(outdir, ignore_errors=True)
+    outdir.mkdir(parents=True, exist_ok=True)
+    _, error = run(_with_tool_path(executable, [executable, "--local-max", "--cpu", str(max(1, threads)), "--outdir", str(outdir), str(reference)]), timeout)
+    if error:
+        return [], _failed(error, version)
+    files = sorted(outdir.rglob("*.integrons"))
+    if not files:
+        return [], _failed("IntegronFinder wrote no .integrons file", version)
+    rows, _, _ = import_integronfinder.convert(files[0])
+    rows = [r for r in rows if not sequences or r["sequence_id"] in sequences]
+    ELEMENTS.extend(rows)
+    return [], {"status": "ok", "version": version, "elements": len(rows), "kind": "mobile_elements"}
+
+
+def call_mefinder(reference, timeout, sequences, workdir, threads=1):
+    """Composite and unit transposons (MobileElementFinder, a separate GPL-3 install; MEFINDER=/full/path if it is not on PATH). Rows go to truth_mobile_elements.tsv.
+    It fails on some sequence names, so it is given plain ids (s0, s1, ...) and the names are put back."""
+    executable = _find_executable("MEFINDER", "mefinder")
+    if not executable:
+        return [], {"status": "not_evaluated", "reason": "mefinder is not installed (MEFINDER=/full/path names it)"}
+    import import_mefinder
+    version = tool_version(executable, ("--version",))
+    outdir = Path(workdir) / "mefinder"
+    shutil.rmtree(outdir, ignore_errors=True)
+    outdir.mkdir(parents=True, exist_ok=True)
+    names = {}
+    with open(outdir / "input.fna", "w", encoding="utf-8", newline="\n") as handle:
+        keep, index = False, 0
+        for line in Path(reference).read_text(encoding="utf-8").splitlines():
+            if line.startswith(">"):
+                header = line[1:].split()
+                keep = bool(header)
+                if keep:
+                    names["s%d" % index] = header[0]
+                    handle.write(">s%d\n" % index)
+                    index += 1
+            elif keep:
+                handle.write(line + "\n")
+    _, error = run([executable, "find", "--contig", str(outdir / "input.fna"), "-t", str(max(1, threads)), str(outdir / "mef")], timeout)
+    if error:
+        return [], _failed(error, version)
+    if not (outdir / "mef.csv").is_file():
+        return [], _failed("MobileElementFinder wrote no mef.csv", version)
+    rows, _, found_version = import_mefinder.convert(outdir / "mef.csv")
+    for row in rows:
+        row["sequence_id"] = names.get(row["sequence_id"], row["sequence_id"])
+    rows = [r for r in rows if not sequences or r["sequence_id"] in sequences]
+    ELEMENTS.extend(rows)
+    return [], {"status": "ok", "version": found_version or version, "elements": len(rows), "kind": "mobile_elements"}
+
+
+def write_elements(path, rows):
+    """truth_mobile_elements.tsv from the collected rows. A file that holds anything but these callers' predictions (every row says "not curated") may be curated by hand:
+    it is never overwritten, and the predictions go to <name>.predicted.tsv instead. Returns the path written."""
+    path = Path(path)
+    fields = ("sequence_id", "start", "end", "element_type", "name", "parent", "source")
+    if path.is_file():
+        try:
+            existing = list(csv.DictReader(path.open(encoding="utf-8"), delimiter="\t"))
+        except OSError:
+            existing = []
+        if any("not curated" not in (r.get("source") or "") for r in existing):
+            path = path.with_name(path.stem + ".predicted.tsv")
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", extrasaction="ignore", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(sorted(rows, key=lambda r: (r["sequence_id"], int(r["start"]), int(r["end"]), r["element_type"], r["name"])))
+    return path
 
 
 def call_barrnap(reference, timeout, sequences, threads=1):
@@ -470,10 +648,11 @@ def call_mob_typer(reference, timeout, sequences, threads=1):
 
 
 CACHE_SCHEMA = "1"
-PARSER_REVISION = 2          # 2: AMRFinderPlus 3.x gene names were read as "amr"
+PARSER_REVISION = 5          # 2: AMRFinderPlus 3.x gene names were read as "amr"; 3: insertion sequence calls grouped into loci (is_loci.py); 4: calls of the same family merge from 50% overlap; 5: insertion sequence strand and completeness are recorded
 
 
 from plasbench_common import sha256 as file_sha256  # noqa: E402
+from plasbench_common import read_tsv_rows  # noqa: E402
 
 
 def caller_fingerprint(amr_database, replicon_database, isfinder_fasta):
@@ -607,6 +786,10 @@ def main():
             ("amrfinder", lambda: call_amrfinder(args.reference, timeout_for(timeouts, "amrfinder"), sequences, amr_threads)),
             ("isescan", lambda: call_isescan(args.reference, timeout_for(timeouts, "isescan"), sequences, workdir, isescan_threads, isescan_plan_)),
             ("isfinder", lambda: call_isfinder(args.reference, args.isfinder_fasta, timeout_for(timeouts, "isfinder"), sequences)),
+            ("integron_finder", lambda: call_integron_finder(args.reference, timeout_for(timeouts, "integron_finder"), sequences, workdir, small)),
+            ("mefinder", lambda: call_mefinder(args.reference, timeout_for(timeouts, "mefinder"), sequences, workdir, small)),
+            ("conjscan", lambda: call_conjscan(args.reference, timeout_for(timeouts, "conjscan"), sequences, workdir, small,
+                                               chromosome_ids(args.truth or (args.out.parent / "truth.tsv")))),
             ("barrnap", lambda: call_barrnap(args.reference, timeout_for(timeouts, "barrnap"), sequences, small)),
         )
 
@@ -632,7 +815,10 @@ def main():
     calls = gated_calls(calls)
     off_names = {name for name, _ in calls if ("abricate" if name.startswith("abricate") else name) in off}
     cache_id = fingerprint = None
-    if args.cache_dir:
+    elements_on = [name for name in ELEMENT_CALLERS if name not in off]
+    if args.cache_dir and elements_on:
+        print(f"  annotation: the stored-annotation cache is not used while {', '.join(elements_on)} is on (it holds the feature table, not the mobile elements)", flush=True)
+    if args.cache_dir and not elements_on:
         try:
             fingerprint = caller_fingerprint(args.amr_database, args.replicon_database, args.isfinder_fasta)
             if off:                      # a different set of callers is a different annotation: never reuse one made with all of them
@@ -662,6 +848,7 @@ def main():
     def timed(name, call):
         started[name] = time.time()
         found, status = call()
+        status = dict(status, seconds=int(round(time.time() - started[name])))     # kept for the run-time figures (is_census.py)
         why = f": {status.get('reason')}" if status.get("status") in ("failed", "timed_out", "not_evaluated") and status.get("reason") else ""
         print(f"  annotation: {name} finished in {time.time() - started[name]:.0f} s ({status.get('status')}, {len(found)} feature(s)){why}", flush=True)
         return found, status
@@ -697,6 +884,7 @@ def main():
             first = status.get("reason", "")
             started[name] = time.time()
             found2, status2 = retry_calls[name]()
+            status2 = dict(status2, seconds=int(round(time.time() - started[name])))
             print(f"  annotation: {name} second attempt finished in {time.time() - started[name]:.0f} s ({status2.get('status')}, {len(found2)} feature(s))", flush=True)
             if status2.get("status") == "timed_out":
                 status2 = dict(status2, retried=True, reason=f"timed out twice (first attempt: {first}; second attempt alone with twice the time: {status2.get('reason', '')})")
@@ -713,6 +901,14 @@ def main():
     amr_calls = sorted(({k: f[k] for k in FIELDS} for f in features if f["feature_type"] == "amr"),
                        key=lambda f: (f["sequence_id"], f["start"], f["end"], f["label"], f["source"]))
 
+    if ELEMENTS:
+        written = write_elements(args.out.parent / ELEMENTS_FILE, ELEMENTS)
+        print(f"  annotation: {len(ELEMENTS)} mobile element(s) written to {written.name}", flush=True)
+
+    # One record per insertion sequence locus: ISEScan and ISFinder name the same element differently, and several ISFinder
+    # entries can hit one locus, so the exact-duplicate rule below would count it more than once.
+    features, is_summary = is_loci.resolve(features)
+
     # Deduplicate identical calls from overlapping databases, keeping provenance.
     seen, unique = set(), []
     for feature in sorted(features, key=lambda f: (f["sequence_id"], f["start"], f["end"],
@@ -726,7 +922,7 @@ def main():
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", extrasaction="ignore")
+        writer = csv.DictWriter(handle, fieldnames=OUT_FIELDS, delimiter="\t", extrasaction="ignore")
         writer.writeheader()
         writer.writerows(unique)
 
@@ -734,6 +930,7 @@ def main():
     missing = [name for name, status in provenance.items() if status.get("status") == "not_evaluated"]
     record = {"schema_version": "1.0", "reference": str(args.reference),
               "features_written": len(unique), "callers": provenance, "amr_calls": amr_calls,
+              "insertion_sequence_loci": is_summary,
               "feature_classes_not_evaluated": missing,
               "meaning": ("Absent callers yield 'not evaluated' for their feature class. "
                           "A missing feature class is not evidence that the feature is absent.")}

@@ -28,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SCHEMA = "plasbench.support_tools/1"
@@ -362,7 +363,7 @@ def status(root=None, environ=None, overrides=None, kind=None, stage=None, only=
     rows = load(root)
     values = effective_settings(root, environ, overrides)
     mode = runtime_mode(root, environ)
-    tools = []
+    wanted = []
     for row in rows:
         if kind and row["kind"] != kind:
             continue
@@ -370,7 +371,10 @@ def status(root=None, environ=None, overrides=None, kind=None, stage=None, only=
             continue
         if only and row["id"] not in only:
             continue
-        tools.append(status_row(row, values, environ, which, run, timeout, deep, mode, extra_dirs))
+        wanted.append(row)
+    # Several at a time: each row waits for a program to report its version. The order of the rows is kept.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        tools = list(pool.map(lambda row: status_row(row, values, environ, which, run, timeout, deep, mode, extra_dirs), wanted))
     if missing_only:
         tools = [t for t in tools if t["state"] in ("missing", "broken")]
     counts = {state: sum(1 for t in tools if t["state"] == state) for state in STATES}

@@ -1054,7 +1054,7 @@ If it fails:
 
 ## Add-on tools (shipped, not switched on)
 
-These ship under `tools.d/available`. They are **not** listed by `plasbench tools list`, `support-tools list` or the window until you add them. Each has been tested with stand-ins only.
+These ship under `tools.d/available`. They are **not** listed by `plasbench tools list`, `support-tools list` or the window until you add them. How far each has been checked differs: some have one recorded run on one isolate, others were checked with stand-ins only or never run. [TOOL_COVERAGE.md](TOOL_COVERAGE.md) says which, and tool-inventory/RUNS.md holds the runs.
 
 | Add-on | Task | What it is | To use it |
 |---|---|---|---|

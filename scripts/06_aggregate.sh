@@ -187,9 +187,45 @@ job_stratify_recovery() {
     [[ -s "$RESULTS_DIR/benchmark.truth_provenance.tsv" ]] && \
         args=(--truth-provenance "$RESULTS_DIR/benchmark.truth_provenance.tsv")
     python3 "$HERE/../python/stratify_recovery.py" \
-        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" "${args[@]}" \
+        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" "${args[@]}" --sample-sheet "$SAMPLE_SHEET" \
         --out "$RESULTS_DIR/benchmark.recovery_by_replicon.tsv" \
         || warn "recovery-by-replicon breakdown failed; leaderboard is unaffected"
+}
+
+# What insertion sequences the truth plasmids carry (python/is_content.py): descriptive, and only when an IS caller ran.
+job_is_content() {
+    python3 "$HERE/../python/is_content.py" \
+        --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "insertion sequence content table failed; scores are unaffected"
+}
+
+# What each tool keeps of the insertion sequences and mobile elements of the reference plasmids (python/is_retention.py, is_context.py):
+# read from the stage 5 alignments, descriptive, and only when there are IS calls or curated elements.
+job_is_retention() {
+    python3 "$HERE/../python/is_truth.py" \
+        --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "mobile element reference catalogue failed; scores are unaffected"
+    python3 "$HERE/../python/is_retention.py" \
+        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" \
+        --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "insertion sequence retention tables failed; scores are unaffected"
+    python3 "$HERE/../python/is_context.py" \
+        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" \
+        --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "mobile element context tables failed; scores are unaffected"
+    # Is this cohort enough for the evaluation above (python/is_census.py)? Reads only the stage 2 annotation and the sheet. The isolates of the
+    # registered study are refused there unless the protocol declares the look; the job then reports that and writes nothing.
+    python3 "$HERE/../python/is_census.py" --samples "$SAMPLE_SHEET" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark.is_census" \
+        || warn "insertion sequence census not written (the sheet holds isolates of the registered study, or no annotation exists); scores are unaffected"
+}
+
+# Repeat-aware view of the same reference plasmids (python/repeat_aware.py, docs/REPEAT_AWARE_DESIGN.md): identical copies kept apart, collapse told from ambiguity.
+# Descriptive and written to new tables only; it reads the stage 5 alignments and changes no score or ranking.
+job_repeat_aware() {
+    python3 "$HERE/../python/repeat_aware.py" all \
+        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --samples "$SAMPLE_SHEET" --scores "$SCORES" \
+        --tool-status "$SCORED_STATUS" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "repeat-aware tables failed; scores are unaffected"
 }
 
 # Truth-label screen (python/audit_truth_labels.py): does each PLASMID/CHROMOSOME
@@ -274,7 +310,7 @@ job_candidate_multiplicity() {
         --out "$RESULTS_DIR/benchmark.candidates.tsv" || warn "could not merge the per-candidate tables"
     # One error profile per tool, comparable across binners and tools that write sequences (descriptive; read by no scorer, ranking or recommender).
     python3 "$HERE/../python/plasmid_diagnosis.py" --multiplicity "$RESULTS_DIR/benchmark.candidate_multiplicity.tsv" --scores "$SCORES" \
-        --out-prefix "$RESULTS_DIR/benchmark" || warn "the plasmid diagnosis profile was not written; the other results are unaffected"
+        --sample-sheet "$SAMPLE_SHEET" --out-prefix "$RESULTS_DIR/benchmark" || warn "the plasmid diagnosis profile was not written; the other results are unaffected"
     python3 "$HERE/../python/merge_tables.py" --results-dir "$RESULTS_DIR" --suffix .multiplicity_intervals.tsv \
         --out "$RESULTS_DIR/benchmark.candidate_intervals.tsv" || warn "could not merge the candidate-interval tables"
 }
@@ -351,7 +387,7 @@ job_rank_sensitivity() {
 # (python/ranking_stability.py: benchmark.study_sensitivity.tsv, .species_sensitivity.tsv, .ranking_stability.tsv.)
 # Descriptive only. RUN_RANKING_STABILITY=0 skips it.
 job_ranking_stability() {
-    python3 "$HERE/../python/ranking_stability.py" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET"         --out-prefix "$RESULTS_DIR/benchmark"         || warn "ranking-stability analysis failed; leaderboard is unaffected"
+    python3 "$HERE/../python/ranking_stability.py" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET" --tool-status "$SCORED_STATUS" --truth-provenance "$RESULTS_DIR/benchmark.truth_provenance.tsv" --out-prefix "$RESULTS_DIR/benchmark"         || warn "ranking-stability analysis failed; leaderboard is unaffected"
 }
 
 # The two longest jobs start first.
@@ -359,6 +395,9 @@ job_ranking_stability() {
 [[ "${RUN_DIMENSION_ANALYSES:-1}" -eq 1 ]] && advisory_job job_dimension_analyses
 [[ "${RUN_RANKING_STABILITY:-1}" == "1" ]] && advisory_job job_ranking_stability
 advisory_job job_stratify_recovery
+advisory_job job_is_content
+advisory_job job_is_retention
+[[ "${RUN_REPEAT_AWARE:-1}" == "1" ]] && advisory_job job_repeat_aware
 advisory_job job_audit_truth_labels
 [[ "${RUN_ASSEMBLY_ADEQUACY:-1}" == "1" ]] && advisory_job job_assembly_adequacy
 advisory_job job_copy_number
@@ -439,7 +478,7 @@ if [[ "${COHORT_QC_FLAGS_ENABLED:-1}" -eq 1 ]]; then
 fi
 
 python3 "$HERE/../python/validate_recommendations.py" \
-    --scores "$SCORES" --samples "$SAMPLE_SHEET" \
+    --scores "$SCORES" --samples "$SAMPLE_SHEET" --tool-status "$SCORED_STATUS" \
     --min-train-samples "$RECOMMENDATION_MIN_SAMPLES" \
     --out "$RESULTS_DIR/benchmark.recommendation_validation.tsv"
 
@@ -573,6 +612,7 @@ python3 "$HERE/../python/build_html_report.py" \
     ${REPORT_FLAGS[@]+"${REPORT_FLAGS[@]}"} \
     --project-root "$PROJECT_ROOT" \
     --data-dir "$DATA_DIR" \
+    --log-dir "$LOG_DIR" \
     --scores "$SCORES" \
     --tool-status "$RESULTS_DIR/tool_status.tsv" \
     --leaderboard "$RESULTS_DIR/benchmark.leaderboard.tsv" \
@@ -592,6 +632,9 @@ python3 "$HERE/../python/build_html_report.py" \
     --truth-exclusion-reconstruction "$RESULTS_DIR/benchmark.truth_exclusion_sensitivity_reconstruction.tsv" \
     --dataset-features "$RESULTS_DIR/benchmark.dataset_features.tsv" \
     --stratified "$RESULTS_DIR/benchmark.stratified.tsv" \
+    --is-content "$RESULTS_DIR/benchmark.is_content.tsv" \
+    --is-diversity "$RESULTS_DIR/benchmark.is_diversity.tsv" \
+    --is-results-prefix "$RESULTS_DIR/benchmark" \
     --orthogonal-summary "$RESULTS_DIR/orthogonal_validation.summary.json" \
     --dimensions-prefix "$RESULTS_DIR/benchmark" \
     --label-schemes "$RESULTS_DIR/benchmark.label_schemes.tsv" \

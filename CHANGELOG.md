@@ -13,6 +13,149 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- repeat-aware and mobile-element-aware reconstruction evaluation
+
+- New `plasbench analysis repeat-aware` (`python/repeat_aware.py`, stages `copies`, `fragmentation`, `arg`, `complexity`, `all`; stage 6 runs `all` as an advisory job, `RUN_REPEAT_AWARE`): identical IS copies grouped by sequence similarity and followed into each tool's records (collapse told from ambiguity), windows around IS compared with matched control windows, resistance gene recovery and gene-to-element linkage by 1/5/10 kb tier, a repeat profile per reference plasmid, repeat-resolution ambiguity, performance by repeat stratum with isolate-clustered intervals, exploratory models and Holm-adjusted paired comparisons.
+- New report section `repeat-aware` (panels A to E) with denominators on every figure and exploratory flags. Standard library only. No existing table, score or rank changes; a shared bin is never counted as physical linkage.
+
+### Changed -- insertion sequence limits narrowed
+
+- `curate-is-real` accepts IS110, IS1111, IS200/IS605 and IS91 loci on a stricter full-length match (99%, 98% identity), marked `match_only`; they make no target site duplication.
+- IS loci: calls from different callers that name different families but cover mostly the same bases (shorter at least 90% inside, overlap at least 0.50) are one locus; nests and adjacent copies stay separate.
+- ICE and IME rows are extended to an attL/attR direct repeat when one is found (a candidate, labelled as such). No score or rank changes.
+
+### Changed -- a copy covered by under 5 % is missed, not truncated
+- `config/is_retention.tsv` has a new setting, `lost_below` (0.05): a copy whose best alignment chain covers less than 5 % of it is `missed`, no longer `truncated` (a 35 bp overlap of a 1.2 kb copy is not a recovered copy). On the 12-tool *E. coli* run 13 of 83 truncated copies became missed. The hand-check table was regenerated (30 of 30 agree on seed 12345; seeds 1 to 5 give 146 of 150); `mge-handcheck` no longer credits a record already placed by the prediction's own alignments a second time. The two composite transposons of 23 and 51 kb in the Klebsiella evidence log are dropped. See docs/MGE_HANDCHECK.md for the definitions and the open items (a second isolate, `person_agree`).
+
+### Added -- a hand check of mobile element outcomes
+- `python/mge_handcheck.py` (`plasbench analysis mge-handcheck`): a fixed-seed sample of about 30 recovery outcomes, judged again from the raw alignments without the pipeline's code, with `agree`, `note` and a blank `person_agree` column. On the 12-tool *E. coli* run: 29 of 30 agree. See docs/MGE_HANDCHECK.md. Rules for curating a caller's rows added to docs/MOBILE_ELEMENT_CURATION.md; evidence log of the Klebsiella trial isolate's 32 caller rows in docs/curated/klebsiella-trial-v0/.
+
+### Added -- a person's review of the 14 curated composite transposons
+- `python/is_curate.py apply-review` writes a person's review into the curated tables (`cohorts/curation/publication-v1/human_review.tsv`, written text in `docs/MOBILE_ELEMENT_REVIEW_2026-12-17.md`): 9 accepted (`reviewed`), 3 relabelled with the new element type `resistance_island` (`reviewed_changed`, moderate; scored for structure, not counted as composite transposons), 2 `reviewed_ambiguous` (confidence `uncertain`, outside headline figures). The report's structure view says which.
+- A structure that MobileElementFinder lists twice is kept once (`import-mefinder`, `is-context`); hand check of the three element callers on the Klebsiella trial isolate recorded in `docs/INSERTION_SEQUENCE_PLAN.md`.
+
+### Fixed
+- `python/is_census.py` wrote the cohort card with `Path.write_text(newline=)`, which Python 3.9 lacks.
+
+### Added -- element callers wired into stage 2
+
+- `ANNOTATE_WITH_INTEGRONFINDER`, `ANNOTATE_WITH_MEFINDER` and `ANNOTATE_WITH_CONJSCAN` (all off by default, each a separate GPL-3 install you point to) write `truth_mobile_elements.tsv` with integrons, gene cassettes, composite and unit transposons, ICEs and IMEs, each marked as a caller's prediction, not curated truth. `plasbench analysis import-integronfinder` and `import-conjscan` convert existing output. A table holding a curated row is never overwritten. No score or rank changes.
+- IS locus resolver: two calls that name the same family now merge at a reciprocal overlap of 0.50 (0.80 otherwise), so ragged-boundary loci are no longer counted twice; on four isolates 125 loci became 118. Generic labels (`new`, `ISNCY`) never use the looser rule.
+
+### Added -- what tools keep of insertion sequences and mobile elements (phases 3 and 5 of the insertion sequence plan)
+
+- `plasbench analysis is-retention` (also stage 6): for every IS copy of the reference plasmids, whether each tool returns it joined to its flanks, truncated or not at all; boundaries, bin placement, resistance gene linkage, recovery by family and paired tests. Settings in `config/is_retention.tsv`.
+- `plasbench analysis is-context` (also stage 6): curated mobile elements and the genes beside each IS kept whole, broken or lost; IS families by replicon and mobility; elements shared with the chromosome. Curated elements go in `data/<sample>/truth_mobile_elements.tsv`.
+- Report section "Where each tool kept or lost the mobile elements" (`python/report_mge_maps.py`): a linear comparison of the reference plasmid and each tool on shared coordinates (insertion sequence arrows by family, resistance genes, composite transposon brackets, a frame round each copy for its outcome), a clickable circular map and a per-tool view of each curated composite transposon (left copy, cargo, right copy). The burden plot now shows 95 % intervals and the copies and plasmids behind each point. Stage 6 writes `benchmark.mge_map_blocks.tsv` (where each tool's records lie on the reference plasmids) for it. A tool with no aligned record is labelled, not drawn as an empty success. Descriptive; it changes no score or rank.
+- Stage 6 also writes the insertion sequence census of the run's own cohort (`benchmark.is_census.*`, `python/is_census.py`; refused, with a warning, when the sheet holds isolates of the registered study) and the report gains "Is this cohort enough for the mobile element results?" with the decision, counts and independent studies; unmeasured isolates are listed, never counted as zero. Elements written by the element callers (IntegronFinder, MobileElementFinder, CONJScan) are recorded as `caller_prediction`, moderate confidence at most, and shown as predictions, not curated truth.
+- Recovery by stratum adds `is_family`: the IS families on each truth plasmid.
+- README and User Guide gain a section on the insertion sequence commands and their limits.
+- Fixed: the installation check did not know MobileElementFinder, an optional install you do yourself (INSTALL.md).
+- Fixed: grouping an already grouped IS table lost the family name where both callers had found the element.
+- Descriptive only; no score or rank changes. Not yet checked against real caller output.
+- `plasbench analysis is-curate` and docs/MOBILE_ELEMENT_CURATION.md: written criteria and evidence for curating composite transposons; 14 IS26-like pseudo-compound transposons curated for the census genomes (pending human review, `cohorts/curation/publication-v1/`).
+- Uncertain reference calls are counted apart from every headline IS figure; boundary summaries, recovery rates, paired linkage tests and run metadata added; annotations are recomputed once (parser revision 4).
+- Mobile element benchmarking: a reference catalogue with confidence classes (`plasbench analysis is-truth`), resistance gene linkage, placement and stratified summaries, and a partially preserved outcome for transposons. The IS annotation now records strand and completeness. Exploratory: no score or rank changes.
+
+### Added -- insertion sequences on the "About this cohort" card (phase 2 of the insertion sequence plan)
+
+- The card (window and `plasbench cohorts info NAME`) shows how many of a cohort's plasmids carry insertion sequences, and a resistance gene near one, with the studies behind each count. The numbers come from `cohorts/<name>.is_census.json`, written by `python/is_census.py --cohort-card ... --cohort-sheet ...`; without that file the card says "not counted", never zero.
+
+### Added -- optional add-ons and a tool coverage page
+
+- Add-ons under `tools.d/available`, off the default path: SCAPP, Recycler, PlasClass, PlasmidFinder, mlplasmids, Deeplasmid, PlasFlow, Plasmid Extractor, PlasMAAG, PlasBin-HMF, the original gplas and plasmidID. Add one with `plasbench tools add tools.d/available/NAME`, then `plasbench install-tools NAME` and `plasbench run --tool NAME`. A recorded run means one isolate and shows the add-on works, not how good the tool is (`docs/tool-inventory/RUNS.md`).
+- `docs/TOOL_COVERAGE.md` lists every tool PlasBench covers or tried, how far each has been checked, and why the others are not built. The README and User Guide carry the same tables.
+
+### Fixed -- review of the changes since v0.6.3
+
+- Report-card rows printed a literal `{tool}`. The assembly-size stratum read the reference's N50 instead of the isolate's.
+- Four add-ons had no evidence-use rows. A stress-threshold baseline of exactly 0 gave two statuses (now `baseline_zero`). `scored_tool_status.py` crashed on a blank line. `build_capabilities.py` needed Python 3.10.
+- The sample report in `docs/sample_report` predated the reads-only and "Which tool" sections.
+- The original-gplas add-on could not read current SPAdes graphs (`DP:f:` before `KC:i:`).
+
+### Added -- insertion sequence screening and a detection benchmark (phases 4 and 6 of the insertion sequence plan)
+
+- `plasbench analysis is-screen` screens any set of plasmid FASTA files (loci, families, diversity, resistance gene neighbours, sharing), flags input that may be fragmented and needs no truth. `plasbench analysis is-db` records the version and checksums of a user's own element FASTA.
+- `plasbench analysis is-detection` builds simulated truth (known elements inserted into backbones), runs ISEScan and ISFinder BLAST, scores detection by locus and writes its own report, which states that simulation is easier than nature. `assemble` and `lift` score detection on assemblies of simulated reads, `run-mefinder` adds MobileElementFinder, and a caller that ran and found nothing now scores recall 0 (a caller that failed is not scored). Real runs of ISEScan and MobileElementFinder on a small simulation found and fixed two bugs. A hand-curated real set is not done (needs an expert).
+- Fixed on a real ISFinder run: the ISFinder FASTA names a record `NAME_FAMILY_GROUP` (for example `IS200C_IS200/IS605_IS200`), and the whole header was being stored as the element name. The name and the family are now split (11 of 5,970 names contain an underscore and are handled), so an ISFinder-only locus has a family; and the blastn version was recorded as `USAGE` (it wants `-version`). Annotations made with ISFinder before this are not reused (their recorded blastn version differs). No score or rank changes.
+- Insertion sequence loci: calls that name the same family (ISEScan against the ISFinder header) are one locus from 50% overlap instead of 80%. Decided on real output: of 125 loci on four isolates, 7 had been counted twice. Cached annotations are rewritten (parser revision 4); `scores.tsv` and ranks are unchanged, IS strata and IS recovery counts can change for runs that had IS calling on (re-run stage 2 and stage 6).
+- `docs/INSERTION_SEQUENCES.md`: one guide to every insertion sequence command (what to run, what it needs, what it writes, how to read it, the limits), linked from the README and the plan.
+- `plasbench analysis curate-is-real`: real insertion sequences backed by a full-length match, inverted repeats and a target site duplication, as a truth folder for detection (limits written into the output). `is-detection holdout-isescan` and `run --isescan-models` hold a family out of ISEScan itself. `plasbench analysis import-mefinder` writes MobileElementFinder's composite and unit transposons as `truth_mobile_elements.tsv` for `is-context`. The window shows the arguments each insertion sequence analysis needs under the `analysis` form. No score or rank changes.
+- `plasbench analysis mobile-context` (phase 5, the descriptive part): candidate composite transposons with the resistance genes between their flanking IS, resistance genes beside each IS, IS copies by replicon and MOB type, and elements shared with the chromosome. It scores no tool; a caller that did not run gives blanks. Tested by `test/test_mobile_context.py`.
+- The "About this cohort" card (window and `plasbench cohorts info`) shows the insertion sequence census decision when `cohorts/<name>.is_census.summary.json` exists, and says the census has not been run when it does not. No score or rank changes.
+- `plasbench analysis is-census` runs the phase 1 census. No score or rank changes. Tested by `test/test_is_detection.py`.
+
+### Added -- `plasbench coverage`: which taxa the cohorts can speak for
+
+- Counts isolates, independent-truth isolates and independent studies per species, genus, family (lineage from `config/taxon_lineage.tsv`) or phylum, and marks the taxa below 5 isolates with independent truth. Offline. `scores.tsv`, ranks and registered endpoints are unchanged.
+
+### Added -- insertion sequences on the reference plasmids (phase 2 of the insertion sequence plan)
+
+- When an IS caller ran, stage 6 writes `benchmark.is_content.tsv` (per truth plasmid: copies, families, repeated elements, elements also on the chromosome, resistance genes within 1 kb, callers and versions) and `benchmark.is_diversity.tsv` (family richness, Shannon and Simpson, all plasmids and per species; per plasmid only with at least 5 copies), and the report shows an "Insertion sequences" section. Unmeasured values are blank, never zero. Descriptive: no score or rank changes. Tested by `test/test_is_content.py`.
+
+### Added -- insertion sequence census (phase 1 of the insertion sequence plan)
+
+- `python/is_census.py` counts insertion sequences on the reference plasmids of a cohort: copies, families, repeated elements, elements also on the chromosome, resistance genes within 1 kb, studies per group, caller agreement, run time and a fixed sample of loci to check by hand. The go criterion was fixed first, in `config/is_census_criterion.tsv`. `scripts/is_census_annotate.sh` prepares the references and runs the callers; no tool is run. Isolates of the registered study are refused unless that foreknowledge is acknowledged. No score or rank changes. Tested by `test/test_is_census.py`.
+
+### Fixed -- insertion sequences counted once per element, and kept when the protein table is scored
+
+- One element called by both ISEScan (family, for example IS6) and ISFinder BLAST (element, for example IS26), or hit by several
+  related ISFinder entries, was written to `truth_features.tsv` once per call: only identical coordinates and labels were merged.
+  Calls are now grouped into one row per locus (`python/is_loci.py`: same sequence, reciprocal overlap at least 80%; nested and
+  tandem copies stay separate). The row keeps ISEScan's coordinates, the best ISFinder name as `label`, ISEScan's family in the new
+  `family` column, and every caller in `source`. A new `n_calls` column says how many calls it merges.
+- With protein annotation on, feature preservation scored only the protein table, so whole insertion sequences had no recovery
+  row (their transposase genes were counted as `mobile_element`). They are now read from `truth_features.tsv` as their own kind
+  (`feature_preservation.py --extra-features`); the `all` row and NGOC are unchanged.
+- Values affected, only for runs with an IS caller on: the `insertion_sequences` and `arg_context` strata of
+  `benchmark.stratified.tsv` and the recommendations built on them, the `repeat_rich` scenario tag, `insertion_sequence` rows of
+  `benchmark.feature_preservation.tsv` and, without protein annotation, its `all` row and the composite's feature-recovery part.
+  `scores.tsv` and the ranks do not change. Action: re-run stage 2 (the annotation cache revision changed, so old annotations are
+  not reused) and stages 5 and 6. Test: `test/test_is_loci.py`.
+
+### Fixed -- whole-repository audit (December 2026)
+
+Each fix has a regression test unless said otherwise. Findings, evidence and what is still open: [audit/2026-12/](audit/2026-12/).
+
+**Fixes that can change numbers in existing results.** Re-running stages 5 and 6 (and stage 4 where a run is named) applies them. Apart from the three scoring decisions listed first, no scoring definition or ranking rule was changed.
+
+- **Scoring version 3.0** ([docs/SCORING_CHANGES.md](docs/SCORING_CHANGES.md)). Query coverage (0.20) is now judged over all of a record's alignments to one reference sequence. A circular plasmid that started elsewhere than its reference lost the smaller piece, and with it recall.
+- A failed run now counts as 0 in recommendations, as it already did on the leaderboard, so a tool can no longer be recommended for its successful runs only.
+- Recommendation validation and the recommender evaluation now compare the tools of one task only (new column `task` in `benchmark.recommendation_validation.tsv`).
+
+- A re-scored isolate could keep binning, complete-reconstruction and per-plasmid values from an earlier run (`lw_bin_f1` 1.0 on a row whose F1 is 0); the per-tool files are now removed before scoring.
+- Running one sample, or a subset, replaced the status tables, so failed runs of other isolates (scored 0) left the ranking. Rows are now merged.
+- A resumed run (`reused` results) counted every isolate as not completed, in isolate accounting and in cleanup.
+- Rank stability (with the leave-one-study and leave-one-species tables) used other populations and ignored failures, so it could name a different leader than the leaderboard; reassembly tools now get stability rows.
+- Strict scoring: an empty prediction is 0 on a plasmid-bearing isolate (was blank), and only headline isolates' failures count.
+- Simulated and stress isolates no longer enter fallback or provisional rankings, recommendations or recommender training when real isolates exist.
+- AMR placement: a binner that binned nothing no longer gets gene credit. PR AUC is blank, not 0, on plasmid-free isolates.
+- A binning tool's infrastructure failure is now applied to every task row of a multi-task tool, and long-read failures keep their exit code, so neither is scored against the tool.
+- Stale results that could be reused: long-read results after new reads or settings, contig labels after a truth-scheme change, predictions after a converter script changed, the reference of an accession the sheet no longer names, and a damaged prediction file. These are now rebuilt.
+- Report: an undefined F1 is no longer shown or averaged as 0.
+- Smaller descriptive tables: cost per thread-hour, stress thresholds, contig best-plasmid, AMR-placement context, record of truth technology.
+
+**Stage scripts, tools and command line**
+
+- A memory or thread retry is offered only when the change reaches the command, and starts from a clean output folder; stage 4 no longer reports adjustments from an earlier run.
+- Stage 7 records exit codes and infrastructure failures, reuses a result only for the same reads and settings, and passes the MOB-suite database. `reconstruct` uses the configured Docker or Apptainer runtime.
+- A user tool that writes an empty FASTA folder is refused rather than recorded as finding no plasmid; its environment may not take a built-in name; it is verified in its own environment; its thread count is what the cost table records.
+- Extraction of a user tool's archive is hardened.
+- Relative paths typed on the command line are resolved from the current folder. `python -m plasbench` returns the command's exit status. `--batch-size 0` and `--batch 0` are refused (they ran the whole cohort).
+- Missing studies, sheets, databases and panel manifests are reported; impossible HPC resources are refused; `runs forget` accepts a deleted folder; `troubleshoot --log/--text` explains; `--write-script` refuses options it would drop.
+- New options already used in the documentation: `import-contributed-cohort --all-members`, `resolve-contributed-cohort --allow-shared-bioproject --workers`, `validate-cohort --workers`.
+- A submission intake that was killed no longer blocks the archive: the next one takes over its lock and removes its staging folder.
+- Stage 6 writes the run manifest faster: tool versions are asked for several at a time (same contents).
+- Archived submissions can be validated and scored; Python 3.9 works again for `build_capabilities.py`.
+
+**Report**
+
+- The side-by-side summary no longer prints `{tool}`; column sorting and plasmid-map links work; "Which tool, for what" keeps analysis tracks apart and labels simulated data as such; one-tool tasks claim no runner-up; the artifact explorer lists the run's own logs and data; recovery by plasmid type says it leaves failed runs out. Opening the report from disk no longer logs a script error for every download button. Neither the report nor the window scrolls sideways at phone width.
+
+**Documentation and tests**
+
+- METHODS now states the excluded contig labels, repeat handling and when gene co-localisation is blank. Documented `plasbench` commands are parsed by a test.
+
 ### Fixed -- SPAdes stopping at its own memory limit was not given more memory
 
 When SPAdes ran into its `-m` limit it logged `mmap(2) failed. Reason: Cannot allocate memory`, which was read as the computer running out: only the threads were halved,

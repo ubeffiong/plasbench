@@ -40,7 +40,7 @@ The package version in `pyproject.toml` stays the plain `x.y.z`; the suffix live
 1. Say so first: edit the GitHub Release text to start with "Withdrawn: <reason>, use <version>" and mark it as a pre-release so it stops being "latest".
 2. Never delete the tag or the archive: results already cite their checksum, and a deleted file cannot be checked. A Zenodo version stays and gets a note.
 3. Cut a fixed patch release the normal way (candidate first when scoring is affected). If scoring was wrong, add a section to `docs/SCORING_CHANGES.md` naming the
-   affected versions and which results must be re-scored (`plasbench archive-run rebuild` re-scores an archive from its own files).
+   affected versions and which results must be re-scored (`plasbench analysis archive-run rebuild` re-scores an archive from its own files).
 4. If a database or tool pin was wrong, correct `config/download_checksums.tsv` or `config/tool_database_releases.tsv` in the same patch release and record the earlier value in the changelog.
 
 ## Release sequence

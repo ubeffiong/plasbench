@@ -177,8 +177,10 @@ def f1_from_paf(truth_cache, results_dir, data_dir, sample, tool, settings, trut
 
 def strict_f1(row):
     precision, recall = number(row.get("strict_precision")), number(row.get("recall"))
-    if precision is None or recall is None:
+    if recall is None:
         return None
+    if precision is None:
+        return 0.0 if recall == 0 else None      # nothing predicted on a plasmid-bearing isolate: F1 0, as the registered F1 is
     return 0.0 if precision + recall == 0 else 2 * precision * recall / (precision + recall)
 
 

@@ -130,4 +130,8 @@ out = subprocess.run([sys.executable, "-m", "plasbench", "upgrade"], cwd=ROOT, e
 check("plasbench upgrade refuses at once when offline", out.returncode == 3 and "needs the internet" in out.stderr, out.stderr)
 out = subprocess.run([sys.executable, "-m", "plasbench", "net"], cwd=ROOT, env=dict(os.environ, PLASBENCH_ASSUME_ONLINE="1"), capture_output=True, text=True)
 check("plasbench net exits 0 online", out.returncode == 0 and "assumed_online" in out.stdout, out.stdout)
+# run as a script, as scripts/lib.sh and is_census_annotate.sh do: the catalogue is found without the package
+out = subprocess.run([sys.executable, "-I", str(ROOT / "plasbench" / "netcheck.py"), "require", "--action", "a test", "ena"], cwd=ROOT,
+                     env=dict(os.environ, PLASBENCH_ASSUME_ONLINE="1", PLASBENCH_FORCE_OFFLINE="1"), capture_output=True, text=True)
+check("netcheck.py run as a script does not fail on its import", "ImportError" not in out.stderr and "Traceback" not in out.stderr, out.stderr[-300:])
 sys.exit(0 if ok else 1)

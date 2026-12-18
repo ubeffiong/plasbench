@@ -118,7 +118,8 @@ replaced by the sample's files (each value is shell-quoted, so paths with spaces
 **skipped** with the reason, never as a tool failure. `timeout_seconds` overrides `TOOL_TIMEOUT_SECONDS`. A command
 may continue over several indented lines. A command that exits non-zero is **failed** (timeouts and out-of-memory
 kills are classified as for every tool). Set `env = path` to run from `PATH` even
-when an environment exists.
+when an environment exists. A command that exits 0 without writing its output (for `fasta_dir`: with
+nothing at all in the folder) gets no result and is recorded as **skipped** with the reason.
 
 **`mode = import`**: you already ran the tool. `dir` is the folder holding one output per sample and `pattern` its
 file name (default `{sample}.tsv`). The outputs must be made from the **same assemblies** PlasBench scores; an output

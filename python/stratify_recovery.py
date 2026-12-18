@@ -33,6 +33,7 @@ Feature types
   size_band       `<10kb`, `10-50kb`, `>50kb`, from the plasmid length in the side file.
                   Always available; needs no annotation.
   insertion_sequences  `none`, `1-4`, `5+` insertion sequences on the plasmid; only where an IS caller (isescan, isfinder) reported ok, so `none` was measured.
+  is_family       each insertion sequence family on the plasmid (and IS26 where ISFinder named it); a plasmid counts in every family it has.
   arg_context     for a plasmid with a resistance gene: `arg_near_is` when the gene lies within 1 kb of an insertion sequence, else `arg_not_near_is`
                   (needs an IS caller ok). Repeat-flanked resistance genes are the ones short reads fragment.
   chromosome_shared  `<1%`, `1-10%`, `>=10%` of the plasmid's k-mers also on a chromosome (truth_repeat_content.tsv; a blank was not measured).
@@ -70,7 +71,8 @@ import sys
 from collections import defaultdict
 
 TYPES = ("replicon", "mob")
-from plasbench_common import size_band  # noqa: E402  (the registered size bands live in plasbench_common.SIZE_BAND_EDGES)
+import is_loci  # noqa: E402
+from plasbench_common import read_tsv_rows, simulated_to_exclude, size_band  # noqa: E402  (the registered size bands live in plasbench_common.SIZE_BAND_EDGES)
 AMR_CALLERS = ("amrfinder", "abricate_amr")
 IS_CALLERS = ("isescan", "isfinder")
 NEAR_IS_BP = 1000          # an ARG whose interval lies within this many bp of an insertion sequence is `arg_near_is`
@@ -181,6 +183,12 @@ def extra_strata(sample_dir, sequence_id, cache):
     if c["is_ok"]:
         insertions = [r for r in mine if r.get("feature_type") == "insertion_sequence"]
         out.append(("insertion_sequences", is_band(len(insertions))))
+        families = set()
+        for locus in is_loci.resolve(insertions)[0]:
+            families.add(locus.get("family") or (locus.get("label", "") if locus.get("source") == "isescan" else ""))
+            if locus.get("label", "").upper().startswith("IS26"):
+                families.add("IS26")
+        out.extend(("is_family", family) for family in sorted(families - {""}))
         genes = [r for r in mine if r.get("feature_type") == "amr"]
         if genes:
             near = any(g["start"] - NEAR_IS_BP <= i["end"] and i["start"] - NEAR_IS_BP <= g["end"] for g in genes for i in insertions)
@@ -240,7 +248,7 @@ def read_cprr_verdicts(path):
                 for row in csv.DictReader(handle, delimiter="\t") if row.get("true_plasmid")}
 
 
-def stratify(results_dir, data_dir, min_plasmids, identity_valid=None):
+def stratify(results_dir, data_dir, min_plasmids, identity_valid=None, leave_out=()):
     # (track, tool, type, label) -> [(sample, completeness, recovered, cprr_correct or None)]
     groups = defaultdict(list)
     skipped_unannotated = 0
@@ -252,6 +260,8 @@ def stratify(results_dir, data_dir, min_plasmids, identity_valid=None):
         with open(path, newline="", encoding="utf-8") as handle:
             for row in csv.DictReader(handle, delimiter="\t"):
                 sample = row["sample"]
+                if sample in leave_out:
+                    continue
                 verdict = (verdicts or {}).get(row["sequence_id"])
                 cprr_correct = None
                 if verdict is not None:
@@ -317,9 +327,11 @@ def main():
                         help="groups smaller than this are flagged underpowered (default: 5)")
     parser.add_argument("--truth-provenance",
                         help="truth_provenance.py output; drops the CPRR identity criterion where it is invalid")
+    parser.add_argument("--sample-sheet", default="", help="isolates with simulated reads are left out when the sheet also holds real ones")
     args = parser.parse_args()
+    sheet = read_tsv_rows(args.sample_sheet, missing=list) if args.sample_sheet else []
     rows, skipped = stratify(args.results_dir, args.data_dir, args.min_plasmids,
-                             read_identity_validity(args.truth_provenance))
+                             read_identity_validity(args.truth_provenance), leave_out=simulated_to_exclude(sheet))
     with open(args.out, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=OUT_FIELDS, delimiter="\t")
         writer.writeheader()

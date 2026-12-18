@@ -78,5 +78,16 @@ rs.main(["--scores", os.path.join(tmp, "scores2.tsv"), "--out-prefix", os.path.j
 r3 = table(os.path.join(tmp, "b3.ranking_stability.tsv"))[0]
 check("without a sample sheet it says it could not assess, and does not claim stability", r3["verdict"].startswith("not_assessed"), r3["verdict"])
 
+# PB-006: a failed run counts as zero, as on the leaderboard. Tool A is better where it finishes and fails on half the isolates, so B leads.
+failed = os.path.join(tmp, "f")
+os.makedirs(failed)
+isolates = [f"S{k}_{i}" for k in range(2) for i in range(4)]
+write(os.path.join(failed, "scores.tsv"), ["sample", "tool", "analysis_track", "f1", "lw_bin_f1"],
+      [[s, "gplas2_mob", "short_read", "0.6", "0.6"] for s in isolates] + [[s, "mob_recon", "short_read", "0.9", "0.9"] for s in isolates[::2]])
+write(os.path.join(failed, "tool_status.tsv"), ["sample", "tool", "status", "reason"], [[s, "mob_recon", "failed", "crash"] for s in isolates[1::2]])
+rs.main(["--scores", os.path.join(failed, "scores.tsv"), "--out-prefix", os.path.join(failed, "b")])
+row = table(os.path.join(failed, "b.ranking_stability.tsv"))[0]
+check("a tool that fails on half the isolates does not lead on the rest", row["baseline_leader"] == "gplas2_mob" and row["n_isolates"] == "8", row)
+
 print("ALL RANKING STABILITY TESTS PASSED" if ok else "RANKING STABILITY TESTS FAILED")
 sys.exit(0 if ok else 1)

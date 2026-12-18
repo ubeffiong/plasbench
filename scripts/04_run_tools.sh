@@ -141,7 +141,7 @@ record_status() {
         local tvar threads attempt_seconds="" rss_note=""
         tvar="$(printf '%s' "$tool" | tr '[:lower:]' '[:upper:]')_THREADS"
         [[ "$tool" == gplas2_* ]] && tvar="GPLAS_THREADS"
-        threads="${!tvar:-${THREADS:-}}"
+        threads="${USER_TOOL_JOB_THREADS:-${!tvar:-${THREADS:-}}}"     # a user tool's own count (set in run_user_tool)
         [[ -s "$LOG_DIR/${sample}.${tool}.attempt_times" ]] && attempt_seconds="$(paste -sd, "$LOG_DIR/${sample}.${tool}.attempt_times")"
         if [[ -z "$rss" ]]; then
             if [[ ! -x "$TIME_BIN" ]]; then rss_note="/usr/bin/time not installed"
@@ -161,28 +161,6 @@ record_missing_tool_status() {
     record_status "$sample" "$tool" "failed" "" "job ended without a result (exit $jrc); see $LOG_DIR/${sample}.${tool}.log"
 }
 
-
-# resource (124 timeout, 137 SIGKILL/OOM), infrastructure (125/126/127: the
-# container or command could not start; or the log shows the disk filled), else tool.
-classify_failure() {
-    local code="$1" log_file="$2"
-    case "$code" in
-        124|137) echo "resource"; return ;;
-        125|126|127) echo "infrastructure"; return ;;
-    esac
-    # Ran out of memory without the kernel's SIGKILL (exit 137): SPAdes/mimalloc
-    # "Cannot allocate memory", C++ std::bad_alloc, Python MemoryError. Like a
-    # timeout, that says the machine was too small, not that the tool is wrong.
-    if [[ -s "$log_file" ]] && grep -qiE "cannot allocate memory|unable to allocate (os )?memory|std::bad_alloc|MemoryError|out of memory" "$log_file"; then
-        echo "resource"; return
-    fi
-    # A tool that cannot even start (missing or incompatible Python dependency)
-    # is an installation fault, not the tool's result: never scored, rerun after fixing.
-    if [[ -s "$log_file" ]] && grep -qiE "no space left on device|disk quota exceeded|cannot connect to the docker daemon|ImportError|ModuleNotFoundError|cannot import name|No module named" "$log_file"; then
-        echo "infrastructure"; return
-    fi
-    echo "tool"
-}
 
 # Same wall-time budget for every tool (TOOL_TIMEOUT_SECONDS; blank = none) and
 # TOOL_RETRIES automatic retries of a failed run. A timeout (124) or OOM kill
@@ -208,7 +186,8 @@ retry_exec() {
     rm -f "$times_file"
     while true; do
         rc=0; t0="$(date +%s)"
-        ADAPT_LOG="$LOG_DIR/${SAMPLE}.${TOOL}.log" run_adaptive "$TOOL" "$SAMPLE" -- "$@" || rc=$?
+        local clean_dir=""; [[ "${RETRY_KEEP_OUT:-0}" == "1" ]] || clean_dir="${OUT:-}"
+        ADAPT_LOG="$LOG_DIR/${SAMPLE}.${TOOL}.log" ADAPT_FIXED_ARGS=1 ADAPT_CLEAN_DIR="$clean_dir" run_adaptive "$TOOL" "$SAMPLE" -- "$@" || rc=$?
         printf '%s\n' "$attempt" > "$attempts_file"
         printf '%s:%s\n' "$attempt" "$(( $(date +%s) - t0 ))" >> "$times_file"
         if [[ "$rc" -eq 0 || "$rc" -eq 124 || "$rc" -eq 137 || "$attempt" -ge "$max" ]]; then
@@ -295,6 +274,8 @@ same_result() {
     local stored="$1" fresh="$2"
     PB_REUSE_NOTE=""
     grep -q '^command=' <<< "$stored" || fresh="$(grep -v '^command=' <<< "$fresh" || true)"
+    # a marker written before helper scripts were recorded cannot be checked against them
+    grep -q '^helpers=' <<< "$stored" || fresh="$(grep -v '^helpers=' <<< "$fresh" || true)"
     [[ "$stored" == "$fresh" ]] && return 0
     [[ "${REUSE_ACROSS_VERSIONS:-1}" == "1" ]] || return 1
     grep -q '^command=.' <<< "$stored" || return 1
@@ -358,6 +339,15 @@ tool_fingerprint() {
     printf 'tool=%s\n' "$TOOL"
     printf 'plasbench=%s\n' "$(sed -n 's/^__version__ *= *["'"'"']\([^"'"'"']*\).*/\1/p' "$PROJECT_ROOT/plasbench/__init__.py" 2>/dev/null)"
     printf 'adapter=%s\n' "$(file_digest "$adapter")"
+    # Python scripts that shape the prediction: those the adapter or the tool's run function names (and the user-tool converter). A changed
+    # converter must run the tool again. Bookkeeping scripts, which never touch a prediction, are left out.
+    local helper helpers=""
+    for helper in $( { cat "$adapter" 2>/dev/null; declare -f "run_${TOOL}" 2>/dev/null; [[ -n "${USER_TOOL_SIGNATURE:-}" ]] && printf 'user_tool_adapter.py user_tool_detect.py'; } \
+                     | grep -oE '[a-z_0-9]+\.py' | grep -vxE 'work_dir\.py|cleanup_state\.py|check_prediction_fasta\.py|record_host\.py|bundled_database\.py|freeze_prereg\.py|user_tools\.py' \
+                     | LC_ALL=C sort -u || true); do
+        [[ -f "$PROJECT_ROOT/python/$helper" ]] && helpers+="$helper:$(file_digest "$PROJECT_ROOT/python/$helper");"
+    done
+    [[ -z "$helpers" ]] || printf 'helpers=%s\n' "$helpers"
     printf 'executable=%s %s\n' "${exe:-none}" "$(executable_identity "$exe")"
     printf 'database=%s\n' "$(awk -F'\t' -v t="$TOOL" '$1 == t {print $2 "|" $3 "|" $4}' \
         "$PROJECT_ROOT/config/tool_database_releases.tsv" 2>/dev/null)"
@@ -380,6 +370,11 @@ is_complete() {
     [[ "${FORCE_RERUN_TOOLS:-0}" -ne 1 ]] || return 1
     import_earlier_result "$1" "$2"
     [[ -e "$1" && -f "$2" ]] || return 1
+    # The marker says what the result was made from, not that the file is still whole: a damaged prediction is made again, not reused.
+    if [[ -s "$2" ]] && ! python3 "$HERE/../python/check_prediction_fasta.py" "$2" >/dev/null 2>&1 < /dev/null; then
+        log "  $TOOL: the earlier prediction is no longer valid FASTA ($2); re-running"
+        return 1
+    fi
     if [[ ! -s "$1" ]]; then
         # Marker from a release before fingerprints: its inputs cannot be checked.
         if [[ "${REUSE_UNFINGERPRINTED:-0}" -eq 1 ]]; then
@@ -1177,7 +1172,27 @@ user_tool_runner() {
 # Uses IDS (id=task pairs), SAMPLE; the outcome carries no prediction file.
 user_tool_status_all() {
     local status="$1" reason="$2" elapsed="${3:-}" pair
-    for pair in ${IDS[@]+"${IDS[@]}"}; do record_status "$SAMPLE" "${pair%%=*}" "$status" "" "$reason" "$elapsed"; done
+    # The command ran once: its runtime goes on one row, so the resource table does not count it once per task.
+    for pair in ${IDS[@]+"${IDS[@]}"}; do
+        record_status "$SAMPLE" "${pair%%=*}" "$status" "" "$reason" "$elapsed"
+        elapsed=""
+    done
+}
+
+# A multi-task tool's command writes its exit code, attempts and log under the tool's name. Every other task row gets a copy,
+# so all rows of one failed run are classified alike (a command that could not start is not the tool's failure in any row).
+user_tool_share_outcome() {
+    local primary="$1" pair id suffix
+    for pair in ${IDS[@]+"${IDS[@]}"}; do
+        id="${pair%%=*}"
+        [[ "$id" != "$primary" ]] || continue
+        for suffix in exit attempts log; do
+            rm -f "$LOG_DIR/${SAMPLE}.${id}.${suffix}"
+            if [[ -f "$LOG_DIR/${SAMPLE}.${primary}.${suffix}" ]]; then
+                cp "$LOG_DIR/${SAMPLE}.${primary}.${suffix}" "$LOG_DIR/${SAMPLE}.${id}.${suffix}"
+            fi
+        done
+    done
 }
 
 # Convert the tool's output (one run) into one task row's prediction files. Uses SPEC, SAMPLE, CONTIGS, RDIR, LOGF.
@@ -1211,6 +1226,7 @@ run_user_tool() {
                  --long-reads "$SDIR/${LONG_READS_FILE:-long_reads.fastq.gz}" --outdir "$OUT" \
                  --threads "${USER_TOOL_THREADS:-4}" 2>>"$LOGF")
     [[ -n "${SPEC[task_ids]:-}" ]] && read -r -a IDS <<< "${SPEC[task_ids]}"
+    local USER_TOOL_JOB_THREADS="${SPEC[threads]:-}"
     if [[ -z "${SPEC[mode]:-}" ]]; then
         user_tool_status_all "skipped" "manifest unusable: plasbench tools validate $TOOL"; return 0
     fi
@@ -1267,7 +1283,8 @@ run_user_tool() {
             if ! profile_exec_in_dir "$OUT" ${RUNNER[@]+"${RUNNER[@]}"} bash -c "${SPEC[command]}" > "$LOGF" 2>&1; then
                 for pair in ${TODO[@]+"${TODO[@]}"}; do rm -f "$RDIR/pred_${pair%%=*}.plasmid.fasta" "$RDIR/.${pair%%=*}.complete"; done
                 warn "$TOOL failed for $SAMPLE; excluded from scoring"
-                IDS=(${TODO[@]+"${TODO[@]}"}); user_tool_status_all "failed" "see $LOGF" "$(profile_elapsed "$START")"
+                IDS=(${TODO[@]+"${TODO[@]}"}); user_tool_share_outcome "$PRIMARY"
+                user_tool_status_all "failed" "see $LOGF" "$(profile_elapsed "$START")"
                 return 0
             fi
         fi
@@ -1295,6 +1312,8 @@ process_sample() {
     local stale_tool
     for stale_tool in "${PLASBENCH_TOOLS[@]}" ${USER_TOOL_LIST[@]+"${USER_TOOL_LIST[@]}"} ${USER_TOOL_IDS[@]+"${USER_TOOL_IDS[@]}"}; do
         rm -f "$LOG_DIR/${SAMPLE}.${stale_tool}.exit" "$LOG_DIR/${SAMPLE}.${stale_tool}.attempts" "$LOG_DIR/${SAMPLE}.${stale_tool}.attempt_times"
+        # "Each adjustment is tried once" holds within one run; a later run starts over.
+        rm -f "$RESULTS_DIR/resource_state.d/${stale_tool}.${SAMPLE}.txt"
     done
     local SKIP_REASON="assembly contigs unavailable"
     [[ -f "$SDIR/.qc_rejected" ]] && SKIP_REASON="short-read QC rejected"
@@ -1424,12 +1443,15 @@ if [[ -f "$STATUS" ]]; then
         cat "$STATUS.long.tmp" >> "$STATUS.tmp"; rm -f "$STATUS.long.tmp"
     fi
 fi
+keep_other_rows "$STATUS" "$STATUS.tmp" 2
 mv -f "$STATUS.tmp" "$STATUS"
 outcome_shards=("${shards[@]/#"$STATUS_SHARDS"/"$OUTCOME_SHARDS"}")
 merge_shards "$OUTCOMES.tmp" "$(printf 'sample\ttool\tstatus\texit_code\tfailure_class\tattempts')" ${outcome_shards[@]+"${outcome_shards[@]}"}
+keep_other_rows "$OUTCOMES" "$OUTCOMES.tmp" 2
 mv -f "$OUTCOMES.tmp" "$OUTCOMES"
 resource_shards=("${shards[@]/#"$STATUS_SHARDS"/"$RESOURCE_SHARDS"}")
 merge_shards "$RESULTS_DIR/tool_run_resources.tsv.tmp" "$(printf 'sample\ttool\tthreads\tattempt_seconds\tpeak_rss_kb\trss_note')" ${resource_shards[@]+"${resource_shards[@]}"}
+keep_other_rows "$RESULTS_DIR/tool_run_resources.tsv" "$RESULTS_DIR/tool_run_resources.tsv.tmp" 2
 mv -f "$RESULTS_DIR/tool_run_resources.tsv.tmp" "$RESULTS_DIR/tool_run_resources.tsv"
 rm -rf "$STATUS_SHARDS" "$OUTCOME_SHARDS" "$RESOURCE_SHARDS"
 

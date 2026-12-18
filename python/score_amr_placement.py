@@ -47,12 +47,12 @@ How a predicted unit is attributed to a plasmid depends on what the tool outputs
   classification,          MANY-TO-ONE: each predicted record is attributed to the plasmid it overlaps most, so two contigs that each carry one resistance gene of the same plasmid
   sequence_reassembly      are both correctly attributed. That says which plasmid the evidence points at for each gene; it is NOT evidence that the tool linked the genes or reconstructed
                            the plasmid. Forcing one record per plasmid on these tools (as one-to-one matching does) would call the second correct contig wrong and understate their gene recovery.
-AMR-PRR and the co-localisation of genes are only defined for tools whose output supports plasmid-level reconstruction (binning and reassembly); a classifier gets neither.
+AMR-PRR and the co-localisation of genes are only defined for tools whose output supports plasmid-level reconstruction (binning and reassembly; co-localisation needs bins); a classifier gets neither.
 
 Context (plan B4), per gene copy and per plasmid, reported beside the placement and never ranking a tool:
   flank context   share of the +-AMR_FLANK_BP (1000) flanks of the copy that the SAME covering record also covers (clipped at the plasmid ends):
                   was the gene recovered with its surroundings, or as a fragment? Blank when the copy was not recovered.
-  co-localisation for two recovered copies on one truth plasmid, whether the tool put them in the same bin (same record for a tool that does not bin);
+  co-localisation for two recovered copies on one truth plasmid, whether the tool put them in the same bin (blank for a tool that wrote no bins, which makes no such claim);
                   the share of such pairs kept together.
   AMR-PRR         of the plasmids that carry a curated AMR copy, the share whose copies ALL sit on the right plasmid AND that the tool reconstructed correctly
                   (CPRR criteria, `--cprr` the tool's per-plasmid table); blank without that table. `amr_complete_rate` is the same without the CPRR condition.
@@ -167,17 +167,19 @@ def cmd_score(args):
 
     # Unit (bin, or record) -> plasmid, by the rule of the tool's task: one-to-one for a binner, best plasmid per record for a classifier or a reassembler.
     task = tc.LEGACY_TASKS.get(getattr(args, "task", "binning_reconstruction"), getattr(args, "task", "binning_reconstruction"))
+    # A binner is one that wrote a bins table for a binning task, even an empty one: its unbinned records are unassigned, not one plasmid each.
+    binner = task in ONE_TO_ONE_TASKS and bool(args.bins) and os.path.isfile(args.bins)
     overlaps = defaultdict(int)
     for target, intervals in covered_by_query.items():
         if target not in plasmids:
             continue
         for query, start, end in intervals:
-            if membership and query not in membership:
+            if (binner or membership) and query not in membership:
                 continue   # a record in no bin is unassigned, not a one-contig bin of its own (audit AU-004)
             overlaps[(membership.get(query, query), target)] += max(0, end - start)
     # bin_matching: a binner with bins, matched one-to-one. contig_attribution: a classifier or reassembler (or a binner that wrote no bins): each record is attributed to the truth sequence
     # (plasmid or chromosome) it aligns to most, many records may share one plasmid, and a record that is mostly chromosome is wrong for a plasmid gene.
-    mode = "bin_matching" if task in ONE_TO_ONE_TASKS and membership else "contig_attribution"
+    mode = "bin_matching" if binner else "contig_attribution"
     if mode == "bin_matching":
         matched = attribute_units(overlaps, plasmids, task)
     else:

@@ -279,6 +279,9 @@ class Design:
                 return Selection(kept, need, PRIMARY_AVAILABLE, "", f"primary: {need}")
             reason = (f"no sample has a reference meeting the primary requirement ({need})" if not kept else
                       f"only {clusters} independent cluster(s) have a reference meeting the primary requirement ({need}); at least {self.min_primary_clusters} are needed for the headline to carry an interval")
+        # Simulated isolates never stand beside real ones, not even in a provisional or fallback headline; a wholly simulated cohort is shown as it is.
+        real = [r for r in rows if r["sample"] not in self.simulated]
+        rows = real or rows
         if allow_fallback:
             return Selection(rows, f"all samples (FALLBACK ALLOWED: {reason})", PRIMARY_FALLBACK, reason,
                              f"fallback allowed: all samples ({reason})")

@@ -15,10 +15,14 @@ if ! command -v conda >/dev/null 2>&1; then
 fi
 command -v conda >/dev/null 2>&1 || { echo "run.sh: conda was not found; gplas needs it" >&2; exit 4; }
 mkdir -p "$OUT/results"
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+python3 "$HERE/graph.py" "$GRAPH" "$OUT/graph_for_gplas.gfa"   # gplas misreads the tags of newer SPAdes graphs (graph.py)
+GRAPH=$(cd "$OUT" && pwd)/graph_for_gplas.gfa
 exec 9>"$SRC/.plasbench.lock"
 flock 9
 cd "$SRC"
-for d in results gplas_input mlplasmids_prediction plasflow_prediction logs evaluation; do
+rm -rf .snakemake/locks   # left by a run that was stopped; safe: this run holds the folder lock
+for d in results gplas_input mlplasmids_prediction plasflow_prediction logs evaluation coverage walks; do
   [ -d "$d" ] && find "$d" -maxdepth 1 -name "${SAMPLE}_*" -delete 2>/dev/null || true
 done
 ./gplas.sh -i "$GRAPH" -c "$CLASSIFIER" -s "$SPECIES" -n "$SAMPLE" > "$OUT/gplas.log" 2>&1 || true

@@ -198,6 +198,31 @@ def configured_data_dir(root):
     return root / "data"
 
 
+def anchor_user_paths(args, argv, root):
+    """Make relative paths the person typed absolute against their own folder. Scripts run in the PlasBench folder, so a relative
+    path would otherwise mean a file there. A path that exists only in the PlasBench folder keeps meaning that file."""
+    cwd = Path.cwd()
+    if root is None or cwd.resolve() == Path(root).resolve():
+        return
+    typed = {Path(token) for token in argv}
+    typed |= {Path(token.split("=", 1)[1]) for token in argv if token.startswith("--") and "=" in token}
+
+    def anchor(value):
+        if not isinstance(value, Path) or value not in typed or value.expanduser().is_absolute():
+            return value
+        if not (cwd / value).exists() and (Path(root) / value).exists():
+            return value
+        return cwd / value
+
+    for name, value in vars(args).items():
+        if name == "project_root":
+            continue
+        if isinstance(value, list):
+            setattr(args, name, [anchor(item) for item in value])
+        else:
+            setattr(args, name, anchor(value))
+
+
 def run(command, root, env=None):
     merged_env = os.environ.copy()
     # The Bash configuration derives PROJECT_ROOT from its script location. Do
@@ -317,6 +342,21 @@ def score_submission(args, root) -> int:
         print(f"[plasbench] Scoring stopped (see above). The prepared folder is {out}.")
         return code
     return run([sys.executable, "python/submission_intake.py", "summarise", str(out)], root)
+
+
+def command_in_container(command, root):
+    """The reconstruct script's command as a container runs it: `bash`, and file arguments relative to the PlasBench folder, which is mounted.
+    None when a file lies outside that folder, where the container would not see it."""
+    out, is_file = ["bash"], False
+    for value in command[1:]:
+        if is_file:
+            try:
+                value = (Path(root) / value).resolve().relative_to(Path(root).resolve()).as_posix()
+            except ValueError:
+                return None
+        is_file = value in ("--recommendations", "--recommendation-model")
+        out.append(value)
+    return out
 
 
 def bash_command():
@@ -597,6 +637,21 @@ VALID_STAGES = frozenset(str(i) for i in range(8))
 # Standalone analysis scripts reachable through `plasbench analysis <name>`. Each keeps its own
 # argument parser, so there is one place that defines its options. Stage scripts call the same files.
 ANALYSES = {
+    "is-screen": ("is_screen.py", "Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing)"),
+    "is-db": ("is_db.py", "Record the version and checksums of your own insertion sequence FASTA (ISFinder or other)"),
+    "is-detection": ("is_detection.py", "Benchmark insertion sequence detection on simulated truth: build, holdout, run, score"),
+    "is-census": ("is_census.py", "Count insertion sequences on the reference plasmids of an annotated cohort"),
+    "curate-is-real": ("curate_is_real.py", "Pick real insertion sequences backed by a full-length match, terminal inverted repeats and a target site duplication, as a small truth set for detection"),
+    "import-integronfinder": ("import_integronfinder.py", "Turn IntegronFinder's integrons and gene cassettes into a truth_mobile_elements.tsv (a caller's predictions, not curated truth)"),
+    "import-conjscan": ("import_conjscan.py", "Turn MacSyFinder/CONJScan conjugation systems into ICE and IME rows of a truth_mobile_elements.tsv (module predictions, not curated truth)"),
+    "import-mefinder": ("import_mefinder.py", "Turn MobileElementFinder's composite and unit transposon calls into a truth_mobile_elements.tsv (a caller's predictions, not curated truth)"),
+    "mobile-context": ("mobile_context.py", "Describe the mobile element context of annotated reference plasmids: candidate composite transposons, genes beside each IS, replicon and MOB types, sharing with the chromosome"),
+    "is-retention": ("is_retention.py", "What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage"),
+    "repeat-aware": ("repeat_aware.py", "Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stages copies, fragmentation, arg, complexity)"),
+    "is-context": ("is_context.py", "Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing"),
+    "is-truth": ("is_truth.py", "The reference catalogue of insertion sequences and curated mobile elements, with confidence and resistance gene links"),
+    "mge-handcheck": ("mge_handcheck.py", "A fixed-seed sample of mobile element outcomes, judged again from the raw alignments (kept whole, broken, lost, unplaceable), with the agreement rate"),
+    "is-curate": ("is_curate.py", "Evidence for curating composite transposons on reference plasmids, and a check of a curated table"),
     "stratify-recovery": ("stratify_recovery.py", "Per-plasmid recovery by replicon, MOB, size band and AMR carriage"),
     "rank-sensitivity": ("rank_sensitivity.py", "How much the ranking depends on scoring choices"),
     "archive-run": ("archive_run.py", "Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild)"),
@@ -607,7 +662,7 @@ ANALYSES = {
     "validate-outputs": ("validate_outputs.py", "Check that a run's result tables hold only possible values (ranges, arithmetic identities, plausibility)"),
     "build-reference-docs": ("build_reference_docs.py", "Regenerate docs/SETTINGS.md and docs/COMPATIBILITY.md from the registries (--check tests that they are current)"),
     "simulate-stress": ("simulate_stress.py", "Build simulated isolates from one real complete reference with ONE biological condition changed (copy number, plasmid count, similarity, inserted repeats, chromosomal contamination); truth_source=simulated, never in the primary headline"),
-    "stress-thresholds": ("stress_thresholds.py", "Find, per tool and condition, the first value at which the endpoint falls below a share of the unchanged isolate (benchmark.stress_thresholds.tsv; simulated truth only, not real-world accuracy)"),
+    "stress-thresholds": ("stress_thresholds.py", "Find, per tool and condition, the first value (going toward the harder end: lower copy number or similarity) at which the tool's ranking metric falls below a share of the unchanged isolate (benchmark.stress_thresholds.tsv; simulated truth only, not real-world accuracy)"),
     "build-capabilities": ("build_capabilities.py", "Regenerate docs/CAPABILITIES.md, the table of what PlasBench measures, from config/capabilities.tsv (--check tests that it is current)"),
     "evidence-status": ("evidence_status.py", "Which conclusions a finished run supports, claim by claim, and what is missing for the others"),
     "safeguard-ablation": ("safeguard_ablation.py", "Whether each safeguard (failure accounting, reference filter, clustering, strict scoring) changes the ranking"),
@@ -910,6 +965,7 @@ def build_parser():
     cohort_parser.add_argument("--online", action="store_true", help="Verify NCBI assembly/SRA linkage and library metadata.")
     cohort_parser.add_argument("--email", help="Contact email sent to NCBI E-utilities.")
     cohort_parser.add_argument("--api-key", help="NCBI API key; defaults to NCBI_API_KEY when omitted.")
+    cohort_parser.add_argument("--workers", type=int, help="Parallel NCBI verifications with --online (default 1; 4 is safe with an API key).")
     cohort_parser.add_argument("--write-lock", type=Path, help="Write NCBI verification evidence as JSON; requires --online.")
     cohort_parser.add_argument("--verify-lock", type=Path, help="Require a verification lock that matches the cohort TSV.")
     cohort_parser.add_argument("--ledger", type=Path, help="cohorts/accepted_accessions.tsv (build-ledger); "
@@ -1107,6 +1163,14 @@ def build_parser():
     summary_parser.add_argument("-c", "--cohort", help="A shipped cohort, e.g. public-v4 (cohorts/NAME.tsv; its lock supplies collection date, country and host).")
     summary_parser.add_argument("-s", "--samples", type=Path, help="Any sample-sheet TSV.")
     summary_parser.add_argument("--json", action="store_true", help="Print the summary as JSON.")
+    coverage_parser = sub.add_parser("coverage", help="Which taxa the cohorts hold enough truth for: isolates, independent-truth isolates and independent studies per species, genus, family or phylum. Offline.")
+    coverage_parser.add_argument("--rank", default="genus", choices=["species", "genus", "family", "phylum"], help="Taxonomic rank to tabulate (default genus).")
+    coverage_parser.add_argument("--cohort", action="append", help="A shipped cohort; repeat for several (default public-v4).")
+    coverage_parser.add_argument("--samples", action="append", help="Any sample-sheet TSV; repeat for several.")
+    coverage_parser.add_argument("--lineage", help="A TSV (genus, family, phylum) that adds to config/taxon_lineage.tsv.")
+    coverage_parser.add_argument("--min-samples", type=int, help="Evidence gate (default RECOMMENDATION_MIN_SAMPLES = 5).")
+    coverage_parser.add_argument("--top", type=int, default=0, help="Show only the best-served N taxa (default all).")
+    coverage_parser.add_argument("--json", action="store_true", help="Print the table as JSON.")
     enrich_parser = sub.add_parser("enrich-sheet", help="Add collection date, release dates, country, host and source to a sample sheet from NCBI (online; never changes the input).")
     enrich_parser.add_argument("-s", "--samples", type=Path, required=True, help="The sample sheet to enrich (needs assembly_accession, sra_run or biosample columns).")
     enrich_parser.add_argument("--out", type=Path, help="Where to write the enriched sheet; default: NAME.enriched.tsv beside the input.")
@@ -1157,6 +1221,7 @@ def build_parser():
     import_parser.add_argument("--country", action="append", default=[])
     import_parser.add_argument("--region", action="append", default=[])
     import_parser.add_argument("--allow-short-read-first", action="store_true")
+    import_parser.add_argument("--all-members", action="store_true", help="Keep every passing isolate: no one-per-cluster rule and no per-species cap.")
     import_parser.add_argument("--max-clusters-per-species", type=int, default=0)
     import_parser.add_argument("--min-clusters", type=int, default=20)
     import_parser.add_argument("--seed", type=int, default=20260916)
@@ -1186,6 +1251,8 @@ def build_parser():
     resolve_parser.add_argument("--target-per-species", type=int, default=20)
     resolve_parser.add_argument("--min-recent", type=int, default=10)
     resolve_parser.add_argument("--cache", type=Path, help="JSON cache of earlier per-candidate results.")
+    resolve_parser.add_argument("--allow-shared-bioproject", action="store_true", help="Allow several selected isolates from one BioProject (the analysis then has to resample studies).")
+    resolve_parser.add_argument("--workers", type=int, help="Parallel NCBI lookups (default 4).")
     conda_parser = sub.add_parser(
         "install-conda",
         help="Check for conda/mamba/micromamba; offer to install Miniforge if none is found.",
@@ -1693,6 +1760,7 @@ def main(argv=None):
         mutating = args.command in ("run", "upgrade", "install-tools", "update-tools", "init-local", "reconstruct", "intake")
         if how not in ("the current folder", "given with --project-root") or (mutating and not getattr(args, "json", False)):
             print(f"[plasbench] Using the PlasBench folder {root} ({how})", file=sys.stderr)
+    anchor_user_paths(args, sys.argv[1:] if argv is None else argv, root)
     if args.command in cmd_parity_commands():
         from . import cmd_parity
         raise SystemExit(cmd_parity.dispatch(args, root))
@@ -1710,6 +1778,10 @@ def main(argv=None):
     if args.command == "cohort-summary":
         from . import sheet_filter
         raise SystemExit(sheet_filter.cohort_summary_command(args, root))
+    if args.command == "coverage":
+        roots.ensure_python_on_path()
+        import taxon_coverage
+        raise SystemExit(taxon_coverage.command(args))
     if args.command == "enrich-sheet":
         from . import enrich_sheet
         raise SystemExit(enrich_sheet.command(args, root))
@@ -1798,7 +1870,11 @@ def main(argv=None):
         from . import studies
         if args.exit_code or args.all:
             from . import cmd_hpc
-            raise SystemExit(cmd_hpc.status_command(args, root))
+            try:
+                raise SystemExit(cmd_hpc.status_command(args, root))
+            except ValueError as exc:
+                print(f"[plasbench] ERROR: {exc}", file=sys.stderr)
+                raise SystemExit(2)
         if args.results_dir:
             results_dir = Path(args.results_dir)
         elif args.study:
@@ -1806,6 +1882,8 @@ def main(argv=None):
                 results_dir = studies.study_path(root, args.study) / "results"
             except ValueError as exc:
                 parser.error(str(exc))
+            if not results_dir.parent.is_dir():
+                parser.error(f"there is no study named {args.study} (looked for {results_dir.parent})")
         else:
             listed = studies.list_studies(root)
             results_dir = (Path(listed[0]["path"]) / "results") if listed else (root / "results")
@@ -1893,6 +1971,8 @@ def main(argv=None):
             command.extend(["--verify-lock", str(args.verify_lock)])
         if args.ledger:
             command.extend(["--ledger", str(args.ledger)])
+        if args.workers:
+            command.extend(["--workers", str(args.workers)])
         code = run(command, root)
     elif args.command == "panels":
         command = [sys.executable, "python/benchmark_panels.py", args.panels_action]
@@ -2035,6 +2115,8 @@ def main(argv=None):
                 command.extend([flag, value])
         if args.allow_short_read_first:
             command.append("--allow-short-read-first")
+        if args.all_members:
+            command.append("--all-members")
         if args.arm:
             command.extend(["--arm", args.arm])
         code = run(command, root)
@@ -2065,6 +2147,10 @@ def main(argv=None):
             command.extend(["--candidates", str(path)])
         if args.cache:
             command.extend(["--cache", str(args.cache)])
+        if args.allow_shared_bioproject:
+            command.append("--allow-shared-bioproject")
+        if args.workers:
+            command.extend(["--workers", str(args.workers)])
         code = run(command, root)
     elif args.command == "install-conda":
         command = [bash_command(), "env/bootstrap_conda.sh"]
@@ -2189,7 +2275,14 @@ def main(argv=None):
             value = getattr(args, argument)
             if value:
                 env[variable] = value.resolve().as_posix()
-        code = run(command, root, env)
+        runtime = chosen_runtime(args, root)     # the tools run where `plasbench run` would run them (conda, or the container)
+        container = command_in_container(command, root) if runtime != "conda" else command
+        if container is None:
+            print(f"[plasbench] ERROR: with the {runtime} runtime, --recommendations and --recommendation-model files must be inside the PlasBench "
+                  f"folder ({root}). Copy the file there, or run with the conda runtime.", file=sys.stderr)
+            code = 2
+        else:
+            code = run_in_runtime(runtime, command, container, root, env, False, "plasbench reconstruct")
     elif args.command == "docs":
         print_docs(root, args.topic)
         code = 0
@@ -2268,6 +2361,10 @@ def main(argv=None):
                 parser.error(sheetcheck.refusal(args.samples, sheetcheck.cohort_sheets(root / "cohorts") if (root / "cohorts").is_dir() else []))
         if args.study and args.results_dir:
             parser.error("give --study or --results-dir, not both")
+        if args.write_script:
+            dropped = [flag for flag, given in (("--cleanup", getattr(args, "cleanup", None)), ("--submit-profile", getattr(args, "submit_profile", None))) if given]
+            if dropped:
+                parser.error(f"--write-script writes the stages only and would leave out {', '.join(dropped)}; run without --write-script")
         if getattr(args, "cleanup", None) and args.command != "run":
             parser.error("--cleanup frees disk space after a run: use it with `plasbench run`, or run `plasbench clean` on its own")
         if getattr(args, "keep_data_in_study", False) and args.data_dir:
@@ -2286,6 +2383,8 @@ def main(argv=None):
             from . import studies
             try:
                 study_name = args.study or studies.default_name(args.cohort, args.samples)
+                if args.command == "report" and not studies.study_path(root, study_name).is_dir():
+                    parser.error(f"there is no study named {study_name} (looked for {studies.study_path(root, study_name)}); `plasbench runs list` shows the known ones")
                 folder = studies.prepare(root, study_name, args.samples if args.command == "run" else None,
                                          args.cohort, argv or sys.argv[1:], location=getattr(args, "study_location", None))
                 if args.command == "run":
@@ -2363,6 +2462,8 @@ def main(argv=None):
             sys.path.insert(0, str(root / "python"))
             from benchmark_panels import read_tsv as read_panel_tsv, validate as validate_panel
             panel_path = Path(args.panel_manifest).resolve()
+            if not panel_path.is_file():
+                parser.error(f"--panel-manifest: there is no file at {panel_path}")
             panel_result = validate_panel(panel_path)
             if not panel_result["valid"]:
                 parser.error("--panel-manifest is not a valid locked public panel:\n  " + "\n  ".join(panel_result["errors"]))

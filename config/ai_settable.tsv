@@ -33,6 +33,9 @@ ANNOTATE_WITH_MOB_TYPER	flag	0|1	One switch per annotation caller (each default 
 ANNOTATE_WITH_ABRICATE	flag	0|1	AMR genes and replicons by BLAST (abricate)	low
 ANNOTATE_WITH_AMRFINDER	flag	0|1	AMR genes (AMRFinderPlus; needs its database)	low
 ANNOTATE_WITH_ISESCAN	flag	0|1	insertion sequences (ISEScan; the slowest caller)	low
+ANNOTATE_WITH_INTEGRONFINDER	flag	0|1	integrons and gene cassettes (IntegronFinder, a separate install)	low
+ANNOTATE_WITH_MEFINDER	flag	0|1	composite and unit transposons (MobileElementFinder, a separate install)	low
+ANNOTATE_WITH_CONJSCAN	flag	0|1	ICE and IME conjugation modules on the chromosome (MacSyFinder with CONJScan models, a separate install)	low
 ANNOTATE_WITH_BARRNAP	flag	0|1	rRNA genes (barrnap)	low
 RUN_DIMENSION_ANALYSES	flag	0|1	Further benchmark dimensions, computed per sample and tool in stage 5	low
 RUN_DIFFICULTY_FEATURES	flag	0|1	Truth-derived DIFFICULTY descriptors: how intrinsi	low
@@ -56,6 +59,7 @@ RUN_TRUTH_DEPTH_ANOMALIES	flag	0|1	run truth depth anomalies	low
 RUN_PLASBIN_FLOW	flag	0|1	PlasBin-flow	low
 RUN_STATS_VALIDATION	flag	0|1	1 runs the statistics simulation in stage 6 and shows it i	low
 RUN_RANK_SENSITIVITY	flag	0|1	1 (default) runs the ranking-robustness sweeps in stage 6; 0	low
+RUN_REPEAT_AWARE	flag	0|1	1 (default) writes the repeat-aware insertion sequence copy tables in stage 6 (only when IS calls exist); 0 skips them	low
 RUN_PUBLISHED_COMPARISON	flag	0|1	RUN_PUBLISHED_COMPARISON: auto (default) or off	low
 RUN_PLASMIDEC	flag	0|1	PlasmidEC	low
 RUN_PERFORMANCE_DRIVERS	flag	0|1	RUN_PERFORMANCE_DRIVERS: 1 (default) or 0	low

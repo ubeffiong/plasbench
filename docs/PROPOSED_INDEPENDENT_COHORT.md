@@ -34,7 +34,7 @@ Salmonella sits exactly at the 20-study minimum, so losing one study to a failed
 ## How to run it (commands only; each is long)
 
 ```
-plasbench check --samples cohorts/proposed-independent-v1.tsv --study independent-v1
+plasbench check
 plasbench run --samples cohorts/proposed-independent-v1.tsv --study independent-v1 --independent-truth-only --batch-size 20
 plasbench hpc script --samples cohorts/proposed-independent-v1.tsv --study independent-v1 --batch-size 20 --scheduler slurm --out run_independent_v1.sh
 plasbench batches consolidate --study independent-v1

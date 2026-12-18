@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-from plasbench_common import species_name  # noqa: E402
+from plasbench_common import species_name, tsv_reader  # noqa: E402
 from resampling import MIN_SPECIES_CLUSTERS  # noqa: E402
 
 
@@ -31,9 +31,7 @@ def species_of(organism):
     return species_name(organism)
 
 
-def read_sheet(path):
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"))
+read_sheet = tsv_reader()
 
 
 def independent(row):

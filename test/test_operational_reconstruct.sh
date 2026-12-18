@@ -133,8 +133,16 @@ echo "no --tool given follows the benchmark recommendation (mob_recon) -> PASS"
 mkdir -p "$TMP/results/benched_sample"
 printf '>already there\nACGT\n' > "$TMP/results/benched_sample/pred_mob_recon.plasmid.fasta"
 before="$(md5sum "$TMP/results/benched_sample/pred_mob_recon.plasmid.fasta")"
+# PB-004: the benchmark's status rows (a failed run among them) survive a one-isolate reconstruction.
+printf 'sample\ttool\tstatus\tprediction_fasta\treason\truntime_seconds\tpeak_rss_kb\nbenched_sample\tplaton\tfailed\t\tcrash\t1\t1\n' > "$TMP/results/tool_status.tsv"
+printf 'sample\tstatus\treason\nbenched_sample\tok\t\n' > "$TMP/results/download_status.tsv"
+printf 'sample\tstatus\tcontigs\treason\nbenched_sample\tcompleted\t\t\n' > "$TMP/results/assembly_status.tsv"
 reconstruct --sample opC --sra SRR3 --tool platon > "$TMP/stage.log" 2>&1
 after="$(md5sum "$TMP/results/benched_sample/pred_mob_recon.plasmid.fasta")"
+for table in tool_status download_status assembly_status; do
+    grep -q "^benched_sample" "$TMP/results/$table.tsv" || { echo "FAIL: $table.tsv lost the benchmark isolate's row" >&2; cat "$TMP/results/$table.tsv" >&2; exit 1; }
+    grep -q "^opC" "$TMP/results/$table.tsv" || { echo "FAIL: $table.tsv has no row for the new isolate" >&2; exit 1; }
+done
 [[ "$before" == "$after" ]] || { echo "FAIL: an unrelated benchmark sample's output was modified" >&2; exit 1; }
 echo "an existing benchmark sample's output is left untouched -> PASS"
 

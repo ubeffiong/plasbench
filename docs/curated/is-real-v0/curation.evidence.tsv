@@ -1,0 +1,126 @@
+sample	sequence_id	start	end	element	family	orientation	identity	coverage	ir_bp	tsd_bp	tsd	verdict	reason
+escherichia_coli_samn21037614	NZ_CP082356.1	41219	42919	ISEc20	IS110	-	99.5	1.000	13	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	6014	6834	IS26	IS6	-	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	10043	12480	ISEc78	IS66	-	99.1	1.000	0	8	AGTGCTTC	not_curated	no terminal inverted repeat of 10 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	19109	21563	IS30D	IS30	+	99.9	1.000	17	1	C	not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	19424	20645	IS30D	IS30	+	99.9	1.000	26	2	GC	not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	23256	25104	ISKpn21	ISNCY	+	100.0	0.811	0	0		not_curated	match to ISKpn21 covers 81% of it at 100.0% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	25299	26726	ISLad2	ISNCY	+	100.0	0.798	12	0		not_curated	match to ISLad2 covers 80% of it at 100.0% identity; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	32979	34978	ISKpn25	ISL3	-	95.5	0.219	10	3	ATC	not_curated	match to ISKpn25 covers 22% of it at 95.5% identity; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	77567	81906	ISLad6	IS110	-	99.9	1.000	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	77577	78942	ISLad6	IS110	-	99.9	1.000	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	87617	88944	IS5075	IS110	-	99.7	1.000	0	2	AA	not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	87621	89344	IS5075	IS110	-	99.7	0.997	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	88955	94753	ISStma11	ISL3	+	76.9	0.370	0	0		not_curated	match to ISStma11 covers 37% of it at 76.9% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	102962	104730	IS4321R	IS110	+	99.5	1.001	0	2	CT	not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	103382	104709	IS4321R	IS110	+	99.5	1.001	0	2	TT	not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	128500	130012	ISKpn21	ISNCY	+	69.0	0.447	12	3	CAT	not_curated	match to ISKpn21 covers 45% of it at 69.0% identity; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	140999	142056	IS903B	IS5	+	98.9	1.000	24	9	ATAAAAAAA	curated	
+escherichia_coli_samn39992786	NZ_CP147131.1	143042	143862	IS26	IS6	-	100.0	1.000	16	4	TCGG	curated	
+escherichia_coli_samn39992786	NZ_CP147131.1	156319	157139	IS26	IS6	-	99.9	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	159183	160003	IS26	IS6	+	99.9	1.000	16	1	G	not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	170937	175356	ISStma11	ISL3	-	76.9	0.370	0	0		not_curated	match to ISStma11 covers 37% of it at 76.9% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	175356	176176	IS26	IS6	+	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	177219	178039	IS26	IS6	-	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	177868	179426	ISKpn26	IS5	-	99.6	0.924	11	0		not_curated	match to ISKpn26 covers 92% of it at 99.6% identity; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	178039	179144	ISKpn26	IS5	-	99.6	0.924	0	1	C	not_curated	match to ISKpn26 covers 92% of it at 99.6% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	180735	182091	ISLad6	IS110	-	99.9	0.993	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	185471	186291	IS26	IS6	-	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	194326	195146	IS26	IS6	+	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	195146	195805	IS1R	IS1	-	97.0	0.858	0	1	C	not_curated	match to IS1R covers 86% of it at 97.0% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	197310	198078	IS1X2	IS1	+	97.9	1.000	0	8	TAATATCG	not_curated	no terminal inverted repeat of 10 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	202691	203511	IS26	IS6	+	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	203672	204899	ISSen4	IS3	-	99.3	1.005	12	1	G	not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147131.1	218506	219563	IS903B	IS5	+	98.9	1.000	24	9	CCCCGGCCC	curated	
+escherichia_coli_samn39992786	NZ_CP147132.1	1409	2605	ISKpn26	IS5	+	96.7	1.000	17	4	CTAA	curated	
+escherichia_coli_samn39992786	NZ_CP147132.1	4807	5575	IS1R	IS1	-	99.9	1.000	0	1	A	not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	6886	7665	IS26	IS6	+	93.3	1.000	21	0		not_curated	match to IS26 covers 100% of it at 93.3% identity; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	9701	10469	IS1R	IS1	-	96.9	1.000	0	2	CG	not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	16579	17399	IS26	IS6	+	100.0	1.000	16	1	C	not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	17073	19022	ISLad6	IS110	-	99.9	0.938	40	0		not_curated	match to ISLad6 covers 94% of it at 99.9% identity; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	17399	18679	ISLad6	IS110	-	99.9	0.938	0	0		not_curated	match to ISLad6 covers 94% of it at 99.9% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	18696	19516	IS26	IS6	-	100.0	1.000	16	1	G	not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	21193	22395	ISKpn26	IS5	+	99.5	1.000	19	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	23264	24084	IS26	IS6	-	99.9	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	25002	26198	ISKpn26	IS5	+	99.7	1.000	17	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	26581	29817						40	0		not_curated	no full-length match to the reference elements
+escherichia_coli_samn39992786	NZ_CP147132.1	32472	35708						40	1	T	not_curated	no full-length match to the reference elements
+escherichia_coli_samn39992786	NZ_CP147132.1	35558	37428	ISCfr4	IS30	+	96.6	0.638	0	0		not_curated	match to ISCfr4 covers 64% of it at 96.6% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	37219	38272	IS1X4	IS1	-	95.1	0.697	0	1	T	not_curated	match to IS1X4 covers 70% of it at 95.1% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	39627	41036	ISCfr26	IS110	-	99.7	0.930	12	1	G	not_curated	match to ISCfr26 covers 93% of it at 99.7% identity; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	40964	42159	IS5	IS5	+	98.6	1.000	17	1	A	not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	42332	43100	IS1R	IS1	+	100.0	1.000	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	45544	46746	ISKpn26	IS5	-	95.4	1.001	19	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	47236	48127	ISPa16	IS5	+	86.9	0.456	0	0		not_curated	match to ISPa16 covers 46% of it at 86.9% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	48066	48886	IS26	IS6	+	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	51691	52458	IS1R	IS1	+	99.7	1.000	0	9	AACTATTCC	not_curated	no terminal inverted repeat of 10 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	55176	56372	ISKpn26	IS5	-	96.8	1.001	17	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	76846	77624	ISAba26	IS256	-	100.0	0.426	11	0		not_curated	match to ISAba26 covers 43% of it at 100.0% identity; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	81004	81824	IS26	IS6	-	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	87075	88303	ISEc25	IS3	+	74.5	0.610	13	0		not_curated	match to ISEc25 covers 61% of it at 74.5% identity; no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147132.1	88973	90316	IS186B	IS4	-	99.9	1.001	28	7	CCCATAC	curated	
+escherichia_coli_samn39992786	NZ_CP147133.1	35312	36132	IS26	IS6	-	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+escherichia_coli_samn39992786	NZ_CP147133.1	41340	42160	IS26	IS6	+	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	4253	5073	IS26	IS6	+	100.0	1.000	16	8	ATGCGCCC	curated	
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	5220	6040	IS26	IS6	-	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	8144	9906	ISKpn27	IS481	-	100.0	1.000	18	1	T	not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	8407	9487	ISKpn27	IS481	-	100.0	1.000	0	6	CCTATA	not_curated	no terminal inverted repeat of 10 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	9966	10786	IS26	IS6	-	100.0	1.000	16	1	A	not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	11964	14977	IS903B	IS5	+	97.2	1.000	0	1	G	not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	12111	13168	IS903B	IS5	+	97.2	1.000	19	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	14810	15630	IS26	IS6	-	100.0	1.000	16	1	G	not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	15522	16722	IS1294	IS91	+	99.9	0.452	40	0		not_curated	match to IS1294 covers 45% of it at 99.9% identity; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	16614	17434	IS26	IS6	+	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	21241	22061	IS15DI	IS6	-	100.0	1.000	16	1	T	not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	76642	77462	IS26	IS6	-	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	78929	80125	ISKpn26	IS5	-	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	81378	82465	ISCfr3	ISNCY	-	100.0	0.880	0	0		not_curated	match to ISCfr3 covers 88% of it at 100.0% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	99172	99992	IS26	IS6	+	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	143897	144665	ISKpn14	IS1	+	100.0	1.000	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	143936	144969	ISKpn14	IS1	+	100.0	0.949	16	0		not_curated	match to ISKpn14 covers 95% of it at 100.0% identity; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	144978	146295	IS5075	IS110	-	99.6	0.992	13	2	CT	not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043358.1	149348	150168	IS26	IS6	-	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	4884	5941	IS903B	IS5	+	98.3	1.000	24	1	T	not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	13327	14095	IS1F	IS1	-	98.8	1.000	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	14193	15529	ISEcl1	IS3	-	98.4	1.000	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	16274	16571	ISKpn25	ISL3	+	99.3	0.036	0	1	C	not_curated	match to ISKpn25 covers 4% of it at 99.3% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	38273	40389	ISEc38	ISL3	-	72.8	1.007	18	1	T	not_curated	match to ISEc38 covers 101% of it at 72.8% identity; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	54533	56372	ISLad2	ISNCY	+	70.9	0.807	0	2	TT	not_curated	match to ISLad2 covers 81% of it at 70.9% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	56154	63054	ISKpn38	IS3	-	98.1	0.764	0	1	T	not_curated	match to ISKpn38 covers 76% of it at 98.1% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	64762	65475	ISSen9	IS1	+	95.7	0.928	0	0		not_curated	match to ISSen9 covers 93% of it at 95.7% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	65648	66848	ISKpn26	IS5	+	99.0	1.000	19	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	66861	67771	ISThi1	IS5	-	99.4	0.415	12	0		not_curated	match to ISThi1 covers 41% of it at 99.4% identity; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	72218	72908	ISThi1	IS5	+	99.7	0.267	0	0		not_curated	match to ISThi1 covers 27% of it at 99.7% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	73116	73936	IS26	IS6	-	99.9	1.000	16	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	75147	76464	IS5075	IS110	+	99.6	0.992	13	2	AG	not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	76488	77224	IS26	IS6	+	100.0	0.898	0	0		not_curated	match to IS26 covers 90% of it at 100.0% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	78264	79084	IS26	IS6	+	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	84051	85368	IS5075	IS110	-	99.6	0.992	13	2	CT	not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	87221	88103	IS6100	IS6	+	100.0	1.000	20	0		not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	91334	92154	IS26	IS6	-	99.9	1.000	16	2	CC	not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	100293	101061	ISKpn14	IS1	-	99.5	1.000	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	100300	104700	ISKpn14	IS1	-	99.5	0.991	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	104485	105860	ISEc52	IS3	-	97.8	0.254	0	1	A	not_curated	match to ISEc52 covers 25% of it at 97.8% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	115212	115980	IS1X2	IS1	-	93.1	1.000	0	0		not_curated	match to IS1X2 covers 100% of it at 93.1% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	160534	161977	ISKpn33	IS66	-	100.0	0.549	16	1	T	not_curated	match to ISKpn33 covers 55% of it at 100.0% identity; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	160590	163116	ISKpn33	IS66	-	100.0	1.000	12	8	GACTTCCA	curated	
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	161911	163696	ISKpn33	IS66	-	100.0	0.477	0	0		not_curated	match to ISKpn33 covers 48% of it at 100.0% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	183816	184873	IS903B	IS5	+	96.8	1.000	24	1	C	not_curated	no target site duplication of 4 bases
+klebsiella_pneumoniae_samn07609123	NZ_CP043359.1	200256	201455	IS609	IS200/IS605	-	76.4	0.686	0	0		not_curated	match to IS609 covers 69% of it at 76.4% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	16424	17244	IS26	IS6	+	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	18492	21895	ISVsa3	IS91	+	100.0	1.000	19	0		not_curated	no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	19522	20499	ISVsa3	IS91	+	100.0	1.000	0	2	CA	not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	25421	29342						0	0		not_curated	no full-length match to the reference elements
+salmonella_enterica_samn40557195	NZ_CP149469.1	29332	30152	IS26	IS6	+	100.0	1.000	16	1	T	not_curated	no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	34097	34917	IS26	IS6	-	100.0	1.000	16	0		not_curated	no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	35372	35564	ISAs17	IS3	-	80.7	0.140	0	0		not_curated	match to ISAs17 covers 14% of it at 80.7% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	37336	40187	ISKpn19	ISKra4	-	100.0	1.000	14	1	C	not_curated	no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	40203	42387						0	0		not_curated	no full-length match to the reference elements
+salmonella_enterica_samn40557195	NZ_CP149469.1	44925	45679						0	1	A	not_curated	no full-length match to the reference elements
+salmonella_enterica_samn40557195	NZ_CP149469.1	48668	49436	IS1R	IS1	+	97.9	1.000	0	2	CG	not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	65570	66337	IS1R	IS1	+	99.6	0.999	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	66372	67430	IS102	IS5	+	95.1	1.000	20	0		not_curated	no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	79774	80542	IS1A	IS1	+	99.7	1.000	0	0		not_curated	no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	82369	83745	ISEc52	IS3	+	100.0	0.734	0	3	GAT	not_curated	match to ISEc52 covers 73% of it at 100.0% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	84604	85346	IS1A	IS1	-	99.5	0.747	12	1	C	not_curated	match to IS1A covers 75% of it at 99.5% identity; no target site duplication of 4 bases
+salmonella_enterica_samn40557195	NZ_CP149469.1	84772	85413	IS1A	IS1	-	99.5	0.835	0	0		not_curated	match to IS1A covers 83% of it at 99.5% identity; no terminal inverted repeat of 10 bases; no target site duplication of 4 bases

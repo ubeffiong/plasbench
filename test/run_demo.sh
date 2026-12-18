@@ -196,7 +196,7 @@ python3 "$PY/composite_score.py" --scores "$SCORES" --accuracy "$DIM.accuracy.ts
     --out "$DIM.composite.tsv" --sensitivity-out "$DIM.composite_sensitivity.tsv"
 
 python3 "$PY/validate_recommendations.py" --scores "$SCORES" --samples "$SAMPLES" \
-    --out "$DEMO/benchmark.recommendation_validation.tsv" --min-train-samples 1
+    --out "$DEMO/benchmark.recommendation_validation.tsv" --min-train-samples 1 --tool-status "$STATUS"
 # Evaluation additions learned from PlasEval, plsMD and GAEMR, same scripts as stage 6 (each says "Not run" without its input).
 python3 "$PY/repeat_content.py" summary --data-dir "$DEMO" --out "$DEMO/benchmark.repeat_content.tsv"
 python3 "$PY/characterise_dataset.py" --data-dir "$DEMO" --sample-sheet "$SAMPLES" --out "$DEMO/benchmark.dataset_features.tsv"
@@ -209,6 +209,8 @@ python3 "$PY/bin_agreement.py" matrix --results-dir "$DEMO" --data-dir "$DEMO" -
 python3 "$PY/merge_tables.py" --results-dir "$DEMO" --suffix .multiplicity.tsv --out "$DEMO/benchmark.candidate_multiplicity.tsv"
 python3 "$PY/merge_tables.py" --results-dir "$DEMO" --suffix .multiplicity_candidates.tsv --out "$DEMO/benchmark.candidates.tsv"
 python3 "$PY/merge_tables.py" --results-dir "$DEMO" --suffix .multiplicity_intervals.tsv --out "$DEMO/benchmark.candidate_intervals.tsv"
+python3 "$PY/plasmid_diagnosis.py" --multiplicity "$DEMO/benchmark.candidate_multiplicity.tsv" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark" || true
+python3 "$PY/cost_accuracy.py" --scores "$SCORES" --leaderboard "$DEMO/benchmark.leaderboard.tsv" --tool-status "$STATUS" --sample-sheet "$SAMPLES" --threads 1 --out-prefix "$DEMO/benchmark" || true
 python3 "$PY/ranking_stability.py" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark" || true
 python3 "$PY/reference_evidence_audit.py" --results-dir "$DEMO" --out "$DEMO/benchmark.reference_evidence_audit.tsv" || true
 python3 "$PY/disk_usage_record.py" --stage demo --point end --results-dir "$DEMO" --data-dir "$DEMO" --tmp-dir "$DEMO" > /dev/null 2>&1 || true
@@ -243,6 +245,14 @@ python3 "$PY/select_operational_method.py" --scores "$SCORES" --sample-sheet "$S
     --recommendation-validation "$DEMO/benchmark.recommendation_validation.tsv" \
     --min-samples 1 --min-coverage 1
 
+# The demo runs no insertion sequence caller, so this writes nothing and the report has no section for it.
+python3 "$PY/is_content.py" --data-dir "$DEMO" --samples "$SAMPLES" --scores "$SCORES" --out-prefix "$DEMO/benchmark"
+python3 "$PY/is_truth.py" --data-dir "$DEMO" --samples "$SAMPLES" --scores "$SCORES" --out-prefix "$DEMO/benchmark"
+python3 "$PY/is_retention.py" --results-dir "$DEMO" --data-dir "$DEMO" --samples "$SAMPLES" --scores "$SCORES" --tool-status "$STATUS" \
+    --out-prefix "$DEMO/benchmark"
+python3 "$PY/is_context.py" --results-dir "$DEMO" --data-dir "$DEMO" --samples "$SAMPLES" --scores "$SCORES" --tool-status "$STATUS" \
+    --out-prefix "$DEMO/benchmark"
+
 python3 "$PY/build_html_report.py" \
     --project-root "$ROOT" \
     --scores "$SCORES" \
@@ -252,6 +262,7 @@ python3 "$PY/build_html_report.py" \
     --recommendations "$DEMO/benchmark.recommendations.tsv" \
     --recommendation-validation "$DEMO/benchmark.recommendation_validation.tsv" \
     --manifest "$DEMO/run_manifest.json" \
+    --log-dir "$DEMO/logs" \
     --recovery-by-replicon "$DEMO/benchmark.recovery_by_replicon.tsv" \
     --truth-label-audit "$DEMO/benchmark.truth_label_audit.tsv" \
     --truth-marker-overlap "$DEMO/benchmark.truth_marker_overlap.tsv" \
@@ -261,6 +272,9 @@ python3 "$PY/build_html_report.py" \
     --dimensions-prefix "$DEMO/benchmark" \
     --comparisons "$DEMO/benchmark.paired_comparisons.tsv" \
     --stratified "$DEMO/benchmark.stratified.tsv" \
+    --is-content "$DEMO/benchmark.is_content.tsv" \
+    --is-diversity "$DEMO/benchmark.is_diversity.tsv" \
+    --is-results-prefix "$DEMO/benchmark" \
     --rank-robustness "$DEMO/benchmark.rank_robustness.tsv" \
     --data-dir "$DEMO" \
     --label-schemes "$DEMO/benchmark.label_schemes.tsv" \

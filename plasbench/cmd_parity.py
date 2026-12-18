@@ -153,9 +153,11 @@ def _explain(args, root) -> int:
     from . import explain_core as ec
     words = list(args.code_or_text or [])
     query = args.search
-    if args.command == "troubleshoot" and not query:
+    # given something to explain (a log, text, a study), troubleshoot explains it rather than listing the table
+    listing = args.command == "troubleshoot" and not (args.log or args.text or args.study or args.last)
+    if listing and not query:
         query = " ".join(words) or None
-    if args.command == "troubleshoot" and not query:
+    if listing and not query:
         rows = ec.table(root)
         if args.json:
             print(json.dumps(rows, indent=2))

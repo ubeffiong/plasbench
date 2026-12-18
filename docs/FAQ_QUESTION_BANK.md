@@ -123,11 +123,15 @@ Repeats shared by plasmid and chromosome map with low MAPQ and are dropped by th
 filter. That makes them unscorable, never wrongly credited. The **recall ceiling**
 (`python/scorable_truth.py`) measures how much truth is lost this way;
 `ambiguously_mapped_pred_bp` reports predictions with both plasmid and chromosome
-placements. *Verified.*
+placements. *Verified.* Since 16 December 2026 the insertion sequences themselves are also
+annotated, described and (in `is-retention`, `is-context`) tracked per tool, as separate tracks that
+never enter `scores.tsv` or a rank; integrons come from IntegronFinder and composite and unit
+transposons from MobileElementFinder when you switch those callers on. See
+[INSERTION_SEQUENCES.md](INSERTION_SEQUENCES.md).
 
 **Q16. What alignment coverage threshold declares similarity?**
 The scoring filters are minimum alignment length 200 bp, identity 0.90, MAPQ 20 and
-per-record query coverage 0.20. Plasmid "recovery" means ≥ 90% coverage
+per-record query coverage 0.20 (all of a record's alignments to one reference sequence together). Plasmid "recovery" means ≥ 90% coverage
 (`PLASMID_RECOVERY_THRESHOLD`). CPRR additionally needs ≥ 95% coverage, ≥ 95% bin share and
 ≥ 99% identity where valid. All are pre-specified in `config/config.sh` and recorded in the
 run manifest (*Fixed here*). Their effect on rankings is sensitivity-tested by rank
@@ -410,7 +414,7 @@ Not addressed. Q8 and the report's limits section state this. *Not applicable.*
 
 **Q72. What is the actionable output for a public-health authority?**
 A method recommendation (which tool to use, coverage-gated and validated
-leave-one-study-out) and a selected reconstruction per isolate. Neither is an outbreak
+leave-one-study-out, with failed runs counted as zero) and a selected reconstruction per isolate. Neither is an outbreak
 alert. *Documented.*
 
 **Q73. What conclusions does PlasBench warn against?**

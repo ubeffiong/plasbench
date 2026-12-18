@@ -76,6 +76,11 @@ def main():
         assert {r["placement"] for r in one_bin.values()} == {"correct_plasmid"}, one_bin
         print("  PASS: a binner keeps the one-to-one rule (fragmented plasmid: one bin wrong; one bin: both right)")
 
+        (tmp / "bins_none.tsv").write_text("sequence_id\tbin_id\n")
+        none = run(tmp, "binning_reconstruction", bins=tmp / "bins_none.tsv", tag="bin0")
+        assert {r["attribution"] for r in none.values()} == {"one_to_one_bin"} and "correct_plasmid" not in {r["placement"] for r in none.values()}, none
+        print("  PASS: a binner that binned nothing is not scored as if each record were its own plasmid")
+
         rea = run(tmp, "sequence_reassembly", tag="rea")
         assert {r["placement"] for r in rea.values()} == {"correct_plasmid"} and {r["attribution"] for r in rea.values()} == {"best_plasmid_per_record"}
         print("  PASS: a reassembler's contigs are attributed per record")

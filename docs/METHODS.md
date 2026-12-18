@@ -263,9 +263,12 @@ both plasmid and chromosome. It is a mapping-ambiguity diagnostic and does not
 alter F1.
 
 Retained alignments must meet configured length, identity, MAPQ, and per-record
-query-coverage thresholds. Each threshold is applied to each alignment row, not to the
-query as a whole: a record that maps well but is split into several alignments each
-covering less than the query-coverage threshold (default 0.20) is dropped entirely. Which
+query-coverage thresholds. Length, identity and MAPQ apply to each alignment row. Query
+coverage (default 0.20) applies to a record and one reference sequence: the union of the
+query intervals of the rows that pass the other filters, divided by the record length
+(scoring version 3.0). A record split into several alignments on one molecule (a circular
+plasmid that starts elsewhere than its reference) is therefore kept whole. Pieces on
+different reference sequences are never added together. Which
 copy of a repeat minimap2 reports as primary is arbitrary at low MAPQ, so it is the MAPQ
 filter, not `--secondary=no`, that keeps repeat placements from deciding TP or FP. A
 chimeric record still contributes every one of its primary pieces, so a record that is half
@@ -547,8 +550,10 @@ true plasmid: length, covered bp, completeness, recovered at the configured thre
 It never changes `scores.tsv`. `python/stratify_recovery.py` joins it to the replicon
 (Inc/rep) and relaxase (MOB) labels in `data/<sample>/truth_features.tsv` written by
 `annotate_reference.py`. Stage 6 (`scripts/06_aggregate.sh`) runs it automatically and
-writes `benchmark.recovery_by_replicon.tsv`; a failure there only warns. It can also be
-run by hand:
+writes `benchmark.recovery_by_replicon.tsv`; a failure there only warns. Its fractions cover
+the runs that produced a prediction: a failed or skipped run contributes no plasmid (unlike the
+ranking, which scores a failure as zero), so read them with each tool's failure count. It can also
+be run by hand:
 
 ### The metric registry and the evaluation ladder
 
@@ -807,7 +812,35 @@ says how many hosts were seen, because runtimes from different machines are not 
 
 ## More strata for recovery (descriptive)
 
-`python/stratify_recovery.py` also stratifies each truth plasmid's recovery by: `insertion_sequences` (`none`, `1-4`, `5+` on the plasmid, only where an IS caller reported ok, so `none` was measured),
+`python/is_content.py` (stage 6, only when an IS caller ran) describes the reference plasmids themselves in `benchmark.is_content.tsv` and `benchmark.is_diversity.tsv`. Family names are ISEScan's; Shannon is -sum(p ln p) and Simpson 1 - sum(p^2) over copies by family, per plasmid only with at least 5 copies; a value that was not measured is blank. These are annotated loci, so they depend on the callers and their versions.
+
+**What tools keep** (`plasbench analysis is-retention`, `python/is_retention.py`, stage 6, `benchmark.mge_recovery.tsv` (one row per reference locus and tool, keyed by the `feature_id` of the catalogue), `benchmark.is_retention_*.tsv` and `benchmark.is_linkage.tsv`). Each IS copy of a reference plasmid is followed into each tool's predictions through the stage 5 alignments. Alignments of one record that lie within `join_gap_bp` on both sequences form a chain; a predicted base is credited once. Outcomes: **joined** (one chain covers at least `full_coverage` of the copy and `flank_bp` of sequence on both sides), **one side joined**, **unjoined**, **truncated**, **unplaceable** (a sequence matches but its location cannot be told apart) and **missed** (including every copy of a failed run, and every copy whose best alignment chain covers under `lost_below`, 5 %, of it). The thresholds are in `config/is_retention.tsv` and the joined share is also given at other flank lengths and coverages. Boundaries are the truth bases missing at each end, in the element's orientation, measured from the alignment. Placement says whether the record sat in the bin matched to the copy's plasmid, another plasmid's, an unmatched predicted plasmid or none. A resistance gene within 1 kb of an IS is **linked** only when one chain holds both in the truth's order and orientation; a shared bin is not linkage. Intervals resample whole studies, paired tests use the plasmids both tools were assessed on with Holm adjustment, and fewer than 5 plasmids is flagged underpowered.
+
+**Repeat-aware evaluation** (`plasbench analysis repeat-aware`, `python/repeat_aware.py`, report section `repeat-aware`; thresholds in `config/repeat_aware.tsv`, fixed before results). Reference IS copies are grouped by sequence similarity (identity at least 0.95, coverage at least 0.90), not by family label. A copy is *fully recovered* only when it sits on one record with unique flank on both sides; *potentially collapsed* only when the tool returned fewer regions than the reference has copies; otherwise a copy that fits several places is *ambiguous*, which is never counted as a tool failure. Windows of 1, 5 and 10 kb around each IS are compared with length-matched control windows. Resistance genes are followed by sequence; a gene and an element in one bin are *same bin, not linked*, and only one record holding both is physical linkage. Plasmids are stratified by reference IS burden (none, 1 to 4, 5 or more); intervals resample isolates; paired tests are permutation tests with Holm adjustment; logistic and linear fits use isolate-clustered errors and are exploratory below 10 isolates or 10 events. These are associations, not causes, and nothing here changes a primary score or rank.
+
+**Maps of the mobile elements** (`python/report_mge_maps.py`, report section `mge-maps`, input `benchmark.mge_map_blocks.tsv`). For the most insertion-sequence-rich reference plasmids (at most 24; the tables hold the rest), the reference is drawn as the top row and each tool as a row on the same coordinates: insertion sequences as arrows coloured by family, resistance genes within 1 kb of one in red, curated composite transposons bracketed, each tool's aligned records as blocks (the alignment chains of `is_retention.py`, so the join gap applies) and a frame round every copy in the colour of its outcome. A circular map shows the same and a click lists each tool's outcome for a copy. A structure view draws each curated composite transposon as left copy, cargo and right copy per tool; the cargo line is solid when one record of the tool covers all of it. A tool with no aligned record on a plasmid is labelled as such. The maps are drawn from the reference catalogue and the alignments, never from an annotation caller's view of the reconstruction, and they change no score or rank. Elements written by `import-mefinder`, `import-integronfinder` or `import-conjscan` carry the note "not curated" in `source`; the catalogue records them as `review_status = caller_prediction`, validation `automated` and moderate confidence at most, so a caller's output is never taken for curated truth.
+
+**Mobile element context** (`python/is_context.py`, `benchmark.mge_structural_preservation.tsv` and related). Composite and unit transposons, integrons, gene cassettes, ICEs and IMEs are reported only where curated in `data/<sample>/truth_mobile_elements.tsv` (`sequence_id`, `start`, `end`, `element_type`, `name`, `parent`): preserved in one record (so its order and orientation are the reference's), partially preserved, broken, missing or unplaceable, with cassette order for integrons. The nearest gene within 5 kb on each side of every IS copy is checked for staying with it. Replicons and mobility are listed beside each plasmid's IS families. Elements on both a plasmid and the chromosome are listed with copy numbers and a sequence similarity (matching bases by Python's `difflib`, not an aligner's identity); chromosomal copies are only found when the IS caller searched the chromosome (`ISESCAN_SCOPE=all`). Chromosomal elements are outside the plasmid benchmark. None of these tables changes a score or a rank. They are exploratory: reference annotation comes from callers that can be wrong or incomplete.
+
+**Reference catalogue** (`python/is_truth.py`, stage 6, `benchmark.truth_mge_features.tsv`, `arg_mge_links`, `mge_context`, `mge_provenance`). Built from the reference annotation alone, so it can be checked before any tool is judged. Each IS locus or curated element on a plasmid has a `feature_id` (a hash of isolate, sequence, type, name and coordinates, the same in every run) and a confidence: **high** (curated, or both IS callers), **moderate** (one caller), **uncertain** (the caller marked it partial, or it touches the end of a sequence that is not circular). One element reported in two pieces at both ends of a circular plasmid is one copy, written with a negative `start` and completeness `split_at_origin`. Strand and completeness come from ISEScan (`strand`, `type`) and from the BLAST hit for ISFinder (complete at 99 % of the element or more); annotations made before these columns existed leave them blank. Distances to resistance genes cross the origin of a circular plasmid. Diversity is given only for a plasmid with at least 5 IS copies.
+
+**Confidence, boundaries and reproducibility.** A copy whose reference call is uncertain is assessed but counted only in the `uncertain_annotation` rows: it is in no headline rate, family, stratum or boundary figure. The recovery rates of `is_retention_summary` are pooled over assessed copies: recovered (any outcome with sequence at the locus), full length (joined, one side joined or unjoined), truncated, unplaceable and missed; `joined_fraction` stays the per-plasmid mean with its interval. `benchmark.mge_boundaries.tsv` summarises the reference bases missing at each end. `benchmark.arg_mge_pairs.tsv` is the paired, Holm-adjusted test of the linked share between tools. `benchmark.mge_run.tsv` records the PlasBench version and commit, resolver and evaluation settings, alignment filters and input checksums; `mge_provenance` records caller and database versions, with the SHA-256 of a user's ISFinder FASTA. An element split at the origin of a circular plasmid is one copy everywhere.
+
+**Curated elements.** Composite transposons are never inferred. `python/is_curate.py` lists candidate pairs with their evidence and checks a curated table; the written criteria, the 16 December 2026 curation of the census genomes (14 accepted, 64 rejected, 14 unresolved) and its limits are in docs/MOBILE_ELEMENT_CURATION.md. A person's review is applied with `is_curate.py apply-review` (`accept` = `reviewed`; `change` = element type `resistance_island`, `reviewed_changed`, moderate; `ambiguous` = `reviewed_ambiguous`, uncertain and kept out of headline figures); a resistance island is scored for structure like a transposon but is not counted as a composite transposon (the 17 December 2026 review of the 14 curated structures is in docs/MOBILE_ELEMENT_REVIEW_2026-12-17.md). Curated rows carry `review_status`: until a person sets `reviewed`, the catalogue gives the element moderate confidence.
+
+**Linkage, placement and strata** (`is_retention.py`). `benchmark.arg_mge_preservation.tsv` is, per tool and family, the share of resistance gene and IS pairs within 1 kb that one record still holds, averaged per plasmid with a study-resampled interval; unplaceable pairs are left out of the share and counted beside it. `benchmark.mge_placement.tsv` counts copies in the own, another or an unmatched plasmid bin, in no bin, or in several bins, and chromosomal copies reported as plasmid. `benchmark.mge_stratification.tsv` splits the joined share by reference plasmid descriptors fixed before any result: copies (1-4, 5+), density (below 1, 1-2, 2 or more per 10 kb), families (1, 2+), a repeated element, a resistance gene within 1 kb, and a curated composite transposon (`not_curated` where nothing was curated). The strata overlap, no test is run on them, and they are exploratory. A composite or unit transposon with two or more IS copies is **partially preserved** when one record holds everything between the outer two together with one of them.
+
+**Screening (no truth).** `plasbench analysis is-screen` annotates any set of plasmid FASTA files and reports loci, families, diversity, resistance genes within 1 kb and elements shared between sequences. A file with several records, and an IS within 50 bp of a sequence end, are flagged: they may be a fragmented assembly. `plasbench analysis is-db` records the version and checksums of your own element FASTA; no sequence ships with PlasBench.
+
+**Detection benchmark (a separate track).** `plasbench analysis is-detection` inserts known elements into backbones no caller found an IS on (full, 1, 5 and 10 % diverged, partial, nested, tandem and cut at a contig end), keeps some backbones empty, and scores the callers by locus: precision, recall and F1 at reciprocal overlap 0.5 and 0.8, family and element assignment, boundary error, copy-number error and calls on empty backbones. It never mixes with reconstruction results. Simulated insertions are easier than nature, so these figures are an upper bound. A held-out family tests ISFinder BLAST only: ISEScan's profile models cannot be reduced. `assemble` simulates paired reads per sequence (InSilicoSeq, 60x), assembles them (SPAdes `--isolate`), aligns the contigs to the source sequence (minimap2 `-c -x asm5`) and moves each truth copy onto the contig it falls on; copies the assembly lost are counted and reported, copies that collapsed into one are merged, and a copy cut by a contig end is marked incomplete. `lift` does the same for an assembly you made yourself. `run-mefinder` runs MobileElementFinder (GPL-3, installed by the user) and keeps only its insertion sequence calls; it names elements but gives no ISEScan family, so its family accuracy is blank, not zero. A caller that finished and found nothing scores recall 0; a caller that did not finish is not scored. A hand-curated real set is a folder with `sequences.fna` and `truth.tsv` (columns `sequence_id,start,end,element,family,orientation,variant,divergence,complete`) made by an expert.
+
+**Real-sequence check of detection.** `plasbench analysis curate-is-real` keeps, from annotated real plasmids, the loci that have all three of: a full-length BLAST match to one reference element (at least 95% of it, at least 95% identity), terminal inverted repeats (at least 10 bases, one mismatch in eight allowed) and a target site duplication of at least 4 bases. It writes the folder `is-detection score` reads and the evidence of every locus examined. Its limits are written into the output: candidates come from the callers, so an element neither found is absent and recall on the set is a ceiling on sensitivity; the evidence is computed, not read by a person; and many real elements (IS110, IS200/IS605 and IS91 families, and IS26 in clusters) make no detectable duplication, so the set is small and conservative. `holdout-isescan` removes a family's profile HMMs and single-member clusters from a copy of ISEScan's model folder; `run --isescan-models` then searches without them. `import-mefinder` turns MobileElementFinder's composite and unit transposon calls into the `truth_mobile_elements.tsv` that `is-context` reads; they are a caller's predictions and are labelled so. Integrons, gene cassettes and ICEs have no caller wired in.
+
+**Mobile element callers (stage 2, opt-in).** `ANNOTATE_WITH_INTEGRONFINDER`, `ANNOTATE_WITH_MEFINDER` and `ANNOTATE_WITH_CONJSCAN` run IntegronFinder, MobileElementFinder and MacSyFinder with the CONJScan models on each reference and write one `truth_mobile_elements.tsv` per sample. Integrons are complete integrons; gene cassettes are the non-integrase proteins inside them, linked to their integron. Composite and unit transposons are the MobileElementFinder predictions. An ICE is a type IV secretion system with a relaxase (MOB) within 30 kb on the same replicon, an IME a relaxase with no secretion system in that distance; lone secretion systems and degenerate conjugation systems are counted and left out. The CONJScan chromosome models run on chromosome sequences only, and the span is the conjugation module, extended to an attL/attR direct repeat (18 to 100 bp, each within 20 kb of the module) when one is found; that is marked an att-site candidate, not confirmed, and the span stays the module when no repeat is found. All rows are marked as a caller's prediction, not curated; a table that holds any curated row is never overwritten (the predictions go to `truth_mobile_elements.predicted.tsv`).
+
+**Mobile element context.** `plasbench analysis mobile-context --data DIR --out-prefix P` describes annotated reference plasmids and scores no tool. It lists candidate composite transposons (two loci of the same ISFinder element name, or of the same ISEScan family when ISFinder did not run, at most 20 kb apart and at least 200 bp apart (closer calls are one element split in two; the generic ISEScan labels `new` and `ISNCY` never pair), with the resistance genes between them), each resistance gene within 1 kb of an IS with the nearest IS on each side, IS copies beside replicon and MOB types, and elements present on a plasmid and on the chromosome. Candidates are not confirmed: the feature table has no orientation, so direct and inverted repeats are not told apart. A caller that did not run gives blanks, never zeros; sharing with the chromosome needs ISEScan scope `all` or ISFinder. Whether tools keep, break or lose these elements is phase 3 and is not measured. Unit transposons, integrons, gene cassettes and ICEs need a named database or caller per type and are not covered.
+
+`python/stratify_recovery.py` also stratifies each truth plasmid's recovery by: `insertion_sequences` (`none`, `1-4`, `5+` on the plasmid, only where an IS caller reported ok, so `none` was measured; counted per locus, so an element found by both IS callers counts once: `python/is_loci.py`),
 `arg_context` (a plasmid with a resistance gene: `arg_near_is` when the gene lies within 1 kb of an insertion sequence, else `arg_not_near_is`), `chromosome_shared` (`<1%`, `1-10%`, `>=10%` of its
 k-mers also on a chromosome; a blank was not measured) and `assembly_n50` (`<20kb`, `20-100kb`, `>=100kb`: the contiguity of the isolate's own short-read assembly, applied to each of its plasmids).
 A stratum is given only where what it needs was measured; groups under `--min-plasmids` are flagged `underpowered`. Many strata are examined (the run prints how many), so no single stratum is a
@@ -935,7 +968,10 @@ Per feature kind: *full length* (at least 95% covered), *truncated* (covered, le
 feature pairs in the reference that are adjacent in the reconstruction, on the same record and orientation, in the order that
 orientation implies, with no other projected feature between them (the last-first pair too for circular truth). A feature
 covered less than 50% breaks its pairs. With a gene table the value is gene-order conservation; with landmark features only it is
-landmark-order conservation, and `ngoc_features` says how many features it rests on.
+landmark-order conservation, and `ngoc_features` says how many features it rests on. When the gene table is used, insertion
+sequences are still read from the landmark table as their own kind, outside the `all` row and NGOC. Each feature is judged on its
+own: a feature covered by pieces of several predicted records still counts as full length, and two features recovered on
+different records of the same bin are not checked for staying together.
 
 **Bin quality** (`python/bin_quality.py`, `benchmark.bin_quality.tsv`). Each bin is matched to the truth plasmid it overlaps
 most; completeness is that plasmid's covered fraction and contamination is one minus the bin's aligned bases on it over all its
@@ -1004,7 +1040,9 @@ environments.
 
 Stage 6 writes `benchmark.recommendation_validation.tsv`, a leave-one-study-out
 check that selects a simple training-only method ranking and evaluates it on
-each held-out `source_study`. It withholds an assessment when cohort diversity
+each held-out `source_study`. Each task (column `task`) is validated on its own
+tools, and only the recommended task's rows gate the recommendation. A failed run
+counts as F1 0, as on the leaderboard. It withholds an assessment when cohort diversity
 or training sample size is inadequate. It is descriptive release evidence, not
 external clinical validation. Track-specific leaderboard files are emitted as
 `benchmark.short_read.leaderboard.tsv`, `benchmark.long_read.leaderboard.tsv`,
@@ -1129,7 +1167,7 @@ are aligned to the truth reference (`minimap2 -c --secondary=yes -N 5`). A conti
 `CONTIG_MIN_LENGTH` (1 kb) is SHORT. A contig is PLASMID or CHROMOSOME when at least
 `CONTIG_MIN_COVERAGE` (0.80) of it aligns at `CONTIG_MIN_IDENTITY` (0.95) or better to that kind of
 truth. A contig that aligns that well to both is AMBIGUOUS, and one that aligns to neither is
-UNPLACED. SHORT, AMBIGUOUS and UNPLACED contigs are excluded from contig-level scoring (not
+UNPLACED. SHORT, AMBIGUOUS, CHIMERIC (defined below) and UNPLACED contigs are excluded from contig-level scoring (not
 multi-assigned) and counted. Truth is the file of the scored labelling scheme (`truth.tsv` under the
 primary NCBI scheme; under the evidence scheme, evidence-AMBIGUOUS replicons do not label contigs).
 
@@ -1223,7 +1261,7 @@ approximation with tie-corrected variance and a 0.5 continuity correction), Holm
 `equivalent = yes` when the mean difference and its interval lie inside ±`SMALLEST_DIFFERENCE`.
 
 **Recommender evaluation** (`evaluate_recommender.py`, `evaluate_warnings.py`, `leave_taxon_out.py`).
-Leave-one-study-out. Recommender = best training tool in the held-out isolate's organism (fallback:
+Leave-one-study-out, on the tools of one task (`--task`, default binning reconstruction). Recommender = best training tool in the held-out isolate's organism (fallback:
 single best training tool). Per held-out isolate: regret = best F1 − recommended F1; near-optimal when
 regret ≤ `NEAR_OPTIMAL_MARGIN`; top-1; single-best regret; gap closed = 1 − recommender regret /
 single-best regret; Kendall's tau between training and held-out rankings; F2 and F0.5 profiles. Oracle gap
@@ -1235,6 +1273,11 @@ of `organism`) or phylum; `split=holdout` isolates are evaluated once only, with
 
 **Recommendation floor (D11).** When the best eligible tool's expected F1 in a scope is below
 `RECOMMENDATION_MIN_EXPECTED_SCORE` (0.40), no tool is recommended and the reason says so.
+
+**Failed runs in a recommendation.** On a plasmid-bearing isolate a failed run counts as a run that
+predicted nothing: F1, recall and plasmid recall 0 (bin F1 and AMR-gene recall 0 where the isolate has
+them), precision blank. `n_scored`, `coverage` and eligibility still count scored runs only, and the
+decision score keeps its separate `failure_rate` term. Infrastructure failures are never counted.
 
 **Operational refusal states.** The nearest-reference screen adds `insufficient_sequence` (record
 shorter than 1 kb: not compared) and `ambiguous_between_references` (a reference in another cluster
@@ -1265,7 +1308,9 @@ harmonic mean. The match is per bin and not one-to-one. A defined recall with no
 cells P and T are the intermediate bins; a predicted bin cut into k cells costs the sum of the cell costs minus the largest (split), and a
 truth bin built from k cells costs the same way (join), a cell costing L(cell)^alpha over its summed length. The sum is divided by the
 sum over both bin sets of the contig costs, giving a value in [0, 1] (0 identical, 1 disjoint; both sets empty is 0, one empty is 1).
-Repeated contigs are excluded rather than paired.
+A contig that sits in several bins, on either side, is a repeat: by default
+(`DISSIMILARITY_REPEATS=aware`) its copies are paired so that the dissimilarity is lowest, as PlasEval does (a capped search says so);
+with `drop` only the first copy is scored.
 
 **CHIMERIC.** A contig whose plasmid-aligned and chromosome-aligned segments are each at least `--chimeric-min-segment` (0.20) of it, and
 jointly at least `--min-coverage` (0.80), while neither alone reaches 0.80.
@@ -1355,6 +1400,11 @@ A report section that reads four tables the run already wrote, side by side, so 
 `benchmark.recovery_by_replicon.tsv` (completeness by plasmid size, replicon, insertion sequences, resistance genes, sequence shared with the chromosome, contiguity of the isolate's own assembly),
 `benchmark.plasmid_diagnosis.tsv` (whole, fragmented, duplicated, chimeric, missed), `benchmark.cost_accuracy.tsv` (endpoint per thread-hour with an interval) and, when a stress
 simulation was run, `benchmark.stress_thresholds.tsv`.
+
+The cost table follows the ranking: results the ranking leaves out for possible database overlap are left out, tools are compared only on the isolates every one of them was measured on,
+and results reused from an earlier run (which have no runtime) are counted, not dropped. A diagnosis row under 5 plasmids is shown as underpowered. The stress thresholds read each tool on
+the metric the run's leaderboard ranks it by and score a failed run 0; for `copy_number` and `similarity` a LOWER value is the harder one. Every replicon of a stress isolate is simulated at
+the same depth unless the knob is `copy_number`, so tools that separate plasmids from the chromosome by coverage are at a disadvantage in the other conditions.
 
 Nothing is computed that those tables do not already say, and nothing is added up: there is no composite score, no "best tool" and no recommendation, and no ranking, comparison or
 recommender reads the section. Each cell carries an evidence word and a shape: **measured** (enough plasmids or genomes to read), **underpowered** (the stratum's own flag, shown and not

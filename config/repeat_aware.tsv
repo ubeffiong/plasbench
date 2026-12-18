@@ -1,0 +1,12 @@
+key	value	meaning
+window_bp_1	1000	First reference window beside an IS copy (flank on each side), for fragmentation
+window_bp_2	5000	Second window
+window_bp_3	10000	Third window
+group_identity	0.95	Pairwise identity at or above which two IS copies of one genome form one copy group (repeat group); family labels are not used
+group_coverage	0.90	Share of the shorter copy the pairwise alignment must cover for the copies to be grouped
+stratum_low_max	4	Largest IS copy count of the low-burden stratum (0 is "no IS", above this is "high")
+arg_tier_bp_1	1000	First ARG to IS proximity tier
+arg_tier_bp_2	5000	Second tier
+arg_tier_bp_3	10000	Third tier
+min_plasmids	5	Fewer plasmids than this and a comparison is labelled exploratory
+bootstrap_resamples	2000	Isolate-clustered bootstrap resamples for confidence intervals

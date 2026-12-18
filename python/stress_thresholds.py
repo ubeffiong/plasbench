@@ -3,7 +3,7 @@
 stress_thresholds.py -- at what condition does a tool stop working? (from a stress run made with simulate_stress.py)
 
 Reads the stress run's scores.tsv and stress_manifest.tsv. For every analysis track, tool and knob it gives the mean of the tool's ranking endpoint at each tested value (a
-failed run scores 0 when --tool-status is given), with a 95% percentile interval that resamples whole REFERENCE GENOMES (the replicates of one genome are not independent;
+failed run scores 0, read from tool_status.tsv beside --scores), with a 95% percentile interval that resamples whole REFERENCE GENOMES (the replicates of one genome are not independent;
 at least 5 genomes, else blank), and the value relative to the baseline condition. The THRESHOLD of a (tool, knob) is the first tested value, going from the baseline toward
 the harder end, whose mean falls below --level of the baseline (default 0.8); `not_reached` when no tested value does, `no_baseline` when the baseline was not scored, `baseline_zero` when it scored exactly 0 (no fraction of it can be taken).
 
@@ -40,6 +40,8 @@ def isolate_values(scores, leaderboard, tool_status, metric):
         used[(track, tool)] = name
     for r in tool_status:
         if r.get("status") == "failed":
+            if r.get("tool") and not any(tool == r["tool"] for _track, tool in out):
+                out[("short_read", r["tool"])]      # failed on every stress isolate: it must still appear, at zero
             for (track, tool), by_sample in list(out.items()):
                 if tool == r.get("tool"):
                     by_sample.setdefault(r.get("sample"), 0.0)
@@ -90,12 +92,12 @@ def build(scores_by, manifest, level=0.8, metrics=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--scores", required=True)
-    parser.add_argument("--manifest", required=True)
-    parser.add_argument("--out-prefix", required=True)
-    parser.add_argument("--leaderboard", default="")
-    parser.add_argument("--tool-status", default="")
-    parser.add_argument("--metric", default="f1")
+    parser.add_argument("--scores", required=True, help="scores.tsv of the stress run")
+    parser.add_argument("--manifest", required=True, help="stress_manifest.tsv written by simulate-stress (what was asked and what was measured)")
+    parser.add_argument("--out-prefix", required=True, help="prefix of the output, e.g. results/benchmark -> results/benchmark.stress_thresholds.tsv")
+    parser.add_argument("--leaderboard", default="", help="the run's leaderboard, to read each tool on the metric it is ranked by (default <out-prefix>.leaderboard.tsv when it exists)")
+    parser.add_argument("--tool-status", default="", help="tool_status.tsv, so a failed run scores 0 (default: the one beside --scores when it exists)")
+    parser.add_argument("--metric", default="f1", help="scores.tsv column used for a tool the leaderboard does not list (default f1)")
     parser.add_argument("--level", type=float, default=0.8, help="a value counts as failing when the mean endpoint is below this share of the baseline's")
     args = parser.parse_args(argv)
     leaderboard = args.leaderboard or args.out_prefix + ".leaderboard.tsv"

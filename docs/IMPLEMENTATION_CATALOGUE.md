@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 328 analysis modules, 23 registered tools and baselines (20 real tools), 274 registered
-outputs, 57 run switches, 639 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 348 analysis modules, 23 registered tools and baselines (20 real tools), 317 registered
+outputs, 58 run switches, 686 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-328 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+348 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -394,6 +394,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `compute_assembly_stats.py` | Compute per-sample reference-assembly stats for cohort QC anomaly flagging. |
 | `compute_difficulty_features.py` | Compute per-isolate DIFFICULTY features from the truth reference (and, |
 | `curate_cohort.py` | Turn candidate assembly/SRA pairs into a strict, reviewable PlasBench cohort. |
+| `curate_is_real.py` | A small set of real insertion sequences checked by evidence the callers do not use (docs/INSERTION_SEQUENCE_PLAN.md, phase 4). |
 | `detect_dimers.py` | find truth plasmids that are tandem multimers of themselves (dimers, trimers and higher, up to 6 copies) and, |
 | `discover_design_cohort.py` | find NCBI isolates that satisfy the headline |
 | `discover_ncbi_cohort.py` | Discover strict candidate pairs from NCBI for one or more organism names. |
@@ -590,6 +591,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `report_learnings.py` | HTML sections for the evaluation additions learned from PlasEval, plsMD and GAEMR. |
 | `report_maps.py` | CGView / Proksee-style circular plasmid maps for the PlasBench report. |
 | `report_merge.py` | fold related analyses into one container section with tabs, deleting nothing. |
+| `report_mge_maps.py` | Maps of the mobile elements of each reference plasmid and what each tool kept (report section `mge-maps`). |
 | `report_names.py` | reader-facing tool names, applied when the report is built. |
 | `report_post.py` | the post-processing steps that reshape the finished report page, in one fixed order. |
 | `report_prune.py` | a section or tab that holds only a "Not run" notice is not shown; what was not run is listed once, in Run metadata. |
@@ -598,6 +600,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `report_reads_only.py` | HTML section for isolates without a reference (reads-only): what can be said about them, and what cannot. |
 | `report_recommend_evidence.py` | the evidence panel under the operational recommendation (plan D5). |
 | `report_regenerated.py` | the Run metadata item that says which files of a results folder were rebuilt after the run. |
+| `report_repeat_aware.py` | Report section `repeat-aware`: repeat complexity and reconstruction (panels A to E), drawn only from the tables repeat_aware.py wrote. |
 | `report_reviewers.py` | Three dashboards for the report: short-read QC, assembly selection and reconstruction multiplicity. |
 | `report_scorecard.py` | a weighted benchmark SCORECARD shown beside the existing composite. |
 | `report_scoring_spec.py` | HTML report sections for the scoring specification and |
@@ -658,8 +661,21 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `gfa_nodes_to_fasta.py` | Write the segments of an assembly graph (GFA) as a FASTA, named by segment. |
 | `hidden_reference_validation.py` | does any reference-free evidence track accuracy? (the gate before it may sit beside a tool) |
 | `hpc_env.py` | What this job or login session may actually use: CPUs, memory, scratch space, scheduler, file systems. |
+| `import_conjscan.py` | MacSyFinder + CONJScan conjugation systems as ICE and IME rows of `truth_mobile_elements.tsv` (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
+| `import_integronfinder.py` | IntegronFinder's integrons and gene cassettes as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
+| `import_mefinder.py` | MobileElementFinder's transposon calls as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `install_diagnosis.py` | Say WHY a package install failed when the cause is a read-only environment, in the style of assembler_diagnosis.py. |
 | `intake.py` | Bring your own isolates: get the sheet right, point at your folders, check that PlasBench can see and use what you have. |
+| `is_census.py` | Census of insertion sequences (IS) on the reference plasmids of a cohort (docs/INSERTION_SEQUENCE_PLAN.md, phase 1). |
+| `is_content.py` | What insertion sequences (IS) the truth plasmids of a run carry (docs/INSERTION_SEQUENCE_PLAN.md, phase 2). Descriptive only. |
+| `is_context.py` | Mobile element context on the reference plasmids, and what each tool keeps of it (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
+| `is_curate.py` | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
+| `is_db.py` | Record a user-downloaded insertion sequence FASTA (ISFinder and/or your own), so a result can name what it was searched with. |
+| `is_detection.py` | Benchmark insertion sequence (IS) DETECTION against simulated truth (docs/INSERTION_SEQUENCE_PLAN.md, phase 4). |
+| `is_loci.py` | One record per insertion sequence locus, whichever callers reported it. |
+| `is_retention.py` | What each tool keeps of the insertion sequences (IS) on the reference plasmids (docs/INSERTION_SEQUENCE_PLAN.md, phase 3). |
+| `is_screen.py` | Screen any set of plasmid FASTA files for insertion sequences (IS) (docs/INSERTION_SEQUENCE_PLAN.md, phase 6). |
+| `is_truth.py` | The reference truth catalogue of mobile elements on the reference plasmids (docs/INSERTION_SEQUENCE_PLAN.md, section 9). |
 | `isolate_accounting.py` | did every isolate of the sample sheet get through the run? |
 | `keep_awake.py` | Ask the operating system not to put the computer to sleep while a PlasBench run is active, and let go when the run ends or dies. |
 | `keep_report_inputs.py` | keep the small per-sample inputs the report needs inside the results folder. |
@@ -684,6 +700,8 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `meta_workflow.py` | Sheet handling for the metagenomic workflow (scripts/meta/meta_run.sh); the shell script runs the tools, this keeps the sheet logic testable. |
 | `metric_audit.py` | Validate and summarize the independent review status of binning metrics. |
 | `metric_cards.py` | Metric cards of the audited binning metrics (config/metric_cards.tsv), checked against the audit registry and written to docs/METRIC_CARDS.md. |
+| `mge_handcheck.py` | A reproducible sample of mobile element outcomes, re-judged from the raw alignments, to see whether the scoring does what it says. |
+| `mobile_context.py` | Mobile element context of annotated reference plasmids (docs/INSERTION_SEQUENCE_PLAN.md, phase 5, the parts that need no tool results). |
 | `multiqc_note.py` | The one plain-language note on MultiQC versus PlasBench's own QC panel, shared by every place that shows it. |
 | `ncbi_client.py` | one retry/pacing helper for every NCBI (E-utilities, Datasets) and ENA-portal client in PlasBench. |
 | `net_bench.py` | plasbench net-bench: how fast does ENA deliver to THIS computer with 1, 4, 8 and 16 connections, and what should ENA_MAX_CONNECTIONS be? |
@@ -712,6 +730,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `relabel_cohort_provenance.py` | Recompute a cohort sheet's truth_assembly_strategy and truth_polish_reads from the sheet's own assembly_method and assembly_sequencing_technology columns. |
 | `release_gate.py` | May a release be published? Each release-supported tool (decision release_supported_tools) needs: |
 | `release_rehearsal.py` | A repeatable, offline rehearsal of the external benchmark program, written as a record: pass, fail or not covered, never assumed. |
+| `repeat_aware.py` | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | `repeat_resolution.py` | score the predicted sequence that the primary alignment filters leave out. |
 | `reproduce_teixeira_reconstruction.py` | run PlasBench's contig-clustering code on a published benchmark's own predictions. |
 | `require_pinned_real_tool_inputs.py` | Fail a release real-tool check when a required database lacks a SHA-256 pin. |
@@ -744,6 +763,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `sync_publishing_versions.py` | Bring the version written in the publishing files up to the version in pyproject.toml (run it in the version-bump commit of a release). |
 | `sync_submissions.py` | Rewrite docs/EXTERNAL_SUBMISSIONS.md from a checkout of the submissions repository. |
 | `table_contracts.py` | the column contracts of the tables other people read (config/table_contracts.tsv). |
+| `taxon_coverage.py` | `plasbench coverage`: which taxa the cohorts hold enough truth for, so that a benchmark conclusion can apply to them. |
 | `tool_complementarity.py` | do different tools recover different plasmids, and would combining them be worth studying? |
 | `tool_configuration.py` | which configuration produced a tool's results: a short identifier to print beside the tool's name. |
 | `tool_databases.py` | installing a tool sets up its database. |
@@ -757,7 +777,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-274 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+317 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -766,6 +786,12 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.accuracy.masked.tsv` | mask_accuracy.py | accuracy-dimension | partly | Accuracy with low-confidence truth masked: Quoted beside the accuracy table. |
 | `benchmark.accuracy.tsv` | alignment_accuracy.py | accuracy-dimension | shown | Nucleotide accuracy: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.amr_placement.tsv` | score_amr_placement.py | amr-placement | shown | AMR placement: Per-tool correct-plasmid rate bars beside the 3D ring tower; table collapsed under the view. |
+| `benchmark.arg_mge_linkage.tsv` | repeat_aware.py | repeat-aware | partly | Resistance gene and mobile element linkage per pair, by proximity tier: Offered as a download. Written only when there are IS calls and resistance genes. |
+| `benchmark.arg_mge_links.tsv` | is_truth.py | is-truth | partly | Reference resistance gene and insertion sequence links: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.arg_mge_pairs.tsv` | is_retention.py | is-retention | partly | Paired tests of resistance gene linkage: Written only when there are IS calls or curated elements. |
+| `benchmark.arg_mge_preservation.tsv` | is_retention.py | is-retention | shown | Resistance gene links kept by each tool: Written only when there are IS calls or curated elements. |
+| `benchmark.arg_mge_summary.tsv` | repeat_aware.py | repeat-aware | partly | Resistance gene recovery and linkage preserved, by tool and tier: Offered as a download. Written only when there are IS calls and resistance genes. |
+| `benchmark.arg_recovery.tsv` | repeat_aware.py | repeat-aware | partly | Resistance gene recovery by sequence, per gene and tool: Offered as a download. Written only when there are IS calls and resistance genes. |
 | `benchmark.assembler_sensitivity.html` | assembler_sensitivity.py | learn-stability | partly | Assembler sensitivity, standalone page: The same analysis as a stand-alone page beside the report; written only when ASSEMBLER_SENSITIVITY_RUNS is set. |
 | `benchmark.assembler_sensitivity.tsv` | assembler_sensitivity.py | learn-stability | partly | Assembler sensitivity: Per task: does the leader change with the assembly? Written only when ASSEMBLER_SENSITIVITY_RUNS is set. |
 | `benchmark.assembly_adequacy.tsv` | assembly_adequacy.py | learn-adequacy | shown | Assembly adequacy: Table. |
@@ -803,6 +829,24 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.hypothesis_outcomes.tsv` | safeguard_ablation.py | files | partly | Research hypothesis outcomes: config/research_hypotheses.tsv judged on this run. Listed in the Run files panel. |
 | `benchmark.input_consistency.tsv` | run_consistency.py | leaderboard | partly | Run tables that disagree: Empty when the tables agree; otherwise a banner above the ranking and this list. |
 | `benchmark.input_fingerprint.json` | aggregate_results.py | leaderboard | partly | Input fingerprint: Which score table and tool set the leaderboard was ranked from; the report refuses a leaderboard paired with different scores. |
+| `benchmark.is_census.groups.tsv` | is_census.py | is-census | shown | Insertion sequence census: adequacy groups: Written by stage 6 unless the sheet holds isolates of the registered study. |
+| `benchmark.is_census.handcheck.tsv` | is_census.py | is-census | partly | Insertion sequence census: loci to check by hand: Written by stage 6 unless the sheet holds isolates of the registered study. |
+| `benchmark.is_census.isolates.tsv` | is_census.py | is-census | partly | Insertion sequence census: per isolate: Written by stage 6 unless the sheet holds isolates of the registered study. |
+| `benchmark.is_census.plasmids.tsv` | is_census.py | is-census | partly | Insertion sequence census: per plasmid: Written by stage 6 unless the sheet holds isolates of the registered study. |
+| `benchmark.is_content.tsv` | is_content.py | is-content | shown | Insertion sequences on the reference plasmids: Written only when an IS caller ran. |
+| `benchmark.is_context_summary.tsv` | is_context.py | is-context | shown | Mobile element context by tool: Written only when there are IS calls or curated elements. |
+| `benchmark.is_copy_recovery.tsv` | repeat_aware.py | repeat-aware | partly | Insertion sequence copies kept, collapsed or ambiguous, per copy: Offered as a download. Written only when there are IS calls. |
+| `benchmark.is_copy_recovery_summary.tsv` | repeat_aware.py | repeat-aware | partly | Insertion sequence copy recovery by tool: Offered as a download. Written only when there are IS calls. |
+| `benchmark.is_diversity.tsv` | is_content.py | is-content | shown | Insertion sequence family diversity: Written only when an IS caller ran. |
+| `benchmark.is_linkage.tsv` | is_retention.py | is-retention | shown | Resistance gene and insertion sequence linkage: Written only when there are IS calls or curated elements. |
+| `benchmark.is_neighbours.tsv` | is_context.py | is-context | partly | Genes beside insertion sequences: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.is_plasmids.tsv` | is_context.py | is-context | partly | Insertion sequences by replicon and mobility: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.is_region_fragmentation.tsv` | repeat_aware.py | repeat-aware | partly | Reference windows around insertion sequence copies: how each tool covers them, with control windows: Offered as a download. Written only when there are IS calls. |
+| `benchmark.is_region_fragmentation_summary.tsv` | repeat_aware.py | repeat-aware | partly | Window continuity by tool and window size, insertion sequence versus control windows: Offered as a download. Written only when there are IS calls. |
+| `benchmark.is_retention_pairs.tsv` | is_retention.py | is-retention | partly | Paired tests of joined insertion sequences: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.is_retention_sensitivity.tsv` | is_retention.py | is-retention | partly | Insertion sequence recovery at other thresholds: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.is_retention_summary.tsv` | is_retention.py | is-retention | shown | Insertion sequence recovery by tool and family: Written only when there are IS calls or curated elements. |
+| `benchmark.is_shared.tsv` | is_context.py | is-context | partly | Elements shared between plasmids and the chromosome: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.label_scheme_summary.tsv` | label_schemes.py | label-schemes | shown | Labelling scheme summary: Table. |
 | `benchmark.label_schemes.tsv` | label_schemes.py | label-schemes | shown | Labelling schemes, merged: Table. |
 | `benchmark.leaderboard.core.tsv` | leaderboard_split.py | files | partly | Leaderboard, core columns: The short table: rank, endpoint with interval, counts, failures, strict value. Listed in the Run files panel. |
@@ -821,6 +865,16 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.manifest.json` | write_manifest.py | method | partly | Benchmark manifest: Settings appear in the method section. |
 | `benchmark.metadata_completeness.tsv` | aggregate_results.py | metadata-completeness | shown | Metadata completeness: Table. |
 | `benchmark.metric_family_agreement.tsv` | contig_clustering.py | files | partly | Agreement between metric families: Leader and order under each metric family. Listed in the Run files panel. |
+| `benchmark.mge_boundaries.tsv` | is_retention.py | is-retention | shown | Insertion sequence boundary accuracy: Written only when there are IS calls or curated elements. |
+| `benchmark.mge_context.tsv` | is_truth.py | is-truth | partly | Mobile element context of each reference plasmid: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.mge_handcheck.tsv` | mge_handcheck.py | mge-handcheck | partly | Mobile element outcomes re-judged from the alignments: Written by running plasbench analysis mge-handcheck, not by stage 6; a person fills in person_agree. See docs/MGE_HANDCHECK.md. |
+| `benchmark.mge_map_blocks.tsv` | is_retention.py | is-retention | partly | Where each tool's records lie on the reference plasmids (drawn as the maps): The maps are drawn from it. Written only when there are IS calls or curated elements. |
+| `benchmark.mge_placement.tsv` | is_retention.py | is-retention | shown | Where recovered insertion sequences were put: Written only when there are IS calls or curated elements. |
+| `benchmark.mge_provenance.tsv` | is_truth.py | is-truth | shown | Which insertion sequence callers ran: Written only when there are IS calls or curated elements. |
+| `benchmark.mge_recovery.tsv` | is_retention.py | is-retention | partly | Insertion sequence recovery in place, per copy: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.mge_run.tsv` | is_truth.py | is-truth | partly | Mobile element run metadata: Written only when there are IS calls or curated elements. |
+| `benchmark.mge_stratification.tsv` | is_retention.py | is-retention | shown | Insertion sequence recovery by reference plasmid type: Written only when there are IS calls or curated elements. |
+| `benchmark.mge_structural_preservation.tsv` | is_context.py | is-context | partly | Curated mobile elements kept by each tool: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.missing_regions.tsv` | alignment_accuracy.py | accuracy-dimension | shown | Missing regions: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.ngoc.tsv` | feature_preservation.py | feature-preservation | shown | Gene order conservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.outcome_states.tsv` | aggregate_results.py | outcome-states | shown | Run outcome states: Table. |
@@ -862,8 +916,16 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.reference_free_evidence.provenance.json` | reference_free_evidence.py | reads-only | partly | Reference-free evidence: provenance: Scope, isolates and the statement of what the table means; listed in the Artifact explorer. |
 | `benchmark.reference_free_evidence.tsv` | reference_free_evidence.py | reads-only | shown | Reference-free evidence about predictions: Tool agreement as a bar per tool and every other row with whether the tool uses that evidence (Isolates without a reference). Descriptive, not a score. |
 | `benchmark.reference_independence.tsv` | aggregate_results.py | headline-design | shown | Reference independence: Per tool and evaluation-independence class. |
+| `benchmark.reference_repeat_groups.tsv` | repeat_aware.py | repeat-aware | partly | Groups of alike insertion sequence copies on the reference plasmids: Offered as a download. Written only when there are IS calls. |
 | `benchmark.reference_tiers.tsv` | aggregate_results.py | headline-design | partly | Reference tiers: Tier counts are shown. |
+| `benchmark.repeat_complexity.tsv` | repeat_aware.py | repeat-aware | partly | Repeat profile of each reference plasmid: IS count, density, families, identical copies: Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_complexity_models.tsv` | repeat_aware.py | repeat-aware | partly | Association of repeat burden with performance (exploratory): Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_complexity_pairs.tsv` | repeat_aware.py | repeat-aware | partly | Paired tool comparisons by repeat stratum: Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_complexity_performance.tsv` | repeat_aware.py | repeat-aware | partly | Performance by repeat complexity stratum, with denominators: Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_complexity_sensitivity.tsv` | repeat_aware.py | repeat-aware | partly | Repeated groups at alternative similarity thresholds: Offered as a download. Written only when there are IS calls. |
 | `benchmark.repeat_content.tsv` | repeat_content.py | learn-truthqc | shown | Repeat content of the truth: Table. |
+| `benchmark.repeat_resolution_ambiguity.tsv` | repeat_aware.py | repeat-aware | partly | Repeat resolution per copy group: resolved, ambiguous or not evaluable: Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_resolution_ambiguity_summary.tsv` | repeat_aware.py | repeat-aware | partly | Repeat resolution by tool: Offered as a download. Written only when there are IS calls. |
 | `benchmark.report.html` | build_html_report.py | None | shown | This report: The report itself. |
 | `benchmark.reproducibility_tools.tsv` | compare_runs.py | reproducibility | shown | Reproducibility across runs: Table. |
 | `benchmark.safeguard_ablation.tsv` | safeguard_ablation.py | files | partly | Safeguard ablation: Ranking with each safeguard removed or added. Listed in the Run files panel. |
@@ -885,7 +947,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.stats_validation.tsv` | simulate_validation.py | stats-validation | shown | Statistical validation by simulation: Table. |
 | `benchmark.stats_validation_by_studies.tsv` | simulate_validation.py | stats-validation | shown | Statistical validation by number of studies: Table. |
 | `benchmark.stratified.tsv` | select_operational_method.py | stratified | shown | Performance by stratum: Table. |
-| `benchmark.stress_thresholds.tsv` | stress_thresholds.py | which-tool | shown | Where a tool breaks under a simulated condition: Simulated truth only; written by plasbench analysis stress-thresholds, not by stage 6. |
+| `benchmark.stress_thresholds.tsv` | stress_thresholds.py | which-tool | shown | Where a tool breaks under a simulated condition: Simulated truth only; written by plasbench analysis stress-thresholds (after the stress run), not by stage 6. |
 | `benchmark.study_sensitivity.tsv` | ranking_stability.py | learn-stability | shown | Leave-one-study-out rankings: Table. |
 | `benchmark.tool_agreement.tsv` | bin_agreement.py | learn-agreement | shown | Tool-versus-tool dissimilarity: Matrix. |
 | `benchmark.tool_complementarity.tsv` | tool_complementarity.py | files | partly | Tool complementarity, per plasmid: Which tools recovered each plasmid. Listed in the Run files panel. |
@@ -894,6 +956,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.truth_exclusion_sensitivity_reconstruction.tsv` | truth_exclusion_sensitivity.py | truth-label-audit | shown | Reconstruction headlines under both truth schemes: Paired re-scores from retained stage-5 files; limited to tools with bins and samples with both truth tables. |
 | `benchmark.truth_label_audit.tsv` | audit_truth_labels.py | truth-label-audit | shown | Truth-label audit: Table. |
 | `benchmark.truth_marker_overlap.tsv` | truth_marker_overlap.py | truth-label-audit | shown | Truth-marker databases shared with tools: Table. |
+| `benchmark.truth_mge_features.tsv` | is_truth.py | is-truth | partly | Reference catalogue of mobile elements: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.truth_provenance.tsv` | truth_provenance.py | headline-design | shown | Truth provenance: Tier shown with the design. |
 | `benchmark.warning_eval.tsv` | evaluate_warnings.py | recommender-eval | shown | Evaluation of the warnings: Tab in the recommender detail panel (CSV export), table collapsed under the view. |
 | `benchmark.warnings.tsv` | evaluate_warnings.py | recommender-eval | partly | Warnings issued per isolate: Counted in the warning evaluation. |
@@ -1095,6 +1158,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_PLASBIN_FLOW` | `0` | see the comment block above it in config/config.sh |
 | `RUN_STATS_VALIDATION` | `0` | see the comment block above it in config/config.sh |
 | `RUN_RANK_SENSITIVITY` | `1` | see the comment block above it in config/config.sh |
+| `RUN_REPEAT_AWARE` | `1` | 1 (default) writes the repeat-aware insertion sequence tables in stage 6 when IS calls exist; 0 skips them |
 | `RUN_PUBLISHED_COMPARISON` | `auto` | see the comment block above it in config/config.sh |
 | `RUN_PLASMIDEC` | `0` | see the comment block above it in config/config.sh |
 | `RUN_PERFORMANCE_DRIVERS` | `1` | see the comment block above it in config/config.sh |

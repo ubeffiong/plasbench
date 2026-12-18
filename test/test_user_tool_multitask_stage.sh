@@ -198,4 +198,35 @@ grep -qxF "$(printf 'ut_multi__binning_reconstruction\tyes\tshort_read\tno\tbinn
 label="$(PLASBENCH_TOOLS_PATH="$TMP/tools" python3 -c "import sys; sys.path.insert(0,'$ROOT/python'); from plasbench_common import display_tool_name as d; print(d('ut_multi__binning_reconstruction'))" | tr -d '\r')"
 [[ "$label" == "UT Multi (binning)" ]] || fail "leaderboard label should carry the task: $label"
 echo "the registry has one row per task and the label carries the task -> PASS"
+# The one command cannot start (exit 127): every task row is the same infrastructure failure, never the tool's failure.
+mkdir -p "$TMP/tools/ut_broken"
+cat > "$TMP/tools/ut_broken/plasbench-tool.ini" <<'EOF'
+[tool]
+name = ut_broken
+task = binning_reconstruction, classification
+analysis_track = short_read
+[install]
+method = none
+[run]
+mode = command
+command = plasbench_no_such_program {outdir}
+requires = contigs
+[output]
+format = contig_bins, contig_labels
+[output.contig_bins]
+path = bins.tsv
+contig_column = contig
+bin_column = bin
+[output.contig_labels]
+path = labels.tsv
+contig_column = contig
+label_column = call
+EOF
+run_stage USER_TOOLS=ut_broken || true
+for id in ut_broken ut_broken__classification; do
+    [[ "$(col $id 3)" == "infrastructure_failure" ]] || fail "$id: a command that cannot start is an infrastructure failure, got $(col $id 3)"
+done
+[[ -n "$(col ut_broken 6)" && -z "$(col ut_broken__classification 6)" ]] || fail "the one run's time is on one row only"
+echo "a run that cannot start is an infrastructure failure in every task row -> PASS"
+
 echo "ALL USER TOOL MULTI-TASK STAGE TESTS PASSED"

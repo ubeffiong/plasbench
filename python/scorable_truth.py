@@ -42,7 +42,7 @@ from plasbench_common import merge_intervals as merge  # noqa: E402
 SEPARATOR = "__plasbench_window__"
 
 
-from plasbench_common import iter_fasta, open_maybe_gz, iter_paf, paf_identity  # noqa: E402
+from plasbench_common import iter_fasta, open_maybe_gz, iter_paf, paf_identity, query_coverage_filter  # noqa: E402
 
 
 def open_text(path):
@@ -116,19 +116,14 @@ def cmd_intervals(args):
         rows = list(iter_paf(args.paf, strict=True))
     except ValueError as exc:
         sys.exit(f"ERROR: {exc}")
-    for row in rows:
+    passing = [row for row in rows if row["block_length"] >= args.min_alignment_length and row["mapq"] >= args.min_alignment_mapq
+               and paf_identity(row["matches"], row["block_length"]) >= args.min_alignment_identity]
+    for row in query_coverage_filter(passing, args.min_alignment_query_coverage):
         origin = parse_window_name(row["qname"])
         if origin is None:
             continue
         seq_id, w_start, w_end = origin
-        qlen, qstart, qend = row["qlen"], row["qstart"], row["qend"]
         target, tstart, tend = row["tname"], row["tstart"], row["tend"]
-        matches, block, mapq = row["matches"], row["block_length"], row["mapq"]
-        identity = paf_identity(matches, block)
-        qcov = abs(qend - qstart) / qlen if qlen else 0.0
-        if (block < args.min_alignment_length or identity < args.min_alignment_identity
-                or mapq < args.min_alignment_mapq or qcov < args.min_alignment_query_coverage):
-            continue
         if target != seq_id or seq_id not in scorable:
             continue
         # Must land on its own origin, not a same-sequence copy elsewhere.

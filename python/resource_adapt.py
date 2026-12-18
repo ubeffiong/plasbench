@@ -215,6 +215,11 @@ def decide(tool, isolate, exit_code, log_text, ctx, rows=None, state_file=None, 
     for response in hit["ladder"]:
         if response == "skip":
             break
+        # A command whose arguments are already written (threads, memory) reads none of these again: rerunning it "with less" would rerun the same command.
+        # The Java heap is the exception, because the JVM reads JAVA_TOOL_OPTIONS when it starts.
+        if ctx.get("fixed_args") and response in ("halve_threads", "raise_memory", "fit_memory") and not (response == "raise_memory" and hit["id"] == "java_heap"):
+            reasons.append("%s cannot reach a command whose arguments are already set" % response.replace("_", " "))
+            continue
         if key(response) in done:
             reasons.append("%s was already tried" % response)
             continue
@@ -471,6 +476,7 @@ def main(argv=None):
     d.add_argument("--state")
     d.add_argument("--timeout", type=int, default=0)
     d.add_argument("--progress", type=int, default=0)
+    d.add_argument("--fixed-args", type=int, default=0)
     d.add_argument("--max-attempts", type=int, default=int(os.environ.get("RESOURCE_MAX_ATTEMPTS", "2") or 2))
     d.add_argument("--candidates", default="")
     s = sub.add_parser("sig")
@@ -504,7 +510,7 @@ def main(argv=None):
     sub.add_parser("docs")
     args = ap.parse_args(argv)
     if args.cmd == "decide":
-        ctx = {"memory_gb": args.memory_gb, "threads": args.threads, "available_gb": args.available_gb, "tmpdir": args.tmpdir, "timeout": args.timeout, "progress": args.progress,
+        ctx = {"memory_gb": args.memory_gb, "threads": args.threads, "available_gb": args.available_gb, "tmpdir": args.tmpdir, "timeout": args.timeout, "progress": args.progress, "fixed_args": args.fixed_args,
                "candidates": [c for c in args.candidates.split(os.pathsep) if c]}
         v = decide(args.tool, args.isolate, args.exit_code, read_tail(args.log), ctx, state_file=args.state, max_attempts=args.max_attempts)
         if v["action"] != "none" and args.state:

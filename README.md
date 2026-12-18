@@ -24,7 +24,7 @@
 **Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:
 `plasbench commands`, `plasbench commands run`, `plasbench commands --search "disk space"`. Without a window (servers, HPC):
 [docs/HPC.md](docs/HPC.md), [command-line recipes](docs/CLI_RECIPES.md), [window-to-command table](docs/CLI_PARITY.md), [troubleshooting](docs/TROUBLESHOOTING.md). Large cohorts:
-[filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
+[insertion sequences](docs/INSERTION_SEQUENCES.md), [filters](docs/FILTERS.md), [batches](docs/BATCHES.md), [freeing disk space](docs/CLEANUP.md), [support tools such as MultiQC](docs/SUPPORT_TOOLS.md).
 
 **How it uses your computer or cluster** (what runs in parallel, memory-aware sizing, what to type on a laptop, a server or a cluster): [docs/RESOURCES_AND_PARALLEL.md](docs/RESOURCES_AND_PARALLEL.md).
 
@@ -109,6 +109,8 @@ Optional add-ons (off the default path, under `tools.d/available`):
 | HyAsP | binning | adapter tested with a stand-in output only |
 | PlasMAAG | binning | written, never run (needs about 32 GB RAM) |
 | PlasBin-HMF | binning | import only, never run (needs Gurobi) |
+| gplas (original) | binning | run once on one isolate (F1 0.758) |
+| plasmidID | reassembly | run once on one isolate (F1 0.094) |
 
 ### Classification tools (contig labels)
 
@@ -324,6 +326,36 @@ page with every fold open and every note printed in full). Besides the leaderboa
 - **A "?" help button on every section and tab** that explains the analysis in plain language: what it shows, the data used, how it was made, how to read it, why it matters and what to keep in mind.
 - **An Artifact explorer** listing every file the run produced, each with a description of what it is, which step wrote it and where the report shows it.
 - Grouped, collapsible navigation, per-plasmid detail, an assembly-quality section and links to `leaderboard.md` and `scoring_spec.md`.
+
+## Insertion sequences and mobile elements
+
+Short reads break at repeats, so PlasBench can also ask what happens to the insertion sequences (IS) of each reference plasmid and to the genes beside
+them. All of it is exploratory: **it changes no score, rank or recommendation.** IS calling on the references is off until you switch it on (`ANNOTATE_WITH_ISESCAN=1`, or `RUN_PROFILE=thorough`; see
+[Settings](docs/SETTINGS.md)); without calls, these tables are not written and the report sections say "Not run".
+
+A benchmark run (stage 6) writes the recovery and context tables itself and shows them in the report. You can also run each analysis by hand:
+
+| Question | Command (`plasbench analysis ...`) |
+|---|---|
+| Which IS, and which resistance genes beside them, does any set of plasmid FASTA files carry? (no truth needed) | `is-screen FASTA... --out-dir screen` |
+| Which database version did I search with? | `is-db --version NAME --out is_db ELEMENTS.fna` |
+| Do my cohorts hold enough IS-bearing plasmids from independent studies? | `is-census --samples SHEET --data-dir data --out-prefix OUT` |
+| What context do IS have on the references (candidate composite transposons, neighbouring genes, sharing with the chromosome)? | `mobile-context --data data --out-prefix OUT` |
+| Which IS, and which gene to IS links, does each tool keep? | `is-retention --results-dir results --data-dir data --scores results/scores.tsv --out-prefix results/benchmark` |
+| Which curated elements and neighbouring genes does each tool keep together? | `is-context` (same arguments as `is-retention`) |
+| How well do IS callers find elements? (a separate benchmark) | `is-detection build`, `run`, `score` and others |
+| A small real-sequence set to check detection against | `curate-is-real --data-dir data --reference-elements ELEMENTS.fna --out-dir OUT` |
+| Transposon calls from MobileElementFinder as element truth | `import-mefinder --csv CALLS.csv --out data/SAMPLE/truth_mobile_elements.tsv` |
+
+Every option is in the [command reference](docs/COMMANDS.md), and how each value is computed is in [Methods](docs/METHODS.md).
+
+Read these limits with any result:
+
+- The reference annotation comes from callers, which can be wrong or incomplete. Name the callers and versions beside a result.
+- Transposons, integrons and conjugative elements are reported per tool only where someone listed them in `data/<sample>/truth_mobile_elements.tsv`.
+  Rows from `import-mefinder` are a caller's predictions, not curated truth.
+- The per-tool tables have been tested on constructed cases and the demo; their outcomes have not been checked by hand against real caller output.
+- ISFinder is not shipped. Download it yourself under its terms. MobileElementFinder (GPL-3) is also yours to install.
 
 ## Scientific guide for domain experts
 
@@ -690,7 +722,9 @@ computed **per reference base**. Implementation: `python/score_plasmids.py`
 3. **Mapping.** The FASTA is mapped to the reference with
    `minimap2 --secondary=no`. Primary alignments only, so repeats cannot inflate
    a claim across several replicons. Optional filters: minimum alignment length,
-   identity, MAPQ and query coverage.
+   identity, MAPQ and query coverage. Query coverage counts all of a record's
+   alignments to one reference sequence together, so a circular plasmid that starts
+   elsewhere than its reference is kept whole.
 4. **Coverage.** Overlapping alignments are merged, so each reference base counts once.
 5. **Confusion matrix** (positive class = plasmid):
 
@@ -850,7 +884,7 @@ Both are blank unless the matching curated truth file is supplied.
 | `--min-alignment-length` | 1 | Drop alignments shorter than this many bases. |
 | `--min-alignment-identity` | 0.0 | Drop alignments with matches / block length below this. |
 | `--min-alignment-mapq` | 0 | Drop alignments with lower mapping quality. |
-| `--min-alignment-query-coverage` | 0.0 | Drop alignments covering less than this fraction of the predicted record. |
+| `--min-alignment-query-coverage` | 0.0 | Drop a record's alignments to a reference sequence when together they cover less than this fraction of the record. |
 | `--plasmid-recovery-threshold` | 0.90 | Completeness needed to count a plasmid as recovered. |
 | `--amr-gene-recovery-threshold` | 0.90 | Coverage needed to count an AMR gene as recovered. |
 
@@ -1680,6 +1714,9 @@ plasbench install-tools multiqc            # install an optional companion (see 
 | abricate (`abricate`) | Finds antimicrobial-resistance genes and plasmid replicons on the reference by BLAST against its own bundled databases (ncbi, plasmidfinder). | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
 | AMRFinderPlus (`amrfinder`) | NCBI's curated AMR-gene finder, run once on each reference. | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
 | ISEScan (`isescan`) | Finds insertion sequences on the reference plasmids (minutes per genome). | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
+| IntegronFinder (`integron_finder`) | Finds integrons and their gene cassettes on the reference (minutes per genome). | annotation | optional | 2 | Install it in its own conda environment: conda create -n pb-integron -c conda-forge -c bioconda integron_finder. Then set INTEGRON_FINDER to that environment's bin/integron_finder and ANNOTATE_WITH_INTEGRONFINDER=1. |
+| MacSyFinder (CONJScan) (`macsyfinder`) | Finds conjugation modules, so ICEs and IMEs, on the chromosome (minutes per genome). | annotation | optional | 2 | Install it in its own conda environment: conda create -n pb-integron -c conda-forge -c bioconda macsyfinder prodigal hmmer; then macsydata install --user CONJScan. Set MACSYFINDER to that environment's bin/macsyfinder and ANNOTATE_WITH_CONJSCAN=1. |
+| MobileElementFinder (`mefinder`) | Finds composite and unit transposons on the reference (about a minute per genome). | annotation | optional | 2 | pip install MobileElementFinder in its own environment (it needs BLAST+). Then set MEFINDER to its bin/mefinder and ANNOTATE_WITH_MEFINDER=1. |
 | barrnap (`barrnap`) | Finds rRNA genes; they are chromosomal evidence used to check the plasmid/chromosome labels of the truth. | annotation | optional | 2 | `plasbench install-tools utilities` |
 | MOB-typer (`mob_typer`) | Replicon and relaxase typing of the reference plasmids. | annotation | optional | 2 | `plasbench install-tools reference-annotation` |
 | Bakta (`bakta`) | Annotates the genes of predicted plasmids so their protein content can be compared. | annotation | optional | 5 | `plasbench install-tools annotation` |
@@ -3188,7 +3225,7 @@ evidence rather than asserted:
 
 **2. Independent studies.** Tool *recommendations* — as opposed to a leaderboard — require
 leave-one-study-out validation, which needs at least **two** distinct `source_study`
-groups. A cohort drawn from a single study can still be benchmarked and ranked, but
+groups. Each task is validated on its own tools, and a failed run counts as zero. A cohort drawn from a single study can still be benchmarked and ranked, but
 PlasBench will withhold every operational recommendation with the reason
 `independent-study validation unavailable`. This is deliberate: a ranking is a
 measurement, a recommendation is advice, and advice needs evidence that it generalises
@@ -3290,6 +3327,7 @@ plasbench cohort-summary --cohort public-v4        # oldest / latest of every da
 plasbench run --cohort public-v4 --organism "Klebsiella pneumoniae" --date-from 2023 --max-isolates 40
 plasbench run --cohort public-v4 --country Switzerland --date-from 2022 --date-to 2023 --source-category "Human clinical"
 plasbench run --cohort public-v4 --organism "E. coli" --where "read_depth_x >= 50" --include-missing
+plasbench coverage --rank family                  # which taxa have enough independent truth for a conclusion to apply
 plasbench enrich-sheet --samples my_isolates.tsv   # your own sheet has no dates? fetch them from NCBI into a new sheet
 ```
 
@@ -3582,7 +3620,8 @@ recommendation) stands. The existing recommender outputs are unchanged; the tabl
 plasbench select-unknown --sample-id new_isolate_01 \
                          --organism "Klebsiella pneumoniae" \
                          --gram-group Gram-negative \
-                         --recommendations results/benchmark.recommendations.tsv
+                         --recommendations results/benchmark.recommendations.tsv \
+                         --results-dir results
 
 # Reconstruct with that one method -- not every benchmarked tool
 plasbench reconstruct --sample new_isolate_01 --sra SRR12345678 \
