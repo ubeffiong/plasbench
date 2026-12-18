@@ -187,7 +187,9 @@ retry_exec() {
     while true; do
         rc=0; t0="$(date +%s)"
         local clean_dir=""; [[ "${RETRY_KEEP_OUT:-0}" == "1" ]] || clean_dir="${OUT:-}"
-        ADAPT_LOG="$LOG_DIR/${SAMPLE}.${TOOL}.log" ADAPT_FIXED_ARGS=1 ADAPT_CLEAN_DIR="$clean_dir" run_adaptive "$TOOL" "$SAMPLE" -- "$@" || rc=$?
+        # A command that reads THREADS and MEMORY_GB when it starts (a `bash -c` wrapper, see run_plasmidspades) sets ADAPT_ARGS_LIVE=1, so that a retry may raise its memory;
+        # every other tool has its arguments expanded already and is only retried unchanged.
+        ADAPT_LOG="$LOG_DIR/${SAMPLE}.${TOOL}.log" ADAPT_FIXED_ARGS="$([[ "${ADAPT_ARGS_LIVE:-0}" == "1" ]] && echo 0 || echo 1)" ADAPT_CLEAN_DIR="$clean_dir" run_adaptive "$TOOL" "$SAMPLE" -- "$@" || rc=$?
         printf '%s\n' "$attempt" > "$attempts_file"
         printf '%s:%s\n' "$attempt" "$(( $(date +%s) - t0 ))" >> "$times_file"
         if [[ "$rc" -eq 0 || "$rc" -eq 124 || "$rc" -eq 137 || "$attempt" -ge "$max" ]]; then
@@ -765,7 +767,8 @@ run_plasmidspades() {
             log "  plasmidSPAdes ($SAMPLE) ..."
             set_phred_offset "$T1"
             local START; START=$(profile_start)
-            if profile_exec plasmidspades.py -1 "$T1" -2 "$T2" -o "$OUT" --threads "$PLASMIDSPADES_THREADS" --memory "$PLASMIDSPADES_MEMORY_GB" ${PHRED_OFFSET:+--phred-offset $PHRED_OFFSET} > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+            # plasmidSPAdes is SPAdes: when it stops at its own memory limit the retry gets more (python/resource_adapt.py), so it reads the budget from the environment as it starts
+            if ADAPT_ARGS_LIVE=1 THREADS="$PLASMIDSPADES_THREADS" MEMORY_GB="$PLASMIDSPADES_MEMORY_GB" profile_exec bash -c 'plasmidspades.py -1 "$1" -2 "$2" -o "$3" --threads "$THREADS" --memory "$MEMORY_GB" ${4:+--phred-offset "$4"}' _ "$T1" "$T2" "$OUT" "${PHRED_OFFSET:-}" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 run_adapter adapt_plasmidspades.sh "$OUT" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log" && tool_local_finish; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "" "$(profile_elapsed "$START")"
             else
