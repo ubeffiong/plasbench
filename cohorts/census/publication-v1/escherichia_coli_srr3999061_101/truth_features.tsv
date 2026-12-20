@@ -1,0 +1,28 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls
+NZ_CP019014.1	0	801	amr	aph(3'')-Ib	amrfinderplus	3.12.8		
+NZ_CP019014.1	803	1637	amr	aph(6)-Id	amrfinderplus	3.12.8		
+NZ_CP019014.1	1968	2788	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP019014.1	6008	6887	amr	blaKPC-3	amrfinderplus	3.12.8		
+NZ_CP019014.1	6033	8879	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1
+NZ_CP019014.1	14391	15211	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP019014.1	29853	30615	insertion_sequence	new	isescan	isescan 1.7.3	new	1
+NZ_CP019014.1	32082	33279	amr	tet(A)	amrfinderplus	3.12.8		
+NZ_CP019014.1	35360	35867	insertion_sequence	new	isescan	isescan 1.7.3	new	1
+NZ_CP019014.1	35867	36687	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP019014.1	38513	39830	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1
+NZ_CP019014.1	40162	40999	amr	sul1	amrfinderplus	3.12.8		
+NZ_CP019014.1	40995	41340	amr	qacEdelta1	amrfinderplus	3.12.8		
+NZ_CP019014.1	41548	42334	amr	aadA5	amrfinderplus	3.12.8		
+NZ_CP019014.1	42467	42938	amr	dfrA17	amrfinderplus	3.12.8		
+NZ_CP019014.1	44955	45775	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP019014.1	55782	56602	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP019014.1	57787	58314	insertion_sequence	IS4	isescan	isescan 1.7.3	IS4	1
+NZ_CP019014.1	82267	83954	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1
+NZ_CP019014.1	84040	85202	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1
+NZ_CP019014.1	123437	124257	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP019014.1	129546	131024	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1
+NZ_CP019014.1	130978	132567	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP019014.1	136340	138409	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP019014.1	138003	138823	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP019014.1	140201	141518	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1
+NZ_CP019014.1	141953	142766	amr	sul2	amrfinderplus	3.12.8		

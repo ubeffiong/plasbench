@@ -1,0 +1,24 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_CP153684.1	1215964	1219114	amr	oqxB19	amrfinderplus	3.12.8				
+NZ_CP153684.1	1219140	1220313	amr	oqxA	amrfinderplus	3.12.8				
+NZ_CP153684.1	2708348	2709206	amr	blaSHV-11	amrfinderplus	3.12.8				
+NZ_CP153684.1	4587372	4587789	amr	fosA	amrfinderplus	3.12.8				
+NZ_CP153685.1	12190	13245	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP153685.1	17162	18218	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP153685.1	17824	19415	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	-	complete
+NZ_CP153685.1	19324	21221	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	-	complete
+NZ_CP153685.1	37931	38970	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP153685.1	39243	40466	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	partial
+NZ_CP153685.1	70126	70944	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1		complete
+NZ_CP153685.1	87759	88936	insertion_sequence	IS481	isescan	isescan 1.7.3	IS481	1	+	partial
+NZ_CP153685.1	89292	90339	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP153685.1	90366	91872	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1	+	partial
+NZ_CP153685.1	143898	145661	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_CP153685.1	149902	150722	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_CP153685.1	177932	178989	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	+	complete
+NZ_CP153685.1	179347	181658	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1	+	complete
+NZ_CP153685.1	181507	182648	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	-	complete
+NZ_CP153685.1	182806	183964	insertion_sequence	IS630	isescan	isescan 1.7.3	IS630	1	-	complete
+NZ_CP153685.1	190550	191597	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP153685.1	191612	192434	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	partial
+NZ_CP153685.1	201409	202467	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete

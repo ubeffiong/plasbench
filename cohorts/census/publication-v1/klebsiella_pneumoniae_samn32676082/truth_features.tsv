@@ -1,0 +1,27 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_CP153707.1	1196583	1199733	amr	oqxB	amrfinderplus	3.12.8				
+NZ_CP153707.1	1199759	1200932	amr	oqxA	amrfinderplus	3.12.8				
+NZ_CP153707.1	1786819	1788022	amr	tet(B)	amrfinderplus	3.12.8				
+NZ_CP153707.1	2716763	2717621	amr	blaSHV-1	amrfinderplus	3.12.8				
+NZ_CP153707.1	4677493	4677907	amr	fosA	amrfinderplus	3.12.8				
+NZ_CP153708.1	573	1593	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	+	complete
+NZ_CP153708.1	10992	11953	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	-	complete
+NZ_CP153708.1	12050	12572	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	+	partial
+NZ_CP153708.1	12340	13588	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	complete
+NZ_CP153708.1	28368	30217	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1	-	complete
+NZ_CP153708.1	32723	34514	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	+	complete
+NZ_CP153708.1	34756	36511	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1	-	partial
+NZ_CP153708.1	42942	44138	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP153708.1	46954	47774	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1	-	complete
+NZ_CP153708.1	48813	51176	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	+	complete
+NZ_CP153708.1	51252	51528	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	partial
+NZ_CP153708.1	51515	52745	insertion_sequence	ISNCY	isescan	isescan 1.7.3	ISNCY	1	+	partial
+NZ_CP153708.1	64646	65666	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete
+NZ_CP153708.1	65402	67680	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1	-	complete
+NZ_CP153708.1	89968	90969	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1	-	complete
+NZ_CP153708.1	97091	98074	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1	-	partial
+NZ_CP153708.1	97534	99950	insertion_sequence	IS110	isescan	isescan 1.7.3	IS110	1	+	complete
+NZ_CP153708.1	99993	100200	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	+	partial
+NZ_CP153708.1	100559	101780	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1	-	complete
+NZ_CP153708.1	110788	111608	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1		complete
+NZ_CP153708.1	111589	112437	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1		complete

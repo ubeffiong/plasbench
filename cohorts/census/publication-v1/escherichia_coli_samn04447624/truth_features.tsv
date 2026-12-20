@@ -1,0 +1,7 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls
+NZ_CP017445.1	2591	4259	insertion_sequence	IS91	isescan	isescan 1.7.3	IS91	1
+NZ_CP017445.1	7061	8075	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP017445.1	34486	35738	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP017445.1	50880	52111	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP017445.1	74809	75567	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP017445.1	75379	76164	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1

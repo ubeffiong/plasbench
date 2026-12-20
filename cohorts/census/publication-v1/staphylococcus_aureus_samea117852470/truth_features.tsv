@@ -1,0 +1,18 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls	strand	completeness
+NZ_OZ261714.1	39550	39952	amr	bleO	amrfinderplus	3.12.8				
+NZ_OZ261714.1	40171	40939	amr	aadD1	amrfinderplus	3.12.8				
+NZ_OZ261714.1	44384	46388	amr	mecA	amrfinderplus	3.12.8				
+NZ_OZ261714.1	46487	48242	amr	mecR1	amrfinderplus	3.12.8				
+NZ_OZ261714.1	48244	48613	amr	mecI	amrfinderplus	3.12.8				
+NZ_OZ261714.1	131113	132463	amr	tet(38)	amrfinderplus	3.12.8				
+NZ_OZ261714.1	417528	419445	amr	tet(M)	amrfinderplus	3.12.8				
+NZ_OZ261714.1	898059	898839	amr	ant(9)-Ia	amrfinderplus	3.12.8				
+NZ_OZ261714.1	898970	899699	amr	erm(A)	amrfinderplus	3.12.8				
+NZ_OZ261714.1	1725485	1726214	amr	erm(A)	amrfinderplus	3.12.8				
+NZ_OZ261714.1	1726345	1727125	amr	ant(9)-Ia	amrfinderplus	3.12.8				
+NZ_OZ261714.1	2338378	2339815	amr	aac(6')-Ie/aph(2'')-Ia	amrfinderplus	3.12.8				
+NZ_OZ261714.1	2341335	2342877	amr	qacA	amrfinderplus	3.12.8				
+NZ_OZ261714.1	2495344	2495761	amr	fosB	amrfinderplus	3.12.8				
+NZ_OZ261714.1	2769470	2769848	amr	blaI	amrfinderplus	3.12.8				
+NZ_OZ261714.1	2769840	2771595	amr	blaR1	amrfinderplus	3.12.8				
+NZ_OZ261714.1	2771701	2772544	amr	blaPC1	amrfinderplus	3.12.8				

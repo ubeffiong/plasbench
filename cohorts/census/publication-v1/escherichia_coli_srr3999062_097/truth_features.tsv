@@ -1,0 +1,25 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls
+NZ_CP018949.1	2642	4573	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1
+NZ_CP018949.1	4628	5507	amr	blaKPC-2	amrfinderplus	3.12.8		
+NZ_CP018949.1	5594	8807	insertion_sequence	IS1182	isescan	isescan 1.7.3	IS1182	1
+NZ_CP018951.1	3408	6666	insertion_sequence	new	isescan	isescan 1.7.3	new	1
+NZ_CP018951.1	9736	10594	amr	blaSHV-12	amrfinderplus	3.12.8		
+NZ_CP018951.1	10666	11488	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP018952.1	2140	3071	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1
+NZ_CP018952.1	2774	4528	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP018952.1	4548	4815	insertion_sequence	IS91	isescan	isescan 1.7.3	IS91	1
+NZ_CP018952.1	14775	16529	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP018952.1	18547	20367	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1
+NZ_CP018952.1	20029	21048	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1
+NZ_CP018952.1	21108	21935	insertion_sequence	IS21	isescan	isescan 1.7.3	IS21	1
+NZ_CP018952.1	25544	26433	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP018952.1	29194	30850	insertion_sequence	ISL3	isescan	isescan 1.7.3	ISL3	1
+NZ_CP018952.1	35616	36384	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1
+NZ_CP018952.1	39336	40437	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1
+NZ_CP018952.1	46737	47505	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1
+NZ_CP018952.1	72671	74202	insertion_sequence	IS3	isescan	isescan 1.7.3	IS3	1
+NZ_CP018952.1	93208	94280	insertion_sequence	IS5	isescan	isescan 1.7.3	IS5	1
+NZ_CP018952.1	94327	95095	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1
+NZ_CP018952.1	113785	115979	insertion_sequence	IS66	isescan	isescan 1.7.3	IS66	1
+NZ_CP018952.1	122045	122867	insertion_sequence	IS6	isescan	isescan 1.7.3	IS6	1
+NZ_CP018952.1	122796	123967	insertion_sequence	IS1	isescan	isescan 1.7.3	IS1	1

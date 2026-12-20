@@ -20,6 +20,10 @@ history is lost, only the numbering is cleaner. See
 - `read_feature_rows` names the truth feature rows it leaves out (no integer start and end) on stderr instead of dropping them silently.
 - The demo registration test says when an unregistered file is an untracked leftover. INSTALL names the supported platforms; the insertion sequence guide says the census families are ISEScan's.
 
+### Added -- census result files
+
+- `cohorts/census/` keeps the small result files of the insertion sequence census of 151 isolates (feature tables, provenance, truth tables, sequence reports; 3 MB). Downloaded references and ISEScan working folders are not kept, and local paths in the provenance files were made relative.
+
 ### Added -- repeat-aware and mobile-element-aware reconstruction evaluation
 
 - New `plasbench analysis repeat-aware` (`python/repeat_aware.py`, stages `copies`, `fragmentation`, `arg`, `complexity`, `all`; stage 6 runs `all` as an advisory job, `RUN_REPEAT_AWARE`): identical IS copies grouped by sequence similarity and followed into each tool's records (collapse told from ambiguity), windows around IS compared with matched control windows, resistance gene recovery and gene-to-element linkage by 1/5/10 kb tier, a repeat profile per reference plasmid, repeat-resolution ambiguity, performance by repeat stratum with isolate-clustered intervals, exploratory models and Holm-adjusted paired comparisons.
@@ -382,7 +386,6 @@ no score, rank or interval changes, but a run whose leader is not separated on t
 ## [0.6.1] - 2026-12-03
 No release candidate: isolate scoring (SCORING_VERSION 2.0) and the registered settings are unchanged since 0.6.0. **Metagenomic numbers do change** (see
 below and docs/SCORING_CHANGES.md): re-score earlier community results. The metagenomic track is experimental.
-
 
 ### Fixed -- console colours after a successful run
 - A zero count (`0 failed`, `0 error(s)`, `0 warning(s)`) no longer paints a line red; such lines are green. The report's results table and its note are left plain.
@@ -1230,7 +1233,6 @@ Scores change in this release (NMI/VI/ARI, AMR placement and gene recovery, empt
 - `docs/INDEPENDENT_VERIFICATION.md` challenges the first audit, the second-review response and the performance audit on `main` at `17c9936`, classifying each finding and recording what was run versus read. New findings: bins padded with sequence that aligns nowhere keep a perfect binning score (verified with seven constructed cases); the report accepts missing, stale or duplicate runs without an error; the weekly real-tool check has a pass floor of 0; one test is registered nowhere. Intervals under-cover a nominal 95% (81-94% in simulation). Verdict: ready for a pilot and external review, not yet citable as evidence that one tool beats another.
 - Fixed: the documented command `plasbench plaseval-replication` does not exist; it is `plasbench analysis plaseval-replication` (README-level docs, FAQ, replication guide).
 
-
 ### Changed -- the real-tool check uses real reads for plasmidSPAdes and measures recovery
 - plasmidSPAdes is now checked on **real reads** of a known isolate (SRR11905452, *E. coli* EcPF14, first 600,000 pairs; the plasmid is NZ_CP054231.1, 7,154 bp; `cohorts/public-v1.tsv` `upec_ecpf14`), because it picks plasmids by copy number against a chromosome and called nothing on synthetic or lone-plasmid reads. MOB-suite and Platon keep the pBR322 fixture.
 - New measure **`plasmid_recovered`**: the fraction of the plasmid's 31-mers (either strand) found in what the tool called plasmid. The existing share compares sizes only. It exposed that plasmidSPAdes, which called 50 kb (share 7.0), returned **0.099** of the real plasmid; MOB-suite and Platon return 1.0. A tool recovering none of the plasmid fails; `expected.tsv` has a `min_recovered` column (mob_recon 0.9, platon 0.9, plasmidspades 0.05, set from the 2026-11-17 run as a regression guard, not as a standard of performance).
@@ -1240,7 +1242,6 @@ Scores change in this release (NMI/VI/ARI, AMR placement and gene recovery, empt
 - **Negative controls:** `plasbench discover-cohort --negative-controls` (and `discover_ncbi_cohort.py --negative-controls`) looks for complete genomes whose record declares no plasmid, paired with an Illumina run, as candidates for plasmid-free isolates. None has been added to a cohort yet: the live discovery and a curator's check are still to do.
 - **Intervals:** `resampling.stratified_bootstrap_t_ci` gives the studentised cluster bootstrap a species-stratified form (it used to fall back to `cluster_t` whenever the ranking was species-balanced), and the full simulation now measures it. The default method is unchanged (see `docs/STATS_VALIDATION.md`).
 - **Curation grade:** the report's cohort filter is now labelled *Curation grade* (with an explanation), and the README says what `truth_quality_tier` means and what it does and does not do.
-
 
 ### Added -- publication cohorts and comparison with a paper's outcomes
 - `cohorts/pub-plsmd-novel.tsv` (68), `pub-plsmd-filtered.tsv` (63), `pub-mobsuite.tsv` (95), `pub-teixeira2025.tsv` (5) and the mixed `publication-v1.tsv` (168 isolates, each once): the isolates of the published benchmarks (plsMD 2026, MOB-suite 2018, Teixeira 2025), each verified by `validate-cohort --online` and locked, tier B, with `truth_match` (the assembly's plasmids against the plasmids the paper used: 291 of 294 rows exact), `paper_run_used` and `published_studies`. Every one of the 531 candidates is accounted for in `cohorts/candidates/publication_cohort_audit.tsv`; 245 of Teixeira's 250 need a rebuilt hybrid truth (list shipped), the others lack a deposited complete assembly or a recorded long-read platform.
@@ -1290,7 +1291,6 @@ Scores change in this release (NMI/VI/ARI, AMR placement and gene recovery, empt
 
 ### Added -- a configurable leakage screen
 - `LEAKAGE_CUTOFF_POLICY` (`per_tool` default, or `fixed_date` with `LEAKAGE_CUTOFF_DATE`) and `LEAKAGE_DATE_BASIS` (`earliest_public` default, `assembly`, `read`) in `config/config.sh`, so they appear in `plasbench ui` Settings; `python/flag_database_overlap.py` and stage 6 use them, `benchmark.database_overlap.tsv` gains `date_basis` and `cutoff_policy` columns, the manifest records them, and the report states the policy above the overlap counts. Defaults reproduce the earlier behaviour for sheets without `first_read_year`.
-
 
 ### Fixed -- the window disconnecting at random, and the icon that did nothing
 - **Random "PlasBench disconnected".** The window's server listened with the standard backlog of 5, and the page opens many connections at once; on Windows a connection that finds the backlog full is refused outright, which the page took for a dead server (measured: 39 of 1,800 concurrent requests refused). The server now listens with a backlog of 256, speaks HTTP/1.1 keep-alive (one connection carries many requests), ignores clients that vanish mid-request, closes a refused POST's connection so an unread body cannot corrupt the next request, survives an error in its accept loop, and answers a repeated POST with the first run's response (`X-PlasBench-Req`), so a retried "start the benchmark" can never start it twice. The page retries a network failure quietly with backoff before it says anything, stands its pollers down while the connection is down, and reconnects by itself (probes grow from 2 s to 10 s, and run at once on wake, network return and tab focus).
@@ -1529,7 +1529,6 @@ longer penalises tools that do not bin. See the [release notes](docs/releases/v0
 ### Changed -- the sample report link is at the top of the README
 - A link to open the sample HTML report (online preview; a relative path for a clone) now sits directly under the README title, not only in the report section. GitHub removes `target="_blank"` from README links, so the link says to Ctrl/Cmd-click or middle-click to open it in a new tab. `test/test_sample_report.py` keeps it there.
 
-
 ### Added -- statistics validated by simulation (review C4 / C6, plan A7)
 - `python/simulate_validation.py` (also `plasbench analysis simulate-validation`) simulates paired differences with study effects, correlated isolates, unequal study sizes and missing observations and runs the real `resampling.bootstrap_ci` and `resampling.paired_permutation_pvalue` on them, writing `benchmark.stats_validation.tsv`: interval coverage (nominal 95%) with its standard error, the rejection rate at 0.05 (type-I error at effect 0, power above it), how often each could be estimated, the test method and a verdict that never rounds a shortfall up. `smoke` mode (100 replicates, seconds, indicative) and `full` mode (1,000 replicates and the production resampling counts, minutes) share one seed. Stage 6 runs it when `RUN_STATS_VALIDATION=1` (`STATS_VALIDATION_MODE`); the demo runs smoke mode. The report gets a *Statistical validation (simulation)* tab under Sensitivity, power and reproducibility (with an explicit Not run state), a help entry, a glossary term and a file-explorer entry. **First finding:** the percentile cluster bootstrap under-covers with few studies (coverage roughly 0.85 to 0.94 across the smoke scenarios, mostly below 0.95), so its intervals are optimistic for cohorts of that size; the sign-flip test kept type-I error near 0.05. `test/test_simulate_validation.py` covers the generator, the verdicts, the command, the report section and the wiring.
 
@@ -1755,14 +1754,12 @@ A patch release: `plasbench install-tools all` now completes. No scoring, rankin
 - PlasmidHunter is pinned (1.4) with `setuptools<81`, which it needs for `pkg_resources`; the installer now proves each isolated tool starts instead of only checking that its file exists, and rebuilds an environment that does not.
 - Plasmer no longer pulls Anaconda's commercial `defaults` channel.
 
-
 ## [0.2.0] - 2026-11-10
 
 A minor release: rankings, the recommendation output and some column names differ from v0.1.5, and the HTML report is rebuilt. Read **Upgrading from v0.1.5** in the [release notes](docs/releases/v0.2.0.md) first; everything below is the detail behind them. Compare: [v0.1.5...v0.2.0](https://github.com/ubeffiong/plasbench/compare/v0.1.5...v0.2.0).
 
 ### Changed -- the sample report is replaced by every demo run
 - `test/run_demo.sh` (so `plasbench demo` and the demo tests too) ends by running `python/refresh_sample_report.py`, which replaces `docs/sample_report/benchmark.report.html` with the demo report just built. It is skipped, with a printed reason, when `docs/sample_report/` is absent, `PLASBENCH_SAMPLE_REPORT=0`, or the report is incomplete or holds a local path, and it never fails the demo. `test/test_refresh_sample_report.py` covers it.
-
 
 ### Added -- a download button per isolate in the plasmid matrix
 - In *Which tool recovered which plasmid* (one table per analysis track) every isolate has a small **FASTA** button that downloads that isolate's best reconstructed

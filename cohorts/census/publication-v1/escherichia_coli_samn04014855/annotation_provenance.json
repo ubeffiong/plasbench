@@ -1,0 +1,152 @@
+{
+  "amr_calls": [
+    {
+      "end": 44832,
+      "feature_type": "amr",
+      "label": "tet(A)",
+      "sequence_id": "NZ_CP024860.1",
+      "source": "amrfinderplus",
+      "start": 43635,
+      "version": "3.12.8"
+    },
+    {
+      "end": 86571,
+      "feature_type": "amr",
+      "label": "blaCTX-M-15",
+      "sequence_id": "NZ_CP024860.1",
+      "source": "amrfinderplus",
+      "start": 85698,
+      "version": "3.12.8"
+    },
+    {
+      "end": 92588,
+      "feature_type": "amr",
+      "label": "aac(3)-IIe",
+      "sequence_id": "NZ_CP024860.1",
+      "source": "amrfinderplus",
+      "start": 91730,
+      "version": "3.12.8"
+    },
+    {
+      "end": 93893,
+      "feature_type": "amr",
+      "label": "catB3",
+      "sequence_id": "NZ_CP024860.1",
+      "source": "amrfinderplus",
+      "start": 93452,
+      "version": "3.12.8"
+    },
+    {
+      "end": 94861,
+      "feature_type": "amr",
+      "label": "blaOXA-1",
+      "sequence_id": "NZ_CP024860.1",
+      "source": "amrfinderplus",
+      "start": 94033,
+      "version": "3.12.8"
+    },
+    {
+      "end": 95546,
+      "feature_type": "amr",
+      "label": "aac(6')-Ib-cr5",
+      "sequence_id": "NZ_CP024860.1",
+      "source": "amrfinderplus",
+      "start": 94994,
+      "version": "3.12.8"
+    }
+  ],
+  "callers": {
+    "abricate_amr": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "abricate_replicon": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "amrfinder": {
+      "features": 6,
+      "seconds": 189,
+      "status": "ok",
+      "version": "3.12.8"
+    },
+    "barrnap": {
+      "reason": "switched off (ANNOTATE_WITH_BARRNAP=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "conjscan": {
+      "reason": "not switched on (ANNOTATE_WITH_CONJSCAN=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "integron_finder": {
+      "reason": "not switched on (ANNOTATE_WITH_INTEGRONFINDER=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "isescan": {
+      "chromosome_searched": false,
+      "features": 31,
+      "requested_scope": "plasmids",
+      "scope": "plasmids",
+      "seconds": 76,
+      "sequences_not_searched": [
+        "NZ_CP024859.1"
+      ],
+      "sequences_searched": [
+        "NZ_CP024860.1",
+        "NZ_CP024861.1"
+      ],
+      "status": "ok",
+      "version": "isescan 1.7.3"
+    },
+    "isfinder": {
+      "reason": "no --isfinder-fasta given (ISFINDER_FASTA)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mefinder": {
+      "reason": "not switched on (ANNOTATE_WITH_MEFINDER=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mob_typer": {
+      "reason": "switched off (ANNOTATE_WITH_MOB_TYPER=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    }
+  },
+  "feature_classes_not_evaluated": [
+    "mob_typer",
+    "abricate_amr",
+    "abricate_replicon",
+    "isfinder",
+    "integron_finder",
+    "mefinder",
+    "conjscan",
+    "barrnap"
+  ],
+  "features_written": 37,
+  "insertion_sequence_loci": {
+    "calls": 31,
+    "extra_isfinder_hits_merged": 0,
+    "loci": 31,
+    "loci_found_by_both_callers": 0,
+    "min_reciprocal_overlap": 0.8
+  },
+  "meaning": "Absent callers yield 'not evaluated' for their feature class. A missing feature class is not evidence that the feature is absent.",
+  "not_evaluated_sequences": {
+    "insertion_sequence": {
+      "label": "not evaluated (chromosome not searched)",
+      "sequences": [
+        "NZ_CP024859.1"
+      ],
+      "why": "ISESCAN_SCOPE=plasmids: ISEScan searched only the replicons the truth table labels plasmid"
+    }
+  },
+  "reference": "data/is_census/publication-v1/escherichia_coli_samn04014855/reference.fna",
+  "schema_version": "1.0"
+}

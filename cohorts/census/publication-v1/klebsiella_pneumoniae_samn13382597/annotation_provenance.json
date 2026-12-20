@@ -1,0 +1,137 @@
+{
+  "amr_calls": [
+    {
+      "end": 1173018,
+      "feature_type": "amr",
+      "label": "oqxB",
+      "sequence_id": "NZ_CP144991.1",
+      "source": "amrfinderplus",
+      "start": 1169868,
+      "version": "3.12.8"
+    },
+    {
+      "end": 1174217,
+      "feature_type": "amr",
+      "label": "oqxA",
+      "sequence_id": "NZ_CP144991.1",
+      "source": "amrfinderplus",
+      "start": 1173044,
+      "version": "3.12.8"
+    },
+    {
+      "end": 2663595,
+      "feature_type": "amr",
+      "label": "blaSHV-11",
+      "sequence_id": "NZ_CP144991.1",
+      "source": "amrfinderplus",
+      "start": 2662737,
+      "version": "3.12.8"
+    },
+    {
+      "end": 4448014,
+      "feature_type": "amr",
+      "label": "fosA",
+      "sequence_id": "NZ_CP144991.1",
+      "source": "amrfinderplus",
+      "start": 4447600,
+      "version": "3.12.8"
+    }
+  ],
+  "callers": {
+    "abricate_amr": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "abricate_replicon": {
+      "reason": "switched off (ANNOTATE_WITH_ABRICATE=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "amrfinder": {
+      "features": 4,
+      "seconds": 199,
+      "status": "ok",
+      "version": "3.12.8"
+    },
+    "barrnap": {
+      "reason": "switched off (ANNOTATE_WITH_BARRNAP=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "conjscan": {
+      "reason": "not switched on (ANNOTATE_WITH_CONJSCAN=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "integron_finder": {
+      "reason": "not switched on (ANNOTATE_WITH_INTEGRONFINDER=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "isescan": {
+      "chromosome_searched": false,
+      "features": 49,
+      "requested_scope": "plasmids",
+      "scope": "plasmids",
+      "seconds": 166,
+      "sequences_not_searched": [
+        "NZ_CP144991.1"
+      ],
+      "sequences_searched": [
+        "NZ_CP144992.1",
+        "NZ_CP144993.1",
+        "NZ_CP144994.1",
+        "NZ_CP144995.1",
+        "NZ_CP144996.1"
+      ],
+      "status": "ok",
+      "version": "isescan 1.7.3"
+    },
+    "isfinder": {
+      "reason": "no --isfinder-fasta given (ISFINDER_FASTA)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mefinder": {
+      "reason": "not switched on (ANNOTATE_WITH_MEFINDER=1 turns it on)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    },
+    "mob_typer": {
+      "reason": "switched off (ANNOTATE_WITH_MOB_TYPER=0)",
+      "seconds": 0,
+      "status": "not_evaluated"
+    }
+  },
+  "feature_classes_not_evaluated": [
+    "mob_typer",
+    "abricate_amr",
+    "abricate_replicon",
+    "isfinder",
+    "integron_finder",
+    "mefinder",
+    "conjscan",
+    "barrnap"
+  ],
+  "features_written": 53,
+  "insertion_sequence_loci": {
+    "calls": 49,
+    "extra_isfinder_hits_merged": 0,
+    "loci": 49,
+    "loci_found_by_both_callers": 0,
+    "min_reciprocal_overlap": 0.8
+  },
+  "meaning": "Absent callers yield 'not evaluated' for their feature class. A missing feature class is not evidence that the feature is absent.",
+  "not_evaluated_sequences": {
+    "insertion_sequence": {
+      "label": "not evaluated (chromosome not searched)",
+      "sequences": [
+        "NZ_CP144991.1"
+      ],
+      "why": "ISESCAN_SCOPE=plasmids: ISEScan searched only the replicons the truth table labels plasmid"
+    }
+  },
+  "reference": "data/is_census/publication-v1/klebsiella_pneumoniae_samn13382597/reference.fna",
+  "schema_version": "1.0"
+}

@@ -1,0 +1,5 @@
+sequence_id	start	end	feature_type	label	source	version	family	n_calls
+NZ_CP014748.2	2671864	2672281	amr	fosA	amrfinderplus	3.12.8		
+NZ_CP014748.2	3109632	3110775	amr	ampC	amrfinderplus	3.12.8		
+NZ_CP014748.2	4067416	4068589	amr	oqxA	amrfinderplus	3.12.8		
+NZ_CP014748.2	4068615	4071762	amr	oqxB	amrfinderplus	3.12.8		
