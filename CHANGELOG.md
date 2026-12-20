@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- second-isolate hand check
+
+- Hand check of mobile element outcomes on a second real isolate (*Klebsiella pneumoniae*, 11 tools): 25 of 30 agree on seed 12345 and 155 of 180 over six seeds, with the rules unchanged; every disagreement is unplaceable (pipeline) against broken or lost (check). Table and notes in `docs/curated/klebsiella-samn61880625-v0/`.
+
 ### Fixed -- findings of the independent review (December 2026)
 
 - Every `read_tsv` reads a file saved with a byte-order mark and CRLF line ends like a plain one (14 of 15 comparable readers returned the first column name with the mark in it); the report builder's reader now names UTF-8 instead of the platform default.
