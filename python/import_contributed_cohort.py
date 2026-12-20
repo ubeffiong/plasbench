@@ -62,8 +62,8 @@ REQUIRED_POOL_COLUMNS = ("assembly_accession", "organism_name", "biosample", "se
 
 def open_text(path):
     if str(path).endswith(".gz"):
-        return gzip.open(path, "rt", encoding="utf-8", newline="")
-    return open(path, encoding="utf-8", newline="")
+        return gzip.open(path, "rt", encoding="utf-8-sig", newline="")
+    return open(path, encoding="utf-8-sig", newline="")
 
 
 def read_tsv(path):

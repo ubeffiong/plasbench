@@ -35,6 +35,7 @@ Each is also in the window: **All commands, then `analysis`**, choose the name, 
 
 ## How to read the results
 
+* **Which caller named the family.** Family names in a census or a run come from the callers that ran. The census of 151 isolates ran ISEScan only (no ISFinder database), so its families are ISEScan's; cross-caller merging was exercised on constructed data and on the element callers' real output for one isolate, not at census scale. Say "ISEScan only" wherever census family counts are quoted.
 * **Blank is not zero.** "Not searched" (for example the chromosome under ISEScan scope `plasmids`), "caller failed" and "caller not installed" are blank.
 * **A call is an annotation, not a fact.** Results say "annotated IS loci" and name the callers and versions.
 * **Diversity** (Shannon and Simpson) is shown per plasmid only above five copies, and is computed on complete references; a fragmented prediction is never read as lower diversity.

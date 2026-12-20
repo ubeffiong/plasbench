@@ -151,7 +151,7 @@ def read_tsv(path):
     """Rows of a TSV as dicts; [] when path is empty or not a file."""
     if not path or not os.path.isfile(path):
         return []
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
@@ -830,3 +830,17 @@ def net_explain(exc, service="internet", action="", quiet_if_up=False):
     if module is None:
         return "" if quiet_if_up else f"{action or 'The request'} failed: {exc}"
     return module.explain(exc, service, action, quiet_if_up)
+
+
+def percentile(values, fraction):
+    """The value at `fraction` (0 to 1) of the sorted values, by linear interpolation between neighbours; None when there are no values.
+
+    One implementation for every module that needs a percentile (the copies in evaluate_recommender, performance_drivers and
+    performance_summary were equivalent except on empty input, where one raised IndexError)."""
+    ordered = sorted(values)
+    if not ordered:
+        return None
+    position = fraction * (len(ordered) - 1)
+    low = int(position)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)

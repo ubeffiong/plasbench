@@ -217,13 +217,7 @@ def robust_se(per_cluster, cluster_ids, beta, full, p):
     return se
 
 
-def percentile(sorted_values, q):
-    if not sorted_values:
-        return None
-    position = q * (len(sorted_values) - 1)
-    low = int(position)
-    high = min(low + 1, len(sorted_values) - 1)
-    return sorted_values[low] + (sorted_values[high] - sorted_values[low]) * (position - low)
+from plasbench_common import percentile  # noqa: E402,F401  (the one shared implementation)
 
 
 def load_samples(path):

@@ -673,6 +673,7 @@ test_repeat_aware_arg.py	1
 test_repeat_aware_complexity.py	1
 test_repeat_aware_report.py	3
 test_repeat_aware_unchanged.py	4
+test_reader_tolerance.py	1
 test_is_context.py	2
 test_is_truth.py	2
 test_is_curate.py	3

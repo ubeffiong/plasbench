@@ -44,12 +44,7 @@ FIELDS = ("tool", "n_runs", "n_completed", "n_failed", "n_resource_failures", "n
           "n_reference_free_runs", "reference_free_median_runtime_seconds")   # runs on reads-only isolates: in no other column
 
 
-def percentile(values, fraction):
-    ordered = sorted(values)
-    position = fraction * (len(ordered) - 1)
-    low = int(position)
-    high = min(low + 1, len(ordered) - 1)
-    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+from plasbench_common import percentile  # noqa: E402,F401  (the one shared implementation)
 
 
 def read_cpu(logs_dir, sample, tool):

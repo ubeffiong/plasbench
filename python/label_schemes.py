@@ -58,7 +58,7 @@ SUMMARY_FIELDS = ["scheme", "role", "samples", "replicons", "plasmids", "plasmid
 def read_tsv(path):
     if not path or not os.path.isfile(path) or os.path.getsize(path) == 0:
         return []
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 

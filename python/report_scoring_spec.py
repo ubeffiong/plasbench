@@ -53,7 +53,7 @@ def esc(value):
 def read_tsv(path):
     if not path or not Path(path).is_file():
         return []
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 

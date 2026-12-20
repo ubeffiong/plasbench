@@ -34,7 +34,7 @@ CONDA_FACTS = {
 
 
 def read_tsv(path: Path) -> list[dict]:
-    with path.open(newline="", encoding="utf-8") as handle:
+    with path.open(newline="", encoding="utf-8-sig") as handle:
         return [{k: (v or "").strip() for k, v in row.items()} for row in csv.DictReader(handle, delimiter="\t")]
 
 

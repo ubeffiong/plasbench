@@ -63,7 +63,7 @@ def read_tsv(path):
     if not path or not os.path.isfile(path) or os.path.getsize(path) == 0:
         return None
     try:
-        with open(path, newline="", encoding="utf-8") as handle:
+        with open(path, newline="", encoding="utf-8-sig") as handle:
             return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t")) or None
     except (OSError, UnicodeDecodeError, csv.Error):
         return None

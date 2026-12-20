@@ -44,7 +44,7 @@ PERF_FIELDS = ("analysis_track", "scenario", "tool", "n_samples", "mean_f1", "me
 def read_tsv(path, skip_comments=False):
     if not path or not os.path.isfile(path):
         return []
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         lines = (line for line in handle if line.strip() and not (skip_comments and line.lstrip().startswith("#")))
         return list(csv.DictReader(lines, delimiter="\t"))
 
