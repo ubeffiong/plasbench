@@ -45,6 +45,10 @@ history is lost, only the numbering is cleaner. See
 - `read_feature_rows` names the truth feature rows it leaves out (no integer start and end) on stderr instead of dropping them silently.
 - The demo registration test says when an unregistered file is an untracked leftover. INSTALL names the supported platforms; the insertion sequence guide says the census families are ISEScan's.
 
+### Documented -- audit decisions
+
+- The user guide states that a tool you added that exits 0 and writes nothing is recorded as skipped with the reason, while a built-in doing so is failed (audit item PB-013; behaviour unchanged, no score moves).
+
 ### Added -- census result files
 
 - `cohorts/census/` keeps the small result files of the insertion sequence census of 151 isolates (feature tables, provenance, truth tables, sequence reports; 3 MB). Downloaded references and ISEScan working folders are not kept, and local paths in the provenance files were made relative.
