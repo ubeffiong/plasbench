@@ -27,6 +27,10 @@ cat > "$TMP/bin/prefetch" <<EOF
 outdir="" run=""
 while [[ \$# -gt 0 ]]; do case "\$1" in -O) outdir="\$2"; shift 2;; *) run="\$1"; shift;; esac; done
 echo "START \$run" >> "$TMP/prefetch_events.log"
+# In the parallel case, hold this fetch open until a second one has started (60 s at most), so the overlap does not depend on how fast the machine is.
+if [[ "\${WAIT_FOR_PEER:-0}" == "1" ]]; then
+    for _ in \$(seq 600); do [[ \$(grep -c '^START ' "$TMP/prefetch_events.log") -ge 2 ]] && break; sleep 0.1; done
+fi
 sleep $DELAY
 echo "\$run" >> "$TMP/prefetch_calls.log"
 echo "END \$run" >> "$TMP/prefetch_events.log"
@@ -109,7 +113,7 @@ esac
 
 rm -rf "$TMP/data"; mkdir -p "$TMP/data"
 : > "$TMP/prefetch_calls.log"; : > "$TMP/prefetch_events.log"
-run_stage env MAX_PARALLEL_DOWNLOADS=3 || { echo "FAIL: parallel run (no failures) should succeed" >&2; cat "$TMP/stage.log" >&2; exit 1; }
+run_stage env MAX_PARALLEL_DOWNLOADS=3 WAIT_FOR_PEER=1 || { echo "FAIL: parallel run (no failures) should succeed" >&2; cat "$TMP/stage.log" >&2; exit 1; }
 for s in s1 s2 s3; do
     [[ -s "$TMP/data/$s/SRR${s#s}_1.fastq.gz" ]] || { echo "FAIL: sample $s missing downloaded reads" >&2; exit 1; }
 done
