@@ -18,6 +18,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- geNomad check of the three REVIEW replicons
+
+- `cohorts/census/REVIEW_REPLICONS.md` now includes geNomad 1.12.0: all three are called plasmids (score 0.98) with no plasmid hallmark gene and no virus call. They stay `REVIEW`; no truth table changed.
+
 ### Added -- second-isolate hand check
 
 - Hand check of mobile element outcomes on a second real isolate (*Klebsiella pneumoniae*, 11 tools): 25 of 30 agree on seed 12345 and 155 of 180 over six seeds, with the rules unchanged; every disagreement is unplaceable (pipeline) against broken or lost (check). Table and notes in `docs/curated/klebsiella-samn61880625-v0/`.

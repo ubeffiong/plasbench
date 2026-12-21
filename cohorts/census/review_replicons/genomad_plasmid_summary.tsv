@@ -1,0 +1,4 @@
+seq_name	length	topology	n_genes	genetic_code	plasmid_score	fdr	n_hallmarks	marker_enrichment	conjugation_genes	amr_genes
+NZ_CP018349.1	43482	No terminal repeats	61	11	0.9842	NA	0	7.1419	NA	NA
+NZ_CP018673.1	44015	No terminal repeats	61	11	0.9833	NA	0	7.1419	NA	NA
+NZ_CP011660.1	37297	No terminal repeats	55	11	0.9823	NA	0	5.1548	NA	NA
