@@ -12,7 +12,7 @@ Journal rules were read on 14 December 2026. Check them again on the day of subm
 
 ## Choose one journal
 
-F1000Research and JOSS would both publish an article about the same software. Submitting the same description to both risks being judged redundant publication. Use **one
+F1000Research, JOSS and Microbial Genomics would each publish an article about the same software. Submitting the same description to both risks being judged redundant publication. Use **one
 journal**, with the preprint.
 
 | | JOSS | F1000Research |
@@ -24,6 +24,20 @@ journal**, with the preprint.
 
 **Recommendation:** post the preprint first and submit to JOSS in March 2027 or later, when the pilot results and any outside use can be reported. Choose F1000Research
 instead only if a reviewed article is needed sooner and the fee is funded.
+
+### Other venues, checked 15 December 2026
+
+Fees change: read the journal's page on the day.
+
+| Venue | Fee for the author | Note |
+|---|---|---|
+| Microbial Genomics (Microbiology Society) | Open access fee, waived 100% (EIFL agreement) or 50% (HINARI Group B) for corresponding authors in listed countries; a partial waiver can be requested. Which group Nigeria is in was not confirmed | Strong subject fit: it published several compared tools (MOB-suite, Platon, RFPlasmid, PlaScope, PlasmidEC with gplas2). Needs an impact statement, a Data Summary with deposited data, and line numbers. Word limits and article type were not confirmed |
+| PCI Genomics, then Peer Community Journal | None at any stage | Peer review of a preprint; needs deposited data. Slower |
+| Journal of Open Research Software | About GBP 350 for a software paper (third-party figure, 2024); waiver on request after showing no other funds | |
+| Bioinformatics (OUP) | Fully open access since 2023; about US$4,376 for an Application Note (third-party figure) | Avoid if the fee matters |
+| Journal of Integrative Bioinformatics | EUR 1,050 | |
+
+A draft for Microbial Genomics (manuscript and cover letter, as Word files) was prepared on 15 December 2026 outside the repository. Do not submit the same article to two journals at once.
 
 ## Order
 
