@@ -246,7 +246,7 @@ ISEScan (plasmid scope) and BLAST against the public ISFinder sequence file (5,9
 * **No copy was "unjoined".** None of the 256 assessments has that outcome: a copy that sits alone on a contig either falls just under the coverage bar (truncated) or is placed by its primary alignment elsewhere (unplaceable).
 * **Linkage "unrecovered" is wider than its name.** Ten of the 213 unrecovered cells (floR with the two uncertain IS91 loci, several tools) have both the gene and the copy covered 95 % or more by several records together; no single record holds either. The label is `unrecovered`, the specification's `one_or_both_unrecovered`.
 * **The two callers do not always merge.** ISEScan (81,205 to 82,957) and ISfinder (81,210 to 82,055) mark the same IS91 stretch, with reciprocal overlap 0.48, below the 0.5 same-family rule: two loci, both `uncertain`. ISEScan 96,602 to 99,170 and ISfinder 96,959 to 98,016 (IS5, 0.41, `moderate`) also stay two loci; the ISEScan span reaches `blaCTX-M-65`.
-* **Not covered by this check.** Curated composite transposons and structural preservation, gene cassettes and integrons, the element callers, a second isolate, and the report's census section. IntegronFinder, MobileElementFinder and CONJScan were off.
+* **Not covered by this check.** Curated composite transposons and structural preservation, gene cassettes and integrons, the element callers, a second *E. coli* isolate, and the report's census section. A second isolate (*Klebsiella*, 11 tools) was checked on 20 December 2026: [result](MGE_HANDCHECK.md). IntegronFinder, MobileElementFinder and CONJScan were off.
 
 ## Census of the 151 not-registered isolates (17 December 2026)
 

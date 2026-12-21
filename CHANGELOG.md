@@ -18,6 +18,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- what had been seen before registration
+
+- `docs/REGISTRATION_PLAN.md` no longer says no result of the evaluation study had been seen: two of its isolates (the *E. coli* and a *Klebsiella*) have been run, and the mobile element checks on them, the finished census and the geNomad check of three REVIEW replicons are recorded. The second isolate's scores and status are in `docs/seen_before_registration/`.
+
 ### Added -- geNomad check of the three REVIEW replicons
 
 - `cohorts/census/REVIEW_REPLICONS.md` now includes geNomad 1.12.0: all three are called plasmids (score 0.98) with no plasmid hallmark gene and no virus call. They stay `REVIEW`; no truth table changed.
