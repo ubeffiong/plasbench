@@ -1,0 +1,31 @@
+sample	tool	feature_id	sequence_id	start	end	family	pipeline_outcome	pipeline_class	independent_class	best_record	best_record_coverage	all_records_coverage	agree	note	person_agree
+klebsiella_pneumoniae_samn61880625	gplas2_mob	MGE_9a9d2ea89a9d	NZ_JCEYJE010000002.1	19368	19560	IS3	joined	kept_whole	kept_whole	S66679_KC:i:181389_	1.000	1.000	yes		
+klebsiella_pneumoniae_samn61880625	plasmidhunter	MGE_9a9d2ea89a9d	NZ_JCEYJE010000002.1	19368	19560	IS3	joined	kept_whole	kept_whole	NODE_34_length_12755_cov_14.365458	1.000	1.000	yes		
+klebsiella_pneumoniae_samn61880625	rfplasmid	MGE_0532f70363f8	NZ_JCEYJE010000002.1	63049	64106	IS5	joined	kept_whole	kept_whole	NODE_33_length_16388_cov_12.875407	1.000	1.000	yes		
+klebsiella_pneumoniae_samn61880625	plascope	MGE_449e715dc491	NZ_JCEYJE010000002.1	23284	24679	ISKRA4	joined	kept_whole	kept_whole	NODE_34_length_12755_cov_14.365458	1.000	1.000	yes		
+klebsiella_pneumoniae_samn61880625	plasgraph2	MGE_9a9d2ea89a9d	NZ_JCEYJE010000002.1	19368	19560	IS3	joined	kept_whole	kept_whole	66679	1.000	1.000	yes		
+klebsiella_pneumoniae_samn61880625	platon	MGE_449e715dc491	NZ_JCEYJE010000002.1	23284	24679	ISKRA4	joined	kept_whole	kept_whole	NODE_34_length_12755_cov_14.365458	1.000	1.000	yes		
+klebsiella_pneumoniae_samn61880625	mob_recon	MGE_9a9d2ea89a9d	NZ_JCEYJE010000002.1	19368	19560	IS3	joined	kept_whole	kept_whole	NODE_34_length_12755_cov_14.365458	1.000	1.000	yes		
+klebsiella_pneumoniae_samn61880625	plasmidspades	MGE_5f882df14ce9	NZ_JCEYJE010000002.1	70375	71715	ISL3	one_side_joined	kept_whole	kept_whole	NODE_5_length_3890_cov_77.385331_component_2	0.991	0.991	yes		
+klebsiella_pneumoniae_samn61880625	genomad	MGE_db96bf2cffef	NZ_JCEYJE010000002.1	21859	24710	ISKra4	joined	kept_whole	kept_whole	NODE_34_length_12755_cov_14.365458	1.000	1.000	yes		
+klebsiella_pneumoniae_samn61880625	plasmidec	MGE_449e715dc491	NZ_JCEYJE010000002.1	23284	24679	ISKRA4	joined	kept_whole	kept_whole	NODE_34_length_12755_cov_14.365458	1.000	1.000	yes		
+klebsiella_pneumoniae_samn61880625	mob_recon	MGE_caf761f1bd9d	NZ_JCEYJE010000002.1	32267	33628	IS5	truncated	broken	broken	NODE_36_length_9138_cov_14.069582	0.299	0.299	yes		
+klebsiella_pneumoniae_samn61880625	plasgraph2	MGE_22fde8366902	NZ_JCEYJE010000002.1	31424	32129	IS6	truncated	broken	broken	66679	0.148	0.148	yes		
+klebsiella_pneumoniae_samn61880625	gplas2_mob	MGE_c2a3a32bb332	NZ_JCEYJE010000002.1	18080	18900	IS6	truncated	broken	broken	S7011_KC:i:525166_	0.155	0.309	yes		
+klebsiella_pneumoniae_samn61880625	plasmidhunter	MGE_00c6f3577eea	NZ_JCEYJE010000002.1	68953	69773	IS6	truncated	broken	broken	NODE_33_length_16388_cov_12.875407	0.154	0.154	yes		
+klebsiella_pneumoniae_samn61880625	plascope	MGE_00c6f3577eea	NZ_JCEYJE010000002.1	68953	69773	IS6	truncated	broken	broken	NODE_53_length_864_cov_13.591588	0.155	0.309	yes		
+klebsiella_pneumoniae_samn61880625	plasmidec	MGE_22fde8366902	NZ_JCEYJE010000002.1	31424	32129	IS6	truncated	broken	broken	NODE_34_length_12755_cov_14.365458	0.148	0.148	yes		
+klebsiella_pneumoniae_samn61880625	platon	MGE_153f9f46c914	NZ_JCEYJE010000002.1	51997	52817	IS6	truncated	broken	broken	NODE_33_length_16388_cov_12.875407	0.154	0.307	yes		
+klebsiella_pneumoniae_samn61880625	rfplasmid	MGE_153f9f46c914	NZ_JCEYJE010000002.1	51997	52817	IS6	truncated	broken	broken	NODE_33_length_16388_cov_12.875407	0.154	0.307	yes		
+klebsiella_pneumoniae_samn61880625	genomad	MGE_c2a3a32bb332	NZ_JCEYJE010000002.1	18080	18900	IS6	truncated	broken	broken	NODE_24_length_35659_cov_14.780086	0.155	0.310	yes		
+klebsiella_pneumoniae_samn61880625	mob_recon	MGE_ab15990e871b	NZ_JCEYJE010000002.1	42244	43561	IS110	truncated	broken	broken	NODE_37_length_8678_cov_9.147234	0.088	0.175	yes		
+klebsiella_pneumoniae_samn61880625	plasgraph2	MGE_00c6f3577eea	NZ_JCEYJE010000002.1	68953	69773	IS6	missed	lost	lost		0.000	0.000	yes		
+klebsiella_pneumoniae_samn61880625	baseline_coverage	MGE_00c6f3577eea	NZ_JCEYJE010000002.1	68953	69773	IS6	missed	lost	lost		0.000	0.000	yes		
+klebsiella_pneumoniae_samn61880625	plasmidspades	MGE_9a9d2ea89a9d	NZ_JCEYJE010000002.1	19368	19560	IS3	missed	lost	lost		0.000	0.000	yes		
+klebsiella_pneumoniae_samn61880625	plascope	MGE_caf761f1bd9d	NZ_JCEYJE010000002.1	32267	33628	IS5	missed	lost	lost		0.000	0.000	yes		
+klebsiella_pneumoniae_samn61880625	plasgraph2	MGE_ab15990e871b	NZ_JCEYJE010000002.1	42244	43561	IS110	missed	lost	lost		0.000	0.000	yes		
+klebsiella_pneumoniae_samn61880625	mob_recon	MGE_5f882df14ce9	NZ_JCEYJE010000002.1	70375	71715	ISL3	unplaceable	unplaceable	broken	NODE_24_length_35659_cov_14.780086	0.102	0.102	no	the alignments say broken (best record NODE_24_length_35659_cov_14.780086 covers 10 %, all together 10 %); the table says unplaceable	
+klebsiella_pneumoniae_samn61880625	plascope	MGE_ab15990e871b	NZ_JCEYJE010000002.1	42244	43561	IS110	unplaceable	unplaceable	broken	NODE_37_length_8678_cov_9.147234	0.088	0.088	no	the alignments say broken (best record NODE_37_length_8678_cov_9.147234 covers 9 %, all together 9 %); the table says unplaceable	
+klebsiella_pneumoniae_samn61880625	platon	MGE_ab15990e871b	NZ_JCEYJE010000002.1	42244	43561	IS110	unplaceable	unplaceable	broken	NODE_37_length_8678_cov_9.147234	0.088	0.175	no	the alignments say broken (best record NODE_37_length_8678_cov_9.147234 covers 9 %, all together 18 %); the table says unplaceable	
+klebsiella_pneumoniae_samn61880625	rfplasmid	MGE_ab15990e871b	NZ_JCEYJE010000002.1	42244	43561	IS110	unplaceable	unplaceable	broken	NODE_37_length_8678_cov_9.147234	0.088	0.175	no	the alignments say broken (best record NODE_37_length_8678_cov_9.147234 covers 9 %, all together 18 %); the table says unplaceable	
+klebsiella_pneumoniae_samn61880625	baseline_coverage	MGE_5f882df14ce9	NZ_JCEYJE010000002.1	70375	71715	ISL3	unplaceable	unplaceable	lost		0.000	0.000	no	the alignments say lost (best record none covers 0 %, all together 0 %); the table says unplaceable	
