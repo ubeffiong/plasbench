@@ -63,6 +63,7 @@ CASES = [
                            "  File \"/opt/conda/share/spades/spades_pipeline/support.py\", line 20, in <module>\n    from distutils import dir_util\n"
                            "ModuleNotFoundError: No module named 'distutils'\n", 1, "", True),
     ("python_environment", "  File \"spades.py\", line 12\n    print f\"x\"\nSyntaxError: invalid syntax\n", 1, "", True),
+    ("quality_encoding_unknown", "0:00:00.089     1M / 18M   ERROR   General  (main.cpp : 90)   Failed to determine offset! Specify it manually and restart, please!\n", 255, "reads", False),
     ("truncated_reads", "gzip: /data/s1/SRR1_1.trim.fastq.gz: unexpected end of file\n", 1, "reads", False),
     ("truncated_reads", "EOFError: Compressed file ended before the end-of-stream marker was reached\n", 1, "reads", False),
     ("mate_mismatch", "ERROR: read pairs mismatch: different number of reads in R1 and R2\n", 1, "reads", False),

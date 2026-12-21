@@ -47,7 +47,7 @@ def reads(n, seed, qual_mix=((1.0, Q40),), adapter=0.0, n_frac=0.0, same=False, 
         for share, ch in qual_mix:
             acc += share
             if r <= acc:
-                quals.append(ch * LEN)
+                quals.append(ch * LEN if ch == "?" else ch * (LEN - 1) + chr(ord(ch) - 1))   # real scores vary; only "?" stays constant
                 break
         else:
             quals.append(qual_mix[-1][1] * LEN)
@@ -116,6 +116,9 @@ try:
     a_rej = run(tmp, "a_rej", small, *pair(tmp, "a_rej", adapter=0.80))
     check("adapters in a quarter of reads: WARN; even in most reads: WARN, never REJECT (stage 3 trims them; the 17 November pilot found good runs with 47% and 66%)",
           a_warn["qc_status"] == "WARN" and a_rej["qc_status"] == "WARN" and float(a_rej["adapter_fraction"]) > 0.5 and "(reject)" not in a_rej["reasons"], (a_warn["reasons"], a_rej["reasons"]))
+    flat = run(tmp, "flat", small, *pair(tmp, "flat", qual_mix=((1.0, "?"),)))
+    check("one quality score on every base (scores not kept): WARN, saying the quality measures are not measurements",
+          flat["qc_status"] == "WARN" and "not measurements" in flat["reasons"], flat)
     dup = run(tmp, "dup", small, *pair(tmp, "dup", same=True))
     check("every pair identical: duplication REJECT", dup["qc_status"] == "REJECT" and "duplication_fraction" in dup["reasons"], dup)
     nn = run(tmp, "nn", small, *pair(tmp, "nn", n_frac=0.2))

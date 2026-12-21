@@ -85,6 +85,11 @@ RULES = [
      None, True,
      "The assembler is a Python program and it failed inside Python, before assembling anything: its environment is incompatible (for example SPAdes 3.15.x needs distutils, which "
      "Python 3.12 removed). Check with: spades.py --test. Re-create the tools with plasbench install-tools, or use a newer SPAdes (version 4 or later from bioconda)."),
+    ("quality_encoding_unknown", "SPAdes could not tell how the read qualities are encoded", "high",
+     [r"Failed to determine offset"],
+     "reads", False,
+     "The quality characters of these reads do not show whether they are Phred+33 or Phred+64, usually because the archive kept only simplified or constant scores. PlasBench passes "
+     "--phred-offset 33 for such reads; this message means it did not (an older version, or reads that look like neither). Check with: zcat <reads> | head -8, and update PlasBench."),
     ("truncated_reads", "a read file is truncated or corrupt", "high",
      [r"unexpected end of file", r"not in gzip format", r"invalid compressed data", r"crc error", r"Compressed file ended before", r"premature end",
       r"file (is )?truncated", r"is not a gzip"],

@@ -763,8 +763,9 @@ run_plasmidspades() {
             rm -rf "$OUT" "$PRED" "$DONE"
             stage4_local_reads
             log "  plasmidSPAdes ($SAMPLE) ..."
+            set_phred_offset "$T1"
             local START; START=$(profile_start)
-            if profile_exec plasmidspades.py -1 "$T1" -2 "$T2" -o "$OUT" --threads "$PLASMIDSPADES_THREADS" --memory "$PLASMIDSPADES_MEMORY_GB" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+            if profile_exec plasmidspades.py -1 "$T1" -2 "$T2" -o "$OUT" --threads "$PLASMIDSPADES_THREADS" --memory "$PLASMIDSPADES_MEMORY_GB" ${PHRED_OFFSET:+--phred-offset $PHRED_OFFSET} > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 run_adapter adapt_plasmidspades.sh "$OUT" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log" && tool_local_finish; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "" "$(profile_elapsed "$START")"
             else

@@ -139,6 +139,7 @@ assembly_scratch_finish() {   # assembly_scratch_finish SCRATCH OUT ASMDIR: move
 run_spades_checked() {   # run_spades_checked SAMPLE T1 T2 ASMDIR START R1 R2 SDIR
     local sample="$1" t1="$2" t2="$3" asmdir="$4" start="$5" r1="$6" r2="$7" sdir="$8"
     local log="$LOG_DIR/${sample}.spades.log" threads="$THREADS" mem="$ASSEMBLY_MEMORY_GB" rc attempt=1 plan="" note="" first="" own="" nm avail
+    set_phred_offset "$t1"
     local verdict vact vmem vmsg STOP_EARLY=0 MEMORY_REFUSAL="" out="$asmdir" scratch="" sig="" known="" needed="" mode="spades" opt=() auto="${AUTO_RESOURCES:-1}" memdir="$RESULTS_DIR" free_now=""
     ASM_RETRY_NOTE=""
     rm -f "$RESULTS_DIR/resource_state.d/spades.$sample.txt"
@@ -174,7 +175,7 @@ run_spades_checked() {   # run_spades_checked SAMPLE T1 T2 ASMDIR START R1 R2 SD
     while :; do
         rc=0
         WATCH_LOG="$log" run_with_heartbeat "$SAMPLE / SPAdes assembly" spades.py -1 "$t1" -2 "$t2" -o "$out" \
-            --threads "$threads" --memory "$mem" ${opt[@]+"${opt[@]}"} > "$log" 2>&1 || rc=$?
+            --threads "$threads" --memory "$mem" ${opt[@]+"${opt[@]}"} ${PHRED_OFFSET:+--phred-offset $PHRED_OFFSET} > "$log" 2>&1 || rc=$?
         if [[ "$rc" -eq 0 ]]; then
             [[ -n "$note" ]] && ASM_RETRY_NOTE="retried once after $first: $note"
             if [[ -n "$scratch" ]] && ! assembly_scratch_finish "$scratch" "$out" "$asmdir"; then
@@ -245,7 +246,7 @@ run_spades_checked() {   # run_spades_checked SAMPLE T1 T2 ASMDIR START R1 R2 SD
             rm -rf "$asmdir" "$out"
             local oa_rc=0
             WATCH_LOG="$log" run_with_heartbeat "$SAMPLE / SPAdes assembly (only-assembler)" spades.py -1 "$t1" -2 "$t2" -o "$asmdir" \
-                --threads "$threads" --memory "$mem" --only-assembler > "$log" 2>&1 || oa_rc=$?
+                --threads "$threads" --memory "$mem" --only-assembler ${PHRED_OFFSET:+--phred-offset $PHRED_OFFSET} > "$log" 2>&1 || oa_rc=$?
             if [[ "$oa_rc" -eq 0 ]]; then
                 ASM_RETRY_NOTE="retried once after spades_needs_memory: --only-assembler (mode change; $MEMORY_REFUSAL)"
                 ASM_MEM_USED="$mem" ASM_NEEDED_GB="$needed" ASM_ATTEMPTS=2 ASM_MODE="only-assembler"
@@ -322,18 +323,19 @@ run_alt_assembler() {   # run_alt_assembler NAME T1 T2 OUTDIR SAMPLE
     local name="$1" t1="$2" t2="$3" out="$4" sample="$5"
     [[ -s "$out/contigs.fasta" ]] && return 0
     rm -rf "$out"; mkdir -p "$out"
+    set_phred_offset "$t1"
     case "$name" in
         spades)
             need spades.py
             WATCH_LOG="$LOG_DIR/${sample}.alt.spades.log" run_with_heartbeat "$sample / alternative SPAdes assembly" \
-                spades.py -1 "$t1" -2 "$t2" -o "$out/work" --threads "$THREADS" --memory "$ASSEMBLY_MEMORY_GB" \
+                spades.py -1 "$t1" -2 "$t2" -o "$out/work" --threads "$THREADS" --memory "$ASSEMBLY_MEMORY_GB" ${PHRED_OFFSET:+--phred-offset $PHRED_OFFSET} \
                 > "$LOG_DIR/${sample}.alt.spades.log" 2>&1 || return 1
             cp "$out/work/contigs.fasta" "$out/contigs.fasta"
             [[ -f "$out/work/assembly_graph_with_scaffolds.gfa" ]] && cp "$out/work/assembly_graph_with_scaffolds.gfa" "$out/assembly_graph.gfa" ;;
         unicycler)
             need unicycler
             WATCH_LOG="$LOG_DIR/${sample}.alt.unicycler.log" run_with_heartbeat "$sample / alternative Unicycler assembly" \
-                unicycler -1 "$t1" -2 "$t2" -o "$out/work" -t "$THREADS" > "$LOG_DIR/${sample}.alt.unicycler.log" 2>&1 || return 1
+                unicycler -1 "$t1" -2 "$t2" -o "$out/work" -t "$THREADS" ${PHRED_OFFSET:+--spades_options "--phred-offset $PHRED_OFFSET"} > "$LOG_DIR/${sample}.alt.unicycler.log" 2>&1 || return 1
             cp "$out/work/assembly.fasta" "$out/contigs.fasta"
             [[ -f "$out/work/assembly.gfa" ]] && cp "$out/work/assembly.gfa" "$out/assembly_graph.gfa" ;;
         *) warn "  ASSEMBLY_ALSO names an unknown assembler '$name' (use spades or unicycler); ignored"; return 1 ;;
@@ -549,7 +551,8 @@ assemble_sample_inner() {
         log "  Unicycler assembling ($SAMPLE) ..."
         run_event sample_start "sample=$SAMPLE" "step=unicycler"
         local UNI_RC=0
-        WATCH_LOG="$LOG_DIR/${SAMPLE}.unicycler.log" run_with_heartbeat "$SAMPLE / Unicycler assembly" unicycler -1 "$T1" -2 "$T2" -o "$ASMDIR" -t "$THREADS" \
+        set_phred_offset "$T1"
+        WATCH_LOG="$LOG_DIR/${SAMPLE}.unicycler.log" run_with_heartbeat "$SAMPLE / Unicycler assembly" unicycler -1 "$T1" -2 "$T2" -o "$ASMDIR" -t "$THREADS" ${PHRED_OFFSET:+--spades_options "--phred-offset $PHRED_OFFSET"} \
             > "$LOG_DIR/${SAMPLE}.unicycler.log" 2>&1 || UNI_RC=$?
         if [[ "$UNI_RC" -ne 0 ]]; then
             diagnose_failed_step "$LOG_DIR/${SAMPLE}.unicycler.log" "$UNI_RC" "$SAMPLE"

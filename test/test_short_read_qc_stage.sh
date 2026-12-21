@@ -48,7 +48,7 @@ def write(path, mate, qual):
     with gzip.open(path, "wt") as h:
         for i in range(2000):
             s = "".join(rng.choice("ACGT") for _ in range(100))
-            h.write(f"@r{i}/{mate}\n{s}\n+\n{qual * 100}\n")
+            h.write(f"@r{i}/{mate}\n{s}\n+\n{qual * 99 + chr(ord(qual) - 1)}\n")
 q = {"good": "I", "lowq": "0", "mixed": None}[kind] if kind != "trunc" else "I"
 for mate in (1, 2):
     path = f"{folder}/SRR_{mate}.fastq.gz"
@@ -56,7 +56,7 @@ for mate in (1, 2):
         with gzip.open(path, "wt") as h:
             for i in range(2000):
                 s = "".join(rng.choice("ACGT") for _ in range(100))
-                h.write(f"@r{i}/{mate}\n{s}\n+\n{('I' if i % 10 < 7 else '0') * 100}\n")
+                h.write(f"@r{i}/{mate}\n{s}\n+\n{('I' if i % 10 < 7 else '0') * 99 + 'H'}\n")
     else:
         write(path, mate, q)
 if kind == "trunc":

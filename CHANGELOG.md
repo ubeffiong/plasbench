@@ -11,6 +11,11 @@ below folds in every change from the tags it supersedes -- nothing from that
 history is lost, only the numbering is cleaner. See
 [docs/releases/](docs/releases/) for the full per-version notes.
 
+## Unreleased: reads with simplified quality scores
+
+- SPAdes stopped with "Failed to determine offset" on reads whose quality characters do not show their encoding (an archive that kept no real scores writes `?` for every base). PlasBench now passes `--phred-offset 33` to SPAdes, Unicycler and plasmidSPAdes for such reads, and names the failure in its diagnosis.
+- Short-read QC now marks a sample WARN when every base has one quality score, because mean quality, Q20 and Q30 are then not measurements.
+
 ## [Unreleased]
 
 ### Added -- second-isolate hand check
