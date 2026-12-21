@@ -33,6 +33,10 @@ history is lost, only the numbering is cleaner. See
 
 - `cohorts/census/` keeps the small result files of the insertion sequence census of 151 isolates (feature tables, provenance, truth tables, sequence reports; 3 MB). Downloaded references and ISEScan working folders are not kept, and local paths in the provenance files were made relative.
 
+### Fixed -- plasmidSPAdes was never given more memory when it stopped at its limit
+
+Stage 4 started plasmidSPAdes with the memory budget already written into its arguments, so the retry that stage 3 uses for SPAdes could not change it: an isolate that needed 3.5 GB failed at 2 GB and was excluded from scoring. The command now reads its threads and memory as it starts, so a stop at SPAdes' own memory limit is retried once with more memory when it fits. Every other tool is retried unchanged. `test_stage4_plasmidspades_memory.sh`.
+
 ### Added -- repeat-aware and mobile-element-aware reconstruction evaluation
 
 - New `plasbench analysis repeat-aware` (`python/repeat_aware.py`, stages `copies`, `fragmentation`, `arg`, `complexity`, `all`; stage 6 runs `all` as an advisory job, `RUN_REPEAT_AWARE`): identical IS copies grouped by sequence similarity and followed into each tool's records (collapse told from ambiguity), windows around IS compared with matched control windows, resistance gene recovery and gene-to-element linkage by 1/5/10 kb tier, a repeat profile per reference plasmid, repeat-resolution ambiguity, performance by repeat stratum with isolate-clustered intervals, exploratory models and Holm-adjusted paired comparisons.

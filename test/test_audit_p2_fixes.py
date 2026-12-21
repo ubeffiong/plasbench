@@ -21,7 +21,7 @@ assert score_plasmids.trapezoidal_auc(curve) == 1.0, score_plasmids.trapezoidal_
 # A tool that failed on every stress isolate still appears.
 values = stress_thresholds.isolate_values.__globals__
 values["power_analysis"].read_scores = lambda *a: {}
-out = stress_thresholds.isolate_values("x", "", [{"tool": "broken", "sample": "s1", "status": "failed"}], "f1")
+out, _metrics = stress_thresholds.isolate_values("x", "", [{"tool": "broken", "sample": "s1", "status": "failed"}], "f1")
 assert out == {("short_read", "broken"): {"s1": 0.0}}, out
 
 # Underscored technology names are read.

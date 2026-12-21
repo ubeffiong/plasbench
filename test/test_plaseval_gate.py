@@ -38,7 +38,7 @@ if "toolB" in pred_path:
 else:
     behaviour = os.environ.get("FAKE_A", "agree")
 if behaviour == "sleep":
-    time.sleep(30)
+    time.sleep(600)
 if behaviour == "fail":
     sys.exit(2)
 offset = 0.05 if behaviour == "offset" else 0.0
@@ -104,7 +104,7 @@ def make_results(tmp, tools=("toolA", "toolB"), capped=None):
     return results
 
 
-def run_gate(results, src=None, mode="auto", extra=(), env=None, timeout=2):
+def run_gate(results, src=None, mode="auto", extra=(), env=None, timeout=120):
     args = [sys.executable, GATE, "results", "--results-dir", results, "--out-prefix", os.path.join(results, "benchmark.plaseval_gate"),
             "--mode", mode, "--timeout", str(timeout), "--workers", "2", *extra]
     if src:
@@ -160,7 +160,8 @@ try:
     check("a wider tolerance accepts a 0.05 difference", s["status"] == "PASS", s)
 
     print("pairs that cannot be compared")
-    done, s, rows = run_gate(make_results(os.path.join(tmp, "d")), src, env={"FAKE_B": "sleep"}, timeout=1)
+    # the limits are generous on purpose: the pair that agrees must not time out on a loaded machine; the sleeping one outlasts any limit
+    done, s, rows = run_gate(make_results(os.path.join(tmp, "d")), src, env={"FAKE_B": "sleep"}, timeout=20)
     check("PARTIAL: the pair that finished agrees, the timeout is not called a disagreement",
           s["status"] == "PARTIAL" and s["counts"].get("not_compared") == 1 and s["counts"].get("agree") == 1, s)
     done, s, rows = run_gate(make_results(os.path.join(tmp, "d2")), src, env={"FAKE_A": "fail", "FAKE_B": "fail"})
