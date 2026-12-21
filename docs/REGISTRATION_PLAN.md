@@ -51,6 +51,15 @@ Team makes its own assessment of those tools. The maintainer and that team decla
   exploratory or itself preregistered is to be decided before it starts: it can be confirmatory only if its cohort, tools and analysis are registered before any of its data are seen.
 * Other small real-data runs on four `public-v4` isolates (MOB-recon, Platon, plasmidSPAdes, baseline) were seen: [tables](seen_before_registration/README.md).
   None is registered; one shares a BioProject with registered isolates and negative controls.
+* On 6 December 2026 every installed tool, including the registered gplas2 and geNomad, was run on one of those isolates (`escherichia_coli_samn50713113`) to find failures on real
+  data, and base-level F1 values were seen. The configurations of gplas2, geNomad and other tools were then changed to fix those failures
+  ([tables and findings](seen_before_registration/README.md)). The isolate is in neither registered set.
+* From 14 to 16 December 2026, optional add-on tools were run on one further isolate (`samn62266361`, from a candidate sheet) to show that they work
+  ([records](tool-inventory/RUNS.md)). It is in neither registered set.
+* In December 2026 a census of insertion sequences was started on the reference sequences of 151 other isolates (not registered). None of them is a registered
+  isolate, but they share 8 BioProjects with the main set and 4 with the negative controls. No plasmid tool was run or scored.
+* Scoring version 3.0 (16 December 2026, [SCORING_CHANGES.md](SCORING_CHANGES.md)) changed how query coverage is judged. The registration is to be made against it, with the commit named.
+  Before registering, settle the note in `config/tool_config_provenance.tsv` that the registry and checksum tables name different MOB-suite database records.
 * The reference plasmid sequences of the `evaluation-study-v1` sheet were typed with MOB-typer on 8 December 2026 (descriptive; sequences only, no tool scored): [replicon typing](evaluation_study_replicon_types/README.md).
 * No result of the registered cohort or negative controls had been produced. Four negative-control isolates had been downloaded and pre-processed on
   21 November 2026; no tool was run on them.
