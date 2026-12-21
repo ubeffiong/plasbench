@@ -388,6 +388,7 @@ test_sheet_check.py	0.3
 test_sheet_limit.py	0.3
 test_short_read_qc.py	8.3
 test_short_read_qc_stage.sh	22.0
+test_spades_phred_offset.sh	2.0
 test_simulate_reads.py	0.3
 test_simulate_validation.py	6.0
 test_simulated_cohort_schema.py	0.3

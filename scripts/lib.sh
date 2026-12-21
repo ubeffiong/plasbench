@@ -381,6 +381,15 @@ _pb_sentinel_stop() {
     return 0
 }
 
+# SPAdes cannot tell Phred+33 from Phred+64 when every sampled quality character lies between ';' and 'J' (archives that drop the real scores write '?' for every base), and stops with
+# "Failed to determine offset". Such reads are Phred+33 (Phred+64 data would have to be Q0-Q10 throughout). Sets PHRED_OFFSET to 33 then, and to nothing otherwise (SPAdes detects it).
+set_phred_offset() {   # set_phred_offset R1
+    PHRED_OFFSET="$(gzip -cdf -- "$1" 2>/dev/null | LC_ALL=C awk 'NR % 4 == 0 && length($0) { n++; if ($0 ~ /[^;-J]/) { out = 1; exit } } NR >= 40000 { exit } END { if (n && !out) print 33 }' || true)"
+    if [[ -n "$PHRED_OFFSET" ]]; then
+        warn "  the quality characters of $(basename "$1") do not show their encoding (simplified or missing scores): telling SPAdes Phred+33. Quality measures of these reads are not real measurements."
+    fi
+}
+
 run_with_heartbeat() {
     local description="$1"; shift
     local delay="${HEARTBEAT_DELAY_SECONDS:-180}" interval="${HEARTBEAT_INTERVAL_SECONDS:-60}" min_gap="${SUSPEND_MIN_SECONDS:-60}"

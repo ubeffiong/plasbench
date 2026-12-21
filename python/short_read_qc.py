@@ -117,6 +117,7 @@ def measure(r1, r2, max_pairs=200000, genome_mb=None, expected_gc=None, exact_be
     lengths, counts = ([], []), Counter()
     q_sum = q20 = q30 = bases = gc = acgt = n = adapter_reads = mismatches = pairs = dup = 0
     seen = set()
+    quality_values = set()
     ended = [False, False]
     try:
         while pairs < max_pairs:
@@ -131,6 +132,7 @@ def measure(r1, r2, max_pairs=200000, genome_mb=None, expected_gc=None, exact_be
                 seq, qual = rec[1], rec[2]
                 lengths[mate].append(len(seq))
                 bases += len(seq)
+                quality_values.update(qual)
                 for phred in qual:
                     p = phred - 33
                     q_sum += p
@@ -181,6 +183,7 @@ def measure(r1, r2, max_pairs=200000, genome_mb=None, expected_gc=None, exact_be
         gc_percent=100.0 * gc / acgt if acgt else None, n_fraction=n / bases, adapter_fraction=adapter_reads / pairs,
         duplication_fraction=dup / pairs, pair_mismatch_fraction=mismatches / pairs)
     m["read_pairs"] = total
+    m["uniform_quality"] = len(quality_values) == 1
     m["estimated_depth_x"] = m["estimated_bases"] / (genome * 1e6)
     m["median_read_length"] = min(m["r1_median_length"], m["r2_median_length"])
     m["gc_deviation"] = abs(m["gc_percent"] - expected_gc) / 100.0 if (expected_gc is not None and m["gc_percent"] is not None) else None
@@ -207,6 +210,10 @@ def decide(m, thresholds):
                 if word == "REJECT" or status == "PASS":
                     status = word
                 break
+    if m.get("uniform_quality"):
+        reasons.append("every base has the same quality score: the scores were not kept, so mean_quality, q20 and q30 are not measurements (warn)")
+        if status == "PASS":
+            status = "WARN"
     return status, reasons
 
 
