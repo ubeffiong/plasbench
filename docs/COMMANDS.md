@@ -1642,7 +1642,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, curate-is-real, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-db, is-detection, is-retention, is-screen, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3641,7 +3641,6 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis contig-clustering`](#plasbench-analysis-contig-clustering) | Contig-level homogeneity, completeness and NMI as published benchmarks compute them, and agreement between metric families |
 | [`plasbench analysis contig-crosscheck`](#plasbench-analysis-contig-crosscheck) | Independent alignment-free second scorer for the contig layer |
 | [`plasbench analysis copy-number`](#plasbench-analysis-copy-number) | Tool versus truth plasmid copy number per matched bin |
-| [`plasbench analysis curate-is-real`](#plasbench-analysis-curate-is-real) | Pick real insertion sequences backed by a full-length match, terminal inverted repeats and a target site duplication, as a small truth set for detection |
 | [`plasbench analysis database-provenance`](#plasbench-analysis-database-provenance) | Tool and database provenance table (collect), or the checksum of a database (checksum PATH) |
 | [`plasbench analysis decision-summary`](#plasbench-analysis-decision-summary) | The first page of a finished run: endpoint with interval, failures and causes, spread, strict value, leader status, trade-offs, size classes, configuration, references |
 | [`plasbench analysis detect-dimers`](#plasbench-analysis-detect-dimers) | Find (and optionally collapse) tandem-dimer truth plasmids |
@@ -3657,10 +3656,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis is-census`](#plasbench-analysis-is-census) | Count insertion sequences on the reference plasmids of an annotated cohort |
 | [`plasbench analysis is-context`](#plasbench-analysis-is-context) | Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing |
 | [`plasbench analysis is-curate`](#plasbench-analysis-is-curate) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table |
-| [`plasbench analysis is-db`](#plasbench-analysis-is-db) | Record the version and checksums of your own insertion sequence FASTA (ISFinder or other) |
-| [`plasbench analysis is-detection`](#plasbench-analysis-is-detection) | Benchmark insertion sequence detection on simulated truth: build, holdout, run, score |
 | [`plasbench analysis is-retention`](#plasbench-analysis-is-retention) | What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage |
-| [`plasbench analysis is-screen`](#plasbench-analysis-is-screen) | Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing) |
 | [`plasbench analysis is-truth`](#plasbench-analysis-is-truth) | The reference catalogue of insertion sequences and curated mobile elements, with confidence and resistance gene links |
 | [`plasbench analysis label-schemes`](#plasbench-analysis-label-schemes) | Truth labels under the three labelling schemes (NCBI primary) |
 | [`plasbench analysis leave-taxon-out`](#plasbench-analysis-leave-taxon-out) | Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once |
@@ -3740,14 +3736,6 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis is-curate check`](#plasbench-analysis-is-curate-check) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
 | [`plasbench analysis is-curate review`](#plasbench-analysis-is-curate-review) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
 | [`plasbench analysis is-curate apply-review`](#plasbench-analysis-is-curate-apply-review) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
-| [`plasbench analysis is-detection build`](#plasbench-analysis-is-detection-build) | The build step of analysis is-detection. |
-| [`plasbench analysis is-detection holdout`](#plasbench-analysis-is-detection-holdout) | The holdout step of analysis is-detection. |
-| [`plasbench analysis is-detection run`](#plasbench-analysis-is-detection-run) | The run step of analysis is-detection. |
-| [`plasbench analysis is-detection holdout-isescan`](#plasbench-analysis-is-detection-holdout-isescan) | The holdout-isescan step of analysis is-detection. |
-| [`plasbench analysis is-detection run-mefinder`](#plasbench-analysis-is-detection-run-mefinder) | The run-mefinder step of analysis is-detection. |
-| [`plasbench analysis is-detection assemble`](#plasbench-analysis-is-detection-assemble) | The assemble step of analysis is-detection. |
-| [`plasbench analysis is-detection lift`](#plasbench-analysis-is-detection-lift) | The lift step of analysis is-detection. |
-| [`plasbench analysis is-detection score`](#plasbench-analysis-is-detection-score) | The score step of analysis is-detection. |
 | [`plasbench analysis label-schemes build`](#plasbench-analysis-label-schemes-build) | The build step of analysis label-schemes. |
 | [`plasbench analysis label-schemes collect`](#plasbench-analysis-label-schemes-collect) | The collect step of analysis label-schemes. |
 | [`plasbench analysis label-schemes truth-file`](#plasbench-analysis-label-schemes-truth-file) | The truth-file step of analysis label-schemes. |
@@ -4181,23 +4169,6 @@ plasbench analysis copy-number --help
 
 - **Script:** `python/copy_number.py`
 
-## plasbench analysis curate-is-real
-
-Pick real insertion sequences backed by a full-length match, terminal inverted repeats and a target site duplication, as a small truth set for detection
-
-```bash
-plasbench analysis curate-is-real --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--data-dir DATA_DIR` |  |
-| `--reference-elements REFERENCE_ELEMENTS` | FASTA of reference insertion sequences (for example ISFinder), NAME_FAMILY_GROUP headers or bare names |
-| `--out-dir OUT_DIR` |  |
-| `--curator CURATOR` |  |
-
-- **Script:** `python/curate_is_real.py`
-
 ## plasbench analysis database-provenance
 
 Tool and database provenance table (collect), or the checksum of a database (checksum PATH)
@@ -4507,31 +4478,6 @@ plasbench analysis is-curate --help
 
 - **Script:** `python/is_curate.py`
 
-## plasbench analysis is-db
-
-Record the version and checksums of your own insertion sequence FASTA (ISFinder or other)
-
-```bash
-plasbench analysis is-db --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--version VERSION` | the release or download date you took the sequences from |
-| `--out OUT` |  |
-
-- **Script:** `python/is_db.py`
-
-## plasbench analysis is-detection
-
-Benchmark insertion sequence detection on simulated truth: build, holdout, run, score
-
-```bash
-plasbench analysis is-detection --help
-```
-
-- **Script:** `python/is_detection.py`
-
 ## plasbench analysis is-retention
 
 What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage
@@ -4550,23 +4496,6 @@ plasbench analysis is-retention --help
 | `--out-prefix OUT_PREFIX` |  |
 
 - **Script:** `python/is_retention.py`
-
-## plasbench analysis is-screen
-
-Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing)
-
-```bash
-plasbench analysis is-screen --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--out-dir OUT_DIR` |  |
-| `--isfinder-fasta ISFINDER_FASTA` | your own ISFinder FASTA (never shipped) |
-| `--no-amr` | do not run AMRFinderPlus |
-| `--threads THREADS` |  |
-
-- **Script:** `python/is_screen.py`
 
 ## plasbench analysis is-truth
 
@@ -6150,145 +6079,6 @@ plasbench analysis is-curate apply-review --help
 | `--curated-dir CURATED_DIR` | check: a folder of <sample>.mobile_elements.tsv (default: each sample's own table) |
 
 - **Script:** `python/is_curate.py apply-review`
-
-## plasbench analysis is-detection build
-
-The build step of analysis is-detection.
-
-```bash
-plasbench analysis is-detection build --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--backbones BACKBONES [BACKBONES ...]` |  |
-| `--elements ELEMENTS` |  |
-| `--backbone-calls BACKBONE_CALLS` | caller features of the backbones (truth_features format); a backbone with an IS call is not used |
-| `--backbones-unchecked` | use backbones no caller has screened (their real IS count as false positives) |
-| `--out OUT` |  |
-| `--seed SEED` |  |
-| `--negatives NEGATIVES` | share of backbones left without an insertion |
-
-- **Script:** `python/is_detection.py build`
-
-## plasbench analysis is-detection holdout
-
-The holdout step of analysis is-detection.
-
-```bash
-plasbench analysis is-detection holdout --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--elements ELEMENTS` |  |
-| `--family FAMILY` |  |
-| `--out OUT` |  |
-
-- **Script:** `python/is_detection.py holdout`
-
-## plasbench analysis is-detection run
-
-The run step of analysis is-detection.
-
-```bash
-plasbench analysis is-detection run --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--sim SIM` |  |
-| `--out OUT` |  |
-| `--isfinder-fasta ISFINDER_FASTA` |  |
-| `--threads THREADS` |  |
-| `--isescan-models ISESCAN_MODELS` | a folder made by holdout-isescan: ISEScan then searches without the held- out families |
-
-- **Script:** `python/is_detection.py run`
-
-## plasbench analysis is-detection holdout-isescan
-
-The holdout-isescan step of analysis is-detection.
-
-```bash
-plasbench analysis is-detection holdout-isescan --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--family FAMILY` |  |
-| `--out OUT` |  |
-| `--isescan-script ISESCAN_SCRIPT` |  |
-
-- **Script:** `python/is_detection.py holdout-isescan`
-
-## plasbench analysis is-detection run-mefinder
-
-The run-mefinder step of analysis is-detection.
-
-```bash
-plasbench analysis is-detection run-mefinder --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--sim SIM` |  |
-| `--out OUT` |  |
-| `--threads THREADS` |  |
-
-- **Script:** `python/is_detection.py run-mefinder`
-
-## plasbench analysis is-detection assemble
-
-The assemble step of analysis is-detection.
-
-```bash
-plasbench analysis is-detection assemble --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--sim SIM` |  |
-| `--out OUT` |  |
-| `--depth DEPTH` |  |
-| `--threads THREADS` |  |
-| `--memory-gb MEMORY_GB` |  |
-| `--seed SEED` |  |
-
-- **Script:** `python/is_detection.py assemble`
-
-## plasbench analysis is-detection lift
-
-The lift step of analysis is-detection.
-
-```bash
-plasbench analysis is-detection lift --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--sim SIM` |  |
-| `--contigs CONTIGS` |  |
-| `--paf PAF` |  |
-| `--out OUT` |  |
-
-- **Script:** `python/is_detection.py lift`
-
-## plasbench analysis is-detection score
-
-The score step of analysis is-detection.
-
-```bash
-plasbench analysis is-detection score --help
-```
-
-| Option | Meaning |
-|---|---|
-| `--sim SIM` |  |
-| `--calls CALLS` |  |
-| `--out OUT` |  |
-| `--run-time RUN_TIME` |  |
-
-- **Script:** `python/is_detection.py score`
 
 ## plasbench analysis label-schemes build
 

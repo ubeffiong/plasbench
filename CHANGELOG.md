@@ -15,6 +15,10 @@ history is lost, only the numbering is cleaner. See
 
 The entries below are the content of the planned v0.6.4. Its draft release notes, with the one scoring change (version 3.0), the new measures and what is provisional, are in [docs/releases/v0.6.4.md](docs/releases/v0.6.4.md).
 
+### Removed -- the insertion sequence caller benchmark and standalone screening (outside the narrowed scope)
+
+- `plasbench analysis is-detection`, `is-screen`, `is-db` and `curate-is-real`, their modules, tests, capability rows, window hints and documentation are removed. On 16 December 2026 the owner narrowed the insertion sequence work to judging how well the reconstruction tools preserve insertion sequences and mobile-element structure, and ruled out benchmarks of detection tools and standalone screening; these four commands were built before that and had stayed. Nothing the scored, census, `is-truth`, `is-retention` or repeat-aware path uses depended on them, and no score, rank or existing table changes. The callers (ISEScan, ISFinder BLAST, MobileElementFinder, IntegronFinder, CONJScan) remain as annotation infrastructure, and the census and `is-truth` record the database version and checksum. The code is in git history at `b60a5b14`. `docs/curated/is-real-v0/` is kept as a record, with a note that nothing reads it.
+
 ### Added -- LSF and HTCondor job scripts
 
 - `plasbench hpc script --scheduler lsf|condor` now writes submit files for IBM Spectrum LSF (a `#BSUB` array, `bsub -w "done(ID)"` for the consolidate job, `--lsf-mem-unit`) and for HTCondor (a submit description with `queue batch from seq 1 N`, a DAGMan file, `condor_submit_dag`). Slurm, PBS and SGE are unchanged. Node sizes come from `lshosts` and `condor_status`. `hpc doctor` and `issue-report` name HTCondor jobs, and `_CONDOR_SCRATCH_DIR` is a scratch candidate. `docs/HPC.md` has a table of what is supported and what is not (AWS Batch, Google Cloud Batch, Kubernetes, Nextflow, Snakemake). **The LSF and HTCondor files are checked as text and with `bash -n`; they have not been run on an LSF cluster or an HTCondor pool.** `test_hpc_schedulers.py` is new.

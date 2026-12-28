@@ -58,7 +58,6 @@ plasbench analysis archive-run rebuild run-archive
 ## Insertion sequences (optional, described and never scored)
 
 ```bash
-plasbench analysis is-screen plasmids/*.fasta --out-dir screen        # any plasmid FASTA files, no truth needed
 plasbench analysis --list                                              # every insertion sequence analysis starts with is- (and mobile-context)
 ```
 
