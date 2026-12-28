@@ -199,6 +199,20 @@ check("--include-logs 120 adds lines", "run line 200" in res120["markdown"])
 check("every section ends well: the report parses as balanced code fences", md.count("```") % 2 == 0)
 check("the cohort-wide run status block is present when run_status.py works", "Run status" in md)
 
+print("a cluster login node and a job")
+cl = build(runner=Runner(), which=fake_which({"sbatch", "sinfo", "apptainer"}),
+           environ={"SSH_CONNECTION": "10.9.8.7 5000 10.9.8.9 22", "SSH_TTY": "/dev/pts/3", "SLURM_JOB_ID": "424242", "SLURM_JOB_NODELIST": "node07", "SLURM_CPUS_PER_TASK": "8",
+                    "LOADEDMODULES": "Python/3.11:minimap2/2.26", "SLURM_TMPDIR": "/scratch/424242"})["markdown"]
+check("a cluster section appears", "### Cluster (scheduler, SSH, modules, containers, limits)" in cl)
+check("the Slurm job is named", "SLURM_JOB_ID=424242" in cl and "node07" in cl and "SLURM_CPUS_PER_TASK=8" in cl)
+check("the SSH session is reported by variable name, never by value", "set: SSH_CONNECTION, SSH_TTY" in cl and "10.9.8.7" not in cl and "/dev/pts/3" not in cl)
+check("loaded modules and the node-local scratch folder are shown", "Python/3.11:minimap2/2.26" in cl and "/scratch/424242" in cl)
+check("the scheduler and container programs are noted", "sinfo" in cl and "Slurm" in cl and "Apptainer" in cl)
+check("limits and the file system are shown (Linux)", not sys.platform.startswith("linux") or ("limits of this process" in cl and "file system of the" in cl), cl[cl.find("### Cluster"):][:900])
+plain = build(runner=Runner(), which=fake_which(set()), environ={})["markdown"]
+check("no cluster section on an ordinary computer", "### Cluster" not in plain)
+
+
 print("read-only")
 check("no mutating command was asked for", not runner.bad, runner.bad)
 verbs = {(os.path.basename(c[0]).lower(), c[1] if len(c) > 1 else "") for c in runner.calls}

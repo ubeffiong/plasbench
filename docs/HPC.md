@@ -184,6 +184,7 @@ It takes the smallest of: control-group limits (v2 and v1, including parent grou
 | Consolidate job never ran | a task failed: `plasbench batches status`, then `plasbench batches consolidate --study S` |
 | Which helper programs are missing | `plasbench support-tools list --missing` |
 | `open-report` exits 2 | expected without a display: use `plasbench results show`, copy the report with `scp` |
+| Sending a problem report from a cluster | Follow [the diagnostic checklist](HPC_DIAGNOSTICS.md): `PB_KEEP_GOING=1` for the suite, `plasbench hpc doctor`, `plasbench issue-report` (it has a Cluster section) |
 | Running the test suite (`bash test/run_tests.sh`) on a login node | Run it in a job, not on the login node: `test_aggregate.py` alone took 49 minutes on one cluster. Tests that need a desktop or `node` (`test_ui_help.py`, `test_ui_dialogs.py`, `test_ut_multi_task_ui.py`, `test_folder_chooser.py`) print `skip` lines and still pass; `test_native_picker.py` used to fail over SSH because it inherited `SSH_CONNECTION` (fixed: it clears the SSH variables itself). Use `PB_SHARD=n PB_SHARDS=k` to split it ([CONTRIBUTING.md](../CONTRIBUTING.md)) |
 
 ## Sizing a job
