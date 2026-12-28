@@ -1,6 +1,6 @@
 # Release checklist: external benchmark program
 
-Run this with the general release steps in `docs/RELEASING.md`.
+Run this with the general release steps in `docs/RELEASING.md`. For the release that follows v0.6.3 (decisions, test evidence, version bump, platform check, registration and the PEAP package), use [RELEASE_CHECKLIST_NEXT.md](RELEASE_CHECKLIST_NEXT.md).
 
 | # | Check | Command | Blocks the release |
 |---|---|---|---|

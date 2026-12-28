@@ -18,6 +18,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- a checklist for the release after v0.6.3
+
+- `docs/RELEASE_CHECKLIST_NEXT.md`: the owner's decisions (number, feature freeze, pilot release, registered commit, Actions minutes), test evidence on `main` and on the cluster, the release gate, every file that carries the version, a local build and install check, the tag, the check of each publishing platform, the registration, and the Pilot Package files that name v0.6.3.
+
 ### Changed -- documents brought up to date with the project since v0.6.3
 
 - The insertion sequence guide and the README list `is-truth`, `is-curate`, `mge-handcheck`, `import-integronfinder` and `import-conjscan`, and say what the two real-run hand checks showed and that they are provisional. The plan's status table says the census has finished (148 of 151 measured, go) and the hand check is done on two runs. `docs/ARCHITECTURE.md` has a row for the mobile element layer; `docs/HPC.md` says how to run the test suite on a cluster.
