@@ -95,3 +95,8 @@ WORK_DIR	combo	@path	Folder...	Work in a folder you choose (never a memory-backe
 DOWNLOAD_TMP_DIR	combo	auto	Auto	A local fast folder when the data folder is on a slow mount, else the data folder.	yes	python/download_scratch.py resolve (auto, data, or a folder)				
 DOWNLOAD_TMP_DIR	combo	data	In the data folder	Always download into the data folder.		python/download_scratch.py resolve (auto, data, or a folder)				
 DOWNLOAD_TMP_DIR	combo	@path	Folder...	Download into a folder you choose (never a memory-backed one).		python/download_scratch.py resolve (auto, data, or a folder)	folder			
+HIDDEN_REFERENCE_VALIDATION	enum	off	Off	Do not test whether the reference-free evidence tracks accuracy.	yes	scripts/06_aggregate.sh (on, off)				
+HIDDEN_REFERENCE_VALIDATION	enum	on	On	Hide the reference of scored isolates and test whether the reference-free evidence tracks accuracy (descriptive; needs many studies).		scripts/06_aggregate.sh (on, off)				
+REFERENCE_FREE_EVIDENCE_SCOPE	enum	reads_only	Reads only	Describe the predictions of isolates that have no reference.	yes	python/reference_free_evidence.py SCOPES				
+REFERENCE_FREE_EVIDENCE_SCOPE	enum	all	All isolates	Describe the predictions of every isolate.		python/reference_free_evidence.py SCOPES				
+REFERENCE_FREE_EVIDENCE_SCOPE	enum	off	Off	Write no reference-free evidence table.		python/reference_free_evidence.py SCOPES				

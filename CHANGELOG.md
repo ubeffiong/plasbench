@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- review of the work since v0.6.3
+
+- Repeat-aware models: the 95% interval of an effect now uses the t distribution on isolates - 1, the same one the p-value uses; it used 1.96, which was too narrow with few isolates. A plasmid whose predictor is blank (no length, so no density) is left out of the model and gets its own `not_available` density stratum, where it had been read as zero and put in `<10`. Tests in `test_repeat_aware_complexity.py`. These tables are descriptive; no score or rank changes.
+- `HIDDEN_REFERENCE_VALIDATION` and `REFERENCE_FREE_EVIDENCE_SCOPE` are listed in `config/ai_settable.tsv` and `config/setting_options.tsv`, so the window offers their choices and the assistant may set them; they had been documented and read but not registered.
+
 ### Fixed -- reads whose quality scores were not kept
 
 - SPAdes stopped with "Failed to determine offset" on reads whose quality characters do not show their encoding (an archive that kept no real scores writes `?` for every base). PlasBench now passes `--phred-offset 33` to SPAdes, Unicycler and plasmidSPAdes for such reads, and the failure diagnosis names the cause. Two isolates of the four-isolate trial failed this way.
