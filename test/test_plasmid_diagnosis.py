@@ -33,6 +33,7 @@ def main():
     f = pd.flags(row("t", "p", "fragmented_and_duplicated", 0.5, 0.9, frags=1, redundant=1, touching=3), 0.95, 0.05)
     check("a plasmid can be fragmented and duplicated at once", f["fragmented"] and f["duplicated"], f)
     check("an unreadable coverage is skipped, not zero", pd.flags({"combined_coverage": ""}, 0.95, 0.05) is None)
+    check("a blank count of chimeric candidates is skipped, never read as none", pd.flags({"combined_coverage": "1.0", "best_candidate_coverage": "1.0", "n_chimeric_touching": ""}, 0.95, 0.05) is None)
 
     table = [row("binner", "p1", "single", 1.0, 1.0), row("binner", "p2", "fragmented", 0.5, 0.95, frags=1, touching=2),
              row("seq", "p1", "single", 1.0, 1.0), row("seq", "p2", "missed", 0.0, 0.0, touching=0), row("seq", "p3", "single", 1.0, 1.0, chimeric=1)]

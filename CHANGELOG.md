@@ -21,6 +21,11 @@ history is lost, only the numbering is cleaner. See
 ### Added -- a checklist for the release after v0.6.3
 
 - `docs/RELEASE_CHECKLIST_NEXT.md`: the owner's decisions (number, feature freeze, pilot release, registered commit, Actions minutes), test evidence on `main` and on the cluster, the release gate, every file that carries the version, a local build and install check, the tag, the check of each publishing platform, the registration, and the Pilot Package files that name v0.6.3.
+### Fixed -- two follow-ups to the review of the work since v0.6.3
+
+- The plasmid error profile (`plasmid_diagnosis.py`) read a blank count of chimeric candidates as none, so a hand-built table could call a plasmid whole without the check having been made. Such a plasmid is now skipped, as one with an unreadable coverage already was. The tool's own tables always carry the count, so no earlier result changes.
+- `report_mge_maps.py` had no direct test. `test_report_mge_maps.py` covers a locus across the origin, a blank never read as zero, the burden plot's hollow dot, star and escaping, and an empty section.
+
 ### Fixed -- review of the work since v0.6.3
 
 - Repeat-aware models: the 95% interval of an effect now uses the t distribution on isolates - 1, the same one the p-value uses; it used 1.96, which was too narrow with few isolates. A plasmid whose predictor is blank (no length, so no density) is left out of the model and gets its own `not_available` density stratum, where it had been read as zero and put in `<10`. Tests in `test_repeat_aware_complexity.py`. These tables are descriptive; no score or rank changes.
