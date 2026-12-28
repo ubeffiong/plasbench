@@ -779,6 +779,25 @@ another segment of the same bin (a self-link closes a single circular contig); a
 bin whose contigs the graph does not name is not assessed. Content counts the loci
 the annotation callers report on the predicted FASTA, blank when no caller ran.
 
+Four further observations were added on 28 December 2026 (`python/reference_free_checks.py`, `REFERENCE_FREE_CHECKS`, default on). **Read mapping:** the first
+`REFERENCE_FREE_MAP_MAX_PAIRS` read pairs are mapped back onto each predicted FASTA (`minimap2 -ax sr`, primary alignments; a read with MAPQ 0 adds no depth). The depth
+of 250 bp windows gives `window_depth_cv` (length-weighted over records of at least two windows) and `low_depth_window_fraction` (windows under a quarter of their
+record's median, for records with a median depth of at least 2); `uncovered_fraction` is the share of bases with no read, and `discordant_pair_fraction` the share of
+read pairs mapping to one record without the aligner's proper-pair flag (a mate that is unmapped or on another record is not assessed). **k-mer support:** Merqury-style
+but restricted to the prediction's own canonical 21-mers, counted in the first `REFERENCE_FREE_KMER_MAX_PAIRS` pairs (Merqury and meryl are not needed).
+`kmer_qv` is -10 log10(1 - (found / total)^(1/21)), reported as a `lower_bound` when every k-mer was found. With `m` the median read multiplicity of the k-mers that
+occur once in the prediction (at least 100 such k-mers and `m` >= 3, else blank), `kmer_collapsed_fraction` is the share of those whose reads show at least 1.5 `m`
+(a second copy the prediction does not hold) and `kmer_excess_fraction` the share of k-mers that occur more than once in the prediction whose reads show less than
+1.5 `m`. 1.5 is halfway between one copy and two; a shared repeat on the chromosome makes `kmer_collapsed_fraction` high, which is the limit short reads cannot
+resolve. **Core genes:** prodigal (`-p meta`) proteins searched with hmmsearch (E <= 1e-10) against the phylogenetic marker HMMs of CheckM's data
+(`checkm/hmms/phylo.hmm`): distinct markers, proteins and records hit. **Consensus:** `benchmark.reference_free_consensus.tsv`, per contig placed by at least one
+of the tools whose bins name the isolate's own contigs (`agreement_class`, and `flag = uncertain` for a contig only one tool placed that carries an AMR gene or an
+insertion sequence; only those contigs are annotated). Read mapping is circular for tools that use read depth (`read_depth` in `config/tool_evidence_use.tsv`); no
+declaration of what each tool does with k-mers or marker genes has been recorded, so those metrics are `unknown`, never independent. These metrics enter the
+hidden-reference test below like the others. On the Klebsiella isolate `ng_samn62266361` (one real run, eight tools, 500,000 read pairs) the table was written
+in 7.5 minutes, PlasFlow's prediction was the only one with a marker gene, and plasmidID's prediction had a `kmer_excess_fraction` of 0.67 (overlapping reference-based
+sequences): that shows the metrics run and differ between tools, not that they measure accuracy.
+
 None of it is a measure of correctness. Each metric carries whether the tool itself
 uses that evidence, because a marker-based tool agrees with marker evidence by
 construction, and depth-based binners are expected to produce depth-consistent bins.

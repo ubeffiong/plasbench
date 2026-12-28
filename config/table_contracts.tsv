@@ -25,6 +25,7 @@ benchmark.mge_placement.tsv	1	tool,analysis_track,n_copies,own_plasmid_bin,other
 benchmark.mge_provenance.tsv	1	study_id,isolate_id,status,reason,caller,caller_status,version,database,database_sha256,chromosome_searched,grouping_min_reciprocal_overlap
 benchmark.mge_recovery.tsv	1	feature_id,feature_type,sample,study,tool,analysis_track,molecule,sequence_id,start,end,element,family,outcome,placements_checked,missing_5,missing_3,orientation,ends_within_tolerance,placement,record,bins_holding,reason,confidence
 benchmark.mge_stratification.tsv	1	tool,analysis_track,stratifier,stratum,n_copies,n_plasmids,n_studies,joined_fraction,ci_low,ci_high,underpowered,status
+benchmark.reference_free_consensus.tsv	1	sample,contig,length,depth,tools_assigning,n_assigning,n_eligible,agreement_class,amr_loci,is_loci,flag,status
 benchmark.reference_free_evidence.tsv	1	sample,tool,analysis_track,category,metric,value,evidence_source,tool_uses_same_evidence,status
 benchmark.reference_repeat_groups.tsv	1	study_id,isolate_id,reference_replicon_id,group_id,feature_id,element,family,start,end,group_size,group_families,identity_min,identity_max,genome_group_size
 benchmark.repeat_complexity.tsv	1	study_id,isolate_id,reference_replicon_id,length,is_copy_count,is_family_count,is_density_per_100kb,repeat_burden_bp,repeat_burden_fraction,repeated_family_count,repeated_group_count,grouped_copy_count,identical_copy_count,arg_count,arg_associated_is_count,composite_transposon_count,shared_with_chromosome_count,is_stratum

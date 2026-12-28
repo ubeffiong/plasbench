@@ -12,6 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
+import os  # noqa: E402
+os.environ["REFERENCE_FREE_CHECKS"] = "off"   # the checks that need reads and programs have their own test (test_reference_free_checks.py)
 import reference_free_evidence as rfe  # noqa: E402
 
 FAILURES = []

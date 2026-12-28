@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 354 analysis modules, 23 registered tools and baselines (20 real tools), 331 registered
-outputs, 58 run switches, 701 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 355 analysis modules, 23 registered tools and baselines (20 real tools), 332 registered
+outputs, 58 run switches, 702 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-354 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+355 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -510,6 +510,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `rank_equivalence.py` | Are two tools different enough to matter, equivalent, or is the cohort unable to say? |
 | `rank_sensitivity.py` | how much does the leaderboard depend on scoring choices? |
 | `ranking_stability.py` | does the leaderboard survive removing a study or a species? |
+| `reference_free_checks.py` | four more things that can be observed about a predicted plasmid with no reference (descriptive; never a score). |
 | `reference_free_evidence.py` | what can be observed about the predictions for an isolate that has no reference. |
 | `resampling.py` | exact means, cluster bootstrap and sign-flip permutation tests. |
 | `scenario_tags.py` | Tag each isolate with a benchmark scenario and report tool performance per scenario. |
@@ -783,7 +784,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-331 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+332 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -929,6 +930,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.recommender_verdict.json` | evaluate_recommender.py | recommender-eval | shown | Recommender verdict: Verdict text. |
 | `benchmark.recovery_by_replicon.tsv` | stratify_recovery.py | replicon-recovery | shown | Recovery by replicon type: Table. |
 | `benchmark.reference_evidence_audit.tsv` | reference_evidence_audit.py | learn-refaudit | shown | Reference evidence audit: Per isolate: how far the truth assembly can be trusted, with every reason. |
+| `benchmark.reference_free_consensus.tsv` | reference_free_evidence.py | reads-only | shown | Reference-free consensus between tools, per contig: How many of the tools that bin the isolate's own contigs placed each contig, and the contigs only one tool placed that carry an AMR gene or an insertion sequence (Isolates without a reference). Descriptive, not a score. |
 | `benchmark.reference_free_evidence.provenance.json` | reference_free_evidence.py | reads-only | partly | Reference-free evidence: provenance: Scope, isolates and the statement of what the table means; listed in the Artifact explorer. |
 | `benchmark.reference_free_evidence.tsv` | reference_free_evidence.py | reads-only | shown | Reference-free evidence about predictions: Tool agreement as a bar per tool and every other row with whether the tool uses that evidence (Isolates without a reference). Descriptive, not a score. |
 | `benchmark.reference_independence.tsv` | aggregate_results.py | headline-design | shown | Reference independence: Per tool and evaluation-independence class. |

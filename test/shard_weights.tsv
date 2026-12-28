@@ -627,6 +627,7 @@ test_stage2_reads_only.sh	3
 test_reads_only_wall.py	15
 test_evidence_coverage.py	1
 test_reference_free_evidence.py	1
+test_reference_free_checks.py	5
 test_capabilities.py	1
 test_cost_accuracy.py	1
 test_plasmid_diagnosis.py	1

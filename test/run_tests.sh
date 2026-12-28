@@ -145,6 +145,7 @@ pb_run bash test_opbi_run_script.sh
 pb_run python3 test_reads_only_wall.py
 pb_run python3 test_evidence_coverage.py
 pb_run python3 test_reference_free_evidence.py
+pb_run python3 test_reference_free_checks.py
 pb_run python3 test_capabilities.py
 pb_run python3 test_cost_accuracy.py
 pb_run python3 test_plasmid_diagnosis.py

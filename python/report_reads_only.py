@@ -8,6 +8,7 @@ Tables read, written beside the leaderboard by stage 6:
   <prefix>.evidence_coverage.tsv          is the isolate within, partly within or outside the isolates the benchmark scored (python/evidence_coverage.py)
   <prefix>.reference_free_evidence.tsv    what can be observed about the predictions: tool agreement, depth consistency, graph closure, content (python/reference_free_evidence.py)
   <prefix>.reference_free_evidence.provenance.json
+  <prefix>.reference_free_consensus.tsv   per contig that a tool put in a plasmid bin: how many of the tools that bin the isolate's own contigs agree (python/reference_free_checks.py)
 
 Per isolate: the coverage state and the reason for each dimension; how far each tool's bins are from the other tools' (and why that is not independent evidence); then every
 other evidence row, with whether the tool itself uses that evidence (python/tool_evidence_use.py). With no reads-only isolate the section says so and nothing else.
@@ -25,7 +26,9 @@ SECTION = "reads-only"
 STATES = {"within": ("●", "Within"), "partial": ("◐", "Partly within"), "outside": ("■", "Outside"), "not_assessed": ("○", "Not assessed")}
 CIRCULAR = {"yes": "yes: circular", "no": "no", "unknown": "unknown: not independent", "not_applicable": "-"}
 CATEGORY_TITLES = {"depth_consistency": "Depth consistency within bins", "graph_closure": "Assembly-graph closure of bins", "content": "Replicon, relaxase, AMR and rRNA loci",
-                   "structural": "Validated structural evidence", "isolate": "The isolate itself", "agreement": "Agreement between tools"}
+                   "structural": "Validated structural evidence", "isolate": "The isolate itself", "agreement": "Agreement between tools",
+                   "read_mapping": "The reads mapped back onto the prediction", "kmer_support": "k-mer support of the prediction by the reads",
+                   "core_genes": "Universal single-copy marker genes on the prediction"}
 NOT_SCORE = ("None of this is a score or a measure of accuracy. There is no reference for these isolates, so nothing was compared with a truth; no ranking, comparison or "
              "recommendation reads it, and it has not been checked against isolates whose reference is known. Read it as description.")
 
@@ -70,6 +73,23 @@ def agreement_block(rows):
     return rc.Raw("<p>How far each tool's bins are from the other tools' bins over the isolate's own contigs (0 = identical, 1 = nothing shared). <strong>Tools that agree can be "
                   "wrong together:</strong> every tool bins the same assembly, so agreement is not independent evidence. A tool that writes other sequences "
                   "(a reassembler) cannot be compared and says so.</p>" + rc.panel(["Tool", "Mean dissimilarity to the others", "Tools compared", "Status"], table, sortable=True))
+
+
+def consensus_block(rows):
+    """How many of the tools that bin the isolate's own contigs placed each contig; the contigs only one tool placed that carry an AMR gene or an insertion sequence."""
+    if not rows:
+        return ""
+    classes = defaultdict(int)
+    for r in rows:
+        classes[r.get("agreement_class", "")] += 1
+    counts = ", ".join(f"{name.replace('_', ' ')} {classes[name]}" for name in ("all", "majority", "minority", "single_tool", "not_assessed") if classes.get(name))
+    flagged = [[r["contig"], shown(r.get("length", ""), ""), r.get("tools_assigning", ""), r.get("amr_loci", "") or "—", r.get("is_loci", "") or "—"]
+               for r in rows if r.get("flag") == "uncertain"]
+    note = ("<p>Contigs that at least one tool put in a plasmid bin, by how many of the tools that bin this isolate's own contigs agree: " + rc.esc(counts) + ". "
+            "<strong>Agreement is not independent evidence</strong>: every tool bins the same assembly, and short reads cannot say which molecule owns a repeat.</p>")
+    table = (rc.panel(["Contig", "Length", "Placed only by", "AMR loci", "Insertion sequence loci"], flagged, sortable=True) if flagged else
+             "<p class='muted'>No contig placed by a single tool carries an AMR gene or an insertion sequence (or no caller ran to say).</p>")
+    return rc.Raw("<h4>Consensus between tools</h4>" + note + "<p>Marked uncertain: placed by one tool only, and carrying an AMR gene or an insertion sequence.</p>" + str(table))
 
 
 def evidence_block(rows):
@@ -118,14 +138,16 @@ def render(prefix, esc, link):
     """(nav_html, sections_html): always one section, so a reader of any report learns whether the run had isolates without a reference."""
     coverage = rc.read_tsv(f"{prefix}.evidence_coverage.tsv") or []
     evidence = rc.read_tsv(f"{prefix}.reference_free_evidence.tsv") or []
-    by_cover, by_evidence = defaultdict(list), defaultdict(list)
+    by_cover, by_evidence, by_consensus = defaultdict(list), defaultdict(list), defaultdict(list)
+    for r in rc.read_tsv(f"{prefix}.reference_free_consensus.tsv") or []:
+        by_consensus[r["sample"]].append(r)
     for r in coverage:
         by_cover[r["sample"]].append(r)
     for r in evidence:
         by_evidence[r["sample"]].append(r)
     samples = sorted(set(by_cover) | set(by_evidence))
     downloads = "".join(f" <a href='{esc(link(f'{prefix}.{name}.tsv'))}' download>{esc(name.replace('_', ' '))} table</a>"
-                        for name in ("evidence_coverage", "reference_free_evidence") if os.path.isfile(f"{prefix}.{name}.tsv"))
+                        for name in ("evidence_coverage", "reference_free_evidence", "reference_free_consensus") if os.path.isfile(f"{prefix}.{name}.tsv"))
     lead = ("Isolates with no reference sequence are reconstructed but cannot be scored. " + esc(NOT_SCORE) + (" Download:" + downloads + "." if downloads else ""))
     if not samples:
         body = rc.note("No isolate without a reference was found in this run, or its tables were not written (REFERENCE_FREE_EVIDENCE_SCOPE=off). Every isolate here was scored.", "good")
@@ -137,7 +159,7 @@ def render(prefix, esc, link):
             facts = ", ".join(f"{m.replace('input_', '').replace('_', ' ')} {descriptors[m]['value']}" for m in
                               ("input_assembly_size_bp", "input_contig_count", "input_n50", "input_gc_percent", "read_depth_x") if descriptors.get(m, {}).get("value"))
             parts.append(f"<div class='rpt-isolate'><h3>{esc(sample)}</h3>" + (f"<p class='muted'>{esc(facts)}</p>" if facts else "")
-                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(evidence_block(rows)) + "</div>")
+                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(evidence_block(rows)) + "</div>")
         body = "".join(parts)
     sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + validation_block(prefix, esc, link)))
     return f"<a href='#{SECTION}'>Isolates without a reference</a>", sections
