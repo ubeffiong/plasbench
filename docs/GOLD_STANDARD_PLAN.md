@@ -15,7 +15,7 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 | Id | Package | Needs | State |
 |---|---|---|---|
 | A1 | Metamorphic and determinism audit: reorder, reverse-complement, rename, subsample, thread and seed invariance, assembler swap | code | done for contig order, strand, names, threads and reruns (`metamorphic-audit`); read subsampling and assembler swap are supplied to `compare` |
-| A2 | Truth under uncertainty: score against a set of plausible truths, identification interval, rank stability, confident-truth tiers | code | planned |
+| A2 | Truth under uncertainty: score against a set of plausible truths, identification interval, rank stability, confident-truth tiers | code | first part done (`truth-region`: interval and pairwise stability over the variants `rank_sensitivity.py` already scores); new plausible truths (REVIEW replicons, repeat placement), confident tiers and the incompleteness estimate not built |
 | A3 | Difficulty-aware inference: item-response ranking posteriors, plasmid-lineage resampling, feature-based difficulty model, calibration test | code | planned |
 | A4 | Calibration and abstention endpoints | code | planned |
 | A5 | Evidence housekeeping: located study recorded, external sources listed | docs | done in this change |

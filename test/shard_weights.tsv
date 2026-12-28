@@ -692,3 +692,4 @@ test_report_mge_maps.py	0.3
 test_hpc_schedulers.py	2.0
 test_metamorphic_audit.py	2
 test_metric_axioms.py	3
+test_truth_region.py	0.5

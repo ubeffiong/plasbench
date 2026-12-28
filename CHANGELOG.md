@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- score interval and rank stability over plausible truths
+
+- `plasbench analysis truth-region` reads the existing `benchmark.rank_robustness.tsv` and writes, per tool, the lowest and highest score over the alternative truth labellings and scoring settings (`benchmark.truth_region.tsv`) and, per pair, in how many of those variants A beats B with a `stable_a`, `stable_b` or `unstable` verdict (`benchmark.rank_stability_truth.tsv`). Descriptive: no score or rank changes.
+
 ### Added -- metric axioms
 
 - `plasbench analysis metric-axioms` runs eight executable properties (label invariance, perfect is best, homogeneity, completeness, rag bag, unassigned and chromosome sequence cost something, correcting a minority piece never hurts) on the NMI, VI and ARI of the bin scorer and writes `benchmark.metric_axioms.tsv`; findings are in [docs/METRIC_AXIOMS.md](docs/METRIC_AXIOMS.md). One finding: all three metrics score a foreign piece identically whether it lands in a clean bin or a mixed bin. No score or rank changes.

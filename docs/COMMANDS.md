@@ -1642,7 +1642,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, truth-region, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3694,6 +3694,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis truth-depth-anomalies`](#plasbench-analysis-truth-depth-anomalies) | Windows of unusual read depth on the truth reference |
 | [`plasbench analysis truth-exclusion-sensitivity`](#plasbench-analysis-truth-exclusion-sensitivity) | The headline F1 with and without the evidence-based truth exclusion |
 | [`plasbench analysis truth-marker-overlap`](#plasbench-analysis-truth-marker-overlap) | Which tools share a database with the truth's marker evidence |
+| [`plasbench analysis truth-region`](#plasbench-analysis-truth-region) | How far a tool's score and a pair's order move across the plausible truths and scoring settings |
 | [`plasbench analysis validate-outputs`](#plasbench-analysis-validate-outputs) | Check that a run's result tables hold only possible values (ranges, arithmetic identities, plausibility) |
 | [`plasbench analysis validate-truth-table`](#plasbench-analysis-validate-truth-table) | Check a truth table against its reference before scoring |
 | [`plasbench analysis warning-eval`](#plasbench-analysis-warning-eval) | PPV, sensitivity and firing rate of each operational warning |
@@ -5209,6 +5210,25 @@ plasbench analysis truth-marker-overlap --help
 | `--out OUT` | benchmark.truth_marker_overlap.tsv |
 
 - **Script:** `python/truth_marker_overlap.py`
+
+## plasbench analysis truth-region
+
+How far a tool's score and a pair's order move across the plausible truths and scoring settings
+
+```bash
+plasbench analysis truth-region --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--variants VARIANTS` | variant table with analysis_track, variant, tool, mean_value |
+| `--include INCLUDE` | regular expression of variants that count as plausible truths |
+| `--exclude EXCLUDE` | regular expression of variants to drop after --include |
+| `--stable STABLE` | share of variants with the same order that makes a pair stable (default 0.95) |
+| `--region-out REGION_OUT` |  |
+| `--stability-out STABILITY_OUT` |  |
+
+- **Script:** `python/truth_region.py`
 
 ## plasbench analysis validate-outputs
 
