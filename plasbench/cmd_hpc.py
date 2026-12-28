@@ -2,7 +2,7 @@
 
   hpc doctor [--compute] [--json]      what this node offers and what a run would need (exit 0, or 3 with a numbered fix list)
   hpc prestage --cohort X | --samples F  login-node stages 0 and 1 (+ tools, databases), then the exact compute-node command
-  hpc script --scheduler slurm|pbs|sge   write submit scripts (a job array of batches and a dependent consolidate job)
+  hpc script --scheduler slurm|pbs|sge|lsf|condor   write submit scripts (a job array of batches and a dependent consolidate job)
   results show [--study N | --results-dir D] [--tool-status] [--top N] [--tsv]   leaderboard as plain text, no browser
   logs | tail [--study N] [-n N] [--follow] [--events]   the run's console log or event stream
   status --exit-code | --all           scheduler-friendly status (see status_command)
@@ -30,7 +30,7 @@ from pathlib import Path
 from . import __version__, roots
 
 COMMANDS = ("hpc", "results", "logs", "tail")
-SCHEDULERS = ("slurm", "pbs", "sge")
+SCHEDULERS = ("slurm", "pbs", "sge", "lsf", "condor")
 PRESTAGED = ".prestaged.json"
 MINUTES_PER_ISOLATE = 60        # planning figure for the default profile, one isolate in one slot; override with --time
 MAX_HOURS = 168
@@ -477,6 +477,9 @@ def parse_time(text):
 
 def fmt_time(seconds, scheduler):
     seconds = int(seconds)
+    if scheduler == "lsf":      # bsub -W takes [hours:]minutes
+        minutes = -(-seconds // 60)
+        return f"{minutes // 60:02d}:{minutes % 60:02d}"
     if scheduler == "slurm" and seconds >= 86400:
         d, r = divmod(seconds, 86400)
         return f"{d}-{r // 3600:02d}:{r % 3600 // 60:02d}:{r % 60:02d}"
@@ -494,7 +497,8 @@ def _gb(text):
 def node_size(scheduler, partition=None, runner=None, which=shutil.which):
     """(cpus, memory GB, how it was found) of the SMALLEST node the job could land on, as the scheduler reports it, or None when it cannot be asked. The script is written
     on a login node, whose own size says nothing about the compute nodes, so only the scheduler's answer is used."""
-    command = {"slurm": ["sinfo", "-h", "-N", "-o", "%c %m"] + (["-p", partition] if partition else []), "pbs": ["pbsnodes", "-a"], "sge": ["qhost"]}.get(scheduler)
+    command = {"slurm": ["sinfo", "-h", "-N", "-o", "%c %m"] + (["-p", partition] if partition else []), "pbs": ["pbsnodes", "-a"], "sge": ["qhost"],
+               "lsf": ["lshosts", "-w"], "condor": ["condor_status", "-af", "TotalCpus", "TotalMemory"]}.get(scheduler)
     if not command or not which(command[0]):
         return None
     run = runner or (lambda argv: subprocess.run(argv, capture_output=True, text=True, errors="replace", timeout=60))
@@ -516,6 +520,21 @@ def node_size(scheduler, partition=None, runner=None, which=shutil.which):
             m = re.search(r"resources_available\.mem\s*=\s*(\S+)", block)
             if c and m:
                 nodes.append((int(c.group(1)), _gb(m.group(1))))
+    elif scheduler == "condor":       # one machine per line: TotalCpus TotalMemory(MB)
+        for line in done.stdout.splitlines():
+            parts = line.split()
+            if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+                nodes.append((int(parts[0]), _gb(parts[1])))
+    elif scheduler == "lsf":          # lshosts -w: HOST_NAME type model cpuf ncpus maxmem maxswp server RESOURCES
+        header = None
+        for line in done.stdout.splitlines():
+            parts = line.split()
+            if parts[:1] == ["HOST_NAME"]:
+                header = parts
+            elif header and len(parts) >= len(header) and "ncpus" in header and "maxmem" in header:
+                cpu = parts[header.index("ncpus")]
+                if cpu.isdigit():
+                    nodes.append((int(cpu), _gb(parts[header.index("maxmem")])))
     else:
         header = None
         for line in done.stdout.splitlines():
@@ -611,11 +630,20 @@ def build_script(opts):
     walltime = fmt_time(secs, s)
     q = shlex.quote
     sel = f"--cohort {q(opts['cohort'])}" if opts.get("cohort") else (f"--samples {q(str(opts['samples']))}" if opts.get("samples") else "")
-    scratch_default = {"slurm": "${SLURM_TMPDIR:-${TMPDIR:-/tmp}}", "pbs": "${PBS_TMPDIR:-${TMPDIR:-/tmp}}", "sge": "${TMPDIR:-/tmp}"}[s]
+    scratch_default = {"slurm": "${SLURM_TMPDIR:-${TMPDIR:-/tmp}}", "pbs": "${PBS_TMPDIR:-${TMPDIR:-/tmp}}", "sge": "${TMPDIR:-/tmp}", "lsf": "${TMPDIR:-/tmp}",
+                       "condor": "${_CONDOR_SCRATCH_DIR:-${TMPDIR:-/tmp}}"}[s]
     scratch = opts.get("scratch") or scratch_default
-    task_var = {"slurm": "SLURM_ARRAY_TASK_ID", "pbs": "${PBS_ARRAY_INDEX:-${PBS_ARRAYID:-1}}", "sge": "SGE_TASK_ID"}[s]
-    restart_var = {"slurm": "SLURM_RESTART_COUNT", "pbs": "PBS_RESTART_COUNT", "sge": "RESTARTED"}[s]
-    jid_var = {"slurm": "${SLURM_JOB_ID:-}", "pbs": "${PBS_JOBID:-}", "sge": "${JOB_ID:-}"}[s]
+    task_var = {"slurm": "SLURM_ARRAY_TASK_ID", "pbs": "${PBS_ARRAY_INDEX:-${PBS_ARRAYID:-1}}", "sge": "SGE_TASK_ID", "lsf": "LSB_JOBINDEX", "condor": "$1"}[s]
+    restart_var = {"slurm": "SLURM_RESTART_COUNT", "pbs": "PBS_RESTART_COUNT", "sge": "RESTARTED", "lsf": "LSB_RESTART", "condor": "PB_RESTARTS"}[s]
+    jid_var = {"slurm": "${SLURM_JOB_ID:-}", "pbs": "${PBS_JOBID:-}", "sge": "${JOB_ID:-}", "lsf": "${LSB_JOBID:-}",
+               "condor": "$(awk '/^ClusterId/ {print $3}' \"${_CONDOR_JOB_AD:-/dev/null}\" 2>/dev/null)"}[s]
+    restart_test = {"lsf": '[ "${LSB_RESTART:-N}" = "Y" ]',
+                    "condor": '[ "${PB_RESTARTS:-0}" -gt 0 ] 2>/dev/null'}.get(s, f'[ "${{{restart_var}:-0}}" -gt 0 ] 2>/dev/null')
+    mem_unit = (opts.get("lsf_mem_unit") or "MB").upper()
+    if s == "lsf" and mem_unit not in ("KB", "MB", "GB"):
+        raise ValueError("--lsf-mem-unit must be KB, MB or GB")
+    if s == "condor" and (opts.get("partition") or opts.get("sge_pe")):
+        raise ValueError("--partition has no meaning for HTCondor; use --account for an accounting group, or edit the .sub file for a requirement")
     mods = _safe_words(opts.get("modules"), "--modules")
     hdr = []
 
@@ -645,6 +673,20 @@ def build_script(opts):
                 h.append(f"#PBS -q {opts['partition']}")
             if opts.get("requeue"):
                 h.append("#PBS -r y")
+        elif s == "lsf":
+            mem = res[1] * {"KB": 1024 ** 2, "MB": 1024, "GB": 1}[mem_unit]
+            h += [f"#BSUB -J {jn}" + (f"[1-{n}]" if main and array else ""), f"#BSUB -n {res[0]}", '#BSUB -R "span[hosts=1]"',
+                  f"# memory below is in {mem_unit} (the --lsf-mem-unit setting). Whether rusage means per job or per core is a site setting (RESOURCE_RESERVE_PER_TASK).",
+                  f'#BSUB -R "rusage[mem={mem}]"',
+                  f"#BSUB -W {res[2]}", "#BSUB -o " + jn + ".%J" + (".%I" if main and array else "") + ".out"]
+            if main:
+                h += ["#BSUB -wa TERM", "#BSUB -wt 2"] + (["#BSUB -r"] if opts.get("requeue") else [])
+            if opts.get("account"):
+                h.append(f"#BSUB -P {opts['account']}")
+            if opts.get("partition"):
+                h.append(f"#BSUB -q {opts['partition']}")
+        elif s == "condor":
+            pass    # HTCondor takes its resources from the .sub file, written below
         else:
             pe = opts.get("sge_pe") or "smp"
             h += [f"#$ -N {jn}", f"#$ -pe {pe} {res[0]}", f"#$ -l h_vmem={max(1, math.ceil(res[1] / res[0]))}G", f"#$ -l h_rt={res[2]}", "#$ -j y", "#$ -notify"]
@@ -679,16 +721,20 @@ def build_script(opts):
                   "# The plan must exist before the tasks start (`plasbench batches plan`, the first submit command) so tasks do not race to create it."]
     lines += common + exports + [""]
     if array:
-        lines += [f"K=${{{task_var}}}" if s != "pbs" else f"K={task_var}", f'STUDY="{name}"']
+        lines += [('K="$1"' if s == "condor" else f"K=${{{task_var}}}" if s != "pbs" else f"K={task_var}"), f'STUDY="{name}"']
+        if s == "condor":
+            lines += ["# Starts of this job so far (the pool reruns an evicted job by itself): the job ad counts them.",
+                      'PB_RESTARTS=$(( $(awk \'/^NumJobStarts/ {print $3}\' "${_CONDOR_JOB_AD:-/dev/null}" 2>/dev/null || echo 1) - 1 ))']
         batch = f" --batch-size {int(opts['batch_size'])} --batch \"$K\" --no-consolidate"
         lines += [f"BATCH_LOCK={q(str(opts['workspace_dir']))}/\"$STUDY\"/batches/\"$(printf 'b%04d' \"$K\")\"/.lock",
                   "# A requeued task owns its batch: the lock its killed predecessor left (possibly on another node) is removed.",
-                  f'if [ "${{{restart_var}:-0}}" -gt 0 ] 2>/dev/null; then rm -f "$BATCH_LOCK"; fi']
+                  f'if {restart_test}; then rm -f "$BATCH_LOCK"; fi']
     else:
         lines += [f'STUDY="{name}"']
         batch = ""
     cmd = f'plasbench --project-root "$PLASBENCH_DIR" run --local-inputs {sel}{data} --study "$STUDY" --threads {per["threads"]} --parallel-samples {per["slots"]} --memory-gb {per["memory_gb"]} --no-report-prompt{batch}' + (f" {run_args}" if run_args else "")
-    resubmit = {"slurm": 'scontrol requeue "$SLURM_JOB_ID"', "pbs": 'qrerun "$PBS_JOBID"', "sge": 'qresub "$JOB_ID"'}[s] if opts.get("requeue") else ""
+    resubmit = {"slurm": 'scontrol requeue "$SLURM_JOB_ID"', "pbs": 'qrerun "$PBS_JOBID"', "sge": 'qresub "$JOB_ID"',
+                "lsf": ('brequeue "${LSB_JOBID}[${LSB_JOBINDEX}]"' if array else 'brequeue "$LSB_JOBID"'), "condor": ""}[s] if opts.get("requeue") else ""
     lines += [
         'echo "[$(date +%F\\ %T)] host=$(hostname) job=' + jid_var + ' study=$STUDY"',
         "",
@@ -712,7 +758,46 @@ def build_script(opts):
     c = ["#!/bin/bash"] + header(False, "-consolidate") + ["#", "# Runs after every array task succeeded (afterok). Merges the batches of the study into one leaderboard and report.",
          "# If a task failed this job does not start: run the same command by hand for a report labelled PARTIAL."] + common + exports + [""]
     c += [f'plasbench --project-root "$PLASBENCH_DIR" batches consolidate --study {q(name)}{data} --no-report-prompt', 'exit $?', ""]
-    return {"main": main, "consolidate": "\n".join(c), "n_tasks": n}
+    files = {}
+    if s == "condor":
+        files = condor_files(opts, array, n, (cpus, mem_gb, secs))
+    return {"main": main, "consolidate": "\n".join(c), "n_tasks": n, "files": files}
+
+
+def condor_files(opts, array, n, res):
+    """HTCondor wants a submit description (.sub) per job and, for a job that must wait for another, a DAGMan file. -> {Path: text} for the .sub files and the .dag.
+    The script itself (opts['main_file'], opts['cons_file']) is the executable; the pool must share the project folder (no file transfer is written)."""
+    cpus, mem_gb, secs = res
+    main_file, cons_file = Path(opts["main_file"]), Path(opts["cons_file"])
+    name = opts["name"]
+    root = str(opts["root"])
+    sub_main, sub_cons, dag = main_file.with_suffix(".sub"), cons_file.with_suffix(".sub"), main_file.with_suffix(".dag")
+
+    def sub(exe, tag, cpu, mem_mb, run_secs, queue, arguments=""):
+        out = ["# HTCondor submit description written by `plasbench hpc script`. It assumes the project and results folders are on a file system every execute node shares",
+               "# (no file transfer is written). If your pool needs file transfer, a requirement, or another universe, edit this file.",
+               "universe = vanilla", f"executable = {Path(exe).resolve().as_posix()}"]
+        if arguments:
+            out.append(f"arguments = {arguments}")
+        out += [f"initialdir = {root}", f"request_cpus = {cpu}", f"request_memory = {mem_mb}",
+                "# The next line is a site convention (seconds); remove it if your pool does not read it. A comment cannot follow a value in a submit file.",
+                f"+MaxRuntime = {run_secs}",
+                "getenv = True", "should_transfer_files = NO", "kill_sig = SIGTERM",
+                f"output = plasbench-{name}{tag}.out", f"error = plasbench-{name}{tag}.err", f"log = plasbench-{name}.condor.log"]
+        if opts.get("account"):
+            out.append(f"accounting_group = {opts['account']}")
+        out += [queue, ""]
+        return "\n".join(out)
+
+    files = {}
+    if array:
+        files[sub_main] = sub(main_file, "-$(batch)", cpus, mem_gb * 1024, secs, f"queue batch from seq 1 {n} |", "$(batch)")
+        files[sub_cons] = sub(cons_file, "-consolidate", 1, 4096, 7200, "queue 1")
+        files[dag] = "\n".join([f"# Run: condor_submit_dag {dag.name}", f"JOB {re.sub('[^A-Za-z0-9_]', '_', 'batches_' + name)} {sub_main.resolve().as_posix()}",
+                                f"JOB consolidate {sub_cons.resolve().as_posix()}", f"PARENT {re.sub('[^A-Za-z0-9_]', '_', 'batches_' + name)} CHILD consolidate", ""])
+    else:
+        files[sub_main] = sub(main_file, "", cpus, mem_gb * 1024, secs, "queue 1")
+    return files
 
 
 def submit_commands(scheduler, main_file, cons_file, array, plan=None):
@@ -721,6 +806,11 @@ def submit_commands(scheduler, main_file, cons_file, array, plan=None):
         cmds = [f"jid=$(sbatch --parsable {m})", f'sbatch --dependency=afterok:"$jid" {c}']
     elif scheduler == "pbs":
         cmds = [f"jid=$(qsub {m})", f'qsub -W depend=afterok:"$jid" {c}']
+    elif scheduler == "lsf":      # bsub reads the script from its standard input; done(jid) on an array waits for every element
+        cmds = ["jid=$(bsub < " + m + " | sed -n 's/^Job <\\([0-9]*\\)>.*/\\1/p')", 'bsub -w "done($jid)" < ' + c]
+    elif scheduler == "condor":
+        sub, dag = shlex.quote(str(Path(main_file).with_suffix(".sub"))), shlex.quote(str(Path(main_file).with_suffix(".dag")))
+        return ([plan] if (plan and array) else []) + ([f"condor_submit_dag {dag}"] if array else [f"condor_submit {sub}"])
     else:
         cmds = [f"jid=$(qsub -terse {m} | cut -d. -f1)", f'qsub -hold_jid "$jid" {c}']
     if not array:
@@ -813,8 +903,10 @@ def script_command(args, root, runner=None, environ=None, planner=None):
         if n_tasks < 1:
             print("[plasbench] ERROR: nothing to run.", file=sys.stderr)
             return 2
+    main_file = Path(args.out or f"plasbench-{name}.{ {'slurm': 'sbatch', 'pbs': 'pbs', 'sge': 'sge', 'lsf': 'lsf', 'condor': 'condor.sh'}[args.scheduler] }")
+    cons_file = main_file.with_name(main_file.stem + ".consolidate" + main_file.suffix)
     try:
-        opts = dict(scheduler=args.scheduler, root=Path(root).resolve(), name=name, cohort=args.cohort, samples=args.samples, batch_size=args.batch_size, mode=mode, n_tasks=n_tasks,
+        opts = dict(scheduler=args.scheduler, root=Path(root).resolve(), name=name, main_file=main_file, cons_file=cons_file, lsf_mem_unit=getattr(args, "lsf_mem_unit", None), cohort=args.cohort, samples=args.samples, batch_size=args.batch_size, mode=mode, n_tasks=n_tasks,
                     run_args=args.run_args, account=args.account, partition=args.partition, modules=args.modules, conda_env=args.conda_env, scratch=args.scratch,
                     requeue=args.requeue, workspace=args.workspace, workspace_dir=ws.resolve(), data_dir=args.data_dir, sge_pe=args.sge_pe, rows_note=note,
                     resources=derive_resources(root, per_task, args.cpus, args.mem_gb, args.time, environ,
@@ -823,7 +915,7 @@ def script_command(args, root, runner=None, environ=None, planner=None):
     except ValueError as exc:
         print(f"[plasbench] ERROR: {exc}", file=sys.stderr)
         return 2
-    main_file = Path(args.out or f"plasbench-{name}.{ {'slurm': 'sbatch', 'pbs': 'pbs', 'sge': 'sge'}[args.scheduler] }")
+    main_file = Path(args.out or f"plasbench-{name}.{ {'slurm': 'sbatch', 'pbs': 'pbs', 'sge': 'sge', 'lsf': 'lsf', 'condor': 'condor.sh'}[args.scheduler] }")
     cons_file = main_file.with_name(main_file.stem + ".consolidate" + main_file.suffix)
     main_file.write_bytes((out["main"]).encode("utf-8"))
     print(f"[plasbench] wrote {main_file} ({out['n_tasks']} task(s))")
@@ -831,6 +923,13 @@ def script_command(args, root, runner=None, environ=None, planner=None):
     if mode == "array":
         cons_file.write_bytes((out["consolidate"]).encode("utf-8"))
         print(f"[plasbench] wrote {cons_file} (runs after all tasks succeed)")
+    for path, text in (out.get("files") or {}).items():
+        Path(path).write_bytes(text.encode("utf-8"))
+        print(f"[plasbench] wrote {path}")
+    if args.scheduler == "condor":     # HTCondor runs the file itself
+        for path in (main_file, cons_file):
+            if Path(path).is_file():
+                Path(path).chmod(0o755)
     print("[plasbench] Submit with:")
     for c in cmds:
         print("  " + c)
@@ -1101,7 +1200,7 @@ def register(sub):
     p.add_argument("--dry-run", action="store_true", help="Print the commands and stop.")
     p.add_argument("--batch-size", type=int, metavar="N", help="Download in batches of N isolates (all batches, one after the other, no consolidation yet) and print a compute-node command that runs every batch and consolidates at the end. Same as `-- --batch-size N`.")
     p.add_argument("run_args", nargs=argparse.REMAINDER, help="After `--`: extra `plasbench run` flags (filters, --max-isolates, ...).")
-    s = hs.add_parser("script", help="Write SLURM/PBS/SGE submit scripts: a job array of batches and a dependent consolidate job. Never submits without --submit.")
+    s = hs.add_parser("script", help="Write SLURM/PBS/SGE/LSF/HTCondor submit scripts: a job array of batches and a dependent consolidate job. Never submits without --submit.")
     s.add_argument("--scheduler", required=True, choices=SCHEDULERS)
     _selection(s)
     s.add_argument("--batch-size", type=int, metavar="N", help="Isolates per array task (array mode).")
@@ -1109,7 +1208,7 @@ def register(sub):
     s.add_argument("--n-tasks", type=int, help="Override the task count (when run filters change the number of rows).")
     s.add_argument("--array", action="store_true", help="One array task per batch (default when --batch-size is given).")
     s.add_argument("--single", action="store_true", help="One job for the whole selection.")
-    s.add_argument("--account"); s.add_argument("--partition", help="Partition (slurm) or queue (pbs/sge).")
+    s.add_argument("--account"); s.add_argument("--partition", help="Partition (slurm) or queue (pbs/sge/lsf); not used by HTCondor.")
     s.add_argument("--time", help="Wall time per task, e.g. 12:00:00 or 2-00:00:00 (default: derived).")
     s.add_argument("--cpus", type=int, help="CPUs per task (default: the node size the scheduler reports, as far as one task can use it; 8 when it cannot be asked).")
     s.add_argument("--mem-gb", type=int, help="Memory per task in GB (default: what the assembly slots need, within the node the scheduler reports).")
@@ -1118,6 +1217,7 @@ def register(sub):
     s.add_argument("--scratch", help="WORK_DIR for the job (default: the scheduler's node-local folder).")
     s.add_argument("--workspace", help="PLASBENCH_WORKSPACE for the job (where studies live).")
     s.add_argument("--sge-pe", help="SGE parallel environment name (default smp).")
+    s.add_argument("--lsf-mem-unit", choices=("KB", "MB", "GB"), help="LSF only: the unit your site reads memory in (see `lsadmin showconf lim | grep LSF_UNIT_FOR_LIMITS`; default MB).")
     s.add_argument("--requeue", action="store_true", help="Requeue the job when it is stopped by the time-limit signal.")
     s.add_argument("--out", type=Path, help="Script file to write.")
     s.add_argument("--submit", action="store_true", help="Submit after printing the commands.")

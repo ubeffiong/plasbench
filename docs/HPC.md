@@ -72,7 +72,9 @@ plasbench hpc script --scheduler slurm --cohort public-v4 --batch-size 200 --stu
     --account mylab --partition bio --cpus 16 --mem-gb 64 --time 2-00:00:00 --requeue --plan --out v4.sbatch
 ```
 
-* `--scheduler slurm|pbs|sge`; `--partition` is the queue for PBS and SGE; `--sge-pe` names the SGE parallel environment (default `smp`).
+* `--scheduler slurm|pbs|sge|lsf|condor`; `--partition` is the queue for PBS, SGE and LSF (HTCondor has none: it is refused); `--sge-pe` names the SGE parallel
+  environment (default `smp`); `--lsf-mem-unit KB|MB|GB` is the unit your LSF site reads memory in (default MB); `--account` is the project (LSF `-P`) or the
+  accounting group (HTCondor). Which scheduler does your cluster run? `plasbench hpc doctor` names it; the table in section 5a says what is supported.
 * `--batch-size N` makes a job array, one batch per task (array index K runs `plasbench run ... --batch-size N --batch K --no-consolidate`). All tasks share
   one study; each batch has its own results, logs and lock under `studies/v4/batches/bNNNN/`.
 * `--plan` writes the batch plan now (`plasbench batches plan`) and counts tasks from it, which is exact when run flags filter the sheet. Without `--plan`
@@ -86,7 +88,27 @@ plasbench hpc script --scheduler slurm --cohort public-v4 --batch-size 200 --stu
 ```bash
 jid=$(sbatch --parsable v4.sbatch)
 sbatch --dependency=afterok:"$jid" v4.consolidate.sbatch      # PBS: qsub -W depend=afterok:ID ; SGE: qsub -hold_jid ID
+                                                              # LSF: bsub -w "done(ID)" < file ; HTCondor: condor_submit_dag v4.condor.dag
 ```
+
+### 5a. Which schedulers work
+
+| Scheduler | `--scheduler` | Array | Waits for the batches | Tested how |
+|---|---|---|---|---|
+| Slurm | `slurm` | `#SBATCH --array` | `sbatch --dependency=afterok` | generated and syntax-checked; run on Slurm clusters |
+| PBS Pro and Torque | `pbs` | `#PBS -J` (a one-batch run is not an array) | `qsub -W depend=afterok` | generated and syntax-checked |
+| SGE (Sun, Open, Univa Grid Engine) | `sge` | `#$ -t` | `qsub -hold_jid` | generated and syntax-checked |
+| IBM Spectrum LSF | `lsf` | `#BSUB -J name[1-N]`, element `LSB_JOBINDEX` | `bsub -w "done(ID)"` | generated and syntax-checked; **not run on an LSF cluster** |
+| HTCondor | `condor` | `queue batch from seq 1 N`, batch number is the script's argument | a DAGMan file (`condor_submit_dag`) | generated and syntax-checked; **not run on an HTCondor pool** |
+
+For LSF, check the memory unit (`lsadmin showconf lim | grep LSF_UNIT_FOR_LIMITS`) and whether `rusage` is per job or per core at your site
+(`RESOURCE_RESERVE_PER_TASK`); the script says which unit it used. For HTCondor the files assume the project and results folders are on a file system every
+execute node shares (no file transfer is written), and the `+MaxRuntime` line is a site convention: edit the `.sub` file for your pool's requirements.
+A pool or a site with its own wrapper still works if you run `plasbench run --batch-size N --batch K` yourself from your job script.
+
+**Not covered, and why:** AWS Batch, Google Cloud Batch and Kubernetes run containers, not scripts on shared nodes; use the container image with
+`plasbench run --batch-size N --batch K` as the container command. Nextflow, Snakemake, CWL and WDL are workflow engines that sit on a scheduler: the CWL files
+in `workflows/cwl` run the scoring steps, and a Nextflow or Snakemake wrapper is not provided. Tell us which one your cluster needs.
 
 The script activates conda in a batch shell, loads modules, sets `PLASBENCH_OFFLINE=1 KEEP_AWAKE=0 PLASBENCH_COLOR=never NO_COLOR=1` and
 `WORK_DIR` to the node-local scratch, passes `--parallel-samples`, `--threads` and `--memory-gb` to match the requested resources, and handles the
@@ -113,6 +135,8 @@ plasbench tail --study v4 --follow         # follow the batch whose log changed 
   `scontrol requeue`. Finished isolates are reused, so each restart makes progress. An isolate that cannot finish within the limit needs a longer `--time`.
 * Without `--requeue`, resubmit the failed indices: `sbatch --array=3,7 v4.sbatch`.
 * PBS and SGE signal behaviour differs by site; if jobs are killed without warning, delete `studies/v4/batches/bNNNN/.lock` before resubmitting.
+* LSF sends `TERM` two minutes before the run limit (`-wa TERM -wt 2`); with `--requeue` the script runs `brequeue` on its own element. HTCondor sends `SIGTERM`
+  on removal or eviction and reruns an evicted job by itself, so no requeue is written; the script removes the old lock when the job ad says it started before.
 * The consolidate job runs only if every task succeeded. Otherwise run it yourself; the report is labelled PARTIAL until every batch is done:
 
 ```bash
@@ -189,7 +213,7 @@ It takes the smallest of: control-group limits (v2 and v1, including parent grou
 
 ## Sizing a job
 
-Without `--cpus` and `--mem-gb`, `plasbench hpc script` takes the size of the smallest node the scheduler reports (`sinfo`, `pbsnodes`, `qhost`), within what one task can use, and falls back to 8 CPUs and 24 GB when it cannot ask. How a run parallelises inside a task, and what to type: [RESOURCES_AND_PARALLEL](RESOURCES_AND_PARALLEL.md).
+Without `--cpus` and `--mem-gb`, `plasbench hpc script` takes the size of the smallest node the scheduler reports (`sinfo`, `pbsnodes`, `qhost`, `lshosts`, `condor_status`), within what one task can use, and falls back to 8 CPUs and 24 GB when it cannot ask. How a run parallelises inside a task, and what to type: [RESOURCES_AND_PARALLEL](RESOURCES_AND_PARALLEL.md).
 
 ## Metagenomic runs on a cluster
 
