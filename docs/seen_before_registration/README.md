@@ -35,3 +35,13 @@ cohort or the negative controls). Tables: [scores](all-tools-2026-12-06.scores.t
 ## 8 December 2026: replicon types of the Evaluation Study reference plasmids
 
 The 5,527 reference plasmid sequences of `evaluation-study-v1` were typed with MOB-typer (replicon and relaxase types): [tables, scripts and limits](../evaluation_study_replicon_types/README.md). Only reference sequences were typed. No reads were run, no tool was scored, and no isolate of the registered cohort or negative controls is in that sheet.
+
+## 20 December 2026: eleven tools on a second isolate of the Evaluation Study
+
+`klebsiella_pneumoniae_samn61880625` (GCF_062052460.1, SRR39775178, 3 reference plasmids; in `evaluation-study-v1`, in neither registered set) was run with 11 tools to check the mobile element tables and the hand check on a second real
+isolate: [scores](klebsiella-samn61880625-2026-12-20.scores.tsv), [status](klebsiella-samn61880625-2026-12-20.tool_status.tsv). Local file paths were removed. The run was interrupted twice and resumed from finished work, so most
+rows read `reused`; plasmidEC failed once and was re-run.
+
+* Tools run: MOB-recon, Platon, plasmidSPAdes, gplas2 (seeded from MOB-recon), geNomad, RFPlasmid, PlasmidHunter, PlaScope, PlasmidEC, plASgraph2 and the coverage baseline. The reference baseline was skipped (reference set not built); the replicon baseline did not appear in the run.
+* **One isolate and a check of the mobile element outputs, not a tool comparison.** Nothing is concluded from the scores. The hand check on it is in [../curated/klebsiella-samn61880625-v0/](../curated/klebsiella-samn61880625-v0/README.md).
+

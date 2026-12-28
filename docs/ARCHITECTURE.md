@@ -15,6 +15,7 @@ cohort sheet ──> 1 download ──> 2 truth ──> 3 QC + assembly ──> 
 | Tool integration | `adapters/`, `tools.d/`, `config/tool_*.tsv` | Native output to the prediction, bin and score contracts (`adapters/BINS.md`, `SCORES.md`) |
 | Scoring | `python/score_plasmids.py`, `score_bins.py`, `repeat_resolution.py`, `matching.py` | Per isolate and tool numbers |
 | Statistics and ranking | `python/aggregate_results.py`, `headline_design.py`, `resampling.py`, `strict_agreement.py` | Populations, ranks, intervals, tests |
+| Mobile elements and repeats (descriptive; never changes a score) | `is_truth.py`, `is_retention.py`, `is_context.py`, `is_loci.py`, `is_curate.py`, `repeat_aware.py`, `mge_handcheck.py`, `report_mge_maps.py`; curated tables in `cohorts/curation/`, census results in `cohorts/census/` | Reference catalogue, what each tool keeps of insertion sequences, genes beside them and curated elements, and a hand check of those outcomes ([guide](INSERTION_SEQUENCES.md)) |
 | Evidence | `evidence_status.py`, `safeguard_ablation.py`, `contig_clustering.py`, `validate_outputs.py` | What the numbers support; never changes them |
 | Provenance | `write_manifest.py`, `archive_run.py`, `release_gate.py` | What ran, and rebuilding it |
 | Interface | `plasbench/` (command line and local window) | Launches the same scripts; holds no science |

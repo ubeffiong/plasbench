@@ -345,6 +345,10 @@ A benchmark run (stage 6) writes the recovery and context tables itself and show
 | Which curated elements and neighbouring genes does each tool keep together? | `is-context` (same arguments as `is-retention`) |
 | How well do IS callers find elements? (a separate benchmark) | `is-detection build`, `run`, `score` and others |
 | A small real-sequence set to check detection against | `curate-is-real --data-dir data --reference-elements ELEMENTS.fna --out-dir OUT` |
+| The reference catalogue of IS and curated elements, with a stable id and a confidence for each | `is-truth --data-dir data --samples SHEET --scores results/scores.tsv --out-prefix results/benchmark` |
+| Curate composite transposons, or apply a person's review of them | `is-curate candidates`, `decide`, `build`, `check`, `apply-review` ([rules](docs/MOBILE_ELEMENT_CURATION.md)) |
+| Check a sample of the recovery outcomes by hand, judged again from the raw alignments | `mge-handcheck --results-dir results --out results/benchmark.mge_handcheck.tsv --seed 12345` ([method and results](docs/MGE_HANDCHECK.md)) |
+| Integrons, gene cassettes and ICE/IME modules as element truth | `import-integronfinder --integrons X.integrons --out ...`, `import-conjscan ...` |
 | Transposon calls from MobileElementFinder as element truth | `import-mefinder --csv CALLS.csv --out data/SAMPLE/truth_mobile_elements.tsv` |
 
 Every option is in the [command reference](docs/COMMANDS.md), and how each value is computed is in [Methods](docs/METHODS.md).
