@@ -988,8 +988,9 @@ recovered, over scored isolates only; runs on reads-only isolates are reported i
 distinct sizes spanning a 1.5-fold range.
 
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster
-(BioProject, then study), and `MDD = (z(1 - alpha/2) + z(power)) * sd / sqrt(m)` over `m` clusters (normal approximation,
-optimistic for very small `m`; a pair with fewer than five clusters gets no estimate). An observed difference below the MDD is
+(BioProject, then study), and `MDD = (t(1 - alpha/2, m - 1) + t(power, m - 1)) * sd / sqrt(m)` over `m` clusters, with Student's t quantiles
+(the standard approximation for a paired t-test; from the 28 December 2026 review on, not the normal quantile, which was optimistic with 5 to 15 clusters). A pair with fewer than five clusters gets no estimate.
+The clusters needed for a target difference are the fewest `m` whose MDD is at most the target. It is still a planning aid: it models neither the headline design nor the permutation test. An observed difference below the MDD is
 *not distinguishable* at this sample size.
 
 **Scenarios** (`python/scenario_tags.py`). One primary scenario per isolate, first match wins: plasmid-free; challenging (read
