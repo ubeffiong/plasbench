@@ -21,7 +21,7 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 | A5 | Evidence housekeeping: located study recorded, external sources listed | docs | done in this change |
 | A6 | Truth evidence ledger: three separate truth questions per replicon, ambiguity flags, reviewer history | code | done (`truth-ledger`: tiers, alternatives, kappa); no real ledger has been filled in and the scorer does not yet read the alternatives |
 | A7 | Claim tiers and a generated claims ledger | code | ledger done ([CLAIMS_LEDGER.md](CLAIMS_LEDGER.md), `config/claims_ledger.tsv`, `python/claims_ledger.py`); the four claim tiers are not yet attached to individual reported numbers |
-| A8 | Graph oracle ceiling, consensus analysis row, trivial baseline | code | trivial baselines done (`trivial-baseline`); consensus rows exist in `tool-complementarity`; graph oracle not built |
+| A8 | Graph oracle ceiling, consensus analysis row, trivial baseline | code | done (`trivial-baseline`; the oracle ceiling is in `graph-eval`; consensus rows exist in `tool-complementarity`) |
 | B1 | Epidemiological fidelity: distance preservation, class agreement, AMR placement | code | distance preservation and nearest-neighbour agreement done (`epi-fidelity`); replicon-class agreement and outbreak linkage not built; AMR placement is in `amr-placement` |
 | B2 | Digital twins: simulated against real gap per tool | code | comparator done (`arm-gap`); twin read generation reuses the existing simulators and has not been run on real isolates |
 | B3 | Boundary classes: phage-plasmid, chromid, ICE, cointegrate, REVIEW | code | list done (`boundary-classes`); a separate scored boundary stratum is not built |
@@ -29,18 +29,18 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 | B5 | Cost axis: dollars, carbon, laptop mode | code | done (`cost-estimate`, with assumed rates; per-run temporary disk and I/O not measured) |
 | B6 | Defect injection: merged, split, chimeric, dropped, contaminant contigs | code | done (`defect-injection`: contained or collateral; tool warnings and correctness of the damaged call not assessed) |
 | B7 | New hypotheses H8 to H10 and stress knobs (shared IS, mixed strain, copy number above 100x) | code | hypotheses written below as proposed, not in `config/research_hypotheses.tsv` (that file is part of the registration bundle); the `mixed_strain` knob and copy number above 100x are not built |
-| B8 | Graph-native evaluation (experimental) | code | not built |
+| B8 | Graph-native evaluation (experimental) | code | done (`graph-eval`, experimental; segment truth must be supplied, no variation-graph evaluation) |
 | B9 | Chimera class, rotation-invariant circular scoring, payload-weighted sensitivity column, correctness ladder, ARI and VI | code | planned |
 | B10 | Failure attribution as inferred root-cause tags | code | done (`failure-causes`: five tags from the multiplicity table; graph-tip, database-bias and depth causes not tagged) |
 | B11 | Reference-database ablation | code, tool support | comparator done (`arm-gap`); per-tool database switching is not built |
 | B12 | Practical-equivalence ties, macro and micro views, selector regret | code | ties and macro-versus-micro done (`rank-equivalence`); selector regret with leave-one-study-out already ships in `evaluate_recommender.py`; leave-taxon-out not built |
 | C1 | Hold-out governance: steward, access log, exposure audit, freeze-before-sequencing | owner decisions | procedure written ([HOLDOUT_OPERATION.md](HOLDOUT_OPERATION.md)) and access log built (`holdout`); the steward and first hold-out set are not named |
-| C2 | Blind scoring with a canary isolate and an adaptive-overfitting guard | code | leak check and access log done (`holdout`); submission scoring against a hidden truth is not built; the tuning guard is a procedure in `HOLDOUT_OPERATION.md` |
+| C2 | Blind scoring with a canary isolate and an adaptive-overfitting guard | code | done (`holdout`, `blind-release`: frozen version, submission cap, aggregate-only release, canary check); the private re-test on a fresh slice stays a procedure; no hold-out is operating |
 | C3 | Time-split and generalisation curve | code | generalisation curve done (`generalisation-curve`); the deposition-date split is not built |
 | C4 | Blinded multi-reviewer truth audit | code, people | packet generator and kappa analysis done (`holdout audit-packet`, `truth-ledger`); the reviews themselves need people |
-| D1 | Reference-material design and validator | docs, laboratory partner | design written ([REFERENCE_MATERIALS.md](REFERENCE_MATERIALS.md)); the validator waits for the first real submission; needs a laboratory partner |
-| D2 | Tool cards, attestations, data version, Omnibenchmark export | code | attestation done (`attest`); tool cards done (`tool-cards`); `data_version` and the export not built |
-| D3 | Smoke test for tool authors, reproduction check, citation block, retirement policy | code, docs | reproduction check done (`reproduce-check`); smoke test is the existing `tools validate` plus `demo`; citation block, neutrality statement and retirement policy written in `GOVERNANCE.md`; the right-of-reply round is proposed only |
+| D1 | Reference-material design and validator | docs, laboratory partner | design and validator written (`validate-reference-materials`, from the schema, not from a real submission); needs a laboratory partner |
+| D2 | Tool cards, attestations, data version, Omnibenchmark export | code | attestation, tool cards and `data_version` done; a plain interchange export done (`export-definition`), not validated against Omnibenchmark or OpenEBench |
+| D3 | Smoke test for tool authors, reproduction check, citation block, retirement policy | code, docs | done (`reproduce-check`, `smoke`; citation block, neutrality statement and retirement policy in `GOVERNANCE.md`); the right-of-reply round is proposed only |
 | E | Multi-sample panel | after the first blind round | design written ([MULTI_SAMPLE_DESIGN.md](MULTI_SAMPLE_DESIGN.md)); not built |
 
 ## Hypotheses proposed after the plan (not registered)

@@ -190,6 +190,23 @@ def made_submissions(results_dir):
         return []
 
 
+def data_version_record(sample_sheet_record, truth_tables, panel_record):
+    """One identifier for the DATA a run was scored on, separate from the software version.
+
+    `data_id` is the SHA-256 of the sample sheet's and every truth table's checksum, in sample order, so two runs that scored the same cohort
+    carry the same id and a changed truth table changes it. A checksum that could not be read is named in `unavailable` and the id is None
+    (never a hash of the readable part).
+    """
+    sheet = (sample_sheet_record or {}).get("sha256")
+    truth = {name: (record or {}).get("sha256") for name, record in sorted((truth_tables or {}).items())}
+    unavailable = sorted(name for name, digest in truth.items() if not digest) + ([] if sheet else ["sample_sheet"])
+    data_id = None
+    if not unavailable:
+        data_id = hashlib.sha256("\n".join([f"sample_sheet:{sheet}"] + [f"{n}:{d}" for n, d in truth.items()]).encode("utf-8")).hexdigest()
+    return {"data_id": data_id, "sample_sheet_sha256": sheet, "truth_tables": len(truth), "panel_id": (panel_record or {}).get("panel_id"),
+            "unavailable": unavailable}
+
+
 def benchmark_panel_record(sample_sheet, samples, warnings, results_dir=None):
     """Record the validated panel release and exact run subset, when declared."""
     manifest_value = os.environ.get("PLASBENCH_PANEL_MANIFEST", "").strip()
@@ -601,6 +618,7 @@ def main():
     selected_candidates = collect_selected_candidates(Path(args.results_dir), manifest_warnings)
     user_records, user_versions = user_tool_records(args.results_dir)
     panel_record = benchmark_panel_record(sample_sheet, samples, manifest_warnings, args.results_dir)
+    sheet_record = checksum_record(sample_sheet, manifest_warnings, "sample sheet")
     manifest = {
         "schema_version": "1.0", "tool": "PlasBench", "tool_version": tool_version(), "scoring_version": SCORING_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -633,8 +651,8 @@ def main():
         # whether the lock still matches, TO_FIX parameters, and every config
         # variable that departs from its pre-registered value in this run.
         "preregistration": prereg_status(args.project_root),
-        "input_checksums": {"sample_sheet": checksum_record(
-            sample_sheet, manifest_warnings, "sample sheet"), "truth_tables": truth_tables},
+        "input_checksums": {"sample_sheet": sheet_record, "truth_tables": truth_tables},
+        "data_version": data_version_record(sheet_record, truth_tables, panel_record),
         "read_downloads": read_downloads(args.data_dir, samples),
         "samples": samples, "tools": command_versions(TOOLS),
         # Where each isolate's AMR truth came from (python/amr_truth_store.py): tier and curators of a store entry, or why none was used.

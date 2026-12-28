@@ -21,7 +21,7 @@ Hybrid assemblies are not perfect truth: small plasmids are lost or mis-closed, 
 
 ## Truth schema (what a partner would hand back)
 
-One row per replicon in `cohorts/reference-materials-v1/truth.tsv`: `material_id`, `replicon_id`, `length_bp`, `topology`, `copy_number_design`, `construction` (how it was made), `technology_1`, `technology_2` (the two independent closures), `agree` (yes/no), `deposit_accession`. A replicon whose two closures disagree is a finding, not a row to drop. There is no validator yet: writing one belongs with the first real submission, so its checks come from real mistakes.
+One row per replicon in `cohorts/reference-materials-v1/truth.tsv`: `material_id`, `replicon_id`, `length_bp`, `topology`, `copy_number_design`, `construction` (how it was made), `technology_1`, `technology_2` (the two independent closures), `agree` (yes/no), `deposit_accession`. A replicon whose two closures disagree is a finding, not a row to drop. `plasbench analysis validate-reference-materials TABLE` checks the table (required columns, whole positive lengths, circular or linear, two different technologies, no repeats) and keeps disagreeing closures as findings. It was written from this schema, not from a real submission, so expect its rules to change with the first one.
 
 ## Metagenomic extension
 

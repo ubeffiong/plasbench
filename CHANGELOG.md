@@ -18,6 +18,26 @@ history is lost, only the numbering is cleaner. See
 - **gplas2_mob: "no suitable plasmids" is a result, not a failure.** When none of the nodes MOB-recon labelled plasmid can start a walk, gplas stops with exit 1 and "There are no suitable plasmids to create the walks". Stage 4 recorded that as `failed`, so the run was left out of scoring and a recall of 0 never reached the ranking. It is now a completed run with an empty prediction, with the reason in `tool_status.tsv`; every other gplas failure still fails (`adapters/_gplas_predict.sh`, `adapters/adapt_gplas.sh`). **This can change a number in `scores.tsv`**: an isolate on which gplas2_mob ended this way now counts with recall 0 where it was left out. Earlier results made with the old rule were not re-examined; none has been registered.
 - `opbi_run.sh trial` and `run` pass `--no-report-prompt`, so a run on a closed or unattended terminal finishes instead of waiting for "Open the report now?". Both warn when under 16 GB of memory is available.
 - The trial record names the other findings (memory on a shared 12 GB machine; plasmidSPAdes at SPAdes' own limit, already fixed by the memory retry of #320; environments that differ from the locks; two unverified databases).
+### Added -- smoke check
+
+- `plasbench analysis smoke` runs `tools validate` for a named tool and the offline demo with PASS or FAIL per step, for a tool author to run before a pull request. It ranks nothing.
+
+### Added -- reference-material validator
+
+- `plasbench analysis validate-reference-materials` checks a reference-material truth table (required columns, topology, lengths, two independent technologies, no repeats) and lists each problem by row; disagreeing closures are kept as findings. Written from the documented schema, not from real data.
+
+### Added -- blind release
+
+- `plasbench analysis blind-release` releases only aggregate scores from a hidden-truth run, after checking the access log chain, the frozen tool version, the per-round submission cap, a minimum isolate count and a canary leak check; every refusal and release is logged. No hold-out is operating.
+
+### Added -- benchmark definition export and data_version
+
+- `plasbench analysis export-definition` writes a run as a plain JSON benchmark definition (datasets, methods, metrics, results). It is not validated against Omnibenchmark or OpenEBench.
+- `run_manifest.json` gains `data_version` (an id for the sample sheet and truth tables scored, apart from the software version); `config/manifest_contract.tsv` lists it, so a run made by this version must carry it and an older run only warns.
+
+### Added -- graph-native evaluation and oracle ceiling
+
+- `plasbench analysis graph-eval` scores predicted bins on the assembly graph itself (node level and per-plasmid whole, merged, fragmented or missed, with link connectivity) and gives a tool-free ceiling per plasmid: the share of its length the graph represents, its connected pieces and the best single-molecule recovery. Experimental and descriptive; no score or rank changes.
 
 ### Added -- four more reference-free checks (descriptive; approved exception to the feature freeze, 28 December 2026)
 

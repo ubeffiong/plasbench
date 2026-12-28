@@ -276,6 +276,11 @@ pb_run python3 test_amr_truth_curation.py
 pb_run python3 test_metamorphic_audit.py
 pb_run python3 test_metric_axioms.py
 pb_run python3 test_truth_region.py
+pb_run python3 test_smoke_check.py
+pb_run python3 test_validate_reference_materials.py
+pb_run python3 test_blind_release.py
+pb_run python3 test_export_definition.py
+pb_run python3 test_graph_eval.py
 pb_run python3 test_tool_cards.py
 pb_run python3 test_holdout_governance.py
 pb_run python3 test_epi_fidelity.py

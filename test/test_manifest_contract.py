@@ -24,7 +24,7 @@ paths = [p for p, _ in contract]
 check("the contract lists the run record keys", {"run_id", "scoring_version", "platform.hardware", "tool_version"} <= set(paths), paths)
 check("no path is listed twice", len(paths) == len(set(paths)))
 full = {"schema_version": 1, "tool": "plasbench", "tool_version": "1", "scoring_version": "2.0", "run_id": "x", "generated_at": "t", "platform": {"hardware": {}},
-        "settings": {}, "input_checksums": {}, "score_tables": {}, "samples": [], "databases": {}, "outputs": {}, "warnings": []}
+        "settings": {}, "input_checksums": {}, "data_version": {}, "score_tables": {}, "samples": [], "databases": {}, "outputs": {}, "warnings": []}
 check("a complete manifest passes", mc.check(full, True) == [], mc.check(full, True))
 gone = dict(full)
 del gone["settings"]
