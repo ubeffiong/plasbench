@@ -1642,7 +1642,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, truth-region, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3625,6 +3625,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis archive-run`](#plasbench-analysis-archive-run) | Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild) |
 | [`plasbench analysis assembly-adequacy`](#plasbench-analysis-assembly-adequacy) | Whether each short-read assembly contains the plasmids it is judged against |
 | [`plasbench analysis assembly-qc`](#plasbench-analysis-assembly-qc) | Flag mixed or contaminated assemblies before ranking (advisory) |
+| [`plasbench analysis attest`](#plasbench-analysis-attest) | Create or verify a SHA-256 hash-chain attestation of a run's input and output files |
 | [`plasbench analysis audit-three-class-scoring`](#plasbench-analysis-audit-three-class-scoring) | Check whether binary scoring hides a third class |
 | [`plasbench analysis bin-agreement`](#plasbench-analysis-bin-agreement) | PlasEval-style best-match scores and split/join dissimilarity between bin sets |
 | [`plasbench analysis bin-quality`](#plasbench-analysis-bin-quality) | High and medium quality bin yield, homogeneity and completeness for one sample and tool |
@@ -3635,6 +3636,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis build-reference-docs`](#plasbench-analysis-build-reference-docs) | Regenerate docs/SETTINGS.md and docs/COMPATIBILITY.md from the registries (--check tests that they are current) |
 | [`plasbench analysis call-structural-variants`](#plasbench-analysis-call-structural-variants) | Alignment-derived structural discordance calls |
 | [`plasbench analysis characterise-dataset`](#plasbench-analysis-characterise-dataset) | One table of every isolate's characteristics, each marked knowable without a reference or not |
+| [`plasbench analysis claims-ledger`](#plasbench-analysis-claims-ledger) | Write or check docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv (--check) |
 | [`plasbench analysis compare-runs`](#plasbench-analysis-compare-runs) | Compare repeated runs for reproducibility |
 | [`plasbench analysis compare-scoring`](#plasbench-analysis-compare-scoring) | One-off BLASTN versus minimap2 scoring cross-check |
 | [`plasbench analysis composite-score`](#plasbench-analysis-composite-score) | Optional five-dimension composite with gates and weight sensitivity |
@@ -3695,6 +3697,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis tool-complementarity`](#plasbench-analysis-tool-complementarity) | Which tools recover which plasmids, which only one tool recovers, and the upper bounds of combining tools (best tool, union, best tool per isolate) |
 | [`plasbench analysis truth-depth-anomalies`](#plasbench-analysis-truth-depth-anomalies) | Windows of unusual read depth on the truth reference |
 | [`plasbench analysis truth-exclusion-sensitivity`](#plasbench-analysis-truth-exclusion-sensitivity) | The headline F1 with and without the evidence-based truth exclusion |
+| [`plasbench analysis truth-ledger`](#plasbench-analysis-truth-ledger) | Summarise a truth evidence ledger: tiers, alternatives for a scorer, and reviewer agreement (kappa) |
 | [`plasbench analysis truth-marker-overlap`](#plasbench-analysis-truth-marker-overlap) | Which tools share a database with the truth's marker evidence |
 | [`plasbench analysis truth-region`](#plasbench-analysis-truth-region) | How far a tool's score and a pair's order move across the plausible truths and scoring settings |
 | [`plasbench analysis validate-outputs`](#plasbench-analysis-validate-outputs) | Check that a run's result tables hold only possible values (ranges, arithmetic identities, plausibility) |
@@ -3714,6 +3717,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis archive-run create`](#plasbench-analysis-archive-run-create) | The create step of analysis archive-run. |
 | [`plasbench analysis archive-run verify`](#plasbench-analysis-archive-run-verify) | The verify step of analysis archive-run. |
 | [`plasbench analysis archive-run rebuild`](#plasbench-analysis-archive-run-rebuild) | The rebuild step of analysis archive-run. |
+| [`plasbench analysis attest create`](#plasbench-analysis-attest-create) | The create step of analysis attest. |
+| [`plasbench analysis attest verify`](#plasbench-analysis-attest-verify) | The verify step of analysis attest. |
 | [`plasbench analysis bin-agreement eval`](#plasbench-analysis-bin-agreement-eval) | The eval step of analysis bin-agreement. |
 | [`plasbench analysis bin-agreement dissim`](#plasbench-analysis-bin-agreement-dissim) | The dissim step of analysis bin-agreement. |
 | [`plasbench analysis bin-agreement matrix`](#plasbench-analysis-bin-agreement-matrix) | The matrix step of analysis bin-agreement. |
@@ -3877,6 +3882,16 @@ plasbench analysis assembly-qc --help
 | `--min-contig-length MIN_CONTIG_LENGTH` |  |
 
 - **Script:** `python/assembly_qc_gate.py`
+
+## plasbench analysis attest
+
+Create or verify a SHA-256 hash-chain attestation of a run's input and output files
+
+```bash
+plasbench analysis attest --help
+```
+
+- **Script:** `python/attest.py`
 
 ## plasbench analysis audit-three-class-scoring
 
@@ -4049,6 +4064,20 @@ plasbench analysis characterise-dataset --help
 | `--out OUT` |  |
 
 - **Script:** `python/characterise_dataset.py`
+
+## plasbench analysis claims-ledger
+
+Write or check docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv (--check)
+
+```bash
+plasbench analysis claims-ledger --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--check` |  |
+
+- **Script:** `python/claims_ledger.py`
 
 ## plasbench analysis compare-runs
 
@@ -5240,6 +5269,24 @@ plasbench analysis truth-exclusion-sensitivity --help
 
 - **Script:** `python/truth_exclusion_sensitivity.py`
 
+## plasbench analysis truth-ledger
+
+Summarise a truth evidence ledger: tiers, alternatives for a scorer, and reviewer agreement (kappa)
+
+```bash
+plasbench analysis truth-ledger --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--ledger LEDGER` | the ledger TSV (see the columns above) |
+| `--out OUT` |  |
+| `--variants-out VARIANTS_OUT` |  |
+| `--agreement-out AGREEMENT_OUT` |  |
+| `--min-shared MIN_SHARED` | replicons two reviewers must both judge for a kappa (default 5) |
+
+- **Script:** `python/truth_ledger.py`
+
 ## plasbench analysis truth-marker-overlap
 
 Which tools share a database with the truth's marker evidence
@@ -5553,6 +5600,41 @@ plasbench analysis archive-run rebuild --help
 | `--no-statistics` | skip re-running the aggregation (leaderboard and statistics tables) |
 
 - **Script:** `python/archive_run.py rebuild`
+
+## plasbench analysis attest create
+
+The create step of analysis attest.
+
+```bash
+plasbench analysis attest create --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--root ROOT` | paths are stored relative to this folder |
+| `--input INPUT` | glob (relative to --root) of input files; repeatable |
+| `--output OUTPUT` | glob of output files; repeatable |
+| `--file FILE` | glob of other files; repeatable |
+| `--note NOTE` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/attest.py create`
+
+## plasbench analysis attest verify
+
+The verify step of analysis attest.
+
+```bash
+plasbench analysis attest verify --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--attestation ATTESTATION` |  |
+| `--root ROOT` |  |
+| `--strict STRICT` | glob of files that must all be attested; repeatable |
+
+- **Script:** `python/attest.py verify`
 
 ## plasbench analysis bin-agreement eval
 
