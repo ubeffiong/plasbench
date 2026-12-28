@@ -839,7 +839,7 @@ def summarise_args(arg_rows, link_rows, studies, minimum):
 
 # ---- repeat complexity of each reference plasmid, ambiguity of repeated groups, and performance against both ----
 
-from resampling import paired_permutation_pvalue, t_cdf  # noqa: E402
+from resampling import paired_permutation_pvalue, t_cdf, t_quantile  # noqa: E402
 from aggregate_results import holm_adjust  # noqa: E402
 import stratify_recovery  # noqa: E402
 
@@ -1043,8 +1043,9 @@ def plasmid_outcomes(profile, per_plasmid, copy_rows, fragments, arg_rows, link_
 
 
 def strata_for(row, low_max):
-    density = float(row["is_density_per_100kb"] or 0)
-    return {"all": "all", "is_burden": row["is_stratum"], "is_density_per_100kb": band(density, (10.0, 20.0), ("<10", "10-20", ">=20")),
+    blank = str(row["is_density_per_100kb"]).strip() == ""     # a plasmid with no length has no density: its own stratum, never "<10"
+    density = 0.0 if blank else float(row["is_density_per_100kb"])
+    return {"all": "all", "is_burden": row["is_stratum"], "is_density_per_100kb": "not_available" if blank else band(density, (10.0, 20.0), ("<10", "10-20", ">=20")),
             "repeated_families": band(int(row["repeated_family_count"]), (1, 2), ("0", "1", "2+")),
             "identical_copies": band(int(row["identical_copy_count"]), (1, 4), ("0", "1-3", "4+")),
             "arg_associated_is": "yes" if int(row["arg_associated_is_count"]) else "no",
@@ -1146,9 +1147,12 @@ def model_rows(profile, outcomes, minimum):
             cells[(tool, track, outcome)].append((sample, row, value))
     for (tool, track, outcome), items in sorted(cells.items()):
         for predictor in predictors:
-            xs = [float(r[predictor] or 0) for _, r, _ in items]
-            ys = [v for _, _, v in items]
-            clusters = [sample for sample, _, _ in items]
+            # A blank predictor means "not available", never zero: those plasmids are left out of this model.
+            usable = [(s, r, v) for s, r, v in items if str(r.get(predictor, "")).strip() != ""]
+            xs = [float(r[predictor]) for _, r, _ in usable]
+            ys = [v for _, _, v in usable]
+            clusters = [sample for sample, _, _ in usable]
+            items = usable
             logistic = outcome in binary
             fit = fit_model(xs, ys, clusters, logistic)
             base = {"tool_id": tool, "analysis_track": track, "outcome": outcome, "predictor": predictor, "model": "logistic" if logistic else "linear",
@@ -1162,8 +1166,10 @@ def model_rows(profile, outcomes, minimum):
             g = len(set(clusters))
             ok = se == se and se > 0
             p = 2 * (1 - t_cdf(abs(b1 / se), max(1, g - 1))) if ok else None
-            low = b1 - 1.96 * se if ok else None
-            high = b1 + 1.96 * se if ok else None
+            # Same t distribution as the p-value, so the interval and the p-value agree with few isolates.
+            crit = t_quantile(0.975, max(1, g - 1)) if ok else None
+            low = b1 - crit * se if ok else None
+            high = b1 + crit * se if ok else None
             odds = lambda v: None if v is None else pow(2.718281828459045, v)
             table.append(dict(base, estimate=retention.number(b1), odds_ratio=retention.number(odds(b1)) if logistic else "",
                               ci_low=retention.number(odds(low) if logistic else low), ci_high=retention.number(odds(high) if logistic else high),
