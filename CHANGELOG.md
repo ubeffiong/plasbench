@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- invariance and determinism audit
+
+- `plasbench analysis metamorphic-audit` runs a tool on contig-reordered, strand-flipped, renamed and combined variants of one assembly, again on the original, and with another thread count, maps each answer back to the original contig names and reports per transform whether it is identical, differs in bins, differs in calls or did not run, with a stability score per tool (`benchmark.metamorphic.tsv`). It sits beside accuracy and changes no score or rank. Tested with stub tools that depend on order, names, strand, threads or chance.
+
 ### Added -- plan for a gold-standard benchmark
 
 - [docs/GOLD_STANDARD_PLAN.md](docs/GOLD_STANDARD_PLAN.md) lists the work packages, their order and what is deliberately not done; the feature freeze records a dated exception for them; the located "Circling in on plasmids" study is recorded in the gap analysis and the sources in the external-evidence page. Documents only: no score, rank or run changes.

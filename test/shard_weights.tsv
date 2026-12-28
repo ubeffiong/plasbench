@@ -692,3 +692,4 @@ test_stage4_plasmidspades_memory.sh	12.0
 test_runner_diagnostics.py	20
 test_report_mge_maps.py	0.3
 test_hpc_schedulers.py	2.0
+test_metamorphic_audit.py	2
