@@ -176,3 +176,7 @@ redefinitions fixed; release candidates and a withdrawal procedure in `RELEASING
 | MA-016, MA-025, MA-048, MA-049 of the November audit register | Done | `test_audit_gap_fixes.py` fails on the earlier code | |
 | MA-027 (CPRR threshold sweep ranks binners and reassemblers together) | Open | | Changing the sweep's grouping adds a task column to a registered table: owner decision |
 | MA-017, MA-018, MA-026, MA-028 and the web window items (MA-041, MA-042, MA-044, MA-051, MA-052) | Open, not re-verified | | Each needs reading against current code; the window items are handled under `SECURITY.md` |
+
+## Independent review of 20 December 2026
+
+A read-only review of the whole repository. Six of its twelve findings are fixed (#316). Six are open (R-01 to R-04, R-10, R-12): they need a process decision, real data or a separate refactor. Verdict: ready for exploratory and descriptive use; not ready for inferential comparisons or publication-level claims. Findings and status: [reviews/INDEPENDENT_REVIEW_2026-12-20.md](reviews/INDEPENDENT_REVIEW_2026-12-20.md).

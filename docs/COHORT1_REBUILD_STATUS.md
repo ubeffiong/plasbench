@@ -1,5 +1,7 @@
 # Rebuilding the report figures: status of cohort 1 and of every results folder in the repository
 
+> **Snapshot.** This page records the state on its date. Later work may have changed it; see the [changelog](../CHANGELOG.md) and [REVIEW_STATUS.md](REVIEW_STATUS.md) for the current state.
+
 Written 19 November 2026 with `plasbench check-results` and `plasbench regenerate-visuals` (see [REPORT_INPUTS.md](REPORT_INPUTS.md) for what every report section reads and how each file can be rebuilt, and the guide section "Rebuilding a report's figures from an old run").
 
 ## Cohort 1 (`results_real_cohort1`, PlasBench 0.2.3, 10 isolates, 4 tools)

@@ -66,6 +66,17 @@ See also [SUBMISSION_TROUBLESHOOTING.md](SUBMISSION_TROUBLESHOOTING.md), [CLEANU
 - Diagnose: `plasbench study show NAME`; read `results/tool_status.tsv` and `results/assembly_status.tsv` (one row per tool or isolate with the cause), then that isolate's log in `logs/`; `plasbench explain --study NAME`.
 - Fix: correct the cause (memory, disk, input) and run again: only unfinished work is redone. A tool failing everywhere is not an isolate problem: `plasbench setup`.
 
+## SPAdes stops with "Failed to determine offset"
+- The reads' quality characters do not show their encoding. An archive that kept no real scores writes `?` for every base. Diagnose: `plasbench explain --study NAME` names `quality_encoding_unknown`; the short-read check marks the sample WARN ("every base has one quality score").
+- Fix: none needed once the fix of 28 December 2026 is in your version (v0.6.3 does not have it): PlasBench passes `--phred-offset 33` to SPAdes, Unicycler and plasmidSPAdes for such reads. Mean quality, Q20 and Q30 are not measurements for these reads; treat the sample as a sensitivity case.
+
+## SPAdes runs for hours in error correction
+- Noisy reads give very many distinct k-mers, and the Hamming-graph step (`spades-hammer`) then runs for hours. One trial isolate took 6.3 hours at 3 threads (1.94 million reads, 134.6 million k-mers). It was slow, not stuck.
+- Diagnose: the last lines of `assembly/spades.log` ("Clustering Hamming graph", "Collecting K-mer information") and the memory in `tool_status.tsv`. Fix: wait, give the run more threads and memory, or trim the reads harder. Stop the run only when `spades.log` has not changed for much longer than the clustering took.
+
+## Census: "the reference could not be prepared"
+- The reference download for an isolate failed. In the census this was transient for six isolates and went away on a second run. Diagnose: read `<sample>/reference.download.log`, which keeps the download's messages and names the cause. Fix: run `scripts/is_census_annotate.sh` again for those isolates.
+
 ## Empty prediction scored F1 = 0
 - An adapter that writes the wrong header or no rows gives an empty prediction. Diagnose: `results/score_failures.tsv`, `plasbench tools validate NAME`. Fix the adapter output, then `plasbench run --tool NAME --force-rerun-tools --study NAME`.
 
