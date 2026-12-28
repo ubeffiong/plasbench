@@ -20,10 +20,20 @@ trap 'rm -rf "$PLASBENCH_DB_DIR" "$PLASBENCH_STATE_DIR" "$RUN_LOG" "$SHARD_FILE"
 # registration, in run order) and runs nothing. Every test must be run through pb_run so that the selection and the listing see it.
 PB_SHARDS="${PB_SHARDS:-}"
 PB_SHARD="${PB_SHARD:-}"
+# Finding out what is wrong on another computer (a cluster login node, say) needs the whole suite, not the first failure:
+#   PB_KEEP_GOING=1      run every test; list each failure at the end and exit 1 (each test then also runs in its own session, under a time limit)
+#   PB_ONLY="a.py b.sh"  run only these tests (space or comma separated), e.g. the ones a keep-going run listed
+#   PB_STATUS_FILE=FILE  one line per test: name, ok/FAILED/TIMEOUT, exit code, seconds (tab separated)
+#   PB_LOG_FILE=FILE     the whole console log, with the block that says where it ran, copied to FILE
+#   PB_TEST_TIMEOUT=N    seconds per test: 900 in a shard, 7200 with PB_KEEP_GOING=1 alone (one test took 49 minutes on a cluster), none otherwise
+PB_KEEP_GOING="${PB_KEEP_GOING:-0}"
+PB_STATUS_FILE="${PB_STATUS_FILE:-}"
+FAILED_TESTS=()
 pb_run() {
-    local interpreter="$1" name="$2" started
+    local interpreter="$1" name="$2" started code=0 status=ok limit
     if [ "${PB_LIST:-0}" = "1" ]; then echo "$name"; return 0; fi
     if [ -n "$PB_SHARDS" ] && ! grep -qxF "$name" "$SHARD_FILE"; then return 0; fi
+    if [ -n "${PB_ONLY:-}" ] && ! printf '%s\n' ${PB_ONLY//,/ } | grep -qxF "$name"; then return 0; fi
     # Some tests (the web UI ones) run `demo` jobs that clear results_demo; the unsharded suite rebuilds it in test_demo_end_to_end.py before the report tests.
     # A shard has no such fixed point, so it rebuilds the demo before a test that reads it whenever the demo is not whole.
     if [ -n "$PB_SHARDS" ] && grep -q results_demo "$HERE/$name" && [ ! -f "$HERE/../results_demo/ecoli_a/visualization/alignment_blocks.json" ]; then
@@ -31,27 +41,48 @@ pb_run() {
         bash "$HERE/run_demo.sh" > /dev/null
     fi
     started=$SECONDS
-    if [ -n "$PB_SHARDS" ]; then
-        # A shard runs each test in its own session (a test that signals a process group can only reach its own) under a time limit (PB_TEST_TIMEOUT seconds, default 900),
-        # so a hung test fails the job quickly and by name instead of holding the runner for hours.
-        local runner=() code=0
+    if [ -n "$PB_SHARDS" ] || [ "$PB_KEEP_GOING" = "1" ]; then
+        # A shard (or a keep-going run) runs each test in its own session (a test that signals a process group can only reach its own) under a time limit
+        # (PB_TEST_TIMEOUT seconds), so a hung test fails the job quickly and by name instead of holding the runner for hours.
+        local runner=()
+        limit="${PB_TEST_TIMEOUT:-}"
+        if [ -z "$limit" ]; then if [ -n "$PB_SHARDS" ]; then limit=900; else limit=7200; fi; fi
         command -v setsid > /dev/null 2>&1 && runner+=(setsid -w)
-        command -v timeout > /dev/null 2>&1 && runner+=(timeout -k 30 "${PB_TEST_TIMEOUT:-900}")
-        "${runner[@]}" "$interpreter" "$HERE/$name" || code=$?
-        if [ "$code" -ne 0 ]; then
-            if [ "$code" -eq 124 ] || [ "$code" -eq 137 ]; then echo "TIMEOUT: $name did not finish within ${PB_TEST_TIMEOUT:-900} s (exit $code)"; else echo "FAILED: $name (exit $code)"; fi
-            exit "$code"
-        fi
+        command -v timeout > /dev/null 2>&1 && runner+=(timeout -k 30 "$limit")
+        "${runner[@]+"${runner[@]}"}" "$interpreter" "$HERE/$name" || code=$?
     else
-        "$interpreter" "$HERE/$name"
+        limit=0
+        "$interpreter" "$HERE/$name" || code=$?
+    fi
+    if [ "$code" -ne 0 ]; then
+        if [ "$code" -eq 124 ] || [ "$code" -eq 137 ]; then
+            status=TIMEOUT
+            echo "TIMEOUT: $name did not finish within $limit s (exit $code)"
+        else
+            status=FAILED
+            echo "FAILED: $name (exit $code)"
+        fi
+        FAILED_TESTS+=("$name ($status, exit $code, $((SECONDS - started)) s)")
+        if [ -n "$PB_STATUS_FILE" ]; then printf '%s\t%s\t%s\t%s\n' "$name" "$status" "$code" "$((SECONDS - started))" >> "$PB_STATUS_FILE"; fi
+        if [ "$PB_KEEP_GOING" != "1" ]; then exit "$code"; fi
+        return 0
     fi
     # Per-test wall time, read back from CI logs to balance test/shard_weights.tsv.
     echo "PB_TIME $name $((SECONDS - started))"
+    if [ -n "$PB_STATUS_FILE" ]; then printf '%s\t%s\t%s\t%s\n' "$name" ok 0 "$((SECONDS - started))" >> "$PB_STATUS_FILE"; fi
 }
 # Tests that cannot run here (no node, minimap2, Chrome, git, results_demo) print SKIP and exit 0; a green run must not hide them (audit AU-023).
 # The summary below counts them; REQUIRE_NO_SKIPS=1 (set in CI) turns any skip into a failure.
 if [ "${PB_LIST:-0}" != "1" ]; then
-    exec > >(tee "$RUN_LOG") 2>&1
+    if [ -n "${PB_LOG_FILE:-}" ]; then
+        mkdir -p "$(dirname "$PB_LOG_FILE")"
+        exec > >(tee "$RUN_LOG" | tee "$PB_LOG_FILE") 2>&1
+    else
+        exec > >(tee "$RUN_LOG") 2>&1
+    fi
+    if [ -n "$PB_STATUS_FILE" ]; then mkdir -p "$(dirname "$PB_STATUS_FILE")"; : > "$PB_STATUS_FILE"; fi
+    # Where it ran (commit, versions, computer, scheduler, SSH, programs found): a failure sent from another computer is useless without it.
+    bash "$HERE/pb_env_header.sh" || true
 fi
 if [ -n "$PB_SHARDS" ] && [ "${PB_LIST:-0}" != "1" ]; then
     PB_LIST=1 bash "$HERE/run_tests.sh" | python3 "$HERE/shard_select.py" --weights "$HERE/shard_weights.tsv" --shard "${PB_SHARD:?PB_SHARD is required with PB_SHARDS}" --shards "$PB_SHARDS" > "$SHARD_FILE"
@@ -236,11 +267,18 @@ pb_run python3 test_mge_handcheck.py
 pb_run python3 test_is_report.py
 pb_run python3 test_run_profiles.py
 pb_run python3 test_annotation_retry.py
+pb_run python3 test_runner_diagnostics.py
 pb_run bash test_resume_retry.sh
 pb_run python3 test_amr_truth_curation.py
 for t in test_run_isolation_lock.sh test_cleanup_script_hooks.sh test_stage4_outcomes.sh test_stage4_plasmidspades_memory.sh test_adapter_no_output.sh test_stage8_fresh_prediction.sh test_score_failure_reason.sh test_stage4_preflight_and_fasta.sh test_run_lock_race.sh test_run_lock_heartbeat.sh test_tool_timeout_preset.sh test_disk_guard.sh; do pb_run bash "$t"; done
 if [ "${PB_LIST:-0}" = "1" ]; then exit 0; fi
 sleep 1
+if [ "${#FAILED_TESTS[@]}" -gt 0 ]; then
+    echo "FAILED TESTS (${#FAILED_TESTS[@]}), every other test ran (PB_KEEP_GOING=1):"
+    printf '  %s\n' "${FAILED_TESTS[@]}"
+    echo "PLASBENCH TESTS FAILED. Re-run only these with: PB_KEEP_GOING=1 PB_ONLY=\"NAME NAME\" bash test/run_tests.sh"
+    exit 1
+fi
 # Count lines that START with a skip notice ("SKIP:", "SKIPPED:", "  skip  "), not every line that contains the word: passing checks such as "PASS: SKIP set: ..." mention it too.
 SKIPPED="$(grep -c -E '^[[:space:]]*(SKIP|SKIPPED|skip)([: ]|$)' "$RUN_LOG" || true)"
 echo "SKIPPED CHECKS: $SKIPPED (each is a test that did not run in this environment; see the SKIP lines above)"

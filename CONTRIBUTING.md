@@ -20,6 +20,8 @@ for example to reproduce a failure from the CI job `shard (3.11, 2/5)`:
 ```bash
 PB_SHARD=2 PB_SHARDS=5 bash test/run_tests.sh      # shard 2 of 5 (builds the demo results first if the shard needs them)
 PB_LIST=1 bash test/run_tests.sh                   # only print the registered tests
+PB_KEEP_GOING=1 PB_LOG_FILE=run.log PB_STATUS_FILE=status.tsv bash test/run_tests.sh   # run every test, list all failures at the end, keep a log that says where it ran
+PB_KEEP_GOING=1 PB_ONLY="test_a.py test_b.sh" bash test/run_tests.sh   # run only these tests (the failures of the run before)
 ```
 
 With `PB_SHARDS` unset every test runs, in the usual order. Shards are balanced by

@@ -689,3 +689,4 @@ test_import_integronfinder.py	1
 test_import_conjscan.py	1
 test_element_callers.py	1
 test_stage4_plasmidspades_memory.sh	12.0
+test_runner_diagnostics.py	20

@@ -286,6 +286,60 @@ class Report:
             text += "\n\nSettings seen in the environment (allow-listed names only):\n" + fence("\n".join(f"{k}={v}" for k, v in env.items()))
         return text
 
+    # ---- 2b. a cluster: the job, SSH, modules, containers, limits, file systems (only when something of the kind is there)
+    def s_cluster(self):
+        env = self.environ
+        job = [(n, env[n]) for n in ("SLURM_JOB_ID", "SLURM_JOB_PARTITION", "SLURM_JOB_NODELIST", "SLURM_ARRAY_JOB_ID", "SLURM_ARRAY_TASK_ID", "SLURM_CPUS_PER_TASK",
+                                     "SLURM_NTASKS", "SLURM_MEM_PER_NODE", "SLURM_MEM_PER_CPU", "PBS_JOBID", "PBS_QUEUE", "LSB_JOBID", "LSB_QUEUE") if env.get(n)]
+        ssh = [n for n in ("SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT") if env.get(n)]
+        modules = bool(env.get("LMOD_VERSION") or env.get("MODULESHOME") or env.get("LOADEDMODULES"))
+        clients = [n for n in ("sbatch", "squeue", "sinfo", "qsub", "bsub", "apptainer", "singularity") if self.which(n)]
+        if not (job or ssh or modules or clients):
+            return ""
+        rows = [("inside a scheduler job", ("yes: " + ", ".join(f"{k}={v}" for k, v in job)) if job else "no (a login node, an interactive shell or a computer that is not a cluster)"),
+                ("SSH session", ("yes (set: " + ", ".join(ssh) + "; the values are not shown). A folder-picker window cannot open over SSH, which is expected") if ssh else "no")]
+        for name, argv in (("Slurm", ["sbatch", "--version"]), ("Apptainer", ["apptainer", "--version"]), ("Singularity", ["singularity", "--version"])):
+            if self.which(argv[0]):
+                ok, text = self.cmd(argv)
+                rows.append((name, text.splitlines()[0] if text else "found, version not read"))
+        others = [n for n in ("squeue", "sinfo", "qsub", "bsub") if n in clients]
+        if others:
+            rows.append(("scheduler programs on PATH", ", ".join(others)))
+        rows.append(("module system", ("yes; loaded: " + (env.get("LOADEDMODULES") or "none")[:500]) if modules else "no"))
+        for name in ("TMPDIR", "SLURM_TMPDIR", "SCRATCH"):
+            if env.get(name):
+                rows.append((name, env[name]))
+        limits = []
+        try:
+            limits.append(f"CPUs this process may use: {len(os.sched_getaffinity(0))} of {os.cpu_count() or '?'}")
+        except (AttributeError, OSError):
+            pass
+        for path in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+            try:
+                raw = Path(path).read_text(encoding="utf-8").strip()
+                limits.append("memory limit of the job's cgroup: " + (f"{int(raw) / 2**30:.1f} GB" if raw.isdigit() and int(raw) < 2**60 else "none"))
+                break
+            except (OSError, ValueError):
+                continue
+        try:
+            import resource
+            for label, key in (("open files", "RLIMIT_NOFILE"), ("processes", "RLIMIT_NPROC"), ("address space", "RLIMIT_AS"), ("CPU seconds", "RLIMIT_CPU")):
+                soft = resource.getrlimit(getattr(resource, key))[0]
+                limits.append(f"limit on {label}: " + ("none" if soft == resource.RLIM_INFINITY else str(soft)))
+        except (ImportError, AttributeError, OSError, ValueError):
+            pass
+        for label, value in (("limits of this process", "; ".join(limits)),):
+            if value:
+                rows.append((label, value))
+        places = [("temporary folder", env.get("TMPDIR") or "/tmp")]
+        if self.root:
+            places.append(("PlasBench folder", str(self.root)))
+        for label, path in places:
+            real = _first_existing(path)
+            if real is not None:
+                rows.append((f"file system of the {label}", _fs_type(real)))
+        return _table(rows)
+
     # ---- 3. Docker
     def s_docker(self):
         if not self.which("docker"):
@@ -507,6 +561,7 @@ class Report:
                 raise StudyNotFound(str(exc))
         self.add("PlasBench", self.s_plasbench)
         self.add("Computer", self.s_system)
+        self.add("Cluster (scheduler, SSH, modules, containers, limits)", self.s_cluster)
         self.add("Docker", self.s_docker)
         self.add("Window and installed copies (`plasbench ui-state`)", self.s_window)
         self.add("Tools (read-only look)", self.s_tools)
@@ -570,6 +625,22 @@ def _safe_hostname() -> str:
         return socket.gethostname()
     except OSError:
         return ""
+
+
+def _fs_type(path) -> str:
+    """The file system type of the mount that holds `path`, read from /proc/mounts (the longest matching mount point); "unknown" when it cannot be read."""
+    try:
+        target = str(Path(path).resolve())
+        best, kind = "", "unknown"
+        for line in Path("/proc/mounts").read_text(encoding="utf-8").splitlines():
+            parts = line.split()
+            if len(parts) >= 3:
+                mount = parts[1].replace("\\040", " ")
+                if (target == mount or target.startswith(mount.rstrip("/") + "/") or mount == "/") and len(mount) >= len(best):
+                    best, kind = mount, parts[2]
+        return kind
+    except (OSError, ValueError):
+        return "unknown"
 
 
 def _meminfo() -> str:

@@ -18,6 +18,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- diagnosing a run on a cluster
+
+- `test/run_tests.sh` prints a block at the top of every run that says where it ran (git commit and whether the checkout is clean, version, Python, computer, scheduler job and node, SSH session by variable name only, programs found and missing; `test/pb_env_header.sh`). `PB_KEEP_GOING=1` runs every test and lists all failures at the end (each test in its own session under a time limit, `PB_TEST_TIMEOUT`, 7200 s by default); `PB_ONLY` runs only the named tests; `PB_STATUS_FILE` writes one line per test; `PB_LOG_FILE` keeps the whole log. A failing test is now named with its exit code in an ordinary run too. Without these variables the runner behaves as before.
+- `plasbench issue-report` has a **Cluster** section when it runs in a scheduler job, over SSH, with a module system or with Slurm, Apptainer or Singularity present: job id, partition, nodes, CPUs and memory, SSH (names only), loaded modules, tool versions, scratch folders, process limits and cgroup memory, and the file system type of the temporary and PlasBench folders.
+- `docs/HPC_DIAGNOSTICS.md`: a checklist for a cluster report (get the fixed version, run the suite as a job, check the node and the tools, what to send back).
+
 ### Changed -- documents brought up to date with the project since v0.6.3
 
 - The insertion sequence guide and the README list `is-truth`, `is-curate`, `mge-handcheck`, `import-integronfinder` and `import-conjscan`, and say what the two real-run hand checks showed and that they are provisional. The plan's status table says the census has finished (148 of 151 measured, go) and the hand check is done on two runs. `docs/ARCHITECTURE.md` has a row for the mobile element layer; `docs/HPC.md` says how to run the test suite on a cluster.
