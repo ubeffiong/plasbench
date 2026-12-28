@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 344 analysis modules, 23 registered tools and baselines (20 real tools), 319 registered
-outputs, 58 run switches, 690 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 345 analysis modules, 23 registered tools and baselines (20 real tools), 319 registered
+outputs, 58 run switches, 691 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-344 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+345 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -694,6 +694,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `meta_stats.py` | Summaries across communities. Results are only grouped within one information regime, truth status, comparison group and evaluation type. |
 | `meta_truth.py` | Plasmid-positive truth: simulate a community from complete references, and project assembled contigs back onto those references. |
 | `meta_workflow.py` | Sheet handling for the metagenomic workflow (scripts/meta/meta_run.sh); the shell script runs the tools, this keeps the sheet logic testable. |
+| `metamorphic_audit.py` | Metamorphic and determinism audit: does a tool give the same answer when nothing that matters changed? |
 | `metric_audit.py` | Validate and summarize the independent review status of binning metrics. |
 | `metric_cards.py` | Metric cards of the audited binning metrics (config/metric_cards.tsv), checked against the audit registry and written to docs/METRIC_CARDS.md. |
 | `mge_handcheck.py` | A reproducible sample of mobile element outcomes, re-judged from the raw alignments, to see whether the scoring does what it says. |

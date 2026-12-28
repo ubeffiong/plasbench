@@ -987,6 +987,17 @@ resource failures (exit code 124 or 137) are kept apart. Cost per recovered plas
 recovered, over scored isolates only; runs on reads-only isolates are reported in separate columns. Scaling exponents are the log-log slope of runtime or memory on reference size, reported only with at least five
 distinct sizes spanning a 1.5-fold range.
 
+**Invariance and determinism audit** (`python/metamorphic_audit.py`, `plasbench analysis metamorphic-audit`, `benchmark.metamorphic.tsv`).
+A plasmid tool's answer should not depend on contig order, on which strand a contig was written, on contig names, on the number of
+threads or on running it twice. From one assembly the audit writes four variants (contigs reordered, a random half reverse-complemented,
+contigs renamed, and all three together) with a name map, runs the tool command on the original, on each variant, again on the original
+and, if the command has `{threads}`, with another thread count, and maps every answer back to the original contig names. Each transform is
+`identical` (the same contigs called, grouped the same way; bin names are ignored, only the grouping counts, as pair agreement), `differs_in_bins`
+(the same contigs called, grouped differently), `differs_in_calls` (a different set of contigs or bases is called; `base_overlap` is
+shared bases over bases in either answer) or `not_run` (the tool gave no answer; reported, never counted as invariant). The stability score
+is identical transforms over transforms that ran. It is shown beside accuracy and never changes a score or a rank. The tool command
+runs through a POSIX shell. Read subsampling and assembler swaps change the reads, not the assembly: supply those answers to `compare` with an identity map.
+
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster
 (BioProject, then study), and `MDD = (t(1 - alpha/2, m - 1) + t(power, m - 1)) * sd / sqrt(m)` over `m` clusters, with Student's t quantiles
 (the standard approximation for a paired t-test; from the 28 December 2026 review on, not the normal quantile, which was optimistic with 5 to 15 clusters). A pair with fewer than five clusters gets no estimate.

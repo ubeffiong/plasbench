@@ -704,6 +704,7 @@ ANALYSES = {
     "merge-tables": ("merge_tables.py", "Merge per-run shard tables into one"),
     "performance-summary": ("performance_summary.py", "Runtime, memory, reliability, cost per plasmid and scaling per tool"),
     "power-analysis": ("power_analysis.py", "Minimum detectable difference and clusters needed per tool pair"),
+    "metamorphic-audit": ("metamorphic_audit.py", "Does a tool give the same answer when contig order, strand, names, threads or a rerun change?"),
     "scenario-tags": ("scenario_tags.py", "Tag isolates by scenario and report performance per scenario"),
     "composite-score": ("composite_score.py", "Optional five-dimension composite with gates and weight sensitivity"),
     "compare-runs": ("compare_runs.py", "Compare repeated runs for reproducibility"),
