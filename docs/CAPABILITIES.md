@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-47 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+48 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -84,6 +84,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Calibration of the intervals and tests by simulation** | Do the 95 percent intervals and the 0.05 tests behave as claimed with few, unequal, correlated studies? | Implemented | `plasbench analysis simulate-validation` | - | - | [docs/METHODS.md](../docs/METHODS.md) | `test_simulate_validation.py` |
 | **Power and minimum detectable difference** | How many independent studies are needed to separate two tools? | Implemented | `plasbench analysis power-analysis` | `benchmark.power.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_power_analysis.py` |
 | **Invariance and determinism audit** | Does a tool give the same answer when the contigs are reordered, flipped, renamed, run with other threads or run again? | Implemented | `plasbench analysis metamorphic-audit` | `benchmark.metamorphic.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_metamorphic_audit.py` |
+| **Metric axioms** | Which sensible properties do the bin-agreement metrics (NMI, VI, ARI) keep, and where do they fail? | Implemented | `plasbench analysis metric-axioms` | `benchmark.metric_axioms.tsv` | - | [docs/METRIC_AXIOMS.md](../docs/METRIC_AXIOMS.md) | `test_metric_axioms.py` |
 | **Rank robustness** | Does the order of tools survive different scoring choices? | Implemented | `plasbench analysis rank-sensitivity` | `benchmark.rank_robustness.tsv` | `rank-robustness` | [docs/METHODS.md](../docs/METHODS.md) | `test_rank_sensitivity.py` |
 | **Safeguard ablation** | Does switching off one evaluation safeguard change the leader or the order? | Implemented | `plasbench analysis safeguard-ablation` | `benchmark.safeguard_ablation.tsv` | - | [docs/PREREGISTRATION.md](../docs/PREREGISTRATION.md) | `test_prior_work_analyses.py` |
 

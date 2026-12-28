@@ -1642,7 +1642,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3664,6 +3664,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis mask-accuracy`](#plasbench-analysis-mask-accuracy) | Blank accuracy rates where truth was polished with the benchmark's reads |
 | [`plasbench analysis merge-tables`](#plasbench-analysis-merge-tables) | Merge per-run shard tables into one |
 | [`plasbench analysis metamorphic-audit`](#plasbench-analysis-metamorphic-audit) | Does a tool give the same answer when contig order, strand, names, threads or a rerun change? |
+| [`plasbench analysis metric-axioms`](#plasbench-analysis-metric-axioms) | Which sensible properties the NMI, VI and ARI bin-agreement metrics keep, with counterexamples |
 | [`plasbench analysis mge-handcheck`](#plasbench-analysis-mge-handcheck) | A fixed-seed sample of mobile element outcomes, judged again from the raw alignments (kept whole, broken, lost, unplaceable), with the agreement rate |
 | [`plasbench analysis mobile-context`](#plasbench-analysis-mobile-context) | Describe the mobile element context of annotated reference plasmids: candidate composite transposons, genes beside each IS, replicon and MOB types, sharing with the chromosome |
 | [`plasbench analysis panel-cards`](#plasbench-analysis-panel-cards) | Write (or --check) a dataset card for every released benchmark panel: counts from the sheet, what it can and cannot support, what is not recorded |
@@ -4607,6 +4608,22 @@ plasbench analysis metamorphic-audit --help
 ```
 
 - **Script:** `python/metamorphic_audit.py`
+
+## plasbench analysis metric-axioms
+
+Which sensible properties the NMI, VI and ARI bin-agreement metrics keep, with counterexamples
+
+```bash
+plasbench analysis metric-axioms --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--trials TRIALS` | random trials per property and metric (default 2000) |
+| `--seed SEED` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/metric_axioms.py`
 
 ## plasbench analysis mge-handcheck
 

@@ -14,7 +14,7 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 
 | Id | Package | Needs | State |
 |---|---|---|---|
-| A1 | Metamorphic and determinism audit: reorder, reverse-complement, rename, subsample, thread and seed invariance, assembler swap | code | planned |
+| A1 | Metamorphic and determinism audit: reorder, reverse-complement, rename, subsample, thread and seed invariance, assembler swap | code | done for contig order, strand, names, threads and reruns (`metamorphic-audit`); read subsampling and assembler swap are supplied to `compare` |
 | A2 | Truth under uncertainty: score against a set of plausible truths, identification interval, rank stability, confident-truth tiers | code | planned |
 | A3 | Difficulty-aware inference: item-response ranking posteriors, plasmid-lineage resampling, feature-based difficulty model, calibration test | code | planned |
 | A4 | Calibration and abstention endpoints | code | planned |
@@ -25,7 +25,7 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 | B1 | Epidemiological fidelity: distance preservation, class agreement, AMR placement | code | planned |
 | B2 | Digital twins: simulated against real gap per tool | code | planned |
 | B3 | Boundary classes: phage-plasmid, chromid, ICE, cointegrate, REVIEW | code | planned |
-| B4 | Metric axioms as executable property tests | code, theory | planned |
+| B4 | Metric axioms as executable property tests | code, theory | done for NMI, VI, ARI; [findings](METRIC_AXIOMS.md); optimal transport not built |
 | B5 | Cost axis: dollars, carbon, laptop mode | code | planned |
 | B6 | Defect injection: merged, split, chimeric, dropped, contaminant contigs | code | planned |
 | B7 | New hypotheses H8 to H10 and stress knobs (shared IS, mixed strain, copy number above 100x) | code | planned |

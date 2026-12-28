@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- metric axioms
+
+- `plasbench analysis metric-axioms` runs eight executable properties (label invariance, perfect is best, homogeneity, completeness, rag bag, unassigned and chromosome sequence cost something, correcting a minority piece never hurts) on the NMI, VI and ARI of the bin scorer and writes `benchmark.metric_axioms.tsv`; findings are in [docs/METRIC_AXIOMS.md](docs/METRIC_AXIOMS.md). One finding: all three metrics score a foreign piece identically whether it lands in a clean bin or a mixed bin. No score or rank changes.
+
 ### Added -- invariance and determinism audit
 
 - `plasbench analysis metamorphic-audit` runs a tool on contig-reordered, strand-flipped, renamed and combined variants of one assembly, again on the original, and with another thread count, maps each answer back to the original contig names and reports per transform whether it is identical, differs in bins, differs in calls or did not run, with a stability score per tool (`benchmark.metamorphic.tsv`). It sits beside accuracy and changes no score or rank. Tested with stub tools that depend on order, names, strand, threads or chance.
