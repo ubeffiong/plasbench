@@ -134,9 +134,17 @@ def _command_version(name):
     executable = shutil.which(name)
     if not executable:
         return {"available": False}
+    if os.environ.get("PB_SKIP_TOOL_PROBES") == "1":
+        # A check that only needs a manifest to exist (the aggregation test) skips starting every tool: on a cluster each start loads an environment from a shared disk.
+        return {"available": True, "path": executable, "version": "not probed (PB_SKIP_TOOL_PROBES=1)"}
+    try:
+        limit = float(os.environ.get("PB_TOOL_PROBE_TIMEOUT") or 15)
+    except ValueError:
+        limit = 15.0
     for flag in ("--version", "-V", "version"):
         try:
-            result = subprocess.run([executable, flag], text=True, capture_output=True, timeout=15)
+            # stdin is closed so a program that waits for input fails at once instead of waiting out the time limit.
+            result = subprocess.run([executable, flag], text=True, capture_output=True, timeout=limit, stdin=subprocess.DEVNULL)
         except (OSError, subprocess.TimeoutExpired):
             continue
         output = (result.stdout or result.stderr).strip().splitlines()

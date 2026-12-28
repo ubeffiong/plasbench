@@ -17,6 +17,15 @@ history is lost, only the numbering is cleaner. See
 
 - `config/table_contracts.tsv` now has append-only contracts (schema 1) for 33 descriptive tables: the 15 repeat-aware tables, the 11 retention tables, `truth_mge_features`, `arg_mge_links`, `mge_context`, `mge_provenance`, `reference_free_evidence`, `hidden_reference_validation` and `mge_handcheck`. Their headers come from the code's own field lists, and `test_table_contracts.py` fails when a column is renamed, removed or reordered. The census tables are not covered because their file names depend on the prefix given. No table's content changes.
 
+
+### Added -- diagnosing a run on a cluster
+
+- `test/run_tests.sh` prints a block at the top of every run that says where it ran (git commit and whether the checkout is clean, version, Python, computer, scheduler job and node, SSH session by variable name only, programs found and missing; `test/pb_env_header.sh`). `PB_KEEP_GOING=1` runs every test and lists all failures at the end (each test in its own session under a time limit, `PB_TEST_TIMEOUT`, 7200 s by default); `PB_ONLY` runs only the named tests; `PB_STATUS_FILE` writes one line per test; `PB_LOG_FILE` keeps the whole log. A failing test is now named with its exit code in an ordinary run too. Without these variables the runner behaves as before.
+- `plasbench issue-report` has a **Cluster** section when it runs in a scheduler job, over SSH, with a module system or with Slurm, Apptainer or Singularity present: job id, partition, nodes, CPUs and memory, SSH (names only), loaded modules, tool versions, scratch folders, process limits and cgroup memory, and the file system type of the temporary and PlasBench folders.
+- `docs/HPC_DIAGNOSTICS.md`: a checklist for a cluster report (get the fixed version, run the suite as a job, check the node and the tools, what to send back).
+### Added -- a checklist for the release after v0.6.3
+
+- `docs/RELEASE_CHECKLIST_NEXT.md`: the owner's decisions (number, feature freeze, pilot release, registered commit, Actions minutes), test evidence on `main` and on the cluster, the release gate, every file that carries the version, a local build and install check, the tag, the check of each publishing platform, the registration, and the Pilot Package files that name v0.6.3.
 ### Fixed -- two follow-ups to the review of the work since v0.6.3
 
 - The plasmid error profile (`plasmid_diagnosis.py`) read a blank count of chimeric candidates as none, so a hand-built table could call a plasmid whole without the check having been made. Such a plasmid is now skipped, as one with an unreadable coverage already was. The tool's own tables always carry the count, so no earlier result changes.

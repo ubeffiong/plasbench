@@ -35,7 +35,7 @@ check("run_tests.sh itself is not registered and no name is blank", "run_tests.s
 
 script = (HERE / "run_tests.sh").read_text(encoding="utf-8")
 direct = [l for l in script.splitlines() if re.search(r'(python3|bash) "\$HERE/', l) and "pb_run()" not in l
-          and 'shard_select.py' not in l and 'run_demo.sh' not in l and 'run_tests.sh' not in l and '"$interpreter"' not in l]
+          and 'shard_select.py' not in l and 'run_demo.sh' not in l and 'pb_env_header.sh' not in l and 'run_tests.sh' not in l and '"$interpreter"' not in l]
 check("every test is run through pb_run (a direct invocation would escape the shards)", not direct, str(direct[:3]))
 
 weights = shard_select.read_weights(HERE / "shard_weights.tsv")
