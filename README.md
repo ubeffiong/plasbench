@@ -20,6 +20,7 @@
 - **What it costs, per unit of accuracy:** accuracy per thread-hour with a study-clustered interval, and which tools another tool matches on accuracy, compute and memory.
 - **Which tool, for what:** one report section reading those tables together (by plasmid characteristic, how plasmids fail, what it costs, where a tool breaks in a simulated condition), with an evidence word on every cell and no score.
 - **Repeats and mobile elements:** whether each copy of a repeated sequence or insertion sequence is kept whole, truncated, missed or unplaceable, whether a resistance gene stays with its mobile context, and a census of insertion sequences in a cohort. Descriptive only: no score or rank changes ([insertion sequences](docs/INSERTION_SEQUENCES.md), [repeat-aware design](docs/REPEAT_AWARE_DESIGN.md)).
+- **What is new after v0.6.3 and what is still provisional:** [the draft v0.6.4 notes](docs/releases/v0.6.4.md) (one scoring change, version 3.0; the mobile element, repeat and linkage measures are provisional until a person has reviewed them and they have run on real assembler output).
 - **Which taxa the cohorts can speak for:** `plasbench coverage` counts the truth the cohorts hold per taxon, so a conclusion is not applied to a taxon without it.
 - **What is not built yet** is listed there too: per-run disk and I/O.
 

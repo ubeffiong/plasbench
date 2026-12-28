@@ -2,6 +2,8 @@
 
 This document is written so you can lift it into a methods section.
 
+**What changed after v0.6.3.** One scoring change (version 3.0: query coverage over all of a record's alignments to one sequence; [SCORING_CHANGES.md](SCORING_CHANGES.md)), and a set of descriptive measures of how a reconstruction outcome is judged: insertion sequence retention and linkage, repeat-aware copy recovery, fragmentation around repeats, resistance gene linkage tiers and repeat ambiguity (later sections), a plasmid error profile, reference-free evidence and its validation, cost per accuracy and stress simulation. None of them changes a score or a rank. They are listed, with their provisional status, in [the v0.6.4 notes](releases/v0.6.4.md).
+
 ## Ground truth
 For each isolate, a complete (long-read or hybrid) assembly is treated as truth. Each
 reference sequence is labelled **plasmid** or **chromosome** using the
