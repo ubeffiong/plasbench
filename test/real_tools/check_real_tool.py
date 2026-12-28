@@ -15,6 +15,10 @@ runs the real binary exactly as stage 4 does, passes its output through the real
 The input is a plasmid (the fixture is fetched by the workflow), so a tool that calls none of it plasmid is reported, and judged only against the floor in
 expected.tsv. The floors start at 0 because no real run had been reviewed when this was written: set each from the first reviewed scheduled run.
 
+geNomad is run on the assembly as stage 4 does. gplas2_mob needs more than a FASTA: a SPAdes assembly graph (--graph), and the plasmid the isolate is known to carry (--truth), because
+the input is a whole isolate and "the share of the input called plasmid" would measure the chromosome. With --truth, plasmid_share and plasmid_recovered are measured against that plasmid:
+share = predicted bp / plasmid bp, recovered = the plasmid's own 31-mers found in what the tool called plasmid. Its steps are those of run_gplas2_mob() in scripts/04_run_tools.sh.
+
 One TSV row per run (tool, versions, database, exit codes, problems, plasmid share, status) goes to --summary, for the workflow to upload.
 """
 import argparse
@@ -22,6 +26,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,8 +37,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EXPECTED = Path(__file__).with_name("expected.tsv")
 SUMMARY_FIELDS = ["tool", "version", "database", "tool_exit", "adapter_exit", "seconds", "plasmid_share", "expected_min_share", "problems", "status", "plasmid_recovered", "expected_min_recovered"]
-SUBSET_OF_INPUT = {"mob_recon", "platon"}   # their predictions are contigs of the input assembly; a re-assembler's are not
-NEEDS_DATABASE = {"platon": "PLATON_DB"}
+SUBSET_OF_INPUT = {"mob_recon", "platon", "genomad"}   # their predictions are contigs of the input assembly; a re-assembler's are not
+NEEDS_DATABASE = {"platon": "PLATON_DB", "genomad": "GENOMAD_DB"}
+DATABASE_SUBDIRECTORY = {"genomad": "genomad_db"}   # GENOMAD_DB is the folder that holds genomad_db, as in scripts/04_run_tools.sh
+GPLAS_SAMPLE = "fixture"
+GPLAS_MIN_CONTIG = "1000"   # GPLAS2_MIN_CONTIG_LENGTH
 
 
 def fasta_records(path):
@@ -69,6 +77,9 @@ def database_problem(tool, environ=None):
         return f"{tool} needs a database: {variable} is not set"
     if not Path(path).is_dir():
         return f"{tool} needs a database: {variable}={path} is not a directory"
+    inner = DATABASE_SUBDIRECTORY.get(tool)
+    if inner and not (Path(path) / inner).is_dir():
+        return f"{tool} needs a database: {variable}={path} has no {inner} folder"
     return None
 
 
@@ -217,7 +228,7 @@ def database_archive_evidence(tool):
     return {"verified": False, "reason": "source archive digest evidence was not captured"}
 
 
-def write_real_record(path, tool, row, assembly, reads, workdir, environment_lock=None):
+def write_real_record(path, tool, row, assembly, reads, workdir, environment_lock=None, graph=None, truth=None):
     """Write machine-readable evidence that distinguishes a real process from adapter fixtures."""
     record = {"schema_version": "1.0", "evidence_type": "real_tool_run", "validation_tier": "real_tool_run_passed" if row.get("status") == "pass" else "real_tool_run_failed",
               "tool_id": tool, "tool_version": row.get("version") or "unreported", "observed_at": datetime.now(timezone.utc).isoformat(),
@@ -225,10 +236,12 @@ def write_real_record(path, tool, row, assembly, reads, workdir, environment_loc
               "adapter_exit": row.get("adapter_exit"), "duration_seconds": row.get("seconds"),
               "validation_checks": ["real process exit", "adapter output presence", "output naming and bins structure", "fixture recovery guard"],
               "fixture": {"assembly_path": str(Path(assembly).name), "assembly_sha256": file_sha256(assembly),
-                          "reads_sha256": [file_sha256(p) for p in reads] if reads else []},
+                          "reads_sha256": [file_sha256(p) for p in reads] if reads else [],
+                          "graph_sha256": file_sha256(graph) if graph else None, "truth_plasmid_sha256": file_sha256(truth) if truth else None},
               "database": {"declared": row.get("database") or "unknown",
                            "platon": inventory_identity(os.environ["PLATON_DB"]) if tool == "platon" and os.environ.get("PLATON_DB") else None,
-                           "mob_suite": inventory_identity(Path(os.environ["PLASBENCH_DB_DIR"]) / "mob_suite") if tool == "mob_recon" and os.environ.get("PLASBENCH_DB_DIR") else None,
+                           "mob_suite": inventory_identity(Path(os.environ["PLASBENCH_DB_DIR"]) / "mob_suite") if tool in ("mob_recon", "gplas2_mob") and os.environ.get("PLASBENCH_DB_DIR") else None,
+                           "genomad": inventory_identity(Path(os.environ["GENOMAD_DB"]) / "genomad_db") if tool == "genomad" and os.environ.get("GENOMAD_DB") else None,
                            "source_archive_evidence": database_archive_evidence(tool)},
               "runtime": {"python": sys.version.split()[0], "platform": sys.platform,
                           "container_image": os.environ.get("CONTAINER_IMAGE") or None,
@@ -241,6 +254,10 @@ def write_real_record(path, tool, row, assembly, reads, workdir, environment_loc
             record["plasbench_revision"] = revision.stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         pass
+    if "plasbench_revision" not in record and re.fullmatch(r"[0-9a-f]{40}", os.environ.get("PLASBENCH_REVISION", "")):
+        # git cannot read a worktree whose .git file points at a Windows path (a checkout seen from WSL): the caller says which commit it is
+        record["plasbench_revision"] = os.environ["PLASBENCH_REVISION"]
+        record["plasbench_revision_source"] = "PLASBENCH_REVISION, given by the caller"
     outputs = {}
     for candidate in Path(workdir).glob("pred_*"):
         if candidate.is_file():
@@ -285,8 +302,9 @@ def version_of(command):
         return "unavailable"
 
 
-def run_tool(tool, assembly, workdir, reads=None, threads=2):
-    """(command, version command, adapter script, predicted fasta, bins path) for `tool`; the commands are those of scripts/04_run_tools.sh."""
+def run_tool(tool, assembly, workdir, reads=None, threads=2, graph=None):
+    """(command, version command, adapter script, output folder, predicted fasta, bins path) for `tool`; the commands are those of scripts/04_run_tools.sh.
+    `command` is one argv, or for a tool of several steps (gplas2_mob) a list of (argv, working folder or None) run in order, stopping at the first failure."""
     out = Path(workdir) / tool
     pred = Path(workdir) / f"pred_{tool}.plasmid.fasta"
     if tool == "mob_recon":
@@ -302,15 +320,39 @@ def run_tool(tool, assembly, workdir, reads=None, threads=2):
             raise SystemExit("ERROR: plasmidspades needs --reads-1 and --reads-2")
         return (["plasmidspades.py", "-1", reads[0], "-2", reads[1], "-o", str(out), "--threads", str(threads), "--memory", "4"], ["plasmidspades.py", "--version"],
                 "adapt_plasmidspades.sh", out, pred, Path(str(pred).replace(".plasmid.fasta", ".bins.tsv")))
+    if tool == "genomad":
+        # splits: scripts/04_run_tools.sh picks it from the free memory; this fixes it so the record says what ran
+        splits = os.environ.get("GENOMAD_SPLITS", "4")
+        return (["genomad", "end-to-end", "--threads", str(threads), "--splits", splits, str(assembly), str(out),
+                 str(Path(os.environ.get("GENOMAD_DB", "")) / "genomad_db")], ["genomad", "--version"],
+                "adapt_genomad.sh", out, pred, Path(str(pred).replace(".plasmid.fasta", ".bins.tsv")))
+    if tool == "gplas2_mob":
+        if not graph:
+            raise SystemExit("ERROR: gplas2_mob needs --graph (a SPAdes assembly graph)")
+        work = Path(workdir)
+        nodes, gplas_graph, mob_nodes = work / "graph_nodes.fasta", work / "gplas_graph.gfa", work / "mob_recon_on_graph_nodes"
+        classifier, provenance = work / f"{GPLAS_SAMPLE}.mob_classifier.tsv", work / f"{GPLAS_SAMPLE}.mob_classifier.provenance.json"
+        python = sys.executable or "python3"
+        steps = [([python, str(ROOT / "python" / "gfa_nodes_to_fasta.py"), "--graph", str(graph), "--gplas-graph", str(gplas_graph), "--min-length", GPLAS_MIN_CONTIG,
+                   "--out", str(nodes)], None),
+                 (["gplas", "-i", str(gplas_graph), "-c", "extract", "-n", GPLAS_SAMPLE], work),
+                 (["mob_recon", "--infile", str(nodes), "--outdir", str(mob_nodes), "--num_threads", str(threads), "--force"], None),
+                 ([python, str(ROOT / "python" / "mob_to_gplas_classifier.py"), "--graph", str(graph), "--mob-output", str(mob_nodes),
+                   "--gplas-nodes", str(work / "gplas_input" / f"{GPLAS_SAMPLE}_contigs.fasta"), "--out", str(classifier), "--provenance", str(provenance),
+                   "--min-contig-length", GPLAS_MIN_CONTIG], None),
+                 (["gplas", "-i", str(gplas_graph), "-c", "predict", "-P", str(classifier), "-n", GPLAS_SAMPLE], work)]
+        return (steps, ["gplas", "--version"], "adapt_gplas.sh", work / "results", pred, Path(str(pred).replace(".plasmid.fasta", ".bins.tsv")))
     raise SystemExit(f"ERROR: no real-run recipe for {tool}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--tool", required=True, choices=("mob_recon", "platon", "plasmidspades"))
+    parser.add_argument("--tool", required=True, choices=("mob_recon", "platon", "plasmidspades", "genomad", "gplas2_mob"))
     parser.add_argument("--assembly", required=True, help="the input assembly FASTA (the known plasmid)")
     parser.add_argument("--workdir", required=True)
     parser.add_argument("--summary", required=True)
+    parser.add_argument("--graph", help="gplas2_mob: the SPAdes assembly graph (GFA) of the assembly")
+    parser.add_argument("--truth", help="gplas2_mob: the plasmid the isolate is known to carry; share and recovery are measured against it, not against the whole assembly")
     parser.add_argument("--reads-1")
     parser.add_argument("--reads-2")
     parser.add_argument("--timeout", type=int, default=3600)
@@ -329,21 +371,29 @@ def main():
     if problem:
         row.update(problems=problem, status="fail")
     else:
-        command, version, adapter, out, pred, bins = run_tool(args.tool, args.assembly, workdir, reads)
+        command, version, adapter, out, pred, bins = run_tool(args.tool, args.assembly, workdir, reads, graph=args.graph)
         row["version"] = version_of(version)
         started = time.time()
         log = workdir / f"{args.tool}.log"
         with open(log, "w", encoding="utf-8") as handle:
-            try:
-                tool_exit = subprocess.run(command, stdout=handle, stderr=subprocess.STDOUT, timeout=args.timeout).returncode
-            except subprocess.TimeoutExpired:
-                tool_exit = 124       # the exit code of timeout(1): a summary row is still written, with the reason
+            steps = command if command and isinstance(command[0], tuple) else [(command, None)]
+            tool_exit = 0
+            for argv, cwd in steps:
+                handle.write("$ " + " ".join(argv) + "\n")
+                handle.flush()
+                try:
+                    tool_exit = subprocess.run(argv, stdout=handle, stderr=subprocess.STDOUT, timeout=args.timeout, cwd=cwd).returncode
+                except subprocess.TimeoutExpired:
+                    tool_exit = 124       # the exit code of timeout(1): a summary row is still written, with the reason
+                if tool_exit != 0:
+                    break
         adapter_exit = subprocess.run(["bash", str(ROOT / "adapters" / adapter), str(out), str(args.assembly), str(pred)], capture_output=True, text=True).returncode if tool_exit == 0 else -1
         row.update(tool_exit=tool_exit, adapter_exit=adapter_exit, seconds=f"{time.time() - started:.0f}")
         input_ids = [name for name, _length in fasta_records(args.assembly)]
         problems = validate_output(args.tool, pred, bins, input_ids) if tool_exit == 0 and adapter_exit == 0 else []
-        share, floor = plasmid_share(pred, args.assembly), expected_floor(args.tool)
-        recovered, min_recovered = plasmid_recovered(pred, args.assembly), expected_recovered(args.tool)
+        measured_against = args.truth or args.assembly   # a whole-isolate input needs its known plasmid, else share and recovery measure the chromosome
+        share, floor = plasmid_share(pred, measured_against), expected_floor(args.tool)
+        recovered, min_recovered = plasmid_recovered(pred, measured_against), expected_recovered(args.tool)
         status, reasons = judge(problems, tool_exit, adapter_exit, share, floor, recovered, min_recovered)
         if tool_exit != 0:
             reasons.append("log tail: " + " | ".join(log.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-3:]))
@@ -357,7 +407,7 @@ def main():
             writer.writeheader()
         writer.writerow(row)
     if args.record:
-        write_real_record(args.record, args.tool, row, args.assembly, reads, workdir, args.environment_lock)
+        write_real_record(args.record, args.tool, row, args.assembly, reads, workdir, args.environment_lock, graph=args.graph, truth=args.truth)
     print(f"[{args.tool}] {row['status']}: {row['problems'] or 'no problems'} (plasmid share {row['plasmid_share'] or 'n/a'}, recovered {row['plasmid_recovered'] or 'n/a'})")
     sys.exit(0 if row["status"] == "pass" else 1)
 
