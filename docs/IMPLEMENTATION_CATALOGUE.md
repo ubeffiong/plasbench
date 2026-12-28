@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 355 analysis modules, 23 registered tools and baselines (20 real tools), 332 registered
-outputs, 58 run switches, 704 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 365 analysis modules, 23 registered tools and baselines (20 real tools), 332 registered
+outputs, 58 run switches, 714 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-355 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+365 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -627,6 +627,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 |---|---|
 | `adoption_snapshot.py` | Save today's public usage figures of PlasBench to a folder: release downloads, stars, forks, repository traffic, Zenodo and citation counts. |
 | `archive_run.py` | keep everything a finished run's scores rest on, and let someone else rebuild them. |
+| `arm_gap.py` | How much does a tool's score move between two arms of the same experiment? |
 | `attest.py` | Tamper-evident record of what a run read and wrote: a hash chain over files, checkable later by anyone. |
 | `audit_three_class_scoring.py` | One-off three-class scoring audit (Phase E, Part 14 of the sibling-repo |
 | `awake_clock.py` | Computer sleep (suspend) bookkeeping: find the time a computer was asleep during a run and take it out of every "how long did this take" figure. |
@@ -634,6 +635,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark_policy.py` | Read and check config/external_benchmark_policy.tsv: the decisions of docs/EXTERNAL_BENCHMARK_PROTOCOL.md that code depends on. |
 | `benchmark_submission.py` | Validate a versioned PlasBench benchmark submission bundle. |
 | `biosample_source_lookup.py` | read the isolation source and host of a cohort's isolates from their NCBI BioSample records, so "Unclassified" can be classified. |
+| `boundary_classes.py` | Which truth replicons sit on the plasmid/chromosome boundary, and what stays out of the headline? |
 | `build_ai_kb.py` | Build the knowledge index of PlasBench's AI help (plasbench/data/ai_kb.json.gz). |
 | `build_capabilities.py` | Write docs/CAPABILITIES.md, the one-page answer to "what does PlasBench measure, with which command, where, and how do I know it works?". |
 | `build_literature_cohorts.py` | cohorts for published plasmid benchmarks that build_publication_cohorts.py cannot make. |
@@ -651,6 +653,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `cohort_schema.py` | the one definition of a PlasBench cohort sheet's columns, and the shared TSV writer and run-list parser. |
 | `consolidate_results.py` | Consolidate the results of several batches (or of runs made on other computers) into ONE results folder. |
 | `cost_accuracy.py` | what does a tool's accuracy cost in compute? (descriptive; sits beside the headline, never inside it) |
+| `cost_estimate.py` | What does a tool cost to run, and does it fit on a laptop? |
 | `data_nature.py` | Is this run made of synthetic (demo) data, real data, or a mix? A mix is refused, and a synthetic run says so inside its report. |
 | `decision_summary.py` | the first page of a finished run: what can be chosen, and how sure that is. |
 | `defect_injection.py` | Does a defect in one contig stay in that contig, or does it spread to the tool's answer on the others? |
@@ -662,10 +665,14 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `download_progress.py` | How far a read download has got, for the run log. |
 | `download_scratch.py` | Where a read download is written and checked: a fast local scratch folder when the data folder is on a slow mount, then moved into place. |
 | `ena_download.py` | A resumable, chunked, parallel HTTP downloader for the big read files stage 1 fetches from ENA. |
+| `epi_fidelity.py` | Do reconstructed plasmids preserve the relationships a surveillance study would use? |
 | `evidence_status.py` | which conclusions does THIS run support, and what is missing for the rest? |
+| `failure_causes.py` | Why did a tool fail on a truth plasmid? Named causes, each labelled as inferred. |
+| `generalisation_curve.py` | Does recovery fall as a plasmid gets further from what is already in the database? |
 | `generate_install_audit.py` | Write docs/TOOL_INSTALL_AUDIT.md from the registries (config/tool_installers.tsv, config/metagenomic_tool_installers.tsv, config/source_tools.json). |
 | `gfa_nodes_to_fasta.py` | Write the segments of an assembly graph (GFA) as a FASTA, named by segment. |
 | `hidden_reference_validation.py` | does any reference-free evidence track accuracy? (the gate before it may sit beside a tool) |
+| `holdout_governance.py` | Tools for running a blind hold-out honestly: an access log, a leak check and a blind audit packet. |
 | `hpc_env.py` | What this job or login session may actually use: CPUs, memory, scratch space, scheduler, file systems. |
 | `import_conjscan.py` | MacSyFinder + CONJScan conjugation systems as ICE and IME rows of `truth_mobile_elements.tsv` (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `import_integronfinder.py` | IntegronFinder's integrons and gene cassettes as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
@@ -753,6 +760,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `run_sentinel.py` | The run's sentinel: one small background process that lives exactly as long as the run. |
 | `run_status.py` | What is this run doing right now, and why might it look stuck? |
 | `safeguard_ablation.py` | do PlasBench's evaluation safeguards change what can be concluded? |
+| `selective_prediction.py` | Does a tool's probability say when to trust it? Log score and risk-coverage. |
 | `setting_options.py` | The one registry of settings whose valid values are a finite known set (config/setting_options.tsv), and the checks built on it. |
 | `setting_ranges.py` | The one table of what each numeric Scoring-decision setting accepts (config/setting_ranges.tsv), and the checks built on it. |
 | `simulate_stress.py` | stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
@@ -771,12 +779,14 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `sync_submissions.py` | Rewrite docs/EXTERNAL_SUBMISSIONS.md from a checkout of the submissions repository. |
 | `table_contracts.py` | the column contracts of the tables other people read (config/table_contracts.tsv). |
 | `taxon_coverage.py` | `plasbench coverage`: which taxa the cohorts hold enough truth for, so that a benchmark conclusion can apply to them. |
+| `tool_cards.py` | Tool cards: one row per tool saying what it is, what it needs and what it was checked against. |
 | `tool_complementarity.py` | do different tools recover different plasmids, and would combining them be worth studying? |
 | `tool_configuration.py` | which configuration produced a tool's results: a short identifier to print beside the tool's name. |
 | `tool_databases.py` | installing a tool sets up its database. |
 | `tool_evidence_use.py` | does a tool's own method use a given kind of evidence? |
 | `tool_install_proof.py` | Prove, on a clean Linux runner, that every tool PlasBench installs really installs (.github/workflows/tool-install-proof.yml). |
 | `tool_readiness.py` | Is an annotation tool READY to work, not just present on PATH? |
+| `trivial_baseline.py` | Trivial baselines: the floor a real plasmid tool has to clear. |
 | `validate_outputs.py` | check that a run's result tables are internally possible before anyone reads them. |
 | `verify_platforms.py` | did every publishing platform receive a release? |
 | `work_dir.py` | A fast work folder for stage 3 (fastp output and the assembly) when the data folder is on a slow file system. |
