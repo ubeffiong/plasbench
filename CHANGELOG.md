@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- plan for a gold-standard benchmark
+
+- [docs/GOLD_STANDARD_PLAN.md](docs/GOLD_STANDARD_PLAN.md) lists the work packages, their order and what is deliberately not done; the feature freeze records a dated exception for them; the located "Circling in on plasmids" study is recorded in the gap analysis and the sources in the external-evidence page. Documents only: no score, rank or run changes.
+
 ### Fixed -- a tool with nothing to install no longer needs conda
 
 - `env/install_tools.sh` asked for conda, mamba or micromamba before it read the install plan, so `plasbench tools install` of a user tool with `method = none` failed on a computer without one, although there was nothing to install. The check is now made when a step needs a solver: a plan that makes an environment, and every built-in tool, still stop with the same message. `test_add_tool_e2e.py` checks both on a PATH with no solver.
