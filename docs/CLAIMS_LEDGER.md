@@ -1,0 +1,29 @@
+# Claims ledger
+
+What PlasBench may be read as claiming, and how far the evidence goes. Written by `python/claims_ledger.py` from `config/claims_ledger.tsv`; do not edit by hand.
+
+| Level | Meaning |
+|---|---|
+| `validated` | shown on real data and independently checked |
+| `provisional` | shown on real data or hand-checked on few isolates; not independently confirmed |
+| `software_only` | the code does what it says on fixtures and stubs; not shown on real tools |
+| `untested` | built or planned, not run |
+| `not_supported` | the repository states this claim is not supported |
+| `out_of_scope` | declared not claimed |
+
+| Claim | Level | Evidence | Note |
+|---|---|---|---|
+| The pipeline runs from reads to scores on real public isolates | `provisional` | [results_real_cohort1/README.md](../results_real_cohort1/README.md) | Ten public isolates; shows the pipeline works end to end, not that any tool is better |
+| Repeat-aware outcomes for insertion sequences are right on real assemblies | `provisional` | [docs/MGE_HANDCHECK.md](MGE_HANDCHECK.md) | Hand-checked on two real runs; a person has not yet agreed in the tables |
+| NMI, VI and ARI keep eight sensible properties of a binning metric | `software_only` | [docs/METRIC_AXIOMS.md](METRIC_AXIOMS.md) | Random-trial search with counterexamples; one property (rag bag) fails for all three |
+| Tools give the same answer when contig order, strand, names or threads change | `software_only` | [docs/METHODS.md](METHODS.md) | The audit is tested with stub tools; it has not been run on a real tool |
+| Rank posteriors say how likely each tool is to be best | `software_only` | [docs/METHODS.md](METHODS.md) | Calibrated by simulation only; exploratory, never inferential |
+| The scorers return the documented values on hand-built cases | `software_only` | [docs/METHODS.md](METHODS.md) | Many tests on fixtures and demo data; the full suite has not been run on the current main with conda |
+| A blind hold-out set scores tools on truth no developer has seen | `untested` | [docs/EXTERNAL_BENCHMARK_PROTOCOL.md](EXTERNAL_BENCHMARK_PROTOCOL.md) | holdout_operational is no |
+| Structural differences between a reconstruction and the truth are real | `untested` | [docs/METHODS.md](METHODS.md) | Alignment-derived calls are not validated against reads or graphs |
+| A comparison between two tools is an inferential result | `not_supported` | [docs/decisions/2026-12-28-inferential-claims.md](decisions/2026-12-28-inferential-claims.md) | No result meets all seven conditions; the registered cohort has not been run |
+| Mobile element and repeat measures are registered endpoints | `not_supported` | [docs/decisions/2026-12-28-inferential-claims.md](decisions/2026-12-28-inferential-claims.md) | They stay descriptive until reviewed and run on real assembler output |
+| One plasmid tool is better than another | `not_supported` | [docs/RESEARCH_QUESTION.md](RESEARCH_QUESTION.md) | The research question states PlasBench does not yet hold a benchmark result that supports a comparison between tools |
+| Results extend to archaeal plasmids, giant-virus episomes and engineered vectors | `out_of_scope` | [docs/GOLD_STANDARD_PLAN.md](GOLD_STANDARD_PLAN.md) | Declared out of scope until a real sequence set exists |
+
+Counts: validated 0, provisional 2, software_only 4, untested 2, not_supported 3, out_of_scope 1.

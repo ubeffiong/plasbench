@@ -15,6 +15,18 @@ history is lost, only the numbering is cleaner. See
 
 ### Added -- measured accuracy of the repeat-aware collapse call
 - `test/validation/validate_collapse.py` simulates plasmids with a known number of insertion sequence copies (1, 2, 3 or 5; 0 to 2 % divergence), assembles them with SPAdes and scores the repeat-aware call against exact matching on the contigs. Result in `docs/validation/REPEAT_COLLAPSE.md`: `potentially_collapsed` flagged none of 103 collapsed or broken repeats; "any copy not fully recovered" flagged 81 (79 %) with no false alarm in 27 resolved plasmids; the misses are diverged copies merged into one consensus. No score or existing table changes. New test `test_collapse_validation.py`.
+### Added -- truth evidence ledger
+
+- `plasbench analysis truth-ledger` reads one row per reviewer decision, keeps the three questions (sequence present, plasmid status, topology) apart, tiers each replicon as confident, single technology, review or disagreement, lists the alternatives a scorer should try for the rest, and reports Cohen's kappa between reviewers. It describes the truth and changes no score or rank.
+
+### Added -- claims ledger
+
+- [docs/CLAIMS_LEDGER.md](docs/CLAIMS_LEDGER.md), written by `python/claims_ledger.py` from `config/claims_ledger.tsv`, lists what PlasBench may be read as claiming and how far each claim's evidence goes (validated, provisional, software only, untested, not supported, out of scope), with a checked link to the evidence. Nothing is marked validated.
+
+### Added -- run attestation
+
+- `plasbench analysis attest create|verify` hashes a run's input and output files into a SHA-256 chain with a root, and checks it later, naming missing, changed and (with `--strict`) unattested files. An optional shared-secret HMAC (`PLASBENCH_ATTEST_KEY`) authenticates the root between holders of the key; no public-key signature is attempted. No score or rank changes.
+
 ### Added -- practical equivalence and ties
 
 - `plasbench analysis rank-equivalence` compares each pair of tools with a practical margin (default 0.05): equivalent (a declared tie), better, ahead, undecided or too few clusters, with win, tie and loss counts over clusters and the isolate-level mean beside the cluster-level mean, flagging when they disagree. Exploratory; no score or rank changes.
