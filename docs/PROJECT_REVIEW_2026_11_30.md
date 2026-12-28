@@ -1,5 +1,7 @@
 # PlasBench project review — 30 November 2026
 
+> **Snapshot.** This page records the state on its date. Later work may have changed it; see the [changelog](../CHANGELOG.md) and [REVIEW_STATUS.md](REVIEW_STATUS.md) for the current state.
+
 ## Scope
 
 This is a broad static review of the repository's architecture, execution flow, reporting, reproducibility records, and validation coverage. It follows up the 17 November audit and the 18 November v0.5.0 QA record. It did not execute the test suite, run external tools, inspect a rendered browser session, or independently rederive the scientific metrics. The older audit and QA documents remain the evidence for checks they actually ran; this review does not upgrade those claims.

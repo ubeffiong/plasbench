@@ -15,6 +15,7 @@ cohort sheet ──> 1 download ──> 2 truth ──> 3 QC + assembly ──> 
 | Tool integration | `adapters/`, `tools.d/`, `config/tool_*.tsv` | Native output to the prediction, bin and score contracts (`adapters/BINS.md`, `SCORES.md`) |
 | Scoring | `python/score_plasmids.py`, `score_bins.py`, `repeat_resolution.py`, `matching.py` | Per isolate and tool numbers |
 | Statistics and ranking | `python/aggregate_results.py`, `headline_design.py`, `resampling.py`, `strict_agreement.py` | Populations, ranks, intervals, tests |
+| Mobile elements and repeats (descriptive; never changes a score) | `is_truth.py`, `is_retention.py`, `is_context.py`, `is_loci.py`, `is_curate.py`, `repeat_aware.py`, `mge_handcheck.py`, `report_mge_maps.py`; curated tables in `cohorts/curation/`, census results in `cohorts/census/` | Reference catalogue, what each tool keeps of insertion sequences, genes beside them and curated elements, and a hand check of those outcomes ([guide](INSERTION_SEQUENCES.md)) |
 | Evidence | `evidence_status.py`, `safeguard_ablation.py`, `contig_clustering.py`, `validate_outputs.py` | What the numbers support; never changes them |
 | Provenance | `write_manifest.py`, `archive_run.py`, `release_gate.py` | What ran, and rebuilding it |
 | Interface | `plasbench/` (command line and local window) | Launches the same scripts; holds no science |
@@ -42,7 +43,7 @@ Generated pages are rebuilt with `build_implementation_catalogue.py`, `build_gui
 
 `plasbench/data/ui.html`, `plasbench/webui.py`, `python/build_html_report.py` and `plasbench/cli.py` exceed 2,000 lines;
 `scripts/04_run_tools.sh` repeats one block per built-in tool. Splitting them is open work, to be done without changing
-behaviour and after the validation release.
+behaviour and after the validation release. Measured on 20 December 2026: `build_html_report.main` is one function of about 1,270 lines; the report tests rebuild the demo each time (3 to 6 minutes each); about 20 modules had their own `read_tsv`, all now tolerate a byte-order mark and CRLF but are still copies. See [the 20 December review](reviews/INDEPENDENT_REVIEW_2026-12-20.md).
 
 ## The metagenomic track
 

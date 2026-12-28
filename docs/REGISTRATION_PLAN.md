@@ -47,17 +47,23 @@ Team makes its own assessment of those tools. The maintainer and that team decla
   including before the 4 December decision on repeats and filtered sequence: its results are exploratory. None of its isolates or their studies is in the
   registered cohort or the negative controls.
 * An external, expert-led evaluation of about 2,000 isolates is planned. It **has not started** (project lead, 6 December 2026): its cohort, `evaluation-study-v1`, was
-  recreated on 5 December 2026 so that it holds none of the registered isolates ([sheet](EVALUATION_STUDY_COHORT.md)), and an earlier selection of `public-v4` was dropped before any run. No results from it have been seen. Whether it will be
+  recreated on 5 December 2026 so that it holds none of the registered isolates ([sheet](EVALUATION_STUDY_COHORT.md)), and an earlier selection of `public-v4` was dropped before any run. **Results from two of its isolates have been seen** (see the bullets below: `escherichia_coli_samn50713113` and
+  `klebsiella_pneumoniae_samn61880625`); no others. Whether it will be
   exploratory or itself preregistered is to be decided before it starts: it can be confirmatory only if its cohort, tools and analysis are registered before any of its data are seen.
 * Other small real-data runs on four `public-v4` isolates (MOB-recon, Platon, plasmidSPAdes, baseline) were seen: [tables](seen_before_registration/README.md).
   None is registered; one shares a BioProject with registered isolates and negative controls.
 * On 6 December 2026 every installed tool, including the registered gplas2 and geNomad, was run on one of those isolates (`escherichia_coli_samn50713113`) to find failures on real
   data, and base-level F1 values were seen. The configurations of gplas2, geNomad and other tools were then changed to fix those failures
   ([tables and findings](seen_before_registration/README.md)). The isolate is in neither registered set.
+* On 17 December 2026 the mobile element tables, maps and a hand check were run on that same *E. coli* isolate with 12 tools, and on 20 December 2026 11 tools, the same tables and the hand check were run on a second isolate
+  of `evaluation-study-v1`, `klebsiella_pneumoniae_samn61880625` (scores and status: [tables](seen_before_registration/README.md)). Both are in neither registered set. The mobile element results are descriptive and sit
+  beside the registered score; the checks on these two isolates are not part of any registered analysis. The check's rules were adjusted after the first isolate and not after the second ([hand-check notes](MGE_HANDCHECK.md)).
 * From 14 to 16 December 2026, optional add-on tools were run on one further isolate (`samn62266361`, from a candidate sheet) to show that they work
   ([records](tool-inventory/RUNS.md)). It is in neither registered set.
 * In December 2026 a census of insertion sequences was started on the reference sequences of 151 other isolates (not registered). None of them is a registered
-  isolate, but they share 8 BioProjects with the main set and 4 with the negative controls. No plasmid tool was run or scored.
+  isolate, but they share 8 BioProjects with the main set and 4 with the negative controls. No plasmid tool was run or scored. The census is finished (all 151 annotated) and its small result files are in
+  [`cohorts/census/`](../cohorts/census/README.md). On 21 December 2026 geNomad, a registered tool, was run on three census reference replicons that are labelled REVIEW
+  ([note](../cohorts/census/REVIEW_REPLICONS.md)); it was run on reference sequences only and nothing was scored.
 * Scoring version 3.0 (16 December 2026, [SCORING_CHANGES.md](SCORING_CHANGES.md)) changed how query coverage is judged. The registration is to be made against it, with the commit named.
   Before registering, settle the note in `config/tool_config_provenance.tsv` that the registry and checksum tables name different MOB-suite database records.
 * The reference plasmid sequences of the `evaluation-study-v1` sheet were typed with MOB-typer on 8 December 2026 (descriptive; sequences only, no tool scored): [replicon typing](evaluation_study_replicon_types/README.md).
