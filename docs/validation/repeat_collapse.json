@@ -1,0 +1,24 @@
+{
+  "seed": 20261228,
+  "replicates": 10,
+  "copies": [
+    1,
+    2,
+    3,
+    5
+  ],
+  "divergence": [
+    0.0,
+    0.005,
+    0.01,
+    0.02
+  ],
+  "read_profile": "2x150, insert 400+/-40, 60x, 0.2% substitutions",
+  "is_length": 1300,
+  "flank_segment": 3000,
+  "truth": "exact string matching on the SPAdes contigs",
+  "versions": {
+    "spades.py": "SPAdes genome assembler v4.0.0",
+    "minimap2": "2.28-r1209"
+  }
+}

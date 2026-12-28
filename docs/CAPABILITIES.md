@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-50 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+56 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -66,6 +66,8 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
 | **Run manifest: platform, container, versions, settings, tool configuration** | Under which environment, versions and parameters was this run made? | Implemented | - | `run_manifest.json` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_manifest_contract.py` |
+| **Reproduction check of rebuilt tables** | Do the tables an independent team rebuilt match the published ones, and exactly where do they differ? | Implemented | `plasbench analysis reproduce-check` | - | - | [docs/METHODS.md](../docs/METHODS.md) | `test_reproduce_check.py` |
+| **Tamper-evident run attestation** | Are these the files a run read and wrote? A hash chain over input and output files, checkable later, optionally keyed. | Implemented | `plasbench analysis attest` | `run_attestation.json` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_attest.py` |
 
 ## Simulation and ladders
 
@@ -83,11 +85,25 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 |---|---|---|---|---|---|---|---|
 | **Calibration of the intervals and tests by simulation** | Do the 95 percent intervals and the 0.05 tests behave as claimed with few, unequal, correlated studies? | Implemented | `plasbench analysis simulate-validation` | - | - | [docs/METHODS.md](../docs/METHODS.md) | `test_simulate_validation.py` |
 | **Power and minimum detectable difference** | How many independent studies are needed to separate two tools? | Implemented | `plasbench analysis power-analysis` | `benchmark.power.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_power_analysis.py` |
+| **Ties, margins and macro-versus-micro views** | Are two tools different by more than a practical margin, equivalent, or is the cohort unable to say, and do isolates and studies agree? | Implemented | `plasbench analysis rank-equivalence` | `benchmark.rank_equivalence.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_rank_equivalence.py` |
+| **Rank posteriors that account for isolate difficulty** | How likely is each tool to be the best once isolate difficulty, missing cells and shared studies are modelled? | Implemented | `plasbench analysis irt-rank` | `benchmark.irt_rank.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_irt_rank.py` |
 | **Invariance and determinism audit** | Does a tool give the same answer when the contigs are reordered, flipped, renamed, run with other threads or run again? | Implemented | `plasbench analysis metamorphic-audit` | `benchmark.metamorphic.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_metamorphic_audit.py` |
 | **Metric axioms** | Which sensible properties do the bin-agreement metrics (NMI, VI, ARI) keep, and where do they fail? | Implemented | `plasbench analysis metric-axioms` | `benchmark.metric_axioms.tsv` | - | [docs/METRIC_AXIOMS.md](../docs/METRIC_AXIOMS.md) | `test_metric_axioms.py` |
 | **Score interval and rank stability over plausible truths** | How far does each tool's score move, and does A still beat B, when the truth labels or scoring settings change within what is defensible? | Implemented | `plasbench analysis truth-region` | `benchmark.truth_region.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_truth_region.py` |
 | **Rank robustness** | Does the order of tools survive different scoring choices? | Implemented | `plasbench analysis rank-sensitivity` | `benchmark.rank_robustness.tsv` | `rank-robustness` | [docs/METHODS.md](../docs/METHODS.md) | `test_rank_sensitivity.py` |
 | **Safeguard ablation** | Does switching off one evaluation safeguard change the leader or the order? | Implemented | `plasbench analysis safeguard-ablation` | `benchmark.safeguard_ablation.tsv` | - | [docs/PREREGISTRATION.md](../docs/PREREGISTRATION.md) | `test_prior_work_analyses.py` |
+
+## Robustness
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Defect injection: does damage stay local?** | When one contig is merged, split, chimeric, dropped or contaminated, does the tool change its answer only on that contig? | Implemented | `plasbench analysis defect-injection` | `benchmark.defect_injection.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_defect_injection.py` |
+
+## Truth
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Truth evidence ledger with reviewer agreement** | For each replicon: is the sequence real, is it a plasmid, is its topology known, who decided, and where do reviewers disagree? | Implemented | `plasbench analysis truth-ledger` | `benchmark.truth_ledger.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_truth_ledger.py` |
 
 ## Comparison
 
