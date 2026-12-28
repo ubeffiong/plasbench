@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,10 +54,16 @@ def main():
 
         # A report can be rebuilt from a shared results directory even when
         # the original sample sheet and stage-4 status file are unavailable.
+        # This step runs the whole aggregation stage, dozens of programs. It checks that a report can be rebuilt, not that
+        # tools start or that the computer stays awake, so those two (slow on a cluster's shared disk) are switched off, and
+        # its time is printed so a slow machine shows which step is slow.
+        quick = dict(os.environ, KEEP_AWAKE="0", PB_SKIP_TOOL_PROBES="1")
+        began = time.time()
         subprocess.run([
             sys.executable, "-m", "plasbench", "--project-root", ROOT,
             "report", "--results-dir", tmp,
-        ], cwd=ROOT, check=True)
+        ], cwd=ROOT, check=True, env=quick, stdin=subprocess.DEVNULL)
+        print(f"PB_STEP report rebuild: {time.time() - began:.1f} s", flush=True)
         report = os.path.join(tmp, "benchmark.report.html")
         assert os.path.isfile(report)
         with open(report, encoding="utf-8") as handle:

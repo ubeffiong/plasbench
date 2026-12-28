@@ -78,3 +78,15 @@ Do not send tokens, `config/local.env`, or the data. If the log shows a path you
 
 * A passing suite shows that PlasBench's code and its tests work on that node. It does not show that every reconstruction tool is installed or that a run of many isolates finishes: for that, steps 3 and 4 on a one-isolate sheet, then a small batch ([HPC guide](HPC.md)).
 * A cluster run with recovery after a killed job (`plasbench batches status`, then resubmit the array index) has not been proven on a real Slurm cluster yet ([review status](REVIEW_STATUS.md), "Slurm and Apptainer proof"). Say so in any report that depends on it.
+
+### A test that takes far longer on the cluster than elsewhere
+
+`test_aggregate.py` took 2,940 seconds in the first cluster log. On a laptop it takes about 40 seconds, and almost all of that is the report rebuild, which starts about 75 programs one after another. A shared disk makes each start slower, and I could not reproduce the cluster's time here, so the cause is not yet known. To find it, run the test once with the launch log on, as a job:
+
+```bash
+export PB_LAUNCH_LOG=$HOME/launches.tsv; rm -f "$PB_LAUNCH_LOG"
+PYTHONPATH=test/pb_launch_log python3 test/test_aggregate.py
+sort -rn "$PB_LAUNCH_LOG" | head -20      # seconds, then the program
+```
+
+The test now prints `PB_STEP report rebuild: N s` for its slow step. Send back the 20 lines and that line. Two settings help on a cluster: `PB_SKIP_TOOL_PROBES=1` makes the run manifest skip starting each installed tool to ask its version (the aggregation test sets it), and `PB_TOOL_PROBE_TIMEOUT=N` shortens the 15 seconds each probe may take. Both default to the old behaviour for real runs.
