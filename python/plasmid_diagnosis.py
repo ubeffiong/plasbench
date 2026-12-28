@@ -33,10 +33,10 @@ FIELDS = ["analysis_track", "tool", "plasmids", "isolates", "whole", "fragmented
 def flags(row, whole, missed):
     """The five yes/no diagnoses of one truth plasmid, or None when its coverage is not a number."""
     best, combined = number(row.get("best_candidate_coverage")), number(row.get("combined_coverage"))
-    if combined is None:
-        return None
+    if combined is None or number(row.get("n_chimeric_touching")) is None:
+        return None     # a blank count of chimeric candidates is "not known", never "none": the plasmid is skipped, not called whole
     is_missed = combined < missed
-    chimeric = (number(row.get("n_chimeric_touching")) or 0) > 0
+    chimeric = number(row.get("n_chimeric_touching")) > 0
     fragmented = (number(row.get("n_fragments")) or 0) > 0 or row.get("outcome") in ("fragmented", "fragmented_and_duplicated")
     duplicated = (number(row.get("n_redundant")) or 0) > 0 or row.get("outcome") in ("duplicated", "fragmented_and_duplicated")
     is_whole = (not is_missed) and best is not None and best >= whole and not chimeric
