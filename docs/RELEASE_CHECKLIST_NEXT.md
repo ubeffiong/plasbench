@@ -10,13 +10,13 @@ A working checklist, to be copied into the release's own tracking issue and tick
 
 | # | Decision | Notes | Decided |
 |---|---|---|---|
-| 1.1 | **The number.** | The standing rule is serial patch numbering, so **0.6.4**. | **Owner, 28 December 2026: `v0.6.4-beta`.** By the project's pre-release rule (RELEASING.md, `release.yml`) the package version stays plain **0.6.4** and only the tag carries the suffix: tag `v0.6.4-beta`, archive `plasbench-0.6.4.tar.gz`, image `ghcr.io/ubeffiong/plasbench:v0.6.4-beta`. |
+| 1.1 | **The number.** | The standing rule is serial patch numbering, so **0.6.4**. | **Owner, 28 December 2026: first `v0.6.4-beta`, then changed to a stable release: tag `v0.6.4`.** The tag, the package version and the image tag are all `0.6.4` (`v0.6.4` for the tag and image). No suffix anywhere. |
 | 1.2 | **The feature freeze** ([FEATURE_FREEZE.md](FEATURE_FREEZE.md)). | It is in force and forbids new analyses and report sections, which `main` now has. | **Owner, 28 December 2026: yes, freeze.** Recorded as: this release is frozen as the pilot release, and what is in it up to the tag (every change since v0.6.3, decision 2.0) is accepted as it stands; from the tag on only fixes, tests and documentation change, and a change to a number in `scores.tsv` or a rank needs the freeze's changelog entry and, once registered, a dated amendment. *This is my reading of "yes freeze"; the owner should correct it if "freeze" meant something else.* The release notes say plainly that the mobile-element and repeat-aware evaluation, the census and the cluster diagnostics were added after the freeze was written. |
 | 1.3 | **Is this the pilot release?** | If yes, the PEAP package is rebuilt on it (section 10) and the pilot's own rule applies. | **Owner: yes.** A pilot release must be archived with a DOI (charter, precondition 1): see 1.7. |
 | 1.4 | **Is this the registered commit?** | The registration plan says to register against scoring version 3.0 with the commit named. | **Recommended, not yet decided by the owner: yes.** Register on OSF after the tag and the trial run, before the first invitation (the charter requires it), naming this tag's commit and scoring 3.0. A later patch that changes no number needs no amendment; one that does needs a dated amendment. Section 9 lists what must be true first. |
 | 1.5 | **Actions minutes.** | Pushing a `v*` tag starts `release.yml` (release gate and rehearsal, image build, GitHub Release). The monthly limit was nearly used up in December. | **Recommended: confirm the minutes are available (or that the month has reset) before section 7.** Do not run workflows by hand to test. |
 | 1.6 | **The date.** | `CITATION.cff` and `codemeta.json` carry a release date. | **Use the tag's date.** |
-| 1.7 | **A beta tag and the DOI.** | `v0.6.4-beta` makes a GitHub *pre-release*, with no `:latest` image and no cohort-data deposit (stable releases only). Whether Zenodo archives a pre-release is **not settled**: sources disagree ([Zenodo's GitHub integration help](https://support.zenodo.org/help/en-gb/24-github-integration), [one guide](https://dev.to/dmytronasyrov/github-release-to-zenodo-doi-265f), [a Zenodo issue thread](https://github.com/tdwg/dwc/issues/48)), and no pre-release of this project has been published before (`gh release list` shows none). | **Recommended: after the tag, look at the Zenodo record.** If a DOI appears, use it. If not, upload the release archive to Zenodo by hand as a new version of the software record, and say so in the package; or make the pilot release a stable `v0.6.4`. The owner decides which. |
+| 1.7 | **Stable, not a beta (and the DOI).** | A beta tag would have made a GitHub pre-release with no cohort-data deposit and no platform updates, and whether Zenodo archives a pre-release is not settled ([Zenodo's GitHub integration help](https://support.zenodo.org/help/en-gb/24-github-integration), [one guide](https://dev.to/dmytronasyrov/github-release-to-zenodo-doi-265f) and [a Zenodo issue thread](https://github.com/tdwg/dwc/issues/48) disagree). | **Owner, 28 December 2026: make it a stable release.** `v0.6.4` is a normal release: the Zenodo software record gets a new version with a DOI (the pilot charter needs one), the cohort-data deposit and the daily platform checks apply, and `plasbench upgrade` offers it. **Because it is stable, it is also the latest release that everyone gets**, so anything not ready for general users has to be judged before the tag, not after. |
 
 ## 2. What goes in, and the state of `main`
 
@@ -49,7 +49,7 @@ Run each locally before tagging; `release.yml` runs the gate and rehearsal again
 
 ## 5. Bump the version (one commit, `[skip ci]`)
 
-`pyproject.toml` is the source; `test/test_doc_versions.py` fails when the others disagree. For `v0.6.4-beta` the package version is plain `0.6.4` in every file (the suffix is only in the tag and the image tag; `release.yml` compares the tag without its suffix). Change each of these from 0.6.3 to `0.6.4`:
+`pyproject.toml` is the source; `test/test_doc_versions.py` fails when the others disagree. The tag is `v0.6.4`, so the package version is `0.6.4` in every file. Change each of these from 0.6.3 to `0.6.4`:
 
 | File | What |
 |---|---|
@@ -58,7 +58,7 @@ Run each locally before tagging; `release.yml` runs the gate and rehearsal again
 | `CITATION.cff` | `version`, and `date-released` to the tag's date |
 | `codemeta.json` | `version` and `dateModified` |
 | `galaxy/macros.xml` | `@TOOL_VERSION@` |
-| `workflows/cwl/aggregate.cwl`, `concat_scores.cwl`, `metagenomics-score.cwl`, `score.cwl` | the `dockerPull` tag (`ghcr.io/ubeffiong/plasbench:v0.6.4-beta`: the image carries the tag's suffix) and, in `aggregate.cwl` and `score.cwl`, the `version` list (`0.6.4`) |
+| `workflows/cwl/aggregate.cwl`, `concat_scores.cwl`, `metagenomics-score.cwl`, `score.cwl` | the `dockerPull` tag (`ghcr.io/ubeffiong/plasbench:v0.6.4`) and, in `aggregate.cwl` and `score.cwl`, the `version` list (`0.6.4`) |
 | `recipes/bioconda/meta.yaml` | `version`; its `sha256` only **after** the release archive exists (section 7), in a follow-up commit |
 | `CHANGELOG.md` | rename `[Unreleased]` to `[<VERSION>] - <date>` and open a fresh empty `[Unreleased]`; the test requires an entry for the version |
 | `docs/SCIENTIFIC_GUIDE.md` | the version it names |
@@ -87,7 +87,7 @@ After editing: `git grep -n "0\.6\.3"` and read every remaining hit; some are ri
 
 A green workflow does not prove publication: a job without its secret passes and sends nothing. Read each platform's own listing, or run `python python/verify_platforms.py --version 0.6.4`, and write one line per platform: the version seen, or "not there yet" and why.
 
-**For a beta tag, most platforms are not expected to receive it.** The release is a GitHub pre-release; the cohort-data deposit runs for stable tags only; `gh release view` (which the daily platform workflows use) reports the latest *stable* release, so bio.tools and the Galaxy Tool Shed will keep showing v0.6.3, and `plasbench upgrade` without `--version` or `--archive` will not offer the beta. Write "not expected for a pre-release" for those rows rather than treating them as failures, and check again when a stable release is made.
+**This is a stable release, so every platform is expected to show 0.6.4**, including the Zenodo software record (new DOI), the cohort-data deposit, GHCR (`v0.6.4`; `latest` is still never cited), GitHub Release assets, Bioconda/BioContainers, bio.tools, the Galaxy Tool Shed and WorkflowHub. Your standing order applies: a platform with no 0.6.4 gets a written reason and a plan, not a pass.
 
 | Platform | Check | How it gets there |
 |---|---|---|
@@ -110,7 +110,7 @@ Should the owner register on OSF? **Yes: the pilot cannot invite anyone until th
 - [ ] **The trial run** of four isolates (`docs/registration/trial-isolates.tsv`) has to be done and its time and disk measurements recorded. REVIEW_STATUS lists it as still needed (P0.5, P0.6); I found no record of it in the repository.
 - [ ] The note in `config/tool_config_provenance.tsv` that the registry and checksum tables name different MOB-suite database records is settled.
 - [ ] The gplas2 seed decision is confirmed with the gplas2 author, as the plan says.
-- [ ] The tag `v0.6.4-beta` exists, so its commit can be named.
+- [ ] The tag `v0.6.4` exists, so its commit can be named.
 
 Then register:
 
