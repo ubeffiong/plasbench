@@ -25,6 +25,7 @@ A working checklist, to be copied into the release's own tracking issue and tick
 - [ ] No open pull request that belongs in the release (`gh pr list --state open`). Branches that are committed but unpushed are named and either merged or left out on purpose (at the time of writing: `feat/hpc-diagnostics`, the test-runner header, keep-going mode and issue-report Cluster section).
 - [ ] Local `main` equals `origin/main` (`git fetch && git status`), and the working tree is clean.
 - [ ] Work that belongs to other sessions or branches (`feat/is-phase5`, `stress-sheet-fix`) is not swept in by accident.
+- [ ] The draft notes [releases/v0.6.4.md](releases/v0.6.4.md) match `[Unreleased]` and say what is provisional; its status line is replaced by the date at the tag.
 - [ ] `[Unreleased]` in [CHANGELOG.md](../CHANGELOG.md) names every user-visible change, every contract, metric and report change, and every change to a number in `scores.tsv` or a rank, with the earlier results it affects (the freeze's rule for scoring changes). The recovery figures moved by `lost_below` are in it.
 
 ## 3. Test evidence (nothing is ticked on a green push alone)
