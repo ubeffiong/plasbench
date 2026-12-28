@@ -22,7 +22,7 @@ A pair that fails is **rejected** with the failed criteria as its reason. A pair
 
 ## What was done for the census genomes
 
-The 18 genomes of the non-registered publication-v1 set that were annotated on 16 December 2026 (the census is still running) were reviewed: 92 candidate pairs, **14 accepted**, 64 rejected and 14 unresolved. Everything is in `cohorts/curation/publication-v1/`: `candidates.tsv` (the evidence), `decisions.tsv` (every decision and its reason) and one `<sample>.mobile_elements.tsv` per isolate with accepted structures.
+The 18 genomes of the non-registered publication-v1 set that were annotated on 16 December 2026 (the census has since finished, on 151 isolates) were reviewed: 92 candidate pairs, **14 accepted**, 64 rejected and 14 unresolved. Everything is in `cohorts/curation/publication-v1/`: `candidates.tsv` (the evidence), `decisions.tsv` (every decision and its reason) and one `<sample>.mobile_elements.tsv` per isolate with accepted structures.
 
 - All 14 accepted structures are IS6-family (820 bp, the length of IS26) pseudo-compound transposons: two copies 99.7 to 100 % alike, direct, adjacent, with 1 to 7 resistance genes between them (catA2, dfrA14, erm(B), aac(3)-IIe, tet(A), blaKPC-2 with blaTEM-1 and tet(D), class 1 integron cassettes with sul1, and others). Seven are `strong`.
 - The IS6 pairs in inverted orientation were rejected (C3): IS26 pseudo-compound transposons are direct.

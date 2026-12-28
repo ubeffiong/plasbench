@@ -127,4 +127,4 @@ HTML report (`python/build_html_report.py`, new section "Repeat complexity and r
 - Grouping at identity 0.90, 0.95 and 0.99 gave 47, 43 and 40 repeated groups, so the threshold matters little here.
 - Group identity was checked against an independent edit-distance calculation on the sequences: a pair of IS4 copies of 1142 and 1221 bp reported at 0.9527 is 133 edits, 79 of them the length difference, giving 1 - (133 - 79) / 1142 = 0.9527 as defined; copies in different groups were not grouped.
 - The run takes minutes for these six isolates, dominated by aligning IS copies in isolates with 50 to 90 copies; it is an advisory job.
-- A run with real assemblers on real isolates remains to be done and inspected case by case.
+- The tables have been written by a real run with 11 tools on one real isolate (*Klebsiella*, 20 December 2026) and by the earlier 12-tool *E. coli* run; neither has been inspected case by case, so the figures remain provisional.

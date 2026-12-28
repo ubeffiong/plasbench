@@ -18,6 +18,14 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- documents brought up to date with the project since v0.6.3
+
+- The insertion sequence guide and the README list `is-truth`, `is-curate`, `mge-handcheck`, `import-integronfinder` and `import-conjscan`, and say what the two real-run hand checks showed and that they are provisional. The plan's status table says the census has finished (148 of 151 measured, go) and the hand check is done on two runs. `docs/ARCHITECTURE.md` has a row for the mobile element layer; `docs/HPC.md` says how to run the test suite on a cluster.
+
+### Fixed -- a test failed over SSH
+
+- `test/test_native_picker.py` inherited `SSH_CONNECTION` from the caller, so on a cluster login node the folder-picker routes answered "unavailable" and three checks failed (then `KeyError: 'id'`). The test now clears the SSH variables before its HTTP checks. Found by a full run of the suite on an HPC cluster.
+
 ### Added -- second-isolate hand check
 
 - Hand check of mobile element outcomes on a second real isolate (*Klebsiella pneumoniae*, 11 tools): 25 of 30 agree on seed 12345 and 155 of 180 over six seeds, with the rules unchanged; every disagreement is unplaceable (pipeline) against broken or lost (check). Table and notes in `docs/curated/klebsiella-samn61880625-v0/`.
