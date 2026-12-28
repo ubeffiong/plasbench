@@ -247,10 +247,8 @@ pb_run python3 test_import_mefinder.py
 pb_run python3 test_import_integronfinder.py
 pb_run python3 test_import_conjscan.py
 pb_run python3 test_element_callers.py
-pb_run python3 test_curate_is_real.py
 pb_run python3 test_is_window_hints.py
 pb_run python3 test_is_content.py
-pb_run python3 test_is_detection.py
 pb_run python3 test_is_retention.py
 pb_run python3 test_repeat_aware_baseline.py
 pb_run python3 test_repeat_aware_copies.py

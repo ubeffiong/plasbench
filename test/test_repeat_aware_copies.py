@@ -67,6 +67,9 @@ check("a lone copy on a bare element is still recovered (nothing competes), at l
       ra.classify_group({0: member("unjoined", "r1")}, [region("r1", 0)], True)[0][0][2] == "medium" and c == {0: "fully_recovered"}, c)
 
 # ---- grouping by sequence, not by family label ----
+check("a copy with no similar sister has a blank identity, not 1.0", ra.group_identity(1, 1.0, 1.0) == ("", ""), ra.group_identity(1, 1.0, 1.0))
+check("a group of two reports its identities", ra.group_identity(2, 0.9527, 1.0) == (ir.number(0.9527), ir.number(1.0)), ra.group_identity(2, 0.9527, 1.0))
+
 def locus(start, end, seq="p1", name="IS", family=""):
     return {"sequence_id": seq, "start": start, "end": end, "label": name, "family": family}
 

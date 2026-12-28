@@ -1,5 +1,7 @@
 # Real insertion sequences checked by independent evidence (version 0)
 
+> **Kept as a record only.** The command that made this set, `curate-is-real`, and the detection benchmark it served were removed on 28 December 2026 as outside PlasBench's scope (a benchmark of insertion sequence callers). No scorer or report reads this folder. The code is in git history at `b60a5b14`.
+
 Made on 16 December 2026 by `plasbench analysis curate-is-real` from the four trial isolates (`docs/registration/trial-isolates.tsv`): ISEScan and ISFinder BLAST calls on the plasmids, the ISFinder sequence file (5,970 records, SHA-256 `47607f9e398d200f1954b18b9d91d6f5a612331ee137cb10d63897688f9d5507`, not in this repository), and the three signs described in `docs/METHODS.md`.
 
 * `truth.tsv`: the curated loci (coordinates 0-based, half open, on NCBI accessions). The plasmid sequences are public NCBI records and are not copied here; `curate-is-real` rebuilds `sequences.fna` with them.

@@ -637,11 +637,7 @@ VALID_STAGES = frozenset(str(i) for i in range(8))
 # Standalone analysis scripts reachable through `plasbench analysis <name>`. Each keeps its own
 # argument parser, so there is one place that defines its options. Stage scripts call the same files.
 ANALYSES = {
-    "is-screen": ("is_screen.py", "Screen any set of plasmid FASTA files for insertion sequences and the resistance genes beside them (no truth, scores nothing)"),
-    "is-db": ("is_db.py", "Record the version and checksums of your own insertion sequence FASTA (ISFinder or other)"),
-    "is-detection": ("is_detection.py", "Benchmark insertion sequence detection on simulated truth: build, holdout, run, score"),
     "is-census": ("is_census.py", "Count insertion sequences on the reference plasmids of an annotated cohort"),
-    "curate-is-real": ("curate_is_real.py", "Pick real insertion sequences backed by a full-length match, terminal inverted repeats and a target site duplication, as a small truth set for detection"),
     "import-integronfinder": ("import_integronfinder.py", "Turn IntegronFinder's integrons and gene cassettes into a truth_mobile_elements.tsv (a caller's predictions, not curated truth)"),
     "import-conjscan": ("import_conjscan.py", "Turn MacSyFinder/CONJScan conjugation systems into ICE and IME rows of a truth_mobile_elements.tsv (module predictions, not curated truth)"),
     "import-mefinder": ("import_mefinder.py", "Turn MobileElementFinder's composite and unit transposon calls into a truth_mobile_elements.tsv (a caller's predictions, not curated truth)"),

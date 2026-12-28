@@ -69,6 +69,17 @@ def main():
         check("the isolate's name is escaped", "iso&lt;1&gt;" in html and "iso<1>" not in html)
         check("the tables are linked for download", "evidence_coverage.tsv" in html and "reference_free_evidence.tsv" in html)
         check("the isolate's own descriptors are listed beside its name", "assembly size bp 3000" in html, html[html.find("rpt-isolate"):][:300])
+        check("with no hidden-reference validation there is no block for it", "Hidden-reference validation" not in html)
+        (Path(tmp) / "benchmark.hidden_reference_validation.provenance.json").write_text(
+            '{"cohort_status": "too_few_clusters", "scored_isolates": 10, "independence_clusters": 7, "status_counts": {"too_few_clusters": 12, "no_data": 0}, "metrics_validated": []}', encoding="utf-8")
+        (Path(tmp) / "benchmark.hidden_reference_validation.tsv").write_text("variant\tcategory\n", encoding="utf-8")
+        nav, html = rro.render(prefix, esc, link)
+        check("the validation block names the cohort status and says nothing is validated", "Hidden-reference validation" in html and "too_few_clusters" in html and "No metric is validated" in html, html[html.find("Hidden"):][:300])
+        check("it counts isolates and clusters and links the table and the record", "10 scored isolate(s) in 7 cluster(s)" in html and "hidden_reference_validation.tsv" in html and "provenance.json" in html)
+        check("it says it is descriptive and changes no score", "changes no score" in html)
+        (Path(tmp) / "benchmark.hidden_reference_validation.provenance.json").write_text("{not json", encoding="utf-8")
+        nav, html = rro.render(prefix, esc, link)
+        check("an unreadable record is reported, never drawn as a pass", "could not be read" in html and "No metric is validated" not in html)
 
 
 main()
