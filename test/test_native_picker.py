@@ -308,6 +308,10 @@ def main():
     np.reset()
 
     print("routes over HTTP")
+    # A cluster login node is reached over SSH, and capabilities() answers "unavailable" first when SSH_CONNECTION, SSH_TTY or SSH_CLIENT is set;
+    # these routes are tested with a desktop and the fake dialog programs, so the test must not inherit the caller's SSH session.
+    for _ssh in ("SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT"):
+        os.environ.pop(_ssh, None)
     os.environ.setdefault("DISPLAY", ":0")
     os.environ["PATH"] = str(FAKE_BIN) + os.pathsep + os.environ["PATH"]
     loadcache.clear()
