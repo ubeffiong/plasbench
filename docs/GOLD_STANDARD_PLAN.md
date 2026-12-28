@@ -27,7 +27,7 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 | B3 | Boundary classes: phage-plasmid, chromid, ICE, cointegrate, REVIEW | code | planned |
 | B4 | Metric axioms as executable property tests | code, theory | done for NMI, VI, ARI; [findings](METRIC_AXIOMS.md); optimal transport not built |
 | B5 | Cost axis: dollars, carbon, laptop mode | code | planned |
-| B6 | Defect injection: merged, split, chimeric, dropped, contaminant contigs | code | planned |
+| B6 | Defect injection: merged, split, chimeric, dropped, contaminant contigs | code | done (`defect-injection`: contained or collateral; tool warnings and correctness of the damaged call not assessed) |
 | B7 | New hypotheses H8 to H10 and stress knobs (shared IS, mixed strain, copy number above 100x) | code | planned |
 | B8 | Graph-native evaluation (experimental) | code | planned |
 | B9 | Chimera class, rotation-invariant circular scoring, payload-weighted sensitivity column, correctness ladder, ARI and VI | code | planned |
@@ -41,6 +41,8 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 | D1 | Reference-material design and validator | docs, laboratory partner | planned |
 | D2 | Tool cards, attestations, data version, Omnibenchmark export | code | attestation done (`attest`); tool cards, data version and the export not built |
 | D3 | Smoke test for tool authors, reproduction check, citation block, retirement policy | code, docs | planned |
+| D2 | Tool cards, attestations, data version, Omnibenchmark export | code | attestation done (`attest`); tool cards, data version and the export not built |
+| D3 | Smoke test for tool authors, reproduction check, citation block, retirement policy | code, docs | reproduction check done (`reproduce-check`); smoke test, citation block and retirement policy not built |
 | E | Multi-sample panel | after the first blind round | planned |
 
 ## Not done, on purpose
