@@ -13,6 +13,8 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+The entries below are the content of the planned v0.6.4. Its draft release notes, with the one scoring change (version 3.0), the new measures and what is provisional, are in [docs/releases/v0.6.4.md](docs/releases/v0.6.4.md).
+
 ### Added -- column contracts for the mobile element and repeat tables
 
 - `config/table_contracts.tsv` now has append-only contracts (schema 1) for 33 descriptive tables: the 15 repeat-aware tables, the 11 retention tables, `truth_mge_features`, `arg_mge_links`, `mge_context`, `mge_provenance`, `reference_free_evidence`, `hidden_reference_validation` and `mge_handcheck`. Their headers come from the code's own field lists, and `test_table_contracts.py` fails when a column is renamed, removed or reordered. The census tables are not covered because their file names depend on the prefix given. No table's content changes.
