@@ -1,5 +1,7 @@
 # PlasBench performance and architecture audit
 
+> **Snapshot.** This page records the state on its date. Later work may have changed it; see the [changelog](../CHANGELOG.md) and [REVIEW_STATUS.md](REVIEW_STATUS.md) for the current state.
+
 Date: 2026-11-09. Scope: the whole repository (`python/`, `scripts/`, `adapters/`, `plasbench/`, `galaxy/`, `test/`).
 Sections A–N are the audit as performed, before any change. The roadmap was then implemented; the next
 section records what changed and how each change was validated. The timing harnesses are in `test/bench/`.

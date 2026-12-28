@@ -142,6 +142,27 @@ with tempfile.TemporaryDirectory() as folder:
     check("the other stages' tables are not written by this stage", not (root / "out.is_copy_recovery.tsv").exists() and not (root / "out.arg_recovery.tsv").exists())
     check("no existing table name is written", not any((root / ("out.%s.tsv" % x)).exists() for x in ir.SUFFIXES))
 
+# ---- model rows: the interval agrees with the p-value, and a blank predictor is not zero ----
+from resampling import t_quantile  # noqa: E402
+profile = []
+outcomes = {}
+for i in range(12):
+    sample, plasmid = "iso%d" % (i // 2), "p%d" % i
+    profile.append({"isolate_id": sample, "reference_replicon_id": plasmid, "is_density_per_100kb": "" if i == 0 else str(i), "identical_copy_count": str(i % 4), "repeated_family_count": str(i % 3)})
+    outcomes[(sample, plasmid, "toolA", "short_read")] = {"completeness": 1.0 - 0.05 * i + (0.01 if i % 2 else -0.01)}
+rows = [r for r in ra.model_rows(profile, outcomes, 5) if r["predictor"] == "is_density_per_100kb" and r["outcome"] == "completeness"]
+check("model rows: one row for the density model", len(rows) == 1, rows)
+if rows:
+    r = rows[0]
+    check("a plasmid whose predictor is blank is left out, not read as zero (11 of 12 used)", r["n_plasmids"] == 11, r["n_plasmids"])
+    est, se, lo, hi = float(r["estimate"]), float(r["se"]), float(r["ci_low"]), float(r["ci_high"])
+    crit = t_quantile(0.975, len(set(x["isolate_id"] for x in profile if x["is_density_per_100kb"] != "")) - 1)
+    check("the 95% interval uses the t distribution on isolates - 1, as the p-value does", abs((hi - lo) / 2 - crit * se) < 1e-4 * max(1.0, abs(crit * se)) and crit > 1.96, (lo, hi, se, crit))
+
+blank_row = {"is_density_per_100kb": "", "is_stratum": "none", "repeated_family_count": "0", "identical_copy_count": "0", "arg_associated_is_count": "0",
+             "composite_transposon_count": "0", "shared_with_chromosome_count": "0"}
+check("a plasmid with no density is in its own stratum, not in '<10'", ra.strata_for(blank_row, 4)["is_density_per_100kb"] == "not_available", ra.strata_for(blank_row, 4))
+
 if failures:
     print("%d FAILED" % len(failures))
     sys.exit(1)

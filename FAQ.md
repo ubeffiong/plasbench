@@ -388,7 +388,7 @@ be made, and never in the everyday profile. Check Edge or Chrome for extensions 
 **Answer.** `plasbench upgrade` (or `./update.sh`) replaces the release files in place and keeps your studies, settings, databases and tools.
 In the window, **Setup, Maintenance, Check for updates** asks GitHub whether a newer release exists, only when you press it, and offers
 **Upgrade to <version>**, which runs the same confirmed upgrade; close and reopen PlasBench afterwards. The button is on `main` and
-reaches users with the release after v0.4.1.
+reached users in v0.5.0, the release after v0.4.1.
 **Evidence.** `plasbench/updatecheck.py`; `test/test_update_check.py` (a fake release lookup: newer, same, ahead, DNS failure; the route needs
 the session key; the window never checks by itself); `test/test_update_script.sh`.
 **Status.** Verified on `main`; not in v0.4.1.
@@ -634,11 +634,11 @@ the independent-truth subset of public-v4 is still to be done.
 
 ### Q53. Can I keep the data inside the study folder?
 **Answer.** Yes: `plasbench run ... --keep-data-in-study` (the window's second radio). The reads go to `<study>/data`, which the managed `.gitignore` excludes (checked with `git check-ignore`), and they are deleted with the study. The study remembers the choice, so Resume finds them. **Manage study → Delete downloaded data only** frees the space and keeps the results.
-**Status.** Done after v0.5.0 (next release).
+**Status.** Done in v0.5.1.
 
 ### Q54. Can a study live on another drive, or outside the workspace?
 **Answer.** Yes: `--study-location PARENT_DIR` (the folder must exist) or "Another folder" in the window's Study folder card or New study. PlasBench keeps a hidden list of where outside studies are, so they appear on the Workspace page and in `--study NAME`. If the drive is disconnected the study is shown as "not available" with Remove from list; nothing is created in its place. A Windows drive seen from WSL, or a cloud-sync folder, is slower or can lock files; the folder check warns.
-**Status.** Done after v0.5.0 (next release); rename, copy and archive are only for studies inside the workspace.
+**Status.** Done in v0.5.1; rename, copy and archive are only for studies inside the workspace.
 
 ### Q55. My drive is not listed in "Choose a folder". How do I select it?
 **Answer.** Under WSL, Ubuntu lists only the Windows drives it has mounted. In the Terminal tab run, for drive E, `sudo mkdir -p /mnt/e && sudo mount -t drvfs E: /mnt/e`, then press Refresh in the chooser; or type the Windows path (`E:\data`) in the path box, which is converted. PlasBench never runs the mount command itself.
@@ -646,32 +646,32 @@ the independent-truth subset of public-v4 is still to be done.
 
 ### Q56. Why is my cancelled run not in the Jobs list, when I can see its folder in the studies tree?
 **Answer.** Two different reasons, both fixed. (1) A job started from the window is saved in a shared list; two windows (or a window and its background watcher) could overwrite each other's saves, and a deleted job could come back. The list is now saved under an exclusive lock, each job also keeps a small `<id>.meta.json` beside its log so the list can be rebuilt from the folder, deletions are written down, and a failed, interrupted or cancelled job is kept until you delete it or it is older than `PLASBENCH_JOB_RETENTION_DAYS` (default 180; 0 keeps them for ever). (2) A run you start in the Terminal tab or a shell is not a job of the window, so it never was in the Jobs list; the Runs page now shows the latest run of each study that was started outside the window, read-only and marked "started outside the window" (running, completed, or "interrupted or cancelled: it stopped without recording how it ended"), with Show in terminal and Open folder. The window cannot cancel such a run because it does not own the process.
-**Status.** Fixed after v0.5.0 (next release).
+**Status.** Fixed in v0.5.1.
 
 ### Q57. My run has been "stuck" for hours. How do I find out what it is doing?
 **Answer.** Run `plasbench status` (or `plasbench diagnose` for the busiest processes too; add `--watch 30` to repeat, or `--study NAME` to pick a study). It reads the run's event log, its lock, the status tables, the processes under it and the machine's memory and disk, and says in plain words: whether it is running, finished, or was cut off; the stage, isolate and step it is in and for how long; progress so far; CPU and memory; the newest log of that isolate and when it last changed; and hints that follow from those figures (for example "this isolate's reads are 9.4 GB compressed", "180 MB of memory is available", "3100 MB of swap is in use"). It never guesses: each hint shows the figure behind it.
 **What was wrong before.** The long steps of stage 3 (trimming with fastp, assembling with SPAdes or Unicycler) wrote only to their own logs, and the "still working" heartbeat existed only for the stage-4 tools, so a run could be silent in the run log for hours. Now every long command in stage 3 prints a heartbeat (elapsed time, CPU and memory of the command and what it started, memory, swap and disk of the machine, how long ago its own log last changed and that log's last line) and warns when memory is nearly gone or the command has used almost no CPU and written nothing for ten minutes.
-**Status.** Fixed after v0.5.0 (next release).
+**Status.** Fixed in v0.5.1.
 
 ### Q58. Where are the logs of a run?
 **Answer.** In the study folder: `logs/run_<date>-<time>.log` is everything the run printed, including the heartbeats (`logs/run.latest.log` points at the newest; the newest 20 are kept, `LOG_RETENTION_RUNS`; `RUN_CONSOLE_LOG=0` turns it off); `logs/<sample>.<step>.log` is each tool's own output; `results/run_events.jsonl` has one JSON line per event (stage start and end, isolate steps, command start and end with exit code and seconds, heartbeats with CPU and memory, warnings), safe to read by machine; `results/stage_timing.tsv` has seconds per stage. Events carry names and numbers only, never environment variables or commands.
-**Status.** New after v0.5.0.
+**Status.** New in v0.5.1.
 
 ### Q59. PlasBench says "needs the internet" but my browser works. What do I do?
 **Answer.** Run `plasbench net`: it tests each service separately. "DNS is not working" with a working connection is common in WSL2 or behind a VPN (`wsl --shutdown` in PowerShell, turn the VPN off or on, or set a DNS server); one service down while others work means that service (NCBI, ENA, GitHub, conda) is down or blocked, and the message names a way round it (for example `READ_SOURCE=ena`, or `--local-inputs` with files you place yourself); a sign-in or certificate message points at a captive portal or proxy. To work offline on purpose set `PLASBENCH_OFFLINE=1`; scoring, reports and runs on files already on disk keep working. See the User Guide, "When You Are Offline".
-**Status.** New after v0.5.0.
+**Status.** New in v0.5.1.
 
 ### Q60. Why does the window sign in with a pop-up and a code instead of taking me to GitHub?
 **Answer.** It uses GitHub's device flow through the GitHub CLI: the window shows a one-time code and opens github.com in a small pop-up it controls, so you never leave PlasBench; approving there signs you in and closes the pop-up. No app has to be registered and the page never sees a token. If your browser blocks the pop-up, the window shows the address with an Open button. Without the GitHub CLI, install it (the window shows the command) or sign in with a personal access token, which is passed over standard input only.
-**Status.** Done after v0.5.0 (next release); not exercised against a real account in the tests.
+**Status.** Done in v0.5.1; not exercised against a real account in the tests.
 
 ### Q61. A button is greyed out with "Needs the internet". Why, and can I still work?
 **Answer.** The top bar checks the internet and each service (GitHub, NCBI, SRA, ENA, PyPI, conda, Zenodo, PLSDB). A control that needs an unreachable service looks disabled with the reason and advice; it stays focusable, and clicking it checks again at that moment. Local work (scoring, reports, studies, settings, a run whose reads are already on disk) never needs the internet. `PLASBENCH_OFFLINE=1` forces offline mode on purpose.
-**Status.** Done after v0.5.0 (next release).
+**Status.** Done in v0.5.1.
 
 ### Q62. My reads and reference genomes are in one big folder. Do I have to name every file?
 **Answer.** No. Use **Your own isolates > Scan a folder** in the window, or `plasbench scan-isolates FOLDER` (add `--write-sheet config/local.tsv` to place what it finds). It looks through the sub-folders, pairs the reads by their names (`_R1/_R2`, `_1/_2`, lanes, SRA style), picks the complete reference for each isolate and tells you why, and ignores BAMs, logs, PDFs, spreadsheets and assembler output such as `contigs.fasta`. It changes nothing in your folder; whatever it is unsure of is shown as an issue with the alternatives, never chosen silently. **Limit.** It matches by folder and file names and the start of each file, so a reference sitting in the right folder but from another strain looks right; check every isolate marked "check" and run the quick test. See the guide section "Add isolates from a folder".
-**Status.** New after v0.5.0.
+**Status.** New in v0.5.1.
 
 ### Q63. `plasbench install-tools gplas2 --yes` printed a note and then "ERROR ... failed with exit code 20". Did something break? Why are my tools not installed when I run?
 **Answer.** Nothing broke, and the old behaviour was wrong in two ways. (1) Exit **20** means "a manual step is needed; nothing failed" and **21** means "consent is needed; nothing was changed". Every wrapper (the window's console and job state, the terminal page, `scripts/lib.sh`) now reports them as information, with no `ERROR` and no red, whatever command returned them. (2) The tools are now installed for you: gplas2, PLASMe, plASgraph2, PlasmidEC, PlasBin-flow and the Mobilome Annotation Pipeline install from a pinned commit into their own environment when you agree (`--yes`, `y`, the window's dialog, `INSTALL_MISSING_TOOLS=1`). Only plsMD and PPR-Meta stay manual, each with a verified reason and a recipe (INSTALL.md, "Tools that cannot be installed automatically"). A run with a missing enabled tool installs it first when you asked it to, and otherwise stops before any sample work naming every missing tool and the command that installs it; it never silently skips one. If a window or terminal still shows the old message, it is an old window server: restart the window.
@@ -685,7 +685,7 @@ code refuses: the decision editor accepts whole numbers of 0 or more and decimal
 outside above 0 up to 1. Where the code accepts anything, the label says **no maximum enforced** rather than inventing a bound. Saving a setting outside its range is refused with a plain sentence; a value that is
 already saved is never rejected on a later save, and clearing a setting to its default always works.
 **Evidence.** `python/setting_ranges.py`, `test/test_setting_ranges.py` (runs `score_bins.py` and the decision validator against the table).
-**Status.** New after v0.5.0.
+**Status.** New in v0.5.2.
 
 ### Q65. The "This computer" card showed fewer CPUs and less memory than my machine has. Which numbers are right?
 **Answer.** Both, for different things. Inside WSL2 the card now shows the Linux virtual machine's CPUs, memory (total and **available now**) and swap, then the Windows host (read through
@@ -696,7 +696,7 @@ cloud-synced; "guess" where it can only be inferred from the mount point), read-
 cloud-sync warnings. **Refresh** looks again and marks drives plugged in since the last look as new and lists the ones removed. A Windows drive that is plugged in but not mounted in Ubuntu shows the
 `sudo mount -t drvfs` command the folder chooser shows; PlasBench never runs it. A probe that fails reads "unknown".
 **Evidence.** `plasbench/computer_info.py`; `test/test_computer_info.py` (sample /proc/meminfo, /proc/mounts, df, lsblk, PowerShell, wmic, sysctl, vm_stat and mount output for Linux, WSL, macOS and Windows).
-**Status.** Fixed after v0.5.0 (next release). Not yet checked on a real Mac.
+**Status.** Fixed in v0.5.2. Not yet checked on a real Mac.
 
 ### Q66. I updated PlasBench and the window shows errors like "no such API: workflow". What is wrong?
 **Answer.** The window you have open is an old program showing a new page. PlasBench re-reads its page from disk when it changes, but the server behind it is loaded once, when it starts; after an update (`plasbench upgrade`, `update.sh`, a git pull, a new release) the new page asks the old server for things it does not have. The window now notices: it compares the version it started from with the files on disk and shows a banner, "PlasBench was updated (0.5.1 -> 0.5.2) while this window was open", and any "no such API" error is replaced by "This window is running an older version of PlasBench than the page. Restart the window." (the original text is under Details). **Restart window** starts the new version and opens it at its new address; your runs are detached and keep going. Where PlasBench cannot restart itself, the dialog says exactly what to do: **Quit** (choose Quit and keep running if a run is going), then start PlasBench again from its desktop icon or with `plasbench ui`. If a page only looks stuck, **Reload page (clear cache)** (top bar, banner, or Ctrl+Shift+R, Cmd+Shift+R on a Mac) reloads it without restarting anything.
@@ -813,11 +813,11 @@ about functions outside the benchmarking pipeline and are not answered here.
 
 ### Q78. How do I download the whole read files?
 **Answer.** Set `READ_DEPTH_CAP_X=off` (in the window: Settings, or the run's `--read-depth-cap` field; on the command line `plasbench run --cohort public-v4 --read-depth-cap off`; `0`, `none` and `false` mean the same). By default (150) a short paired Illumina run deeper than 150x over the reference is downloaded as its first read pairs only, which is all the depth the tools can use; with `off` both files are fetched whole and verified against ENA's MD5, exactly as before. The choice is recorded for the study. If capped reads are already on disk, the next run with the cap off says so (`SRR36114699: reads on disk are a 150x prefix; READ_DEPTH_CAP_X is now off, fetching the whole file`) and fetches the whole files; whole files already on disk are never shrunk when you switch the cap on.
-**Status.** Added after v0.5.0 (next release).
+**Status.** Added in v0.5.7.
 
 ### Q79. My downloads are slow or keep restarting. What do I check?
 **Answer.** See the User Guide, Troubleshooting, "My downloads are slow or restart": the data folder's file system (a Windows drive seen from WSL is slow; PlasBench downloads on the local disk and moves the file), ENA versus the SRA Toolkit (ENA is tried first), the connection budget (`ENA_MAX_CONNECTIONS`, `plasbench net-bench`), and that a failed download resumes from the chunks already on disk instead of starting again.
-**Status.** Added after v0.5.0 (next release).
+**Status.** Added in v0.5.7.
 
 ### The five foundational questions
 

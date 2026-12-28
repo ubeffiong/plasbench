@@ -1,13 +1,13 @@
 # PlasBench audit and remediation, December 2026
 
-Branch `audit/comprehensive-2026-12`, from `main` at 7bcc209 (v0.6.3 plus 114 commits). Nothing has been pushed and no CI run was used.
+Branch `audit/comprehensive-2026-12`, from `main` at 7bcc209 (v0.6.3 plus 114 commits). It was merged into `main` on 16 December 2026 as pull request #288; no CI run was used (local runs only).
 Findings are in [ISSUE_REGISTER.tsv](ISSUE_REGISTER.tsv), the checklist in [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md). Security findings are
 handled outside tracked files (`SECURITY.md`).
 
 ## A. Executive summary
 
 68 findings were registered and all are fixed. Three were scientific rules (PB-002, PB-007, PB-049) that the owner decided during the audit;
-they make this scoring version 3.0. One fixed finding (PB-013) still leaves a choice for the owner.
+they make this scoring version 3.0. The one remaining choice (PB-013) was decided on 20 December: no change.
 
 The most serious defects were in what a user would read or reuse, not in the core base-level arithmetic:
 
@@ -61,7 +61,8 @@ files whose names a reader expected differently, and documented options the comm
 
 ### Decisions left to the owner
 
-1. **PB-013 note.** A user tool that writes no output is "skipped"; a built-in that does so is "failed" (scored 0).
+1. **PB-013 (decided 20 December).** Kept: a user tool that writes no output is "skipped" with the reason; a built-in that does so is "failed" (scored 0). Written into the user guide. No scoring change.
+   **PB-056 (decided 20 December).** No public advisory: it needs the user to add a hostile archive themselves, in a single-user local tool. Fixed, with a general line in the changelog; details stay out of tracked files.
 2. **Older items from 17 November, still design choices:** headline binning and classification endpoints ignore unaligned bases and duplicates (MA-003, MA-004);
    the CPRR threshold sweep ranks binners and reassemblers together (MA-027).
 

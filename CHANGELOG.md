@@ -11,11 +11,6 @@ below folds in every change from the tags it supersedes -- nothing from that
 history is lost, only the numbering is cleaner. See
 [docs/releases/](docs/releases/) for the full per-version notes.
 
-## Unreleased: reads with simplified quality scores
-
-- SPAdes stopped with "Failed to determine offset" on reads whose quality characters do not show their encoding (an archive that kept no real scores writes `?` for every base). PlasBench now passes `--phred-offset 33` to SPAdes, Unicycler and plasmidSPAdes for such reads, and names the failure in its diagnosis.
-- Short-read QC now marks a sample WARN when every base has one quality score, because mean quality, Q20 and Q30 are then not measurements.
-
 ## [Unreleased]
 
 ### Added -- diagnosing a run on a cluster
@@ -26,6 +21,15 @@ history is lost, only the numbering is cleaner. See
 ### Added -- a checklist for the release after v0.6.3
 
 - `docs/RELEASE_CHECKLIST_NEXT.md`: the owner's decisions (number, feature freeze, pilot release, registered commit, Actions minutes), test evidence on `main` and on the cluster, the release gate, every file that carries the version, a local build and install check, the tag, the check of each publishing platform, the registration, and the Pilot Package files that name v0.6.3.
+### Fixed -- review of the work since v0.6.3
+
+- Repeat-aware models: the 95% interval of an effect now uses the t distribution on isolates - 1, the same one the p-value uses; it used 1.96, which was too narrow with few isolates. A plasmid whose predictor is blank (no length, so no density) is left out of the model and gets its own `not_available` density stratum, where it had been read as zero and put in `<10`. Tests in `test_repeat_aware_complexity.py`. These tables are descriptive; no score or rank changes.
+- `HIDDEN_REFERENCE_VALIDATION` and `REFERENCE_FREE_EVIDENCE_SCOPE` are listed in `config/ai_settable.tsv` and `config/setting_options.tsv`, so the window offers their choices and the assistant may set them; they had been documented and read but not registered.
+
+### Fixed -- reads whose quality scores were not kept
+
+- SPAdes stopped with "Failed to determine offset" on reads whose quality characters do not show their encoding (an archive that kept no real scores writes `?` for every base). PlasBench now passes `--phred-offset 33` to SPAdes, Unicycler and plasmidSPAdes for such reads, and the failure diagnosis names the cause. Two isolates of the four-isolate trial failed this way.
+- Short-read QC marks a sample WARN when every base has one quality score, because mean quality, Q20 and Q30 are then not measurements. `test_spades_phred_offset.sh`.
 
 ### Changed -- documents brought up to date with the project since v0.6.3
 
@@ -53,6 +57,14 @@ history is lost, only the numbering is cleaner. See
 - One shared `percentile` in `plasbench_common.py` replaces three equivalent copies, one of which raised `IndexError` on no values.
 - `read_feature_rows` names the truth feature rows it leaves out (no integer start and end) on stderr instead of dropping them silently.
 - The demo registration test says when an unregistered file is an untracked leftover. INSTALL names the supported platforms; the insertion sequence guide says the census families are ISEScan's.
+
+### Documented -- status review against v0.6.3 (28 December 2026)
+
+- Status pages checked against `main` (241 commits since v0.6.3) and corrected: the insertion sequence plan (census of 151 isolates done; the scripted hand check ran on two real isolates), the roadmap (phase 0 done except one test), the capability matrix (a duplicate "which tool for what" row marked not yet, though the section exists), the FAQ (status lines now name the release that shipped each item instead of "next release"), the December audit report (merged as #288) and a pointer from the 17 November audit page. The README feature list names repeats, mobile elements and `plasbench coverage`.
+
+### Documented -- audit decisions
+
+- The user guide states that a tool you added that exits 0 and writes nothing is recorded as skipped with the reason, while a built-in doing so is failed (audit item PB-013; behaviour unchanged, no score moves).
 
 ### Added -- census result files
 

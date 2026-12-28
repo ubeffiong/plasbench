@@ -43,7 +43,7 @@ Generated pages are rebuilt with `build_implementation_catalogue.py`, `build_gui
 
 `plasbench/data/ui.html`, `plasbench/webui.py`, `python/build_html_report.py` and `plasbench/cli.py` exceed 2,000 lines;
 `scripts/04_run_tools.sh` repeats one block per built-in tool. Splitting them is open work, to be done without changing
-behaviour and after the validation release.
+behaviour and after the validation release. Measured on 20 December 2026: `build_html_report.main` is one function of about 1,270 lines; the report tests rebuild the demo each time (3 to 6 minutes each); about 20 modules had their own `read_tsv`, all now tolerate a byte-order mark and CRLF but are still copies. See [the 20 December review](reviews/INDEPENDENT_REVIEW_2026-12-20.md).
 
 ## The metagenomic track
 

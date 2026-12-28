@@ -2,7 +2,7 @@
 
 How to run what exists: [INSERTION_SEQUENCES.md](INSERTION_SEQUENCES.md).
 
-Status, 16 December 2026. Nothing here changes a score or rank.
+Status, 28 December 2026. Nothing here changes a score or rank.
 
 | Phase | State |
 |---|---|

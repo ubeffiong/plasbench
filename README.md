@@ -19,6 +19,8 @@
 - **Under which sequencing conditions:** read-depth and read-quality ladders, reads simulated from a real reference, calibration of the statistics by simulation.
 - **What it costs, per unit of accuracy:** accuracy per thread-hour with a study-clustered interval, and which tools another tool matches on accuracy, compute and memory.
 - **Which tool, for what:** one report section reading those tables together (by plasmid characteristic, how plasmids fail, what it costs, where a tool breaks in a simulated condition), with an evidence word on every cell and no score.
+- **Repeats and mobile elements:** whether each copy of a repeated sequence or insertion sequence is kept whole, truncated, missed or unplaceable, whether a resistance gene stays with its mobile context, and a census of insertion sequences in a cohort. Descriptive only: no score or rank changes ([insertion sequences](docs/INSERTION_SEQUENCES.md), [repeat-aware design](docs/REPEAT_AWARE_DESIGN.md)).
+- **Which taxa the cohorts can speak for:** `plasbench coverage` counts the truth the cohorts hold per taxon, so a conclusion is not applied to a taxon without it.
 - **What is not built yet** is listed there too: per-run disk and I/O.
 
 **Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:
@@ -344,6 +346,7 @@ A benchmark run (stage 6) writes the recovery and context tables itself and show
 | Which IS, and which gene to IS links, does each tool keep? | `is-retention --results-dir results --data-dir data --scores results/scores.tsv --out-prefix results/benchmark` |
 | Which curated elements and neighbouring genes does each tool keep together? | `is-context` (same arguments as `is-retention`) |
 | How well do IS callers find elements? (a separate benchmark) | `is-detection build`, `run`, `score` and others |
+| Do identical IS copies, fragmentation around them or resistance gene linkage explain a loss, rather than the tool? (report section "Repeat complexity and reconstruction"; stage 6 writes it when IS are annotated, `RUN_REPEAT_AWARE=0` turns it off) | `repeat-aware all --results-dir results --data-dir data --samples SHEET --scores results/scores.tsv --out-prefix results/benchmark` |
 | A small real-sequence set to check detection against | `curate-is-real --data-dir data --reference-elements ELEMENTS.fna --out-dir OUT` |
 | The reference catalogue of IS and curated elements, with a stable id and a confidence for each | `is-truth --data-dir data --samples SHEET --scores results/scores.tsv --out-prefix results/benchmark` |
 | Curate composite transposons, or apply a person's review of them | `is-curate candidates`, `decide`, `build`, `check`, `apply-review` ([rules](docs/MOBILE_ELEMENT_CURATION.md)) |
@@ -358,7 +361,7 @@ Read these limits with any result:
 - The reference annotation comes from callers, which can be wrong or incomplete. Name the callers and versions beside a result.
 - Transposons, integrons and conjugative elements are reported per tool only where someone listed them in `data/<sample>/truth_mobile_elements.tsv`.
   Rows from `import-mefinder` are a caller's predictions, not curated truth.
-- The per-tool tables have been tested on constructed cases and the demo; their outcomes have not been checked by hand against real caller output.
+- The per-tool outcomes were checked by a script on two real isolates (one *E. coli*, one *Klebsiella*): 86 % to 97 % of the sampled outcomes agree. A person has not yet reviewed the table, so treat the recovery, linkage and structure figures as provisional ([the check](docs/MGE_HANDCHECK.md)). The element callers have been run on real isolates only for the census and these checks, not as a benchmark.
 - ISFinder is not shipped. Download it yourself under its terms. MobileElementFinder (GPL-3) is also yours to install.
 
 ## Scientific guide for domain experts
