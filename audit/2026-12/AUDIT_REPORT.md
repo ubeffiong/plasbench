@@ -1,6 +1,6 @@
 # PlasBench audit and remediation, December 2026
 
-Branch `audit/comprehensive-2026-12`, from `main` at 7bcc209 (v0.6.3 plus 114 commits). Nothing has been pushed and no CI run was used.
+Branch `audit/comprehensive-2026-12`, from `main` at 7bcc209 (v0.6.3 plus 114 commits). It was merged into `main` on 16 December 2026 as pull request #288; no CI run was used (local runs only).
 Findings are in [ISSUE_REGISTER.tsv](ISSUE_REGISTER.tsv), the checklist in [REMEDIATION_TRACKER.md](REMEDIATION_TRACKER.md). Security findings are
 handled outside tracked files (`SECURITY.md`).
 

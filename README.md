@@ -19,6 +19,8 @@
 - **Under which sequencing conditions:** read-depth and read-quality ladders, reads simulated from a real reference, calibration of the statistics by simulation.
 - **What it costs, per unit of accuracy:** accuracy per thread-hour with a study-clustered interval, and which tools another tool matches on accuracy, compute and memory.
 - **Which tool, for what:** one report section reading those tables together (by plasmid characteristic, how plasmids fail, what it costs, where a tool breaks in a simulated condition), with an evidence word on every cell and no score.
+- **Repeats and mobile elements:** whether each copy of a repeated sequence or insertion sequence is kept whole, truncated, missed or unplaceable, whether a resistance gene stays with its mobile context, and a census of insertion sequences in a cohort. Descriptive only: no score or rank changes ([insertion sequences](docs/INSERTION_SEQUENCES.md), [repeat-aware design](docs/REPEAT_AWARE_DESIGN.md)).
+- **Which taxa the cohorts can speak for:** `plasbench coverage` counts the truth the cohorts hold per taxon, so a conclusion is not applied to a taxon without it.
 - **What is not built yet** is listed there too: per-run disk and I/O.
 
 **Every command, with examples, exit codes and what to do when it fails:** [docs/COMMANDS.md](docs/COMMANDS.md), or offline:

@@ -1,5 +1,7 @@
 # Status of the 17 November 2026 audit findings
 
+This page is the state after the 1 December fixes. A later audit of the whole repository (merged on 16 December 2026, 68 findings, all fixed) did not re-open every finding here. The design choices from this list that are still with the owner (MA-003, MA-004 and MA-027) are named in [the December report](../audit/2026-12/AUDIT_REPORT.md).
+
 The audit (`audit-2026-11-17/AUDIT_REPORT.md`, `ISSUE_REGISTER.tsv`) raised 53 findings. Status after the fixes in this change: **42 fixed, 10 partial, 1 not fixed.** A finding is `FIXED` only when a test fails on the old code and passes on the new; the web window and CSP changes were checked by headers, static HTML and reasoning, not in a browser.
 
 | ID | Severity | Status | Note |

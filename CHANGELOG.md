@@ -45,6 +45,10 @@ history is lost, only the numbering is cleaner. See
 - `read_feature_rows` names the truth feature rows it leaves out (no integer start and end) on stderr instead of dropping them silently.
 - The demo registration test says when an unregistered file is an untracked leftover. INSTALL names the supported platforms; the insertion sequence guide says the census families are ISEScan's.
 
+### Documented -- status review against v0.6.3 (28 December 2026)
+
+- Status pages checked against `main` (241 commits since v0.6.3) and corrected: the insertion sequence plan (census of 151 isolates done; the scripted hand check ran on two real isolates), the roadmap (phase 0 done except one test), the capability matrix (a duplicate "which tool for what" row marked not yet, though the section exists), the FAQ (status lines now name the release that shipped each item instead of "next release"), the December audit report (merged as #288) and a pointer from the 17 November audit page. The README feature list names repeats, mobile elements and `plasbench coverage`.
+
 ### Documented -- audit decisions
 
 - The user guide states that a tool you added that exits 0 and writes nothing is recorded as skipped with the reason, while a built-in doing so is failed (audit item PB-013; behaviour unchanged, no score moves).
