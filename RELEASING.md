@@ -3,7 +3,7 @@
 ## Tagging a release
 
 Before tagging, work through [`docs/RELEASE_CHECKLIST_EXTERNAL.md`](docs/RELEASE_CHECKLIST_EXTERNAL.md): the workflow's first job is a release gate and
-rehearsal, and nothing is published if either fails.
+rehearsal, and nothing is published if either fails. The release after v0.6.3 also has its own working list, [`docs/RELEASE_CHECKLIST_NEXT.md`](docs/RELEASE_CHECKLIST_NEXT.md).
 
 Push a `v*` tag (e.g. `v0.3.0`). `.github/workflows/release.yml` then:
 
