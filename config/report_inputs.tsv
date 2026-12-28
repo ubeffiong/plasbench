@@ -310,7 +310,6 @@ benchmark.metamorphic.tsv	aggregate	metamorphic_audit.py	6	a tool command run on
 benchmark.metric_axioms.tsv	aggregate	metric_axioms.py	6	none: a property of the metrics, not of any run	plasbench analysis metric-axioms (not run by stage 6)		enriches	metric-axioms
 benchmark.truth_region.tsv	aggregate	truth_region.py	6	the benchmark.rank_robustness.tsv written by stage 6	plasbench analysis truth-region (not run by stage 6)		enriches	truth-region
 benchmark.rank_stability_truth.tsv	aggregate	truth_region.py	6	the benchmark.rank_robustness.tsv written by stage 6	plasbench analysis truth-region (not run by stage 6)		enriches	truth-region
-
 benchmark.truth_ledger.tsv	aggregate	truth_ledger.py	6	a truth evidence ledger file	plasbench analysis truth-ledger (not run by stage 6)		enriches	truth-ledger
 benchmark.truth_ledger_agreement.tsv	aggregate	truth_ledger.py	6	a truth evidence ledger file	plasbench analysis truth-ledger (not run by stage 6)		enriches	truth-ledger
 benchmark.truth_ledger_variants.tsv	aggregate	truth_ledger.py	6	a truth evidence ledger file	plasbench analysis truth-ledger (not run by stage 6)		enriches	truth-ledger
