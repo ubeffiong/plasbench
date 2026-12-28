@@ -46,6 +46,26 @@ def produced():
                    "metagenomics.classification_metrics.tsv": list(metagenomics.CLASSIFICATION_FIELDS),
                    "metagenomics.plasmid_metrics.tsv": list(metagenomics.PLASMID_FIELDS), "metagenomics.method_summary.tsv": list(meta_stats.METHOD_FIELDS),
                    "metagenomics.paired_comparisons.tsv": list(meta_stats.PAIR_FIELDS), "metagenomics.strata.tsv": list(meta_stats.STRATUM_FIELDS)})
+    # The descriptive mobile element and repeat tables (never read by a scorer). Headers are the code's own field lists; every table name is benchmark.<name>.tsv.
+    import repeat_aware as ra
+    import is_retention as ir
+    import is_truth as it
+    import reference_free_evidence as rfe
+    import hidden_reference_validation as hrv
+    import mge_handcheck as mh
+    described = {
+        "reference_repeat_groups": ra.GROUP_FIELDS, "is_copy_recovery": ra.COPY_FIELDS, "is_copy_recovery_summary": ra.SUMMARY_FIELDS,
+        "is_region_fragmentation": ra.FRAGMENT_FIELDS, "is_region_fragmentation_summary": ra.FRAGMENT_SUMMARY_FIELDS,
+        "arg_recovery": ra.ARG_FIELDS, "arg_mge_linkage": ra.LINK_FIELDS, "arg_mge_summary": ra.ARG_SUMMARY_FIELDS,
+        "repeat_complexity": ra.COMPLEXITY_FIELDS, "repeat_complexity_sensitivity": ra.SENSITIVITY_FIELDS, "repeat_resolution_ambiguity": ra.AMBIGUITY_FIELDS,
+        "repeat_resolution_ambiguity_summary": ra.AMBIGUITY_SUMMARY_FIELDS, "repeat_complexity_performance": ra.PERFORMANCE_FIELDS,
+        "repeat_complexity_models": ra.MODEL_FIELDS, "repeat_complexity_pairs": ra.PAIR_FIELDS,
+        "mge_recovery": ir.COPY_FIELDS, "is_linkage": ir.LINK_FIELDS, "is_retention_summary": ir.SUMMARY_FIELDS, "is_retention_pairs": ir.PAIR_FIELDS,
+        "is_retention_sensitivity": ir.SENSITIVITY_FIELDS, "arg_mge_preservation": ir.ASSOCIATION_FIELDS, "mge_placement": ir.PLACEMENT_FIELDS,
+        "mge_stratification": ir.STRATUM_FIELDS, "mge_boundaries": ir.BOUNDARY_FIELDS, "arg_mge_pairs": ir.PAIR_FIELDS, "mge_map_blocks": ir.BLOCK_FIELDS,
+        "reference_free_evidence": rfe.FIELDS, "hidden_reference_validation": hrv.FIELDS, "mge_handcheck": mh.FIELDS}
+    described.update({name: fields for name, fields in it.TABLES})
+    tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:
         results, _ = fixture.make_run(Path(tmp))
         fixture.run("aggregate_results.py", "--scores", results / "scores.tsv", "--tool-status", results / "tool_status.tsv", "--sample-sheet", results / "samples.tsv",
