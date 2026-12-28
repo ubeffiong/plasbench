@@ -703,3 +703,13 @@ test_truth_ledger.py	1
 test_claims_ledger.py	1
 test_defect_injection.py	1
 test_reproduce_check.py	1
+test_selective_prediction.py	1
+test_trivial_baseline.py	1
+test_generalisation_curve.py	1
+test_arm_gap.py	1
+test_boundary_classes.py	1
+test_failure_causes.py	1
+test_cost_estimate.py	1
+test_epi_fidelity.py	1
+test_holdout_governance.py	1
+test_tool_cards.py	1
