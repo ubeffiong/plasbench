@@ -108,7 +108,7 @@ A green workflow does not prove publication: a job without its secret passes and
 
 Should the owner register on OSF? **Yes: the pilot cannot invite anyone until the protocol is registered** (charter, precondition 2), and the project's own order is "set up, trial run, send back the measurements, register, and only then run the cohort and the negative controls" ([COHORT_RUN.md](COHORT_RUN.md)). But not yet: what is still missing, from [REGISTRATION_PLAN.md](REGISTRATION_PLAN.md) and [REVIEW_STATUS.md](REVIEW_STATUS.md):
 
-- [ ] **The trial run** of four isolates (`docs/registration/trial-isolates.tsv`) has to be done and its time and disk measurements recorded. REVIEW_STATUS lists it as still needed (P0.5, P0.6); I found no record of it in the repository.
+- [ ] **The trial run** of four isolates (`docs/registration/trial-isolates.tsv`): run 1 was done on 28 December 2026 and is recorded in [trial-run-1-2026-12-28.md](registration/trial-run-1-2026-12-28.md), but it was not clean (one isolate not assembled, three of 18 tool runs failed, its measurements file was not written). A clean run, with its time and disk measurements recorded, is still needed (P0.5, P0.6).
 - [ ] The note in `config/tool_config_provenance.tsv` that the registry and checksum tables name different MOB-suite database records is settled.
 - [ ] The gplas2 seed decision is confirmed with the gplas2 author, as the plan says.
 - [ ] The tag `v0.6.4` exists, so its commit can be named.

@@ -97,6 +97,7 @@ done
 pb_run bash test_stale_derived_tables.sh
 pb_run bash test_changed_accession.sh
 pb_run bash test_gplas_adapter.sh
+pb_run bash test_gplas_predict_or_none.sh
 pb_run bash test_plasmidid_addon.sh
 pb_run bash test_short_read_qc_stage.sh
 pb_run bash test_spades_phred_offset.sh

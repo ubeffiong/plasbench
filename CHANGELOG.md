@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- findings of the first trial run (28 December 2026; [record](docs/registration/trial-run-1-2026-12-28.md))
+
+- **gplas2_mob: "no suitable plasmids" is a result, not a failure.** When none of the nodes MOB-recon labelled plasmid can start a walk, gplas stops with exit 1 and "There are no suitable plasmids to create the walks". Stage 4 recorded that as `failed`, so the run was left out of scoring and a recall of 0 never reached the ranking. It is now a completed run with an empty prediction, with the reason in `tool_status.tsv`; every other gplas failure still fails (`adapters/_gplas_predict.sh`, `adapters/adapt_gplas.sh`). **This can change a number in `scores.tsv`**: an isolate on which gplas2_mob ended this way now counts with recall 0 where it was left out. Earlier results made with the old rule were not re-examined; none has been registered.
+- `opbi_run.sh trial` and `run` pass `--no-report-prompt`, so a run on a closed or unattended terminal finishes instead of waiting for "Open the report now?". Both warn when under 16 GB of memory is available.
+- The trial record names the other findings (memory on a shared 12 GB machine; plasmidSPAdes at SPAdes' own limit, already fixed by the memory retry of #320; environments that differ from the locks; two unverified databases).
+
 ### Added -- four more reference-free checks (descriptive; approved exception to the feature freeze, 28 December 2026)
 
 - For isolates without a reference, `benchmark.reference_free_evidence.tsv` gains three categories (`python/reference_free_checks.py`): `read_mapping` (the isolate's own reads mapped back onto each predicted FASTA with minimap2: mean depth, uncovered share, spread of window depth, low-depth windows, discordant pairs), `kmer_support` (Merqury-style: unsupported k-mers, QV, collapsed and excess k-mers, against the prediction's own k-mers only) and `core_genes` (CheckM's universal marker HMMs on prodigal's proteins: markers, hits, records). A new table `benchmark.reference_free_consensus.tsv` says per contig how many of the tools that bin the isolate's own contigs placed it, and flags a contig only one tool placed that carries an AMR gene or an insertion sequence as `uncertain`. The report section "Isolates without a reference" shows both.
