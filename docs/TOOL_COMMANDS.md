@@ -63,7 +63,7 @@ Switch a default tool off the same way (`--set RUN_PLATON=0`). most tools also h
 | `plasgraph2` | no | classification / short_read | adapter_tested | isolated_source (plasgraph2) | none |
 | `baseline_coverage` | yes | classification / short_read | not_applicable | builtin (plasbench) | none |
 | `baseline_reference` | yes | classification / short_read | not_applicable | builtin (plasbench) | manual |
-| `plsmd` | no | sequence_reassembly / short_read | adapter_tested | container_pinned (docker) | manual |
+| `plsmd` | no | sequence_reassembly / short_read | adapter_tested | conda_isolated (plasbench-plsmd) | manual |
 | `baseline_replicon` | no | classification / short_read | not_applicable | builtin (plasbench) | manual |
 | `plasbin_flow` | no | binning_reconstruction / short_read | adapter_tested | isolated_source (plasbin_flow) | manual |
 | `plasmidec` | no | classification / short_read | adapter_tested | isolated_source (plasmidec) | automated |
@@ -889,7 +889,7 @@ Reference-guided reconstruction: BLAST to PLSDB plus replicon typing; each outpu
 |---|---|
 | Task / track | sequence_reassembly / short_read (`--analysis-track short_read` scores only this track) |
 | Evidence | adapter_tested |
-| Install | profile `plsmd`, container_pinned, environment `docker` |
+| Install | profile `plsmd`, conda_isolated, environment `plasbench-plsmd` |
 | Database | manual; PLSDB (nucleotide BLAST index supplied with --db) |
 | Switch | `RUN_PLSMD` (default 0); no flag of its own, use `--set` |
 
@@ -902,13 +902,13 @@ plasbench run --cohort public-v4 --set RUN_PLSMD=1                # the same, as
 plasbench hpc prestage --cohort public-v4 --enable plsmd            # login node: install it, download, print the compute command with RUN_ set
 ```
 
-Check it is installed: `plsMD --help`. Docker-packaged upstream. Needs a PLSDB BLAST index (PLSMD_DB) and a Unicycler assembly.
+Check it is installed: `plsMD --version`. Native, no Docker: its own environment (the programs upstream's Dockerfile installs), the plsMD scripts at one pinned revision, the two small databases from that revision, and a `plsMD` command in the main environment. Needs a PLSDB BLAST index (PLSMD_DB; `bash env/download_plsdb.sh --yes`) and a Unicycler assembly.
 
 Its settings (`plasbench settings describe NAME`; set with `--set NAME=VALUE`):
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `RUN_PLSMD` | `0` | plsMD (python adapter adapters/adapt_plsmd.sh): reference-guided plasmid reconstruction from a Unicycler assembly against a PLSDB BLAST index. Off by default. It is Docker-packaged upstream: PLSMD_CMD can be the wrapper script `plsMD`. PLSMD_DB is the BLAST index PREFIX (a file PLSMD_DB.nhr must exist). Needs ASSEMBLER=unicycler. The PLSDB release it uses must be entered in config/tool_database_re |
+| `RUN_PLSMD` | `0` | plsMD (python adapter adapters/adapt_plsmd.sh): reference-guided plasmid reconstruction from a Unicycler assembly against a PLSDB BLAST index. Off by default. Upstream packages it as a Docker image; PlasBench installs it natively (`plasbench install-tools plsmd`), which puts a `plsMD` command in the main environment, and PLSMD_CMD names it. PLSMD_DB is the BLAST index PREFIX (a file PLSMD_DB.nhr m |
 | `PLSMD_CMD` | `plsMD` |  |
 | `PLSMD_DB` | `` |  |
 | `PLSMD_THREADS` | `$THREADS` |  |
@@ -922,7 +922,7 @@ If it fails:
 | Out of memory | plasbench explain --last ; plasbench computer | plasbench run --study NAME --threads 2 --memory-gb 8 ; plasbench settings describe MEMORY_GB |
 | A tool's output format changed and its adapter refused it | plasbench logs --study NAME ; plasbench support-tools status | install the pinned tool version (plasbench install-tools list), or update the adapter in adapters/ |
 | A tool database is missing or corrupt | plasbench databases status | plasbench databases install NAME --yes |
-| Docker or container problem | plasbench runtime check | plasbench runtime pull --yes ; plasbench runtime use conda |
+| Tool install failure (conda solve) | plasbench install-tools NAME --dry-run | bash env/setup_conda.sh to get an environment you own; plasbench install-tools NAME --yes |
 | Download failures (ENA, NCBI, SRA) | plasbench net ; plasbench explain --last | rerun (downloads resume); plasbench settings set READ_SOURCE=ena ; set NCBI_API_KEY |
 
 ### baseline_replicon

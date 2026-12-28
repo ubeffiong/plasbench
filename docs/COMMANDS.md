@@ -1148,6 +1148,7 @@ plasbench check --yes
 | Option | Meaning | Usage |
 |---|---|---|
 | `--yes` | Install missing tools/databases without an interactive confirmation prompt. | `plasbench check --yes` |
+| `--with-addons` | Also check and install these optional add-on tools: any folder of tools.d/available (for example hyasp,gplascc) and plsmd. They are installed, not switched on for a run (use `plasbench run --tool NAME`). Default: none (the SETUP_ADDONS setting). | `plasbench check --with-addons 'name[,name]'` |
 
 - **Exit codes:** 0 done; 1 failed (the message says why); 2 wrong usage
 - **If it fails:** plasbench install-tools PROFILE --dry-run shows what an install would do.

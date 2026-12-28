@@ -318,7 +318,8 @@ write_wrappers() {
           echo "exec \"$tool_prefix/bin/$cmd\" \"\$@\""; } > "$main_prefix/bin/$cmd"
         chmod 0755 "$main_prefix/bin/$cmd"
     done
-    echo "[plasbench] $label wrappers installed in $main_prefix/bin ($*)"
+    [[ $# -gt 0 ]] && echo "[plasbench] $label wrappers installed in $main_prefix/bin ($*)"
+    return 0
 }
 
 # Tools whose Python cannot share the main environment's (python 3.12) get their
@@ -467,6 +468,17 @@ case "$PROFILE" in
     # for python <= 3.6, so it gets its own environment (see install_isolated).
     install_isolated plascope PlaScope "plaScope.sh centrifuge" "" "centrifuge --version" \
         -c conda-forge -c bioconda -- "plascope=1.3.1" "python=3.6"
+    exit $?
+    ;;
+ plsmd)
+    # plsMD, natively (no Docker): its own conda environment with the programs upstream's Dockerfile installs, then env/install_plsmd.sh adds the pinned scripts, the two small
+    # databases, the abricate and AMRFinderPlus data and the `plsMD` command. The package versions below are the ones that solved and passed on 2026-12-28. No wrapper for abricate or unicycler goes into the main environment (they would shadow its own).
+    # The PLSDB BLAST index is separate: bash env/download_plsdb.sh.
+    install_isolated plsmd plsMD "" "" "abricate --version && unicycler --version && blastn -version && mafft --version && fastp --version && command -v seqtk" \
+        -c conda-forge -c bioconda -- "python=3.9" "pandas=2.3.1" "numpy=2.0.2" "biopython=1.85" "abricate=1.4.0" "blast=2.13.0" "seqtk=1.4" "mafft=7.526" "iqtree=3.1.4" "ncbi-amrfinderplus=3.11.14" "fastp=1.4.0" "unicycler=0.5.1" "unzip=6.0"
+    plsmd_status=$?
+    [[ "$plsmd_status" -eq 0 ]] || exit "$plsmd_status"
+    bash "$HERE/install_plsmd.sh" "$(dirname "$TARGET_PREFIX")/${ENV_NAME}-plsmd" "$TARGET_PREFIX"
     exit $?
     ;;
  plasmidhunter)

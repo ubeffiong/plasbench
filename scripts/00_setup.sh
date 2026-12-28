@@ -220,12 +220,16 @@ if [[ "${RUN_PLASMIDEC:-0}" -eq 1 ]]; then
     plasmidec_bin="${PLASMIDEC_CMD%% *}"
     check_tool "$plasmidec_bin" plasmidec
 fi
-if [[ "${RUN_PLSMD:-0}" -eq 1 ]]; then
-    # plsMD cannot be installed automatically (verified reason and recipe: plasbench install-tools plsmd).
+if [[ "${RUN_PLSMD:-0}" -eq 1 || ",${SETUP_ADDONS:-}," == *,plsmd,* ]]; then
+    # plsMD installs natively (no Docker): `plasbench install-tools plsmd` builds its own environment, pins the scripts and fetches the two small databases.
     plsmd_bin="${PLSMD_CMD%% *}"
     if have "$plsmd_bin"; then log "  [ok]   $plsmd_bin (plsmd)"; else
-        warn "  [MISS] $plsmd_bin (RUN_PLSMD=1)"
-        UNFIXABLE+=("plsMD: a manual step (Docker image, not installable by PlasBench): run 'plasbench install-tools plsmd' for the verified reason and the steps")
+        warn "  [MISS] $plsmd_bin (plsmd)"; NEEDED_PROFILES["plsmd"]=1
+        [[ "${RUN_PLSMD:-0}" -eq 1 ]] && CORE_OK=0
+    fi
+    if [[ "${RUN_PLSMD:-0}" -eq 1 ]] && ! compgen -G "${PLSMD_DB:-/nonexistent}.*" >/dev/null 2>&1; then
+        warn "  [MISS] plsMD needs a PLSDB BLAST index (PLSMD_DB='${PLSMD_DB:-}')"
+        UNFIXABLE+=("plsMD database: bash env/download_plsdb.sh --yes fetches PLSDB; build the BLAST index with makeblastdb and set PLSMD_DB to its prefix")
         CORE_OK=0
     fi
 fi
@@ -386,14 +390,38 @@ if [[ "${RUN_PROTEIN_ANNOTATION:-0}" -eq 1 && "$PROTEIN_ANNOTATION_ENGINE" == "b
     fi
 fi
 
+# Add-on tools that setup installs when asked (SETUP_ADDONS, or `plasbench check --with-addons NAME[,NAME]`): the tools under tools.d/available, plus plsmd (above).
+# This only installs them: it does not switch one on for a run (use `plasbench run --tool NAME`, or RUN_PLSMD=1).
+SETUP_ADDON_TOOLS=""
+if [[ -n "${SETUP_ADDONS:-}" ]]; then
+    log "Checking add-on tools (SETUP_ADDONS=$SETUP_ADDONS)..."
+    IFS=',' read -r -a addon_list <<< "$SETUP_ADDONS"
+    for addon in "${addon_list[@]}"; do
+        addon="${addon// /}"; [[ -n "$addon" && "$addon" != "plsmd" ]] || continue
+        if [[ ! -f "$HERE/../tools.d/available/$addon/plasbench-tool.ini" ]]; then
+            warn "  [MISS] $addon: not a shipped add-on (the names are the folders of tools.d/available, and plsmd)"
+            UNFIXABLE+=("SETUP_ADDONS names '$addon', which is not an add-on that ships with PlasBench: see plasbench tools list")
+            CORE_OK=0; continue
+        fi
+        if ! python3 "$HERE/../python/user_tools.py" names --enabled "$addon" >/dev/null 2>&1; then
+            if ! python3 "$HERE/../python/user_tools.py" add "$HERE/../tools.d/available/$addon" >/dev/null 2>&1; then
+                warn "  [MISS] $addon: its manifest did not validate (plasbench tools validate $addon lists the problems)"
+                CORE_OK=0; continue
+            fi
+        fi
+        SETUP_ADDON_TOOLS="${SETUP_ADDON_TOOLS:+$SETUP_ADDON_TOOLS,}$addon"
+    done
+fi
+CHECK_USER_TOOLS="${USER_TOOLS:-}${SETUP_ADDON_TOOLS:+${USER_TOOLS:+,}$SETUP_ADDON_TOOLS}"
+
 # User-added tools (USER_TOOLS; python/user_tools.py): the manifest must be valid, and its verify_command must pass in
 # the tool's own environment (or on PATH for [install] method = none). A failing one is fixed the same way as a
 # built-in: `plasbench install-tools <name>` reads its [install] section.
-if [[ -n "${USER_TOOLS:-}" ]]; then
-    log "Checking user tools (USER_TOOLS=$USER_TOOLS)..."
-    if ! user_names="$(python3 "$HERE/../python/user_tools.py" names --enabled "$USER_TOOLS" 2>&1)"; then
+if [[ -n "${CHECK_USER_TOOLS:-}" ]]; then
+    log "Checking user tools (USER_TOOLS=${USER_TOOLS:-}${SETUP_ADDON_TOOLS:+ and add-ons $SETUP_ADDON_TOOLS})..."
+    if ! user_names="$(python3 "$HERE/../python/user_tools.py" names --enabled "$CHECK_USER_TOOLS" 2>&1)"; then
         warn "  [MISS] $user_names"
-        UNFIXABLE+=("USER_TOOLS=$USER_TOOLS: fix the manifest(s); plasbench tools validate lists every problem")
+        UNFIXABLE+=("USER_TOOLS=$CHECK_USER_TOOLS: fix the manifest(s); plasbench tools validate lists every problem")
         CORE_OK=0
     else
         while IFS= read -r user_tool; do

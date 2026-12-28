@@ -21,6 +21,7 @@ dir=""; out=""
 while [[ $# -gt 0 ]]; do case "$1" in --dir) dir="$2"; shift 2;; --output) out="$2"; shift 2;; *) shift;; esac; done
 [[ "${FAKE_PLSMD_FAIL:-0}" == "1" ]] && exit 1
 mkdir -p "$out"
+[[ "$mode" == "--preprocessing" && -n "${FAKE_PLSMD_SEEN:-}" ]] && grep -h '^>' "$dir"/*.fasta > "$FAKE_PLSMD_SEEN"
 if [[ "$mode" == "--processing" ]]; then
     mkdir -p "$out/plasmid_files"
     printf '>s1_plsMD1\nACGTACGTACGTACGT\n>s1_plsMD2\nACGTACGTAC\n' > "$out/plasmid_files/s1_plasmid_contigs.fasta"
@@ -28,7 +29,7 @@ fi
 EOF
 chmod +x "$TMP/bin/plsMD"
 
-printf '>NODE_1 length=12 depth=1.0x circular=true\nACGTACGTACGT\n' > "$TMP/data/s1/contigs.fasta"
+printf '>1 length=12 depth=1.0x circular=true\nACGTACGTACGT\n' > "$TMP/data/s1/contigs.fasta"      # a bare numeric id, as Unicycler writes it
 printf '@r1\nACGT\n+\nIIII\n' | gzip > "$TMP/data/s1/SRR1_1.trim.fastq.gz"
 printf '@r1\nACGT\n+\nIIII\n' | gzip > "$TMP/data/s1/SRR1_2.trim.fastq.gz"
 printf 'sample_id\tassembly_accession\tsra_run\ns1\tNA\tSRR1\n' > "$TMP/config/accessions.tsv"
@@ -44,11 +45,14 @@ run_stage() {   # extra environment assignments as arguments
 STATUS="$TMP/results/tool_status.tsv"
 col() { awk -F'\t' -v t="plsmd" -v c="$1" '$2==t {print $c}' "$STATUS"; }
 
-run_stage RUN_PLSMD=1 ASSEMBLER=unicycler PLSMD_DB="$TMP/db/plsdb"
+run_stage RUN_PLSMD=1 ASSEMBLER=unicycler PLSMD_DB="$TMP/db/plsdb" FAKE_PLSMD_SEEN="$TMP/seen_headers.txt"
 [[ "$(col 3)" == "completed" ]] || { echo "FAIL: plsmd should have completed" >&2; cat "$STATUS" >&2; exit 1; }
 [[ "$(grep -c '^>' "$TMP/results/s1/pred_plsmd.plasmid.fasta")" == "2" ]] || { echo "FAIL: two reconstructed records expected" >&2; exit 1; }
 [[ "$(tail -n +2 "$TMP/results/s1/pred_plsmd.bins.tsv" | wc -l | tr -d ' ')" == "2" ]] || { echo "FAIL: one bin per record expected" >&2; exit 1; }
 echo "plsMD completes and yields one bin per reconstructed plasmid -> PASS"
+[[ -s "$TMP/seen_headers.txt" && "$(grep -c '^>[0-9]' "$TMP/seen_headers.txt")" == "0" && "$(grep -c '^>contig_1 length=12 depth=1.0x circular=true' "$TMP/seen_headers.txt")" == "1" ]] \
+    || { echo "FAIL: plsMD must receive prefixed contig ids (numeric ids crash its processing step) with the circular flag kept" >&2; cat "$TMP/seen_headers.txt" >&2; exit 1; }
+echo "plsMD gets contig ids that are not bare numbers, circular flag kept -> PASS"
 
 run_stage RUN_PLSMD=1 ASSEMBLER=spades PLSMD_DB="$TMP/db/plsdb"
 [[ "$(col 3)" == "skipped" && "$(col 5)" == *"Unicycler"* ]] || { echo "FAIL: SPAdes assembly should skip with a reason" >&2; cat "$STATUS" >&2; exit 1; }

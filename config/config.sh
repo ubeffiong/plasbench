@@ -970,8 +970,8 @@ fi
 
 # ---- Added with the plsMD / PlasEval / GAEMR work (kept at the end so existing line citations in docs stay valid) ----
 # plsMD (python adapter adapters/adapt_plsmd.sh): reference-guided plasmid reconstruction from a Unicycler assembly
-# against a PLSDB BLAST index. Off by default. It is Docker-packaged upstream: PLSMD_CMD can be the wrapper script
-# `plsMD`. PLSMD_DB is the BLAST index PREFIX (a file PLSMD_DB.nhr must exist). Needs ASSEMBLER=unicycler. The
+# against a PLSDB BLAST index. Off by default. Upstream packages it as a Docker image; PlasBench installs it natively
+# (`plasbench install-tools plsmd`), which puts a `plsMD` command in the main environment, and PLSMD_CMD names it. PLSMD_DB is the BLAST index PREFIX (a file PLSMD_DB.nhr must exist). Needs ASSEMBLER=unicycler. The
 # PLSDB release it uses must be entered in config/tool_database_releases.tsv or leakage is reported as not assessed.
 export RUN_PLSMD="${RUN_PLSMD:-0}"
 export PLSMD_CMD="${PLSMD_CMD:-plsMD}"
@@ -1074,6 +1074,10 @@ export PLASBIN_FLOW_OUTPUTS_DIR="${PLASBIN_FLOW_OUTPUTS_DIR:-}"
 # names, or "all". `plasbench run --tool NAME` sets it. USER_TOOL_THREADS is the default {threads} for each.
 export USER_TOOLS="${USER_TOOLS:-}"
 export USER_TOOLS_ACCEPT_CHANGED="${USER_TOOLS_ACCEPT_CHANGED:-0}"   # 1: accept a new or changed user tool (manifest checksum or command) and record it; 0: stage 4 stops until you do
+# Add-on tools that setup (`plasbench check`, stage 0) installs, as a comma-separated list of names: any folder of tools.d/available (for example hyasp,gplascc) and plsmd.
+# Empty (the default) installs none of them: they are opt-in. This only installs; switching one on for a run is `plasbench run --tool NAME` (or RUN_PLSMD=1).
+# `plasbench check --with-addons hyasp,gplascc,plsmd` sets it for one run of the check.
+export SETUP_ADDONS="${SETUP_ADDONS:-}"
 export USER_TOOL_THREADS="${USER_TOOL_THREADS:-${THREADS:-4}}"
 # Optional extra label evidence for the truth (all off unless set; a missing one is "not evaluated", never absent):
 #   ANNOTATION_REPLICON_DB may list several Abricate databases, comma or space separated (default plasmidfinder).

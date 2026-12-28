@@ -923,6 +923,9 @@ def build_parser():
     )
     check_parser.add_argument("--yes", action="store_true",
                               help="Install missing tools/databases without an interactive confirmation prompt.")
+    check_parser.add_argument("--with-addons", metavar="NAME[,NAME]", default="",
+                              help="Also check and install these optional add-on tools: any folder of tools.d/available (for example hyasp,gplascc) and plsmd. "
+                                   "They are installed, not switched on for a run (use `plasbench run --tool NAME`). Default: none (the SETUP_ADDONS setting).")
     local_parser = sub.add_parser("init-local",
                                   help="Set up one of your own isolates: file layout, truth-table template, sheet row.")
     local_parser.add_argument("--sample", required=True, help="Sample id; becomes the directory name.")
@@ -1934,6 +1937,8 @@ def main(argv=None):
         command = [bash_command(), "scripts/00_setup.sh"]
         if args.yes:
             command.append("--yes")
+        if args.with_addons:
+            os.environ["SETUP_ADDONS"] = ",".join(name.strip() for name in args.with_addons.split(",") if name.strip())
         check_runtime = chosen_runtime(args, root)
         code = run_in_runtime(check_runtime, command, ["bash"] + command[1:], root, None, args.yes, "plasbench check")
         if check_runtime == "conda":      # optional companions your settings use (MultiQC, QUAST ...): advice only, never changes the exit code

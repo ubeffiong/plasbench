@@ -32,7 +32,7 @@ config = proof.load_config()
 names = proof.installable_profiles()
 check("the installer's profiles are found (conda profiles, source-pinned profiles and the manual ones)",
       {"core", "assembly", "mobsuite", "reconstruction", "utilities", "plsmd", "ppr-meta"} <= set(names), names)
-check("plsmd and ppr-meta are expected-manual and say why", all(config["profiles"][n].get("expect") == "manual" and len(config["profiles"][n]["reason"]) > 40 for n in ("plsmd", "ppr-meta")))
+check("ppr-meta is expected-manual and says why; plsmd is installed and verified", config["profiles"]["ppr-meta"].get("expect") == "manual" and len(config["profiles"]["ppr-meta"]["reason"]) > 40 and config["profiles"]["plsmd"].get("verify") == ["plsMD --version"])
 check("every installed profile has a verification", all(proof.verification_commands(n, e) for n, e in config["profiles"].items() if e.get("expect", "install") == "install"))
 check("no profile is skipped without a reason", all(e.get("reason") for e in config["profiles"].values() if e.get("expect") in ("manual", "skip")))
 
@@ -54,18 +54,18 @@ with tempfile.TemporaryDirectory() as tmp:
     only = ["core", "assembly", "plsmd", "ppr-meta", "utilities"]
     import os
     os.environ["PROOF_ONLY"] = ",".join(only)
-    result("core", "pass"); result("assembly", "pass"); result("plsmd", "expected-manual", 20, reason="docker only"); result("ppr-meta", "expected-manual", 20, reason="matlab"); result("utilities", "pass")
+    result("core", "pass"); result("assembly", "pass"); result("plsmd", "pass"); result("ppr-meta", "expected-manual", 20, reason="matlab"); result("utilities", "pass")
     summary = folder / "summary.txt"
     code = proof.aggregate(str(folder), str(summary))
     text = summary.read_text(encoding="utf-8")
-    check("all pass or expected-manual: the aggregate succeeds and counts them", code == 0 and "3 installed and verified, 2 expected manual" in text and "0 failed" in text, text)
+    check("all pass or expected-manual: the aggregate succeeds and counts them", code == 0 and "4 installed and verified, 1 expected manual" in text and "0 failed" in text, text)
     result("assembly", "fail", 1, problem="unicycler did not solve")
     code = proof.aggregate(str(folder), str(summary))
     check("a profile that should install and did not fails the aggregate, with its problem in the table", code == 1 and "| assembly | FAIL |" in summary.read_text(encoding="utf-8") and "did not solve" in summary.read_text(encoding="utf-8"))
     result("assembly", "pass"); (folder / "utilities.json").unlink()
     code = proof.aggregate(str(folder), str(summary))
     check("a profile whose job uploaded no result is a failure, never silently absent", code == 1 and "no result was uploaded" in summary.read_text(encoding="utf-8"))
-    result("utilities", "pass"); result("plsmd", "fail", 0, problem="expected exit 20")
+    result("utilities", "pass"); result("ppr-meta", "fail", 0, problem="expected exit 20")
     check("an expected-manual profile that installed (or exited otherwise) is a failure to be explained", proof.aggregate(str(folder), str(summary)) == 1)
 import source_install as si  # noqa: E402
 layout = si.Layout(Path("/m/envs/plasbench"), "plasbench", "x")

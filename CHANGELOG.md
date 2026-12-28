@@ -49,6 +49,11 @@ history is lost, only the numbering is cleaner. See
 ### Added -- rank posteriors with isolate difficulty
 
 - `plasbench analysis irt-rank` fits an additive tool-and-isolate model with study effects by Gibbs sampling and writes, per tool, the probability of being best, the expected rank and a 90% rank interval, per pair the probability that A is above B, and per isolate its difficulty and informativeness. Exploratory and descriptive; groups with fewer than five clusters are marked. Calibration is tested by simulation. No score or rank changes.
+### Added -- add-on tools at setup, and plsMD without Docker
+
+- `plasbench check --with-addons NAME[,NAME]` (and the `SETUP_ADDONS` setting, empty by default) makes setup install the named add-on tools: any folder of `tools.d/available` (for example HyAsP and gplasCC) and plsMD. It puts each manifest on the search path, checks it and queues the same `install-tools` command; it installs only and switches nothing on for a run. A name that is not an add-on is refused with the reason. Test: `test_setup_addons.py`.
+- `plasbench install-tools plsmd --yes` installs plsMD natively, with no Docker: its own conda environment, the plsMD scripts at one pinned revision (checked with `git rev-parse`), the two small databases of that revision with their sha256 recorded, the abricate and AMRFinderPlus data, and a `plsMD` command in the main environment. It used to be a manual step (exit 20). The PLSDB BLAST index is still a separate download. The registry, the install proof table and their tests are updated; `ppr-meta` is now the only manual profile.
+- Fix: plsMD's processing step crashed (`'int' object has no attribute 'rstrip'`) when every contig id was a bare number, which is what Unicycler writes. Stage 4 now gives plsMD contig ids with a `contig_` prefix (the circular flag is kept; plsMD's output records are named after the sample, so no result changes). Test: `test_plsmd_stage.sh`.
 
 ### Added -- score interval and rank stability over plausible truths
 

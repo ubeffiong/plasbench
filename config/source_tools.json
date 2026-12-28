@@ -124,32 +124,6 @@
       "sources": ["https://api.github.com/repos/EBI-Metagenomics/mobilome-annotation-pipeline/tags", "https://api.anaconda.org/package/bioconda/nextflow"],
       "researched": "2026-11-19"
     },
-    "plsmd": {
-      "tools": ["plsmd"],
-      "mode": "manual",
-      "repo": "https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD.git",
-      "ref": "main",
-      "commit": "9cbff566cdad115b8dd5801ea53ff75092aaeaf7",
-      "licence": "none declared (no LICENSE file in the repository)",
-      "download_mb": 40,
-      "disk_gb": 8,
-      "minutes": "not measured",
-      "commands": {},
-      "verify": {"argv": ["plsMD", "--help"], "expect": "", "why": ""},
-      "inputs": ["A PLSDB BLAST index (PLSMD_DB) and a Unicycler assembly."],
-      "manual": {
-        "reason": "Upstream distributes only a Dockerfile, not a release. The Dockerfile downloads 'Miniconda3-latest' and unpinned conda packages when it builds, so two builds of the same commit are not the same image; the repository's only tag (v1.0) predates the Dockerfile (labelled v1.2); there is no licence file; and running it needs a Docker daemon, whose installation needs administrator rights that PlasBench never uses.",
-        "evidence": ["https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD/blob/9cbff566cdad115b8dd5801ea53ff75092aaeaf7/Dockerfile", "https://api.github.com/repos/Genomics-and-Metagenomics-Unit-57357/plsMD/tags", "https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD/blob/9cbff566cdad115b8dd5801ea53ff75092aaeaf7/README.md"],
-        "recipe": [
-          "Install Docker (needs administrator rights, which PlasBench never uses; `plasbench install-tools docker` detects your computer, installs Docker Desktop through winget or Homebrew with your consent, or prints the exact steps) and make sure `docker info` works.",
-          "git clone https://github.com/Genomics-and-Metagenomics-Unit-57357/plsMD.git && cd plsMD && git checkout 9cbff566cdad115b8dd5801ea53ff75092aaeaf7 && git rev-parse HEAD   (must print that 40-character revision)",
-          "docker build -t plsmd .   (add --build-arg DOWNLOAD_DB=true to fetch PLSDB during the build)",
-          "Record the image digest in your study notes: docker image inspect --format '{{.Id}}' plsmd",
-          "Put plsMD_wrapper.sh on PATH as `plsMD` (or set PLSMD_CMD), set PLSMD_DB to your PLSDB BLAST index, then run `plasbench check`."
-        ]
-      },
-      "researched": "2026-11-19"
-    },
     "ppr-meta": {
       "tools": ["ppr_meta"],
       "mode": "manual",

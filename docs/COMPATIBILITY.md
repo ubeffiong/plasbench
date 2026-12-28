@@ -25,7 +25,7 @@ Every tool PlasBench covers, including the optional add-ons, with its validation
 | `plasmer` | classification | short_read | adapter_tested | conda_isolated | 2022-07-01 |
 | `plascope` | classification | short_read | adapter_tested | conda_isolated | 2018-07-13 |
 | `plasgraph2` | classification | short_read | adapter_tested | isolated_source | 2023-10-31 |
-| `plsmd` | sequence_reassembly | short_read | adapter_tested | container_pinned | not recorded |
+| `plsmd` | sequence_reassembly | short_read | adapter_tested | conda_isolated | not recorded |
 | `plasbin_flow` | binning_reconstruction | short_read | adapter_tested | isolated_source | none needed |
 | `plasmidec` | classification | short_read | adapter_tested | isolated_source | not recorded |
 

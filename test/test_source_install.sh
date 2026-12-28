@@ -136,8 +136,10 @@ check "the pin changed: the new revision is installed" "$([[ $code -eq 0 && "$(g
 
 # 7. the real registry: valid, every pin 40-hex, every URL https; manual profiles exit 20 with evidence; consent through the installer script
 check "config/source_tools.json validates" "$(yn "$PY" "$ROOT/python/source_install.py" validate)"
+"$PY" "$ROOT/python/tool_installer_registry.py" resolve ppr-meta > "$TMP/out" 2>&1; code=$?
+check "ppr-meta resolves to exit 20 with its evidence and a recipe" "$([[ $code -eq 20 ]] && grep -q 'Checked against upstream' "$TMP/out" && grep -q 'Steps:' "$TMP/out" && echo yes || echo no)"
 "$PY" "$ROOT/python/tool_installer_registry.py" resolve plsmd > "$TMP/out" 2>&1; code=$?
-check "plsmd resolves to exit 20 with its evidence and a recipe" "$([[ $code -eq 20 ]] && grep -q 'Checked against upstream' "$TMP/out" && grep -q 'Steps:' "$TMP/out" && echo yes || echo no)"
+check "plsmd installs natively now: it resolves to an automatic profile (exit 0), not a manual one" "$([[ $code -eq 0 ]] && echo yes || echo no)"
 mkdir -p "$TMP/conda/envs/plasbench"
 PATH="$TMP/bin:$PATH" CONDA_PREFIX="$TMP/conda/envs/plasbench" bash "$ROOT/env/install_tools.sh" --env plasbench gplas2 < /dev/null > "$TMP/out" 2>&1; code=$?
 check "install-tools gplas2 without --yes: exit 21, plan shown, nothing cloned" "$([[ $code -eq 21 ]] && grep -q '9ec35cf6674c41ad91afc582dcbe9b2eee9161b0' "$TMP/out" && grep -q 'gitlab.com/mmb-umcu/gplas2' "$TMP/out" && ! grep -q 'cloning' "$TMP/out" && echo yes || echo no)"

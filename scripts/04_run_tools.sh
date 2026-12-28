@@ -660,7 +660,7 @@ run_plsmd() {
         local TOOL="plsmd" OUT="$RDIR/plsmd" PRED="$RDIR/pred_plsmd.plasmid.fasta" DONE="$RDIR/.plsmd.complete"
         if ! have "$PLSMD_CMD"; then
             warn "plsmd is enabled but '$PLSMD_CMD' is not installed; skipped for $SAMPLE"
-            record_status "$SAMPLE" "$TOOL" "skipped" "" "command unavailable (a manual install: plasbench install-tools plsmd lists the steps)"
+            record_status "$SAMPLE" "$TOOL" "skipped" "" "command unavailable (install it: plasbench install-tools plsmd --yes; no Docker needed)"
         elif [[ -z "${PLSMD_DB:-}" ]]; then
             warn "plsmd needs PLSMD_DB (the PLSDB BLAST index prefix); skipped for $SAMPLE"
             record_status "$SAMPLE" "$TOOL" "skipped" "" "PLSMD_DB not set"
@@ -673,7 +673,9 @@ run_plsmd() {
             log "  plsmd: reusing completed result"; record_status "$SAMPLE" "$TOOL" "reused" "$PRED" "completed result reused"
         else
             rm -rf "$OUT" "$PRED" "$DONE"; mkdir -p "$OUT/input"
-            cp "$CONTIGS" "$OUT/input/${SAMPLE}.fasta"
+            # plsMD's processing step crashes ("'int' object has no attribute 'rstrip'") when every contig id is a bare number, which is what Unicycler writes (">1 length=... circular=true"):
+            # pandas reads the id column as integers. A prefix on every id avoids it. plsMD's output records are named after the sample, not the contigs, so nothing downstream sees the prefix.
+            awk '/^>/ {print ">contig_" substr($0, 2); next} {print}' "$CONTIGS" > "$OUT/input/${SAMPLE}.fasta"
             log "  plsmd ($SAMPLE) ..."
             local START; START=$(profile_start)
             if profile_exec "$PLSMD_CMD" --preprocessing --input fasta --dir "$OUT/input" --output "$OUT/preprocessing" --threads "$PLSMD_THREADS" --db "$PLSMD_DB" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
