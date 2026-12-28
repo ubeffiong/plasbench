@@ -340,15 +340,11 @@ A benchmark run (stage 6) writes the recovery and context tables itself and show
 
 | Question | Command (`plasbench analysis ...`) |
 |---|---|
-| Which IS, and which resistance genes beside them, does any set of plasmid FASTA files carry? (no truth needed) | `is-screen FASTA... --out-dir screen` |
-| Which database version did I search with? | `is-db --version NAME --out is_db ELEMENTS.fna` |
 | Do my cohorts hold enough IS-bearing plasmids from independent studies? | `is-census --samples SHEET --data-dir data --out-prefix OUT` |
 | What context do IS have on the references (candidate composite transposons, neighbouring genes, sharing with the chromosome)? | `mobile-context --data data --out-prefix OUT` |
 | Which IS, and which gene to IS links, does each tool keep? | `is-retention --results-dir results --data-dir data --scores results/scores.tsv --out-prefix results/benchmark` |
 | Which curated elements and neighbouring genes does each tool keep together? | `is-context` (same arguments as `is-retention`) |
-| How well do IS callers find elements? (a separate benchmark) | `is-detection build`, `run`, `score` and others |
 | Do identical IS copies, fragmentation around them or resistance gene linkage explain a loss, rather than the tool? (report section "Repeat complexity and reconstruction"; stage 6 writes it when IS are annotated, `RUN_REPEAT_AWARE=0` turns it off) | `repeat-aware all --results-dir results --data-dir data --samples SHEET --scores results/scores.tsv --out-prefix results/benchmark` |
-| A small real-sequence set to check detection against | `curate-is-real --data-dir data --reference-elements ELEMENTS.fna --out-dir OUT` |
 | The reference catalogue of IS and curated elements, with a stable id and a confidence for each | `is-truth --data-dir data --samples SHEET --scores results/scores.tsv --out-prefix results/benchmark` |
 | Curate composite transposons, or apply a person's review of them | `is-curate candidates`, `decide`, `build`, `check`, `apply-review` ([rules](docs/MOBILE_ELEMENT_CURATION.md)) |
 | Check a sample of the recovery outcomes by hand, judged again from the raw alignments | `mge-handcheck --results-dir results --out results/benchmark.mge_handcheck.tsv --seed 12345` ([method and results](docs/MGE_HANDCHECK.md)) |

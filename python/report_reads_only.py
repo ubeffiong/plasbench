@@ -12,6 +12,7 @@ Tables read, written beside the leaderboard by stage 6:
 Per isolate: the coverage state and the reason for each dimension; how far each tool's bins are from the other tools' (and why that is not independent evidence); then every
 other evidence row, with whether the tool itself uses that evidence (python/tool_evidence_use.py). With no reads-only isolate the section says so and nothing else.
 """
+import json
 import os
 import sys
 from collections import defaultdict
@@ -84,6 +85,35 @@ def evidence_block(rows):
                   + rc.panel(["Evidence", "Tool", "Metric", "Value", "Status", "Tool uses this evidence"], table) + "</details>")
 
 
+COHORT_STATUS = {"no_scores": "there are no scored isolates, so nothing was tested", "too_few_clusters": "too few independent clusters of isolates for either half of the test",
+                 "no_evidence": "no reference-free evidence was available to test", "evaluated": "enough independent clusters: each metric has its own status in the table"}
+
+
+def validation_block(prefix, esc, link):
+    """The hidden-reference validation (HIDDEN_REFERENCE_VALIDATION=on), or "" when it was not run: whether any reference-free evidence tracks accuracy."""
+    path = f"{prefix}.hidden_reference_validation.provenance.json"
+    if not os.path.isfile(path):
+        return ""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            record = json.load(handle)
+    except (OSError, ValueError):
+        return str(rc.note("The hidden-reference validation was run but its record could not be read; re-run stage 6.", "caution"))
+    status = str(record.get("cohort_status", ""))
+    counts = {k: v for k, v in (record.get("status_counts") or {}).items() if v}
+    validated = record.get("metrics_validated") or []
+    downloads = "".join(f" <a href='{esc(link(f'{prefix}.hidden_reference_validation.{ext}'))}' download>{label}</a>" for ext, label in (("tsv", "table"), ("provenance.json", "record"))
+                        if os.path.isfile(f"{prefix}.hidden_reference_validation.{ext}"))
+    lead = (f"<p>Does any of this evidence track real accuracy? The reference of each scored isolate was hidden and each metric was compared with the outcome across tools within an isolate, "
+            f"with the isolates in independent clusters and a discovery / held-out split fixed beforehand. <strong>Cohort status: {esc(status)}</strong>: {esc(COHORT_STATUS.get(status, 'see the record'))}. "
+            f"{esc(record.get('scored_isolates', '?'))} scored isolate(s) in {esc(record.get('independence_clusters', '?'))} cluster(s). "
+            + (f"Metric statuses: {esc(', '.join(f'{k} {v}' for k, v in counts.items()))}. " if counts else "No metric could be tested. ")
+            + (f"{len(validated)} metric(s) validated for all tools and for the tools that do not use that evidence." if validated else
+               "No metric is validated, so every metric above stays a description and none may be read as a measure of accuracy.")
+            + " Descriptive: it changes no score." + (f" Download:{downloads}." if downloads else "") + "</p>")
+    return "<h3>Hidden-reference validation</h3>" + lead
+
+
 def render(prefix, esc, link):
     """(nav_html, sections_html): always one section, so a reader of any report learns whether the run had isolates without a reference."""
     coverage = rc.read_tsv(f"{prefix}.evidence_coverage.tsv") or []
@@ -109,5 +139,5 @@ def render(prefix, esc, link):
             parts.append(f"<div class='rpt-isolate'><h3>{esc(sample)}</h3>" + (f"<p class='muted'>{esc(facts)}</p>" if facts else "")
                          + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(evidence_block(rows)) + "</div>")
         body = "".join(parts)
-    sections = str(rc.section(SECTION, "Isolates without a reference", lead, body))
+    sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + validation_block(prefix, esc, link)))
     return f"<a href='#{SECTION}'>Isolates without a reference</a>", sections

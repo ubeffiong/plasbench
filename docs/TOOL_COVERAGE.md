@@ -111,6 +111,21 @@ A separate track for mixed communities, with its own three-class truth. Its tool
 
 The reason for each, with the date it was checked, is in the `next_step` column of the [registry](tool-inventory/master_tool_registry.tsv).
 
+## How the tools that are not real-binary checked get there
+
+On 28 December 2026, 3 of the 28 registry rows are real-binary checked (MOB-recon, plasmidSPAdes, Platon). Eight are baselines or demo stand-ins, for which the level does not apply. The other 17 are adapter tested (16) or untested (Plassembler): 2 + 9 + 5 + 1 in the table below. The real-binary check (`test/real_tools/check_real_tool.py`, run by `.github/workflows/real-tools.yml`) supports only the first three, so each of the 17 needs a command, a database where it has one, and a fixture added to it before a record can exist. The order, by how close each is:
+
+| Order | Tools | Why this order | Needs |
+|---|---|---|---|
+| 1 | geNomad, gplas2 (MOB hard-label seeds) | Both ran for real on real isolates in the four-isolate trial; only a reviewed record is missing. | A command in `run_tool`, the geNomad database identity, a run of the check on the plasmid fixture, and a person's review of its artifact. |
+| 2 | PLASMe, RFPlasmid, PlasmidHunter, Plasmer, PlaScope, PlasmidEC, plsMD (assembly input); plASgraph2, gplas2 external (assembly graph input) | Short-read tools; most need a database download, and the two graph tools need the assembler's graph, not only its contigs. | Per tool: install route, database identity, command, expected output floor in `test/real_tools/expected.tsv`; for the graph tools a graph in the fixture. |
+| 3 | Flye + MOB-recon, Trycycler + MOB-recon, Hybracter (long and hybrid), Plassembler | Long-read or hybrid inputs. The current fixture is an assembly, so they need a long-read fixture. | A long-read fixture with a recorded hash, and the time and disk the runner allows. |
+| 4 | PlasBin-Flow | Needs a Gurobi licence, which a public runner cannot hold. | A licence on a machine the owner controls; a record made there and reviewed. |
+
+**Acceptance for a tool to become `real_binary_checked`:** a record that names the tool and its version, the database identity, the fixture hash, the adapter's exit and the naming and known-output checks; a person reviews it; the JSON is committed under `test/real_tools/records/`; only then is `config/tool_capabilities.tsv` changed. A workflow artifact alone is not enough.
+
+**Until a tool has a record, it stays labelled as it is**, and under [the decision of 28 December 2026](decisions/2026-12-28-inferential-claims.md) it may appear in descriptive tables but not in an inferential claim. Nothing here has been run yet; the first step needs the four-isolate trial to finish and the WSL machine to be free.
+
 ## Adding a tool that is not listed
 
 PlasBench runs any classification, binning or reassembly tool you describe in one manifest, with no change to its code: `plasbench tools new my_tool`, then `plasbench tools validate`, `plasbench install-tools` and `plasbench run --tool my_tool`. If you cannot run the tool, bring its finished output in with the import mode or a submission. See [ADDING_TOOLS.md](ADDING_TOOLS.md) and [LONG_READS_AND_WEB_TOOLS.md](LONG_READS_AND_WEB_TOOLS.md). A feature freeze is in force: new built-in tools wait until it lifts, and optional add-ons follow [FEATURE_FREEZE.md](FEATURE_FREEZE.md).

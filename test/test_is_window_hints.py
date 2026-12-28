@@ -22,12 +22,12 @@ def check(label, ok, detail=""):
         failures.append(label)
 
 
-is_names = sorted(n for n in cli.ANALYSES if n.startswith("is-") or n in ("mobile-context", "mge-handcheck", "import-mefinder", "import-integronfinder", "import-conjscan", "repeat-aware", "curate-is-real"))
+is_names = sorted(n for n in cli.ANALYSES if n.startswith("is-") or n in ("mobile-context", "mge-handcheck", "import-mefinder", "import-integronfinder", "import-conjscan", "repeat-aware"))
 check("every insertion sequence analysis has a hint, and no hint names a missing analysis", sorted(hints) == is_names, (sorted(hints), is_names))
 for name, usage in sorted(hints.items()):
     script = ROOT / "python" / cli.ANALYSES[name][0]
     out = ""
-    for extra in ([[]] if name != "is-detection" else [[], ["build"], ["run"], ["assemble"], ["run-mefinder"], ["score"]]):
+    for extra in [[]]:
         out += subprocess.run([sys.executable, str(script), *extra, "--help"], capture_output=True, text=True, cwd=ROOT, timeout=120).stdout
     flags = set(re.findall(r"(?<![\w-])(--[a-z][a-z-]*)", usage))
     known = set(re.findall(r"(?<![\w-])(--[a-z][a-z-]*)", out))

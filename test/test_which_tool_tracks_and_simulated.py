@@ -35,7 +35,7 @@ check("a cost that could not be computed is not assessed", "Not assessed" in str
 sheet = [{"sample_id": "real"}, {"sample_id": "sim", "truth_source": "simulated"}]
 check("simulated isolates are left out beside real ones", common.simulated_to_exclude(sheet) == {"sim"})
 check("a wholly simulated cohort is described as it is", common.simulated_to_exclude(sheet[1:]) == set())
-mult = [{"sample": s, "tool": "x", "combined_coverage": "1", "best_candidate_coverage": "1"} for s in ("real", "sim")]
+mult = [{"sample": s, "tool": "x", "combined_coverage": "1", "best_candidate_coverage": "1", "n_chimeric_touching": "0"} for s in ("real", "sim")]
 check("the error profile counts the real isolate only", plasmid_diagnosis.build(mult, [], leave_out={"sim"})[0]["plasmids"] == 1)
 
 

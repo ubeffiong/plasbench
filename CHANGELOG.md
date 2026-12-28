@@ -27,6 +27,24 @@ history is lost, only the numbering is cleaner. See
 
 The entries below are the content of the planned v0.6.4. Its draft release notes, with the one scoring change (version 3.0), the new measures and what is provisional, are in [docs/releases/v0.6.4.md](docs/releases/v0.6.4.md).
 
+### Fixed -- the hidden-reference validation was written but never shown
+
+- `benchmark.hidden_reference_validation.tsv` and its record are now in the report input and surface registries, and the report section "Isolates without a reference" shows the cohort status, the isolate and cluster counts, the metric statuses and what is validated, with downloads. A record that cannot be read is reported, never drawn as a pass. It is written only with `HIDDEN_REFERENCE_VALIDATION=on`, is descriptive and changes no score.
+
+### Fixed -- a deeper review of the repeat-aware, retention and cost code
+
+- `reference_repeat_groups` and the ambiguity table gave a copy with no similar sister an identity of 1.0 as if it had been compared; the identity columns are now blank for a group of one.
+- `benchmark.cost_accuracy.tsv` has a new last column, `threads_assumed_runs`: the number of runs whose thread-hours rest on the assumed default thread count because stage 4 recorded none. Before, the assumption was silent.
+- `test_which_tool_tracks_and_simulated.py` built error-profile rows without the chimeric-candidate count, which the 27 December follow-up (rows with a blank count are skipped) now correctly excludes; the fixture carries the count. Found when every test that names a changed module was run, not only the module's own.
+
+### Fixed -- the power analysis used normal quantiles with 5 to 15 clusters
+
+- `benchmark.power.tsv`: the minimum detectable difference and the clusters needed for a target now use Student's t quantiles with m - 1 degrees of freedom, not the normal quantile, which understated both when the cohort has few independent clusters (an earlier review's E31). With 10 clusters the minimum detectable difference rises by about 12 %; a comparison that was `distinguishable` only narrowly can become `not_distinguishable`. It is a planning aid and changes no score or rank; re-run stage 6 to refresh it.
+
+### Removed -- the insertion sequence caller benchmark and standalone screening (outside the narrowed scope)
+
+- `plasbench analysis is-detection`, `is-screen`, `is-db` and `curate-is-real`, their modules, tests, capability rows, window hints and documentation are removed. On 16 December 2026 the owner narrowed the insertion sequence work to judging how well the reconstruction tools preserve insertion sequences and mobile-element structure, and ruled out benchmarks of detection tools and standalone screening; these four commands were built before that and had stayed. Nothing the scored, census, `is-truth`, `is-retention` or repeat-aware path uses depended on them, and no score, rank or existing table changes. The callers (ISEScan, ISFinder BLAST, MobileElementFinder, IntegronFinder, CONJScan) remain as annotation infrastructure, and the census and `is-truth` record the database version and checksum. The code is in git history at `b60a5b14`. `docs/curated/is-real-v0/` is kept as a record, with a note that nothing reads it.
+
 ### Added -- LSF and HTCondor job scripts
 
 - `plasbench hpc script --scheduler lsf|condor` now writes submit files for IBM Spectrum LSF (a `#BSUB` array, `bsub -w "done(ID)"` for the consolidate job, `--lsf-mem-unit`) and for HTCondor (a submit description with `queue batch from seq 1 N`, a DAGMan file, `condor_submit_dag`). Slurm, PBS and SGE are unchanged. Node sizes come from `lshosts` and `condor_status`. `hpc doctor` and `issue-report` name HTCondor jobs, and `_CONDOR_SCRATCH_DIR` is a scratch candidate. `docs/HPC.md` has a table of what is supported and what is not (AWS Batch, Google Cloud Batch, Kubernetes, Nextflow, Snakemake). **The LSF and HTCondor files are checked as text and with `bash -n`; they have not been run on an LSF cluster or an HTCondor pool.** `test_hpc_schedulers.py` is new.

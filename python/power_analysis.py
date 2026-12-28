@@ -15,9 +15,10 @@ Method (normal approximation, paired): for each shared sample the paired differe
 d = metric(A) - metric(B) is computed; samples from one cluster (shared BioProject or study)
 are not independent, so differences are averaged within a cluster first and the cluster means
 are the observations. With m clusters and standard deviation sd of those means,
-    MDD = (z(1 - alpha/2) + z(power)) * sd / sqrt(m)
-    m_needed = ((z(1 - alpha/2) + z(power)) * sd / target)^2
-The normal approximation is optimistic for very small m, so a pair with fewer than
+    MDD = (t(1 - alpha/2, m-1) + t(power, m-1)) * sd / sqrt(m)
+    m_needed = the smallest m whose MDD is at most the target
+The quantiles are Student's t with m - 1 degrees of freedom (the standard approximation for a paired t-test; a normal
+quantile would be too optimistic exactly where the cohorts are: 5 to 15 clusters). A pair with fewer than
 --min-clusters (default 5, the pipeline's own minimum for an interval) is reported with
 `status = too_few_clusters` and no MDD. An observed difference smaller than the MDD is
 `not_distinguishable` at this sample size, however different the means look.
@@ -31,11 +32,11 @@ import os
 import statistics
 import sys
 from collections import defaultdict
-from statistics import NormalDist
+from resampling import t_quantile
 
 FIELDS = ("analysis_track", "task", "metric", "tool_a", "tool_b", "paired_samples", "clusters", "mean_difference",
           "sd_cluster_differences", "alpha", "power", "min_detectable_difference", "target_difference",
-          "clusters_needed_for_target", "observed_vs_mdd", "status")
+          "clusters_needed_for_target", "observed_vs_mdd", "status", "adequately_powered")
 
 
 def read_scores(path, metric, ranking=None):
@@ -65,8 +66,28 @@ def read_clusters(path):
     return clusters
 
 
+def t_factor(clusters, alpha, power):
+    """Sum of the two Student t quantiles for a paired comparison over `clusters` independent clusters (m - 1 degrees of freedom)."""
+    df = max(1, clusters - 1)
+    return t_quantile(1 - alpha / 2, df) + t_quantile(power, df)
+
+
+def detectable(sd, clusters, alpha, power):
+    """The smallest true mean paired difference the cohort would detect."""
+    return t_factor(clusters, alpha, power) * sd / math.sqrt(clusters)
+
+
+def clusters_needed(sd, target, alpha, power, observed, limit=100000):
+    """The fewest clusters whose detectable difference is at most `target`; `observed` when the spread is zero; None above `limit`."""
+    if sd <= 0:
+        return observed
+    for m in range(2, limit + 1):
+        if detectable(sd, m, alpha, power) <= target:
+            return m
+    return None
+
+
 def analyse(values, clusters, alpha, power, target, min_clusters, metric):
-    z = NormalDist().inv_cdf(1 - alpha / 2) + NormalDist().inv_cdf(power)
     by_group = defaultdict(list)
     for (track, task, used, tool) in values:
         by_group[(track, task, used)].append(tool)
@@ -90,9 +111,12 @@ def analyse(values, clusters, alpha, power, target, min_clusters, metric):
                 else:
                     sd = statistics.stdev(means)
                     row["sd_cluster_differences"] = sd
-                    row["min_detectable_difference"] = z * sd / math.sqrt(len(means))
-                    row["clusters_needed_for_target"] = math.ceil((z * sd / target) ** 2) if sd > 0 else len(means)
+                    row["min_detectable_difference"] = detectable(sd, len(means), alpha, power)
+                    row["clusters_needed_for_target"] = clusters_needed(sd, target, alpha, power, len(means))
                     mdd = row["min_detectable_difference"]
+                    # Adequately powered: this cohort could detect a difference as small as the one that matters. Without it, a "not significant" comparison says nothing
+                    # and a "significant" one is a descriptive finding, not an inferential claim (docs/decisions/2026-12-28-inferential-claims.md).
+                    row["adequately_powered"] = "yes" if mdd <= target else "no"
                     if abs(row["mean_difference"]) >= mdd:
                         row["observed_vs_mdd"] = "at_or_above"
                         row["status"] = "distinguishable"

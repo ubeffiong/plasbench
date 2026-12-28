@@ -36,6 +36,8 @@ def main():
         ok &= bool(good)
 
     z = NormalDist().inv_cdf(0.975) + NormalDist().inv_cdf(0.80)
+    # Student t with 9 degrees of freedom: textbook values 2.2622 (97.5 %) and 0.8834 (80 %).
+    t9 = 2.262157 + 0.883404
     with tempfile.TemporaryDirectory() as tmp:
         # 10 independent samples; A - B differences: 0.02 .. 0.11 (sd known).
         diffs = [0.02, 0.04, 0.06, 0.08, 0.10, 0.03, 0.05, 0.07, 0.09, 0.11]
@@ -44,14 +46,21 @@ def main():
             rows += [(f"s{i}", "A", 0.5 + d), (f"s{i}", "B", 0.5)]
         r = run(tmp, rows)[0]
         sd = statistics.stdev(diffs)
-        want_mdd = z * sd / math.sqrt(10)
-        check("10 independent samples: MDD = (z_a + z_b) * sd / sqrt(10)",
-              abs(float(r["min_detectable_difference"]) - want_mdd) < 1e-5)
+        want_mdd = t9 * sd / math.sqrt(10)
+        check("10 independent samples: MDD = (t_a + t_b, 9 df) * sd / sqrt(10), against the textbook t values",
+              abs(float(r["min_detectable_difference"]) - want_mdd) < 1e-4)
+        check("with a 0.05 target the 10-cluster comparison is adequately powered only if its MDD is at most 0.05", r["adequately_powered"] == ("yes" if float(r["min_detectable_difference"]) <= 0.05 else "no"))
+        check("the t-based MDD is larger than the normal one, which is optimistic with 10 clusters",
+              float(r["min_detectable_difference"]) > z * sd / math.sqrt(10))
         check("the observed mean difference (0.065) is above the MDD, so distinguishable",
               r["status"] == "distinguishable" and r["observed_vs_mdd"] == "at_or_above")
-        need = math.ceil((z * sd / 0.05) ** 2)
-        check("clusters needed for a 0.05 target = ((z_a + z_b) * sd / 0.05)^2 rounded up",
-              r["clusters_needed_for_target"] == str(need))
+        import os
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "python"))
+        import resampling
+        need = next(m for m in range(2, 10000) if (resampling.t_quantile(0.975, m - 1) + resampling.t_quantile(0.80, m - 1)) * sd / math.sqrt(m) <= 0.05)
+        check("clusters needed for a 0.05 target = the fewest m whose t-based MDD is at most 0.05 (never fewer than the normal approximation gives)",
+              r["clusters_needed_for_target"] == str(need) and need >= math.ceil((z * sd / 0.05) ** 2))
 
         # Same data but all samples in one BioProject: one cluster -> too few, no MDD.
         r = run(tmp, rows, [(f"s{i}", "PRJ1") for i in range(10)])[0]
