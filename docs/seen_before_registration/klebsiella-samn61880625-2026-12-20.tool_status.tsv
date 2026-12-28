@@ -1,0 +1,13 @@
+sample	tool	status	reason	runtime_seconds	peak_rss_kb
+klebsiella_pneumoniae_samn61880625	mob_recon	reused	completed result reused		
+klebsiella_pneumoniae_samn61880625	gplas2_mob	reused	completed result reused		
+klebsiella_pneumoniae_samn61880625	platon	reused	completed result reused		
+klebsiella_pneumoniae_samn61880625	plasmidspades	reused	completed result reused		
+klebsiella_pneumoniae_samn61880625	genomad	reused	completed result reused		
+klebsiella_pneumoniae_samn61880625	rfplasmid	reused	completed result reused; model: Enterobacteriaceae		
+klebsiella_pneumoniae_samn61880625	plasmidhunter	reused	completed result reused		
+klebsiella_pneumoniae_samn61880625	plascope	reused	completed result reused		
+klebsiella_pneumoniae_samn61880625	plasmidec	completed	species: Klebsiella pneumoniae	1605	4837696
+klebsiella_pneumoniae_samn61880625	plasgraph2	reused	completed result reused		
+klebsiella_pneumoniae_samn61880625	baseline_coverage	reused	completed result reused		
+klebsiella_pneumoniae_samn61880625	baseline_reference	skipped	plasmid reference set not built (build_plasmid_reference_set.py)		

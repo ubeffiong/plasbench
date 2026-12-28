@@ -42,7 +42,8 @@ A draft for Microbial Genomics (manuscript and cover letter, as Word files) was 
 ## Order
 
 1. **File the OSF registration.** The [programme plan](../initiative/README.md#164-publications-directions-not-promises) puts it before the software preprint, so that no
-   result from the registered isolates can be seen to shape the registration.
+   result from the registered isolates can be seen to shape the registration. The registration text must also list every result already seen, including the two
+   `evaluation-study-v1` isolates run in December ([record](../REGISTRATION_PLAN.md#what-had-been-seen-before-registration)).
 2. **Send the expert review request.** Its findings can change the manuscript, so start early. It does not block the preprint if the manuscript says review is pending.
 3. **Post the preprint** on one server only. bioRxiv does not accept bare software announcements: the worked example is what may carry it, and screening can still decline
    it. If declined, use another preprint server.
