@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 344 analysis modules, 23 registered tools and baselines (20 real tools), 319 registered
-outputs, 58 run switches, 691 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 349 analysis modules, 23 registered tools and baselines (20 real tools), 319 registered
+outputs, 58 run switches, 696 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-344 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+349 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -427,6 +427,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `truth_exclusion_sensitivity.py` | the headline with and without the evidence-based truth exclusion (audit AU-051). |
 | `truth_marker_overlap.py` | which tools share a database with the evidence that labelled the truth? |
 | `truth_provenance.py` | how was each truth assembly built, and how far can it |
+| `truth_region.py` | How far does a tool's score, and a pair's order, move across the plausible truths? |
 | `validate_cohort.py` | Validate a PlasBench cohort locally and against linked NCBI metadata. |
 | `validate_local_inputs.py` | Check every local input before a run spends hours on it. |
 | `validate_truth_table.py` | Check a truth table against the reference it describes, before scoring uses it. |
@@ -505,6 +506,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `performance_summary.py` | Computational performance per tool: speed, memory, reliability, efficiency and scaling. |
 | `plasbench_common.py` | Small helpers shared by the python/ scripts. |
 | `power_analysis.py` | How large a difference between two tools can this cohort actually detect? |
+| `rank_equivalence.py` | Are two tools different enough to matter, equivalent, or is the cohort unable to say? |
 | `rank_sensitivity.py` | how much does the leaderboard depend on scoring choices? |
 | `ranking_stability.py` | does the leaderboard survive removing a study or a species? |
 | `reference_free_evidence.py` | what can be observed about the predictions for an isolate that has no reference. |
@@ -665,6 +667,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `import_mefinder.py` | MobileElementFinder's transposon calls as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `install_diagnosis.py` | Say WHY a package install failed when the cause is a read-only environment, in the style of assembler_diagnosis.py. |
 | `intake.py` | Bring your own isolates: get the sheet right, point at your folders, check that PlasBench can see and use what you have. |
+| `irt_rank.py` | Rank posteriors that account for how hard each isolate is: "how likely is each tool to be the best?" |
 | `is_census.py` | Census of insertion sequences (IS) on the reference plasmids of a cohort (docs/INSERTION_SEQUENCE_PLAN.md, phase 1). |
 | `is_content.py` | What insertion sequences (IS) the truth plasmids of a run carry (docs/INSERTION_SEQUENCE_PLAN.md, phase 2). Descriptive only. |
 | `is_context.py` | Mobile element context on the reference plasmids, and what each tool keeps of it (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
@@ -694,7 +697,9 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `meta_stats.py` | Summaries across communities. Results are only grouped within one information regime, truth status, comparison group and evaluation type. |
 | `meta_truth.py` | Plasmid-positive truth: simulate a community from complete references, and project assembled contigs back onto those references. |
 | `meta_workflow.py` | Sheet handling for the metagenomic workflow (scripts/meta/meta_run.sh); the shell script runs the tools, this keeps the sheet logic testable. |
+| `metamorphic_audit.py` | Metamorphic and determinism audit: does a tool give the same answer when nothing that matters changed? |
 | `metric_audit.py` | Validate and summarize the independent review status of binning metrics. |
+| `metric_axioms.py` | Which sensible properties do PlasBench's bin-agreement metrics actually have? |
 | `metric_cards.py` | Metric cards of the audited binning metrics (config/metric_cards.tsv), checked against the audit registry and written to docs/METRIC_CARDS.md. |
 | `mge_handcheck.py` | A reproducible sample of mobile element outcomes, re-judged from the raw alignments, to see whether the scoring does what it says. |
 | `mobile_context.py` | Mobile element context of annotated reference plasmids (docs/INSERTION_SEQUENCE_PLAN.md, phase 5, the parts that need no tool results). |

@@ -15,6 +15,29 @@ history is lost, only the numbering is cleaner. See
 
 ### Added -- measured accuracy of the repeat-aware collapse call
 - `test/validation/validate_collapse.py` simulates plasmids with a known number of insertion sequence copies (1, 2, 3 or 5; 0 to 2 % divergence), assembles them with SPAdes and scores the repeat-aware call against exact matching on the contigs. Result in `docs/validation/REPEAT_COLLAPSE.md`: `potentially_collapsed` flagged none of 103 collapsed or broken repeats; "any copy not fully recovered" flagged 81 (79 %) with no false alarm in 27 resolved plasmids; the misses are diverged copies merged into one consensus. No score or existing table changes. New test `test_collapse_validation.py`.
+### Added -- practical equivalence and ties
+
+- `plasbench analysis rank-equivalence` compares each pair of tools with a practical margin (default 0.05): equivalent (a declared tie), better, ahead, undecided or too few clusters, with win, tie and loss counts over clusters and the isolate-level mean beside the cluster-level mean, flagging when they disagree. Exploratory; no score or rank changes.
+
+### Added -- rank posteriors with isolate difficulty
+
+- `plasbench analysis irt-rank` fits an additive tool-and-isolate model with study effects by Gibbs sampling and writes, per tool, the probability of being best, the expected rank and a 90% rank interval, per pair the probability that A is above B, and per isolate its difficulty and informativeness. Exploratory and descriptive; groups with fewer than five clusters are marked. Calibration is tested by simulation. No score or rank changes.
+
+### Added -- score interval and rank stability over plausible truths
+
+- `plasbench analysis truth-region` reads the existing `benchmark.rank_robustness.tsv` and writes, per tool, the lowest and highest score over the alternative truth labellings and scoring settings (`benchmark.truth_region.tsv`) and, per pair, in how many of those variants A beats B with a `stable_a`, `stable_b` or `unstable` verdict (`benchmark.rank_stability_truth.tsv`). Descriptive: no score or rank changes.
+
+### Added -- metric axioms
+
+- `plasbench analysis metric-axioms` runs eight executable properties (label invariance, perfect is best, homogeneity, completeness, rag bag, unassigned and chromosome sequence cost something, correcting a minority piece never hurts) on the NMI, VI and ARI of the bin scorer and writes `benchmark.metric_axioms.tsv`; findings are in [docs/METRIC_AXIOMS.md](docs/METRIC_AXIOMS.md). One finding: all three metrics score a foreign piece identically whether it lands in a clean bin or a mixed bin. No score or rank changes.
+
+### Added -- invariance and determinism audit
+
+- `plasbench analysis metamorphic-audit` runs a tool on contig-reordered, strand-flipped, renamed and combined variants of one assembly, again on the original, and with another thread count, maps each answer back to the original contig names and reports per transform whether it is identical, differs in bins, differs in calls or did not run, with a stability score per tool (`benchmark.metamorphic.tsv`). It sits beside accuracy and changes no score or rank. Tested with stub tools that depend on order, names, strand, threads or chance.
+
+### Added -- plan for a gold-standard benchmark
+
+- [docs/GOLD_STANDARD_PLAN.md](docs/GOLD_STANDARD_PLAN.md) lists the work packages, their order and what is deliberately not done; the feature freeze records a dated exception for them; the located "Circling in on plasmids" study is recorded in the gap analysis and the sources in the external-evidence page. Documents only: no score, rank or run changes.
 
 ### Fixed -- a tool with nothing to install no longer needs conda
 

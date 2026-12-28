@@ -74,3 +74,15 @@ multi-sample evaluation; they must not be forced into the one-isolate native
 leaderboard. Likewise, a GPL or research-code tool such as PlasX should run in
 an isolated upstream runtime once its exact input/output contract has been
 validated, rather than being bundled or represented as a completed adapter.
+
+## Sources consulted for the gold-standard plan (28 December 2026)
+
+Abstract or summary level unless stated. None is imported, scored or merged into native results.
+
+| Source | What was used |
+|---|---|
+| Teixeira, Souque, Earl, Manson and colleagues, Briefings in Bioinformatics 2025, doi 10.1093/bib/bbaf589 (bioRxiv 2025.07.28.667252) | Design: 12 detection and 4 reconstruction tools, 250 genomes, hybrid truth, incomplete references excluded |
+| Zook and Salit, Genome in a Bottle benchmarking best practices, 2019 (PMC6699627) | The idea of confident truth regions and stratified reporting |
+| PlasMAAG, bioRxiv 2025.02.26.640269 | Existence of a multi-sample binner on assembly-alignment graphs; a reviewer's quoted gains were not found and are not used |
+| Hybracter (PMC10760025); COPLA (PMC8325299) | Truth loss of small plasmids; share of new plasmids outside known plasmid taxonomic units |
+| Omnibenchmark (arXiv 2409.17038); CAMI (Nature Methods); benchmarking guidelines (Nature Communications 2019) | Continuous-benchmark and challenge design |
