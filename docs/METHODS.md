@@ -998,6 +998,12 @@ shared bases over bases in either answer) or `not_run` (the tool gave no answer;
 is identical transforms over transforms that ran. It is shown beside accuracy and never changes a score or a rank. The tool command
 runs through a POSIX shell. Read subsampling and assembler swaps change the reads, not the assembly: supply those answers to `compare` with an identity map.
 
+**Metric axioms** (`python/metric_axioms.py`, `plasbench analysis metric-axioms`, `benchmark.metric_axioms.tsv`; findings in [METRIC_AXIOMS.md](METRIC_AXIOMS.md)).
+Executable tests of eight properties of a plasmid-binning metric (label invariance, a perfect answer attains the maximum, the homogeneity, completeness and
+rag-bag constraints of Amigo et al. 2009, unassigned and chromosome sequence cost something, and correcting a minority piece never hurts), run on random small
+configurations against the NMI, VI and ARI of `score_bins.py`. A property is `satisfied` (no counterexample in the trials, not a proof) or `violated` with the smallest
+counterexample. It changes no score or rank.
+
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster
 (BioProject, then study), and `MDD = (t(1 - alpha/2, m - 1) + t(power, m - 1)) * sd / sqrt(m)` over `m` clusters, with Student's t quantiles
 (the standard approximation for a paired t-test; from the 28 December 2026 review on, not the normal quantile, which was optimistic with 5 to 15 clusters). A pair with fewer than five clusters gets no estimate.
