@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- LSF and HTCondor job scripts
+
+- `plasbench hpc script --scheduler lsf|condor` now writes submit files for IBM Spectrum LSF (a `#BSUB` array, `bsub -w "done(ID)"` for the consolidate job, `--lsf-mem-unit`) and for HTCondor (a submit description with `queue batch from seq 1 N`, a DAGMan file, `condor_submit_dag`). Slurm, PBS and SGE are unchanged. Node sizes come from `lshosts` and `condor_status`. `hpc doctor` and `issue-report` name HTCondor jobs, and `_CONDOR_SCRATCH_DIR` is a scratch candidate. `docs/HPC.md` has a table of what is supported and what is not (AWS Batch, Google Cloud Batch, Kubernetes, Nextflow, Snakemake). **The LSF and HTCondor files are checked as text and with `bash -n`; they have not been run on an LSF cluster or an HTCondor pool.** `test_hpc_schedulers.py` is new.
+
 ### Added -- column contracts for the mobile element and repeat tables
 
 - `config/table_contracts.tsv` now has append-only contracts (schema 1) for 33 descriptive tables: the 15 repeat-aware tables, the 11 retention tables, `truth_mge_features`, `arg_mge_links`, `mge_context`, `mge_provenance`, `reference_free_evidence`, `hidden_reference_validation` and `mge_handcheck`. Their headers come from the code's own field lists, and `test_table_contracts.py` fails when a column is renamed, removed or reordered. The census tables are not covered because their file names depend on the prefix given. No table's content changes.

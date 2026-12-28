@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -189,8 +190,19 @@ def cgroup_limits(proc_root="/proc", sys_root="/sys"):
 
 # ---------------------------------------------------------------- scheduler
 
+def _condor_job(ad_path):
+    """'cluster.proc' from the job ad HTCondor leaves in _CONDOR_JOB_AD, or '' when it cannot be read."""
+    try:
+        text = Path(ad_path).read_text(errors="replace") if ad_path else ""
+    except OSError:
+        return ""
+    cluster = re.search(r"^ClusterId\s*=\s*(\d+)", text, re.M)
+    proc = re.search(r"^ProcId\s*=\s*(\d+)", text, re.M)
+    return f"{cluster.group(1)}.{proc.group(1) if proc else 0}" if cluster else ""
+
+
 def scheduler(environ=None, which=shutil.which):
-    """{'name': slurm|pbs|sge|lsf|none, 'in_job': bool, 'job_id': str, 'array_task': str, 'commands': [available submit commands]}."""
+    """{'name': slurm|pbs|sge|lsf|condor|none, 'in_job': bool, 'job_id': str, 'array_task': str, 'commands': [available submit commands]}."""
     env = os.environ if environ is None else environ
     name, job, task = "none", "", ""
     if env.get("SLURM_JOB_ID") or env.get("SLURM_JOBID"):
@@ -202,8 +214,10 @@ def scheduler(environ=None, which=shutil.which):
         task = env.get("SGE_TASK_ID", "") if env.get("SGE_TASK_ID", "undefined") != "undefined" else ""
     elif env.get("LSB_JOBID"):
         name, job, task = "lsf", env["LSB_JOBID"], env.get("LSB_JOBINDEX", "")
+    elif env.get("_CONDOR_JOB_AD") or env.get("_CONDOR_SCRATCH_DIR"):
+        name, job, task = "condor", _condor_job(env.get("_CONDOR_JOB_AD", "")), ""
     in_job = name != "none"
-    commands = [c for c in ("sbatch", "qsub", "bsub") if which(c)]
+    commands = [c for c in ("sbatch", "qsub", "bsub", "condor_submit") if which(c)]
     if not in_job:
         if "sbatch" in commands:
             name = "slurm"
@@ -211,6 +225,8 @@ def scheduler(environ=None, which=shutil.which):
             name = "lsf"
         elif "qsub" in commands:
             name = "sge" if env.get("SGE_ROOT") else "pbs"
+        elif "condor_submit" in commands:
+            name = "condor"
     return {"name": name, "in_job": in_job, "job_id": job, "array_task": task, "commands": commands}
 
 
@@ -379,7 +395,7 @@ def describe_path(path, proc_root="/proc"):
 def scratch_candidates(environ=None):
     env = os.environ if environ is None else environ
     rows = []
-    for var in ("SLURM_TMPDIR", "TMPDIR", "PBS_TMPDIR", "LOCAL_SCRATCH"):
+    for var in ("SLURM_TMPDIR", "TMPDIR", "PBS_TMPDIR", "_CONDOR_SCRATCH_DIR", "LOCAL_SCRATCH"):
         if env.get(var):
             rows.append((var, env[var]))
     rows.append(("/tmp", "/tmp"))
