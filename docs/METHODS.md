@@ -1040,6 +1040,17 @@ topology known (`topology`), with ambiguity flags, technologies and the number o
 Replicons that are not confident are listed with the alternatives a scorer should try, and reviewer agreement is Cohen's kappa per question for each pair that judged enough replicons in common (blank when both always gave one label).
 It describes how much of the truth is trusted and never changes a score.
 
+**Defect injection** (`python/defect_injection.py`, `plasbench analysis defect-injection`, `benchmark.defect_injection.tsv`).
+From one assembly it builds seeded defective copies: two contigs merged end to end, one contig split in two, the first half of one joined to the second half of another (a chimera), one contig dropped,
+and two random contigs added. A tool command is run on the intact assembly and on each copy and the answers are mapped back to the original contig names. Per defect: the affected original contigs, how
+many the tool called plasmid before and after, and the number of untouched contigs whose call changed (`collateral`; `contained` when none). Whether a tool warns about the defect, and whether the damaged contig's
+call is correct, are not assessed. Descriptive; no score or rank changes.
+
+**Reproduction check** (`python/reproduce_check.py`, `plasbench analysis reproduce-check`).
+Compares the tables of a rebuilt run with the published ones (default `scores.tsv`, `tool_status.tsv` and `benchmark.*.tsv`): each file is `identical` (same bytes), `equal_within_tolerance` (same cells, numbers within
+1e-9 relative, after dropping columns that legitimately change such as run time, memory and timestamps), `differs` (the first differing row and column are named) or present on one side only. The exit code is 0 only
+when every file reproduces, so it can gate a release; the release checklist records who ran it. It changes nothing in either folder.
+
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster
 (BioProject, then study), and `MDD = (t(1 - alpha/2, m - 1) + t(power, m - 1)) * sd / sqrt(m)` over `m` clusters, with Student's t quantiles
 (the standard approximation for a paired t-test; from the 28 December 2026 review on, not the normal quantile, which was optimistic with 5 to 15 clusters). A pair with fewer than five clusters gets no estimate.

@@ -15,6 +15,14 @@ history is lost, only the numbering is cleaner. See
 
 ### Added -- measured accuracy of the repeat-aware collapse call
 - `test/validation/validate_collapse.py` simulates plasmids with a known number of insertion sequence copies (1, 2, 3 or 5; 0 to 2 % divergence), assembles them with SPAdes and scores the repeat-aware call against exact matching on the contigs. Result in `docs/validation/REPEAT_COLLAPSE.md`: `potentially_collapsed` flagged none of 103 collapsed or broken repeats; "any copy not fully recovered" flagged 81 (79 %) with no false alarm in 27 resolved plasmids; the misses are diverged copies merged into one consensus. No score or existing table changes. New test `test_collapse_validation.py`.
+### Added -- reproduction check
+
+- `plasbench analysis reproduce-check --reference DIR --rebuilt DIR` compares rebuilt tables with the published ones (byte-identical, equal within tolerance ignoring run time, memory and timestamps, or the first differing row and column named; missing files named) and exits 1 on any difference. It changes nothing.
+
+### Added -- defect injection
+
+- `plasbench analysis defect-injection` builds merged, split, chimeric, dropped and contaminated copies of one assembly, runs a tool on each and reports per defect whether the damage stayed on the damaged contigs (`contained`) or changed the tool's answer on untouched contigs (`collateral`). Descriptive; no score or rank changes.
+
 ### Added -- truth evidence ledger
 
 - `plasbench analysis truth-ledger` reads one row per reviewer decision, keeps the three questions (sequence present, plasmid status, topology) apart, tiers each replicon as confident, single technology, review or disagreement, lists the alternatives a scorer should try for the rest, and reports Cohen's kappa between reviewers. It describes the truth and changes no score or rank.

@@ -1642,7 +1642,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, defect-injection, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3645,6 +3645,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis copy-number`](#plasbench-analysis-copy-number) | Tool versus truth plasmid copy number per matched bin |
 | [`plasbench analysis database-provenance`](#plasbench-analysis-database-provenance) | Tool and database provenance table (collect), or the checksum of a database (checksum PATH) |
 | [`plasbench analysis decision-summary`](#plasbench-analysis-decision-summary) | The first page of a finished run: endpoint with interval, failures and causes, spread, strict value, leader status, trade-offs, size classes, configuration, references |
+| [`plasbench analysis defect-injection`](#plasbench-analysis-defect-injection) | Merge, split, chimera, drop and contaminant defects on one assembly: contained or collateral per tool |
 | [`plasbench analysis detect-dimers`](#plasbench-analysis-detect-dimers) | Find (and optionally collapse) tandem-dimer truth plasmids |
 | [`plasbench analysis discover-plasmid-free`](#plasbench-analysis-discover-plasmid-free) | Find plasmid-free negative controls (single-replicon complete genomes with long-read truth and a paired Illumina run) at NCBI |
 | [`plasbench analysis evidence-status`](#plasbench-analysis-evidence-status) | Which conclusions a finished run supports, claim by claim, and what is missing for the others |
@@ -3685,6 +3686,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis registration-bundle`](#plasbench-analysis-registration-bundle) | Collect the files a public protocol registration needs into one reproducible zip, and list what still blocks it (submits nothing) |
 | [`plasbench analysis repeat-aware`](#plasbench-analysis-repeat-aware) | Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stages copies, fragmentation, arg, complexity) |
 | [`plasbench analysis repeat-content`](#plasbench-analysis-repeat-content) | K-mer repeat content of the truth replicons |
+| [`plasbench analysis reproduce-check`](#plasbench-analysis-reproduce-check) | Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any) |
 | [`plasbench analysis reproduce-teixeira`](#plasbench-analysis-reproduce-teixeira) | Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run) |
 | [`plasbench analysis run-quast-diagnostics`](#plasbench-analysis-run-quast-diagnostics) | Optional QUAST structural diagnostics |
 | [`plasbench analysis safeguard-ablation`](#plasbench-analysis-safeguard-ablation) | Whether each safeguard (failure accounting, reference filter, clustering, strict scoring) changes the ranking |
@@ -3735,6 +3737,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis decision-summary `](#plasbench-analysis-decision-summary-) | decision_summary.py -- the first page of a finished run: what can be chosen, and how sure that is. |
 | [`plasbench analysis decision-summary independent`](#plasbench-analysis-decision-summary-independent) | decision_summary.py -- the first page of a finished run: what can be chosen, and how sure that is. |
 | [`plasbench analysis decision-summary any`](#plasbench-analysis-decision-summary-any) | decision_summary.py -- the first page of a finished run: what can be chosen, and how sure that is. |
+| [`plasbench analysis defect-injection assembly`](#plasbench-analysis-defect-injection-assembly) | Does a defect in one contig stay in that contig, or does it spread to the tool's answer on the others? |
 | [`plasbench analysis evidence-status `](#plasbench-analysis-evidence-status-) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis evidence-status independent`](#plasbench-analysis-evidence-status-independent) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis evidence-status any`](#plasbench-analysis-evidence-status-any) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
@@ -4242,6 +4245,27 @@ plasbench analysis decision-summary --help
 | `--out-prefix OUT_PREFIX` | default: <results-dir>/benchmark |
 
 - **Script:** `python/decision_summary.py`
+
+## plasbench analysis defect-injection
+
+Merge, split, chimera, drop and contaminant defects on one assembly: contained or collateral per tool
+
+```bash
+plasbench analysis defect-injection --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--assembly ASSEMBLY` |  |
+| `--tool TOOL` |  |
+| `--tool-cmd TOOL_CMD` | shell command with {assembly} {outdir} {tool}; it must write pred_<tool>.plasmid.fasta into {outdir} |
+| `--out-dir OUT_DIR` |  |
+| `--out OUT` | TSV to write (default <out-dir>/benchmark.defect_injection.tsv) |
+| `--seed SEED` |  |
+| `--timeout TIMEOUT` |  |
+| `--defects DEFECTS` |  |
+
+- **Script:** `python/defect_injection.py`
 
 ## plasbench analysis detect-dimers
 
@@ -5016,6 +5040,25 @@ plasbench analysis repeat-content --help
 | `--max-chromosome-bp MAX_CHROMOSOME_BP` |  |
 
 - **Script:** `python/repeat_content.py`
+
+## plasbench analysis reproduce-check
+
+Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any)
+
+```bash
+plasbench analysis reproduce-check --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--reference REFERENCE` | folder of the published tables |
+| `--rebuilt REBUILT` | folder of the rebuilt tables |
+| `--pattern PATTERN` | file name pattern; repeatable |
+| `--ignore-columns IGNORE_COLUMNS` |  |
+| `--tolerance TOLERANCE` |  |
+| `--out OUT` | write the result table here |
+
+- **Script:** `python/reproduce_check.py`
 
 ## plasbench analysis reproduce-teixeira
 
@@ -5987,6 +6030,27 @@ plasbench analysis decision-summary any --help
 | `--out-prefix OUT_PREFIX` | default: <results-dir>/benchmark |
 
 - **Script:** `python/decision_summary.py any`
+
+## plasbench analysis defect-injection assembly
+
+Does a defect in one contig stay in that contig, or does it spread to the tool's answer on the others?
+
+```bash
+plasbench analysis defect-injection assembly --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--assembly ASSEMBLY` |  |
+| `--tool TOOL` |  |
+| `--tool-cmd TOOL_CMD` | shell command with {assembly} {outdir} {tool}; it must write pred_<tool>.plasmid.fasta into {outdir} |
+| `--out-dir OUT_DIR` |  |
+| `--out OUT` | TSV to write (default <out-dir>/benchmark.defect_injection.tsv) |
+| `--seed SEED` |  |
+| `--timeout TIMEOUT` |  |
+| `--defects DEFECTS` |  |
+
+- **Script:** `python/defect_injection.py assembly`
 
 ## plasbench analysis evidence-status 
 

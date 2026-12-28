@@ -273,6 +273,8 @@ pb_run python3 test_amr_truth_curation.py
 pb_run python3 test_metamorphic_audit.py
 pb_run python3 test_metric_axioms.py
 pb_run python3 test_truth_region.py
+pb_run python3 test_reproduce_check.py
+pb_run python3 test_defect_injection.py
 pb_run python3 test_truth_ledger.py
 pb_run python3 test_attest.py
 pb_run python3 test_rank_equivalence.py

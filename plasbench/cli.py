@@ -708,6 +708,8 @@ ANALYSES = {
     "attest": ("attest.py", "Create or verify a SHA-256 hash-chain attestation of a run's input and output files"),
     "truth-ledger": ("truth_ledger.py", "Summarise a truth evidence ledger: tiers, alternatives for a scorer, and reviewer agreement (kappa)"),
     "claims-ledger": ("claims_ledger.py", "Write or check docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv (--check)"),
+    "defect-injection": ("defect_injection.py", "Merge, split, chimera, drop and contaminant defects on one assembly: contained or collateral per tool"),
+    "reproduce-check": ("reproduce_check.py", "Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any)"),
     "power-analysis": ("power_analysis.py", "Minimum detectable difference and clusters needed per tool pair"),
     "truth-region": ("truth_region.py", "How far a tool's score and a pair's order move across the plausible truths and scoring settings"),
     "metric-axioms": ("metric_axioms.py", "Which sensible properties the NMI, VI and ARI bin-agreement metrics keep, with counterexamples"),
