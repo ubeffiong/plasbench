@@ -275,6 +275,11 @@ pb_run python3 test_amr_truth_curation.py
 pb_run python3 test_metamorphic_audit.py
 pb_run python3 test_metric_axioms.py
 pb_run python3 test_truth_region.py
+pb_run python3 test_tool_cards.py
+pb_run python3 test_holdout_governance.py
+pb_run python3 test_epi_fidelity.py
+pb_run python3 test_cost_estimate.py
+pb_run python3 test_failure_causes.py
 pb_run python3 test_boundary_classes.py
 pb_run python3 test_arm_gap.py
 pb_run python3 test_generalisation_curve.py

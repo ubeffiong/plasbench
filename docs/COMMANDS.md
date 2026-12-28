@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, defect-injection, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, generalisation-curve, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, detect-dimers, discover-plasmid-free, epi-fidelity, evidence-status, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, generalisation-curve, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3646,17 +3646,21 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis contig-clustering`](#plasbench-analysis-contig-clustering) | Contig-level homogeneity, completeness and NMI as published benchmarks compute them, and agreement between metric families |
 | [`plasbench analysis contig-crosscheck`](#plasbench-analysis-contig-crosscheck) | Independent alignment-free second scorer for the contig layer |
 | [`plasbench analysis copy-number`](#plasbench-analysis-copy-number) | Tool versus truth plasmid copy number per matched bin |
+| [`plasbench analysis cost-estimate`](#plasbench-analysis-cost-estimate) | Price the measured thread-hours per isolate with assumed rates and flag tools over a laptop's memory |
 | [`plasbench analysis database-provenance`](#plasbench-analysis-database-provenance) | Tool and database provenance table (collect), or the checksum of a database (checksum PATH) |
 | [`plasbench analysis decision-summary`](#plasbench-analysis-decision-summary) | The first page of a finished run: endpoint with interval, failures and causes, spread, strict value, leader status, trade-offs, size classes, configuration, references |
 | [`plasbench analysis defect-injection`](#plasbench-analysis-defect-injection) | Merge, split, chimera, drop and contaminant defects on one assembly: contained or collateral per tool |
 | [`plasbench analysis detect-dimers`](#plasbench-analysis-detect-dimers) | Find (and optionally collapse) tandem-dimer truth plasmids |
 | [`plasbench analysis discover-plasmid-free`](#plasbench-analysis-discover-plasmid-free) | Find plasmid-free negative controls (single-replicon complete genomes with long-read truth and a paired Illumina run) at NCBI |
+| [`plasbench analysis epi-fidelity`](#plasbench-analysis-epi-fidelity) | K-mer distance preservation (Spearman) and nearest-neighbour agreement between truth and reconstructed plasmids |
 | [`plasbench analysis evidence-status`](#plasbench-analysis-evidence-status) | Which conclusions a finished run supports, claim by claim, and what is missing for the others |
+| [`plasbench analysis failure-causes`](#plasbench-analysis-failure-causes) | Tag each failing truth plasmid with inferred causes (length filter, chimeric join, fragmentation, duplicates) |
 | [`plasbench analysis feature-preservation`](#plasbench-analysis-feature-preservation) | Gene, replicon, mobility and AMR preservation and NGOC for one sample and tool |
 | [`plasbench analysis flag-cohort-outliers`](#plasbench-analysis-flag-cohort-outliers) | Advisory outlier flags for cohort assembly statistics |
 | [`plasbench analysis flag-database-overlap`](#plasbench-analysis-flag-database-overlap) | Screen truth genomes that may already be in a tool's database |
 | [`plasbench analysis freeze-prereg`](#plasbench-analysis-freeze-prereg) | Freeze (--write) or verify (--verify) the pre-registered scoring parameters |
 | [`plasbench analysis generalisation-curve`](#plasbench-analysis-generalisation-curve) | Recovery by distance to the best PLSDB record, per tool, with the slope of recovery on distance |
+| [`plasbench analysis holdout`](#plasbench-analysis-holdout) | Hash-chained access log, canary leak check and blind truth-audit packet (log-add, log-verify, leak-check, audit-packet) |
 | [`plasbench analysis import-conjscan`](#plasbench-analysis-import-conjscan) | Turn MacSyFinder/CONJScan conjugation systems into ICE and IME rows of a truth_mobile_elements.tsv (module predictions, not curated truth) |
 | [`plasbench analysis import-integronfinder`](#plasbench-analysis-import-integronfinder) | Turn IntegronFinder's integrons and gene cassettes into a truth_mobile_elements.tsv (a caller's predictions, not curated truth) |
 | [`plasbench analysis import-mefinder`](#plasbench-analysis-import-mefinder) | Turn MobileElementFinder's composite and unit transposon calls into a truth_mobile_elements.tsv (a caller's predictions, not curated truth) |
@@ -3701,6 +3705,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis split-leaderboard`](#plasbench-analysis-split-leaderboard) | Write the leaderboard as a short core table and detail tables by column group (stage 6 does this automatically) |
 | [`plasbench analysis stratify-recovery`](#plasbench-analysis-stratify-recovery) | Per-plasmid recovery by replicon, MOB, size band and AMR carriage |
 | [`plasbench analysis stress-thresholds`](#plasbench-analysis-stress-thresholds) | Find, per tool and condition, the first value (going toward the harder end: lower copy number or similarity) at which the tool's ranking metric falls below a share of the unchanged isolate (benchmark.stress_thresholds.tsv; simulated truth only, not real-world accuracy) |
+| [`plasbench analysis tool-cards`](#plasbench-analysis-tool-cards) | One row (and one markdown section) per tool, joined from the capability, installer and database registries |
 | [`plasbench analysis tool-complementarity`](#plasbench-analysis-tool-complementarity) | Which tools recover which plasmids, which only one tool recovers, and the upper bounds of combining tools (best tool, union, best tool per isolate) |
 | [`plasbench analysis trivial-baseline`](#plasbench-analysis-trivial-baseline) | Write rule-based baseline predictions in the normal tool output format so the ordinary scorer scores them |
 | [`plasbench analysis truth-depth-anomalies`](#plasbench-analysis-truth-depth-anomalies) | Windows of unusual read depth on the truth reference |
@@ -3749,6 +3754,10 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis evidence-status any`](#plasbench-analysis-evidence-status-any) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis flag-database-overlap per_tool`](#plasbench-analysis-flag-database-overlap-per_tool) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
 | [`plasbench analysis flag-database-overlap fixed_date`](#plasbench-analysis-flag-database-overlap-fixed_date) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
+| [`plasbench analysis holdout log-add`](#plasbench-analysis-holdout-log-add) | The log-add step of analysis holdout. |
+| [`plasbench analysis holdout log-verify`](#plasbench-analysis-holdout-log-verify) | The log-verify step of analysis holdout. |
+| [`plasbench analysis holdout leak-check`](#plasbench-analysis-holdout-leak-check) | The leak-check step of analysis holdout. |
+| [`plasbench analysis holdout audit-packet`](#plasbench-analysis-holdout-audit-packet) | The audit-packet step of analysis holdout. |
 | [`plasbench analysis is-curate candidates`](#plasbench-analysis-is-curate-candidates) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
 | [`plasbench analysis is-curate decide`](#plasbench-analysis-is-curate-decide) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
 | [`plasbench analysis is-curate build`](#plasbench-analysis-is-curate-build) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table (docs/MOBILE_ELEMENT_CURATION.md). |
@@ -4255,6 +4264,23 @@ plasbench analysis copy-number --help
 
 - **Script:** `python/copy_number.py`
 
+## plasbench analysis cost-estimate
+
+Price the measured thread-hours per isolate with assumed rates and flag tools over a laptop's memory
+
+```bash
+plasbench analysis cost-estimate --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--cost-accuracy COST_ACCURACY` | benchmark.cost_accuracy.tsv |
+| `--assumptions ASSUMPTIONS` |  |
+| `--profile PROFILE` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/cost_estimate.py`
+
 ## plasbench analysis database-provenance
 
 Tool and database provenance table (collect), or the checksum of a database (checksum PATH)
@@ -4354,6 +4380,24 @@ plasbench analysis discover-plasmid-free --help
 
 - **Script:** `python/discover_plasmid_free.py`
 
+## plasbench analysis epi-fidelity
+
+K-mer distance preservation (Spearman) and nearest-neighbour agreement between truth and reconstructed plasmids
+
+```bash
+plasbench analysis epi-fidelity --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--truth TRUTH` | FASTA of the truth plasmids |
+| `--pred PRED` | tool=FASTA of a tool's reconstructed plasmids; repeatable |
+| `--k K` |  |
+| `--min-containment MIN_CONTAINMENT` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/epi_fidelity.py`
+
 ## plasbench analysis evidence-status
 
 Which conclusions a finished run supports, claim by claim, and what is missing for the others
@@ -4381,6 +4425,24 @@ plasbench analysis evidence-status --help
 | `--out-prefix OUT_PREFIX` | default: <results-dir>/benchmark |
 
 - **Script:** `python/evidence_status.py`
+
+## plasbench analysis failure-causes
+
+Tag each failing truth plasmid with inferred causes (length filter, chimeric join, fragmentation, duplicates)
+
+```bash
+plasbench analysis failure-causes --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--multiplicity MULTIPLICITY` | benchmark.candidate_multiplicity.tsv |
+| `--min-length MIN_LENGTH` | tool=bp, the tool's own minimum contig length; repeatable |
+| `--default-min-length DEFAULT_MIN_LENGTH` | minimum length for tools not listed (0 = none known) |
+| `--out OUT` |  |
+| `--summary SUMMARY` |  |
+
+- **Script:** `python/failure_causes.py`
 
 ## plasbench analysis feature-preservation
 
@@ -4488,6 +4550,16 @@ plasbench analysis generalisation-curve --help
 | `--min-per-band MIN_PER_BAND` |  |
 
 - **Script:** `python/generalisation_curve.py`
+
+## plasbench analysis holdout
+
+Hash-chained access log, canary leak check and blind truth-audit packet (log-add, log-verify, leak-check, audit-packet)
+
+```bash
+plasbench analysis holdout --help
+```
+
+- **Script:** `python/holdout_governance.py`
 
 ## plasbench analysis import-conjscan
 
@@ -5331,6 +5403,22 @@ plasbench analysis stress-thresholds --help
 | `--level LEVEL` | a value counts as failing when the mean endpoint is below this share of the baseline's |
 
 - **Script:** `python/stress_thresholds.py`
+
+## plasbench analysis tool-cards
+
+One row (and one markdown section) per tool, joined from the capability, installer and database registries
+
+```bash
+plasbench analysis tool-cards --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--config CONFIG` |  |
+| `--out OUT` |  |
+| `--markdown MARKDOWN` |  |
+
+- **Script:** `python/tool_cards.py`
 
 ## plasbench analysis tool-complementarity
 
@@ -6274,6 +6362,72 @@ plasbench analysis flag-database-overlap fixed_date --help
 | `--date-basis {earliest_public,assembly,read}` | which date counts as public: assembly, read, or earliest_public (default) |
 
 - **Script:** `python/flag_database_overlap.py fixed_date`
+
+## plasbench analysis holdout log-add
+
+The log-add step of analysis holdout.
+
+```bash
+plasbench analysis holdout log-add --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--log LOG` |  |
+| `--actor ACTOR` |  |
+| `--action ACTION` |  |
+| `--holdout HOLDOUT` |  |
+| `--purpose PURPOSE` |  |
+
+- **Script:** `python/holdout_governance.py log-add`
+
+## plasbench analysis holdout log-verify
+
+The log-verify step of analysis holdout.
+
+```bash
+plasbench analysis holdout log-verify --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--log LOG` |  |
+
+- **Script:** `python/holdout_governance.py log-verify`
+
+## plasbench analysis holdout leak-check
+
+The leak-check step of analysis holdout.
+
+```bash
+plasbench analysis holdout leak-check --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--canary CANARY` | file of canary names or sequences, one per line |
+| `--files FILES [FILES ...]` | the files that will be shown to the submitter |
+
+- **Script:** `python/holdout_governance.py leak-check`
+
+## plasbench analysis holdout audit-packet
+
+The audit-packet step of analysis holdout.
+
+```bash
+plasbench analysis holdout audit-packet --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--replicons REPLICONS` | TSV with sample_id and replicon_id (and evidence columns) |
+| `--stratum-column STRATUM_COLUMN` |  |
+| `--per-stratum PER_STRATUM` |  |
+| `--seed SEED` |  |
+| `--packet-out PACKET_OUT` |  |
+| `--key-out KEY_OUT` |  |
+
+- **Script:** `python/holdout_governance.py audit-packet`
 
 ## plasbench analysis is-curate candidates
 

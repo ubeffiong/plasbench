@@ -1094,6 +1094,26 @@ Generating the twin reads and switching a tool's database are done by the existi
 From the truth-ledger table, a replicon is `boundary` when it has an ambiguity flag (chromid, integrated element, cointegrate, multimer, collapsed repeat), a plasmid status of ambiguous, integrated or disagreement, or a tier of review or disagreement; otherwise `headline`.
 Every boundary row names its reasons and the summary gives the share kept in the headline, so nothing is dropped silently. Scoring the boundary stratum separately is not built; this fixes the list.
 
+**Failure causes** (`python/failure_causes.py`, `plasbench analysis failure-causes`, `benchmark.failure_causes.tsv` and `benchmark.failure_causes_summary.tsv`).
+From `benchmark.candidate_multiplicity.tsv`, each failing truth plasmid gets inferred causes in a fixed order: `length_filter_dropout` (missed and shorter than the tool's own minimum contig length, given with `--min-length tool=bp`), `chimeric_join`, `fragmentation`, `duplicate_calls`, `low_coverage_recovery`, and `no_cause_inferred` for an unexplained miss.
+Every cause is labelled inferred. Graph-tip truncation, database-bias false merges and read-depth dropout need evidence this table does not hold and are not tagged. Descriptive; no score or rank changes.
+
+**Cost estimate** (`python/cost_estimate.py`, `plasbench analysis cost-estimate`, `benchmark.cost_estimate.tsv`; rates in `config/cost_assumptions.tsv`).
+The thread-hours per isolate of `benchmark.cost_accuracy.tsv` are priced with an assumed dollar and kg CO2e rate per thread-hour, and `fits_laptop` compares the peak memory with the profile's laptop memory (`unknown` with no measurement). The rates are illustrative assumptions, marked `assumption: yes` in every row;
+replace them with your provider's price and your grid's intensity before quoting a figure. Per-run temporary disk and I/O are not measured. Descriptive; no score or rank changes.
+
+**Epidemiological fidelity** (`python/epi_fidelity.py`, `plasbench analysis epi-fidelity`, `benchmark.epi_fidelity.tsv`).
+Each truth plasmid is matched to the reconstructed record sharing most of its k-mers (k = 15, at least half of them; otherwise `unmatched` and counted). Over the matched plasmids it gives the Spearman rank correlation of the pairwise k-mer Jaccard distances in truth against the same pairs after reconstruction, and the share of plasmids whose reconstructed record is still nearest to its own truth plasmid.
+Fewer than four matched plasmids gives `too_few_pairs`. Class agreement by replicon type, resistance-gene placement and outbreak linkage are not covered. Descriptive; no score or rank changes.
+
+**Hold-out governance** (`python/holdout_governance.py`, `plasbench analysis holdout log-add|log-verify|leak-check|audit-packet`; procedure in [HOLDOUT_OPERATION.md](HOLDOUT_OPERATION.md)).
+An append-only JSON-lines access log in which every entry carries the SHA-256 of the one before (`log-verify` names the first edited, removed or reordered line); a leak check that scans files about to be shown for canary names and sequences (40 bases or more, either strand) and exits 1 on any hit;
+and a seeded, stratified, blinded truth-audit packet with the key written separately. It does not name a steward, obtain a hold-out set or run reviews, and `holdout_operational` stays `no`.
+
+**Tool cards** (`python/tool_cards.py`, `plasbench analysis tool-cards`, `benchmark.tool_cards.tsv`, optional `--markdown`).
+One row per tool joined from `config/tool_capabilities.tsv`, `config/tool_installers.tsv` and `config/tool_database_releases.tsv`: method class, input, track, task, validation status, install mode, runtime, verify command, and whether and which database release it uses. A value a registry does not hold is empty, and a tool missing from the database table is `not_recorded`; nothing is guessed.
+The training-data date of a learned classifier is not a registry field and is not shown. `data_version` in the run manifest and an Omnibenchmark or OpenEBench export are not built.
+
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster
 (BioProject, then study), and `MDD = (t(1 - alpha/2, m - 1) + t(power, m - 1)) * sd / sqrt(m)` over `m` clusters, with Student's t quantiles
 (the standard approximation for a paired t-test; from the 28 December 2026 review on, not the normal quantile, which was optimistic with 5 to 15 clusters). A pair with fewer than five clusters gets no estimate.

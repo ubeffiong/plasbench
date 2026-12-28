@@ -19,6 +19,26 @@ history is lost, only the numbering is cleaner. See
 - Settings `REFERENCE_FREE_CHECKS` (on by default; off skips the three categories), `REFERENCE_FREE_MAP_MAX_PAIRS`, `REFERENCE_FREE_KMER_MAX_PAIRS` and `REFERENCE_FREE_CORE_HMM`. The hidden-reference test (`HIDDEN_REFERENCE_VALIDATION=on`) now includes the new metrics. None of it is a score or has been shown to track accuracy.
 ### Fixed -- the rank-posterior, equivalence, truth-region, metric-axiom and metamorphic tables are registered
 - The tables written by `irt-rank`, `rank-equivalence`, `truth-region`, `metric-axioms` and `metamorphic-audit` were missing from `python/report_surfaces.py` and `config/report_inputs.tsv`, so `test_registration_complete` failed on main. The truth ledger, its agreement and variants tables and the defect-injection table (added since) are registered the same way. All twelve are now registered as `partly` (listed in the Artifact explorer; written by their own analysis, not by stage 6).
+### Added -- tool cards
+
+- `plasbench analysis tool-cards` joins the capability, installer and database registries into one row (and one markdown section) per tool. A value the registries do not hold is left empty, never guessed. Descriptive; no score changes.
+
+### Added -- hold-out governance tools
+
+- `plasbench analysis holdout` adds a hash-chained access log (`log-add`, `log-verify`), a canary leak check (`leak-check`) and a blind truth-audit packet generator (`audit-packet`), with the procedure in `docs/HOLDOUT_OPERATION.md`. No hold-out is operating; the steward and first hold-out set are owner decisions.
+
+### Added -- epidemiological fidelity
+
+- `plasbench analysis epi-fidelity` compares the pairwise k-mer distances among truth plasmids with those among their matched reconstructions (Spearman) and checks that each reconstructed plasmid is still nearest to its own truth plasmid. Unmatched plasmids are counted, not dropped. Descriptive; no score changes.
+
+### Added -- cost estimate
+
+- `plasbench analysis cost-estimate` prices the measured thread-hours per isolate with assumed dollar and carbon rates (`config/cost_assumptions.tsv`) and flags tools whose peak memory exceeds a laptop's. The rates are assumptions and say so. Descriptive; no score changes.
+
+### Added -- failure causes
+
+- `plasbench analysis failure-causes` tags each failing truth plasmid with inferred causes (length-filter dropout, chimeric join, fragmentation, duplicate calls, low-coverage recovery, or no cause inferred), each marked inferred. Descriptive; no score changes.
+
 ### Added -- boundary classes
 
 - `plasbench analysis boundary-classes` sorts the replicons of the truth ledger into headline and boundary (chromid, integrated element, cointegrate, multimer, undecided), naming the reason for every exclusion and the share kept. Descriptive; no score changes.

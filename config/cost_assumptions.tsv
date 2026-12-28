@@ -1,0 +1,5 @@
+# Illustrative cost and carbon constants for python/cost_estimate.py. They are ASSUMPTIONS, not measurements: change them to your own
+# provider's price and your grid's intensity before quoting a figure. Each profile is one row; the estimate is thread-hours times the rate.
+profile	usd_per_thread_hour	kg_co2e_per_thread_hour	laptop_memory_gb	laptop_threads	note
+cloud_general	0.05	0.01	16	4	assumed general-purpose cloud thread-hour; not a quote
+hpc_academic	0.02	0.01	16	4	assumed academic cluster internal rate; not a quote

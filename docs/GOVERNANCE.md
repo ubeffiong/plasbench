@@ -27,6 +27,22 @@ test, and regression fixture. Deprecate an adapter rather than silently
 changing its semantics. Frozen cohort releases are never edited; corrections
 ship as a new version with a migration note.
 
+## Tool retirement
+
+A tool that can no longer be installed or run, or whose authors withdraw it, stays in historical results with its release and the date it stopped working, and is never listed as a current recommendation. Its adapter is marked deprecated, not deleted, so old runs stay reproducible. A tool is not retired for scoring badly.
+
+## Smoke test for tool authors
+
+Before opening a pull request, run `plasbench tools validate <tool>` (lists every problem in the manifest with its fix) and `plasbench demo` (the offline synthetic scoring and report). Together they take minutes and need no cohort. A full cohort run is a separate, release-time step.
+
+## Citing PlasBench
+
+Cite the software release and its cohort: the Zenodo concept DOI in `CITATION.cff` always resolves to the latest archived release; give the release version and the cohort lock (`cohorts/` checksum) used. Developers may run their own tools, and the protocol is published before results. Proposed, not yet adopted: a right-of-reply round in which a developer sees their own tool's rows before a leaderboard goes public.
+
+## Biosecurity
+
+See `docs/HOLDOUT_OPERATION.md` for how resistance and virulence cargo and non-public data are shared.
+
 ## Contributions and representation
 
 Contributions are welcome from clinical, veterinary, food, environmental, and
