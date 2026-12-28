@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- column contracts for the mobile element and repeat tables
+
+- `config/table_contracts.tsv` now has append-only contracts (schema 1) for 33 descriptive tables: the 15 repeat-aware tables, the 11 retention tables, `truth_mge_features`, `arg_mge_links`, `mge_context`, `mge_provenance`, `reference_free_evidence`, `hidden_reference_validation` and `mge_handcheck`. Their headers come from the code's own field lists, and `test_table_contracts.py` fails when a column is renamed, removed or reordered. The census tables are not covered because their file names depend on the prefix given. No table's content changes.
+
+
 ### Added -- diagnosing a run on a cluster
 
 - `test/run_tests.sh` prints a block at the top of every run that says where it ran (git commit and whether the checkout is clean, version, Python, computer, scheduler job and node, SSH session by variable name only, programs found and missing; `test/pb_env_header.sh`). `PB_KEEP_GOING=1` runs every test and lists all failures at the end (each test in its own session under a time limit, `PB_TEST_TIMEOUT`, 7200 s by default); `PB_ONLY` runs only the named tests; `PB_STATUS_FILE` writes one line per test; `PB_LOG_FILE` keeps the whole log. A failing test is now named with its exit code in an ordinary run too. Without these variables the runner behaves as before.
