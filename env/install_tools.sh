@@ -212,12 +212,17 @@ resolve_prefix() {
 if command -v mamba >/dev/null 2>&1; then SOLVER_BIN=mamba
 elif command -v conda >/dev/null 2>&1; then SOLVER_BIN=conda
 elif command -v micromamba >/dev/null 2>&1; then SOLVER_BIN=micromamba
-else
+else SOLVER_BIN=""
+fi
+# Most installs need one of the three. A user tool whose [install] makes no environment (method = none, url or local: nothing to install, or a plain build)
+# does not, so the check is made when a step needs it, not before the plan is read.
+need_solver() {
+    [[ -n "$SOLVER_BIN" ]] && return 0
     echo "ERROR: install micromamba, mamba, or conda first:" >&2
     echo "    bash env/bootstrap_conda.sh      # detects, offers to install it for you" >&2
     echo "  (or plasbench install-conda, or see INSTALL.md for a manual install)" >&2
     exit 1
-fi
+}
 
 # A user-declared tool (python/user_tools.py; docs/ADDING_TOOLS.md) installs into its own environment from its
 # manifest's [install] section, then runs its verify_command there. Built-in profile names never reach this branch:
@@ -237,7 +242,7 @@ if [[ "$USER_PLAN" == ENV$'\t'* ]]; then
         if [[ "${STEP[0]}" == "VERIFY" ]]; then
             echo "  verify: ${STEP[1]}"
             # A plan that made an environment is verified only there: a copy of the tool on PATH would hide a broken install.
-            "$SOLVER_BIN" run -n "$USER_ENV" bash -c "${STEP[1]}" >/dev/null 2>&1 || { [[ "$MADE_ENV" == 0 ]] && bash -c "${STEP[1]}" >/dev/null 2>&1; } \
+            { [[ -n "$SOLVER_BIN" ]] && "$SOLVER_BIN" run -n "$USER_ENV" bash -c "${STEP[1]}" >/dev/null 2>&1; } || { [[ "$MADE_ENV" == 0 ]] && bash -c "${STEP[1]}" >/dev/null 2>&1; } \
                 || { echo "ERROR: '${STEP[1]}' failed after installing $PROFILE" >&2; exit 1; }
             continue
         fi
@@ -245,11 +250,11 @@ if [[ "$USER_PLAN" == ENV$'\t'* ]]; then
         if [[ "${STEP[0]}" == "BUILD" ]]; then
             echo "  build in ${STEP[2]}: ${STEP[1]}"
             BUILD_RUN=(bash -c "${STEP[1]}")
-            "$SOLVER_BIN" env list 2>/dev/null | awk '{print $1}' | grep -qx "$USER_ENV" && BUILD_RUN=("$SOLVER_BIN" run -n "$USER_ENV" bash -c "${STEP[1]}")
+            [[ -n "$SOLVER_BIN" ]] && "$SOLVER_BIN" env list 2>/dev/null | awk '{print $1}' | grep -qx "$USER_ENV" && BUILD_RUN=("$SOLVER_BIN" run -n "$USER_ENV" bash -c "${STEP[1]}")
             ( cd "${STEP[2]}" && "${BUILD_RUN[@]}" ) || { echo "ERROR: build_command failed in ${STEP[2]}" >&2; exit 1; }
             continue
         fi
-        [[ "${STEP[0]}" == "{CONDA}" ]] && { STEP[0]="$SOLVER_BIN"; MADE_ENV=1; }
+        [[ "${STEP[0]}" == "{CONDA}" ]] && { need_solver; STEP[0]="$SOLVER_BIN"; MADE_ENV=1; }
         echo "  + ${STEP[*]}"
         "${STEP[@]}"
     done <<< "$USER_PLAN"
@@ -257,6 +262,7 @@ if [[ "$USER_PLAN" == ENV$'\t'* ]]; then
     exit 0
 fi
 
+need_solver      # every install below this point uses it
 CHANNELS=(-c conda-forge -c bioconda)
 if docker_mode && TARGET_PREFIX="$(resolve_prefix)"; then
     # Own, fresh solve (never the image environment's pins). An empty environment is made once; a pinned-packages file of the image is not copied.

@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- a tool with nothing to install no longer needs conda
+
+- `env/install_tools.sh` asked for conda, mamba or micromamba before it read the install plan, so `plasbench tools install` of a user tool with `method = none` failed on a computer without one, although there was nothing to install. The check is now made when a step needs a solver: a plan that makes an environment, and every built-in tool, still stop with the same message. `test_add_tool_e2e.py` checks both on a PATH with no solver.
+
+
 ### Added -- LSF and HTCondor job scripts
 
 - `plasbench hpc script --scheduler lsf|condor` now writes submit files for IBM Spectrum LSF (a `#BSUB` array, `bsub -w "done(ID)"` for the consolidate job, `--lsf-mem-unit`) and for HTCondor (a submit description with `queue batch from seq 1 N`, a DAGMan file, `condor_submit_dag`). Slurm, PBS and SGE are unchanged. Node sizes come from `lshosts` and `condor_status`. `hpc doctor` and `issue-report` name HTCondor jobs, and `_CONDOR_SCRATCH_DIR` is a scratch candidate. `docs/HPC.md` has a table of what is supported and what is not (AWS Batch, Google Cloud Batch, Kubernetes, Nextflow, Snakemake). **The LSF and HTCondor files are checked as text and with `bash -n`; they have not been run on an LSF cluster or an HTCondor pool.** `test_hpc_schedulers.py` is new.
