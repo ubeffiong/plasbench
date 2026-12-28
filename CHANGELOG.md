@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- measured accuracy of the repeat-aware collapse call
+- `test/validation/validate_collapse.py` simulates plasmids with a known number of insertion sequence copies (1, 2, 3 or 5; 0 to 2 % divergence), assembles them with SPAdes and scores the repeat-aware call against exact matching on the contigs. Result in `docs/validation/REPEAT_COLLAPSE.md`: `potentially_collapsed` flagged none of 103 collapsed or broken repeats; "any copy not fully recovered" flagged 81 (79 %) with no false alarm in 27 resolved plasmids; the misses are diverged copies merged into one consensus. No score or existing table changes. New test `test_collapse_validation.py`.
+
 ### Fixed -- a tool with nothing to install no longer needs conda
 
 - `env/install_tools.sh` asked for conda, mamba or micromamba before it read the install plan, so `plasbench tools install` of a user tool with `method = none` failed on a computer without one, although there was nothing to install. The check is now made when a step needs a solver: a plan that makes an environment, and every built-in tool, still stop with the same message. `test_add_tool_e2e.py` checks both on a PATH with no solver.

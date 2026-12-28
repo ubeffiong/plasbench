@@ -252,6 +252,7 @@ pb_run python3 test_is_content.py
 pb_run python3 test_is_retention.py
 pb_run python3 test_repeat_aware_baseline.py
 pb_run python3 test_repeat_aware_copies.py
+pb_run python3 test_collapse_validation.py
 pb_run python3 test_repeat_aware_fragmentation.py
 pb_run python3 test_repeat_aware_arg.py
 pb_run python3 test_repeat_aware_complexity.py

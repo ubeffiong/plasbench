@@ -1,0 +1,14 @@
+copies	divergence_percent	replicates	assembled	truth_collapsed_or_broken	collapse_called	true_positive	false_positive	false_negative	true_negative	sensitivity	specificity	classes_of_missed_collapse	copies_total	copies_anchored_truth	called_fully_recovered	recovered_agrees	recovered_false_positive	recovered_false_negative	incomplete_called	incomplete_true_positive	incomplete_false_positive	incomplete_sensitivity	incomplete_specificity
+1	0	10	10	0	0	0	0	0	10		1.000		10	10	10	10	0	0	0	0	0		1.000
+2	0	10	10	2	0	0	0	2	8	0.000	1.000	ambiguous_copy_assignment=2;partially_recovered=2	20	16	16	20	0	0	2	2	0	1.000	1.000
+2	0.5	10	10	10	0	0	0	10	0	0.000		ambiguous_copy_assignment=1;fully_recovered=12;partially_recovered=6;split_across_contigs=1	20	0	12	8	12	0	4	4	0	0.400	
+2	1	10	10	10	0	0	0	10	0	0.000		fully_recovered=10;partially_recovered=6;split_across_contigs=4	20	3	10	13	7	0	5	5	0	0.500	
+2	2	10	10	2	0	0	0	2	8	0.000	1.000	fully_recovered=4	20	18	20	18	2	0	0	0	0	0.000	1.000
+3	0	10	10	10	0	0	0	10	0	0.000		ambiguous_copy_assignment=10;partially_recovered=20	30	0	0	30	0	0	10	10	0	1.000	
+3	0.5	10	10	10	0	0	0	10	0	0.000		ambiguous_copy_assignment=1;partially_recovered=25;split_across_contigs=4	30	0	0	30	0	0	10	10	0	1.000	
+3	1	10	10	10	0	0	0	10	0	0.000		fully_recovered=2;partially_recovered=24;split_across_contigs=4	30	0	2	28	2	0	10	10	0	1.000	
+3	2	10	10	10	0	0	0	10	0	0.000		fully_recovered=16;missed=1;partially_recovered=10;split_across_contigs=3	30	8	16	22	8	0	5	5	0	0.500	
+5	0	10	10	10	0	0	0	10	0	0.000		ambiguous_copy_assignment=10;partially_recovered=40	50	0	0	50	0	0	10	10	0	1.000	
+5	0.5	10	10	10	0	0	0	10	0	0.000		ambiguous_copy_assignment=1;partially_recovered=46;split_across_contigs=3	50	0	0	50	0	0	10	10	0	1.000	
+5	1	10	10	10	0	0	0	10	0	0.000		fully_recovered=4;partially_recovered=45;split_across_contigs=1	50	0	4	46	4	0	10	10	0	1.000	
+5	2	10	10	9	0	0	0	9	1	0.000	1.000	fully_recovered=32;partially_recovered=13	50	18	37	31	19	0	5	5	0	0.556	1.000
