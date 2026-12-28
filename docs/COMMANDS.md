@@ -1642,7 +1642,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, truth-region, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, assembly-adequacy, assembly-qc, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, database-provenance, decision-summary, detect-dimers, discover-plasmid-free, evidence-status, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-complementarity, truth-depth-anomalies, truth-exclusion-sensitivity, truth-marker-overlap, truth-region, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3653,6 +3653,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis import-conjscan`](#plasbench-analysis-import-conjscan) | Turn MacSyFinder/CONJScan conjugation systems into ICE and IME rows of a truth_mobile_elements.tsv (module predictions, not curated truth) |
 | [`plasbench analysis import-integronfinder`](#plasbench-analysis-import-integronfinder) | Turn IntegronFinder's integrons and gene cassettes into a truth_mobile_elements.tsv (a caller's predictions, not curated truth) |
 | [`plasbench analysis import-mefinder`](#plasbench-analysis-import-mefinder) | Turn MobileElementFinder's composite and unit transposon calls into a truth_mobile_elements.tsv (a caller's predictions, not curated truth) |
+| [`plasbench analysis irt-rank`](#plasbench-analysis-irt-rank) | Rank posteriors from an additive tool-and-isolate model with study effects (exploratory) |
 | [`plasbench analysis is-census`](#plasbench-analysis-is-census) | Count insertion sequences on the reference plasmids of an annotated cohort |
 | [`plasbench analysis is-context`](#plasbench-analysis-is-context) | Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing |
 | [`plasbench analysis is-curate`](#plasbench-analysis-is-curate) | Evidence for curating composite transposons on reference plasmids, and a check of a curated table |
@@ -3675,6 +3676,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis power-analysis`](#plasbench-analysis-power-analysis) | Minimum detectable difference and clusters needed per tool pair |
 | [`plasbench analysis prereg`](#plasbench-analysis-prereg) | List, confirm and change the pre-registered scoring decisions, with a record of who decided what and when |
 | [`plasbench analysis propose-independent-cohort`](#plasbench-analysis-propose-independent-cohort) | Propose a cohort of isolates whose truth was assembled from long reads alone and not polished with reads, with enough studies per species |
+| [`plasbench analysis rank-equivalence`](#plasbench-analysis-rank-equivalence) | Pairwise verdicts against a practical margin: equivalent, better, ahead or undecided (exploratory) |
 | [`plasbench analysis rank-sensitivity`](#plasbench-analysis-rank-sensitivity) | How much the ranking depends on scoring choices |
 | [`plasbench analysis recommender-eval`](#plasbench-analysis-recommender-eval) | Leave-one-study-out regret, gap closed and oracle-gap verdict |
 | [`plasbench analysis record-disk-usage`](#plasbench-analysis-record-disk-usage) | Append one row to results/disk_usage.tsv: the disk the results, data and temporary folders hold (stages call it at their start and end) |
@@ -4422,6 +4424,29 @@ plasbench analysis import-mefinder --help
 
 - **Script:** `python/import_mefinder.py`
 
+## plasbench analysis irt-rank
+
+Rank posteriors from an additive tool-and-isolate model with study effects (exploratory)
+
+```bash
+plasbench analysis irt-rank --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--sample-sheet SAMPLE_SHEET` | for the bioproject / source_study clusters |
+| `--metric METRIC` | scores.tsv column to model (default f1) |
+| `--draws DRAWS` |  |
+| `--burn BURN` |  |
+| `--seed SEED` |  |
+| `--min-clusters MIN_CLUSTERS` |  |
+| `--rank-out RANK_OUT` |  |
+| `--pairs-out PAIRS_OUT` |  |
+| `--isolates-out ISOLATES_OUT` |  |
+
+- **Script:** `python/irt_rank.py`
+
 ## plasbench analysis is-census
 
 Count insertion sequences on the reference plasmids of an annotated cohort
@@ -4818,6 +4843,26 @@ plasbench analysis propose-independent-cohort --help
 | `--min-studies MIN_STUDIES` |  |
 
 - **Script:** `python/propose_independent_cohort.py`
+
+## plasbench analysis rank-equivalence
+
+Pairwise verdicts against a practical margin: equivalent, better, ahead or undecided (exploratory)
+
+```bash
+plasbench analysis rank-equivalence --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` |  |
+| `--sample-sheet SAMPLE_SHEET` | for the bioproject / source_study clusters |
+| `--metric METRIC` |  |
+| `--margin MARGIN` | the smallest difference that matters (default 0.05) |
+| `--alpha ALPHA` |  |
+| `--min-clusters MIN_CLUSTERS` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/rank_equivalence.py`
 
 ## plasbench analysis rank-sensitivity
 

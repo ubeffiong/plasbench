@@ -13,6 +13,14 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- practical equivalence and ties
+
+- `plasbench analysis rank-equivalence` compares each pair of tools with a practical margin (default 0.05): equivalent (a declared tie), better, ahead, undecided or too few clusters, with win, tie and loss counts over clusters and the isolate-level mean beside the cluster-level mean, flagging when they disagree. Exploratory; no score or rank changes.
+
+### Added -- rank posteriors with isolate difficulty
+
+- `plasbench analysis irt-rank` fits an additive tool-and-isolate model with study effects by Gibbs sampling and writes, per tool, the probability of being best, the expected rank and a 90% rank interval, per pair the probability that A is above B, and per isolate its difficulty and informativeness. Exploratory and descriptive; groups with fewer than five clusters are marked. Calibration is tested by simulation. No score or rank changes.
+
 ### Added -- score interval and rank stability over plausible truths
 
 - `plasbench analysis truth-region` reads the existing `benchmark.rank_robustness.tsv` and writes, per tool, the lowest and highest score over the alternative truth labellings and scoring settings (`benchmark.truth_region.tsv`) and, per pair, in how many of those variants A beats B with a `stable_a`, `stable_b` or `unstable` verdict (`benchmark.rank_stability_truth.tsv`). Descriptive: no score or rank changes.

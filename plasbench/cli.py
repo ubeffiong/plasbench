@@ -703,6 +703,8 @@ ANALYSES = {
     "mask-accuracy": ("mask_accuracy.py", "Blank accuracy rates where truth was polished with the benchmark's reads"),
     "merge-tables": ("merge_tables.py", "Merge per-run shard tables into one"),
     "performance-summary": ("performance_summary.py", "Runtime, memory, reliability, cost per plasmid and scaling per tool"),
+    "irt-rank": ("irt_rank.py", "Rank posteriors from an additive tool-and-isolate model with study effects (exploratory)"),
+    "rank-equivalence": ("rank_equivalence.py", "Pairwise verdicts against a practical margin: equivalent, better, ahead or undecided (exploratory)"),
     "power-analysis": ("power_analysis.py", "Minimum detectable difference and clusters needed per tool pair"),
     "truth-region": ("truth_region.py", "How far a tool's score and a pair's order move across the plausible truths and scoring settings"),
     "metric-axioms": ("metric_axioms.py", "Which sensible properties the NMI, VI and ARI bin-agreement metrics keep, with counterexamples"),
