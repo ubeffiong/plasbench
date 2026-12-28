@@ -21,6 +21,13 @@ OUT_DIR="$1"
 BASE_ASM="$2"
 OUT_FASTA="$3"
 : > "$OUT_FASTA"
+# gplas said, in its own words, that no node could start a plasmid walk (adapters/_gplas_predict.sh wrote the marker): a completed run with an EMPTY prediction.
+if [[ -f "$OUT_DIR/gplas_no_plasmid_seeds.txt" ]]; then
+    printf 'bin_id\tsequence_id\n' > "${OUT_FASTA%.plasmid.fasta}.bins.tsv"
+    echo "[adapt_gplas] gplas found no suitable plasmid nodes to start a walk in $OUT_DIR: no plasmids predicted (empty prediction)." >&2
+    echo "[adapt_gplas] wrote $OUT_FASTA" >&2
+    exit 0
+fi
 require_tool_output gplas "$OUT_DIR" '*_results.tab' '*_bins.tab' '*_bin_*.fasta' '*/*_results.tab' '*/*_bins.tab' '*/*_bin_*.fasta' '*plasmid*.fasta' || exit 3
 BINS="${OUT_FASTA%.plasmid.fasta}.bins.tsv"; printf 'bin_id\tsequence_id\n' > "$BINS"
 shopt -s nullglob

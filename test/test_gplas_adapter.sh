@@ -26,4 +26,8 @@ bash "$ROOT/adapters/adapt_gplas.sh" "$TMP/o3" /dev/null "$TMP/p3.plasmid.fasta"
 mkdir -p "$TMP/o4"; : > "$TMP/o4/run.log"
 rc=0; bash "$ROOT/adapters/adapt_gplas.sh" "$TMP/o4" /dev/null "$TMP/p4.plasmid.fasta" 2> "$TMP/o4.err" || rc=$?
 [[ "$rc" == 3 ]] && grep -q 'no output from gplas' "$TMP/o4.err"
+# gplas said it found no suitable plasmid nodes (marker written by adapters/_gplas_predict.sh): a completed run with an EMPTY prediction, not a failure
+mkdir -p "$TMP/o5"; printf 'There are no suitable plasmids to create the walks\n' > "$TMP/o5/gplas_no_plasmid_seeds.txt"
+bash "$ROOT/adapters/adapt_gplas.sh" "$TMP/o5" /dev/null "$TMP/p5.plasmid.fasta" 2> "$TMP/o5.err"
+[[ -f "$TMP/p5.plasmid.fasta" && ! -s "$TMP/p5.plasmid.fasta" && "$(wc -l < "$TMP/p5.bins.tsv")" == 1 ]] && grep -q 'empty prediction' "$TMP/o5.err"
 echo "GPLAS ADAPTER DEDUPLICATION TEST PASSED"

@@ -55,13 +55,13 @@ plasbench check
 ## 4. Trial run (four isolates, before registration)
 
 ```bash
-/usr/bin/time -v plasbench run --samples docs/registration/trial-isolates.tsv --study opbi-trial 2>&1 | tee trial.log
+/usr/bin/time -v plasbench run --samples docs/registration/trial-isolates.tsv --study opbi-trial --no-report-prompt 2>&1 | tee trial.log
 plasbench results --help                    # shows where the study's data and results folders are
 du -sh <study data folder> <study results folder>
 ```
 
 **Send back:** `trial.log`, the results folder's `run_manifest.json` and `tool_status.tsv`, the two disk sizes, CPUs, memory, free disk and the
-scheduler (Slurm, PBS, SGE or none). Do not use the trial's scores for any statement about the tools.
+scheduler (Slurm, PBS, SGE or none). Do not use the trial's scores for any statement about the tools. Use a machine with about 16 GB of memory free and no other jobs: on the first trial (a shared 12 GB machine) SPAdes and plasmidSPAdes ran out of memory ([record](registration/trial-run-1-2026-12-28.md)).
 
 ## 5. The registered run (only after the registration has a date)
 

@@ -127,6 +127,7 @@ test_git_heavy_files.py	0.3
 test_github_ops.py	4.7
 test_github_signin.py	4.3
 test_gplas_adapter.sh	0.3
+test_gplas_predict_or_none.sh	0.3
 test_gplas_classifier_validation.py	0.3
 test_guard_boundaries.py	0.3
 test_guard_mutants.py	0.3
