@@ -290,7 +290,7 @@ class Report:
     def s_cluster(self):
         env = self.environ
         job = [(n, env[n]) for n in ("SLURM_JOB_ID", "SLURM_JOB_PARTITION", "SLURM_JOB_NODELIST", "SLURM_ARRAY_JOB_ID", "SLURM_ARRAY_TASK_ID", "SLURM_CPUS_PER_TASK",
-                                     "SLURM_NTASKS", "SLURM_MEM_PER_NODE", "SLURM_MEM_PER_CPU", "PBS_JOBID", "PBS_QUEUE", "LSB_JOBID", "LSB_QUEUE") if env.get(n)]
+                                     "SLURM_NTASKS", "SLURM_MEM_PER_NODE", "SLURM_MEM_PER_CPU", "PBS_JOBID", "PBS_QUEUE", "LSB_JOBID", "LSB_QUEUE", "LSB_JOBINDEX", "JOB_ID", "SGE_TASK_ID", "_CONDOR_SCRATCH_DIR") if env.get(n)]
         ssh = [n for n in ("SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT") if env.get(n)]
         modules = bool(env.get("LMOD_VERSION") or env.get("MODULESHOME") or env.get("LOADEDMODULES"))
         clients = [n for n in ("sbatch", "squeue", "sinfo", "qsub", "bsub", "apptainer", "singularity") if self.which(n)]

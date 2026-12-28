@@ -668,7 +668,7 @@ plasbench status --study public-v1 --exit-code               # 0 clean, 1 proble
 plasbench results show --study public-v1                     # leaderboard as text
 ```
 
-PBS and SGE (`--scheduler pbs|sge`), Apptainer, scratch, quotas, requeue and troubleshooting: [docs/HPC.md](docs/HPC.md).
+PBS, SGE, LSF and HTCondor (`--scheduler pbs|sge|lsf|condor`), Apptainer, scratch, quotas, requeue and troubleshooting: [docs/HPC.md](docs/HPC.md).
 
 ## Benchmark workflow
 
