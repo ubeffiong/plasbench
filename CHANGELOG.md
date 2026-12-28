@@ -19,6 +19,25 @@ history is lost, only the numbering is cleaner. See
 - Settings `REFERENCE_FREE_CHECKS` (on by default; off skips the three categories), `REFERENCE_FREE_MAP_MAX_PAIRS`, `REFERENCE_FREE_KMER_MAX_PAIRS` and `REFERENCE_FREE_CORE_HMM`. The hidden-reference test (`HIDDEN_REFERENCE_VALIDATION=on`) now includes the new metrics. None of it is a score or has been shown to track accuracy.
 ### Fixed -- the rank-posterior, equivalence, truth-region, metric-axiom and metamorphic tables are registered
 - The tables written by `irt-rank`, `rank-equivalence`, `truth-region`, `metric-axioms` and `metamorphic-audit` were missing from `python/report_surfaces.py` and `config/report_inputs.tsv`, so `test_registration_complete` failed on main. The truth ledger, its agreement and variants tables and the defect-injection table (added since) are registered the same way. All twelve are now registered as `partly` (listed in the Artifact explorer; written by their own analysis, not by stage 6).
+### Added -- boundary classes
+
+- `plasbench analysis boundary-classes` sorts the replicons of the truth ledger into headline and boundary (chromid, integrated element, cointegrate, multimer, undecided), naming the reason for every exclusion and the share kept. Descriptive; no score changes.
+
+### Added -- arm gap
+
+- `plasbench analysis arm-gap` compares two `scores.tsv` files tool by tool (real against simulated reads, or one reference database against another) and reports the mean gap with a cluster bootstrap interval. A tool present in only one arm is listed as `arm_missing`. Descriptive; no score or rank changes.
+
+### Added -- generalisation curve
+
+- `plasbench analysis generalisation-curve` turns the PLSDB novelty alignment into a curve: per tool and distance band the recovered share, and the slope of recovery on distance. Descriptive; the known/related/novel table is unchanged.
+
+### Added -- trivial baselines
+
+- `plasbench analysis trivial-baseline` writes rule-based baseline predictions (none, all, short, low-GC) in the normal tool output format so the scorer scores them like a tool and the report can show skill over a baseline. They are reference rows only. No existing output changes.
+
+### Added -- selective prediction
+
+- `plasbench analysis selective-prediction` reports the log score, the risk-coverage area and the coverage at 95% and 99% precision for tools that emit scores. `score_plasmids.py` gained an optional `--records-out` (stage 5 passes it), which writes the per-record table the analysis reads; no existing output or score changes.
 
 ### Added -- measured accuracy of the repeat-aware collapse call
 - `test/validation/validate_collapse.py` simulates plasmids with a known number of insertion sequence copies (1, 2, 3 or 5; 0 to 2 % divergence), assembles them with SPAdes and scores the repeat-aware call against exact matching on the contigs. Result in `docs/validation/REPEAT_COLLAPSE.md`: `potentially_collapsed` flagged none of 103 collapsed or broken repeats; "any copy not fully recovered" flagged 81 (79 %) with no false alarm in 27 resolved plasmids; the misses are diverged copies merged into one consensus. No score or existing table changes. New test `test_collapse_validation.py`.
