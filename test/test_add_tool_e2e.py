@@ -528,6 +528,17 @@ def command_line():
     check("tools add refuses a name that is a built-in tool", code != 0 and "built-in" in out, out)
     code, out = cli("tools", "install", "added_tool")
     check("tools install on a method = none tool completes (nothing to install)", code == 0 or not shutil.which("bash") or IS_WINDOWS, out[-300:])
+    # The same install on a computer with no conda, mamba or micromamba at all: a tool with nothing to install must not ask for one, and a tool that does need
+    # one must still say so.
+    if shutil.which("bash") and not IS_WINDOWS:
+        bare = os.pathsep.join(d for d in os.environ.get("PATH", "").split(os.pathsep)
+                               if d and not any((Path(d) / n).exists() for n in ("conda", "mamba", "micromamba")))
+        env = dict(os.environ, PATH=bare, PLASBENCH_TOOLS_PATH=str(TOOLS), HOME=str(HOME), PYTHONIOENCODING="utf-8")
+        for var in ("CONDA_EXE", "MAMBA_EXE", "CONDA_PREFIX"):
+            env.pop(var, None)
+        done = subprocess.run([sys.executable, "-m", "plasbench", "tools", "install", "added_tool"], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=300)
+        out = done.stdout + done.stderr
+        check("tools install of a method = none tool needs no conda, mamba or micromamba", done.returncode == 0 and "install micromamba" not in out, out[-300:])
     code, out = cli("tools", "remove", "added_tool")
     check("tools remove deletes the tool's folder from the user's folder", code == 0 and not (dest / "added_tool").exists(), out)
     code, out = cli("tools", "list")

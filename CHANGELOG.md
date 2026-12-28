@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- a tool with nothing to install no longer needs conda
+
+- `env/install_tools.sh` asked for conda, mamba or micromamba before it read the install plan, so `plasbench tools install` of a user tool with `method = none` failed on a computer without one, although there was nothing to install. The check is now made when a step needs a solver: a plan that makes an environment, and every built-in tool, still stop with the same message. `test_add_tool_e2e.py` checks both on a PATH with no solver.
+
 The entries below are the content of the planned v0.6.4. Its draft release notes, with the one scoring change (version 3.0), the new measures and what is provisional, are in [docs/releases/v0.6.4.md](docs/releases/v0.6.4.md).
 
 ### Added -- LSF and HTCondor job scripts
