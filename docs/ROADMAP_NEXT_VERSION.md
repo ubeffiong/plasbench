@@ -1,6 +1,6 @@
 # Roadmap for the next version: long reads, web tools and independent truth
 
-**Status:** handover plan. Phase 1 is implemented (see below). Phases 2 to 6 are not started. Since this page was written (6 December 2026, v0.6.3) the insertion sequence work, the census and the repeat-aware module were added under a freeze exception; none of it is a phase of this plan. The four-isolate trial was still running on 28 December 2026. They are written for a version released after the [feature freeze](FEATURE_FREEZE.md) lifts: anything started before then needs a dated exception line on that page, with who approved it and why.
+**Status:** handover plan. Phase 0 is done except the hold-out-genus acceptance test (not found in `test/`, checked 28 December 2026). Phase 1 is implemented (see below). Phases 2 to 6 are not started. Since this page was written (6 December 2026, v0.6.3) the insertion sequence work, the census and the repeat-aware module were added under a freeze exception; none of it is a phase of this plan. The four-isolate trial was still running on 28 December 2026. They are written for a version released after the [feature freeze](FEATURE_FREEZE.md) lifts: anything started before then needs a dated exception line on that page, with who approved it and why.
 
 **Why this exists.** The question "does PlasBench take long reads from a sequencing platform, and results from reconstruction tools such as web tools, and benchmark them next to the others?" has a yes answer ([LONG_READS_AND_WEB_TOOLS.md](LONG_READS_AND_WEB_TOOLS.md)), but the evidence behind a published ranking is thinner than the software:
 
@@ -12,7 +12,7 @@ Working rules for whoever picks this up: the repository's `CLAUDE.md` and [CONTR
 
 ## Phase 0: close what is in flight
 
-* Merge `fix/reads-only-accounting`: `test/test_reads_only_wall.py` and `test/test_stage2_reads_only.sh` must pass.
+* ~~Merge `fix/reads-only-accounting`~~: done; the branch is in `main` and `test/test_reads_only_wall.py` and `test/test_stage2_reads_only.sh` pass in the suite (checked 21 December 2026).
 * Add a hold-out-genus acceptance test: a sample from a genus left out of the scored cohort is flagged outside the evidence and gets no confident recommendation.
 
 ## Phase 1: documentation, command and window coverage (implemented)
