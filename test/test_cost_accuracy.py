@@ -49,6 +49,7 @@ def main():
         code = ca.main(["--scores", str(tmp / "scores.tsv"), "--leaderboard", str(tmp / "lb.tsv"), "--tool-status", str(tmp / "tool_status.tsv"),
                         "--sample-sheet", str(tmp / "sheet.tsv"), "--out-prefix", str(tmp / "out")])
         rows = {r["tool"]: r for r in csv.DictReader(open(tmp / "out.cost_accuracy.tsv", encoding="utf-8"), delimiter="\t")}
+        check("every run had a recorded thread count, so none is assumed", all(r["threads_assumed_runs"] == "0" for r in rows.values()), {k: v["threads_assumed_runs"] for k, v in rows.items()})
         check("the command writes one row per tool", code == 0 and set(rows) == {"fast", "slow", "weak", "flaky"})
         check("thread-hours use the recorded thread count (slow: 3600 s x 4 = 4 h)", abs(float(rows["slow"]["thread_hours_per_isolate"]) - 4.0) < 1e-6, rows["slow"])
         check("accuracy per thread-hour is the sum of the endpoint over the sum of the compute", abs(float(rows["fast"]["endpoint_per_thread_hour"]) - 9.0) < 1e-6, rows["fast"])
@@ -57,6 +58,11 @@ def main():
         check("the slow tool is dominated by the fast one (same accuracy, 4x the compute, 2x the memory)", "fast" in rows["slow"]["dominated_by"].split(","), rows["slow"]["dominated_by"])
         check("a cheap but inaccurate tool is dominated too, and the fast tool is not", "fast" in rows["weak"]["dominated_by"].split(",") and rows["fast"]["dominated_by"] == "", rows["fast"]["dominated_by"])
         check("a tool with a failure is not dominated by an equal tool that never failed, only by being better", "fast" in rows["flaky"]["dominated_by"].split(","))
+        (tmp / "tool_run_resources.tsv").unlink()
+        code = ca.main(["--scores", str(tmp / "scores.tsv"), "--leaderboard", str(tmp / "lb.tsv"), "--tool-status", str(tmp / "tool_status.tsv"),
+                        "--sample-sheet", str(tmp / "sheet.tsv"), "--out-prefix", str(tmp / "out2")])
+        again = {r["tool"]: r for r in csv.DictReader(open(tmp / "out2.cost_accuracy.tsv", encoding="utf-8"), delimiter="\t")}
+        check("without recorded threads the output says every run's thread count was assumed", code == 0 and again["slow"]["threads_assumed_runs"] == "12", again["slow"])
 
         # real cohort 1: the trivial baseline reads 0 or 1 s per isolate; a ratio on that was 14,620 per thread-hour
         quick = [dict(r, tool="instant", runtime_seconds=(0 if i % 2 else 1)) for i, r in enumerate(x for x in status if x["tool"] == "fast")]

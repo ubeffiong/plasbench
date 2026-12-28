@@ -187,6 +187,11 @@ def locus_sequence(reference, locus, circular_ids):
     return sequence[start:end]
 
 
+def group_identity(size, low, high):
+    """(minimum, maximum) pairwise identity of a copy group as table cells. A copy with no similar sister has no pair to compare: blank, never 1.0."""
+    return (retention.number(low), retention.number(high)) if size > 1 else ("", "")
+
+
 def copy_groups(loci, reference, circular_ids, identity, coverage, sims_out=None):
     """{feature index: (group id, group size, min identity, max identity)}: connected sets of copies of one sequence, grouped by similarity."""
     by_sequence = defaultdict(list)
@@ -397,8 +402,8 @@ def assess(results_dir, data_dir, runs, studies, failed, filters, options, param
                 members = [loci[j] for j in range(len(loci)) if grouped.get(j, ("",))[0] == gid] if gid else [l]
                 groups_out.append({"study_id": study, "isolate_id": sample, "reference_replicon_id": l["sequence_id"], "group_id": gid, "feature_id": ids[i],
                                    "element": l.get("label", ""), "family": retention.family_of(l), "start": l["start"], "end": l["end"], "group_size": size,
-                                   "group_families": ";".join(sorted({retention.family_of(m) for m in members})), "identity_min": retention.number(lo),
-                                   "identity_max": retention.number(hi), "genome_group_size": size + (len(chromosomal) if chromosomal and size > 1 else 0)
+                                   "group_families": ";".join(sorted({retention.family_of(m) for m in members})), "identity_min": group_identity(size, lo, hi)[0],
+                                   "identity_max": group_identity(size, lo, hi)[1], "genome_group_size": size + (len(chromosomal) if chromosomal and size > 1 else 0)
                                    if grouped.get(i) else 1})
         taken = {}
         outcomes = {}

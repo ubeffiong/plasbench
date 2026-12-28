@@ -36,7 +36,7 @@ from plasbench_common import number, read_tsv_rows, simulated_to_exclude  # noqa
 
 RESOLUTION_SECONDS = 5  # mean thread-seconds per isolate below which a cost ratio is not reported (runtimes are whole seconds)
 FIELDS = ["analysis_track", "task", "tool", "ranking_metric", "isolates", "clusters", "mean_endpoint", "thread_hours_per_isolate", "total_thread_hours",
-          "endpoint_per_thread_hour", "ci_low", "ci_high", "peak_memory_gb", "hosts", "dominated_by", "status", "excluded_database_overlap", "runtime_missing"]
+          "endpoint_per_thread_hour", "ci_low", "ci_high", "peak_memory_gb", "hosts", "dominated_by", "status", "excluded_database_overlap", "runtime_missing", "threads_assumed_runs"]
 
 
 def thread_hours(row, resources, default_threads):
@@ -45,6 +45,12 @@ def thread_hours(row, resources, default_threads):
         return None
     threads = number((resources.get((row.get("sample"), row.get("tool"))) or {}).get("threads"))
     return seconds * (threads if threads and threads > 0 else default_threads) / 3600.0
+
+
+def threads_recorded(row, resources):
+    """True when stage 4 recorded how many threads this run was given; otherwise the thread-hours rest on the assumed default."""
+    threads = number((resources.get((row.get("sample"), row.get("tool"))) or {}).get("threads"))
+    return bool(threads and threads > 0)
 
 
 def dominated(table):
@@ -82,7 +88,7 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
         defined[(track, task)].update(by_sample)
     cells = []
     for (track, task, used, tool), by_sample in sorted(values.items()):
-        pairs, memory, ends, sample_ids, left_out, untimed = [], [], [], [], 0, 0
+        pairs, memory, ends, sample_ids, left_out, untimed, assumed = [], [], [], [], 0, 0, 0
         for r in runs.get(tool, []):
             sample = r.get("sample")
             if (sample, tool) in excluded:
@@ -101,13 +107,14 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
             else:
                 continue
             pairs.append((end, hours))
+            assumed += not threads_recorded(r, res)
             ends.append(end)
             sample_ids.append(sample)
             kb = number(r.get("peak_rss_kb"))
             if kb is not None and r.get("status") in ("completed", "reused"):
                 memory.append(kb / 1_048_576)
         cells.append({"track": track, "task": task, "tool": tool, "metric": used, "pairs": pairs, "samples": sample_ids, "memory": memory,
-                      "excluded": left_out, "untimed": untimed})
+                      "excluded": left_out, "untimed": untimed, "assumed": assumed})
     rows = []
     groups = defaultdict(list)
     for c in cells:
@@ -120,7 +127,7 @@ def build(scores, leaderboard, tool_status, resources, sample_sheet, default_thr
     for c in cells:
         n = len(c["pairs"])
         row = {"analysis_track": c["track"], "task": c["task"], "tool": c["tool"], "ranking_metric": c["metric"], "isolates": n, "hosts": hosts or "",
-               "excluded_database_overlap": c["excluded"], "runtime_missing": c["untimed"]}
+               "excluded_database_overlap": c["excluded"], "runtime_missing": c["untimed"], "threads_assumed_runs": c["assumed"]}
         if not n:
             row["status"] = "excluded_database_overlap" if c["excluded"] and not c["untimed"] else "no_runs_with_runtime"
             rows.append(row)
