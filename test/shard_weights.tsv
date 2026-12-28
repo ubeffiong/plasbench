@@ -693,3 +693,5 @@ test_hpc_schedulers.py	2.0
 test_metamorphic_audit.py	2
 test_metric_axioms.py	3
 test_truth_region.py	0.5
+test_irt_rank.py	8
+test_rank_equivalence.py	2

@@ -1012,6 +1012,21 @@ rag-bag constraints of Amigo et al. 2009, unassigned and chromosome sequence cos
 configurations against the NMI, VI and ARI of `score_bins.py`. A property is `satisfied` (no counterexample in the trials, not a proof) or `violated` with the smallest
 counterexample. It changes no score or rank.
 
+**Rank posteriors with isolate difficulty** (`python/irt_rank.py`, `plasbench analysis irt-rank`, `benchmark.irt_rank.tsv`, `benchmark.irt_pairs.tsv`, `benchmark.irt_isolates.tsv`).
+One additive model per analysis track and metric, `score = mu + ability(tool) + easiness(isolate) + noise`, with the isolate's easiness drawn around a study effect, fitted by seeded
+Gibbs sampling (conjugate updates, inverse-gamma(1, 0.01) variance priors, tool abilities with a N(0, 1) prior, re-centred each draw). Each draw ranks the tools, giving the probability of
+being best, the expected rank, a 90% rank interval and, per pair, the probability that A has the higher ability. Per isolate: its difficulty and its informativeness (the spread of
+the tools' scores on it, and the mean gap on pairs whose order is still uncertain). Exploratory and descriptive, never an inferential claim; a group with fewer than five independent
+clusters is marked `too_few_clusters`. The model is on the raw metric scale and ignores the [0, 1] bound. Choosing new isolates by expected information gain is not done. Calibration is
+checked by simulation (`test/test_irt_rank.py`: 90% intervals cover the true abilities at least 80% of the time at ten isolates).
+
+**Practical equivalence and ties** (`python/rank_equivalence.py`, `plasbench analysis rank-equivalence`, `benchmark.rank_equivalence.tsv`).
+Per pair of tools in one track, the paired difference is averaged within each independent cluster and the Student t interval of the cluster means is compared with a margin (default 0.05,
+the smallest difference the project treats as mattering). `equivalent`: the whole interval is inside the margin, a declared tie. `a_better` or `b_better`: the whole interval beyond it.
+`a_ahead` or `b_ahead`: the interval excludes 0 but reaches into the margin. `undecided`: it includes 0 and reaches beyond the margin. Fewer than five clusters: `too_few_clusters`, no interval.
+Wins, ties and losses count clusters beyond the margin. The mean difference over isolates (micro) is shown beside the mean over clusters (macro), and `aggregation_disagrees` is `yes` when
+their signs differ. Exploratory and descriptive; no verdict is an inferential claim.
+
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster
 (BioProject, then study), and `MDD = (t(1 - alpha/2, m - 1) + t(power, m - 1)) * sd / sqrt(m)` over `m` clusters, with Student's t quantiles
 (the standard approximation for a paired t-test; from the 28 December 2026 review on, not the normal quantile, which was optimistic with 5 to 15 clusters). A pair with fewer than five clusters gets no estimate.

@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 347 analysis modules, 23 registered tools and baselines (20 real tools), 319 registered
-outputs, 58 run switches, 693 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 349 analysis modules, 23 registered tools and baselines (20 real tools), 319 registered
+outputs, 58 run switches, 695 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-347 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+349 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -506,6 +506,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `performance_summary.py` | Computational performance per tool: speed, memory, reliability, efficiency and scaling. |
 | `plasbench_common.py` | Small helpers shared by the python/ scripts. |
 | `power_analysis.py` | How large a difference between two tools can this cohort actually detect? |
+| `rank_equivalence.py` | Are two tools different enough to matter, equivalent, or is the cohort unable to say? |
 | `rank_sensitivity.py` | how much does the leaderboard depend on scoring choices? |
 | `ranking_stability.py` | does the leaderboard survive removing a study or a species? |
 | `reference_free_evidence.py` | what can be observed about the predictions for an isolate that has no reference. |
@@ -666,6 +667,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `import_mefinder.py` | MobileElementFinder's transposon calls as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `install_diagnosis.py` | Say WHY a package install failed when the cause is a read-only environment, in the style of assembler_diagnosis.py. |
 | `intake.py` | Bring your own isolates: get the sheet right, point at your folders, check that PlasBench can see and use what you have. |
+| `irt_rank.py` | Rank posteriors that account for how hard each isolate is: "how likely is each tool to be the best?" |
 | `is_census.py` | Census of insertion sequences (IS) on the reference plasmids of a cohort (docs/INSERTION_SEQUENCE_PLAN.md, phase 1). |
 | `is_content.py` | What insertion sequences (IS) the truth plasmids of a run carry (docs/INSERTION_SEQUENCE_PLAN.md, phase 2). Descriptive only. |
 | `is_context.py` | Mobile element context on the reference plasmids, and what each tool keeps of it (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |

@@ -16,7 +16,7 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 |---|---|---|---|
 | A1 | Metamorphic and determinism audit: reorder, reverse-complement, rename, subsample, thread and seed invariance, assembler swap | code | done for contig order, strand, names, threads and reruns (`metamorphic-audit`); read subsampling and assembler swap are supplied to `compare` |
 | A2 | Truth under uncertainty: score against a set of plausible truths, identification interval, rank stability, confident-truth tiers | code | first part done (`truth-region`: interval and pairwise stability over the variants `rank_sensitivity.py` already scores); new plausible truths (REVIEW replicons, repeat placement), confident tiers and the incompleteness estimate not built |
-| A3 | Difficulty-aware inference: item-response ranking posteriors, plasmid-lineage resampling, feature-based difficulty model, calibration test | code | planned |
+| A3 | Difficulty-aware inference: item-response ranking posteriors, plasmid-lineage resampling, feature-based difficulty model, calibration test | code | first part done (`irt-rank`: rank posteriors, isolate difficulty, simulated calibration); lineage resampling, the feature-based difficulty model and adaptive isolate choice not built |
 | A4 | Calibration and abstention endpoints | code | planned |
 | A5 | Evidence housekeeping: located study recorded, external sources listed | docs | done in this change |
 | A6 | Truth evidence ledger: three separate truth questions per replicon, ambiguity flags, reviewer history | code | planned |
@@ -33,7 +33,7 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 | B9 | Chimera class, rotation-invariant circular scoring, payload-weighted sensitivity column, correctness ladder, ARI and VI | code | planned |
 | B10 | Failure attribution as inferred root-cause tags | code | planned |
 | B11 | Reference-database ablation | code, tool support | planned |
-| B12 | Practical-equivalence ties, macro and micro views, selector regret | code | planned |
+| B12 | Practical-equivalence ties, macro and micro views, selector regret | code | ties and macro-versus-micro done (`rank-equivalence`); selector regret not built |
 | C1 | Hold-out governance: steward, access log, exposure audit, freeze-before-sequencing | owner decisions | planned |
 | C2 | Blind scoring with a canary isolate and an adaptive-overfitting guard | code | planned |
 | C3 | Time-split and generalisation curve | code | planned |
