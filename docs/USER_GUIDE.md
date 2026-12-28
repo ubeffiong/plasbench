@@ -890,6 +890,8 @@ New files in a results folder: `.run.lock` and `.run.lock.heartbeat` (while a ru
 
 Exit codes of a stage: `0` success, `3` an adapter found no output from its tool, `4` every tool run failed. The window shows these as `failed`, `completed_with_warnings`, `stalled` and `retrying`.
 
+A tool that exits 0 but writes no result is treated differently by kind. A built-in tool is recorded as `failed` and scores 0, because its adapter is tested. A tool you added yourself is recorded as `skipped` with the reason, because an empty result is more often a mis-wired command than a finding about the tool; fix the command and rerun. Neither is ever counted as "no plasmids found".
+
 ### Add isolates from a folder
 
 See also `plasbench intake scan` / `intake stage` ([Input guide](INPUT_GUIDE.md)): the sheet-first route to the same placement, which stays available.

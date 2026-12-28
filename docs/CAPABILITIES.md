@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-49 implemented, 1 partly, 2 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+49 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -94,7 +94,6 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
 | **Tool complementarity** | Which plasmids does one tool recover that another misses? | Implemented | `plasbench analysis tool-complementarity` | `benchmark.tool_complementarity.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_tool_complementarity.py` |
-| **One view of which tool for which plasmids, conditions and cost** | Which tool performs best for which plasmid characteristics, under which sequencing conditions, and at what cost? | Not yet | - | - | - | - | - |
 
 ## Reads-only isolates
 
