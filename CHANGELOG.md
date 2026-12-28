@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- the rank-posterior, equivalence, truth-region, metric-axiom and metamorphic tables are registered
+- The tables written by `irt-rank`, `rank-equivalence`, `truth-region`, `metric-axioms` and `metamorphic-audit` were missing from `python/report_surfaces.py` and `config/report_inputs.tsv`, so `test_registration_complete` failed on main. The truth ledger, its agreement and variants tables and the defect-injection table (added since) are registered the same way. All twelve are now registered as `partly` (listed in the Artifact explorer; written by their own analysis, not by stage 6).
+
 ### Added -- measured accuracy of the repeat-aware collapse call
 - `test/validation/validate_collapse.py` simulates plasmids with a known number of insertion sequence copies (1, 2, 3 or 5; 0 to 2 % divergence), assembles them with SPAdes and scores the repeat-aware call against exact matching on the contigs. Result in `docs/validation/REPEAT_COLLAPSE.md`: `potentially_collapsed` flagged none of 103 collapsed or broken repeats; "any copy not fully recovered" flagged 81 (79 %) with no false alarm in 27 resolved plasmids; the misses are diverged copies merged into one consensus. No score or existing table changes. New test `test_collapse_validation.py`.
 ### Added -- reproduction check

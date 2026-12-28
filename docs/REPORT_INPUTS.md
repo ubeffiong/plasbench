@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (205 files)
+## Per run (results folder top level) (217 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -321,6 +321,18 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.candidate_features.tsv` | build_candidate_quality_dataset.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `isolate-difficulty` |
 | `benchmark.candidate_labels.tsv` | build_candidate_quality_dataset.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | none |
 | `benchmark.candidate_dataset.card.json` | build_candidate_quality_dataset.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | none |
+| `benchmark.irt_rank.tsv` | irt_rank.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis irt-rank (not run by stage 6) | none | enriches | `irt-rank` |
+| `benchmark.irt_pairs.tsv` | irt_rank.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis irt-rank (not run by stage 6) | none | enriches | `irt-rank` |
+| `benchmark.irt_isolates.tsv` | irt_rank.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis irt-rank (not run by stage 6) | none | enriches | `irt-rank` |
+| `benchmark.rank_equivalence.tsv` | rank_equivalence.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis rank-equivalence (not run by stage 6) | none | enriches | `rank-equivalence` |
+| `benchmark.metamorphic.tsv` | metamorphic_audit.py | 6 aggregation | a tool command run on variants of one assembly | plasbench analysis metamorphic-audit (not run by stage 6) | none | enriches | `metamorphic-audit` |
+| `benchmark.metric_axioms.tsv` | metric_axioms.py | 6 aggregation | none: a property of the metrics, not of any run | plasbench analysis metric-axioms (not run by stage 6) | none | enriches | `metric-axioms` |
+| `benchmark.truth_region.tsv` | truth_region.py | 6 aggregation | the benchmark.rank_robustness.tsv written by stage 6 | plasbench analysis truth-region (not run by stage 6) | none | enriches | `truth-region` |
+| `benchmark.rank_stability_truth.tsv` | truth_region.py | 6 aggregation | the benchmark.rank_robustness.tsv written by stage 6 | plasbench analysis truth-region (not run by stage 6) | none | enriches | `truth-region` |
+| `benchmark.truth_ledger.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `truth-ledger` |
+| `benchmark.truth_ledger_agreement.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `truth-ledger` |
+| `benchmark.truth_ledger_variants.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `truth-ledger` |
+| `benchmark.defect_injection.tsv` | defect_injection.py | 6 aggregation | one assembly and a tool command | plasbench analysis defect-injection (not run by stage 6) | none | enriches | `defect-injection` |
 
 ## Figure sections from branches that are not merged yet
 
