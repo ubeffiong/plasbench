@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 346 analysis modules, 23 registered tools and baselines (20 real tools), 319 registered
-outputs, 58 run switches, 692 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 347 analysis modules, 23 registered tools and baselines (20 real tools), 319 registered
+outputs, 58 run switches, 693 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-346 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+347 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -427,6 +427,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `truth_exclusion_sensitivity.py` | the headline with and without the evidence-based truth exclusion (audit AU-051). |
 | `truth_marker_overlap.py` | which tools share a database with the evidence that labelled the truth? |
 | `truth_provenance.py` | how was each truth assembly built, and how far can it |
+| `truth_region.py` | How far does a tool's score, and a pair's order, move across the plausible truths? |
 | `validate_cohort.py` | Validate a PlasBench cohort locally and against linked NCBI metadata. |
 | `validate_local_inputs.py` | Check every local input before a run spends hours on it. |
 | `validate_truth_table.py` | Check a truth table against the reference it describes, before scoring uses it. |

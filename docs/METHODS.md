@@ -998,6 +998,14 @@ shared bases over bases in either answer) or `not_run` (the tool gave no answer;
 is identical transforms over transforms that ran. It is shown beside accuracy and never changes a score or a rank. The tool command
 runs through a POSIX shell. Read subsampling and assembler swaps change the reads, not the assembly: supply those answers to `compare` with an identity map.
 
+**Score interval and rank stability over plausible truths** (`python/truth_region.py`, `plasbench analysis truth-region`, `benchmark.truth_region.tsv`, `benchmark.rank_stability_truth.tsv`).
+Reads the variant table `benchmark.rank_robustness.tsv` (every tool re-scored under each labelling scheme and scoring setting) and keeps the variants that are alternative truths
+or settings for the same metric (`baseline`, `scheme:*`, `identity=*`, `mapq=*`, `min_length=*`, `min_contig=*`; metric and cohort variants are left out, `--include` and `--exclude` change that).
+Per tool: the lowest and highest mean score over those variants (an identification interval, the spread of the answer when only the truth or setting changes, not a confidence
+interval), the baseline score, the best and worst rank reached, and which other tools' intervals it overlaps. Per pair: in how many variants A scores above B, below B, or level
+(within 1e-9), and a verdict, `stable_a` or `stable_b` when the same order holds in at least `--stable` (default 0.95, always a majority) of the variants, otherwise `unstable`.
+It does not build new plausible truths (for example scoring the REVIEW replicons both ways) and never changes a score or a rank.
+
 **Metric axioms** (`python/metric_axioms.py`, `plasbench analysis metric-axioms`, `benchmark.metric_axioms.tsv`; findings in [METRIC_AXIOMS.md](METRIC_AXIOMS.md)).
 Executable tests of eight properties of a plasmid-binning metric (label invariance, a perfect answer attains the maximum, the homogeneity, completeness and
 rag-bag constraints of Amigo et al. 2009, unassigned and chromosome sequence cost something, and correcting a minority piece never hurts), run on random small
