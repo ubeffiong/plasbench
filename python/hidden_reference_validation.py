@@ -87,7 +87,7 @@ def compute_evidence(scored, outcomes, meta, results_dir, data_dir, annotate):
     evidence = {}
     for sample in sorted(scored):
         track = next((outcomes[(sample, t)][0] for t in sorted(tools[sample])), "short_read")
-        evidence[sample] = evidence_values(rfe.one_isolate(sample, track, sorted(tools[sample]), meta.get(sample, {}), results_dir, data_dir, annotate))
+        evidence[sample] = evidence_values(rfe.one_isolate(sample, track, sorted(tools[sample]), meta.get(sample, {}), results_dir, data_dir, annotate, rfe.checks_enabled()))
     return evidence
 
 

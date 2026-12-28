@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- four more reference-free checks (descriptive; approved exception to the feature freeze, 28 December 2026)
+
+- For isolates without a reference, `benchmark.reference_free_evidence.tsv` gains three categories (`python/reference_free_checks.py`): `read_mapping` (the isolate's own reads mapped back onto each predicted FASTA with minimap2: mean depth, uncovered share, spread of window depth, low-depth windows, discordant pairs), `kmer_support` (Merqury-style: unsupported k-mers, QV, collapsed and excess k-mers, against the prediction's own k-mers only) and `core_genes` (CheckM's universal marker HMMs on prodigal's proteins: markers, hits, records). A new table `benchmark.reference_free_consensus.tsv` says per contig how many of the tools that bin the isolate's own contigs placed it, and flags a contig only one tool placed that carries an AMR gene or an insertion sequence as `uncertain`. The report section "Isolates without a reference" shows both.
+- Settings `REFERENCE_FREE_CHECKS` (on by default; off skips the three categories), `REFERENCE_FREE_MAP_MAX_PAIRS`, `REFERENCE_FREE_KMER_MAX_PAIRS` and `REFERENCE_FREE_CORE_HMM`. The hidden-reference test (`HIDDEN_REFERENCE_VALIDATION=on`) now includes the new metrics. None of it is a score or has been shown to track accuracy.
+
 ### Added -- score interval and rank stability over plausible truths
 
 - `plasbench analysis truth-region` reads the existing `benchmark.rank_robustness.tsv` and writes, per tool, the lowest and highest score over the alternative truth labellings and scoring settings (`benchmark.truth_region.tsv`) and, per pair, in how many of those variants A beats B with a `stable_a`, `stable_b` or `unstable` verdict (`benchmark.rank_stability_truth.tsv`). Descriptive: no score or rank changes.

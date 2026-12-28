@@ -20,6 +20,12 @@ One long table, benchmark.reference_free_evidence.tsv, one row per sample, tool 
                       A caller that did not run leaves the value blank and says why; it is never read as zero. rRNA on a predicted plasmid points at chromosome.
   structural          validated_closure_items from pred_<tool>.structural_evidence.validation.json, when one was supplied.
   isolate             the truth-free descriptors of the isolate: own-assembly size, contigs, N50, GC, read depth.
+  read_mapping        the isolate's reads mapped back onto each predicted FASTA: mean depth, uncovered share, spread and drops of the depth, discordant pairs.
+  kmer_support        how the reads support the prediction's own k-mers (Merqury-style QV, unsupported, collapsed and excess k-mers).
+  core_genes          universal single-copy marker genes found on the predicted sequence (chromosomal content).
+  These three come from reference_free_checks.py (REFERENCE_FREE_CHECKS=on, the default; --no-checks). A second table, benchmark.reference_free_consensus.tsv, says per
+  contig how many of the tools that bin the isolate's own contigs placed it in a plasmid bin, and flags a contig only one tool placed that carries an AMR gene or an
+  insertion sequence as uncertain. Neither is a verdict: short reads cannot say which molecule owns a repeat.
 
 A blank value is "not measured", never zero. tool_uses_same_evidence says whether the tool itself uses that evidence (yes, no or unknown); a yes means agreement with
 it proves little, because it is circular. Scope: REFERENCE_FREE_EVIDENCE_SCOPE = reads_only (default: isolates without a reference), all, or off.
@@ -41,10 +47,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bin_agreement  # noqa: E402
 import copy_number  # noqa: E402
 import evidence_coverage as coverage  # noqa: E402
+import reference_free_checks as checks  # noqa: E402
 import tool_evidence_use  # noqa: E402
 from plasbench_common import number, read_tsv_rows, reference_free_samples  # noqa: E402
 
 FIELDS = ["sample", "tool", "analysis_track", "category", "metric", "value", "evidence_source", "tool_uses_same_evidence", "status"]
+CONSENSUS_FIELDS = checks.CONSENSUS_FIELDS
 NOT_APPLICABLE = "not_applicable_not_assembly_contigs"
 SCOPES = ("reads_only", "all", "off")
 CONTENT_TYPES = {"replicon_loci": ("replicon",), "relaxase_loci": ("mob",), "amr_loci": ("amr",), "rrna_loci": ("rRNA", "rrna")}
@@ -52,7 +60,8 @@ ANNOTATE = Path(__file__).resolve().parent / "annotate_reference.py"
 
 # Which kind of evidence (config/tool_evidence_use.tsv) a metric depends on. Agreement is circular for every tool: they all bin the same stage 3 assembly.
 EVIDENCE_OF = {("depth_consistency", None): "read_depth", ("graph_closure", None): "assembly_graph", ("content", "replicon_loci"): "replicon_markers",
-               ("content", "relaxase_loci"): "relaxase_markers", ("content", "amr_loci"): "amr_genes", ("content", "rrna_loci"): "rrna_genes"}
+               ("content", "relaxase_loci"): "relaxase_markers", ("content", "amr_loci"): "amr_genes", ("content", "rrna_loci"): "rrna_genes",
+               ("read_mapping", None): "read_depth"}     # k-mer support and core genes have no declared kind: unknown, never read as independent
 
 
 @functools.lru_cache(maxsize=1)
@@ -236,6 +245,8 @@ def _handles(caller, kinds):
         return caller == "mob_typer"
     if "amr" in kinds:
         return caller in ("abricate_amr", "amrfinder")
+    if "insertion_sequence" in kinds:
+        return caller in ("isescan", "isfinder")
     return caller == "barrnap"
 
 
@@ -268,9 +279,48 @@ def isolate_rows(sample, track, data_dir, meta):
     return rows
 
 
+# ---- consensus between tools --------------------------------------------------------------------------------------------------------------------------------
+
+def single_tool_loci(sample_dir, bins_by_tool, annotate_content):
+    """{contig: {"amr_loci": n, "is_loci": n}} for the contigs only one tool placed, or None when none of them was annotated (no caller ran, or annotation is off).
+
+    Only those contigs are annotated, so the cost does not grow with the assembly. A count the callers could not give is left out of the dict (the column stays blank)."""
+    if not annotate_content:
+        return None
+    members = {}
+    for tool, bins in bins_by_tool.items():
+        for contigs in bins.values():
+            for contig in contigs:
+                members.setdefault(contig, set()).add(tool)
+    singles = sorted(c for c, tools in members.items() if len(tools) == 1)
+    path = Path(sample_dir) / "contigs.fasta"
+    if len(bins_by_tool) < 2 or not singles or not path.is_file():
+        return None
+    sequences = checks.read_fasta(path)
+    with tempfile.TemporaryDirectory(prefix="rfe_consensus_") as workdir:
+        fasta = Path(workdir) / "single_tool_contigs.fasta"
+        fasta.write_text("".join(f">{c}\n{sequences[c]}\n" for c in singles if c in sequences), encoding="utf-8")
+        features, provenance = annotate(fasta, workdir)
+    if "error" in provenance:
+        return None
+    ran = lambda kinds: any(i.get("status") == "ok" for n, i in provenance.items() if isinstance(i, dict) and _handles(n, kinds))
+    have_amr, have_is = ran(("amr",)), ran(("insertion_sequence",))
+    if not (have_amr or have_is):
+        return None
+    loci = {}
+    for contig in singles:
+        found = {}
+        if have_amr:
+            found["amr_loci"] = sum(1 for f in features if f.get("sequence_id") == contig and f.get("feature_type") == "amr")
+        if have_is:
+            found["is_loci"] = sum(1 for f in features if f.get("sequence_id") == contig and f.get("feature_type") == "insertion_sequence")
+        loci[contig] = found
+    return loci
+
+
 # ---- the isolate's tools ------------------------------------------------------------------------------------------------------------------------------------
 
-def one_isolate(sample, track, tools, meta, results_dir, data_dir, annotate_content):
+def one_isolate(sample, track, tools, meta, results_dir, data_dir, annotate_content, run_checks=False, consensus=None):
     sample_dir = Path(data_dir) / sample
     contigs_path = sample_dir / "contigs.fasta"
     contigs = copy_number.read_contigs(str(contigs_path)) if contigs_path.is_file() else {}
@@ -292,10 +342,26 @@ def one_isolate(sample, track, tools, meta, results_dir, data_dir, annotate_cont
         rows += content_rows(sample, tool, track, fasta, annotate_content) if fasta.is_file() and fasta.stat().st_size else status_only(
             sample, tool, track, "content", tuple(CONTENT_TYPES), "annotate_reference.py", "no_prediction")
         rows += structural_rows(sample, tool, track, results_dir)
+    if run_checks:
+        fastas = {t: Path(results_dir) / sample / f"pred_{t}.plasmid.fasta" for t in tools}
+        threads = os.environ.get("THREADS") or os.environ.get("PLASBENCH_THREADS") or "4"
+        observed = checks.observe(fastas, sample_dir, (meta.get("sra_run") or "").strip(), track, threads=int(threads) if str(threads).isdigit() else 4)
+        for tool in tools:
+            rows += [row(sample, tool, track, category, metric, value, source, status) for category, metric, value, source, status in observed.get(tool, [])]
+    if consensus is not None and eligible:
+        loci = single_tool_loci(sample_dir, eligible, annotate_content)
+        consensus += checks.consensus_rows(sample, eligible, contigs, loci)
     return rows
 
 
-def build(scores, tool_status, sample_sheet, results_dir, data_dir, scope, annotate_content=True):
+def checks_enabled():
+    """REFERENCE_FREE_CHECKS: on (default) or off."""
+    return os.environ.get("REFERENCE_FREE_CHECKS", "on").strip().lower() != "off"
+
+
+def build(scores, tool_status, sample_sheet, results_dir, data_dir, scope, annotate_content=True, run_checks=None, consensus=None):
+    """(rows, samples). run_checks: read mapping, k-mer support and core genes (default: REFERENCE_FREE_CHECKS). consensus: a list that receives the consensus rows."""
+    run_checks = checks_enabled() if run_checks is None else run_checks
     sheet = read_tsv_rows(sample_sheet, missing=list)
     meta = {r.get("sample_id"): r for r in sheet}
     scored = {r.get("sample") for r in read_tsv_rows(scores, comments=False, missing=list)}
@@ -308,16 +374,19 @@ def build(scores, tool_status, sample_sheet, results_dir, data_dir, scope, annot
     rows = []
     for sample in sorted(wanted):
         if sample in tools:
-            rows += one_isolate(sample, track, sorted(tools[sample]), meta.get(sample, {}), results_dir, data_dir, annotate_content)
+            rows += one_isolate(sample, track, sorted(tools[sample]), meta.get(sample, {}), results_dir, data_dir, annotate_content, run_checks, consensus)
     return rows, sorted(s for s in wanted if s in tools)
 
 
-def write(prefix, rows, samples, scope):
+def write(prefix, rows, samples, scope, consensus=None):
     from evidence_coverage import write_tsv
     write_tsv(prefix + ".reference_free_evidence.tsv", FIELDS, rows)
+    if consensus is not None:
+        write_tsv(prefix + ".reference_free_consensus.tsv", CONSENSUS_FIELDS, consensus)
     record = {"generated_at": datetime.now(timezone.utc).isoformat(), "scope": scope, "samples": samples, "rows": len(rows),
               "meaning": "Descriptive evidence about predictions for isolates without a reference. Not a score, not accuracy, and read by no scorer, ranking or recommender. "
                          "Not validated against hidden references yet.",
+              "consensus_rows": None if consensus is None else len(consensus),
               "categories": sorted({r["category"] for r in rows}), "blank_value": "not measured, never zero"}
     Path(prefix + ".reference_free_evidence.provenance.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 
@@ -328,13 +397,17 @@ def main(argv=None):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--scope", choices=SCOPES, default=os.environ.get("REFERENCE_FREE_EVIDENCE_SCOPE", "reads_only"))
     parser.add_argument("--no-annotation", action="store_true", help="leave the content category not_evaluated (no annotation caller is run)")
+    parser.add_argument("--no-checks", action="store_true", help="skip read mapping, k-mer support and core genes (REFERENCE_FREE_CHECKS=off does the same)")
     args = parser.parse_args(argv)
     if args.scope == "off":
         print("[reference_free_evidence] REFERENCE_FREE_EVIDENCE_SCOPE=off: not written")
         return 0
-    rows, samples = build(args.scores, args.tool_status, args.sample_sheet, args.results_dir, args.data_dir, args.scope, not args.no_annotation)
-    write(args.out_prefix, rows, samples, args.scope)
-    print(f"[reference_free_evidence] {len(samples)} isolate(s), {len(rows)} row(s) -> {args.out_prefix}.reference_free_evidence.tsv (descriptive; not a score)")
+    consensus = []
+    rows, samples = build(args.scores, args.tool_status, args.sample_sheet, args.results_dir, args.data_dir, args.scope, not args.no_annotation,
+                          False if args.no_checks else None, consensus)
+    write(args.out_prefix, rows, samples, args.scope, consensus)
+    print(f"[reference_free_evidence] {len(samples)} isolate(s), {len(rows)} row(s) -> {args.out_prefix}.reference_free_evidence.tsv; {len(consensus)} contig(s) in "
+          f"{args.out_prefix}.reference_free_consensus.tsv (descriptive; not a score)")
     return 0
 
 

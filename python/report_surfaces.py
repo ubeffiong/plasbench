@@ -432,6 +432,8 @@ def _file_entries():
           "Within, partly within or outside the scored isolates, with the reason per dimension (Isolates without a reference).", expected=False),
         S("benchmark.reference_free_evidence.tsv", ag, "Reference-free evidence about predictions", "reference_free_evidence.py", "reads-only", "shown",
           "Tool agreement as a bar per tool and every other row with whether the tool uses that evidence (Isolates without a reference). Descriptive, not a score.", expected=False),
+        S("benchmark.reference_free_consensus.tsv", ag, "Reference-free consensus between tools, per contig", "reference_free_evidence.py", "reads-only", "shown",
+          "How many of the tools that bin the isolate's own contigs placed each contig, and the contigs only one tool placed that carry an AMR gene or an insertion sequence (Isolates without a reference). Descriptive, not a score.", expected=False),
         S("benchmark.reference_free_evidence.provenance.json", ag, "Reference-free evidence: provenance", "reference_free_evidence.py", "reads-only", "partly",
           "Scope, isolates and the statement of what the table means; listed in the Artifact explorer.", expected=False),
         S("benchmark.hidden_reference_validation.tsv", ag, "Hidden-reference validation of the reference-free evidence", "hidden_reference_validation.py", "reads-only", "shown",

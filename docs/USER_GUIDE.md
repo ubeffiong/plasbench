@@ -1430,7 +1430,28 @@ tool_uses_same_evidence, status`.
 | content | `replicon_loci`, `relaxase_loci`, `amr_loci`, `rrna_loci` | what the annotation callers find on the predicted sequences; rRNA on a predicted plasmid points at chromosome |
 | structural | `validated_closure_items` | source-backed closure evidence you supplied |
 | isolate | assembly size, contigs, N50, GC, read depth | the isolate itself, with no tool |
+| read_mapping | `mean_depth_x`, `uncovered_fraction`, `window_depth_cv`, `low_depth_window_fraction`, `discordant_pair_fraction` | the isolate's own reads mapped back onto the predicted FASTA (minimap2, the first `REFERENCE_FREE_MAP_MAX_PAIRS` pairs): a flat depth with no drops and no discordant pairs is what one molecule looks like; a drop or discordant pairs can mean a chimera |
+| kmer_support | `kmer_unsupported_fraction`, `kmer_qv`, `kmer_collapsed_fraction`, `kmer_excess_fraction` | Merqury-style, against the prediction's own k-mers (k = 21): k-mers the reads never show, the QV they imply (a lower bound when none is missing), k-mers present once whose reads show about twice the usual multiplicity (another copy the prediction lacks), and k-mers present more than once that the reads do not support |
+| core_genes | `core_gene_markers`, `core_gene_hits`, `core_gene_records` | universal single-copy marker genes (CheckM's phylogenetic marker HMMs, found with prodigal and hmmsearch) on the predicted sequence; a marker gene on a predicted plasmid points at chromosome |
 
+- **Which are on.** `REFERENCE_FREE_CHECKS=on` (the default) adds `read_mapping`, `kmer_support` and
+  `core_genes`; `off` (or `--no-checks`) leaves them out. They use the isolate's trimmed reads (a sample of
+  `REFERENCE_FREE_MAP_MAX_PAIRS` pairs, 500,000 by default; `REFERENCE_FREE_KMER_MAX_PAIRS` for the k-mers),
+  minimap2, prodigal and hmmsearch, and the CheckM marker file in the database folder
+  (`REFERENCE_FREE_CORE_HMM` points elsewhere). A missing program or file leaves the value blank with the
+  status `minimap2_not_installed`, `prodigal_or_hmmsearch_not_installed` or `marker_hmm_not_found`; reads
+  that are not on disk give `no_reads`, and a long-read run gives `not_applicable_long_reads` (mapping is
+  short-read only). The k-mer figures need a read multiplicity of at least 3 on the prediction's own
+  single-copy k-mers, otherwise `depth_too_low`. Whole-genome k-mer completeness is not computed: it would
+  say nothing about a tool's plasmid.
+- **Consensus between tools.** `benchmark.reference_free_consensus.tsv` has one row per contig that at least
+  one tool put in a plasmid bin: `n_assigning` of `n_eligible` tools, an `agreement_class` (`all`, `majority`,
+  `minority`, `single_tool`, or `not_assessed` when fewer than two tools bin the isolate's own contigs),
+  and `amr_loci` and `is_loci` for the contigs only one tool placed (blank when no caller ran). A contig only
+  one tool placed that carries an AMR gene or an insertion sequence has `flag = uncertain`: short reads
+  cannot say which molecule owns it. Only tools whose bins name the isolate's own contigs are compared; a tool
+  that writes graph segments or its own sequences (gplas, plasmidID) is left out, so on many runs fewer than
+  two tools qualify. It decides nothing and picks no tool's output.
 - **It is not a score.** Nothing is combined into a number, no ranking or
   recommendation reads it, and it has not been validated against hidden
   references: a tool with better-looking evidence is not thereby more accurate.

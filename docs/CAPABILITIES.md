@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-49 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+50 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -100,6 +100,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
 | **Reference-free evidence and its hidden-reference validation** | What can be observed about predictions when there is no reference, and does any of it track accuracy? | Implemented | - | `benchmark.reference_free_evidence.tsv` | `reads-only` | [docs/METHODS.md](../docs/METHODS.md) | `test_reference_free_evidence.py` |
+| **Read mapping, k-mer support, marker genes and per-contig consensus** | Do the isolate's own reads, k-mers and universal marker genes support a predicted plasmid, and which contigs did only one tool place? | Implemented | - | `benchmark.reference_free_consensus.tsv` | `reads-only` | [docs/METHODS.md](../docs/METHODS.md) | `test_reference_free_checks.py` |
 
 ## Reader synthesis
 
