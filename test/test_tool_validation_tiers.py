@@ -30,6 +30,11 @@ def main():
         print(f"  {'PASS' if condition else 'FAIL'}: {label}" + (f"  {detail}" if detail and not condition else ""))
 
     caps = tc.read_capabilities(ROOT / "config" / "tool_capabilities.tsv")
+    # This is about the built-in registry. Tools a person has added to their own machine (an add-on installed at setup, a tool of their own) join the registry at run time and
+    # carry no tier here, so they are not part of what this test promises.
+    with open(ROOT / "config" / "tool_capabilities.tsv", newline="", encoding="utf-8") as handle:
+        builtin = {line.split("\t", 1)[0] for line in handle.read().splitlines()[1:] if line}
+    caps = {t: c for t, c in caps.items() if t in builtin}
     check("every tool states a validation tier from the vocabulary", all(c.get("validation_status") in tc.VALIDATION_TIERS for c in caps.values()),
           [t for t, c in caps.items() if c.get("validation_status") not in tc.VALIDATION_TIERS])
     try:

@@ -381,6 +381,7 @@ test_selection_undefined_metrics.py	0.7
 test_self_assembled_hybrid_download.sh	0.7
 test_self_assembled_hybrid_schema.py	0.7
 test_setting_ranges.py	1.0
+test_setup_addons.py	12
 test_setup_interactive.sh	45.7
 test_shard_selection.py	0.3
 test_shared_readers.py	0.3

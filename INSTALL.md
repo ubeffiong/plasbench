@@ -160,7 +160,7 @@ expected-manual with the reason) into the run summary; the latest result per too
 
 `plasbench install-tools all` runs every **verified automatic** profile through
 its existing installer path. It deliberately does not fake an installation for
-the two runtimes that cannot be installed automatically (plsMD and PPR-Meta: see
+the one runtime that cannot be installed automatically (PPR-Meta: see
 "Tools that cannot be installed automatically" below) or databases without a stable
 upstream checksum. Source-built profiles (gplas2, PLASMe, plASgraph2, PlasmidEC,
 PlasBin-flow, the Mobilome Annotation Pipeline) are installed from a pinned commit, with
@@ -211,12 +211,13 @@ the size, the time estimate and the verification command.
 
 ### Tools that cannot be installed automatically (exit code 20)
 
-Two profiles stay manual, each with a verified reason (checked against the upstream on 2026-11-19) and a step-by-step recipe that `plasbench install-tools NAME` prints:
+One profile stays manual, with a verified reason (checked against the upstream on 2026-11-19) and a step-by-step recipe that `plasbench install-tools NAME` prints:
 
-- **plsmd**: upstream ships only a Dockerfile that downloads `Miniconda3-latest` and unpinned packages (two builds of one commit differ), its only tag predates the Dockerfile, it has no licence file, and Docker needs administrator rights (`plasbench install-tools docker` helps, see "Installing Docker" below).
 - **ppr-meta**: its executable needs the MATLAB Runtime R2018a, which MathWorks gives out only after a click-through licence, plus Python 2.7, TensorFlow 1.4.1 and Keras 2.0.8 (all end of life).
 
-`plasbench install-tools NAME` for these prints the reason, the evidence URLs and the steps, and exits **20**. That is information, not a failure: no `ERROR`, not red, in the window's console,
+**plsmd** used to be manual (upstream ships only a Dockerfile). It now installs natively, with no Docker: `plasbench install-tools plsmd --yes` builds its own conda environment with the programs the Dockerfile installs, checks out the plsMD scripts at one pinned revision, fetches the two small databases that repository carries from that same revision (their sha256 are recorded in `share/plsMD/plasbench-install.json` of its environment), registers the replicon database with abricate, fetches the AMRFinderPlus data, and puts a `plsMD` command in the main environment. The upstream repository has no licence file: PlasBench downloads the code to your computer at your request and does not redistribute it. plsMD also needs a PLSDB BLAST index (`bash env/download_plsdb.sh --yes`, then `PLSMD_DB`) and MOB-suite (`plasbench install-tools mobsuite`); `RUN_PLSMD=1` and `ASSEMBLER=unicycler` switch it on.
+
+`plasbench install-tools NAME` for a manual profile prints the reason, the evidence URLs and the steps, and exits **20**. That is information, not a failure: no `ERROR`, not red, in the window's console,
 the terminal page, the job state (*Manual step needed*) and the scripts.
 
 `plasbench install-tools` exit codes: **0** installed, already installed, or nothing to install (`baseline` is built in); **20** a manual installation step is needed (nothing failed);
@@ -224,9 +225,19 @@ the terminal page, the job state (*Manual step needed*) and the scripts.
 installation failed (the messages say which step, and nothing is left half installed); **137** killed for memory (the output says how to give WSL more). `plasbench install-tools NAME --dry-run`
 reports what a name is without starting conda or using the network.
 
+### Optional add-on tools at setup
+
+Add-on tools (the folders of `tools.d/available`, such as HyAsP and gplasCC, and plsMD) are not installed by default. To have setup install some of them, name them:
+
+```bash
+plasbench check --with-addons hyasp,gplascc,plsmd --yes     # or set SETUP_ADDONS=hyasp,gplascc,plsmd in config/config.sh
+```
+
+Setup puts each named add-on on your search path, checks it, and installs what is missing with the same `install-tools` command you would type. It installs only: nothing is switched on for a run (use `plasbench run --tool hyasp`, or `RUN_PLSMD=1`). A name that is not an add-on is refused with the reason. HyAsP needs a plasmid gene database you build with `hyasp create`, gplasCC fetches its Centrifuge databases on first use, and plsMD needs a PLSDB BLAST index: setup says so, and none of these databases is fetched for you except where `install-tools` already does.
+
 ### Installing Docker (optional)
 
-Docker is optional. It runs PlasBench in a container (`scripts/docker_run.sh`, the README's Container section) and is the container engine that tools such as mobilome-map (Nextflow) and plsmd (a Dockerfile) need. It appears in `plasbench install-tools list`, in the window's **Tools** page (a *Docker* card with a live state label and **Install Docker**, **Re-check** and **Open the Docker guide**), in the Workflow view under *Check and install*, and as an optional line of `plasbench check`.
+Docker is optional. It runs PlasBench in a container (`scripts/docker_run.sh`, the README's Container section) and is the container engine that tools such as mobilome-map (Nextflow) needs (plsmd no longer does: it installs natively). It appears in `plasbench install-tools list`, in the window's **Tools** page (a *Docker* card with a live state label and **Install Docker**, **Re-check** and **Open the Docker guide**), in the Workflow view under *Check and install*, and as an optional line of `plasbench check`.
 
 ```bash
 plasbench install-tools docker --dry-run   # the plan for this computer; nothing is started

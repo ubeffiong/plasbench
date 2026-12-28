@@ -136,6 +136,7 @@ pb_run bash test_install_latest.sh
 pb_run bash test_release_archive.sh
 pb_run bash test_bootstrap_conda.sh
 pb_run bash test_setup_interactive.sh
+pb_run python3 test_setup_addons.py
 pb_run bash test_database_installers.sh
 pb_run bash test_plassembler.sh
 pb_run bash test_flye_mob_recon_circularity.sh

@@ -163,8 +163,9 @@
       "note": "source-pinned; verified by the registry verify_command and by the installer's own verification"
     },
     "plsmd": {
-      "expect": "manual",
-      "reason": "upstream ships only a Dockerfile with unpinned builds, no release and no licence file, and running it needs a Docker daemon: must exit 20 with the verified recipe"
+      "verify": [
+        "plsMD --version"
+      ]
     },
     "docker": {
       "verify": [

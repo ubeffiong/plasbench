@@ -57,7 +57,7 @@ def main():
         else:
             check(f"{row['tool']}: not planned without an explanation", row["automated"] == "yes" or any(r["profile"] == profile and r["automated"] == "yes" for r in rows) or entry is not None, row)
     manual = sorted(n for n, e in profiles.items() if e["mode"] == "manual")
-    check("exactly plsmd and ppr-meta remain manual", manual == ["plsmd", "ppr-meta"], manual)
+    check("exactly ppr-meta remains manual (plsmd installs natively)", manual == ["ppr-meta"], manual)
     for name in manual:
         e = profiles[name]
         check(f"{name}: manual reason, evidence and a recipe that names the pinned revision", len(e["manual"]["reason"]) > 80 and len(e["manual"]["evidence"]) >= 2

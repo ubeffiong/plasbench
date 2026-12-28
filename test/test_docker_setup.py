@@ -363,7 +363,7 @@ check("scripts/docker_run.sh checks Docker through the same helper before runnin
 setup_sh = (ROOT / "scripts" / "00_setup.sh").read_text(encoding="utf-8")
 check("plasbench check lists docker as optional, never as an installed profile", "docker_setup.py" in setup_sh and "check-line" in setup_sh and "check_tool docker" not in setup_sh)
 sources = json.loads((ROOT / "config" / "source_tools.json").read_text(encoding="utf-8"))["profiles"]
-check("mobilome-map and plsmd point to `plasbench install-tools docker`", "install-tools docker" in json.dumps(sources["mobilome-map"]) and "install-tools docker" in json.dumps(sources["plsmd"]))
+check("mobilome-map points to `plasbench install-tools docker`; plsmd no longer needs Docker", "install-tools docker" in json.dumps(sources["mobilome-map"]) and "plsmd" not in sources)
 manifest_src = (ROOT / "python" / "write_manifest.py").read_text(encoding="utf-8")
 check("the run manifest records the container engine", '"container_engine": container_engine_record()' in manifest_src)
 
