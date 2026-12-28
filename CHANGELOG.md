@@ -13,6 +13,8 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- measured accuracy of the repeat-aware collapse call
+- `test/validation/validate_collapse.py` simulates plasmids with a known number of insertion sequence copies (1, 2, 3 or 5; 0 to 2 % divergence), assembles them with SPAdes and scores the repeat-aware call against exact matching on the contigs. Result in `docs/validation/REPEAT_COLLAPSE.md`: `potentially_collapsed` flagged none of 103 collapsed or broken repeats; "any copy not fully recovered" flagged 81 (79 %) with no false alarm in 27 resolved plasmids; the misses are diverged copies merged into one consensus. No score or existing table changes. New test `test_collapse_validation.py`.
 ### Added -- practical equivalence and ties
 
 - `plasbench analysis rank-equivalence` compares each pair of tools with a practical margin (default 0.05): equivalent (a declared tie), better, ahead, undecided or too few clusters, with win, tie and loss counts over clusters and the isolate-level mean beside the cluster-level mean, flagging when they disagree. Exploratory; no score or rank changes.
