@@ -19,15 +19,15 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 | A3 | Difficulty-aware inference: item-response ranking posteriors, plasmid-lineage resampling, feature-based difficulty model, calibration test | code | first part done (`irt-rank`: rank posteriors, isolate difficulty, simulated calibration); lineage resampling, the feature-based difficulty model and adaptive isolate choice not built |
 | A4 | Calibration and abstention endpoints | code | planned |
 | A5 | Evidence housekeeping: located study recorded, external sources listed | docs | done in this change |
-| A6 | Truth evidence ledger: three separate truth questions per replicon, ambiguity flags, reviewer history | code | planned |
-| A7 | Claim tiers and a generated claims ledger | code | planned |
+| A6 | Truth evidence ledger: three separate truth questions per replicon, ambiguity flags, reviewer history | code | done (`truth-ledger`: tiers, alternatives, kappa); no real ledger has been filled in and the scorer does not yet read the alternatives |
+| A7 | Claim tiers and a generated claims ledger | code | ledger done ([CLAIMS_LEDGER.md](CLAIMS_LEDGER.md), `config/claims_ledger.tsv`, `python/claims_ledger.py`); the four claim tiers are not yet attached to individual reported numbers |
 | A8 | Graph oracle ceiling, consensus analysis row, trivial baseline | code | planned |
 | B1 | Epidemiological fidelity: distance preservation, class agreement, AMR placement | code | planned |
 | B2 | Digital twins: simulated against real gap per tool | code | planned |
 | B3 | Boundary classes: phage-plasmid, chromid, ICE, cointegrate, REVIEW | code | planned |
 | B4 | Metric axioms as executable property tests | code, theory | done for NMI, VI, ARI; [findings](METRIC_AXIOMS.md); optimal transport not built |
 | B5 | Cost axis: dollars, carbon, laptop mode | code | planned |
-| B6 | Defect injection: merged, split, chimeric, dropped, contaminant contigs | code | planned |
+| B6 | Defect injection: merged, split, chimeric, dropped, contaminant contigs | code | done (`defect-injection`: contained or collateral; tool warnings and correctness of the damaged call not assessed) |
 | B7 | New hypotheses H8 to H10 and stress knobs (shared IS, mixed strain, copy number above 100x) | code | planned |
 | B8 | Graph-native evaluation (experimental) | code | planned |
 | B9 | Chimera class, rotation-invariant circular scoring, payload-weighted sensitivity column, correctness ladder, ARI and VI | code | planned |
@@ -39,8 +39,10 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 | C3 | Time-split and generalisation curve | code | planned |
 | C4 | Blinded multi-reviewer truth audit | code, people | planned |
 | D1 | Reference-material design and validator | docs, laboratory partner | planned |
-| D2 | Tool cards, attestations, data version, Omnibenchmark export | code | planned |
+| D2 | Tool cards, attestations, data version, Omnibenchmark export | code | attestation done (`attest`); tool cards, data version and the export not built |
 | D3 | Smoke test for tool authors, reproduction check, citation block, retirement policy | code, docs | planned |
+| D2 | Tool cards, attestations, data version, Omnibenchmark export | code | attestation done (`attest`); tool cards, data version and the export not built |
+| D3 | Smoke test for tool authors, reproduction check, citation block, retirement policy | code, docs | reproduction check done (`reproduce-check`); smoke test, citation block and retirement policy not built |
 | E | Multi-sample panel | after the first blind round | planned |
 
 ## Not done, on purpose

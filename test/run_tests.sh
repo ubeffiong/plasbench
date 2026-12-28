@@ -273,7 +273,12 @@ pb_run python3 test_amr_truth_curation.py
 pb_run python3 test_metamorphic_audit.py
 pb_run python3 test_metric_axioms.py
 pb_run python3 test_truth_region.py
+pb_run python3 test_reproduce_check.py
+pb_run python3 test_defect_injection.py
+pb_run python3 test_truth_ledger.py
+pb_run python3 test_attest.py
 pb_run python3 test_rank_equivalence.py
+pb_run python3 test_claims_ledger.py
 pb_run python3 test_irt_rank.py
 for t in test_run_isolation_lock.sh test_cleanup_script_hooks.sh test_stage4_outcomes.sh test_stage4_plasmidspades_memory.sh test_adapter_no_output.sh test_stage8_fresh_prediction.sh test_score_failure_reason.sh test_stage4_preflight_and_fasta.sh test_run_lock_race.sh test_run_lock_heartbeat.sh test_tool_timeout_preset.sh test_disk_guard.sh; do pb_run bash "$t"; done
 if [ "${PB_LIST:-0}" = "1" ]; then exit 0; fi

@@ -1027,6 +1027,30 @@ the smallest difference the project treats as mattering). `equivalent`: the whol
 Wins, ties and losses count clusters beyond the margin. The mean difference over isolates (micro) is shown beside the mean over clusters (macro), and `aggregation_disagrees` is `yes` when
 their signs differ. Exploratory and descriptive; no verdict is an inferential claim.
 
+**Run attestation** (`python/attest.py`, `plasbench analysis attest create|verify`, `run_attestation.json`).
+`create` hashes the named input, output and other files with SHA-256 in sorted path order and links the hashes into a chain; each link hashes the previous link with the file's role, relative
+path and digest, and the last link is the root. `verify` recomputes the chain and names each file that is missing or changed, a broken chain or root, and, with `--strict`, files that were not
+attested. This shows the files are the ones attested; it does not show who attested them or when. With `PLASBENCH_ATTEST_KEY` set, `create` also writes an HMAC-SHA256 of the root and `verify`
+needs the same key, which authenticates a holder of the shared secret to another holder and nothing wider. Public-key signatures need a library the standard library lacks and are not attempted.
+
+**Truth evidence ledger** (`python/truth_ledger.py`, `plasbench analysis truth-ledger`, `benchmark.truth_ledger.tsv`, `benchmark.truth_ledger_variants.tsv`, `benchmark.truth_ledger_agreement.tsv`).
+One row per reviewer decision about a replicon, answering three separate questions: is the sequence present and complete (`sequence_present`), is it a plasmid rather than chromosome (`plasmid_status`), and is its molecule-level
+topology known (`topology`), with ambiguity flags, technologies and the number of independent technologies. The latest row of each reviewer is used and the consensus of a question is the answer every reviewer gave, else
+`disagreement`. Tiers: `confident` (everything agreed and confirmed, a plasmid or chromosome, no flag, at least two independent technologies), `single_technology`, `review` (ambiguous, flagged or only likely) and `disagreement`.
+Replicons that are not confident are listed with the alternatives a scorer should try, and reviewer agreement is Cohen's kappa per question for each pair that judged enough replicons in common (blank when both always gave one label).
+It describes how much of the truth is trusted and never changes a score.
+
+**Defect injection** (`python/defect_injection.py`, `plasbench analysis defect-injection`, `benchmark.defect_injection.tsv`).
+From one assembly it builds seeded defective copies: two contigs merged end to end, one contig split in two, the first half of one joined to the second half of another (a chimera), one contig dropped,
+and two random contigs added. A tool command is run on the intact assembly and on each copy and the answers are mapped back to the original contig names. Per defect: the affected original contigs, how
+many the tool called plasmid before and after, and the number of untouched contigs whose call changed (`collateral`; `contained` when none). Whether a tool warns about the defect, and whether the damaged contig's
+call is correct, are not assessed. Descriptive; no score or rank changes.
+
+**Reproduction check** (`python/reproduce_check.py`, `plasbench analysis reproduce-check`).
+Compares the tables of a rebuilt run with the published ones (default `scores.tsv`, `tool_status.tsv` and `benchmark.*.tsv`): each file is `identical` (same bytes), `equal_within_tolerance` (same cells, numbers within
+1e-9 relative, after dropping columns that legitimately change such as run time, memory and timestamps), `differs` (the first differing row and column are named) or present on one side only. The exit code is 0 only
+when every file reproduces, so it can gate a release; the release checklist records who ran it. It changes nothing in either folder.
+
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster
 (BioProject, then study), and `MDD = (t(1 - alpha/2, m - 1) + t(power, m - 1)) * sd / sqrt(m)` over `m` clusters, with Student's t quantiles
 (the standard approximation for a paired t-test; from the 28 December 2026 review on, not the normal quantile, which was optimistic with 5 to 15 clusters). A pair with fewer than five clusters gets no estimate.
