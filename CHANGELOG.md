@@ -15,6 +15,10 @@ history is lost, only the numbering is cleaner. See
 
 The entries below are the content of the planned v0.6.4. Its draft release notes, with the one scoring change (version 3.0), the new measures and what is provisional, are in [docs/releases/v0.6.4.md](docs/releases/v0.6.4.md).
 
+### Fixed -- the hidden-reference validation was written but never shown
+
+- `benchmark.hidden_reference_validation.tsv` and its record are now in the report input and surface registries, and the report section "Isolates without a reference" shows the cohort status, the isolate and cluster counts, the metric statuses and what is validated, with downloads. A record that cannot be read is reported, never drawn as a pass. It is written only with `HIDDEN_REFERENCE_VALIDATION=on`, is descriptive and changes no score.
+
 ### Removed -- the insertion sequence caller benchmark and standalone screening (outside the narrowed scope)
 
 - `plasbench analysis is-detection`, `is-screen`, `is-db` and `curate-is-real`, their modules, tests, capability rows, window hints and documentation are removed. On 16 December 2026 the owner narrowed the insertion sequence work to judging how well the reconstruction tools preserve insertion sequences and mobile-element structure, and ruled out benchmarks of detection tools and standalone screening; these four commands were built before that and had stayed. Nothing the scored, census, `is-truth`, `is-retention` or repeat-aware path uses depended on them, and no score, rank or existing table changes. The callers (ISEScan, ISFinder BLAST, MobileElementFinder, IntegronFinder, CONJScan) remain as annotation infrastructure, and the census and `is-truth` record the database version and checksum. The code is in git history at `b60a5b14`. `docs/curated/is-real-v0/` is kept as a record, with a note that nothing reads it.
