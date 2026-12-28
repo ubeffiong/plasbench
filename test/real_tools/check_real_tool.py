@@ -359,6 +359,10 @@ def main():
     parser.add_argument("--record", help="Optional machine-readable real-run evidence JSON output.")
     parser.add_argument("--environment-lock", help="Optional explicit conda package list to hash into the record.")
     args = parser.parse_args()
+    # absolute paths: a step that runs in its own folder (gplas) must not read them relative to that folder
+    for name in ("assembly", "workdir", "graph", "truth", "reads_1", "reads_2"):
+        if getattr(args, name):
+            setattr(args, name, str(Path(getattr(args, name)).resolve()))
     workdir = Path(args.workdir)
     shutil.rmtree(workdir, ignore_errors=True)
     workdir.mkdir(parents=True)
