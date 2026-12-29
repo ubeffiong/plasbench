@@ -56,6 +56,9 @@ def produced():
     import posterior_graph_run as pgr
     import posterior_graph_score as pgs
     import pefr_audit as pefr
+    import pefr_evidence as pefe
+    import pefr_posterior as pefp
+    import pefr_panel as pefpan
     described = {
         "reference_repeat_groups": ra.GROUP_FIELDS, "is_copy_recovery": ra.COPY_FIELDS, "is_copy_recovery_summary": ra.SUMMARY_FIELDS,
         "is_region_fragmentation": ra.FRAGMENT_FIELDS, "is_region_fragmentation_summary": ra.FRAGMENT_SUMMARY_FIELDS,
@@ -89,7 +92,10 @@ def produced():
         "baseline_skill": baseline_skill.FIELDS, "boundary_stratum": boundary_stratum.FIELDS, "class_agreement": class_agreement.FIELDS, "deposition_split": deposition_split.FIELDS,
         "irt_calibration": irt_calibration.FIELDS, "adaptive_design": adaptive_design.FIELDS, "ledger_variants": ledger_readings.VARIANT_FIELDS, "ledger_readings": ledger_readings.READING_FIELDS,
         "pefr_claims": pefr.CLAIM_FIELDS, "pefr_identifiability": pefr.IDENTIFIABILITY_FIELDS, "pefr_alternatives": pefr.ALTERNATIVE_FIELDS, "pefr_next_steps": pefr.STEP_FIELDS,
-        "pefr_ablation": pefr.ABLATION_FIELDS, "pefr_sensitivity": pefr.SENSITIVITY_FIELDS})
+        "pefr_ablation": pefr.ABLATION_FIELDS, "pefr_sensitivity": pefr.SENSITIVITY_FIELDS,
+        "pefr_extra_evidence": pefe.rfe.FIELDS, "pefr_depth": pefe.DEPTH_FIELDS, "pefr_junctions": pefe.JUNCTION_FIELDS, "pefr_masks": pefe.MASK_FIELDS, "pefr_cross_isolate": pefe.CROSS_FIELDS,
+        "pefr_posterior": pefp.POSTERIOR_FIELDS, "pefr_posterior_summary": pefp.SUMMARY_FIELDS, "pefr_calibration": pefp.CALIBRATION_FIELDS, "pefr_weights": pefp.WEIGHT_FIELDS,
+        "pefr_panel": pefpan.PANEL_FIELDS, "pefr_panel_graph": pefpan.GRAPH_FIELDS, "pefr_labels": pefpan.LABEL_FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:

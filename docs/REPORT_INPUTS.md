@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (258 files)
+## Per run (results folder top level) (268 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -374,6 +374,16 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.adaptive_design.tsv` | adaptive_design.py | 6 aggregation | benchmark.irt_isolates.tsv and isolate feature tables | plasbench analysis adaptive-design (not run by stage 6) | none | enriches | `adaptive_design` |
 | `benchmark.ledger_variants.tsv` | ledger_readings.py | 6 aggregation | scores.tsv, the alignments and the truth ledger | plasbench analysis ledger-readings (not run by stage 6) | none | enriches | `ledger_readings` |
 | `benchmark.ledger_readings.tsv` | ledger_readings.py | 6 aggregation | the truth ledger | plasbench analysis ledger-readings (not run by stage 6) | none | enriches | `ledger_readings` |
+| `benchmark.pefr_extra_evidence.tsv` | pefr_evidence.py | 6 aggregation | benchmark.reference_free_evidence.tsv, the isolate's contigs and reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-evidence | none | enriches | `reads-only` |
+| `benchmark.pefr_depth.tsv` | pefr_evidence.py | 6 aggregation | benchmark.reference_free_evidence.tsv, the isolate's contigs and reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-evidence | none | enriches | `reads-only` |
+| `benchmark.pefr_junctions.tsv` | pefr_evidence.py | 6 aggregation | benchmark.reference_free_evidence.tsv, the isolate's contigs and reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-evidence | none | enriches | `reads-only` |
+| `benchmark.pefr_masks.tsv` | pefr_evidence.py | 6 aggregation | benchmark.reference_free_evidence.tsv, the isolate's contigs and reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-evidence | none | enriches | `reads-only` |
+| `benchmark.pefr_cross_isolate.tsv` | pefr_evidence.py | 6 aggregation | benchmark.reference_free_evidence.tsv, the isolate's contigs and reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-evidence | none | enriches | `reads-only` |
+| `benchmark.pefr_posterior.tsv` | pefr_posterior.py | 6 aggregation | benchmark.pefr_claims inputs (reference-free evidence and the PEFR stage 2 evidence) | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-posterior | none | enriches | `reads-only` |
+| `benchmark.pefr_posterior_summary.tsv` | pefr_posterior.py | 6 aggregation | benchmark.pefr_claims inputs (reference-free evidence and the PEFR stage 2 evidence) | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-posterior | none | enriches | `reads-only` |
+| `benchmark.pefr_posterior.provenance.json` | pefr_posterior.py | 6 aggregation | benchmark.pefr_claims inputs (reference-free evidence and the PEFR stage 2 evidence) | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-posterior | none | enriches | `reads-only` |
+| `benchmark.pefr_calibration.tsv` | pefr_posterior.py | 6 aggregation | benchmark.pefr_claims inputs (reference-free evidence and the PEFR stage 2 evidence) and labelled predictions | plasbench analysis pefr-posterior calibrate --labels labels.tsv | none | enriches | `reads-only` |
+| `benchmark.pefr_weights.tsv` | pefr_posterior.py | 6 aggregation | benchmark.pefr_claims inputs (reference-free evidence and the PEFR stage 2 evidence) and labelled predictions | plasbench analysis pefr-posterior calibrate --labels labels.tsv | none | enriches | `reads-only` |
 
 ## Figure sections from branches that are not merged yet
 

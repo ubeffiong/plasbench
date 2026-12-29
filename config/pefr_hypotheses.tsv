@@ -1,0 +1,79 @@
+# The hypotheses of the joint posterior (python/pefr_posterior.py, docs/PEFR.md). EXPERIMENTAL and UNCALIBRATED: every number is the maintainer's starting value, not fitted to any cohort.
+# A prediction is one of five explanations (hypothesis): plasmid_single (one real plasmid, in the right order), chromosomal_segment (chromosome mislabelled as plasmid),
+# chimeric_join (pieces of different molecules joined), repeat_collapsed_or_duplicated (a repeat folded into one copy or doubled) and unsupported_sequence (bases the reads do not support).
+# One row gives, for one hypothesis and one evidence family under one claim (the signals of pefr_audit.py: contradicts, neutral, supports), the probability of seeing that signal if
+# the hypothesis were true. The row `prior` gives the probability of the hypothesis before any evidence (column `supports`). Rows of one hypothesis and family sum to 1.
+# Only families that were measured count: a family that is not measured adds nothing, never a neutral. Families that come from the same reads are not independent, so the audit discounts
+# them (weight divided by the square root of how many same-read families are present); `pefr_posterior.py calibrate` can learn the weights and re-estimate these emissions
+# on labelled data, and writes the result beside the run, never into this file. The file's SHA-256 is recorded with every result.
+hypothesis	claim	family	contradicts	neutral	supports	note
+plasmid_single	prior	-	0	0.55	0.45	probability before any evidence
+chromosomal_segment	prior	-	0	0.85	0.15	probability before any evidence
+chimeric_join	prior	-	0	0.85	0.15	probability before any evidence
+repeat_collapsed_or_duplicated	prior	-	0	0.85	0.15	probability before any evidence
+unsupported_sequence	prior	-	0	0.90	0.10	probability before any evidence
+plasmid_single	sequence_supported	reads	0.05	0.25	0.70	
+chromosomal_segment	sequence_supported	reads	0.05	0.25	0.70	
+chimeric_join	sequence_supported	reads	0.10	0.30	0.60	
+repeat_collapsed_or_duplicated	sequence_supported	reads	0.30	0.30	0.40	
+unsupported_sequence	sequence_supported	reads	0.80	0.15	0.05	
+plasmid_single	plasmid_derived	annotation	0.05	0.35	0.60	
+chromosomal_segment	plasmid_derived	annotation	0.50	0.40	0.10	
+chimeric_join	plasmid_derived	annotation	0.25	0.40	0.35	
+repeat_collapsed_or_duplicated	plasmid_derived	annotation	0.10	0.50	0.40	
+unsupported_sequence	plasmid_derived	annotation	0.20	0.60	0.20	
+plasmid_single	plasmid_derived	cross_isolate	0.05	0.45	0.50	
+chromosomal_segment	plasmid_derived	cross_isolate	0.05	0.55	0.40	
+chimeric_join	plasmid_derived	cross_isolate	0.05	0.60	0.35	
+repeat_collapsed_or_duplicated	plasmid_derived	cross_isolate	0.05	0.55	0.40	
+unsupported_sequence	plasmid_derived	cross_isolate	0.05	0.85	0.10	
+plasmid_single	molecule_membership	assembly_depth	0.05	0.94	0.01	
+chromosomal_segment	molecule_membership	assembly_depth	0.10	0.89	0.01	
+chimeric_join	molecule_membership	assembly_depth	0.45	0.54	0.01	
+repeat_collapsed_or_duplicated	molecule_membership	assembly_depth	0.10	0.89	0.01	
+unsupported_sequence	molecule_membership	assembly_depth	0.15	0.84	0.01	
+plasmid_single	molecule_membership	corrected_depth	0.05	0.94	0.01	
+chromosomal_segment	molecule_membership	corrected_depth	0.10	0.89	0.01	
+chimeric_join	molecule_membership	corrected_depth	0.55	0.44	0.01	
+repeat_collapsed_or_duplicated	molecule_membership	corrected_depth	0.15	0.84	0.01	
+unsupported_sequence	molecule_membership	corrected_depth	0.20	0.79	0.01	
+plasmid_single	molecule_membership	junction_links	0.05	0.94	0.01	
+chromosomal_segment	molecule_membership	junction_links	0.10	0.89	0.01	
+chimeric_join	molecule_membership	junction_links	0.50	0.49	0.01	
+repeat_collapsed_or_duplicated	molecule_membership	junction_links	0.10	0.89	0.01	
+unsupported_sequence	molecule_membership	junction_links	0.20	0.79	0.01	
+plasmid_single	molecule_membership	tool_agreement	0.01	0.39	0.60	
+chromosomal_segment	molecule_membership	tool_agreement	0.01	0.49	0.50	
+chimeric_join	molecule_membership	tool_agreement	0.01	0.59	0.40	
+repeat_collapsed_or_duplicated	molecule_membership	tool_agreement	0.01	0.49	0.50	
+unsupported_sequence	molecule_membership	tool_agreement	0.01	0.69	0.30	
+plasmid_single	structure_order	reads	0.05	0.25	0.70	
+chromosomal_segment	structure_order	reads	0.05	0.25	0.70	
+chimeric_join	structure_order	reads	0.45	0.30	0.25	
+repeat_collapsed_or_duplicated	structure_order	reads	0.45	0.35	0.20	
+unsupported_sequence	structure_order	reads	0.40	0.50	0.10	
+plasmid_single	structure_order	masks	0.05	0.94	0.01	
+chromosomal_segment	structure_order	masks	0.05	0.94	0.01	
+chimeric_join	structure_order	masks	0.25	0.74	0.01	
+repeat_collapsed_or_duplicated	structure_order	masks	0.35	0.64	0.01	
+unsupported_sequence	structure_order	masks	0.60	0.39	0.01	
+plasmid_single	circular_closure	graph	0.20	0.25	0.55	
+chromosomal_segment	circular_closure	graph	0.30	0.30	0.40	
+chimeric_join	circular_closure	graph	0.45	0.40	0.15	
+repeat_collapsed_or_duplicated	circular_closure	graph	0.30	0.30	0.40	
+unsupported_sequence	circular_closure	graph	0.40	0.50	0.10	
+plasmid_single	circular_closure	orthogonal	0.01	0.70	0.29	
+chromosomal_segment	circular_closure	orthogonal	0.01	0.85	0.14	
+chimeric_join	circular_closure	orthogonal	0.01	0.94	0.05	
+repeat_collapsed_or_duplicated	circular_closure	orthogonal	0.01	0.80	0.19	
+unsupported_sequence	circular_closure	orthogonal	0.01	0.97	0.02	
+plasmid_single	circular_closure	junction_pairs	0.20	0.20	0.60	
+chromosomal_segment	circular_closure	junction_pairs	0.30	0.30	0.40	
+chimeric_join	circular_closure	junction_pairs	0.45	0.35	0.20	
+repeat_collapsed_or_duplicated	circular_closure	junction_pairs	0.30	0.30	0.40	
+unsupported_sequence	circular_closure	junction_pairs	0.40	0.50	0.10	
+plasmid_single	cargo_context	tool_agreement	0.10	0.40	0.50	
+chromosomal_segment	cargo_context	tool_agreement	0.15	0.45	0.40	
+chimeric_join	cargo_context	tool_agreement	0.25	0.45	0.30	
+repeat_collapsed_or_duplicated	cargo_context	tool_agreement	0.15	0.45	0.40	
+unsupported_sequence	cargo_context	tool_agreement	0.20	0.55	0.25	

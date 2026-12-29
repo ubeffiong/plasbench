@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- PEFR stage 2: corrected depth, junction likelihoods, recurrence, the joint posterior and the synthetic panel
+- `plasbench analysis pefr-evidence` (stage 6, `RUN_PEFR_EVIDENCE=1`) writes GC-corrected depth and copy-number classes (`benchmark.pefr_depth.tsv`), per-junction likelihoods and sequence masks from the reads (`benchmark.pefr_junctions.tsv`, `benchmark.pefr_masks.tsv`) and cross-isolate recurrence (`benchmark.pefr_cross_isolate.tsv`); the audit reads them through six new rules in `config/pefr_rules.tsv`.
+- `plasbench analysis pefr-posterior` (stage 6, `RUN_PEFR_POSTERIOR=1`) scores five explanations of each prediction against each other (`config/pefr_hypotheses.tsv`) with an abstention; `calibrate` learns weights and measures held-out calibration and writes `benchmark.pefr_calibration.tsv` and `benchmark.pefr_weights.tsv`. Every probability is labelled uncalibrated.
+- `plasbench analysis pefr-panel` builds a seeded synthetic repeat panel, runs the whole chain on it and a calibration run. The hidden-reference test adds `p_plasmid_single` as a metric. The review ledger test is repaired (line numbers moved; E31 reworded for the t-quantile power analysis, awaiting the reviewer). Formulas and deviations are in the README and `docs/PEFR.md`.
+
 ### Added -- real-binary records for six short-read tools (awaiting review)
 - `check_real_tool.py` has run recipes for PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC, plASgraph2 and gplas2_external. Local runs on one real isolate: the first five pass and recover the whole known plasmid (and over-call, as `plasmid_share` shows); **gplas2_external fails**, because stage 4 runs `gplas predict` on the raw SPAdes graph, which gplas rejects for a table it accepts on the graph copy without depth tags. PLASMe, Plasmer and plsMD were not run (not installed or no database). No tool changes its level until a person reviews its record.
 ### Added -- mixed strains and high copy numbers in the stress simulator

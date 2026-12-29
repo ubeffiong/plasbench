@@ -717,6 +717,7 @@ test_tool_cards.py	1
 test_graph_eval.py	1
 test_posterior_graph.py	8
 test_pefr_audit.py	3
+test_pefr_stage2.py	6
 test_export_definition.py	1
 test_blind_release.py	1
 test_validate_reference_materials.py	1
