@@ -57,6 +57,7 @@ def produced():
     import posterior_graph_score as pgs
     import pefr_audit as pefr
     import consensus_evidence as consensus_ev
+    import consensus_tiers
     described = {
         "reference_repeat_groups": ra.GROUP_FIELDS, "is_copy_recovery": ra.COPY_FIELDS, "is_copy_recovery_summary": ra.SUMMARY_FIELDS,
         "is_region_fragmentation": ra.FRAGMENT_FIELDS, "is_region_fragmentation_summary": ra.FRAGMENT_SUMMARY_FIELDS,
@@ -91,7 +92,8 @@ def produced():
         "irt_calibration": irt_calibration.FIELDS, "adaptive_design": adaptive_design.FIELDS, "ledger_variants": ledger_readings.VARIANT_FIELDS, "ledger_readings": ledger_readings.READING_FIELDS,
         "pefr_claims": pefr.CLAIM_FIELDS, "pefr_identifiability": pefr.IDENTIFIABILITY_FIELDS, "pefr_alternatives": pefr.ALTERNATIVE_FIELDS, "pefr_next_steps": pefr.STEP_FIELDS,
         "pefr_ablation": pefr.ABLATION_FIELDS, "pefr_sensitivity": pefr.SENSITIVITY_FIELDS,
-        "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS})
+        "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS,
+        "consensus_contigs": consensus_tiers.CONTIG_FIELDS, "consensus_bins": consensus_tiers.BIN_FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:

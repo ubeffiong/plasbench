@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 390 analysis modules, 23 registered tools and baselines (20 real tools), 376 registered
-outputs, 61 run switches, 736 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 391 analysis modules, 23 registered tools and baselines (20 real tools), 378 registered
+outputs, 61 run switches, 737 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-390 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+391 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -660,6 +660,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `cleanup_state.py` | What `plasbench clean` left behind, readable from the pipeline's bash scripts (standard library only; Python 3.9 compatible). |
 | `cohort_schema.py` | the one definition of a PlasBench cohort sheet's columns, and the shared TSV writer and run-list parser. |
 | `consensus_evidence.py` | how much do the benchmarked tools AGREE, and do they make DIFFERENT mistakes? (descriptive; never a score) |
+| `consensus_tiers.py` | per-contig confidence tiers from independent evidence, and diagnostics for bins that look merged or fragmented (descriptive; never a score). |
 | `consolidate_results.py` | Consolidate the results of several batches (or of runs made on other computers) into ONE results folder. |
 | `cost_accuracy.py` | what does a tool's accuracy cost in compute? (descriptive; sits beside the headline, never inside it) |
 | `cost_estimate.py` | What does a tool cost to run, and does it fit on a laptop? |
@@ -819,7 +820,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-376 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+378 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -859,6 +860,8 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.composite.tsv` | composite_score.py | composite | shown | Five-dimension composite: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.composite_sensitivity.tsv` | composite_score.py | composite | shown | Composite weight sensitivity: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.conflict_summary.json` | consensus_evidence.py | all | partly | Tool agreement: what was read and what was left out: The tools and evidence families used per isolate, the tools left out and why (a tool that writes sequences, another assembly, a prediction that is not on the shared contigs, a mismatching graph), the thresholds and the hashes of the inputs; listed in the Artifact explorer. |
+| `benchmark.consensus_bins.tsv` | consensus_evidence.py | all | partly | Tiers: what looks merged or fragmented in each tool's bins: One row per bin of each tool that groups contigs: size, mean depth, replicon types, how many of its contigs fall in each tier, its best-matching bin of another tool, and a diagnostic where one database bin spans several graph bins (database_over_merge when their depths differ, graph_fragmentation when they do not); a diagnostic only, nothing is split or merged; listed in the Artifact explorer. |
+| `benchmark.consensus_contigs.tsv` | consensus_evidence.py | all | partly | Tiers: how well each plasmid contig is supported by independent evidence: One row per contig that at least one tool called plasmid, in isolates where two or more independent evidence families could assess it: which families called it plasmid and which did not, depth against the chromosome, MOB-recon's replicon and relaxase hit, the tier (1 supported by independent families and a replicon, 2 uncertain, 3 conflict or likely chromosomal), the rule that decided it and the reason; listed in the Artifact explorer. Descriptive, not a score. |
 | `benchmark.contig_clustering.tsv` | contig_clustering.py | files | partly | Contig clustering as published benchmarks compute it: Per tool, taxon group, scope and weighting. Listed in the Run files panel. |
 | `benchmark.contig_crosscheck.tsv` | contig_crosscheck.py | contig-layer | shown | Contig cross-check: Marker on each 3D bar, per-tool rows in the detail panel (CSV export), full table collapsed under the view. |
 | `benchmark.contig_manifest.tsv` | consensus_evidence.py | all | partly | Shared assembly: contigs, sequence hashes and graph identity: One row per contig of the assembly every tool was run on: length, depth, a hash of its sequence, whether the assembly graph holds the same sequence (checked by hash, not by name) and whether it is under the length floor; listed in the Artifact explorer. |

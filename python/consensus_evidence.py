@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bin_agreement  # noqa: E402
+import consensus_tiers as tiers  # noqa: E402
 import copy_number  # noqa: E402
 from evidence_coverage import write_tsv  # noqa: E402
 from resampling import MIN_CLUSTERS_CI  # noqa: E402
@@ -43,7 +44,7 @@ from resampling import MIN_CLUSTERS_CI  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 FAMILIES_PATH = ROOT / "config" / "tool_families.tsv"
 RULES_PATH = ROOT / "config" / "consensus_rules.tsv"
-ALGORITHM_REVISION = 1
+ALGORITHM_REVISION = 2
 
 CALLS = ("plasmid", "not_plasmid", "not_assessed", "filtered_out")
 VOTES = ("independent", "dependent", "reference", "excluded")
@@ -87,13 +88,17 @@ def read_rules(path=None):
     return {"min_contig_length": int(rules["min_contig_length"]), "bootstrap_iterations": int(rules["bootstrap_iterations"]),
             "min_diversity_isolates": int(rules["min_diversity_isolates"]), "graph_index_kmer": int(rules["graph_index_kmer"]),
             "graph_identity_min_mapped": float(rules["graph_identity_min_mapped"]), "graph_identity_partial_mapped": float(rules["graph_identity_partial_mapped"]),
-            "graph_call_min_fraction": float(rules["graph_call_min_fraction"])}
+            "graph_call_min_fraction": float(rules["graph_call_min_fraction"]), "short_repeat_max_length": int(rules["short_repeat_max_length"]),
+            "repeat_depth_ratio": float(rules["repeat_depth_ratio"]), "chromosomal_depth_low": float(rules["chromosomal_depth_low"]),
+            "chromosomal_depth_high": float(rules["chromosomal_depth_high"]), "bin_incompatible_jaccard": float(rules["bin_incompatible_jaccard"]),
+            "fragment_min_share": float(rules["fragment_min_share"]), "split_depth_ratio": float(rules["split_depth_ratio"])}
 
 
-def independent_families(callers, families):
-    """The evidence families behind a set of tools that all called a contig plasmid. A dependent tool adds nothing: its call repeats the tools it depends on.
-    A reference arm (baseline) or an excluded tool is not a vote."""
-    return {families[t]["family"] for t in callers if t in families and families[t]["vote"] == "independent"}
+def independent_families(callers, families, eligible=None):
+    """The evidence families behind a set of tools that all called a contig plasmid. A dependent tool adds nothing while any tool it depends on could assess the isolate
+    (eligible: the tools that did; default, the callers themselves); a reference arm (baseline) or an excluded tool is never a vote."""
+    eligible = set(callers) if eligible is None else set(eligible)
+    return {fam for fam in (tiers.vote_family(t, families, eligible) for t in callers) if fam}
 
 
 def can_vote_on_contigs(tool, families):
@@ -304,6 +309,9 @@ def tool_calls(results_dir, sample, tool, contigs, index, rules, assembly=None):
     if bins_path.is_file() and bins_path.stat().st_size:
         raw = bin_agreement.read_bins(str(bins_path))
         members = [m for ids in raw.values() for m in ids]
+        if not members and fasta_path.is_file() and fasta_path.stat().st_size:
+            # a classifier writes a bins file with a header and no rows: its plasmid contigs are in the FASTA, so a header-only table is not "predicted nothing"
+            raw, members = None, _fasta_ids(fasta_path)
     elif fasta_path.is_file():
         members = _fasta_ids(fasta_path) if fasta_path.stat().st_size else []
     else:
@@ -530,7 +538,7 @@ def read_status(path):
 
 
 def one_isolate(sample, tools, families, rules, results_dir, data_dir):
-    """(manifest rows, manifest summary, overlap rows, calls {tool: calls}, labels or None, tools left out {tool: reason}, namespaces {tool: namespace})."""
+    """(manifest rows, manifest summary, overlap rows, calls {tool: calls}, labels or None, tools left out {tool: reason}, namespaces {tool: namespace}, context for the tiers)."""
     sample_dir = Path(data_dir) / sample
     manifest, summary, assembly = load_assembly(sample, sample_dir, rules)
     if assembly is not None:
@@ -561,7 +569,23 @@ def one_isolate(sample, tools, families, rules, results_dir, data_dir):
     overlaps = overlap_rows(sample, bins_by_tool, lengths) if len(bins_by_tool) >= 2 else []
     labels_path = sample_dir / "contig_labels.tsv"
     labels = read_labels(labels_path) if labels_path.is_file() else None
-    return manifest, summary, overlaps, calls_by_tool, labels, left_out, namespaces
+    mob = tiers.read_mob_report(str(Path(results_dir) / sample / "mob_recon" / "contig_report.txt"), contigs, index) if contigs else None
+    context = {"contigs": contigs, "bins_by_tool": bins_by_tool, "mob": mob}
+    return manifest, summary, overlaps, calls_by_tool, labels, left_out, namespaces, context
+
+
+def read_loci(path):
+    """(sample, contig) -> (amr_loci, is_loci) from benchmark.reference_free_consensus.tsv when it exists. It annotates only contigs one tool placed, so the rest are absent
+    (a rule that needs them then says 'not assessed' rather than 'none')."""
+    found = {}
+    if not os.path.isfile(path):
+        return found
+    with open(path, newline="", encoding="utf-8-sig") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            amr, ins = row.get("amr_loci", ""), row.get("is_loci", "")
+            if amr != "" or ins != "":
+                found[(row["sample"], row["contig"])] = (int(float(amr)) if amr != "" else None, int(float(ins)) if ins != "" else None)
+    return found
 
 
 def build(tool_status, results_dir, data_dir, out_prefix, families=None, rules=None, samples=None):
@@ -569,27 +593,43 @@ def build(tool_status, results_dir, data_dir, out_prefix, families=None, rules=N
     rules = rules or read_rules()
     usable = read_status(tool_status) if tool_status and os.path.isfile(tool_status) else {}
     wanted = sorted(set(usable) & set(samples)) if samples else sorted(usable)
+    loci = read_loci(out_prefix + ".reference_free_consensus.tsv")
     manifest_rows, overlap_all, isolates, summaries, left_out_all = [], [], [], [], {}
+    contig_all, bin_all, tier_skipped = [], [], {}
     for sample in wanted:
-        manifest, summary, overlaps, calls, labels, left_out, namespaces = one_isolate(sample, usable[sample], families, rules, results_dir, data_dir)
+        manifest, summary, overlaps, calls, labels, left_out, namespaces, context = one_isolate(sample, usable[sample], families, rules, results_dir, data_dir)
         manifest_rows += manifest
         overlap_all += overlaps
         isolates.append({"sample": sample, "calls": calls, "labels": labels})
-        summaries.append({**summary, "tools_used": sorted(calls), "tool_namespaces": namespaces, "families_voting": sorted(independent_families(calls, families)), "has_truth_labels": labels is not None})
+        tier_info = {}
+        eligible = {fam for fam in (tiers.vote_family(t, families, set(calls)) for t in calls) if fam}
+        if len(eligible) < 2:
+            tier_skipped[sample] = f"{len(eligible)} independent evidence family could assess it; tiers need two" if eligible else "no independent evidence family could assess it; tiers need two"
+        else:
+            rows, tiers_of, tier_info = tiers.contig_rows(sample, context["contigs"], calls, context["bins_by_tool"], families, rules, context["mob"],
+                                                          {c: v for (smp, c), v in loci.items() if smp == sample} or None, labels, overlaps)
+            contig_all += rows
+            bin_all += tiers.bin_rows(sample, context["contigs"], context["bins_by_tool"], families, rules, context["mob"], tiers_of, overlaps)
+            tier_info["tier_counts"] = {t: sum(1 for r in rows if r["tier"] == t) for t in ("1", "2", "3")}
+            tier_info["mob_report"] = context["mob"] is not None
+        summaries.append({**summary, **tier_info, "tools_used": sorted(calls), "tool_namespaces": namespaces, "families_voting": sorted(independent_families(calls, families)), "has_truth_labels": labels is not None})
         if left_out:
             left_out_all[sample] = left_out
     diversity = diversity_rows([i for i in isolates if i["labels"]], families, rules["bootstrap_iterations"], rules["min_diversity_isolates"])
     write_tsv(out_prefix + ".contig_manifest.tsv", MANIFEST_FIELDS, manifest_rows)
     write_tsv(out_prefix + ".bin_overlap_edges.tsv", OVERLAP_FIELDS, overlap_all)
     write_tsv(out_prefix + ".tool_diversity.tsv", DIVERSITY_FIELDS, diversity)
+    write_tsv(out_prefix + ".consensus_contigs.tsv", tiers.CONTIG_FIELDS, contig_all)
+    write_tsv(out_prefix + ".consensus_bins.tsv", tiers.BIN_FIELDS, bin_all)
     conflict = {"algorithm_revision": ALGORITHM_REVISION, "rules": rules, "families_file": str(FAMILIES_PATH.name),
                 "families_sha256": _file_sha(FAMILIES_PATH), "isolates": summaries, "tools_left_out": left_out_all,
                 "isolates_excluded_for_identity": [s["sample"] for s in summaries if s["assembly_identity"] == "identity_mismatch"],
+                "isolates_without_tiers": tier_skipped,
                 "note": "descriptive; changes no score or rank. Support is counted in independent evidence families, not tools."}
     with open(out_prefix + ".conflict_summary.json", "w", encoding="utf-8", newline="\n") as handle:
         json.dump(conflict, handle, indent=2, sort_keys=True)
         handle.write("\n")
-    return {"isolates": len(wanted), "manifest_rows": len(manifest_rows), "overlap_rows": len(overlap_all), "diversity_rows": len(diversity)}
+    return {"isolates": len(wanted), "manifest_rows": len(manifest_rows), "overlap_rows": len(overlap_all), "diversity_rows": len(diversity), "contig_rows": len(contig_all), "bin_rows": len(bin_all)}
 
 
 def main(argv=None):
@@ -604,7 +644,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     counts = build(args.tool_status, args.results_dir, args.data_dir, args.out_prefix, samples=[s for s in args.samples.split(",") if s] or None)
     print(f"[consensus_evidence] {counts['isolates']} isolate(s): {counts['manifest_rows']} contig(s), {counts['overlap_rows']} bin overlap row(s), "
-          f"{counts['diversity_rows']} tool pair(s) -> {args.out_prefix}.contig_manifest.tsv, .bin_overlap_edges.tsv, .tool_diversity.tsv, .conflict_summary.json (descriptive; not a score)")
+          f"{counts['diversity_rows']} tool pair(s), {counts['contig_rows']} tiered contig(s), {counts['bin_rows']} bin(s) -> {args.out_prefix}.contig_manifest.tsv, .bin_overlap_edges.tsv, "
+          f".tool_diversity.tsv, .consensus_contigs.tsv, .consensus_bins.tsv, .conflict_summary.json (descriptive; not a score)")
     return 0
 
 
