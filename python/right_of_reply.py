@@ -26,7 +26,7 @@ import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
-from holdout_governance import GENESIS
+from holdout_governance import GENESIS, read_log, verify_chain
 
 LOG_FIELDS = ("seq", "utc", "actor", "action", "round", "tool", "detail")
 REPLIES = ("accepted", "disputed", "corrected", "withdrawn", "resolved")
@@ -46,13 +46,6 @@ def entry_hash(previous, fields):
     return hashlib.sha256((previous + body).encode("utf-8")).hexdigest()
 
 
-def read_log(path):
-    if not os.path.isfile(path):
-        return []
-    with open(path, encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
-
-
 def add(path, actor, action, round_id, tool, detail, utc=None):
     entries = read_log(path)
     previous = entries[-1]["hash"] if entries else GENESIS
@@ -66,17 +59,8 @@ def add(path, actor, action, round_id, tool, detail, utc=None):
 
 
 def verify(path):
-    previous = GENESIS
-    entries = read_log(path)
-    for number, entry in enumerate(entries, 1):
-        if entry.get("seq") != number:
-            return False, f"line {number}: sequence number {entry.get('seq')} (an entry was removed or reordered)"
-        if entry.get("prev") != previous:
-            return False, f"line {number}: does not link to the line before it"
-        if entry.get("hash") != entry_hash(previous, entry):
-            return False, f"line {number}: content changed after it was written"
-        previous = entry["hash"]
-    return True, f"{len(entries)} entries, chain intact"
+    """(ok, message): the first line of the log whose number, link or hash does not match."""
+    return verify_chain(path, entry_hash)
 
 
 def state(entries, round_id, today):

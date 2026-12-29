@@ -32,17 +32,8 @@ def read_fasta(path, wanted=None):
 
 
 def truth_records(path):
-    records = {}
-    with open(path, encoding="utf-8") as handle:
-        header = handle.readline().rstrip("\n").split("\t")
-        index = {name: header.index(name) for name in ("sequence_id", "molecule_type", "length")}
-        for line in handle:
-            fields = line.rstrip("\n").split("\t")
-            records[fields[index["sequence_id"]]] = {
-                "molecule_type": fields[index["molecule_type"]].upper(),
-                "length": int(fields[index["length"]]),
-            }
-    return records
+    from plasbench_common import read_truth_lengths as shared
+    return shared(path)
 
 
 def reverse_complement(sequence):

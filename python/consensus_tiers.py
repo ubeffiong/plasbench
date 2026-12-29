@@ -36,16 +36,15 @@ SIZE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "conf
 
 def read_sizes(path=None):
     """[(family, [prefix lower-case], min_bp, max_bp, source)] from config/replicon_typical_size.tsv. A bad row is an error: a wrong range would silently change a check."""
-    import csv
+    from plasbench_common import read_tsv_rows
     out = []
-    with open(path or SIZE_PATH, newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"):
-            low, high = int(row["min_bp"]), int(row["max_bp"])
-            if not (0 < low < high):
-                raise ValueError(f"replicon_typical_size: {row['replicon_family']} has an empty range {low}-{high}")
-            if not row["source"].strip():
-                raise ValueError(f"replicon_typical_size: {row['replicon_family']} names no source")
-            out.append((row["replicon_family"], [x.strip().lower() for x in row["prefixes"].split(";") if x.strip()], low, high, row["source"]))
+    for row in read_tsv_rows(path or SIZE_PATH):
+        low, high = int(row["min_bp"]), int(row["max_bp"])
+        if not (0 < low < high):
+            raise ValueError(f"replicon_typical_size: {row['replicon_family']} has an empty range {low}-{high}")
+        if not row["source"].strip():
+            raise ValueError(f"replicon_typical_size: {row['replicon_family']} names no source")
+        out.append((row["replicon_family"], [x.strip().lower() for x in row["prefixes"].split(";") if x.strip()], low, high, row["source"]))
     return out
 
 
@@ -196,10 +195,8 @@ def _components(contigs_in, bins_by_tool):
     parent = {c: c for c in contigs_in}
 
     def find(c):
-        while parent[c] != c:
-            parent[c] = parent[parent[c]]
-            c = parent[c]
-        return c
+        from plasbench_common import union_find_root
+        return union_find_root(parent, c)
     for bins in bins_by_tool.values():
         for members in bins.values():
             inside = [c for c in members if c in parent]

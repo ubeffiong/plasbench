@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAX_UNUSED_IMPORTS = 89
+MAX_UNUSED_IMPORTS = 81
 MAX_UNUSED_VARIABLES = 25
 GATE = re.compile(r"undefined name|syntax error|invalid syntax|repeated with different values|redefinition of unused")
 

@@ -26,7 +26,6 @@ import argparse
 import csv
 import hashlib
 import json
-import math
 import os
 import random
 import re
@@ -61,8 +60,8 @@ DIVERSITY_FIELDS = ["tool_a", "tool_b", "family_a", "family_b", "same_family", "
 # ---- configuration --------------------------------------------------------------------------------------------------------------------------------------
 
 def _rows(path):
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 def read_families(path=None):
@@ -113,11 +112,8 @@ def _sha(text):
 
 
 def _file_sha(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
+    from plasbench_common import sha256_file as shared
+    return shared(path)
 
 
 _COMPLEMENT = str.maketrans("ACGTNacgtn", "TGCANtgcan")

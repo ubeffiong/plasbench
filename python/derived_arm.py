@@ -26,6 +26,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from plasbench_common import read_tsv as read_rows
+
 ROOT = Path(__file__).resolve().parent.parent
 CAPABILITIES = ROOT / "config" / "tool_capabilities.tsv"
 METRICS = (("f1", "base-level F1"), ("lw_bin_f1", "length-weighted bin F1"))
@@ -67,13 +69,6 @@ def split(scores, derived_out, capabilities=None):
     os.replace(derived_out + ".tmp", derived_out)
     os.replace(tmp, scores)
     return len(kept), len(taken)
-
-
-def read_rows(path):
-    if not os.path.isfile(path):
-        return []
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
 
 
 def number(value):

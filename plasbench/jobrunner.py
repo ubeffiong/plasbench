@@ -67,11 +67,8 @@ def _touch(path):
 
 
 def read_json(path):
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle)
-    except (OSError, ValueError):
-        return None
+    from .fsutil import json_or_none
+    return json_or_none(path)
 
 
 def is_alive(job_dir, job_id, now=None):

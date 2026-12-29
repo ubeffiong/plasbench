@@ -118,12 +118,8 @@ def sample_dirs(*roots):
 
 
 def sample_file(name, sample, *roots):
-    for root in roots:
-        if root:
-            path = os.path.join(root, sample, name)
-            if os.path.isfile(path):
-                return path
-    return None
+    from plasbench_common import find_sample_file as shared
+    return shared(name, sample, *roots)
 
 
 def dash(value, reason="not recorded"):
@@ -337,6 +333,42 @@ def depth_strip_html(results_dir, data_dir=None):
     return "<h3>Read-depth windows along the truth</h3>" + "".join(figures)
 
 
+def structural_evidence_html(results_dir, data_dir=None):
+    """What the long reads say about each truth replicon (closure, spanning, depth) and the resistance-gene ladder. Advisory; never a score."""
+    roots = [results_dir] + ([data_dir] if data_dir and data_dir != results_dir else [])
+    rep_rows, amr_rows, loci_n, samples = [], [], 0, 0
+    for sample, _ in sample_dirs(*roots):
+        support = rc.read_tsv(sample_file("truth_read_support.tsv", sample, *roots))
+        if not support:
+            continue
+        samples += 1
+        for r in support:
+            spanned, assessed = r.get("loci_spanned"), r.get("loci_assessed")
+            loci_n += int(rc.number(assessed) or 0)
+            rep_rows.append([sample, r.get("sequence_id", ""), r.get("molecule_type", ""), r.get("length", ""),
+                             r.get("level") or rc.missing("not recorded"),
+                             f"{r.get('junction_status', '')} ({r.get('junction_reads', '0')} reads)",
+                             r.get("end_overlap_bp") if r.get("end_overlap_bp") not in (None, "") else rc.missing("not assessed"),
+                             r.get("depth_band") or rc.missing("not assessed"),
+                             f"{spanned or 0} of {assessed or 0}", r.get("level_reason", "")])
+        for g in rc.read_tsv(sample_file("truth_amr_linkage.tsv", sample, *roots)) or []:
+            amr_rows.append([sample, g.get("label", ""), g.get("sequence_id", ""), g.get("molecule_type", ""),
+                             f"{g.get('rung', '')} ({g.get('rung_name', '')})", g.get("stopped_because") or "-"])
+    if not rep_rows:
+        return "<h3>Structural evidence</h3>" + str(rc.not_run(
+            "no <sample>/truth_read_support.tsv was written (it needs long reads, minimap2 and RUN_TRUTH_READ_SUPPORT=1)."))
+    out = ("<h3>Structural evidence from long reads</h3><p class='muted'>Measured from the long reads mapped back onto the reference: whether reads cross "
+           "the origin of each replicon, whether reads cover each insertion sequence or resistance gene with unique flank on both sides, and the depth against "
+           "the chromosome. <strong>Same reads, consistency only</strong> unless the reads are independent of the assembly. <strong>Advisory: no score, rank "
+           f"or tier uses it.</strong> {samples} sample(s), {loci_n} locus(es) checked.</p>"
+           + str(rc.panel(["Sample", "Replicon", "Type", "Length", "Level", "Closure", "End overlap (bp)", "Depth band", "Loci spanned", "Reason"], rep_rows)))
+    if amr_rows:
+        out += ("<h3>Resistance-gene linkage ladder</h3><p class='muted'>How far the evidence goes for each gene: 1 on the reference, 2 on a plasmid, "
+                "3 plasmid closed by reads, 4 gene spanned by reads, 5 independent reads.</p>"
+                + str(rc.panel(["Sample", "Gene", "Replicon", "Type", "Rung", "Stopped because"], amr_rows)))
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ column groups
 def group_columns(header, groups):
     """[(group, [columns present])] in the registry's group order, with unregistered columns last under 'Other'."""
@@ -444,6 +476,7 @@ def inject(page, results_dir, data_dir=None, scores_path=None):
     page = attach(page, "cohort-qc", clonal_groups_html(results_dir), "Clonal groups", "Groups of near-identical isolates.", "clonal-groups")
     page = attach(page, "recommender-eval", regret_html(results_dir), "Recommender regret", "Regret per isolate.", "recommender-regret")
     page = attach(page, "learn-truthqc", depth_strip_html(results_dir, data_dir), "Truth read depth", "Depth along the truth.", "truth-depth")
+    page = attach(page, "learn-truthqc", structural_evidence_html(results_dir, data_dir), "Structural evidence", "What the long reads say about the truth.", "truth-structure")
     scores = scores_path or os.path.join(results_dir, "scores.tsv")
     page = attach(page, "scores", score_columns_html(scores), "All score columns", "Every column of scores.tsv.", "score-columns")
     page = attach(page, "leaderboard", leaderboard_columns_html(results_dir), "More leaderboard columns", "The full leaderboard.", "leaderboard-columns")

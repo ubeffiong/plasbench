@@ -1949,6 +1949,7 @@ plasbench install-tools multiqc            # install an optional companion (see 
 | conda / mamba / micromamba (`conda`) | Creates the environment PlasBench's tools are installed into. | runtime | required | 0 | `plasbench install-conda` |
 | curl or wget (`curl_wget`) | Downloads databases (PLSDB, PlaScope), Miniforge and releases in the installer scripts. | runtime | optional | 0 | Linux: sudo apt install curl. macOS and Windows 10 or later ship curl. |
 | Nextflow (mobilome-map) (`nextflow`) | Runs the EBI mobilome-annotation pipeline for the experimental metagenomics track; needs Docker. | metagenomics | optional | 4 | `plasbench install-tools mobilome-map` |
+| Flye, Medaka, bwa, Polypolish and pypolca (`long_first_truth`) | Build a truth reference long-read-first (python/long_first_truth.py): Flye assembles, Medaka corrects ONT assemblies, Polypolish and pypolca correc... | assembly | optional | 2 | Install them in a separate conda environment: conda create -n pb-truthbuild -c conda-forge -c bioconda flye medaka bwa polypolish pypolca (Polypolish 0.6 or later). Put its bin directory on PATH when building truth, and set HYBRID_TRUTH_PLATFORM (ont or hifi) and, for ONT, HYBRID_TRUTH_MEDAKA_MODEL. |
 
 The databases (MOB-suite, Platon, geNomad, PLASMe, Plassembler, Bakta, AMRFinderPlus, abricate, PLSDB, the plasmid reference set) are listed in [docs/SUPPORT_TOOLS.md](docs/SUPPORT_TOOLS.md).
 <!-- support-tools:readme-table:end -->

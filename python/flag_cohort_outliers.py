@@ -37,9 +37,8 @@ MODIFIED_Z_SCALE = 0.6745
 
 
 def read_samples(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        rows = csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t")
-        return [row["sample_id"] for row in rows if row.get("sample_id")]
+    from plasbench_common import read_tsv_rows
+    return [row["sample_id"] for row in read_tsv_rows(path) if row.get("sample_id")]
 
 
 def read_stats(stats_dir, sample_id):

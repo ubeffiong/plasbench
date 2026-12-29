@@ -58,10 +58,9 @@ TASKS = (TASK_BINNING, TASK_REASSEMBLY, TASK_CLASSIFICATION)   # the order the r
 # is judged on whether it produced the plasmid on every input track, a binner on whether it grouped the contigs.
 def load_task_endpoints(path=None):
     """{task: (registry metric id, scores.tsv column, label)} from config/task_endpoints.tsv, the one list of the endpoints (checked against config/metrics.tsv by test_metric_registry)."""
-    import csv as _csv
+    from plasbench_common import read_tsv_rows
     path = path or Path(__file__).resolve().parent.parent / "config" / "task_endpoints.tsv"
-    with open(path, newline="", encoding="utf-8") as handle:
-        rows = list(_csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+    rows = read_tsv_rows(path)
     found = {r["task"]: (r["metric_id"], r["score_column"], r["label"]) for r in rows}
     missing = [t for t in (TASK_BINNING, TASK_REASSEMBLY, TASK_CLASSIFICATION) if t not in found]
     if missing:

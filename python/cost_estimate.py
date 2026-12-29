@@ -23,16 +23,13 @@ FIELDS = ("analysis_track", "task", "tool", "profile", "thread_hours_per_isolate
 
 
 def num(v):
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return None
+    from plasbench_common import number as shared
+    return shared(v)
 
 
 def read_profiles(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return {r["profile"]: r for r in csv.DictReader(lines, delimiter="\t")}
+    from plasbench_common import read_tsv_rows
+    return {r["profile"]: r for r in read_tsv_rows(path)}
 
 
 def estimate(rows, profile):
@@ -74,4 +71,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from plasbench_common import run_cli
+
+    sys.exit(run_cli(main))

@@ -23,6 +23,8 @@ assert fc.causes_of(row(), 0)[0] == []                                          
 assert fc.causes_of(row(plasmid_length=900, combined_coverage=0.0, best_candidate_coverage=0.0), 1000)[0] == ["length_filter_dropout"]
 assert fc.causes_of(row(plasmid_length=900, combined_coverage=0.0, best_candidate_coverage=0.0), 0)[0] == ["no_cause_inferred"]
 assert fc.causes_of(row(n_chimeric_touching=2, best_candidate_coverage=0.95), 0)[0] == ["chimeric_join"]
+assert fc.causes_of(row(n_chimeric_touching=1, best_candidate_coverage=0.95), 0)[0] == ["chimeric_join"]          # one is enough
+assert fc.causes_of(row(plasmid_length=1000, combined_coverage=0.0, best_candidate_coverage=0.0), 1000)[0] == ["no_cause_inferred"]  # at the minimum: kept
 assert fc.causes_of(row(n_fragments=2, best_candidate_coverage=0.4, combined_coverage=0.9), 0)[0] == ["fragmentation"]
 assert fc.causes_of(row(n_redundant=1), 0)[0] == ["duplicate_calls"]
 assert fc.causes_of(row(best_candidate_coverage=0.5, combined_coverage=0.5), 0)[0] == ["low_coverage_recovery"]

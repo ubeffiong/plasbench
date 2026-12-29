@@ -62,11 +62,8 @@ def atomic_write(path: Path, data: bytes | str) -> None:
 
 
 def read_json(path: Path) -> dict:
-    try:
-        value = json.loads(Path(path).read_text(encoding="utf-8"))
-        return value if isinstance(value, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    from plasbench_common import read_json as shared
+    return shared(path, dict_only=True)
 
 
 def split_sheet(raw: bytes):

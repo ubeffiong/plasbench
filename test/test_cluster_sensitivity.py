@@ -53,4 +53,12 @@ with tempfile.TemporaryDirectory() as d:
     lines = [l.rstrip("\n").split("\t") for l in open(out)]
     row = dict(zip(lines[0], lines[1]))
     assert row["status"] == "too_few_clusters" and row["lineage_low"] == "", row
+    # The edge of the rule: the default minimum is 5 clusters, so exactly 5 gets an interval and exactly 4 does not.
+    for clusters, expected in ((5, "exploratory"), (4, "too_few_clusters")):
+        write(p("edge.tsv"), "sample_id\tsource_study\n" + "".join(f"{s}\tlineage:{i % clusters}\n" for i, s in enumerate(samples)))
+        r = subprocess.run([sys.executable, os.path.join(PY, "cluster_sensitivity.py"), "--scores", p("scores.tsv"), "--sample-sheet", p("sheet.tsv"),
+                            "--cluster-file", p("edge.tsv"), "--out", out], capture_output=True, text=True)
+        lines = [l.rstrip("\n").split("\t") for l in open(out)]
+        row = dict(zip(lines[0], lines[1]))
+        assert row["lineage_clusters"] == str(clusters) and row["status"] == expected, (clusters, row)
 print("ALL CLUSTER SENSITIVITY TESTS PASSED")

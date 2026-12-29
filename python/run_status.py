@@ -225,10 +225,8 @@ def human_bytes(n):
 
 
 def event_time(row):
-    try:
-        return float(row.get("epoch"))
-    except (TypeError, ValueError):
-        return None
+    from plasbench_common import event_time as shared
+    return shared(row)
 
 
 def progress(results_dir):

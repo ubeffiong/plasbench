@@ -49,16 +49,13 @@ STABILITY_COLUMNS = ["analysis_track", "evaluation_task", "metric", "n_tools", "
 
 
 def read_scores(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((x for x in handle if x.strip() and not x.startswith("#")), delimiter=TAB))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 def read_metadata(path):
-    if not path or not os.path.isfile(path):
-        return {}
-    with open(path, newline="", encoding="utf-8") as handle:
-        return {r["sample_id"]: r for r in csv.DictReader((x for x in handle if x.strip() and not x.startswith("#")), delimiter=TAB)
-                if r.get("sample_id")}
+    from plasbench_common import read_tsv_rows
+    return {r["sample_id"]: r for r in read_tsv_rows(path, missing=list) if r.get("sample_id")}
 
 
 def values_from_run(run):

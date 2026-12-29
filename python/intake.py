@@ -629,7 +629,8 @@ def validate_sheet_text(text: str) -> list:
     out = [f"the header has no {c} column (columns must be separated by a TAB)" for c in SHEET_NEEDS if c not in header]
     if out:
         return out
-    rows = list(csv.DictReader(body, delimiter="\t"))
+    from plasbench_common import parse_tsv_text
+    rows, _header = parse_tsv_text("\n".join(body))
     seen = set()
     for n, r in enumerate(rows, start=2):
         sid = (r.get("sample_id") or "").strip()

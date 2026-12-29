@@ -20,7 +20,6 @@ Standard library only.
 """
 import argparse
 import csv
-import os
 import statistics
 import sys
 from collections import defaultdict
@@ -89,4 +88,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from plasbench_common import run_cli
+
+    sys.exit(run_cli(main))
