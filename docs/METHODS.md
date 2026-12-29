@@ -1114,6 +1114,25 @@ and a seeded, stratified, blinded truth-audit packet with the key written separa
 One row per tool joined from `config/tool_capabilities.tsv`, `config/tool_installers.tsv` and `config/tool_database_releases.tsv`: method class, input, track, task, validation status, install mode, runtime, verify command, and whether and which database release it uses. A value a registry does not hold is empty, and a tool missing from the database table is `not_recorded`; nothing is guessed.
 The training-data date of a learned classifier is not a registry field and is not shown. `data_version` in the run manifest and an Omnibenchmark or OpenEBench export are not built.
 
+**Graph-native evaluation** (`python/graph_eval.py`, `plasbench analysis graph-eval`, `benchmark.graph_eval.tsv` and `benchmark.graph_paths.tsv`; experimental).
+On an assembly graph (GFA) with a truth label per segment and predicted bins per tool: node level (bases of segments, plasmid against not: precision, recall, F1) and path level per truth plasmid (`whole`, `merged`, `fragmented`, `missed`, and whether the segments in its best bin are linked in the graph).
+The tool-free ceiling per plasmid is the share of its true length the graph represents, the number of connected pieces its segments form, and the single-molecule ceiling (its largest piece over its true length); a plasmid in more than one piece cannot be returned whole from this graph by any tool, so that loss is `assembly_limited`.
+Segment truth comes from the table the user supplies; nothing is aligned here. Never used to rank tools.
+
+**Benchmark definition export** (`python/export_definition.py`, `plasbench analysis export-definition`, `benchmark.definition.json`).
+Writes `scores.tsv` and the run manifest as PlasBench's own interchange file (`plasbench.benchmark_definition.v1`): datasets, methods, metrics, every result, the PlasBench and scoring versions, and the manifest's `data_version.data_id`. It is not validated against Omnibenchmark's or OpenEBench's schemas, which this project has not checked, and says so in the file (`validated_against_external_schema: false`).
+The run manifest now also records `data_version`: one id (the SHA-256 of the sample sheet's and every truth table's checksum), so two runs on the same data share it and a changed truth table changes it; an unreadable checksum gives no id and is named.
+
+**Blind release** (`python/blind_release.py`, `plasbench analysis blind-release`; procedure in [HOLDOUT_OPERATION.md](HOLDOUT_OPERATION.md)).
+Given a `scores.tsv` from a hidden-truth run, it checks the access log's hash chain, that the tool version is the one frozen for the round, that the tool has not used its submission cap, that at least a minimum number of isolates were scored and that the release carries no canary token, then writes only per-metric aggregates (isolates and the mean) and logs a `submit` entry. A failed check writes nothing, logs `refused` with the reason and exits 1.
+It enforces what a tool can (one frozen version, a cap, aggregate-only feedback); the private re-test on a fresh slice stays the steward's procedure.
+
+**Reference-material validator** (`python/validate_reference_materials.py`, `plasbench analysis validate-reference-materials TABLE`; schema in [REFERENCE_MATERIALS.md](REFERENCE_MATERIALS.md)).
+Checks a truth table for the required columns, a whole positive length, circular or linear topology, a positive designed copy number, two different technologies, `agree` yes or no, a deposit accession and no repeated replicon. Problems are listed by row; a row where the two closures disagree is kept and counted, not rejected. It was written from the documented schema, not from a real submission, so expect its rules to change with the first one.
+
+**Smoke check** (`python/smoke_check.py`, `plasbench analysis smoke [--tool NAME]`).
+Runs `plasbench tools validate NAME` (when a tool is named) and `plasbench demo`, prints PASS or FAIL with the time of each step and stops at the first failure with the end of its output. It needs no cohort or network, ranks nothing and is not a cohort run. `--budget-seconds` fails a step that exceeds it.
+
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster
 (BioProject, then study), and `MDD = (t(1 - alpha/2, m - 1) + t(power, m - 1)) * sd / sqrt(m)` over `m` clusters, with Student's t quantiles
 (the standard approximation for a paired t-test; from the 28 December 2026 review on, not the normal quantile, which was optimistic with 5 to 15 clusters). A pair with fewer than five clusters gets no estimate.

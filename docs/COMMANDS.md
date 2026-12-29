@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, detect-dimers, discover-plasmid-free, epi-fidelity, evidence-status, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, generalisation-curve, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, detect-dimers, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, generalisation-curve, graph-eval, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3632,6 +3632,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis bin-agreement`](#plasbench-analysis-bin-agreement) | PlasEval-style best-match scores and split/join dissimilarity between bin sets |
 | [`plasbench analysis bin-quality`](#plasbench-analysis-bin-quality) | High and medium quality bin yield, homogeneity and completeness for one sample and tool |
 | [`plasbench analysis biosample-source-lookup`](#plasbench-analysis-biosample-source-lookup) | Read the isolation source and host of a cohort's unclassified isolates from their NCBI BioSample records and propose categories |
+| [`plasbench analysis blind-release`](#plasbench-analysis-blind-release) | Release aggregate scores from a hidden-truth run after checking the log, the frozen version, the cap, the isolate minimum and a canary |
 | [`plasbench analysis boundary-classes`](#plasbench-analysis-boundary-classes) | Sort truth-ledger replicons into headline and boundary, naming the reason for every exclusion |
 | [`plasbench analysis build-capabilities`](#plasbench-analysis-build-capabilities) | Regenerate docs/CAPABILITIES.md, the table of what PlasBench measures, from config/capabilities.tsv (--check tests that it is current) |
 | [`plasbench analysis build-literature-cohorts`](#plasbench-analysis-build-literature-cohorts) | Build the Connor 2025 and Teixeira 2025 self-built-truth cohorts from public metadata, with an audit |
@@ -3654,12 +3655,14 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis discover-plasmid-free`](#plasbench-analysis-discover-plasmid-free) | Find plasmid-free negative controls (single-replicon complete genomes with long-read truth and a paired Illumina run) at NCBI |
 | [`plasbench analysis epi-fidelity`](#plasbench-analysis-epi-fidelity) | K-mer distance preservation (Spearman) and nearest-neighbour agreement between truth and reconstructed plasmids |
 | [`plasbench analysis evidence-status`](#plasbench-analysis-evidence-status) | Which conclusions a finished run supports, claim by claim, and what is missing for the others |
+| [`plasbench analysis export-definition`](#plasbench-analysis-export-definition) | Write a run as a plain JSON benchmark definition (datasets, methods, metrics, results, data id) |
 | [`plasbench analysis failure-causes`](#plasbench-analysis-failure-causes) | Tag each failing truth plasmid with inferred causes (length filter, chimeric join, fragmentation, duplicates) |
 | [`plasbench analysis feature-preservation`](#plasbench-analysis-feature-preservation) | Gene, replicon, mobility and AMR preservation and NGOC for one sample and tool |
 | [`plasbench analysis flag-cohort-outliers`](#plasbench-analysis-flag-cohort-outliers) | Advisory outlier flags for cohort assembly statistics |
 | [`plasbench analysis flag-database-overlap`](#plasbench-analysis-flag-database-overlap) | Screen truth genomes that may already be in a tool's database |
 | [`plasbench analysis freeze-prereg`](#plasbench-analysis-freeze-prereg) | Freeze (--write) or verify (--verify) the pre-registered scoring parameters |
 | [`plasbench analysis generalisation-curve`](#plasbench-analysis-generalisation-curve) | Recovery by distance to the best PLSDB record, per tool, with the slope of recovery on distance |
+| [`plasbench analysis graph-eval`](#plasbench-analysis-graph-eval) | Node-level and path-level scoring on a GFA, with a tool-free ceiling (represented fraction, connected components) |
 | [`plasbench analysis holdout`](#plasbench-analysis-holdout) | Hash-chained access log, canary leak check and blind truth-audit packet (log-add, log-verify, leak-check, audit-packet) |
 | [`plasbench analysis import-conjscan`](#plasbench-analysis-import-conjscan) | Turn MacSyFinder/CONJScan conjugation systems into ICE and IME rows of a truth_mobile_elements.tsv (module predictions, not curated truth) |
 | [`plasbench analysis import-integronfinder`](#plasbench-analysis-import-integronfinder) | Turn IntegronFinder's integrons and gene cassettes into a truth_mobile_elements.tsv (a caller's predictions, not curated truth) |
@@ -3702,6 +3705,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis selective-prediction`](#plasbench-analysis-selective-prediction) | Log score, risk-coverage area and coverage at 95% and 99% precision for tools that emit scores |
 | [`plasbench analysis simulate-stress`](#plasbench-analysis-simulate-stress) | Build simulated isolates from one real complete reference with ONE biological condition changed (copy number, plasmid count, similarity, inserted repeats, chromosomal contamination); truth_source=simulated, never in the primary headline |
 | [`plasbench analysis simulate-validation`](#plasbench-analysis-simulate-validation) | Check by simulation that the intervals and tests are calibrated (smoke or full) |
+| [`plasbench analysis smoke`](#plasbench-analysis-smoke) | Run tools validate for one tool and the offline demo, with PASS or FAIL and the time of each step |
 | [`plasbench analysis split-leaderboard`](#plasbench-analysis-split-leaderboard) | Write the leaderboard as a short core table and detail tables by column group (stage 6 does this automatically) |
 | [`plasbench analysis stratify-recovery`](#plasbench-analysis-stratify-recovery) | Per-plasmid recovery by replicon, MOB, size band and AMR carriage |
 | [`plasbench analysis stress-thresholds`](#plasbench-analysis-stress-thresholds) | Find, per tool and condition, the first value (going toward the harder end: lower copy number or similarity) at which the tool's ranking metric falls below a share of the unchanged isolate (benchmark.stress_thresholds.tsv; simulated truth only, not real-world accuracy) |
@@ -3714,6 +3718,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis truth-marker-overlap`](#plasbench-analysis-truth-marker-overlap) | Which tools share a database with the truth's marker evidence |
 | [`plasbench analysis truth-region`](#plasbench-analysis-truth-region) | How far a tool's score and a pair's order move across the plausible truths and scoring settings |
 | [`plasbench analysis validate-outputs`](#plasbench-analysis-validate-outputs) | Check that a run's result tables hold only possible values (ranges, arithmetic identities, plausibility) |
+| [`plasbench analysis validate-reference-materials`](#plasbench-analysis-validate-reference-materials) | Check a reference-material truth table (columns, topology, positive lengths, two different technologies, no repeats) |
 | [`plasbench analysis validate-truth-table`](#plasbench-analysis-validate-truth-table) | Check a truth table against its reference before scoring |
 | [`plasbench analysis warning-eval`](#plasbench-analysis-warning-eval) | PPV, sensitivity and firing rate of each operational warning |
 | [`plasbench benchmark baseline`](#plasbench-benchmark-baseline) | Part of the benchmark programme: baseline. |
@@ -4006,6 +4011,31 @@ plasbench analysis biosample-source-lookup --help
 | `--out OUT` |  |
 
 - **Script:** `python/biosample_source_lookup.py`
+
+## plasbench analysis blind-release
+
+Release aggregate scores from a hidden-truth run after checking the log, the frozen version, the cap, the isolate minimum and a canary
+
+```bash
+plasbench analysis blind-release --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` | scores.tsv from the hidden-truth run (steward only) |
+| `--log LOG` | the access log (holdout_governance) |
+| `--round ROUND_ID` |  |
+| `--holdout HOLDOUT` |  |
+| `--tool TOOL` |  |
+| `--tool-version TOOL_VERSION` |  |
+| `--submitter SUBMITTER` |  |
+| `--freeze FREEZE` | TSV: tool, version frozen for this round |
+| `--max-submissions MAX_SUBMISSIONS` |  |
+| `--min-isolates MIN_ISOLATES` |  |
+| `--canary CANARY` | canary names or sequences that must not appear in the release |
+| `--out OUT` | release.tsv |
+
+- **Script:** `python/blind_release.py`
 
 ## plasbench analysis boundary-classes
 
@@ -4426,6 +4456,21 @@ plasbench analysis evidence-status --help
 
 - **Script:** `python/evidence_status.py`
 
+## plasbench analysis export-definition
+
+Write a run as a plain JSON benchmark definition (datasets, methods, metrics, results, data id)
+
+```bash
+plasbench analysis export-definition --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/export_definition.py`
+
 ## plasbench analysis failure-causes
 
 Tag each failing truth plasmid with inferred causes (length filter, chimeric join, fragmentation, duplicates)
@@ -4550,6 +4595,25 @@ plasbench analysis generalisation-curve --help
 | `--min-per-band MIN_PER_BAND` |  |
 
 - **Script:** `python/generalisation_curve.py`
+
+## plasbench analysis graph-eval
+
+Node-level and path-level scoring on a GFA, with a tool-free ceiling (represented fraction, connected components)
+
+```bash
+plasbench analysis graph-eval --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--gfa GFA` |  |
+| `--truth-nodes TRUTH_NODES` | TSV: node, truth (plasmid id or chromosome) |
+| `--truth-lengths TRUTH_LENGTHS` | TSV: plasmid, length_bp |
+| `--pred PRED` | tool=TSV of node, bin; repeatable |
+| `--out OUT` | node-level table per tool |
+| `--paths-out PATHS_OUT` | path-level and ceiling table per tool and plasmid |
+
+- **Script:** `python/graph_eval.py`
 
 ## plasbench analysis holdout
 
@@ -5349,6 +5413,22 @@ plasbench analysis simulate-validation --help
 
 - **Script:** `python/simulate_validation.py`
 
+## plasbench analysis smoke
+
+Run tools validate for one tool and the offline demo, with PASS or FAIL and the time of each step
+
+```bash
+plasbench analysis smoke --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--tool TOOL` | a tool manifest to validate (tools.d/<name> or a name on the search path) |
+| `--skip-demo` |  |
+| `--budget-seconds BUDGET_SECONDS` |  |
+
+- **Script:** `python/smoke_check.py`
+
 ## plasbench analysis split-leaderboard
 
 Write the leaderboard as a short core table and detail tables by column group (stage 6 does this automatically)
@@ -5565,6 +5645,16 @@ plasbench analysis validate-outputs --help
 | `--out-prefix OUT_PREFIX` | default: <results-dir>/benchmark |
 
 - **Script:** `python/validate_outputs.py`
+
+## plasbench analysis validate-reference-materials
+
+Check a reference-material truth table (columns, topology, positive lengths, two different technologies, no repeats)
+
+```bash
+plasbench analysis validate-reference-materials --help
+```
+
+- **Script:** `python/validate_reference_materials.py`
 
 ## plasbench analysis validate-truth-table
 

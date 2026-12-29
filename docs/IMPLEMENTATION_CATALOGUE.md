@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 365 analysis modules, 23 registered tools and baselines (20 real tools), 332 registered
-outputs, 58 run switches, 714 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 370 analysis modules, 23 registered tools and baselines (20 real tools), 332 registered
+outputs, 58 run switches, 719 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-365 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+370 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -635,6 +635,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark_policy.py` | Read and check config/external_benchmark_policy.tsv: the decisions of docs/EXTERNAL_BENCHMARK_PROTOCOL.md that code depends on. |
 | `benchmark_submission.py` | Validate a versioned PlasBench benchmark submission bundle. |
 | `biosample_source_lookup.py` | read the isolation source and host of a cohort's isolates from their NCBI BioSample records, so "Unclassified" can be classified. |
+| `blind_release.py` | Release aggregate scores from a hidden-truth run, enforcing the rules of a blind round. |
 | `boundary_classes.py` | Which truth replicons sit on the plasmid/chromosome boundary, and what stays out of the headline? |
 | `build_ai_kb.py` | Build the knowledge index of PlasBench's AI help (plasbench/data/ai_kb.json.gz). |
 | `build_capabilities.py` | Write docs/CAPABILITIES.md, the one-page answer to "what does PlasBench measure, with which command, where, and how do I know it works?". |
@@ -667,10 +668,12 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `ena_download.py` | A resumable, chunked, parallel HTTP downloader for the big read files stage 1 fetches from ENA. |
 | `epi_fidelity.py` | Do reconstructed plasmids preserve the relationships a surveillance study would use? |
 | `evidence_status.py` | which conclusions does THIS run support, and what is missing for the rest? |
+| `export_definition.py` | Export a run as a plain benchmark definition another framework can read. |
 | `failure_causes.py` | Why did a tool fail on a truth plasmid? Named causes, each labelled as inferred. |
 | `generalisation_curve.py` | Does recovery fall as a plasmid gets further from what is already in the database? |
 | `generate_install_audit.py` | Write docs/TOOL_INSTALL_AUDIT.md from the registries (config/tool_installers.tsv, config/metagenomic_tool_installers.tsv, config/source_tools.json). |
 | `gfa_nodes_to_fasta.py` | Write the segments of an assembly graph (GFA) as a FASTA, named by segment. |
+| `graph_eval.py` | Score plasmid reconstruction on the assembly graph, and bound it by what the graph allows. |
 | `hidden_reference_validation.py` | does any reference-free evidence track accuracy? (the gate before it may sit beside a tool) |
 | `holdout_governance.py` | Tools for running a blind hold-out honestly: an access log, a leak check and a blind audit packet. |
 | `hpc_env.py` | What this job or login session may actually use: CPUs, memory, scratch space, scheduler, file systems. |
@@ -764,6 +767,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `setting_options.py` | The one registry of settings whose valid values are a finite known set (config/setting_options.tsv), and the checks built on it. |
 | `setting_ranges.py` | The one table of what each numeric Scoring-decision setting accepts (config/setting_ranges.tsv), and the checks built on it. |
 | `simulate_stress.py` | stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
+| `smoke_check.py` | A few-minute check a tool author runs before opening a pull request. |
 | `source_install.py` | Install the source-distributed tools PlasBench can run, pinned, isolated and verified. |
 | `stress_thresholds.py` | at what condition does a tool stop working? (from a stress run made with simulate_stress.py) |
 | `strict_agreement.py` | does the leader still lead when unscored sequence is charged? |
@@ -788,6 +792,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `tool_readiness.py` | Is an annotation tool READY to work, not just present on PATH? |
 | `trivial_baseline.py` | Trivial baselines: the floor a real plasmid tool has to clear. |
 | `validate_outputs.py` | check that a run's result tables are internally possible before anyone reads them. |
+| `validate_reference_materials.py` | Check a reference-material truth table before it is scored (docs/REFERENCE_MATERIALS.md). |
 | `verify_platforms.py` | did every publishing platform receive a release? |
 | `work_dir.py` | A fast work folder for stage 3 (fastp output and the assembly) when the data folder is on a slow file system. |
 

@@ -33,7 +33,7 @@ A tool that can no longer be installed or run, or whose authors withdraw it, sta
 
 ## Smoke test for tool authors
 
-Before opening a pull request, run `plasbench tools validate <tool>` (lists every problem in the manifest with its fix) and `plasbench demo` (the offline synthetic scoring and report). Together they take minutes and need no cohort. A full cohort run is a separate, release-time step.
+Before opening a pull request, run `plasbench analysis smoke --tool <tool>`, which runs `plasbench tools validate <tool>` (every problem in the manifest with its fix) and `plasbench demo` (the offline synthetic scoring and report), with PASS or FAIL and the time of each step. It takes minutes and needs no cohort. A full cohort run is a separate, release-time step.
 
 ## Citing PlasBench
 

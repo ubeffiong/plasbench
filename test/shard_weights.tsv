@@ -714,3 +714,8 @@ test_cost_estimate.py	1
 test_epi_fidelity.py	1
 test_holdout_governance.py	1
 test_tool_cards.py	1
+test_graph_eval.py	1
+test_export_definition.py	1
+test_blind_release.py	1
+test_validate_reference_materials.py	1
+test_smoke_check.py	1
