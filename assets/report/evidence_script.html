@@ -1,0 +1,121 @@
+<script id="pb-evidence-script">
+/* The evidence view (python/report_evidence.py): filters, the evidence drawer and the exports. It only shows, hides and copies what Python wrote; it
+   computes no score. The pure functions are on window.pbEvidence so test/test_report_evidence.py can run them in node. */
+(function (root) {
+'use strict';
+function matches(data, filters) {
+  return Object.keys(filters).every(function (k) { return !filters[k] || String(data[k] || '') === filters[k]; });
+}
+function csvCell(value) {
+  var s = String(value == null ? '' : value);
+  if (/^[=+\-@\t\r]/.test(s) && isNaN(Number(s))) { s = "'" + s; }          /* a spreadsheet must not run a cell as a formula */
+  return /[\x22,\r\n]/.test(s) ? '"' + s.replace(/\x22/g, '""') + '"' : s;
+}
+function toCSV(headers, rows) {
+  return [headers].concat(rows).map(function (r) { return r.map(csvCell).join(','); }).join('\n') + '\n';
+}
+function parseState(hash) {
+  var out = {}, q = String(hash || '').split('?')[1] || '';
+  q.split('&').forEach(function (pair) {
+    var i = pair.indexOf('=');
+    if (i > 0 && pair.slice(0, 3) === 'ev-') { try { out[pair.slice(3, i)] = decodeURIComponent(pair.slice(i + 1)); } catch (e) {} }
+  });
+  return out;
+}
+function formatState(hash, filters) {
+  var parts = String(hash || '').replace(/^#/, '').split('?'), id = parts[0] || 'evidence-board';
+  var kept = (parts[1] || '').split('&').filter(function (p) { return p && p.slice(0, 3) !== 'ev-'; });
+  Object.keys(filters).sort().forEach(function (k) { if (filters[k]) { kept.push('ev-' + k + '=' + encodeURIComponent(filters[k])); } });
+  return '#' + id + (kept.length ? '?' + kept.join('&') : '');
+}
+function figureRecord(id, title, sources, tier, filters, shown, total) {
+  return {figure_id: id, title: title, source_tables: sources ? sources.split(';') : [], claim_tier: tier || null, filters: filters,
+          rows_shown: shown, rows_total: total, note: 'Rows as written by the run; nothing is recomputed in the browser.'};
+}
+root.pbEvidence = {matches: matches, csvCell: csvCell, toCSV: toCSV, parseState: parseState, formatState: formatState, figureRecord: figureRecord};
+if (typeof document === 'undefined') { return; }
+
+function all(node, sel) { return Array.prototype.slice.call(node.querySelectorAll(sel)); }
+var filters = parseState(location.hash), drawer = null, opener = null;
+
+function cardData(card) {
+  var table = card.querySelector('table');
+  return {headers: all(table, 'thead th').map(function (h) { return h.textContent.trim(); }),
+          rows: all(table, 'tbody tr').filter(function (r) { return !r.hidden; }).map(function (r) { return all(r, 'td').map(function (c) { return c.textContent.trim(); }); }),
+          total: all(table, 'tbody tr').length};
+}
+function apply() {
+  all(document, '.ev-card').forEach(function (card) {
+    var rows = all(card, 'tbody tr'), shown = 0, active = false;
+    rows.forEach(function (row) {
+      var use = {};                                   /* a filter applies to a card only when its rows carry that field */
+      Object.keys(filters).forEach(function (k) { if (row.hasAttribute('data-' + k) && filters[k]) { use[k] = filters[k]; active = true; } });
+      row.hidden = !matches(row.dataset, use);
+      if (!row.hidden) { shown += 1; }
+    });
+    var count = card.querySelector('.ev-count');
+    if (count) { count.textContent = active ? 'Descriptive view of ' + shown + ' of ' + rows.length + ' rows.' : ''; }
+  });
+}
+function save(name, text, type) {
+  var url = URL.createObjectURL(new Blob([text], {type: type})), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+function close() { if (drawer) { drawer.hidden = true; if (opener) { opener.focus(); } } }
+function open(row) {
+  var card = row.closest('.ev-card');
+  if (!drawer) {
+    drawer = document.createElement('aside'); drawer.className = 'ev-drawer'; drawer.setAttribute('role', 'dialog'); drawer.setAttribute('aria-label', 'Evidence for the selected row');
+    document.body.appendChild(drawer);
+  }
+  drawer.textContent = '';
+  var button = document.createElement('button'); button.type = 'button'; button.textContent = 'Close'; button.addEventListener('click', close); drawer.appendChild(button);
+  var h = document.createElement('h3'); h.textContent = card.querySelector('h3').textContent; drawer.appendChild(h);
+  var list = document.createElement('dl');
+  function add(term, value) {
+    if (!value) { return; }
+    var dt = document.createElement('dt'); dt.textContent = term; var dd = document.createElement('dd'); dd.textContent = value;
+    list.appendChild(dt); list.appendChild(dd);
+  }
+  var heads = all(card, 'thead th');
+  all(row, 'td').forEach(function (cell, i) { add(heads[i] ? heads[i].textContent.trim() : '', cell.textContent.trim() || 'not available'); });
+  add('Source of this row', row.getAttribute('data-source'));
+  add('Source tables of this card', (card.getAttribute('data-ev-sources') || '').split(';').join(', '));
+  add('Claim tier', (card.getAttribute('data-ev-tier') || '').replace(/_/g, ' '));
+  drawer.appendChild(list); drawer.hidden = false; opener = row; button.focus();
+}
+function start() {
+  all(document, '[data-needs-js]').forEach(function (e) { if (e.closest('.ev-card') || e.classList.contains('ev-filters')) { e.hidden = false; } });
+  all(document, 'select[data-ev-filter]').forEach(function (select) {
+    var key = select.getAttribute('data-ev-filter');
+    if (filters[key]) { select.value = filters[key]; }
+    select.addEventListener('change', function () {
+      filters[key] = select.value; apply();
+      try { history.replaceState(null, '', formatState(location.hash, filters)); } catch (e) {}
+    });
+  });
+  document.addEventListener('click', function (event) {
+    var target = event.target, button = target.closest && target.closest('[data-ev-export]');
+    if (button) {
+      var card = button.closest('.ev-card'), data = cardData(card), id = card.id;
+      if (button.getAttribute('data-ev-export') === 'csv') { save(id + '.csv', toCSV(data.headers, data.rows), 'text/csv'); }
+      else {
+        save(id + '.json', JSON.stringify(figureRecord(id, card.querySelector('h3').textContent, card.getAttribute('data-ev-sources'),
+             card.getAttribute('data-ev-tier'), filters, data.rows.length, data.total), null, 2) + '\n', 'application/json');
+      }
+      return;
+    }
+    var row = target.closest && target.closest('.ev-card tbody tr');
+    if (row && !(target.closest('a,button'))) { open(row); }
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') { close(); return; }
+    var row = event.target.matches && event.target.matches('.ev-card tbody tr') ? event.target : null;
+    if (row && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); open(row); }
+  });
+  apply();
+}
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>

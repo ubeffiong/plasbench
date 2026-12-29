@@ -31,6 +31,13 @@ def H(plain, data, how, read, why, careful):
 
 
 HELP = {
+    "evidence-board": H(
+        "What this run can and cannot support, in one place, before any ranking.",
+        "The run's scores, the reference tier of each isolate, the record of which gold-standard analyses ran (benchmark.plan_analyses.tsv), the claim tiers and the claims ledger.",
+        "Nothing is computed: rows are read from those tables. Each analysis gets one state: available, exploratory, underpowered, not applicable, unavailable, failed, withheld or invalid.",
+        "Filter by state or claim tier. Select a row to see its sources. A missing result shows why, and the command that would produce it.",
+        "A reader can tell an analysis that found nothing from one that never ran, and can see how far each number may be trusted.",
+        "A claim tier is the most an analysis could show, not proof that it does. Exploratory results are not registered."),
     # ------------------------------------------------------------------ Overview
     "summary": H(
         "The one-screen answer: how many methods and isolates were compared, which method leads, and what to look at first.",
