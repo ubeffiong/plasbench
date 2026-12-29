@@ -1072,6 +1072,9 @@ export MIN_ASSEMBLY_ADEQUACY="${MIN_ASSEMBLY_ADEQUACY:-0.90}"
 export RUN_REPEAT_CONTENT="${RUN_REPEAT_CONTENT:-1}"
 export REPEAT_KMER="${REPEAT_KMER:-29}"
 export RUN_TRUTH_DEPTH_ANOMALIES="${RUN_TRUTH_DEPTH_ANOMALIES:-0}"
+# RUN_TRUTH_READ_SUPPORT (on, needs LONG_READS and minimap2): python/truth_read_support.py measures closure at the origin, repeat spanning and depth
+# class of each truth replicon from long reads (thresholds: config/truth_read_support.tsv). Advisory; same reads as the assembly = consistency only.
+export RUN_TRUTH_READ_SUPPORT="${RUN_TRUTH_READ_SUPPORT:-1}"
 export DEPTH_WINDOW_BP="${DEPTH_WINDOW_BP:-1000}"
 export DEPTH_ANOMALY_Z="${DEPTH_ANOMALY_Z:-3}"
 # PlasBin-flow (adapters/adapt_plasbin_flow.sh): adapts the tool's own output; PlasBench does not run it (it needs a Gurobi

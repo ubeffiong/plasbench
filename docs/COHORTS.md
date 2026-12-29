@@ -615,3 +615,5 @@ Every replicon is simulated at the same depth unless the knob is `copy_number`, 
 
 These thresholds describe where a tool breaks in a CONTROLLED condition. They are not accuracy on real isolates, they are never pooled with a real cohort, and they are not part
 of the registered analysis.
+
+See also [Sequencing an isolate so that its reference can be trusted](SEQUENCING_FOR_TRUTH.md) for how to produce a reference and what PlasBench measures about one.
