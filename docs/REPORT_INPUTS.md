@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (243 files)
+## Per run (results folder top level) (251 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -359,6 +359,14 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.plasmid_lineage.tsv` | plasmid_lineage.py | 6 aggregation | truth plasmid FASTA | plasbench analysis plasmid-lineage (not run by stage 6) | none | enriches | `plasmid_lineage` |
 | `benchmark.difficulty_model.tsv` | difficulty_model.py | 6 aggregation | truth plasmid FASTA and each tool's per-plasmid scores | plasbench analysis difficulty-model (not run by stage 6) | none | enriches | `difficulty_model` |
 | `benchmark.difficulty_plasmids.tsv` | difficulty_model.py | 6 aggregation | truth plasmid FASTA and each tool's per-plasmid scores | plasbench analysis difficulty-model (not run by stage 6) | none | enriches | `difficulty_model` |
+| `benchmark.baseline_skill.tsv` | baseline_skill.py | 6 aggregation | scores.tsv with the baseline_* rows | plasbench analysis baseline-skill (not run by stage 6) | none | enriches | `baseline_skill` |
+| `benchmark.boundary_stratum.tsv` | boundary_stratum.py | 6 aggregation | the boundary-class table and each tool's per-plasmid results | plasbench analysis boundary-stratum (not run by stage 6) | none | enriches | `boundary_stratum` |
+| `benchmark.class_agreement.tsv` | class_agreement.py | 6 aggregation | truth plasmid FASTA, truth_features.tsv and each tool's plasmid FASTA | plasbench analysis class-agreement (not run by stage 6) | none | enriches | `class_agreement` |
+| `benchmark.deposition_split.tsv` | deposition_split.py | 6 aggregation | sample sheet, tool database release dates and each tool's per-plasmid results | plasbench analysis deposition-split (not run by stage 6) | none | enriches | `deposition_split` |
+| `benchmark.irt_calibration.tsv` | irt_calibration.py | 6 aggregation | none (a simulation) | plasbench analysis irt-calibration (not run by stage 6) | none | enriches | `irt_calibration` |
+| `benchmark.adaptive_design.tsv` | adaptive_design.py | 6 aggregation | benchmark.irt_isolates.tsv and isolate feature tables | plasbench analysis adaptive-design (not run by stage 6) | none | enriches | `adaptive_design` |
+| `benchmark.ledger_variants.tsv` | ledger_readings.py | 6 aggregation | scores.tsv, the alignments and the truth ledger | plasbench analysis ledger-readings (not run by stage 6) | none | enriches | `ledger_readings` |
+| `benchmark.ledger_readings.tsv` | ledger_readings.py | 6 aggregation | the truth ledger | plasbench analysis ledger-readings (not run by stage 6) | none | enriches | `ledger_readings` |
 
 ## Figure sections from branches that are not merged yet
 

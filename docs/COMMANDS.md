@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claim-tiers, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, detect-dimers, difficulty-model, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plasmid-lineage, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plasmid-lineage, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3621,6 +3621,7 @@ plasbench commands --search 'disk space'
 
 | Command | What it does |
 |---|---|
+| [`plasbench analysis adaptive-design`](#plasbench-analysis-adaptive-design) | Rank candidate isolates for sequencing by the predicted gap on uncertain tool pairs, preferring new clusters |
 | [`plasbench analysis alignment-accuracy`](#plasbench-analysis-alignment-accuracy) | Identity, mismatch and indel rates and missing regions for one sample and tool |
 | [`plasbench analysis amr-placement`](#plasbench-analysis-amr-placement) | AMR gene copies placed on the right plasmid, by gene class |
 | [`plasbench analysis archive-run`](#plasbench-analysis-archive-run) | Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild) |
@@ -3629,19 +3630,23 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis assembly-qc`](#plasbench-analysis-assembly-qc) | Flag mixed or contaminated assemblies before ranking (advisory) |
 | [`plasbench analysis attest`](#plasbench-analysis-attest) | Create or verify a SHA-256 hash-chain attestation of a run's input and output files |
 | [`plasbench analysis audit-three-class-scoring`](#plasbench-analysis-audit-three-class-scoring) | Check whether binary scoring hides a third class |
+| [`plasbench analysis baseline-skill`](#plasbench-analysis-baseline-skill) | Per tool: skill = (tool - best baseline) / (1 - best baseline) per sample, averaged by study, with an interval from 5 clusters |
 | [`plasbench analysis bin-agreement`](#plasbench-analysis-bin-agreement) | PlasEval-style best-match scores and split/join dissimilarity between bin sets |
 | [`plasbench analysis bin-quality`](#plasbench-analysis-bin-quality) | High and medium quality bin yield, homogeneity and completeness for one sample and tool |
 | [`plasbench analysis biosample-source-lookup`](#plasbench-analysis-biosample-source-lookup) | Read the isolation source and host of a cohort's unclassified isolates from their NCBI BioSample records and propose categories |
 | [`plasbench analysis blind-release`](#plasbench-analysis-blind-release) | Release aggregate scores from a hidden-truth run after checking the log, the frozen version, the cap, the isolate minimum and a canary |
 | [`plasbench analysis boundary-classes`](#plasbench-analysis-boundary-classes) | Sort truth-ledger replicons into headline and boundary, naming the reason for every exclusion |
+| [`plasbench analysis boundary-stratum`](#plasbench-analysis-boundary-stratum) | Per tool and boundary class: replicons scored, recovered, share recovered, with headline and boundary roll-ups |
 | [`plasbench analysis build-capabilities`](#plasbench-analysis-build-capabilities) | Regenerate docs/CAPABILITIES.md, the table of what PlasBench measures, from config/capabilities.tsv (--check tests that it is current) |
 | [`plasbench analysis build-literature-cohorts`](#plasbench-analysis-build-literature-cohorts) | Build the Connor 2025 and Teixeira 2025 self-built-truth cohorts from public metadata, with an audit |
 | [`plasbench analysis build-published-outcomes`](#plasbench-analysis-build-published-outcomes) | Rebuild the published-outcome tables (cohorts/published/) from the plsMD and Teixeira supplementary workbooks |
 | [`plasbench analysis build-reference-docs`](#plasbench-analysis-build-reference-docs) | Regenerate docs/SETTINGS.md and docs/COMPATIBILITY.md from the registries (--check tests that they are current) |
 | [`plasbench analysis call-structural-variants`](#plasbench-analysis-call-structural-variants) | Alignment-derived structural discordance calls |
 | [`plasbench analysis characterise-dataset`](#plasbench-analysis-characterise-dataset) | One table of every isolate's characteristics, each marked knowable without a reference or not |
+| [`plasbench analysis cite`](#plasbench-analysis-cite) | Print the citation block for a run: the release and DOI, the cohort lock, the run's versions and the neutrality statement |
 | [`plasbench analysis claim-tiers`](#plasbench-analysis-claim-tiers) | Attach a claim tier and its evidence to each plan analysis; refuse structural support from k-mer or alignment evidence |
 | [`plasbench analysis claims-ledger`](#plasbench-analysis-claims-ledger) | Write or check docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv (--check) |
+| [`plasbench analysis class-agreement`](#plasbench-analysis-class-agreement) | Per tool and feature kind: exact label agreement, label recall and precision, and the share typed with another plasmid's label |
 | [`plasbench analysis compare-runs`](#plasbench-analysis-compare-runs) | Compare repeated runs for reproducibility |
 | [`plasbench analysis compare-scoring`](#plasbench-analysis-compare-scoring) | One-off BLASTN versus minimap2 scoring cross-check |
 | [`plasbench analysis composite-score`](#plasbench-analysis-composite-score) | Optional five-dimension composite with gates and weight sensitivity |
@@ -3652,8 +3657,10 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis database-provenance`](#plasbench-analysis-database-provenance) | Tool and database provenance table (collect), or the checksum of a database (checksum PATH) |
 | [`plasbench analysis decision-summary`](#plasbench-analysis-decision-summary) | The first page of a finished run: endpoint with interval, failures and causes, spread, strict value, leader status, trade-offs, size classes, configuration, references |
 | [`plasbench analysis defect-injection`](#plasbench-analysis-defect-injection) | Merge, split, chimera, drop and contaminant defects on one assembly: contained or collateral per tool |
+| [`plasbench analysis deposition-split`](#plasbench-analysis-deposition-split) | Per tool: recovery before and after the database release (or one common cutoff), and the gap |
 | [`plasbench analysis detect-dimers`](#plasbench-analysis-detect-dimers) | Find (and optionally collapse) tandem-dimer truth plasmids |
 | [`plasbench analysis difficulty-model`](#plasbench-analysis-difficulty-model) | Per-tool logistic model of recovery on plasmid features with leave-one-sample-out AUC; advisory only above the AUC floor |
+| [`plasbench analysis digital-twin`](#plasbench-analysis-digital-twin) | Build a simulated twin of each real isolate with its own reference, truth, measured depth, read length and plasmid copy numbers |
 | [`plasbench analysis discover-plasmid-free`](#plasbench-analysis-discover-plasmid-free) | Find plasmid-free negative controls (single-replicon complete genomes with long-read truth and a paired Illumina run) at NCBI |
 | [`plasbench analysis epi-fidelity`](#plasbench-analysis-epi-fidelity) | K-mer distance preservation (Spearman) and nearest-neighbour agreement between truth and reconstructed plasmids |
 | [`plasbench analysis evidence-status`](#plasbench-analysis-evidence-status) | Which conclusions a finished run supports, claim by claim, and what is missing for the others |
@@ -3670,6 +3677,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis import-conjscan`](#plasbench-analysis-import-conjscan) | Turn MacSyFinder/CONJScan conjugation systems into ICE and IME rows of a truth_mobile_elements.tsv (module predictions, not curated truth) |
 | [`plasbench analysis import-integronfinder`](#plasbench-analysis-import-integronfinder) | Turn IntegronFinder's integrons and gene cassettes into a truth_mobile_elements.tsv (a caller's predictions, not curated truth) |
 | [`plasbench analysis import-mefinder`](#plasbench-analysis-import-mefinder) | Turn MobileElementFinder's composite and unit transposon calls into a truth_mobile_elements.tsv (a caller's predictions, not curated truth) |
+| [`plasbench analysis irt-calibration`](#plasbench-analysis-irt-calibration) | Simulate cohorts of 5, 10 and 20 clusters and report how often each interval covers the true tool ability |
 | [`plasbench analysis irt-rank`](#plasbench-analysis-irt-rank) | Rank posteriors from an additive tool-and-isolate model with study effects (exploratory) |
 | [`plasbench analysis is-census`](#plasbench-analysis-is-census) | Count insertion sequences on the reference plasmids of an annotated cohort |
 | [`plasbench analysis is-context`](#plasbench-analysis-is-context) | Mobile elements and genes beside insertion sequences: kept whole, broken or lost; plasmid and chromosome sharing |
@@ -3679,6 +3687,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis label-schemes`](#plasbench-analysis-label-schemes) | Truth labels under the three labelling schemes (NCBI primary) |
 | [`plasbench analysis ladder`](#plasbench-analysis-ladder) | Per plasmid correctness level L0 to L4, chimera and split classes, and payload-weighted recovery as a sensitivity range |
 | [`plasbench analysis leave-taxon-out`](#plasbench-analysis-leave-taxon-out) | Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once |
+| [`plasbench analysis ledger-readings`](#plasbench-analysis-ledger-readings) | Re-score every tool through the unchanged scorer with each contested replicon labelled plasmid or not; write a variants table truth-region reads |
 | [`plasbench analysis make-sbom`](#plasbench-analysis-make-sbom) | Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only) |
 | [`plasbench analysis mask-accuracy`](#plasbench-analysis-mask-accuracy) | Blank accuracy rates where truth was polished with the benchmark's reads |
 | [`plasbench analysis merge-tables`](#plasbench-analysis-merge-tables) | Merge per-run shard tables into one |
@@ -3752,6 +3761,9 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis bin-agreement merge`](#plasbench-analysis-bin-agreement-merge) | The merge step of analysis bin-agreement. |
 | [`plasbench analysis build-literature-cohorts connor`](#plasbench-analysis-build-literature-cohorts-connor) | build_literature_cohorts.py -- cohorts for published plasmid benchmarks that build_publication_cohorts.py cannot make. |
 | [`plasbench analysis build-literature-cohorts teixeira`](#plasbench-analysis-build-literature-cohorts-teixeira) | build_literature_cohorts.py -- cohorts for published plasmid benchmarks that build_publication_cohorts.py cannot make. |
+| [`plasbench analysis cite text`](#plasbench-analysis-cite-text) | Print the block a tool paper should use to cite a PlasBench result. |
+| [`plasbench analysis cite bibtex`](#plasbench-analysis-cite-bibtex) | Print the block a tool paper should use to cite a PlasBench result. |
+| [`plasbench analysis cite json`](#plasbench-analysis-cite-json) | Print the block a tool paper should use to cite a PlasBench result. |
 | [`plasbench analysis contig-clustering `](#plasbench-analysis-contig-clustering-) | contig_clustering.py -- binning tools judged as published plasmid benchmarks judge them, beside PlasBench's own endpoints. |
 | [`plasbench analysis contig-clustering independent`](#plasbench-analysis-contig-clustering-independent) | contig_clustering.py -- binning tools judged as published plasmid benchmarks judge them, beside PlasBench's own endpoints. |
 | [`plasbench analysis contig-clustering any`](#plasbench-analysis-contig-clustering-any) | contig_clustering.py -- binning tools judged as published plasmid benchmarks judge them, beside PlasBench's own endpoints. |
@@ -3763,6 +3775,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis decision-summary independent`](#plasbench-analysis-decision-summary-independent) | decision_summary.py -- the first page of a finished run: what can be chosen, and how sure that is. |
 | [`plasbench analysis decision-summary any`](#plasbench-analysis-decision-summary-any) | decision_summary.py -- the first page of a finished run: what can be chosen, and how sure that is. |
 | [`plasbench analysis defect-injection assembly`](#plasbench-analysis-defect-injection-assembly) | Does a defect in one contig stay in that contig, or does it spread to the tool's answer on the others? |
+| [`plasbench analysis deposition-split missing`](#plasbench-analysis-deposition-split-missing) | Do tools recover genomes deposited after their database was frozen as well as older ones? |
+| [`plasbench analysis deposition-split all`](#plasbench-analysis-deposition-split-all) | Do tools recover genomes deposited after their database was frozen as well as older ones? |
 | [`plasbench analysis evidence-status `](#plasbench-analysis-evidence-status-) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis evidence-status independent`](#plasbench-analysis-evidence-status-independent) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis evidence-status any`](#plasbench-analysis-evidence-status-any) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
@@ -3823,6 +3837,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis simulate-stress similarity`](#plasbench-analysis-simulate-stress-similarity) | simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
 | [`plasbench analysis simulate-stress inserted_repeats`](#plasbench-analysis-simulate-stress-inserted_repeats) | simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
 | [`plasbench analysis simulate-stress contamination`](#plasbench-analysis-simulate-stress-contamination) | simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
+| [`plasbench analysis simulate-stress mixed_strain`](#plasbench-analysis-simulate-stress-mixed_strain) | simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working. |
 | [`plasbench analysis simulate-validation full`](#plasbench-analysis-simulate-validation-full) | simulate_validation.py -- does PlasBench's cluster-aware statistics do what it claims? |
 | [`plasbench analysis simulate-validation smoke`](#plasbench-analysis-simulate-validation-smoke) | simulate_validation.py -- does PlasBench's cluster-aware statistics do what it claims? |
 | [`plasbench analysis split-leaderboard leaderboard`](#plasbench-analysis-split-leaderboard-leaderboard) | leaderboard_split.py -- the leaderboard in pieces a person can read: one short core table, and detail tables written by column name. |
@@ -3837,6 +3852,30 @@ plasbench commands --search 'disk space'
 | [`plasbench benchmark exposure record`](#plasbench-benchmark-exposure-record) | The record step of benchmark exposure. |
 | [`plasbench benchmark exposure retire`](#plasbench-benchmark-exposure-retire) | The retire step of benchmark exposure. |
 | [`plasbench benchmark exposure verify`](#plasbench-benchmark-exposure-verify) | The verify step of benchmark exposure. |
+
+## plasbench analysis adaptive-design
+
+Rank candidate isolates for sequencing by the predicted gap on uncertain tool pairs, preferring new clusters
+
+```bash
+plasbench analysis adaptive-design --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--irt-isolates IRT_ISOLATES` | benchmark.irt_isolates.tsv from irt_rank.py |
+| `--features FEATURES` | TSV of the existing isolates: sample_id and numeric feature columns |
+| `--candidates CANDIDATES` | TSV of candidate isolates: sample_id, cluster (a study or BioProject) and the same feature columns |
+| `--analysis-track ANALYSIS_TRACK` |  |
+| `--metric METRIC` |  |
+| `--n N` |  |
+| `--neighbours NEIGHBOURS` |  |
+| `--discount DISCOUNT` |  |
+| `--extrapolation EXTRAPOLATION` |  |
+| `--min-clusters MIN_CLUSTERS` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/adaptive_design.py`
 
 ## plasbench analysis alignment-accuracy
 
@@ -3970,6 +4009,24 @@ plasbench analysis audit-three-class-scoring --help
 
 - **Script:** `python/audit_three_class_scoring.py`
 
+## plasbench analysis baseline-skill
+
+Per tool: skill = (tool - best baseline) / (1 - best baseline) per sample, averaged by study, with an interval from 5 clusters
+
+```bash
+plasbench analysis baseline-skill --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` | scores.tsv that holds the tools and the baseline_* rows. |
+| `--sample-sheet SAMPLE_SHEET` | for the bioproject / source_study clusters |
+| `--metric METRIC` |  |
+| `--min-clusters MIN_CLUSTERS` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/baseline_skill.py`
+
 ## plasbench analysis bin-agreement
 
 PlasEval-style best-match scores and split/join dissimilarity between bin sets
@@ -4063,6 +4120,23 @@ plasbench analysis boundary-classes --help
 | `--summary SUMMARY` |  |
 
 - **Script:** `python/boundary_classes.py`
+
+## plasbench analysis boundary-stratum
+
+Per tool and boundary class: replicons scored, recovered, share recovered, with headline and boundary roll-ups
+
+```bash
+plasbench analysis boundary-stratum --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--classes CLASSES` | benchmark.boundary_classes.tsv from boundary_classes.py |
+| `--results-dir RESULTS_DIR` | results folder with <sample>/<tool>.per_plasmid.tsv |
+| `--min-replicons MIN_REPLICONS` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/boundary_stratum.py`
 
 ## plasbench analysis build-capabilities
 
@@ -4164,6 +4238,23 @@ plasbench analysis characterise-dataset --help
 
 - **Script:** `python/characterise_dataset.py`
 
+## plasbench analysis cite
+
+Print the citation block for a run: the release and DOI, the cohort lock, the run's versions and the neutrality statement
+
+```bash
+plasbench analysis cite --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--citation CITATION` |  |
+| `--manifest MANIFEST` | a run's run_manifest.json |
+| `--cohort-lock COHORT_LOCK` | a cohort's *.lock.json |
+| `--format {text,bibtex,json}` |  |
+
+- **Script:** `python/cite.py`
+
 ## plasbench analysis claim-tiers
 
 Attach a claim tier and its evidence to each plan analysis; refuse structural support from k-mer or alignment evidence
@@ -4191,6 +4282,28 @@ plasbench analysis claims-ledger --help
 | `--check` |  |
 
 - **Script:** `python/claims_ledger.py`
+
+## plasbench analysis class-agreement
+
+Per tool and feature kind: exact label agreement, label recall and precision, and the share typed with another plasmid's label
+
+```bash
+plasbench analysis class-agreement --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--truth TRUTH` | FASTA of the truth plasmids |
+| `--features FEATURES` | truth_features.tsv (sequence_id, start, end, feature_type, label) |
+| `--pred PRED` | tool=FASTA of a tool's reconstructed plasmids; repeatable |
+| `--kinds KINDS` | feature_type values to compare (comma-separated) |
+| `--k K` |  |
+| `--min-containment MIN_CONTAINMENT` |  |
+| `--min-feature-coverage MIN_FEATURE_COVERAGE` |  |
+| `--min-plasmids MIN_PLASMIDS` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/class_agreement.py`
 
 ## plasbench analysis compare-runs
 
@@ -4394,6 +4507,26 @@ plasbench analysis defect-injection --help
 
 - **Script:** `python/defect_injection.py`
 
+## plasbench analysis deposition-split
+
+Per tool: recovery before and after the database release (or one common cutoff), and the gap
+
+```bash
+plasbench analysis deposition-split --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sample-sheet SAMPLE_SHEET` | sample sheet with sample_id and truth_release_date |
+| `--results-dir RESULTS_DIR` | results folder with <sample>/<tool>.per_plasmid.tsv |
+| `--database-releases DATABASE_RELEASES` |  |
+| `--cutoff CUTOFF` | one cutoff date (YYYY-MM-DD): used for tools with no database release date, or for every tool with --cutoff-for all |
+| `--cutoff-for {missing,all}` |  |
+| `--min-plasmids MIN_PLASMIDS` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/deposition_split.py`
+
 ## plasbench analysis detect-dimers
 
 Find (and optionally collapse) tandem-dimer truth plasmids
@@ -4437,6 +4570,30 @@ plasbench analysis difficulty-model --help
 | `--plasmids-out PLASMIDS_OUT` |  |
 
 - **Script:** `python/difficulty_model.py`
+
+## plasbench analysis digital-twin
+
+Build a simulated twin of each real isolate with its own reference, truth, measured depth, read length and plasmid copy numbers
+
+```bash
+plasbench analysis digital-twin --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sample-sheet SAMPLE_SHEET` | the real cohort's sample sheet |
+| `--data-dir DATA_DIR` | the real cohort's data folder (<sample>/reference.fna, truth.tsv, reads) |
+| `--out-dir OUT_DIR` | where the twins are written (<sample>/...); never the real data folder |
+| `--samples SAMPLES` | comma-separated sample ids (default: every sample on the sheet) |
+| `--depth DEPTH` | simulate every twin at this chromosome depth instead of the isolate's measured depth |
+| `--model MODEL` |  |
+| `--seed SEED` |  |
+| `--threads THREADS` |  |
+| `--probe-reads PROBE_READS` |  |
+| `--max-plasmid-depth MAX_PLASMID_DEPTH` |  |
+| `--no-reads` | write the plan and the twin references only (no read simulation) |
+
+- **Script:** `python/digital_twin.py`
 
 ## plasbench analysis discover-plasmid-free
 
@@ -4761,6 +4918,27 @@ plasbench analysis import-mefinder --help
 
 - **Script:** `python/import_mefinder.py`
 
+## plasbench analysis irt-calibration
+
+Simulate cohorts of 5, 10 and 20 clusters and report how often each interval covers the true tool ability
+
+```bash
+plasbench analysis irt-calibration --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--clusters CLUSTERS` | comma-separated cluster counts |
+| `--isolates-per-cluster ISOLATES_PER_CLUSTER` |  |
+| `--tools TOOLS` |  |
+| `--replicates REPLICATES` |  |
+| `--draws DRAWS` |  |
+| `--burn BURN` |  |
+| `--seed SEED` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/irt_calibration.py`
+
 ## plasbench analysis irt-rank
 
 Rank posteriors from an additive tool-and-isolate model with study effects (exploratory)
@@ -4938,6 +5116,33 @@ plasbench analysis leave-taxon-out --help
 | `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
 
 - **Script:** `python/leave_taxon_out.py`
+
+## plasbench analysis ledger-readings
+
+Re-score every tool through the unchanged scorer with each contested replicon labelled plasmid or not; write a variants table truth-region reads
+
+```bash
+plasbench analysis ledger-readings --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scores SCORES` | scores.tsv from stage 5 (the (sample, tool) pairs to re-score) |
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` | per-sample data dir holding <sample>/truth.tsv (else results/<sample>/truth.tsv) |
+| `--ledger-table LEDGER_TABLE` | benchmark.truth_ledger.tsv |
+| `--variants VARIANTS` | benchmark.truth_ledger_variants.tsv |
+| `--readings READINGS` | how many combinations to score when there are too many to enumerate |
+| `--max-enumerate MAX_ENUMERATE` | enumerate every combination up to this many contested replicons (default 4: 16 readings) |
+| `--seed SEED` |  |
+| `--min-alignment-length MIN_ALIGNMENT_LENGTH` |  |
+| `--min-alignment-identity MIN_ALIGNMENT_IDENTITY` |  |
+| `--min-alignment-mapq MIN_ALIGNMENT_MAPQ` |  |
+| `--min-alignment-query-coverage MIN_ALIGNMENT_QUERY_COVERAGE` |  |
+| `--variants-out VARIANTS_OUT` |  |
+| `--readings-out READINGS_OUT` |  |
+
+- **Script:** `python/ledger_readings.py`
 
 ## plasbench analysis make-sbom
 
@@ -5566,11 +5771,12 @@ plasbench analysis simulate-stress --help
 | `--base BASE` | short name of the reference; becomes part of every sample name |
 | `--organism ORGANISM` |  |
 | `--out-dir OUT_DIR` |  |
-| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination,mixed_strain}` |  |
 | `--values VALUES` | comma-separated values of the knob |
 | `--replicates REPLICATES` |  |
 | `--seed SEED` |  |
 | `--short-depth SHORT_DEPTH` |  |
+| `--max-plasmid-depth MAX_PLASMID_DEPTH` | highest depth any replicon is simulated at; a high copy_number lowers the chromosome's depth to stay under it |
 | `--short-model SHORT_MODEL` |  |
 | `--threads THREADS` |  |
 | `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
@@ -6270,6 +6476,57 @@ plasbench analysis build-literature-cohorts teixeira --help
 
 - **Script:** `python/build_literature_cohorts.py teixeira`
 
+## plasbench analysis cite text
+
+Print the block a tool paper should use to cite a PlasBench result.
+
+```bash
+plasbench analysis cite text --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--citation CITATION` |  |
+| `--manifest MANIFEST` | a run's run_manifest.json |
+| `--cohort-lock COHORT_LOCK` | a cohort's *.lock.json |
+| `--format {text,bibtex,json}` |  |
+
+- **Script:** `python/cite.py text`
+
+## plasbench analysis cite bibtex
+
+Print the block a tool paper should use to cite a PlasBench result.
+
+```bash
+plasbench analysis cite bibtex --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--citation CITATION` |  |
+| `--manifest MANIFEST` | a run's run_manifest.json |
+| `--cohort-lock COHORT_LOCK` | a cohort's *.lock.json |
+| `--format {text,bibtex,json}` |  |
+
+- **Script:** `python/cite.py bibtex`
+
+## plasbench analysis cite json
+
+Print the block a tool paper should use to cite a PlasBench result.
+
+```bash
+plasbench analysis cite json --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--citation CITATION` |  |
+| `--manifest MANIFEST` | a run's run_manifest.json |
+| `--cohort-lock COHORT_LOCK` | a cohort's *.lock.json |
+| `--format {text,bibtex,json}` |  |
+
+- **Script:** `python/cite.py json`
+
 ## plasbench analysis contig-clustering 
 
 contig_clustering.py -- binning tools judged as published plasmid benchmarks judge them, beside PlasBench's own endpoints.
@@ -6531,6 +6788,46 @@ plasbench analysis defect-injection assembly --help
 | `--defects DEFECTS` |  |
 
 - **Script:** `python/defect_injection.py assembly`
+
+## plasbench analysis deposition-split missing
+
+Do tools recover genomes deposited after their database was frozen as well as older ones?
+
+```bash
+plasbench analysis deposition-split missing --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sample-sheet SAMPLE_SHEET` | sample sheet with sample_id and truth_release_date |
+| `--results-dir RESULTS_DIR` | results folder with <sample>/<tool>.per_plasmid.tsv |
+| `--database-releases DATABASE_RELEASES` |  |
+| `--cutoff CUTOFF` | one cutoff date (YYYY-MM-DD): used for tools with no database release date, or for every tool with --cutoff-for all |
+| `--cutoff-for {missing,all}` |  |
+| `--min-plasmids MIN_PLASMIDS` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/deposition_split.py missing`
+
+## plasbench analysis deposition-split all
+
+Do tools recover genomes deposited after their database was frozen as well as older ones?
+
+```bash
+plasbench analysis deposition-split all --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sample-sheet SAMPLE_SHEET` | sample sheet with sample_id and truth_release_date |
+| `--results-dir RESULTS_DIR` | results folder with <sample>/<tool>.per_plasmid.tsv |
+| `--database-releases DATABASE_RELEASES` |  |
+| `--cutoff CUTOFF` | one cutoff date (YYYY-MM-DD): used for tools with no database release date, or for every tool with --cutoff-for all |
+| `--cutoff-for {missing,all}` |  |
+| `--min-plasmids MIN_PLASMIDS` |  |
+| `--out OUT` |  |
+
+- **Script:** `python/deposition_split.py all`
 
 ## plasbench analysis evidence-status 
 
@@ -7708,11 +8005,12 @@ plasbench analysis simulate-stress copy_number --help
 | `--base BASE` | short name of the reference; becomes part of every sample name |
 | `--organism ORGANISM` |  |
 | `--out-dir OUT_DIR` |  |
-| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination,mixed_strain}` |  |
 | `--values VALUES` | comma-separated values of the knob |
 | `--replicates REPLICATES` |  |
 | `--seed SEED` |  |
 | `--short-depth SHORT_DEPTH` |  |
+| `--max-plasmid-depth MAX_PLASMID_DEPTH` | highest depth any replicon is simulated at; a high copy_number lowers the chromosome's depth to stay under it |
 | `--short-model SHORT_MODEL` |  |
 | `--threads THREADS` |  |
 | `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
@@ -7735,11 +8033,12 @@ plasbench analysis simulate-stress plasmid_count --help
 | `--base BASE` | short name of the reference; becomes part of every sample name |
 | `--organism ORGANISM` |  |
 | `--out-dir OUT_DIR` |  |
-| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination,mixed_strain}` |  |
 | `--values VALUES` | comma-separated values of the knob |
 | `--replicates REPLICATES` |  |
 | `--seed SEED` |  |
 | `--short-depth SHORT_DEPTH` |  |
+| `--max-plasmid-depth MAX_PLASMID_DEPTH` | highest depth any replicon is simulated at; a high copy_number lowers the chromosome's depth to stay under it |
 | `--short-model SHORT_MODEL` |  |
 | `--threads THREADS` |  |
 | `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
@@ -7762,11 +8061,12 @@ plasbench analysis simulate-stress similarity --help
 | `--base BASE` | short name of the reference; becomes part of every sample name |
 | `--organism ORGANISM` |  |
 | `--out-dir OUT_DIR` |  |
-| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination,mixed_strain}` |  |
 | `--values VALUES` | comma-separated values of the knob |
 | `--replicates REPLICATES` |  |
 | `--seed SEED` |  |
 | `--short-depth SHORT_DEPTH` |  |
+| `--max-plasmid-depth MAX_PLASMID_DEPTH` | highest depth any replicon is simulated at; a high copy_number lowers the chromosome's depth to stay under it |
 | `--short-model SHORT_MODEL` |  |
 | `--threads THREADS` |  |
 | `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
@@ -7789,11 +8089,12 @@ plasbench analysis simulate-stress inserted_repeats --help
 | `--base BASE` | short name of the reference; becomes part of every sample name |
 | `--organism ORGANISM` |  |
 | `--out-dir OUT_DIR` |  |
-| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination,mixed_strain}` |  |
 | `--values VALUES` | comma-separated values of the knob |
 | `--replicates REPLICATES` |  |
 | `--seed SEED` |  |
 | `--short-depth SHORT_DEPTH` |  |
+| `--max-plasmid-depth MAX_PLASMID_DEPTH` | highest depth any replicon is simulated at; a high copy_number lowers the chromosome's depth to stay under it |
 | `--short-model SHORT_MODEL` |  |
 | `--threads THREADS` |  |
 | `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
@@ -7816,17 +8117,46 @@ plasbench analysis simulate-stress contamination --help
 | `--base BASE` | short name of the reference; becomes part of every sample name |
 | `--organism ORGANISM` |  |
 | `--out-dir OUT_DIR` |  |
-| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination}` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination,mixed_strain}` |  |
 | `--values VALUES` | comma-separated values of the knob |
 | `--replicates REPLICATES` |  |
 | `--seed SEED` |  |
 | `--short-depth SHORT_DEPTH` |  |
+| `--max-plasmid-depth MAX_PLASMID_DEPTH` | highest depth any replicon is simulated at; a high copy_number lowers the chromosome's depth to stay under it |
 | `--short-model SHORT_MODEL` |  |
 | `--threads THREADS` |  |
 | `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
 | `--no-reads` | write the derived references and tables only (no read simulation) |
 
 - **Script:** `python/simulate_stress.py contamination`
+
+## plasbench analysis simulate-stress mixed_strain
+
+simulate_stress.py -- stress-test the biology: change one thing about a real complete genome, simulate reads, and see where a tool stops working.
+
+```bash
+plasbench analysis simulate-stress mixed_strain --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--reference REFERENCE` | a real complete genome FASTA (chromosome and plasmids) |
+| `--truth TRUTH` | truth.tsv (sequence_id, molecule_type, length) for the reference; else the longest record is the chromosome |
+| `--base BASE` | short name of the reference; becomes part of every sample name |
+| `--organism ORGANISM` |  |
+| `--out-dir OUT_DIR` |  |
+| `--knob {copy_number,plasmid_count,similarity,inserted_repeats,contamination,mixed_strain}` |  |
+| `--values VALUES` | comma-separated values of the knob |
+| `--replicates REPLICATES` |  |
+| `--seed SEED` |  |
+| `--short-depth SHORT_DEPTH` |  |
+| `--max-plasmid-depth MAX_PLASMID_DEPTH` | highest depth any replicon is simulated at; a high copy_number lowers the chromosome's depth to stay under it |
+| `--short-model SHORT_MODEL` |  |
+| `--threads THREADS` |  |
+| `--donors DONORS` | FASTA of other real plasmids, for plasmid_count above the reference's own number |
+| `--no-reads` | write the derived references and tables only (no read simulation) |
+
+- **Script:** `python/simulate_stress.py mixed_strain`
 
 ## plasbench analysis simulate-validation full
 

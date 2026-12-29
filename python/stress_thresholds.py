@@ -8,7 +8,7 @@ at least 5 genomes, else blank), and the value relative to the baseline conditio
 the harder end, whose mean falls below --level of the baseline (default 0.8); `not_reached` when no tested value does, `no_baseline` when the baseline was not scored, `baseline_zero` when it scored exactly 0 (no fraction of it can be taken).
 
 Harder end: copy_number gets harder as it goes DOWN (a low-copy plasmid has little coverage), and so does similarity (its value is how far the copy has diverged, so a small
-value means two nearly identical plasmids); every other knob gets harder as it goes up. The leaderboard (by default <out-prefix>.leaderboard.tsv) says which metric each tool
+value means two nearly identical plasmids) and mixed_strain (how far the second strain has diverged: a small value means two nearly identical strains); every other knob gets harder as it goes up. The leaderboard (by default <out-prefix>.leaderboard.tsv) says which metric each tool
 is ranked by, and tool_status.tsv (by default beside --scores) which runs failed. Without them every tool is read on --metric and a failed run is left out.
 
 Everything here is about synthetic reads of a real genome whose biology was changed on purpose. It is not a real-data result and no scorer, ranking or recommender reads it.
@@ -27,7 +27,7 @@ from evidence_coverage import write_tsv  # noqa: E402
 from plasbench_common import number, read_tsv_rows  # noqa: E402
 
 FIELDS = ["row_type", "analysis_track", "tool", "knob", "value", "genomes", "isolates", "metric", "mean_endpoint", "ci_low", "ci_high", "baseline_mean", "relative_to_baseline", "level", "threshold", "status"]
-LOWER_IS_HARDER = {"copy_number", "similarity"}
+LOWER_IS_HARDER = {"copy_number", "similarity", "mixed_strain"}
 
 
 def isolate_values(scores, leaderboard, tool_status, metric):
