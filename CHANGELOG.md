@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- eight tools raised to real_binary_checked (smoke only)
+- geNomad, gplas2_mob, gplas2_external, PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC and plASgraph2 are now `real_binary_checked`: each has a committed passing record of a local run on one real isolate (E. coli EcPF14) and a row in `test/real_tools/records/REVIEWS.tsv` naming the reviewer and approver (29 Dec 2026, from the committed records, not from the workflow). Floors in `test/real_tools/expected.tsv` are smoke only.
+- `python/real_record_review.py` (`status`, `record`) writes the review row and refuses when the newest record did not pass; `test_tool_validation_tiers.py` now requires a passing newest record AND a review row for every `real_binary_checked` tool.
+- Not a validation of accuracy: one isolate, one run, local machine. The manual-only workflow jobs have not been run on a runner yet.
+
 ### Added -- fused consensus methods, a derived arm, the report section and a replicon size table
 - `consensus_k`, `consensus_k_rules` and `consensus_mob_gplas2` (python/consensus_fuse.py; `RUN_CONSENSUS_K`, `RUN_CONSENSUS_K_RULES`, `RUN_CONSENSUS_MOB_GPLAS2`, all 0 by default; `CONSENSUS_MIN_FAMILIES`, default 2) keep what independent evidence families agree on and write an ordinary prediction. A method that cannot apply (no recorded `gplas2_external` seed other than MOB-recon, one family only) is recorded as skipped with the reason, never as a zero score. Parents are the tools whose status says completed or reused.
 - A derived arm: stage 5 scores a fused prediction into `scores.derived.tsv` and stage 4 records it in `tool_status.derived.tsv`; `scores.tsv` and `tool_status.tsv` never hold it, so no ranking, comparison or recommendation can see it (tested byte-identical with the arm on and off). `benchmark.derived_arm.tsv` (stage 6, `plasbench analysis derived-arm`) shows each beside its parents, the best-parent-per-isolate oracle (labelled) and the best baseline. Descriptive: no test, no rank. This replaces the plan's idea of marking them in the ranking code.

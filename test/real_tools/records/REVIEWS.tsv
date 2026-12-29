@@ -3,3 +3,11 @@ tool	record_observed	workflow_run	reviewed_by	approved_by	approval_date	note
 mob_recon	2026-12-05	47482002139	IHVN Bioinformatics Team	Ubokobong Effiong	2026-12-05	locked environment env/mobsuite.lock.yml
 platon	2026-12-05	47482002139	IHVN Bioinformatics Team	Ubokobong Effiong	2026-12-05	locked environment env/environment.lock.yml
 plasmidspades	2026-12-05	47491425772	not yet recorded for this run	Ubokobong Effiong	2026-12-05	locked environment env/environment.lock.yml; SMOKE ONLY; committed once the run passed, as the project owner instructed
+genomad	2026-12-29	local run	Ubokobong Effiong	Ubokobong Effiong	2026-12-29	local run reviewed from the committed record; not the workflow; SMOKE ONLY
+gplas2_mob	2026-12-29	local run	Ubokobong Effiong	Ubokobong Effiong	2026-12-29	local run reviewed from the committed record; not the workflow; SMOKE ONLY
+gplas2_external	2026-12-29	local run	Ubokobong Effiong	Ubokobong Effiong	2026-12-29	local run reviewed from the committed record; not the workflow; SMOKE ONLY
+plasmidhunter	2026-12-29	local run	Ubokobong Effiong	Ubokobong Effiong	2026-12-29	local run reviewed from the committed record; not the workflow; SMOKE ONLY
+rfplasmid	2026-12-29	local run	Ubokobong Effiong	Ubokobong Effiong	2026-12-29	local run reviewed from the committed record; not the workflow; SMOKE ONLY
+plascope	2026-12-29	local run	Ubokobong Effiong	Ubokobong Effiong	2026-12-29	local run reviewed from the committed record; not the workflow; SMOKE ONLY
+plasmidec	2026-12-29	local run	Ubokobong Effiong	Ubokobong Effiong	2026-12-29	local run reviewed from the committed record; not the workflow; SMOKE ONLY
+plasgraph2	2026-12-29	local run	Ubokobong Effiong	Ubokobong Effiong	2026-12-29	local run reviewed from the committed record; not the workflow; SMOKE ONLY

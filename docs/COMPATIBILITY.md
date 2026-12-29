@@ -11,22 +11,22 @@ Every tool PlasBench covers, including the optional add-ons, with its validation
 | `mob_recon` | binning_reconstruction | short_read | real_binary_checked | conda | 2023-12-08 |
 | `platon` | classification | short_read | real_binary_checked | conda | 2020-10-05 |
 | `plasmidspades` | sequence_reassembly | short_read | real_binary_checked | conda | none needed |
-| `gplas2_mob` | binning_reconstruction | short_read | adapter_tested | isolated_source | 2023-12-08 |
-| `gplas2_external` | binning_reconstruction | short_read | adapter_tested | isolated_source | not recorded |
+| `gplas2_mob` | binning_reconstruction | short_read | real_binary_checked | isolated_source | 2023-12-08 |
+| `gplas2_external` | binning_reconstruction | short_read | real_binary_checked | isolated_source | not recorded |
 | `flye_mob_recon` | binning_reconstruction | long_read | adapter_tested | conda | 2023-12-08 |
 | `plassembler` | sequence_reassembly | hybrid | untested | conda | not recorded |
 | `hybracter_long` | sequence_reassembly | long_read | adapter_tested | conda | not recorded |
 | `hybracter_hybrid` | sequence_reassembly | hybrid | adapter_tested | conda | not recorded |
 | `trycycler_mob_recon` | binning_reconstruction | long_read | adapter_tested | conda_isolated | 2023-12-08 |
-| `genomad` | classification | short_read | adapter_tested | conda | 2025-02-18 |
+| `genomad` | classification | short_read | real_binary_checked | conda | 2025-02-18 |
 | `plasme` | classification | short_read | adapter_tested | isolated_source | 2023-06-16 |
-| `rfplasmid` | classification | short_read | adapter_tested | conda_isolated | 2021-07-28 |
-| `plasmidhunter` | classification | short_read | adapter_tested | conda_isolated | 2024-05-17 |
+| `rfplasmid` | classification | short_read | real_binary_checked | conda_isolated | 2021-07-28 |
+| `plasmidhunter` | classification | short_read | real_binary_checked | conda_isolated | 2024-05-17 |
 | `plasmer` | classification | short_read | adapter_tested | conda_isolated | 2022-07-01 |
-| `plascope` | classification | short_read | adapter_tested | conda_isolated | 2018-07-13 |
-| `plasgraph2` | classification | short_read | adapter_tested | isolated_source | 2023-10-31 |
+| `plascope` | classification | short_read | real_binary_checked | conda_isolated | 2018-07-13 |
+| `plasgraph2` | classification | short_read | real_binary_checked | isolated_source | 2023-10-31 |
 | `plsmd` | sequence_reassembly | short_read | adapter_tested | conda_isolated | not recorded |
 | `plasbin_flow` | binning_reconstruction | short_read | adapter_tested | isolated_source | none needed |
-| `plasmidec` | classification | short_read | adapter_tested | isolated_source | not recorded |
+| `plasmidec` | classification | short_read | real_binary_checked | isolated_source | not recorded |
 
 Python 3.9, 3.11 and 3.13 are tested on Ubuntu 24.04. WSL is used by the maintainer. Native Windows and macOS are not tested in CI. No scheduler or cluster run has been recorded.
