@@ -182,6 +182,23 @@ truth_sample() {
             else
                 warn "long-read support check failed for $SAMPLE; plasmids are not depth-checked"
             fi
+            # Measured structure of each truth replicon from the same long-read alignment (closure at the origin, spanning of insertion sequences
+            # and resistance genes with unique flank, depth class). Advisory: nothing in scoring, ranking or the tier rule reads it.
+            if [[ "${RUN_TRUTH_READ_SUPPORT:-1}" -eq 1 && -s "$LR_PAF" ]]; then
+                TRS_ARGS=()
+                [[ -s "$FEATURES" ]] && TRS_ARGS=(--features "$FEATURES")
+                python3 "$HERE/../python/truth_read_support.py" --paf "$LR_PAF" --truth "$TRUTH" --reference "$REF" \
+                    "${TRS_ARGS[@]+"${TRS_ARGS[@]}"}" --out "$SDIR/truth_read_support.tsv" --loci-out "$SDIR/truth_read_support_loci.tsv" \
+                    2>> "$LOG_DIR/${SAMPLE}.truth.log" \
+                    || warn "structural read-support check failed for $SAMPLE; closure and spanning are not measured"
+                # Resistance-gene linkage ladder built from that evidence (needs the reference annotation).
+                if [[ -s "$FEATURES" && -s "$SDIR/truth_read_support.tsv" ]]; then
+                    python3 "$HERE/../python/truth_amr_linkage.py" --truth "$TRUTH" --features "$FEATURES" \
+                        --read-support "$SDIR/truth_read_support.tsv" --read-support-loci "$SDIR/truth_read_support_loci.tsv" \
+                        --out "$SDIR/truth_amr_linkage.tsv" 2>> "$LOG_DIR/${SAMPLE}.truth.log" \
+                        || warn "resistance-gene linkage ladder failed for $SAMPLE"
+                fi
+            fi
             rm -f "$LR_PAF"
         fi
         SKETCH_ARGS=()
