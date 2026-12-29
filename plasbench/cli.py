@@ -749,6 +749,8 @@ ANALYSES = {
     "outbreak-linkage": ("outbreak_linkage.py", "Per tool: true and false links and missed links against the outbreak truth, with the oracle that applies the same rule to the truth sequences"),
     "cluster-sensitivity": ("cluster_sensitivity.py", "Per tool: the interval under the study clusters beside the interval under the plasmid-lineage clusters, and the ratio of their widths"),
     "plasmid-transport": ("plasmid_transport.py", "Per tool: the minimum cost of turning the reconstructed records into the truth plasmids, moving bases at their k-mer Jaccard distance (experimental)"),
+    "right-of-reply": ("right_of_reply.py", "Open a reply round with a fixed results hash and per-tool packets, record replies in a hash-chained log, show status and check whether publication is allowed (proposed policy)"),
+    "hypothesis-tests": ("hypothesis_tests.py", "Judge H8, H9 and H10 from their own evidence into supported, not_supported or not_assessable (proposed, not registered)"),
     "power-analysis": ("power_analysis.py", "Minimum detectable difference and clusters needed per tool pair"),
     "truth-region": ("truth_region.py", "How far a tool's score and a pair's order move across the plausible truths and scoring settings"),
     "metric-axioms": ("metric_axioms.py", "Which sensible properties the NMI, VI and ARI bin-agreement metrics keep, with counterexamples"),

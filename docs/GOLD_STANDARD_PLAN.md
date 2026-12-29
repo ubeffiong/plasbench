@@ -30,7 +30,7 @@ How each analysis below runs (in stage 6, or on request and why) is in [PLAN_WIR
 | B4 | Metric axioms as executable property tests | code, theory | done for NMI, VI, ARI; [findings](METRIC_AXIOMS.md); the optimal-transport distance (`plasmid-transport`) built as an experimental prototype: exact minimum-cost flow, a metric on the raw cost (triangle inequality checked on random instances), never used for a ranking |
 | B5 | Cost axis: dollars, carbon, laptop mode | code | done (`cost-estimate`, with assumed rates; per-run temporary disk and I/O not measured) |
 | B6 | Defect injection: merged, split, chimeric, dropped, contaminant contigs | code | done (`defect-injection`: contained or collateral; tool warnings and correctness of the damaged call not assessed) |
-| B7 | New hypotheses H8 to H10 and stress knobs (shared IS, mixed strain, copy number above 100x) | code | `mixed_strain` and copy numbers above 100x done in `simulate-stress` (the chromosome depth is lowered so no plasmid passes `--max-plasmid-depth`, keeping the ratio asked for); hypotheses H8 to H10 are written below as proposed and are not in `config/research_hypotheses.tsv`, which is part of the registration bundle |
+| B7 | New hypotheses H8 to H10 and stress knobs (shared IS, mixed strain, copy number above 100x) | code | `mixed_strain` and copy numbers above 100x done in `simulate-stress` (the chromosome depth is lowered so no plasmid passes `--max-plasmid-depth`, keeping the ratio asked for); hypotheses H8 to H10 are in `config/research_hypotheses.tsv` as `proposed` (variant `hypothesis_tests`, judged by `hypothesis-tests`); the owner must confirm their wording and thresholds before registration, and the registration bundle has to be regenerated |
 | B8 | Graph-native evaluation (experimental) | code | done (`graph-eval`, experimental; segment truth must be supplied, no variation-graph evaluation) |
 | B9 | Chimera class, rotation-invariant circular scoring, payload-weighted sensitivity column, correctness ladder, ARI and VI | code | done (`ladder`: levels, chimera and split classes, rotation-invariant exactness, payload sensitivity range; ARI and VI already ship in the bin scores; k-mer based, not alignment, and read as circles) |
 | B10 | Failure attribution as inferred root-cause tags | code | done (`failure-causes`: five tags from the multiplicity table; graph-tip, database-bias and depth causes not tagged) |
@@ -42,16 +42,16 @@ How each analysis below runs (in stage 6, or on request and why) is in [PLAN_WIR
 | C4 | Blinded multi-reviewer truth audit | code, people | packet generator and kappa analysis done (`holdout audit-packet`, `truth-ledger`); the reviews themselves need people |
 | D1 | Reference-material design and validator | docs, laboratory partner | design and validator written (`validate-reference-materials`, from the schema, not from a real submission); needs a laboratory partner |
 | D2 | Tool cards, attestations, data version, Omnibenchmark export | code | attestation, tool cards and `data_version` done; a plain interchange export done (`export-definition`), not validated against Omnibenchmark or OpenEBench |
-| D3 | Smoke test for tool authors, reproduction check, citation block, retirement policy | code, docs | done (`reproduce-check`, `smoke`, `cite`; neutrality statement and retirement policy in `GOVERNANCE.md`); the right-of-reply round is proposed only |
+| D3 | Smoke test for tool authors, reproduction check, citation block, retirement policy | code, docs | done (`reproduce-check`, `smoke`, `cite`; neutrality statement and retirement policy in `GOVERNANCE.md`); the right-of-reply round (`right-of-reply`: hash-chained reply log, per-tool packets, deadline, a publication check) is built but still proposed policy, not adopted |
 | E | Multi-sample panel | after the first blind round | design written ([MULTI_SAMPLE_DESIGN.md](MULTI_SAMPLE_DESIGN.md)); not built |
 
 ## Hypotheses proposed after the plan (not registered)
 
-These are written here, not in `config/research_hypotheses.tsv`, because that file is part of the registration bundle and changing it would change what is deposited. They are exploratory until the owner adds and registers them.
+These are now rows of `config/research_hypotheses.tsv` with status `proposed` (variant `hypothesis_tests`), judged by `plasbench analysis hypothesis-tests`. They are exploratory until the owner confirms their wording and thresholds and they are registered; adding them changed the registration bundle, which has to be regenerated before registration.
 
 - **H8.** Tools merge plasmids that share an identical insertion sequence or transposon more often than plasmids that do not (needs the `inserted_repeats` knob to place one element in different plasmids only).
 - **H9.** Learned classifiers generalise worse to taxa far from their training data (needs the training set declared on the tool card; `generalisation-curve` is the first look).
-- **H10.** Mixed-strain samples (two strains of one species with different plasmid sets) degrade binners more than classifiers (needs a `mixed_strain` knob in `simulate_stress.py`, not built).
+- **H10.** Mixed-strain samples (two strains of one species with different plasmid sets) degrade binners more than classifiers (the `mixed_strain` knob of `simulate_stress.py` is built).
 
 ## Not done, on purpose
 

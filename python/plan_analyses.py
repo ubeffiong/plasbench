@@ -37,7 +37,7 @@ FIELDS = ("analysis", "command", "status", "reason", "seconds", "outputs")
 WIRING = {
     "metric-axioms": ("stage6", ""), "tool-cards": ("stage6", ""), "irt-rank": ("stage6", ""), "rank-equivalence": ("stage6", ""),
     "baseline-skill": ("stage6", ""), "deposition-split": ("stage6", ""), "selective-prediction": ("stage6", ""), "plasmid-lineage": ("stage6", ""),
-    "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""), "plasmid-transport": ("stage6", "experimental"), "cluster-sensitivity": ("stage6", "needs the lineage clusters that plasmid-lineage writes first"), "outbreak-linkage": ("stage6", "needs an outbreak truth table; skipped without one"),
+    "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""), "plasmid-transport": ("stage6", "experimental"), "hypothesis-tests": ("stage6", "proposed hypotheses; each is not_assessable without its evidence"), "right-of-reply": ("manual", "a process with a steward and developers, not a computation on one run"), "cluster-sensitivity": ("stage6", "needs the lineage clusters that plasmid-lineage writes first"), "outbreak-linkage": ("stage6", "needs an outbreak truth table; skipped without one"),
     "truth-ledger": ("stage6", ""), "boundary-classes": ("stage6", ""), "boundary-stratum": ("stage6", ""), "truth-uncertainty": ("stage6", ""),
     "ledger-readings": ("stage6", ""), "truth-region": ("stage6", ""), "generalisation-curve": ("stage6", ""), "failure-causes": ("stage6", ""),
     "cost-estimate": ("stage6", ""), "plan-analyses": ("stage6", "the driver itself"),
@@ -211,6 +211,29 @@ def recipes(c):
         preds = [x for t in c.tools for x in ("--pred", f"{t}={c.pooled_pred(t)}")]
         return [py("plasmid_transport.py", "--truth", fasta, *preds, "--out", c.out("plasmid_transport"))], [c.out("plasmid_transport")]
 
+    def hypothesis_tests():
+        args = []
+        if c.tools and c.truth_plasmids():
+            rows = []
+            for sample in sorted({n.split("/")[0] for n in c.truth_plasmids()}):
+                path = c.D / sample / "truth_features.tsv"
+                if path.is_file():
+                    rows += [{**r, "sequence_id": f"{sample}/{r['sequence_id']}"} for r in read_tsv(path) if r.get("feature_type") == "insertion_sequence"]
+            if rows:
+                features = c.work / "truth_is_features.tsv"
+                with open(features, "w", newline="", encoding="utf-8") as handle:
+                    writer = csv.DictWriter(handle, fieldnames=["sequence_id", "start", "end", "feature_type", "label"], delimiter="\t", lineterminator="\n", extrasaction="ignore")
+                    writer.writeheader()
+                    writer.writerows(rows)
+                args += ["--truth", c.truth_fasta(), "--features", str(features)] + [x for t in c.tools for x in ("--pred", f"{t}={c.pooled_pred(t)}")]
+                if c.sheet:
+                    args += ["--sample-sheet", c.sheet]
+        if c.exists(c.out("generalisation_slope")):
+            args += ["--slopes", c.out("generalisation_slope")]
+        if os.environ.get("STRESS_THRESHOLDS") and Path(os.environ["STRESS_THRESHOLDS"]).is_file():
+            args += ["--stress", os.environ["STRESS_THRESHOLDS"]]
+        return [py("hypothesis_tests.py", *args, "--out", c.out("hypothesis_tests"))], [c.out("hypothesis_tests")]
+
     def cluster_sensitivity():
         lineage = str(c.R / "benchmark.plasmid_lineage_samples.tsv")
         if not c.exists(lineage):
@@ -307,7 +330,7 @@ def recipes(c):
         return [py("irt_calibration.py", "--out", c.out("irt_calibration"))], [c.out("irt_calibration")]
 
     return [("metric-axioms", metric_axioms), ("tool-cards", tool_cards), ("irt-rank", irt_rank), ("rank-equivalence", rank_equivalence), ("baseline-skill", baseline_skill),
-            ("deposition-split", deposition_split), ("selective-prediction", selective_prediction), ("plasmid-lineage", plasmid_lineage), ("cluster-sensitivity", cluster_sensitivity), ("plasmid-transport", plasmid_transport), ("difficulty-model", difficulty_model),
+            ("deposition-split", deposition_split), ("selective-prediction", selective_prediction), ("plasmid-lineage", plasmid_lineage), ("cluster-sensitivity", cluster_sensitivity), ("plasmid-transport", plasmid_transport), ("hypothesis-tests", hypothesis_tests), ("difficulty-model", difficulty_model),
             ("ladder", ladder), ("epi-fidelity", epi_fidelity), ("class-agreement", class_agreement), ("outbreak-linkage", outbreak_linkage), ("truth-ledger", ledger_chain), ("truth-region", truth_region),
             ("generalisation-curve", generalisation), ("failure-causes", failure_causes), ("cost-estimate", cost_estimate), ("irt-calibration", irt_calibration)]
 

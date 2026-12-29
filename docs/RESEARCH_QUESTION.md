@@ -47,7 +47,7 @@ dissimilarity have prior publications ([prior work](PRIOR_WORK_ADOPTION.md)).
 ## Hypotheses
 
 The table of record is [`config/research_hypotheses.tsv`](../config/research_hypotheses.tsv); stage 6 judges it into
-`benchmark.hypothesis_outcomes.tsv`.
+`benchmark.hypothesis_outcomes.tsv`. H8 to H10 (tools, not safeguards) are rows with status `proposed`, judged by `plasbench analysis hypothesis-tests` into `benchmark.hypothesis_tests.tsv`; the owner has not confirmed them.
 
 | Id | Safeguard | Hypothesis | Judged supported when |
 |---|---|---|---|

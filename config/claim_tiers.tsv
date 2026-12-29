@@ -31,6 +31,8 @@ class-agreement	context_preserved	kmer	whether the replicon or mobility label of
 outbreak-linkage	context_preserved	kmer	whether a distance threshold on the reconstructed plasmids links the isolates of an outbreak as the true plasmids do; links come from k-mer distances, so no structure claim
 cluster-sensitivity	not_a_claim	none	how much wider or narrower an interval is when plasmid lineages, not studies, are the independent units; a statement about resampling, not about any reconstruction
 plasmid-transport	molecule_assigned	kmer	a matching-free distance between an isolate's truth plasmids and a tool's records; the ground distance is k-mer sharing, so it says nothing about order or orientation, and it is experimental
+hypothesis-tests	context_preserved	kmer	whether three proposed tool-level hypotheses (shared insertion sequences and merges, learned classifiers and database distance, mixed strains and binners) hold on this run; proposed and not registered, so exploratory
+right-of-reply	not_a_claim	none	governance record: who was shown which results and what they answered; proposed policy, not a result
 deposition-split	sequence_recovered	alignment	recovery of genomes released before and after a database date; it dates the genome, not each plasmid
 cite	not_a_claim	none	bookkeeping: the release, cohort and run facts a citation needs
 irt-calibration	not_a_claim	none	a simulation of interval coverage under the model's own assumptions, not a result about plasmid tools

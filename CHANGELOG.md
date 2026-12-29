@@ -29,6 +29,14 @@ history is lost, only the numbering is cleaner. See
 - `.github/workflows/real-tools.yml` has a new `extra_tools` input (default `false`). When a person starts the workflow with it set to `true`, two more jobs run: `fixture-extra` (real reads of E. coli EcPF14, SPAdes contigs and graph, the known plasmid NZ_CP054231.1 and pBR322) and `real-tool-extra` (one leg each for geNomad, gplas2_mob and gplas2_external, PlasmidHunter, RFPlasmid, PlaScope, plASgraph2 and PlasmidEC). They never run weekly or on a tag, and the release gate does not read them; the weekly matrix still covers MOB-recon, Platon and plasmidSPAdes only.
 - These legs install each tool with `plasbench install-tools`, not from an environment lock, and the geNomad, PlaScope and plASgraph2 databases are not checksum-pinned; the job has not been run on a runner yet, so the first manual run is its test. A successful run can be reviewed and recorded with `python python/real_record_review.py record ... --workflow-run URL`.
 - `test_real_tool_checks.py` checks that these jobs start only on request, that the weekly matrix is unchanged and that all eight tools have a leg.
+### Added -- hypotheses H8 to H10 (proposed)
+
+- `config/research_hypotheses.tsv` has three new rows, H8 to H10, with status `proposed`, and `plasbench analysis hypothesis-tests` judges them. The registration bundle lists them as hypotheses the owner has not confirmed, and must be regenerated before registration. Nothing registered changes.
+
+### Added -- right-of-reply round (proposed policy)
+
+- `plasbench analysis right-of-reply` runs a right-of-reply round for tool developers: per-tool packets, a hash-chained reply log, a deadline and a publication check. It is proposed policy and nothing in a release waits for it.
+
 ### Added -- optimal-transport distance (experimental)
 
 - `plasbench analysis plasmid-transport` computes a matching-free distance between an isolate's truth plasmids and a tool's records by exact minimum-cost flow. Experimental and descriptive; no registered score or rank changes.

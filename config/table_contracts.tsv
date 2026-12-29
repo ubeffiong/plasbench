@@ -32,6 +32,7 @@ benchmark.generalisation_slope.tsv	1	tool,plasmids,slope_recovered_per_distance,
 benchmark.graph_eval.tsv	1	tool,tp_bp,fp_bp,fn_bp,precision,recall,f1,plasmids,whole,merged,fragmented,missed
 benchmark.graph_paths.tsv	1	tool,plasmid,segments,bases,status,bins,connected_in_bin,represented_fraction,components,single_molecule_ceiling,assembly_limited
 benchmark.hidden_reference_validation.tsv	1	variant,category,metric,analysis_track,outcome,isolates,clusters,organisms,mean_rho,discovery_clusters,discovery_low,discovery_high,heldout_clusters,heldout_organisms,heldout_mean_rho,heldout_low,heldout_high,status
+benchmark.hypothesis_tests.tsv	1	hypothesis,statement,criterion,observed,n_clusters,outcome,registration_status
 benchmark.irt_calibration.tsv	1	clusters,isolates_per_cluster,tools,replicates,intervals,irt_coverage,irt_se,bootstrap_coverage,bootstrap_se,nominal,status
 benchmark.irt_isolates.tsv	1	analysis_track,task,metric,sample,cluster,difficulty_mean,informativeness,gap_on_uncertain_pairs
 benchmark.irt_pairs.tsv	1	analysis_track,task,metric,tool_a,tool_b,p_a_above_b,status

@@ -741,3 +741,5 @@ test_plan_analyses.py	3
 test_outbreak_linkage.py	1
 test_cluster_sensitivity.py	1
 test_plasmid_transport.py	2
+test_right_of_reply.py	1
+test_hypothesis_tests.py	2
