@@ -13,8 +13,67 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- mixed strains and high copy numbers in the stress simulator
+
+- `plasbench analysis simulate-stress` has a `mixed_strain` knob (a second strain whose chromosome and diverged copies of every other plasmid differ by the rate asked for; the other plasmids stay in the first strain only, a `--donors` plasmid in the second only; the manifest measures the realised divergence and counts the shared, first-only and second-only plasmids). `copy_number` is validated (positive and finite) and any value above 100 is allowed; the chromosome depth is lowered so no plasmid passes `--max-plasmid-depth` (default 3000x), keeping the ratio asked for, and the manifest says so. `mixed_strain` is harder as the value falls, as `similarity` is.
+
+### Added -- digital twins
+
+- `plasbench analysis digital-twin` builds a simulated twin of each real isolate (same reference and truth, reads at the isolate's measured depth and read length, plasmids at their measured copy numbers) so `arm-gap` can measure the real-versus-simulated gap per tool. What the simulator does not copy is listed. Twins are `truth_source=simulated`.
+
+### Added -- scoring under each reading of the truth ledger
+
+- `plasbench analysis ledger-readings` re-scores every tool, through the unchanged scorer and the registered alignment filters, under each reading of the replicons the truth ledger leaves contested, and writes a variants table that `truth-region` reads for the identification interval and pair stability. No registered score changes.
+
+### Added -- adaptive cohort design
+
+- `plasbench analysis adaptive-design` ranks candidate isolates for sequencing by the predicted score gap on the tool pairs still too close to call, preferring new clusters, and says whether the cohort would reach the minimum number of clusters. Candidates far from the existing isolates are marked `extrapolating`.
+
+### Added -- interval calibration
+
+- `plasbench analysis irt-calibration` simulates cohorts of 5, 10 and 20 clusters and reports how often the item-response 90% interval and the cluster-bootstrap interval cover the true tool ability. In the default setting the model covers 0.88 to 0.91 and the bootstrap 0.73 to 0.86, reproducing the under-coverage of finding 7 for the bootstrap; both under the model's own assumptions.
+
+### Added -- citation block
+
+- `plasbench analysis cite` prints the block a tool paper should cite: the release and DOI from `CITATION.cff`, the cohort lock, and, from a run manifest, the scoring version, data id and tool versions, flagging a run from another release or on another sheet than the lock. Text, BibTeX or JSON; a missing fact reads `not recorded`.
+
+### Added -- deposition-date split
+
+- `plasbench analysis deposition-split` compares per-plasmid recovery on genomes released before and after each tool's database release date (or one common cutoff), with the gap, counting undated samples apart. Descriptive; no score changes.
+
+### Added -- replicon and mobility class agreement
+
+- `plasbench analysis class-agreement` asks whether each reconstructed plasmid carries the replicon or mobility labels of the truth plasmid it matches, and whether a merge makes it carry another plasmid's label. Descriptive; no score changes.
+
+### Added -- scored boundary stratum
+
+- `plasbench analysis boundary-stratum` scores the replicons the headline leaves out, per tool and boundary class, beside the headline, counting a replicon with no per-plasmid row as `no_row` rather than a miss. Never part of the headline.
+
+### Added -- skill over baseline
+
+- `plasbench analysis baseline-skill` gives each tool's skill over the best trivial baseline sample by sample, (tool - best baseline) / (1 - best baseline), averaged by study with an interval from 5 clusters, and the share of samples above the baseline. Samples where a baseline is perfect are counted as having no headroom. Descriptive; the registered `beats_best_baseline` column and every score are unchanged.
+
 ### Fixed -- the two boundary-class tables are registered
 - `benchmark.boundary_classes.tsv` and `benchmark.boundary_summary.tsv` (written by `boundary-classes`) were missing from `python/report_surfaces.py` and `config/report_inputs.tsv`, so `test_registration_complete` failed on main. Registered as `partly` (Artifact explorer; written by their own analysis, not stage 6).
+### Added -- claim tiers
+
+- `plasbench analysis claim-tiers` writes `docs/CLAIM_TIERS.md` from `config/claim_tiers.tsv` (the claim tier and evidence of each analysis the plan added) and, with `--check`, refuses structural support on k-mer or alignment evidence and an analysis without a tier.
+
+### Added -- difficulty model
+
+- `plasbench analysis difficulty-model` fits, per tool, how plasmid length, GC offset, repeat density and sharing predict recovery, checks it leave-one-sample-out, and marks it `advisory` only above an AUC of 0.65 with enough plasmids; otherwise `withheld`. Descriptive; no registered score changes.
+
+### Added -- plasmid lineages
+
+- `plasbench analysis plasmid-lineage` groups truth plasmids by shared k-mers and writes a weight per plasmid and a sample cluster file in the form the existing resampling reads, so near-copies of one backbone can be resampled as one unit. No registered score changes.
+
+### Added -- truth uncertainty
+
+- `plasbench analysis truth-uncertainty` scores each tool's recovery under every plausible reading of the contested truth replicons (from the truth ledger) and reports the point, confident-core, inside and outside scores, the lowest and highest, and for each pair the share of readings in which one tool scores above the other. A bound, not a probability. No registered score changes.
+
+### Added -- correctness ladder
+
+- `plasbench analysis ladder` gives each truth plasmid a level from L0 (detected) to L4 (exact circle, up to rotation and strand), a chimera or split class, and a payload-weighted recovery range. Rotating or reverse-complementing a perfect circle does not change anything. Descriptive; no registered score changes.
 
 ### Added -- real-binary records for geNomad and gplas2_mob (awaiting review)
 - `test/real_tools/check_real_tool.py` can run geNomad (on a plasmid FASTA, with its database folder checked first) and gplas2_mob (the five steps of stage 4, from a SPAdes assembly graph, measured against the isolate's known plasmid with `--truth`). A local run of each passed and is committed as `test/real_tools/records/genomad.json` and `gplas2_mob.json`. The tools stay `adapter_tested` until a person reviews the records; the floors in `expected.tsv` are not set. See `docs/TOOL_COVERAGE.md`.

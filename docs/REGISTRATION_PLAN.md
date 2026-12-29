@@ -69,6 +69,8 @@ Team makes its own assessment of those tools. The maintainer and that team decla
 * The reference plasmid sequences of the `evaluation-study-v1` sheet were typed with MOB-typer on 8 December 2026 (descriptive; sequences only, no tool scored): [replicon typing](evaluation_study_replicon_types/README.md).
 * No result of the registered cohort or negative controls had been produced. Four negative-control isolates had been downloaded and pre-processed on
   21 November 2026; no tool was run on them.
+* The analyses added under [GOLD_STANDARD_PLAN.md](GOLD_STANDARD_PLAN.md) have been run only on synthetic test fixtures and the bundled demo. None has been run on the registered
+  cohort or the negative controls, and any result they give on an evaluation-study isolate is exploratory.
 * Before registration, a **trial run** of four isolates ([`registration/trial-isolates.tsv`](registration/trial-isolates.tsv), picked from `public-v4` by a fixed
   hash) checks the setup and measures time and disk. They are in neither sheet nor their BioProjects, and their truth is short-read-first, so they could
   never enter the headline. Their scores are not part of any registered analysis.
