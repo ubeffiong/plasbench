@@ -72,6 +72,12 @@
         "medaka --version"
       ]
     },
+    "truth-route": {
+      "verify": [
+        "polypolish --version",
+        "pypolca --version"
+      ]
+    },
     "genomad": {
       "verify": [
         "genomad --version"

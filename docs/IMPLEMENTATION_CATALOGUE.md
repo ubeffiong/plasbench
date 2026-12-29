@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 427 analysis modules, 26 registered tools and baselines (20 real tools), 416 registered
-outputs, 71 run switches, 773 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 429 analysis modules, 26 registered tools and baselines (20 real tools), 416 registered
+outputs, 72 run switches, 775 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-427 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+429 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -430,6 +430,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `truth_depth_anomalies.py` | Advisory truth QC: coverage-anomaly regions from benchmark-read depth. |
 | `truth_exclusion_sensitivity.py` | the headline with and without the evidence-based truth exclusion (audit AU-051). |
 | `truth_ledger.py` | Truth evidence ledger: three separate questions per replicon, who decided what, and where reviewers disagree. |
+| `truth_locus_slices.py` | Small regional slices of the long-read alignments around each assessed locus, for looking at by hand. |
 | `truth_marker_overlap.py` | which tools share a database with the evidence that labelled the truth? |
 | `truth_provenance.py` | how was each truth assembly built, and how far can it |
 | `truth_read_support.py` | what the long reads say about the structure of each truth replicon (advisory; never edits truth, never scored). |
@@ -731,6 +732,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `ledger_readings.py` | Score every tool against the truths the ledger says are plausible, through the unchanged scorer. |
 | `long_first_truth.py` | the long-read-first route of build_hybrid_truth.py (`--route flye-polish`). |
 | `long_read_facts.py` | what the long-read file of an isolate is, measured (descriptive; never excludes an isolate). |
+| `long_read_platform.py` | Where the long reads of one isolate come from: the platform and instrument model ENA records for the long-read run. |
 | `make_demo_readqc.py` | SYNTHETIC short-read QC and assembly-candidate tables for the six isolates of the offline demonstration. Never for real data. |
 | `make_sbom.py` | a software bill of materials (CycloneDX 1.5, JSON) for a PlasBench release. |
 | `make_submissions_repo.py` | Write a ready-to-push submissions repository from docs/submissions-repo-template, pinned to one PlasBench commit and one curator. |
@@ -1346,6 +1348,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_REPEAT_CONTENT` | `1` | see the comment block above it in config/config.sh |
 | `RUN_TRUTH_DEPTH_ANOMALIES` | `0` | see the comment block above it in config/config.sh |
 | `RUN_TRUTH_READ_SUPPORT` | `1` | see the comment block above it in config/config.sh |
+| `RUN_TRUTH_LOCUS_SLICES` | `1` | see the comment block above it in config/config.sh |
 | `RUN_AMR_CHROMOSOMAL_LEAK` | `1` | see the comment block above it in config/config.sh |
 | `RUN_STRUCTURAL_TOOL_CHECKS` | `1` | see the comment block above it in config/config.sh |
 | `RUN_LONG_READ_FACTS` | `1` | see the comment block above it in config/config.sh |
