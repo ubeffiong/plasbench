@@ -282,6 +282,7 @@ pb_run python3 test_blind_release.py
 pb_run python3 test_export_definition.py
 pb_run python3 test_graph_eval.py
 pb_run python3 test_posterior_graph.py
+pb_run python3 test_pefr_audit.py
 pb_run python3 test_tool_cards.py
 pb_run python3 test_holdout_governance.py
 pb_run python3 test_epi_fidelity.py

@@ -1,0 +1,42 @@
+# The decision rules of the evidence-fusion audit (python/pefr_audit.py, docs/PEFR.md). One row is one observation read against two thresholds.
+# EXPERIMENTAL and UNCALIBRATED: the thresholds are the maintainer's starting values, not fitted to any cohort. They make a signal (supports / neutral / contradicts) that is
+# read per evidence family; nothing is added up into a probability or a score, and nothing reads the result as a ranking. They stay as they are until a hidden-reference
+# calibration has been run (docs/PEFR.md, "Not built"). The file's SHA-256 is written to benchmark.pefr.provenance.json, so a result names the rules that made it.
+#
+# claim      what is being asked: sequence_supported (the bases exist in the reads), plasmid_derived (the sequence is plasmid and not chromosome or an artefact: markers),
+#            molecule_membership (the pieces of one bin belong to one molecule: depth and agreement),
+#            structure_order (the order of the pieces is what the reads show), circular_closure (the ends join), cargo_context (AMR or insertion sequences are placed
+#            by more than one tool).
+# family     one block of evidence. Rows of a family are never counted as separate votes: the family is supporting only if every measured row supports it, and contradicting
+#            if any row contradicts it. read_mapping and kmer_support both come from the same reads and are one family (reads).
+# role       data (read or graph observations), prior (annotation: replicon, relaxase, markers; informative, never proof) or shared (a tool or assembly that the other tools
+#            also use; agreement is not independent). Only a data family can make a claim `supported`; a prior or shared family alone gives prior_only / shared_only.
+#            Contradicting evidence counts whatever its role.
+# guard rows A row with no `support` threshold (or presence_contradict) can only contradict: being fine never supports a claim and never blocks one. A family with threshold rows
+#            supports only if all of them support; a family of presence_support rows (markers) supports if any marker is found, because the absence of one proves nothing.
+#            No row can make `plasmid_derived` or `molecule_membership` supported from reads alone (a plasmid's depth is not a signature), so on the evidence PlasBench holds today they are at best prior_only or shared_only.
+# origin     where the evidence comes from, which decides whether it is independent of the assembly: same_reads (the reads, the assembly graph and the assembler's depth all come
+#            from the data the assembly was built from, so checking against them is internal consistency, not independent validation), sequence_only (annotation of the
+#            predicted sequence, no reads), tool_outputs (what the other tools wrote) or separate_data (a spanning technology or a second library). A family has one origin.
+# kind       low: lower is better (support at or below `support`, contradict at or above `contradict`); high: higher is better (support at or above, contradict at or below);
+#            presence_support: a count above 0 supports, 0 is neutral (absence proves nothing); presence_contradict: above 0 contradicts, 0 is neutral;
+#            closed_ratio: bins_closed / bins_assessed (support at or above `support`, contradict at or below `contradict`).
+# A blank threshold is never reached. Replication or partition genes are not required for a plasmid (novel, incomplete or atypical plasmids lack them), a circle is topology and
+# not identity, uniform or raised depth is not a plasmid signature, and a chromosomal marker is a warning and not a verdict: the rows below follow those four limits.
+rule_id	claim	family	role	origin	category	metric	kind	support	contradict	note
+seq_uncovered	sequence_supported	reads	data	same_reads	read_mapping	uncovered_fraction	low	0.01	0.10	share of the prediction with no read mapped to it
+seq_kmer_unsupported	sequence_supported	reads	data	same_reads	kmer_support	kmer_unsupported_fraction	low	0.02	0.10	share of the prediction's k-mers absent from the reads (the same information as the Merqury-style QV, so QV is not a second row)
+str_discordant	structure_order	reads	data	same_reads	read_mapping	discordant_pair_fraction	low	0.01	0.05	pairs mapped with the wrong orientation or distance
+str_low_windows	structure_order	reads	data	same_reads	read_mapping	low_depth_window_fraction	low	0.02	0.10	windows with a sharp drop in depth, as a chimeric join leaves
+str_depth_spread	structure_order	reads	data	same_reads	read_mapping	window_depth_cv	low		0.60	spread of depth along the prediction; only a very uneven depth contradicts (depth is not uniform in a real plasmid either)
+str_collapsed	structure_order	reads	data	same_reads	kmer_support	kmer_collapsed_fraction	low		0.30	k-mers the reads see more often than the prediction holds them: a repeat collapsed into one copy
+str_excess	structure_order	reads	data	same_reads	kmer_support	kmer_excess_fraction	low		0.30	k-mers held more often than the reads show: a duplicated or over-joined piece
+clo_graph	circular_closure	graph	data	same_reads	graph_closure	bins_closed/bins_assessed	closed_ratio	1	0	bins whose contigs have a link on every end inside the bin, in the assembly graph; a circle is topology, not identity
+clo_orthogonal	circular_closure	orthogonal	data	separate_data	structural	validated_closure_items	presence_support			closure items validated by a spanning technology or an independent library, when one was supplied
+mem_replicon	plasmid_derived	annotation	prior	sequence_only	content	replicon_loci	presence_support			a replicon marker supports; none is neutral
+mem_relaxase	plasmid_derived	annotation	prior	sequence_only	content	relaxase_loci	presence_support			a relaxase marker supports; none is neutral
+mem_rrna	plasmid_derived	annotation	prior	sequence_only	content	rrna_loci	presence_contradict			ribosomal RNA on a predicted plasmid points to chromosome
+mem_core	plasmid_derived	annotation	prior	sequence_only	core_genes	core_gene_hits	presence_contradict			a universal single-copy marker on the prediction is a warning of chromosomal content, not a verdict
+mem_depth_spread	molecule_membership	assembly_depth	data	same_reads	depth_consistency	weighted_mean_depth_cv	low		0.60	contigs of one bin with very different depth, from the assembler's headers
+mem_agreement	molecule_membership	tool_agreement	shared	tool_outputs	agreement	mean_pairwise_dissimilarity	low	0.20		how far the bins are from the other tools' bins; every tool bins the same assembly, so this is never independent
+car_single_tool	cargo_context	tool_agreement	shared	tool_outputs	cargo	cargo_single_tool_contigs	low	0	1	contigs with an AMR gene or insertion sequence that only this tool placed in a plasmid bin; short reads cannot say which molecule owns them

@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (225 files)
+## Per run (results folder top level) (232 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -265,6 +265,13 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.reference_free_evidence.tsv` | reference_free_evidence.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `reads-only` |
 | `benchmark.reference_free_consensus.tsv` | reference_free_evidence.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `reads-only` |
 | `benchmark.reference_free_evidence.provenance.json` | reference_free_evidence.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `reads-only` |
+| `benchmark.pefr_claims.tsv` | pefr_audit.py | 6 aggregation | benchmark.reference_free_evidence.tsv (and the posterior-graph tables where they exist) | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-audit | none | enriches | `reads-only` |
+| `benchmark.pefr_alternatives.tsv` | pefr_audit.py | 6 aggregation | benchmark.reference_free_evidence.tsv (and the posterior-graph tables where they exist) | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-audit | none | enriches | `reads-only` |
+| `benchmark.pefr_sensitivity.tsv` | pefr_audit.py | 6 aggregation | benchmark.reference_free_evidence.tsv (and the posterior-graph tables where they exist) | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-audit | none | enriches | `reads-only` |
+| `benchmark.pefr_identifiability.tsv` | pefr_audit.py | 6 aggregation | benchmark.reference_free_evidence.tsv (and the posterior-graph tables where they exist) | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-audit | none | enriches | `reads-only` |
+| `benchmark.pefr_next_steps.tsv` | pefr_audit.py | 6 aggregation | benchmark.reference_free_evidence.tsv (and the posterior-graph tables where they exist) | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-audit | none | enriches | `reads-only` |
+| `benchmark.pefr_ablation.tsv` | pefr_audit.py | 6 aggregation | benchmark.reference_free_evidence.tsv (and the posterior-graph tables where they exist) | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-audit | none | enriches | `reads-only` |
+| `benchmark.pefr.provenance.json` | pefr_audit.py | 6 aggregation | benchmark.reference_free_evidence.tsv (and the posterior-graph tables where they exist) | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-audit | none | enriches | `reads-only` |
 | `benchmark.posterior_graph_status.tsv` | posterior_graph_run.py | 6 aggregation | assembly_graph.gfa per sample (and truth_walks.tsv where it exists) | re-run stage 6 with RUN_POSTERIOR_GRAPH=1 (scripts/06_aggregate.sh) | none | enriches | `reads-only` |
 | `benchmark.posterior_switches.tsv` | posterior_graph_run.py | 6 aggregation | assembly_graph.gfa per sample (and truth_walks.tsv where it exists) | re-run stage 6 with RUN_POSTERIOR_GRAPH=1 (scripts/06_aggregate.sh) | none | enriches | `reads-only` |
 | `benchmark.posterior_graph.tsv` | posterior_graph_run.py | 6 aggregation | assembly_graph.gfa per sample (and truth_walks.tsv where it exists) | re-run stage 6 with RUN_POSTERIOR_GRAPH=1 (scripts/06_aggregate.sh) | none | enriches | `reads-only` |
