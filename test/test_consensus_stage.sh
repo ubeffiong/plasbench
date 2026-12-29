@@ -133,7 +133,7 @@ python3 "$ROOT/python/derived_arm.py" summarise --results-dir "$TMP/res_both" --
 awk -F'\t' 'NR > 1 && $1 == "consensus_k" && $8 == "parent" && $9 == "mob_recon"' "$TMP/res_both/benchmark.derived_arm.tsv" | grep -q . || { echo "FAIL: the derived arm must be shown beside its parent mob_recon" >&2; cat "$TMP/res_both/benchmark.derived_arm.tsv" >&2; exit 1; }
 echo "the derived arm is shown beside its parents -> PASS"
 # 8. stage 6 on the run with a derived arm: no ranking, comparison or report table lists it except the derived-arm panel, and the report builds
-env DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/res_both" LOG_DIR="$TMP/logs_both" TMP_DIR="$TMP/tmp" SAMPLE_SHEET="$TMP/config/accessions.tsv" REQUIRE_CURATED_METADATA=0 PATH="$TMP/bin:$PATH" \
+env DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/res_both" LOG_DIR="$TMP/logs_both" TMP_DIR="$TMP/tmp" SAMPLE_SHEET="$TMP/config/accessions.tsv" REQUIRE_CURATED_METADATA=0 RUN_DATABASE_CONTAINMENT=0 PATH="$TMP/bin:$PATH" \
     timeout 3000 bash "$ROOT/scripts/06_aggregate.sh" > "$TMP/agg_both.log" 2>&1 || { echo "FAIL: stage 6 with a derived arm" >&2; tail -30 "$TMP/agg_both.log" >&2; exit 1; }
 for f in "$TMP"/res_both/benchmark.leaderboard.tsv "$TMP"/res_both/benchmark.*.leaderboard.tsv; do
     [[ -f "$f" ]] && { ! grep -q 'consensus_' "$f" || { echo "FAIL: $f lists a derived arm" >&2; exit 1; }; }

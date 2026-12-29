@@ -19,7 +19,7 @@ history is lost, only the numbering is cleaner. See
 - `plasbench analysis classifier-for-gplas` turns a classifier's table (PlasmidEC) into gplas2's input and records the seed, so `gplas2_external` can be an independent pair with MOB-recon; the evidence families then count it as dependent on that seed for the isolate.
 - `config/replicon_typical_size.tsv` and a size check in `benchmark.consensus_bins.tsv` (`size_family`, `size_range_bp`, `size_check`, appended). Wide ranges from the literature, not validated on a cohort; the size never changes a tier.
 - The report has a **Tool agreement** section (tiers, contig table, diversity, bin diagnostics, the derived arm).
-- Not done: the evaluation of whether a fused method beats its parents (no cohort run).
+- `plasbench analysis consensus-evaluate` runs the fused methods on a finished run, on a copy, scores them with stage 5, checks no other score changed and writes the derived-arm table. Not done: a recorded result on a cohort, so there is no claim that a fused method beats its parents.
 
 ### Fixed
 - A classifier whose `bins.tsv` held only a header was read as having predicted nothing even though its contigs were in its FASTA.

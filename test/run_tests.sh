@@ -310,6 +310,7 @@ pb_run python3 test_consensus_tiers.py
 pb_run python3 test_report_consensus.py
 pb_run python3 test_consensus_fuse.py
 pb_run python3 test_derived_arm.py
+pb_run python3 test_consensus_evaluate.py
 pb_run python3 test_classifier_table_for_gplas.py
 pb_run python3 test_tool_cards.py
 pb_run python3 test_holdout_governance.py
