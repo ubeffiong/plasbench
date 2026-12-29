@@ -1320,6 +1320,20 @@ for a local run directory; Galaxy uses a separately packaged output layout.
 See `docs/VISUAL_QUALITY.md` for interaction details, colour meanings, display
 limits, and interpretation boundaries.
 
+## Extra descriptive analyses (the gold-standard plan)
+
+Besides the scores, stage 6 runs a set of descriptive analyses beside, never inside, the registered numbers. They answer questions the headline cannot: how much a ranking depends on which replicons the truth is sure of, whether the intervals change when plasmid lineages replace studies as the independent units, how far a reconstruction is from the truth without matching records first, and more. None changes a score or a rank, and every result is exploratory.
+
+**What ran.** `benchmark.plan_analyses.tsv` lists each analysis as `ran`, `skipped` (with the reason, for example "no baseline_* rows in scores.tsv") or `failed`. `RUN_PLAN_ANALYSES=0` turns the step off. The pooled analyses that compare every plasmid with every other (`ladder`, `epi-fidelity`, `class-agreement`) skip above 400 truth plasmids and say to run them one isolate at a time.
+
+**What needs more than a run.** `arm-gap`, `digital-twin`, `adaptive-design`, `graph-eval`, `metamorphic-audit`, `defect-injection` and `simulate-stress` stay commands because they need a second run, new reads, a graph, a table of candidates or a tool to execute. [MANUAL_ANALYSES.md](MANUAL_ANALYSES.md) says what each needs and gives templates for the input tables.
+
+**Optional inputs that switch more on.** An outbreak truth table (`OUTBREAK_TRUTH`, or `outbreak_truth.tsv` in the data folder; see [OUTBREAK_LINKAGE.md](OUTBREAK_LINKAGE.md)) turns on `outbreak-linkage`. `CLUSTER_FILE` (or `aggregate_results.py --cluster-file`) makes the resampling use the plasmid-lineage clusters instead of the studies; `cluster-sensitivity` shows both intervals side by side. Without either, nothing changes.
+
+**Proposed, not adopted.** The right-of-reply round for tool developers (`plasbench analysis right-of-reply`) and the hypotheses H8 to H10 (`plasbench analysis hypothesis-tests`) are proposals: nothing in a release waits for the round, and H8 to H10 need the owner's confirmation before registration. The optimal-transport distance (`plasmid-transport`) is experimental and is never used for a ranking.
+
+How each analysis runs is in [PLAN_WIRING.md](PLAN_WIRING.md), the claim level each may carry is in [CLAIM_TIERS.md](CLAIM_TIERS.md), and the plan itself is [GOLD_STANDARD_PLAN.md](GOLD_STANDARD_PLAN.md).
+
 ## Metric Definitions
 
 All quantities are base pairs (bp) projected onto the complete reference:

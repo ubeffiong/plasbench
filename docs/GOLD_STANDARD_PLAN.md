@@ -12,7 +12,7 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 
 ## Work packages
 
-How each analysis below runs (in stage 6, or on request and why) is in [PLAN_WIRING.md](PLAN_WIRING.md).
+How each analysis below runs (in stage 6 through `plan-analyses`, or on request and why) is in [PLAN_WIRING.md](PLAN_WIRING.md); what the ones that stay commands need, with templates for their input tables, is in [MANUAL_ANALYSES.md](MANUAL_ANALYSES.md); the outbreak truth table is described in [OUTBREAK_LINKAGE.md](OUTBREAK_LINKAGE.md); each analysis's claim level is in [CLAIM_TIERS.md](CLAIM_TIERS.md).
 
 | Id | Package | Needs | State |
 |---|---|---|---|
