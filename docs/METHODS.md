@@ -1138,6 +1138,11 @@ Checks a truth table for the required columns, a whole positive length, circular
 **Smoke check** (`python/smoke_check.py`, `plasbench analysis smoke [--tool NAME]`).
 Runs `plasbench tools validate NAME` (when a tool is named) and `plasbench demo`, prints PASS or FAIL with the time of each step and stops at the first failure with the end of its output. It needs no cohort or network, ranks nothing and is not a cohort run. `--budget-seconds` fails a step that exceeds it.
 
+**Correctness ladder** (`python/reconstruction_ladder.py`, `plasbench analysis ladder`, `benchmark.ladder.tsv` and `benchmark.ladder_summary.tsv`).
+For each truth plasmid and tool, the highest of L0 detected (at least 10% present), L1 membership (at least 90% present over any records), L2 one clean bin (one record carries at least 90% and draws under 20% of its k-mers from another plasmid or the chromosome), L3 order (that record is co-linear with the plasmid up to start and strand) and L4 exact circle (the same sequence up to rotation and reverse complement);
+an error class `missing`, `chimera` (a record that holds the plasmid also draws at least 20% from another truth plasmid or the chromosome), `split` or `ok`; and `extra` for predicted records matching no truth sequence. Presence is exact canonical k-mer sharing round the circle (k = 21), so a different start or strand scores identically; it is not alignment, and every molecule is read as circular.
+Optional payload regions (replicon, relaxase, oriT, resistance cassettes) add recovery counted 1, 5 and 20 times in those regions, reported as a lowest-to-highest range; the weights are a proposal and never a ranking. ARI and variation of information already ship in the bin scores. Descriptive; no registered score or rank changes.
+
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster
 (BioProject, then study), and `MDD = (t(1 - alpha/2, m - 1) + t(power, m - 1)) * sd / sqrt(m)` over `m` clusters, with Student's t quantiles
 (the standard approximation for a paired t-test; from the 28 December 2026 review on, not the normal quantile, which was optimistic with 5 to 15 clusters). A pair with fewer than five clusters gets no estimate.

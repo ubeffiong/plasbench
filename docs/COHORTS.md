@@ -57,6 +57,19 @@ BioProject identifiers exactly match the cohort row. It cannot prove biological
 identity beyond deposited metadata; curators should still review strain/isolate
 names, collection metadata, and associated publications.
 
+## Tiers of evidence: the Challenge Atlas (proposed naming)
+
+The plan in [GOLD_STANDARD_PLAN.md](GOLD_STANDARD_PLAN.md) groups the cohorts into three public tiers, so a reader sees what each can support. This is a naming and
+labelling proposal; no cohort is renamed and no file changes.
+
+| Tier | What it is | Where it stands |
+|---|---|---|
+| 1. Closed reference | The existing locked cohorts and panels | exists |
+| 2. Adversarial and repeat-hard | Stress simulations and defect-injection sets (`simulate_stress.py`, `defect-injection`) | exists as tools; no published set |
+| 3. Blinded hold-out | Truth held by a steward ([HOLDOUT_OPERATION.md](HOLDOUT_OPERATION.md)) | not operating |
+
+Each release should state what it can and cannot support, and a hard-case dimension needs a minimum number of independent clusters before any subgroup claim.
+
 ## Strict candidate screening
 
 For a 40-60 isolate public release, start with a broad candidate table rather

@@ -729,6 +729,7 @@ ANALYSES = {
     "blind-release": ("blind_release.py", "Release aggregate scores from a hidden-truth run after checking the log, the frozen version, the cap, the isolate minimum and a canary"),
     "validate-reference-materials": ("validate_reference_materials.py", "Check a reference-material truth table (columns, topology, positive lengths, two different technologies, no repeats)"),
     "smoke": ("smoke_check.py", "Run tools validate for one tool and the offline demo, with PASS or FAIL and the time of each step"),
+    "ladder": ("reconstruction_ladder.py", "Per plasmid correctness level L0 to L4, chimera and split classes, and payload-weighted recovery as a sensitivity range"),
     "power-analysis": ("power_analysis.py", "Minimum detectable difference and clusters needed per tool pair"),
     "truth-region": ("truth_region.py", "How far a tool's score and a pair's order move across the plausible truths and scoring settings"),
     "metric-axioms": ("metric_axioms.py", "Which sensible properties the NMI, VI and ARI bin-agreement metrics keep, with counterexamples"),

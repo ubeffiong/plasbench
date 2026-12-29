@@ -322,3 +322,18 @@ benchmark.truth_ledger_variants.tsv	aggregate	truth_ledger.py	6	a truth evidence
 benchmark.defect_injection.tsv	aggregate	defect_injection.py	6	one assembly and a tool command	plasbench analysis defect-injection (not run by stage 6)		enriches	defect-injection
 benchmark.boundary_classes.tsv	aggregate	boundary_classes.py	6	a truth evidence ledger file	plasbench analysis boundary-classes (not run by stage 6)		enriches	boundary-classes
 benchmark.boundary_summary.tsv	aggregate	boundary_classes.py	6	a truth evidence ledger file	plasbench analysis boundary-classes (not run by stage 6)		enriches	boundary-classes
+benchmark.selective_prediction.tsv	aggregate	selective_prediction.py	6	the <tool>.records.tsv files stage 5 writes for tools that emit scores	plasbench analysis selective-prediction (not run by stage 6)		enriches	selective-prediction
+benchmark.generalisation.tsv	aggregate	generalisation_curve.py	6	the benchmark.plsdb_novelty.tsv and the per-plasmid tables	plasbench analysis generalisation-curve (not run by stage 6)		enriches	generalisation-curve
+benchmark.generalisation_slope.tsv	aggregate	generalisation_curve.py	6	the benchmark.plsdb_novelty.tsv and the per-plasmid tables	plasbench analysis generalisation-curve (not run by stage 6)		enriches	generalisation-curve
+benchmark.arm_gap.tsv	aggregate	arm_gap.py	6	two scores.tsv files	plasbench analysis arm-gap (not run by stage 6)		enriches	arm-gap
+benchmark.boundary_classes.tsv	aggregate	boundary_classes.py	6	the benchmark.truth_ledger.tsv	plasbench analysis boundary-classes (not run by stage 6)		enriches	boundary-classes
+benchmark.boundary_summary.tsv	aggregate	boundary_classes.py	6	the benchmark.truth_ledger.tsv	plasbench analysis boundary-classes (not run by stage 6)		enriches	boundary-classes
+benchmark.failure_causes.tsv	aggregate	failure_causes.py	6	the benchmark.candidate_multiplicity.tsv written by stage 6	plasbench analysis failure-causes (not run by stage 6)		enriches	failure-causes
+benchmark.failure_causes_summary.tsv	aggregate	failure_causes.py	6	the benchmark.candidate_multiplicity.tsv written by stage 6	plasbench analysis failure-causes (not run by stage 6)		enriches	failure-causes
+benchmark.cost_estimate.tsv	aggregate	cost_estimate.py	6	the benchmark.cost_accuracy.tsv written by stage 6	plasbench analysis cost-estimate (not run by stage 6)		enriches	cost-estimate
+benchmark.epi_fidelity.tsv	aggregate	epi_fidelity.py	6	truth plasmid FASTA and each tool's plasmid FASTA	plasbench analysis epi-fidelity (not run by stage 6)		enriches	epi-fidelity
+benchmark.tool_cards.tsv	aggregate	tool_cards.py	6	the tool registries in config/	plasbench analysis tool-cards (not run by stage 6)		enriches	tool-cards
+benchmark.graph_eval.tsv	aggregate	graph_eval.py	6	an assembly graph, segment truth and predicted bins	plasbench analysis graph-eval (not run by stage 6)		enriches	graph-eval
+benchmark.graph_paths.tsv	aggregate	graph_eval.py	6	an assembly graph, segment truth and predicted bins	plasbench analysis graph-eval (not run by stage 6)		enriches	graph-eval
+benchmark.ladder.tsv	aggregate	reconstruction_ladder.py	6	truth plasmid FASTA and each tool's plasmid FASTA	plasbench analysis ladder (not run by stage 6)		enriches	ladder
+benchmark.ladder_summary.tsv	aggregate	reconstruction_ladder.py	6	truth plasmid FASTA and each tool's plasmid FASTA	plasbench analysis ladder (not run by stage 6)		enriches	ladder

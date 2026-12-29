@@ -276,6 +276,7 @@ pb_run python3 test_amr_truth_curation.py
 pb_run python3 test_metamorphic_audit.py
 pb_run python3 test_metric_axioms.py
 pb_run python3 test_truth_region.py
+pb_run python3 test_reconstruction_ladder.py
 pb_run python3 test_smoke_check.py
 pb_run python3 test_validate_reference_materials.py
 pb_run python3 test_blind_release.py

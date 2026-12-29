@@ -68,6 +68,19 @@ def produced():
         "reference_free_evidence": rfe.FIELDS, "hidden_reference_validation": hrv.FIELDS, "mge_handcheck": mh.FIELDS,
         "posterior_graph_status": pgr.STATUS_FIELDS, "posterior_switches": pgr.SWITCH_FIELDS, "posterior_graph": pgs.SUMMARY_FIELDS,
         "posterior_junctions": pgs.JUNCTION_FIELDS, "posterior_plasmids": pgs.PLASMID_FIELDS}
+    # The descriptive analyses added with the gold-standard plan (docs/GOLD_STANDARD_PLAN.md). Header = the module's own field list.
+    import metamorphic_audit, truth_region, irt_rank, rank_equivalence, truth_ledger, defect_injection, metric_axioms, selective_prediction
+    import generalisation_curve, arm_gap, boundary_classes, failure_causes, cost_estimate, epi_fidelity, tool_cards, graph_eval, reconstruction_ladder
+    described.update({
+        "metamorphic": metamorphic_audit.FIELDS, "truth_region": truth_region.REGION_FIELDS, "rank_stability_truth": truth_region.PAIR_FIELDS,
+        "irt_rank": irt_rank.RANK_FIELDS, "irt_pairs": irt_rank.PAIR_FIELDS, "irt_isolates": irt_rank.ISOLATE_FIELDS,
+        "rank_equivalence": rank_equivalence.FIELDS, "truth_ledger": truth_ledger.OUT_FIELDS, "truth_ledger_variants": truth_ledger.VARIANT_FIELDS,
+        "truth_ledger_agreement": truth_ledger.AGREEMENT_FIELDS, "defect_injection": defect_injection.FIELDS, "metric_axioms": metric_axioms.FIELDS,
+        "selective_prediction": selective_prediction.FIELDS, "generalisation": generalisation_curve.FIELDS, "generalisation_slope": generalisation_curve.SLOPE_FIELDS,
+        "arm_gap": arm_gap.FIELDS, "boundary_classes": boundary_classes.OUT_FIELDS, "boundary_summary": boundary_classes.SUMMARY_FIELDS,
+        "failure_causes": failure_causes.OUT_FIELDS, "failure_causes_summary": failure_causes.SUMMARY_FIELDS, "cost_estimate": cost_estimate.FIELDS,
+        "epi_fidelity": epi_fidelity.FIELDS, "tool_cards": tool_cards.FIELDS, "graph_eval": graph_eval.NODE_FIELDS, "graph_paths": graph_eval.PATH_FIELDS,
+        "ladder": reconstruction_ladder.FIELDS, "ladder_summary": reconstruction_ladder.SUMMARY_FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:

@@ -3,6 +3,13 @@
 Status: **experimental**. This page records what has been checked, how, and what has not. It is not a validation by anyone independent of the developer.
 Guide: [METAGENOMICS.md](METAGENOMICS.md); thresholds: [METAGENOMIC_STANDARDS.md](METAGENOMIC_STANDARDS.md).
 
+## Paired isolate-plus-metagenome design (proposed)
+
+The metagenomic track has no independent truth for real samples. A paired design would culture isolates from the same sample, close them, and use their
+plasmids as the truth a plasmid reconstruction from the sample's metagenome should recover; Hi-C contact maps and shared methylation motifs would then link
+plasmid contigs to hosts as orthogonal evidence. No pipeline here combines the two, no such dataset has been collected, and nothing in this track is validated
+against one. See [REFERENCE_MATERIALS.md](REFERENCE_MATERIALS.md) for the design of the physical materials and [MULTI_SAMPLE_DESIGN.md](MULTI_SAMPLE_DESIGN.md) for the multi-sample case.
+
 ## Metric cards
 
 Common rules unless a card says otherwise. **Unit:** one community and one tool. **Ambiguous sequence** (class `unknown`) is neither a hit nor chromosome
