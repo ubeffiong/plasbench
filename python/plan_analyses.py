@@ -35,7 +35,7 @@ FIELDS = ("analysis", "command", "status", "reason", "seconds", "outputs")
 WIRING = {
     "metric-axioms": ("stage6", ""), "tool-cards": ("stage6", ""), "irt-rank": ("stage6", ""), "rank-equivalence": ("stage6", ""),
     "baseline-skill": ("stage6", ""), "deposition-split": ("stage6", ""), "selective-prediction": ("stage6", ""), "plasmid-lineage": ("stage6", ""),
-    "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""),
+    "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""), "outbreak-linkage": ("stage6", "needs an outbreak truth table; skipped without one"),
     "truth-ledger": ("stage6", ""), "boundary-classes": ("stage6", ""), "boundary-stratum": ("stage6", ""), "truth-uncertainty": ("stage6", ""),
     "ledger-readings": ("stage6", ""), "truth-region": ("stage6", ""), "generalisation-curve": ("stage6", ""), "failure-causes": ("stage6", ""),
     "cost-estimate": ("stage6", ""), "plan-analyses": ("stage6", "the driver itself"),
@@ -241,6 +241,13 @@ def recipes(c):
             writer.writerows(rows)
         return [py("class_agreement.py", "--truth", fasta, "--features", features, *preds, "--out", c.out("class_agreement"))], [c.out("class_agreement")]
 
+    def outbreak_linkage():
+        table = next((x for x in (os.environ.get("OUTBREAK_TRUTH", ""), str(c.D / "outbreak_truth.tsv") if c.D else "") if x and Path(x).is_file()), None)
+        if not table:
+            raise Skip("no outbreak truth table (set OUTBREAK_TRUTH or put outbreak_truth.tsv in the data directory; see docs/OUTBREAK_LINKAGE.md)")
+        fasta, preds = pooled("outbreak_linkage.py", "outbreak_linkage")
+        return [py("outbreak_linkage.py", "--truth", fasta, "--outbreaks", table, *preds, "--out", c.out("outbreak_linkage"))], [c.out("outbreak_linkage")]
+
     def ledger_chain():
         ledger = c.ledger()
         table, variants, agreement = c.out("truth_ledger"), c.out("truth_ledger_variants"), c.out("truth_ledger_agreement")
@@ -285,7 +292,7 @@ def recipes(c):
 
     return [("metric-axioms", metric_axioms), ("tool-cards", tool_cards), ("irt-rank", irt_rank), ("rank-equivalence", rank_equivalence), ("baseline-skill", baseline_skill),
             ("deposition-split", deposition_split), ("selective-prediction", selective_prediction), ("plasmid-lineage", plasmid_lineage), ("difficulty-model", difficulty_model),
-            ("ladder", ladder), ("epi-fidelity", epi_fidelity), ("class-agreement", class_agreement), ("truth-ledger", ledger_chain), ("truth-region", truth_region),
+            ("ladder", ladder), ("epi-fidelity", epi_fidelity), ("class-agreement", class_agreement), ("outbreak-linkage", outbreak_linkage), ("truth-ledger", ledger_chain), ("truth-region", truth_region),
             ("generalisation-curve", generalisation), ("failure-causes", failure_causes), ("cost-estimate", cost_estimate), ("irt-calibration", irt_calibration)]
 
 

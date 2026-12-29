@@ -102,6 +102,13 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Rank robustness** | Does the order of tools survive different scoring choices? | Implemented | `plasbench analysis rank-sensitivity` | `benchmark.rank_robustness.tsv` | `rank-robustness` | [docs/METHODS.md](../docs/METHODS.md) | `test_rank_sensitivity.py` |
 | **Safeguard ablation** | Does switching off one evaluation safeguard change the leader or the order? | Implemented | `plasbench analysis safeguard-ablation` | `benchmark.safeguard_ablation.tsv` | - | [docs/PREREGISTRATION.md](../docs/PREREGISTRATION.md) | `test_prior_work_analyses.py` |
 
+## Epidemiology
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Outbreak linkage from reconstructed plasmids** | Would a distance threshold on a tool's reconstructed plasmids link the isolates of an outbreak the way the true plasmids do? | Implemented | `plasbench analysis outbreak-linkage` | `benchmark.outbreak_linkage.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_outbreak_linkage.py` |
+| **Replicon and mobility class agreement** | Does a reconstructed plasmid carry the replicon or mobility class a surveillance study would read off it? | Implemented | `plasbench analysis class-agreement` | `benchmark.class_agreement.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_class_agreement.py` |
+
 ## Governance
 
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
@@ -134,12 +141,6 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 |---|---|---|---|---|---|---|---|
 | **Deposition-date split** | Do tools recover genomes deposited after their database was frozen as well as older ones? | Implemented | `plasbench analysis deposition-split` | `benchmark.deposition_split.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_deposition_split.py` |
 | **Generalisation curve against PLSDB distance** | Does recovery fall as a truth plasmid gets further from what PLSDB already holds, and how steeply for each tool? | Implemented | `plasbench analysis generalisation-curve` | `benchmark.generalisation.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_generalisation_curve.py` |
-
-## Epidemiology
-
-| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
-|---|---|---|---|---|---|---|---|
-| **Replicon and mobility class agreement** | Does a reconstructed plasmid carry the replicon or mobility class a surveillance study would read off it? | Implemented | `plasbench analysis class-agreement` | `benchmark.class_agreement.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_class_agreement.py` |
 
 ## Reconstruction
 

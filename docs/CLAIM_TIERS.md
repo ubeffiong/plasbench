@@ -38,6 +38,7 @@ A reported number is never said to show more than its tier. `structure_supported
 | `baseline-skill` | `not_a_claim` | none | a statistic: how much of the gap to a perfect score a tool closes over the best trivial baseline |
 | `boundary-stratum` | `sequence_recovered` | alignment | recovery of the boundary replicons by alignment coverage; says nothing about what the replicons are |
 | `class-agreement` | `context_preserved` | kmer | whether the replicon or mobility label of a truth plasmid is carried by its matched record; labels come from the truth features and the match from k-mer sharing, so no structure claim |
+| `outbreak-linkage` | `context_preserved` | kmer | whether a distance threshold on the reconstructed plasmids links the isolates of an outbreak as the true plasmids do; links come from k-mer distances, so no structure claim |
 | `deposition-split` | `sequence_recovered` | alignment | recovery of genomes released before and after a database date; it dates the genome, not each plasmid |
 | `cite` | `not_a_claim` | none | bookkeeping: the release, cohort and run facts a citation needs |
 | `irt-calibration` | `not_a_claim` | none | a simulation of interval coverage under the model's own assumptions, not a result about plasmid tools |

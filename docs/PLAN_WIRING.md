@@ -33,6 +33,7 @@ no run holds by itself, so it stays a command.
 | `ledger-readings` | in stage 6 |  |
 | `metamorphic-audit` | on request | re-runs every tool on transformed inputs |
 | `metric-axioms` | in stage 6 |  |
+| `outbreak-linkage` | in stage 6 | needs an outbreak truth table; skipped without one |
 | `plan-analyses` | in stage 6 | the driver itself |
 | `plasmid-lineage` | in stage 6 |  |
 | `rank-equivalence` | in stage 6 |  |

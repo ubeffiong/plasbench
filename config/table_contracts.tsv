@@ -58,6 +58,7 @@ benchmark.mge_placement.tsv	1	tool,analysis_track,n_copies,own_plasmid_bin,other
 benchmark.mge_provenance.tsv	1	study_id,isolate_id,status,reason,caller,caller_status,version,database,database_sha256,chromosome_searched,grouping_min_reciprocal_overlap
 benchmark.mge_recovery.tsv	1	feature_id,feature_type,sample,study,tool,analysis_track,molecule,sequence_id,start,end,element,family,outcome,placements_checked,missing_5,missing_3,orientation,ends_within_tolerance,placement,record,bins_holding,reason,confidence
 benchmark.mge_stratification.tsv	1	tool,analysis_track,stratifier,stratum,n_copies,n_plasmids,n_studies,joined_fraction,ci_low,ci_high,underpowered,status
+benchmark.outbreak_linkage.tsv	1	tool,truth_plasmids,matched,unmatched,truth_linked_pairs,called_pairs,tp,fp,fn,precision,recall,f1,threshold,max_linked_span_days,status
 benchmark.pefr_ablation.tsv	1	sample,tool,claim,dropped_family,state_full,state_without,changed
 benchmark.pefr_alternatives.tsv	1	sample,tool,alternative,because
 benchmark.pefr_claims.tsv	1	sample,tool,claim,state,families_supporting,families_contradicting,families_neutral,tool_uses_evidence,independent_support,orthogonal_validation,threshold_stable,basis,caveats,status
