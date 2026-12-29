@@ -59,6 +59,9 @@ def produced():
     import pefr_evidence as pefe
     import pefr_posterior as pefp
     import pefr_panel as pefpan
+    import pefr_structure as pefs
+    import pefr_orthogonal as pefo
+    import pefr_encoder as pefenc
     import consensus_evidence as consensus_ev
     import consensus_tiers
     described = {
@@ -98,7 +101,10 @@ def produced():
         "pefr_ablation": pefr.ABLATION_FIELDS, "pefr_sensitivity": pefr.SENSITIVITY_FIELDS,
         "pefr_extra_evidence": pefe.rfe.FIELDS, "pefr_depth": pefe.DEPTH_FIELDS, "pefr_junctions": pefe.JUNCTION_FIELDS, "pefr_masks": pefe.MASK_FIELDS, "pefr_cross_isolate": pefe.CROSS_FIELDS,
         "pefr_posterior": pefp.POSTERIOR_FIELDS, "pefr_posterior_summary": pefp.SUMMARY_FIELDS, "pefr_calibration": pefp.CALIBRATION_FIELDS, "pefr_weights": pefp.WEIGHT_FIELDS,
-        "pefr_panel": pefpan.PANEL_FIELDS, "pefr_panel_graph": pefpan.GRAPH_FIELDS, "pefr_labels": pefpan.LABEL_FIELDS,
+        "pefr_panel": pefpan.PANEL_FIELDS, "pefr_panel_graph": pefpan.GRAPH_FIELDS, "pefr_labels": pefpan.LABEL_FIELDS, "pefr_panel_orthogonal": pefpan.ORTH_FIELDS,
+        "pefr_switches": pefs.SWITCH_FIELDS, "pefr_walks": pefs.WALK_FIELDS, "pefr_reconstruction": pefs.RECON_FIELDS, "pefr_graph_identifiability": pefs.IDENT_FIELDS,
+        "pefr_bridges": pefo.BRIDGE_FIELDS, "pefr_hic": pefo.HIC_FIELDS, "pefr_orthogonal_evidence": pefe.rfe.FIELDS, "pefr_encoder_evidence": pefe.rfe.FIELDS,
+        "pefr_encoder_cv": pefenc.CV_FIELDS, "pefr_calibration_real": pefp.CALIBRATION_FIELDS,
         "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS,
         "plan_analyses": plan_analyses.FIELDS, "plasmid_lineage_samples": plasmid_lineage.SAMPLE_FIELDS,
         "truth_region_ledger": truth_region.REGION_FIELDS, "rank_stability_ledger": truth_region.PAIR_FIELDS,

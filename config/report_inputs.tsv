@@ -379,3 +379,13 @@ benchmark.plan_analyses.tsv	aggregate	plan_analyses.py	6	the run's results folde
 benchmark.plasmid_lineage_samples.tsv	aggregate	plasmid_lineage.py	6	truth plasmid FASTA	plasbench analysis plasmid-lineage		enriches	plasmid_lineage
 benchmark.truth_region_ledger.tsv	aggregate	truth_region.py	6	benchmark.ledger_variants.tsv	plasbench analysis truth-region		enriches	ledger_readings
 benchmark.rank_stability_ledger.tsv	aggregate	truth_region.py	6	benchmark.ledger_variants.tsv	plasbench analysis truth-region		enriches	ledger_readings
+benchmark.pefr_switches.tsv	aggregate	pefr_structure.py	6	the isolate's assembly graph and reads	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure		enriches	reads-only
+benchmark.pefr_walks.tsv	aggregate	pefr_structure.py	6	the isolate's assembly graph and reads	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure		enriches	reads-only
+benchmark.pefr_bridges.tsv	aggregate	pefr_structure.py	6	the isolate's graph and long reads	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure		enriches	reads-only
+benchmark.pefr_hic.tsv	aggregate	pefr_structure.py	6	the isolate's contigs and Hi-C reads	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure		enriches	reads-only
+benchmark.pefr_reconstruction.tsv	aggregate	pefr_structure.py	6	the isolate's graph and long reads	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure		enriches	reads-only
+benchmark.pefr_graph_identifiability.tsv	aggregate	pefr_structure.py	6	the isolate's assembly graph and reads	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure		enriches	reads-only
+benchmark.pefr_orthogonal_evidence.tsv	aggregate	pefr_structure.py	6	the isolate's graph, long reads and Hi-C reads	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure		enriches	reads-only
+benchmark.pefr_encoder_evidence.tsv	aggregate	pefr_encoder.py	6	a validated encoder model (PEFR_ENCODER_MODEL) and the predictions	plasbench analysis pefr-encoder score		enriches	reads-only
+benchmark.pefr_encoder_cv.tsv	aggregate	pefr_encoder.py	6	labelled plasmid and chromosome sequence	plasbench analysis pefr-encoder train		enriches	reads-only
+benchmark.pefr_calibration_real.tsv	aggregate	pefr_posterior.py	6	benchmark.pefr_claims inputs and scored predictions	plasbench analysis pefr-posterior calibrate-real		enriches	reads-only

@@ -5,13 +5,13 @@ pefr_junctions.py -- per-junction likelihoods and sequence masks from the reads 
 A prediction is one or more records. Whether two record ends are joined (including the two ends of one record: a circle), and whether the pieces of one bin belong together,
 are questions about read PAIRS: a pair whose mates lie on either side of a join maps across it. For every pair whose first mate has MAPQ >= MIN_MAPQ and whose mate maps, the
 end each mate faces is read from its strand (a forward mate faces the right end of its record, a reverse mate the left end) and the pair is a candidate for the junction
-between those two ends when the distances to the two ends add up to no more than the insert maximum (the 99.5th percentile of the proper pairs' insert sizes, 300 to 2000).
+between those two ends when the distances to the two ends add up to no more than the reach of the library's own fitted insert model (`insert_model`: median plus 4 robust standard deviations of this isolate's proper pairs, 300 to 2000).
 Pairs on one record count only when they wrap (the reverse mate lies left of the forward one), which is a circle's origin.
 
 Poisson model of one candidate junction, n spanning pairs observed:
 
   lambda_true = lambda_interior * min(depth at the two ends) / depth_interior       (pairs that would straddle a real join: the average number straddling an interior point)
-  lambda_null = max(NULL_FRACTION * lambda_true, NULL_FLOOR)                          (pairs that straddle a place that is NOT a join: mismapping and chimeric fragments)
+  lambda_null = max(f_null * lambda_true, NULL_FLOOR)                                 (pairs that straddle a place that is NOT a join; f_null is the library's own share of improper same-record pairs, 0.005 to 0.20, 0.02 when too few pairs)
   LLR         = n * ln(lambda_true / lambda_null) - (lambda_true - lambda_null)
   P(joined)   = 1 / (1 + exp(-LLR))                                                   (flat prior; NOT calibrated, see docs/PEFR.md)
 
@@ -36,6 +36,8 @@ NULL_FRACTION = 0.02
 NULL_FLOOR = 0.05
 JOINED = 0.5
 MIN_INSERT, MAX_INSERT = 300, 2000
+MIN_FIT_PAIRS = 20
+NULL_MIN, NULL_MAX = 0.005, 0.20
 _CIGAR_SPAN = "MDN=X"
 
 
@@ -58,6 +60,7 @@ def scan(lines, lengths):
     amb = {r: [0] * (n // WINDOW + 1) for r, n in lengths.items()}
     tot = {r: [0] * (n // WINDOW + 1) for r, n in lengths.items()}
     inserts, candidates = [], []
+    same_pairs = improper_pairs = 0
     for line in lines:
         if not line or line[0] == "@":
             continue
@@ -86,6 +89,9 @@ def scan(lines, lengths):
         mate_start = int(f[7]) - 1
         reverse, mate_reverse = bool(flag & 0x10), bool(flag & 0x20)
         tlen = abs(int(f[8]))
+        if mate == rec and tlen:
+            same_pairs += 1
+            improper_pairs += 0 if flag & 2 else 1
         if mate == rec and flag & 2 and tlen and not reverse and mate_start >= start:       # an ordinary proper pair: its span is what straddles an interior point
             a, b = start, min(start + tlen, lengths[rec])
             span[rec][a] += 1
@@ -94,14 +100,29 @@ def scan(lines, lengths):
         read_len = max(1, end - start)
         candidates.append((rec, start, end, reverse, mate, mate_start, mate_start + read_len, mate_reverse))
     return {"depth": {r: list(accumulate(d))[:-1] for r, d in diff.items()}, "span": {r: list(accumulate(d))[:-1] for r, d in span.items()},
-            "ambiguous": amb, "reads": tot, "inserts": inserts, "candidates": candidates}
+            "ambiguous": amb, "reads": tot, "inserts": inserts, "candidates": candidates, "same_pairs": same_pairs, "improper_pairs": improper_pairs}
+
+
+def insert_model(raw):
+    """The library's own insert-size and orientation model: {"median", "sd", "reach", "null_fraction", "pairs", "source"}.
+
+    median and sd (1.4826 times the median absolute deviation, robust to the tail of chimeric pairs) come from the proper pairs of this isolate; reach = median + 4 sd, kept between
+    MIN_INSERT and MAX_INSERT; null_fraction is the library's own share of same-record pairs that the aligner called improper (wrong orientation or distance), kept between NULL_MIN and
+    NULL_MAX, and is the rate at which a pair straddles a place that is not a join. With fewer than MIN_FIT_PAIRS pairs the fixed defaults are used and `source` says so."""
+    inserts = raw["inserts"]
+    if len(inserts) < MIN_FIT_PAIRS:
+        return {"median": None, "sd": None, "reach": MIN_INSERT * 2, "null_fraction": NULL_FRACTION, "pairs": len(inserts), "source": "default"}
+    median = statistics.median(inserts)
+    sd = 1.4826 * statistics.median(abs(x - median) for x in inserts)
+    reach = max(MIN_INSERT, min(MAX_INSERT, int(math.ceil(median + 4 * sd))))
+    same = raw.get("same_pairs", 0)
+    null = max(NULL_MIN, min(NULL_MAX, raw.get("improper_pairs", 0) / same)) if same >= MIN_FIT_PAIRS else NULL_FRACTION
+    return {"median": median, "sd": sd, "reach": reach, "null_fraction": null, "pairs": len(inserts), "source": "fitted"}
 
 
 def insert_maximum(inserts):
-    if len(inserts) < 20:
-        return MIN_INSERT * 2
-    ordered = sorted(inserts)
-    return max(MIN_INSERT, min(MAX_INSERT, ordered[int(0.995 * (len(ordered) - 1))]))
+    """Kept for callers that only have the insert sizes: the fitted reach."""
+    return insert_model({"inserts": inserts})["reach"]
 
 
 def _end_depth(depth, side, reach):
@@ -115,7 +136,8 @@ def _end_depth(depth, side, reach):
 
 def junctions(raw, lengths):
     """[junction dict], insert maximum, lambda_interior. A junction: {"a": (record, side), "b": (record, side), "pairs", "lambda_true", "lambda_null", "llr", "probability"}."""
-    reach = insert_maximum(raw["inserts"])
+    model = insert_model(raw)
+    reach, null_fraction = model["reach"], model["null_fraction"]
     interior_span, interior_depth = [], []
     for rec, n in lengths.items():
         if n >= 4 * reach:
@@ -141,11 +163,11 @@ def junctions(raw, lengths):
             ends = min(_end_depth(raw["depth"][a[0]], a[1], reach), _end_depth(raw["depth"][b[0]], b[1], reach))
             lt = lam * ends / dint
             if lt > 0:
-                ln = max(NULL_FRACTION * lt, NULL_FLOOR)
+                ln = max(null_fraction * lt, NULL_FLOOR)
                 llr = n * math.log(lt / ln) - (lt - ln)
                 row.update(lambda_true=lt, lambda_null=ln, llr=llr, probability=1 / (1 + math.exp(-max(-700, min(700, llr)))))
         out.append(row)
-    return out, reach, lam
+    return out, model, lam
 
 
 def masks(raw, lengths):
@@ -211,7 +233,7 @@ def summarise(raw, lengths, groups=None):
     """Everything one prediction's reads say about its joins and masks.
 
     groups: [[record, ...]] (the bins that hold more than one record); default none. Returns {"junctions", "masks", "metrics": {metric: (value, status)}}."""
-    junc, reach, lam = junctions(raw, lengths)
+    junc, model, lam = junctions(raw, lengths)
     mask, masked, windows, amb, reads = masks(raw, lengths)
     joined = [j for j in junc if j["probability"] is not None and j["probability"] >= JOINED]
     ends = {(r, s) for r in lengths for s in "LR"}
@@ -226,4 +248,4 @@ def summarise(raw, lengths, groups=None):
     metrics["masked_fraction"] = (masked / windows, "ok") if windows else ("", "no_prediction")
     metrics["ambiguous_read_fraction"] = (amb / reads, "ok") if reads else ("", "no_reads_mapped")
     metrics["junction_pairs_assessed"] = (sum(j["pairs"] for j in junc), "ok")
-    return {"junctions": junc, "masks": mask, "metrics": metrics, "insert_maximum": reach}
+    return {"junctions": junc, "masks": mask, "metrics": metrics, "insert_maximum": model["reach"], "insert_model": model}
