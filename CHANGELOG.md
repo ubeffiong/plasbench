@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- real-binary records for geNomad and gplas2_mob (awaiting review)
+- `test/real_tools/check_real_tool.py` can run geNomad (on a plasmid FASTA, with its database folder checked first) and gplas2_mob (the five steps of stage 4, from a SPAdes assembly graph, measured against the isolate's known plasmid with `--truth`). A local run of each passed and is committed as `test/real_tools/records/genomad.json` and `gplas2_mob.json`. The tools stay `adapter_tested` until a person reviews the records; the floors in `expected.tsv` are not set. See `docs/TOOL_COVERAGE.md`.
+
 ### Added -- four more reference-free checks (descriptive; approved exception to the feature freeze, 28 December 2026)
 
 - For isolates without a reference, `benchmark.reference_free_evidence.tsv` gains three categories (`python/reference_free_checks.py`): `read_mapping` (the isolate's own reads mapped back onto each predicted FASTA with minimap2: mean depth, uncovered share, spread of window depth, low-depth windows, discordant pairs), `kmer_support` (Merqury-style: unsupported k-mers, QV, collapsed and excess k-mers, against the prediction's own k-mers only) and `core_genes` (CheckM's universal marker HMMs on prodigal's proteins: markers, hits, records). A new table `benchmark.reference_free_consensus.tsv` says per contig how many of the tools that bin the isolate's own contigs placed it, and flags a contig only one tool placed that carries an AMR gene or an insertion sequence as `uncertain`. The report section "Isolates without a reference" shows both.
