@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 420 analysis modules, 26 registered tools and baselines (20 real tools), 416 registered
-outputs, 71 run switches, 765 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 428 analysis modules, 26 registered tools and baselines (20 real tools), 416 registered
+outputs, 71 run switches, 774 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-420 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+428 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -659,6 +659,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `build_selection_report.py` | write cohorts/<name>.selection.json: how a cohort was selected. |
 | `build_support_tools_doc.py` | Keep the support-tools tables in README.md and docs/SUPPORT_TOOLS.md equal to config/support_tools.tsv, so the documentation cannot drift from the registry. |
 | `bundled_database.py` | the databases some tools keep inside their own installation (RFPlasmid, PlasmidHunter). |
+| `calibration_tools.py` | the shared, deterministic toolkit under PlasBench's model layers (descriptive; read by no scorer). |
 | `check_prediction_fasta.py` | Stage-4 well-formedness check of a tool's prediction FASTA (audit AU-035). |
 | `check_submission_pr.py` | The intake check of a submissions repository: a pull request adds exactly one new submission folder, and the folder meets the rules. |
 | `circular_recovery.py` | did the tool return each truth plasmid as ONE record, and did it say that record is closed? (descriptive; never ranks a tool) |
@@ -670,6 +671,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `cleanup_state.py` | What `plasbench clean` left behind, readable from the pipeline's bash scripts (standard library only; Python 3.9 compatible). |
 | `cluster_sensitivity.py` | Does counting independence by plasmid lineage, not by study, change how wide the intervals are? |
 | `cohort_schema.py` | the one definition of a PlasBench cohort sheet's columns, and the shared TSV writer and run-list parser. |
+| `conformal_confidence.py` | a reference-free reliability bound for a reconstruction, calibrated on isolates that DO have a reference (descriptive; never a score, never a vote) |
+| `consensus_calibration.py` | how often is a tier right, and is the probability behind it calibrated? (descriptive; never a score, never a vote) |
 | `consensus_evaluate.py` | the evaluation of the fused (consensus) methods on a run that has already finished. |
 | `consensus_evidence.py` | how much do the benchmarked tools AGREE, and do they make DIFFERENT mistakes? (descriptive; never a score) |
 | `consensus_fuse.py` | the fused (consensus) methods: one prediction per isolate built from the recorded outputs of the tools that already ran. Opt-in; never a default. |
@@ -696,6 +699,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `evidence_status.py` | which conclusions does THIS run support, and what is missing for the rest? |
 | `export_definition.py` | Export a run as a plain benchmark definition another framework can read. |
 | `failure_causes.py` | Why did a tool fail on a truth plasmid? Named causes, each labelled as inferred. |
+| `feature_model_comparison.py` | does a non-linear model predict how hard a unit is better than the ridge logistic baseline? (descriptive and advisory; never a score) |
 | `flow_posterior.py` | Reference sampler for the posterior_graph track: copy numbers of closed walks on an assembly graph. |
 | `generalisation_curve.py` | Does recovery fall as a plasmid gets further from what is already in the database? |
 | `generate_install_audit.py` | Write docs/TOOL_INSTALL_AUDIT.md from the registries (config/tool_installers.tsv, config/metagenomic_tool_installers.tsv, config/source_tools.json). |
@@ -722,6 +726,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `isolate_accounting.py` | did every isolate of the sample sheet get through the run? |
 | `keep_awake.py` | Ask the operating system not to put the computer to sleep while a PlasBench run is active, and let go when the run ends or dies. |
 | `keep_report_inputs.py` | keep the small per-sample inputs the report needs inside the results folder. |
+| `latent_class_tools.py` | how often is each evidence family wrong, estimated without trusting any one of them? (descriptive; never a score, never a vote, never a weight) |
 | `leaderboard_split.py` | the leaderboard in pieces a person can read: one short core table, and detail tables written by column name. |
 | `ledger_readings.py` | Score every tool against the truths the ledger says are plausible, through the unchanged scorer. |
 | `long_first_truth.py` | the long-read-first route of build_hybrid_truth.py (`--route flye-polish`). |
@@ -750,6 +755,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `metric_cards.py` | Metric cards of the audited binning metrics (config/metric_cards.tsv), checked against the audit registry and written to docs/METRIC_CARDS.md. |
 | `mge_handcheck.py` | A reproducible sample of mobile element outcomes, re-judged from the raw alignments, to see whether the scoring does what it says. |
 | `mobile_context.py` | Mobile element context of annotated reference plasmids (docs/INSERTION_SEQUENCE_PLAN.md, phase 5, the parts that need no tool results). |
+| `model_ablation.py` | does each evaluation-side layer add anything over the simplest rule that applies? (shadow mode: descriptive; never a score, never replaces a number) |
+| `model_validation_report.py` | writes docs/MODEL_VALIDATION.md: what each evaluation-side number means, where it is calibrated, the gates it must pass, and which models are withheld on the da |
 | `multiqc_note.py` | The one plain-language note on MultiQC versus PlasBench's own QC panel, shared by every place that shows it. |
 | `ncbi_client.py` | one retry/pacing helper for every NCBI (E-utilities, Datasets) and ENA-portal client in PlasBench. |
 | `net_bench.py` | plasbench net-bench: how fast does ENA deliver to THIS computer with 1, 4, 8 and 16 connections, and what should ENA_MAX_CONNECTIONS be? |
@@ -799,6 +806,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `release_gate.py` | May a release be published? Each release-supported tool (decision release_supported_tools) needs: |
 | `release_rehearsal.py` | A repeatable, offline rehearsal of the external benchmark program, written as a record: pass, fail or not covered, never assumed. |
 | `repeat_aware.py` | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
+| `repeat_depth_decomposition.py` | how many copies of a repeat does the read depth support, and on which molecules? (descriptive; never a score) |
 | `repeat_resolution.py` | score the predicted sequence that the primary alignment filters leave out. |
 | `reproduce_check.py` | Does a rebuilt set of result tables match the published ones? |
 | `reproduce_teixeira_reconstruction.py` | run PlasBench's contig-clustering code on a published benchmark's own predictions. |
