@@ -1,0 +1,40 @@
+# Replicon types seen together on one complete plasmid, counted by python/replicon_cooccurrence.py from the MOB-suite plasmid database. DATA-DERIVED, not a ruling on compatibility:
+# a chimeric database entry would be counted too, so a pair needs at least 5 plasmids and at least 0.05 of the rarer type's plasmids.
+# source: clusters.txt sha256 2811a3f1af5a632d985f6e64b6c3be46ec249acc4bf8f76b0bc3bdf569937e11; 23240 plasmids; unnamed rep_cluster types are left out. Regenerate with the same command to reproduce it.
+kind	type_a	type_b	n_both	n_a	n_b	share_of_rarer
+co_resident_observed	IncFIA	IncFIB	509	1315	1825	0.387
+co_resident_observed	IncFIA	IncFIC	458	1315	583	0.786
+co_resident_observed	IncFIA	IncFII	357	1315	1413	0.271
+co_resident_observed	IncFIA	IncN	47	1315	390	0.121
+co_resident_observed	IncFIA	IncQ1	58	1315	212	0.274
+co_resident_observed	IncFIA	IncR	112	1315	327	0.343
+co_resident_observed	IncFIA	IncU	48	1315	190	0.253
+co_resident_observed	IncFIA	IncX1	25	1315	205	0.122
+co_resident_observed	IncFIA	IncY	5	1315	71	0.070
+co_resident_observed	IncFIB	IncFIC	332	1825	583	0.569
+co_resident_observed	IncFIB	IncFII	753	1825	1413	0.533
+co_resident_observed	IncFIB	IncHI1B	133	1825	210	0.633
+co_resident_observed	IncFIB	IncI-gamma/K1	59	1825	443	0.133
+co_resident_observed	IncFIB	IncI1	8	1825	29	0.276
+co_resident_observed	IncFIB	IncK2/Z	6	1825	91	0.066
+co_resident_observed	IncFIB	IncQ1	65	1825	212	0.307
+co_resident_observed	IncFIB	IncR	22	1825	327	0.067
+co_resident_observed	IncFIB	IncU	13	1825	190	0.068
+co_resident_observed	IncFIB	IncX1	14	1825	205	0.068
+co_resident_observed	IncFIC	IncFII	103	583	1413	0.177
+co_resident_observed	IncFIC	IncI1	8	583	29	0.276
+co_resident_observed	IncFIC	IncQ1	24	583	212	0.113
+co_resident_observed	IncFII	IncQ1	48	1413	212	0.226
+co_resident_observed	IncFII	IncR	90	1413	327	0.275
+co_resident_observed	IncFII	IncU	49	1413	190	0.258
+co_resident_observed	IncFII	IncX1	22	1413	205	0.107
+co_resident_observed	IncHI1A	IncP	7	26	264	0.269
+co_resident_observed	IncHI1A	IncQ1	9	26	212	0.346
+co_resident_observed	IncHI2A	IncN	26	263	390	0.099
+co_resident_observed	IncHI2A	IncQ1	13	263	212	0.061
+co_resident_observed	IncK2/Z	IncQ1	9	91	212	0.099
+co_resident_observed	IncN	IncX1	18	390	205	0.088
+co_resident_observed	IncP	IncU	20	264	190	0.105
+co_resident_observed	IncR	IncU	51	327	190	0.268
+co_resident_observed	IncU	IncX6	6	190	6	1.000
+co_resident_observed	IncX1	IncX3	36	205	352	0.176

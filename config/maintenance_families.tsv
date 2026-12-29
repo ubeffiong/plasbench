@@ -1,0 +1,17 @@
+# Pfam families that stand for plasmid partition and toxin-antitoxin systems, for python/maintenance_hmm.py (the search used when no Bakta or Prokka annotation exists).
+# Each accession and name was read from the InterPro API on 2026-12-29 (python/maintenance_hmm.py fetch checks both again when it downloads). A family is a DOMAIN match, not a gene call:
+# `specificity` says how far a hit points at a plasmid system. broad = the family also holds chromosomal members (MinD, PIN-domain proteins), so a hit supports but does not prove a plasmid system.
+# The symbols are those of MAINTENANCE_GENES in python/bin_scorecard.py. parE and parC are never used as symbols: they are also the gyrase and topoisomerase genes.
+accession	pfam_name	symbol	role	specificity
+PF08775	ParB	parb	partition	moderate
+PF02195	ParB_N	parb	partition	broad
+PF01656	CbiA	para	partition	broad
+PF01845	CcdB	ccdb	toxin	specific
+PF07362	CcdA	ccda	antitoxin	specific
+PF01848	HOK_GEF	hok	toxin	specific
+PF05016	ParE_toxin	rele	toxin	moderate
+PF06296	RelE	rele	toxin	moderate
+PF04221	RelB	relb	antitoxin	moderate
+PF01850	PIN	vapc	toxin	broad
+PF04014	MazE_antitoxin	maze	antitoxin	moderate
+PF02452	PemK_toxin	mazf	toxin	moderate
