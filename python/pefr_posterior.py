@@ -55,7 +55,9 @@ INNER_FOLDS = 4
 TEMPERATURE_KEY = ("temperature", "-")
 
 POSTERIOR_FIELDS = ["sample", "tool", "hypothesis", "probability", "calibration"]
-SUMMARY_FIELDS = ["sample", "tool", "top_hypothesis", "top_probability", "second_hypothesis", "margin", "entropy", "p_plasmid_single", "resolved", "families_used", "calibration"]
+SUMMARY_FIELDS = ["sample", "tool", "top_hypothesis", "top_probability", "second_hypothesis", "margin", "entropy", "p_plasmid_single", "log10_bayes_factor_plasmid", "resolved", "families_used", "calibration"]
+DECOY_FIELDS = ["threshold", "targets", "decoys", "targets_passing", "decoys_passing", "false_positive_rate", "observed_fdr", "note"]
+DECOY_THRESHOLDS = (0.5, 0.6, 0.7, 0.8, 0.9, 0.95)
 CALIBRATION_FIELDS = ["scope", "metric", "value", "n", "note"]
 WEIGHT_FIELDS = ["claim", "family", "weight"]
 
@@ -385,20 +387,47 @@ def collect(evidence_rows, consensus_rows, rules):
     return out
 
 
+def log10_bayes_factor(p, prior):
+    """log10 of the posterior odds of plasmid_single over its prior odds: how many tenfold steps the evidence moved plasmid against everything else. Positive favours it."""
+    p, prior = min(max(p, EPS), 1 - EPS), min(max(prior, EPS), 1 - EPS)
+    return math.log10((p / (1 - p)) / (prior / (1 - prior)))
+
+
+def decoy_fdr(summary_rows, labels):
+    """Target-decoy reading of the posterior (rows for DECOY_FIELDS). Targets are predictions labelled plasmid_single, decoys those labelled with any other explanation (a chromosome
+    segment, a chimeric join, a collapsed or doubled repeat, unsupported sequence). At each threshold t on p(plasmid_single): false_positive_rate = decoys at or over t / decoys, and
+    observed_fdr = decoys at or over t / everything at or over t. Decoys are known to be wrong, so this is an observed rate on the labelled set, not an estimate for real isolates."""
+    scored = []
+    for r in summary_rows:
+        label = labels.get((r["sample"], r["tool"]))
+        if label and r.get("p_plasmid_single") not in ("", None):
+            scored.append((float(r["p_plasmid_single"]), label == "plasmid_single"))
+    targets = sum(1 for _, t in scored if t)
+    decoys = len(scored) - targets
+    rows = []
+    for t in DECOY_THRESHOLDS:
+        tp = sum(1 for p, is_t in scored if is_t and p >= t)
+        dp = sum(1 for p, is_t in scored if not is_t and p >= t)
+        rows.append({"threshold": t, "targets": targets, "decoys": decoys, "targets_passing": tp, "decoys_passing": dp,
+                     "false_positive_rate": f"{dp / decoys:.4f}" if decoys else "", "observed_fdr": f"{dp / (tp + dp):.4f}" if tp + dp else "",
+                     "note": "" if targets and decoys else "needs labelled targets and decoys"})
+    return rows
+
+
 def run(units, model, weights=None, calibration="uncalibrated"):
     """(posterior rows, summary rows)."""
     post, summ = [], []
     for (sample, tool), u in sorted(units.items()):
         known = {k: v for k, v in u["signals"].items() if k in model["emission"]}
         if not known:
-            summ.append({"sample": sample, "tool": tool, "top_hypothesis": "", "top_probability": "", "second_hypothesis": "", "margin": "", "entropy": "", "p_plasmid_single": "",
+            summ.append({"sample": sample, "tool": tool, "top_hypothesis": "", "top_probability": "", "second_hypothesis": "", "margin": "", "entropy": "", "p_plasmid_single": "", "log10_bayes_factor_plasmid": "",
                          "resolved": "not_assessed: no evidence family measured", "families_used": 0, "calibration": calibration})
             continue
         p = temper(posterior(model, known, {k: u["origins"][k] for k in known}, weights), (weights or {}).get(TEMPERATURE_KEY, 1.0))
         s = summary(p)
         post += [{"sample": sample, "tool": tool, "hypothesis": h, "probability": f"{p[h]:.4f}", "calibration": calibration} for h in HYPOTHESES]
         summ.append({"sample": sample, "tool": tool, "top_hypothesis": s["top"], "top_probability": f"{s['top_p']:.4f}", "second_hypothesis": s["second"], "margin": f"{s['margin']:.4f}",
-                     "entropy": f"{s['entropy']:.4f}", "p_plasmid_single": f"{p['plasmid_single']:.4f}", "resolved": s["resolved"], "families_used": len(known), "calibration": calibration})
+                     "entropy": f"{s['entropy']:.4f}", "p_plasmid_single": f"{p['plasmid_single']:.4f}", "log10_bayes_factor_plasmid": f"{log10_bayes_factor(p['plasmid_single'], model['prior']['plasmid_single']):.4f}", "resolved": s["resolved"], "families_used": len(known), "calibration": calibration})
     return post, summ
 
 
@@ -438,7 +467,7 @@ def write_tsv(path, fields, rows):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("score", "calibrate", "calibrate-real"), help="score: the posterior of every prediction; calibrate: held-out calibration on labelled predictions; calibrate-real: p(plasmid_single) against the scored outcome of real isolates")
+    parser.add_argument("command", choices=("score", "calibrate", "calibrate-real", "decoy-fdr"), help="score: the posterior of every prediction; calibrate: held-out calibration on labelled predictions; calibrate-real: p(plasmid_single) against the scored outcome of real isolates")
     parser.add_argument("--results-dir", default="results")
     parser.add_argument("--in-prefix")
     parser.add_argument("--out-prefix")
@@ -502,6 +531,14 @@ def main(argv=None):
     elif args.weights:
         weights = {(r["claim"], r["family"]): float(r["weight"]) for r in read_tsv_rows(args.weights)}
     post, summ = run(units, model, weights, status)
+    if args.command == "decoy-fdr":
+        if not args.labels:
+            print("pefr_posterior: decoy-fdr needs --labels (sample, tool, hypothesis)", file=sys.stderr)
+            return 2
+        rows = decoy_fdr(summ, read_labels(args.labels, None))
+        write_tsv(out_prefix + ".pefr_decoy_fdr.tsv", DECOY_FIELDS, rows)
+        print(f"pefr_posterior: target-decoy table -> {out_prefix}.pefr_decoy_fdr.tsv", file=sys.stderr)
+        return 0
     write_tsv(out_prefix + ".pefr_posterior.tsv", POSTERIOR_FIELDS, post)
     write_tsv(out_prefix + ".pefr_posterior_summary.tsv", SUMMARY_FIELDS, summ)
     record = {"generated_at": datetime.now(timezone.utc).isoformat(), "predictions": len(summ), "hypotheses_file": str(args.hypotheses), "hypotheses_sha256": sha256(args.hypotheses),

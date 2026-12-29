@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-111 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+113 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -161,6 +161,8 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Synthetic repeat panel and calibration run for the evidence-fusion audit** | Does the whole evidence-fusion chain find the known fault in predictions made wrong in known ways on simulated isolates whose repeat the reads cannot place, and does it abstain where the repeat is shared? | Implemented | `plasbench analysis pefr-panel` | `benchmark.pefr_panel.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_stage2.py` |
 | **Graph-level cycle model, long-read and Hi-C evidence, conditional reconstruction** | For an isolate with an assembly graph, which repeat switches can the reads pair, which closed walks are locked or abstained, do long reads or Hi-C (when present) agree, and which walks may be written out? | Implemented | `plasbench analysis pefr-structure` | `benchmark.pefr_switches.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_stage3.py` |
 | **Sequence-composition encoder trained and validated by leaving isolates out** | Given labelled plasmid and chromosome sequence, does a composition model separate them on held-out isolates, and what does it say of a prediction (a prior, never a verdict)? | Implemented | `plasbench analysis pefr-encoder` | `benchmark.pefr_encoder_evidence.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_stage3.py` |
+| **Equivalence classes and Bandage view of an isolate's graph** | For an isolate with an assembly graph, which walks are locked, which repeat switches the reads cannot tell apart (an equivalence class, with its alternative walks) and what would settle them, as a file a person can open? | Implemented | `plasbench analysis pefr-export` | `benchmark.pefr_exports.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_stage4.py` |
+| **The whole reference-free inference chain on a results folder** | Given a results folder, can the evidence, graph model, audit, posterior and exports be run in order with one command, naming any step that failed while the others finish? | Implemented | `plasbench analysis pefr-inference` | `benchmark.pefr_claims.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_stage4.py` |
 | **Tool agreement: identity of the shared assembly, bin overlap and diversity of mistakes** | Do the tools repeat each other's evidence, and do they make different mistakes (so that a consensus could help)? | Implemented | `plasbench analysis consensus-evidence` | `benchmark.contig_manifest.tsv, benchmark.bin_overlap_edges.tsv, benchmark.tool_diversity.tsv` | `all` | [docs/CONSENSUS.md](../docs/CONSENSUS.md) | `test_consensus_evidence.py` |
 
 ## Utility

@@ -21,10 +21,12 @@ import os
 import statistics
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import copy_number  # noqa: E402
+import pefr_composition  # noqa: E402
 import pefr_cross  # noqa: E402
 import pefr_depth  # noqa: E402
 import pefr_junctions  # noqa: E402
@@ -86,21 +88,33 @@ def bin_depth_rows(sample, tool, track, bins, result, classes):
     return rows
 
 
+def gc_rows(sample, tool, track, bins, contigs, result):
+    """Evidence rows for GC consistency inside the prediction's bins (soft evidence; pefr_composition.py)."""
+    same = "no"
+    src = "GC of the contigs of the isolate's own assembly"
+    if not contigs or not result or not result["table"]:
+        return [_row(sample, tool, track, "composition", m, "", src, "no_assembly_contigs", same) for m in ("bin_gc_spread_z", "gc_offset_z")]
+    return [_row(sample, tool, track, "composition", m, v, src, s, same) for m, (v, s) in pefr_composition.gc_metrics(bins, contigs, result["table"]).items()]
+
+
 def junction_rows(sample, tool, track, fasta, mate1, mate2, threads, groups):
     """(evidence rows, junction detail rows, mask rows) for one prediction, from the reads mapped onto it."""
     src = "reads mapped with minimap2"
     same = rfe.uses("read_mapping", tool)
     names = ("ends_joined_fraction", "bin_linked_fraction", "masked_fraction", "ambiguous_read_fraction", "junction_pairs_assessed")
+    kmer_names = ("kmer_read_completeness",)
     records = checks.read_fasta(str(fasta))
     lengths = {n: len(s) for n, s in records.items()}
     try:
-        raw = pefr_junctions.scan(checks.run_minimap2(str(fasta), mate1, mate2, threads), lengths)
+        raw = pefr_junctions.scan(checks.run_minimap2(str(fasta), mate1, mate2, threads), lengths, kmers=Counter())
     except OSError:
-        return [_row(sample, tool, track, "junction_reads", m, "", src, "minimap2_not_installed", same) for m in names], [], []
+        return [_row(sample, tool, track, "junction_reads", m, "", src, "minimap2_not_installed", same) for m in names] + [_row(sample, tool, track, "kmer_support", m, "", src, "minimap2_not_installed", same) for m in kmer_names], [], []
     except RuntimeError:
-        return [_row(sample, tool, track, "junction_reads", m, "", src, "mapping_failed", same) for m in names], [], []
+        return [_row(sample, tool, track, "junction_reads", m, "", src, "mapping_failed", same) for m in names] + [_row(sample, tool, track, "kmer_support", m, "", src, "mapping_failed", same) for m in kmer_names], [], []
     out = pefr_junctions.summarise(raw, lengths, [[r for r in g if r in lengths] for g in groups])
     ev = [_row(sample, tool, track, "junction_reads", m, v, src, s, same) for m, (v, s) in out["metrics"].items()]
+    value, status = pefr_composition.completeness(raw["kmers"], records.values())
+    ev.append(_row(sample, tool, track, "kmer_support", "kmer_read_completeness", value, "k-mers of the reads that map onto the prediction (internal consistency)", status, same))
     jr = [{"sample": sample, "tool": tool, "end_a": "%s:%s" % j["a"], "end_b": "%s:%s" % j["b"], "pairs": j["pairs"], "expected_if_joined": fmt(j["lambda_true"]),
            "expected_if_not": fmt(j["lambda_null"]), "llr": fmt(j["llr"]), "probability": fmt(j["probability"])} for j in out["junctions"]]
     mr = [{"sample": sample, "tool": tool, **{k: fmt(v) if k == "value" else v for k, v in m.items()}} for m in out["masks"]]
@@ -145,6 +159,7 @@ def collect(evidence_rows, results_dir, data_dir, sheet, read_pairs, use_reads=T
                 bins_path = Path(results_dir) / sample / f"pred_{tool}.bins.tsv"
                 bins = rfe.resolved_bins(str(bins_path), contigs, index) if contigs and bins_path.is_file() else None
                 extra += bin_depth_rows(sample, tool, tr, bins, result, classes)
+                extra += gc_rows(sample, tool, tr, bins, contigs, result)
                 if not (fasta.is_file() and fasta.stat().st_size):
                     continue
                 sketches[(sample, tool)] = pefr_cross.sketch(checks.read_fasta(str(fasta)).values())
