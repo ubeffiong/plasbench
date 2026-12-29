@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-71 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+74 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -116,6 +116,9 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
 | **Graph-native evaluation and oracle ceiling** | On the assembly graph itself, did a tool join a plasmid's segments into one molecule, and how much could any tool have recovered from this graph? | Implemented | `plasbench analysis graph-eval` | `benchmark.graph_eval.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_graph_eval.py` |
+| **Posterior-graph track and identifiability-stratified scoring** | Does a tool that says "I do not know" give calibrated junction probabilities, and does it abstain where the graph cannot tell the pairings apart, rather than guess? | Implemented | `plasbench analysis posterior-graph-score` | `benchmark.posterior_graph.tsv` | - | [docs/POSTERIOR_GRAPH.md](../docs/POSTERIOR_GRAPH.md) | `test_posterior_graph.py` |
+| **Reference sampler for the posterior-graph track** | Which pairings at a repeat can the depth and link evidence not tell apart (a likelihood-equivalence entropy), and what does a flow-conserving sampler report for them? | Implemented | `plasbench analysis flow-posterior` | - | - | [docs/POSTERIOR_GRAPH.md](../docs/POSTERIOR_GRAPH.md) | `test_posterior_graph.py` |
+| **Posterior-graph track in a run (stage 6, opt-in)** | For each sample with an assembly graph, which switches does the graph leave open, and are tool-supplied posterior files valid and, where truth walks exist, scored? | Implemented | `plasbench analysis posterior-graph-run` | `benchmark.posterior_switches.tsv` | `reads-only` | [docs/POSTERIOR_GRAPH.md](../docs/POSTERIOR_GRAPH.md) | `test_posterior_graph.py` |
 
 ## Utility
 

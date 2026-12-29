@@ -53,6 +53,8 @@ def produced():
     import reference_free_evidence as rfe
     import hidden_reference_validation as hrv
     import mge_handcheck as mh
+    import posterior_graph_run as pgr
+    import posterior_graph_score as pgs
     described = {
         "reference_repeat_groups": ra.GROUP_FIELDS, "is_copy_recovery": ra.COPY_FIELDS, "is_copy_recovery_summary": ra.SUMMARY_FIELDS,
         "is_region_fragmentation": ra.FRAGMENT_FIELDS, "is_region_fragmentation_summary": ra.FRAGMENT_SUMMARY_FIELDS,
@@ -63,7 +65,9 @@ def produced():
         "mge_recovery": ir.COPY_FIELDS, "is_linkage": ir.LINK_FIELDS, "is_retention_summary": ir.SUMMARY_FIELDS, "is_retention_pairs": ir.PAIR_FIELDS,
         "is_retention_sensitivity": ir.SENSITIVITY_FIELDS, "arg_mge_preservation": ir.ASSOCIATION_FIELDS, "mge_placement": ir.PLACEMENT_FIELDS,
         "mge_stratification": ir.STRATUM_FIELDS, "mge_boundaries": ir.BOUNDARY_FIELDS, "arg_mge_pairs": ir.PAIR_FIELDS, "mge_map_blocks": ir.BLOCK_FIELDS,
-        "reference_free_evidence": rfe.FIELDS, "hidden_reference_validation": hrv.FIELDS, "mge_handcheck": mh.FIELDS}
+        "reference_free_evidence": rfe.FIELDS, "hidden_reference_validation": hrv.FIELDS, "mge_handcheck": mh.FIELDS,
+        "posterior_graph_status": pgr.STATUS_FIELDS, "posterior_switches": pgr.SWITCH_FIELDS, "posterior_graph": pgs.SUMMARY_FIELDS,
+        "posterior_junctions": pgs.JUNCTION_FIELDS, "posterior_plasmids": pgs.PLASMID_FIELDS}
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:

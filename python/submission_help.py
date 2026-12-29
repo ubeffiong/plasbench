@@ -63,6 +63,9 @@ HELP = {
     "SUB_OUTPUT_CONTRACT": ("The main output does not have what its output unit requires.",
                             "See config/output_contracts.tsv: bins need the columns bin_id and sequence_id naming sequences in the sample's FASTA; contig labels "
                             "are a FASTA of the contigs called plasmid, or a table with sequence_id and label."),
+    "SUB_POSTERIOR_GRAPH": ("A posterior_graph output does not follow the posterior-graph contract, or belongs to another sample.",
+                           "Write it as plasbench.posterior_graph/1 (docs/POSTERIOR_GRAPH.md) with sample_id equal to the result's sample_id, then check it with "
+                           "plasbench analysis posterior-graph-validate FILE --gfa GRAPH.gfa."),
     "SUB_CHECKSUM": ("A file changed after its checksum was written.",
                      "Restore the original file, or write the new SHA-256 and size (creating the bundle again does both)."),
     "SUB_SIZE": ("A file's size differs from size_bytes.",

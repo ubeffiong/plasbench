@@ -2,7 +2,7 @@
 
 ## Feature freeze
 
-A [feature freeze](docs/FEATURE_FREEZE.md) is in force: fixes, evidence, tests and documentation only.
+The [feature freeze](docs/FEATURE_FREEZE.md) is **lifted until the next release** (29 December 2026) and returns after it: fixes, evidence, tests and documentation only. Its exit conditions are not met, and a change that alters a score or a rank still needs a changelog entry, a test and a statement of what it affects.
 
 ## Code changes
 

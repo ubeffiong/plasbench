@@ -551,6 +551,30 @@ GLOSSARY = {
         "why": "A failed run on a plasmid-bearing isolate scores F1 = 0 for that tool; resource failures score 0 by default; an infrastructure "
                "failure says nothing about the tool, is never scored and should be rerun.",
     },
+    "Junction Brier score": {
+        "what": "Mean squared error of the probability a tool gives to each junction (a pairing of one way in with one way out at a repeat) against the truth walks; lower is better.",
+        "why": "A tool that is confidently wrong at a repeat scores worse than one that says it does not know. Experimental: not checked against real isolates.",
+    },
+    "Junction calibration error": {
+        "what": "Expected calibration error of junction probabilities in ten equal-width bins: the gap between how sure a tool says it is and how often it is right.",
+        "why": "A calibrated tool's 80 % claims are right about 80 % of the time. Experimental.",
+    },
+    "Selective accuracy at 80% coverage": {
+        "what": "Accuracy on the most certain 80 % of junction decisions, after the tool's least certain ones are set aside.",
+        "why": "Shows whether a tool's own uncertainty ranks its mistakes last. Experimental.",
+    },
+    "Risk-coverage area": {
+        "what": "Mean error rate as items are added from most to least certain; lower is better.",
+        "why": "Summarises how well uncertainty and error line up across all thresholds. Experimental.",
+    },
+    "False certainty": {
+        "what": "The share of decisions not abstained on that are wrong; on repeat-ambiguous junctions this is the chimera and merge penalty.",
+        "why": "A tool must not be sure where the reads cannot decide. Experimental.",
+    },
+    "Locked recall": {
+        "what": "The share of truth junctions at repeats that the tool gives probability at least 0.5 and does not abstain on.",
+        "why": "A tool that abstains everywhere cannot be caught by false certainty alone; this catches it. Experimental.",
+    },
 }
 
 # Terms whose label in the interface differs from the glossary key.

@@ -1,0 +1,27 @@
+H	VN:Z:1.0
+S	C1	*	LN:i:200000	dp:f:50
+S	C2	*	LN:i:150000	dp:f:50
+L	C1	+	C2	+	0M
+L	C2	+	C1	+	0M
+S	R	*	LN:i:1000	dp:f:300
+S	x	*	LN:i:3000	dp:f:150
+S	y	*	LN:i:4000	dp:f:150
+L	R	+	x	+	0M
+L	x	+	R	+	0M
+L	R	+	y	+	0M
+L	y	+	R	+	0M
+S	R2	*	LN:i:1000	dp:f:200
+S	x2	*	LN:i:2500	dp:f:100
+S	y2	*	LN:i:3500	dp:f:100
+L	R2	+	x2	+	0M
+L	x2	+	R2	+	0M
+L	R2	+	y2	+	0M
+L	y2	+	R2	+	0M
+S	a	*	LN:i:2000	dp:f:200
+S	b	*	LN:i:1000	dp:f:200
+S	c	*	LN:i:3000	dp:f:200
+S	d	*	LN:i:500	dp:f:200
+L	a	+	b	+	0M
+L	b	+	c	+	0M
+L	c	+	a	+	0M
+L	b	+	d	+	0M

@@ -1,0 +1,14 @@
+plasmid	order	node
+P1	1	R+
+P1	2	x+
+P2	1	R+
+P2	2	y+
+P5	1	R2+
+P5	2	x2+
+P5	3	R2+
+P5	4	y2+
+P3	1	a+
+P3	2	b+
+P3	3	c+
+chromosome	1	C1+
+chromosome	2	C2+

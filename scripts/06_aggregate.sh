@@ -286,6 +286,12 @@ job_reference_free_evidence() {
         --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "reference-free evidence was not written; the other results are unaffected"
 }
+job_posterior_graph() {
+    # The experimental posterior-graph track (RUN_POSTERIOR_GRAPH=1): the reference sampler on each sample's assembly graph, any tool-supplied files validated, scored where truth walks exist. Descriptive; read by nothing.
+    python3 "$HERE/../python/posterior_graph_run.py" --sample-sheet "$SAMPLE_SHEET" --data-dir "$DATA_DIR" --results-dir "$RESULTS_DIR" \
+        --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "the posterior-graph track was not written; the other results are unaffected"
+}
 job_hidden_reference_validation() {
     # Does the reference-free evidence track accuracy? Hides the reference of scored isolates and compares (HIDDEN_REFERENCE_VALIDATION=on). Read by nothing.
     [[ "${HIDDEN_REFERENCE_VALIDATION:-off}" == "on" ]] || return 0
@@ -406,6 +412,7 @@ advisory_job job_dataset_features
 advisory_job job_evidence_coverage
 advisory_job job_reference_free_evidence
 advisory_job job_hidden_reference_validation
+[[ "${RUN_POSTERIOR_GRAPH:-0}" == "1" ]] && advisory_job job_posterior_graph
 advisory_job job_cost_accuracy
 advisory_job job_database_provenance
 advisory_job job_truth_depth_anomalies
