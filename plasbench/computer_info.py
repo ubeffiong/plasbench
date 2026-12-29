@@ -34,10 +34,8 @@ WIN_DRIVE_TYPES = {0: "unknown", 1: "no root", 2: "removable", 3: "fixed", 4: "n
 
 # ---------------------------------------------------------------- small helpers
 def _read(path) -> str | None:
-    try:
-        return Path(path).read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return None
+    from .fsutil import read_text
+    return read_text(path)
 
 
 def _run(argv, timeout=20) -> str | None:

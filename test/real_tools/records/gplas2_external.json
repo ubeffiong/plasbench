@@ -1,6 +1,15 @@
 {
-  "adapter_exit": -1,
-  "adapter_outputs": {},
+  "adapter_exit": 0,
+  "adapter_outputs": {
+    "pred_gplas2_external.bins.tsv": {
+      "bytes": 53,
+      "sha256": "2f611a5e2f5681885e828f16bc1c0926f4f4c449a7befb9bc22145e07b66030c"
+    },
+    "pred_gplas2_external.plasmid.fasta": {
+      "bytes": 7253,
+      "sha256": "446b96964ffdbc2c0f07ed555283e5227f2259b966c892e918718e372c7f6c2c"
+    }
+  },
   "database": {
     "declared": "none required",
     "genomad": null,
@@ -11,7 +20,7 @@
       "verified": false
     }
   },
-  "duration_seconds": "10",
+  "duration_seconds": "116",
   "evidence_type": "real_tool_run",
   "fixture": {
     "assembly_path": "contigs.fasta",
@@ -23,14 +32,14 @@
   "measured": {
     "expected_min_recovered": 0.0,
     "expected_min_share": 0.0,
-    "plasmid_recovered": 0.0,
-    "plasmid_share": 0.0,
+    "plasmid_recovered": 1.0,
+    "plasmid_share": 1.0108,
     "standard": "accuracy"
   },
-  "observed_at": "2026-12-29T06:26:06.762805+00:00",
-  "plasbench_revision": "898da0e89dc965685bb36c14593e9b5d41353570",
+  "observed_at": "2026-12-29T07:11:29.380247+00:00",
+  "plasbench_revision": "7195908f02b336c4cc6097b80c927e02d6c87bec",
   "plasbench_revision_source": "PLASBENCH_REVISION, given by the caller",
-  "problems": "the tool exited 1; the adapter exited -1; the tool called nothing as plasmid on an input that is a plasmid; log tail: Execution halted |  | Please modify format on input files and re-run gplas",
+  "problems": "",
   "runtime": {
     "container_digest": null,
     "container_image": null,
@@ -38,8 +47,8 @@
     "python": "3.11.9"
   },
   "schema_version": "1.0",
-  "status": "fail",
-  "tool_exit": 1,
+  "status": "pass",
+  "tool_exit": 0,
   "tool_id": "gplas2_external",
   "tool_version": "gplas version 1.1.0",
   "validation_checks": [
@@ -48,5 +57,5 @@
     "output naming and bins structure",
     "fixture recovery guard"
   ],
-  "validation_tier": "real_tool_run_failed"
+  "validation_tier": "real_tool_run_passed"
 }

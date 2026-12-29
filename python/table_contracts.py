@@ -30,11 +30,8 @@ FIELDS = ["table", "schema_version", "columns"]
 
 def load(path=CONTRACTS):
     """{table: (schema_version, [columns])}; {} when the file is absent."""
-    if not os.path.isfile(path):
-        return {}
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return {row["table"]: (row["schema_version"], row["columns"].split(",")) for row in csv.DictReader(lines, delimiter="\t")}
+    from plasbench_common import read_tsv_rows
+    return {row["table"]: (row["schema_version"], row["columns"].split(",")) for row in read_tsv_rows(path, missing=list)}
 
 
 def check_header(table, header, contracts=None):

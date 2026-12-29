@@ -937,6 +937,13 @@ export RUN_BASELINE_REPLICON="${RUN_BASELINE_REPLICON:-0}"
 export REPLICON_ABRICATE_DBS="${REPLICON_ABRICATE_DBS:-plasmidfinder}"
 export BASELINE_COVERAGE_RATIO="${BASELINE_COVERAGE_RATIO:-1.5}"
 export BASELINE_MIN_CONTIG_LENGTH="${BASELINE_MIN_CONTIG_LENGTH:-1000}"
+# Derived arms (python/consensus_fuse.py, stage 4, after the tools they read): a prediction fused from the OTHER tools' recorded outputs, scored like any tool but shown as a labelled
+# derived arm and left out of the headline ranking. Off by default: each needs its parent tools to have run. consensus_k keeps contigs that CONSENSUS_MIN_FAMILIES independent evidence
+# families call plasmid; consensus_k_rules also splits a MOB-recon bin that spans depth-distinct graph bins; consensus_mob_gplas2 keeps contigs MOB-recon and gplas2_external both call.
+export RUN_CONSENSUS_K="${RUN_CONSENSUS_K:-0}"
+export RUN_CONSENSUS_K_RULES="${RUN_CONSENSUS_K_RULES:-0}"
+export RUN_CONSENSUS_MOB_GPLAS2="${RUN_CONSENSUS_MOB_GPLAS2:-0}"
+export CONSENSUS_MIN_FAMILIES="${CONSENSUS_MIN_FAMILIES:-2}"
 export BASELINE_REFERENCE_MIN_QUERY_COVERAGE="${BASELINE_REFERENCE_MIN_QUERY_COVERAGE:-0.8}"
 
 # Optional standardized CDS/product annotation for truth and every predicted
@@ -1052,6 +1059,8 @@ export REFERENCE_FREE_CORE_HMM="${REFERENCE_FREE_CORE_HMM:-}"   # marker HMM fil
 export RUN_PEFR_AUDIT="${RUN_PEFR_AUDIT:-1}"   # 0: skip the evidence-fusion audit in stage 6 (benchmark.pefr_*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote, costs seconds and changes no score
 export RUN_PEFR_EVIDENCE="${RUN_PEFR_EVIDENCE:-1}"   # 0: skip PEFR stage 2 evidence in stage 6 (corrected depth, junction likelihoods and masks, cross-isolate recurrence; benchmark.pefr_depth/junctions/masks/cross_isolate.tsv). It maps at most REFERENCE_FREE_MAP_MAX_PAIRS read pairs onto each prediction, changes no score, and is skipped when the isolate has no reads
 export RUN_PEFR_POSTERIOR="${RUN_PEFR_POSTERIOR:-1}"   # 0: skip the joint posterior in stage 6 (benchmark.pefr_posterior*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote and changes no score
+export RUN_PEFR_STRUCTURE="${RUN_PEFR_STRUCTURE:-1}"   # 0: skip PEFR stage 3 in stage 6 (graph-level cycle model, long-read and Hi-C evidence when those reads exist, conditional reconstruction; benchmark.pefr_switches/walks/bridges/hic/reconstruction/graph_identifiability/orthogonal_evidence.tsv). Reads the contigs and reads already on disk, skips an isolate with no graph, and changes no score
+export PEFR_ENCODER_MODEL="${PEFR_ENCODER_MODEL:-}"   # path of a validated model written by `plasbench analysis pefr-encoder train`; empty (default): no encoder evidence row is scored. None ships with PlasBench
 export RUN_CONSENSUS_EVIDENCE="${RUN_CONSENSUS_EVIDENCE:-1}"   # 0: skip the tool-agreement tables in stage 6 (benchmark.contig_manifest.tsv, bin_overlap_edges.tsv, tool_diversity.tsv; docs/CONSENSUS.md). Reads files stage 4 and 5 wrote, runs no tool and changes no score or rank
 export RUN_POSTERIOR_GRAPH="${RUN_POSTERIOR_GRAPH:-0}"   # 1: run the experimental posterior-graph track in stage 6 for every sample with an assembly graph (benchmark.posterior_*.tsv; docs/POSTERIOR_GRAPH.md). Off by default: it costs minutes per isolate and changes no score
 export POSTERIOR_GRAPH_STEPS="${POSTERIOR_GRAPH_STEPS:-30000}"   # Metropolis steps per chain of the reference sampler of the posterior-graph track

@@ -177,8 +177,8 @@ def apply_reference(scores, path=REFERENCE):
     """Fill in the original program's recorded answers (a reference run kept in the repository) for the pairs it covers. Returns how many."""
     if not os.path.isfile(path):
         return 0
-    with open(path, newline="", encoding="utf-8") as handle:
-        got = {(r["sample"], r["tool"]): r for r in csv.DictReader((x for x in handle if not x.startswith("#")), delimiter=TAB)}
+    from plasbench_common import read_tsv_rows
+    got = {(r["sample"], r["tool"]): r for r in read_tsv_rows(path)}
     n = 0
     for r in scores:
         hit = got.get((r["sample"], r["tool"]))

@@ -651,6 +651,29 @@ run_baseline() {
     fi
 }
 
+# Derived arms (python/consensus_fuse.py): a prediction fused from the OTHER tools' outputs of this run. Runs after every tool job of the sample has ended, reads only the tools whose
+# status shard says completed or reused (never a leftover file), and records "skipped" when the isolate cannot support it (fewer than two independent evidence families, or a parent the
+# method needs did not run): not applicable is never a failed run scored zero.
+run_consensus_arm() {
+    local SAMPLE="$1" RDIR="$2" TOOL="$3" FLAG="$4"
+    tool_enabled "$FLAG" "$TOOL" || return 0
+    local PRED="$RDIR/pred_${TOOL}.plasmid.fasta" DONE="$RDIR/.${TOOL}.complete"
+    rm -f "$PRED" "$DONE" "$RDIR/pred_${TOOL}.bins.tsv" "$RDIR/pred_${TOOL}.consensus_decisions.tsv" "$RDIR/pred_${TOOL}.consensus_info.json"
+    log "  $TOOL ($SAMPLE) ..."
+    local START; START=$(profile_start)
+    local status=0
+    python3 "$HERE/../python/consensus_fuse.py" --tool "$TOOL" --sample "$SAMPLE" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --status-shards "$STATUS_SHARDS" \
+        --out-prefix "$RDIR/pred_${TOOL}" --min-families "${CONSENSUS_MIN_FAMILIES:-2}" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 || status=$?
+    if [[ "$status" -eq 0 ]]; then
+        mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "derived arm from the other tools' outputs" "$(profile_elapsed "$START")"
+    elif [[ "$status" -eq 3 ]]; then
+        rm -f "$PRED"; record_status "$SAMPLE" "$TOOL" "skipped" "" "not applicable: $(tail -n 1 "$LOG_DIR/${SAMPLE}.${TOOL}.log" | sed 's/^\[consensus_fuse\] //' | cut -c1-200)"
+    else
+        rm -f "$PRED" "$DONE"; warn "$TOOL failed for $SAMPLE"
+        record_status "$SAMPLE" "$TOOL" "failed" "" "see $LOG_DIR/${SAMPLE}.${TOOL}.log" "$(profile_elapsed "$START")"
+    fi
+}
+
 # plsMD (reference-guided reconstruction against PLSDB; see adapters/REGISTRY.md). It reads a Unicycler assembly
 # (circular= and depth= headers) and a PLSDB BLAST index, in two steps: --preprocessing then --processing. The
 # reconstructed plasmids are plasmid_files/<sample>_plasmid_contigs.fasta in the processing output directory.
@@ -803,9 +826,15 @@ run_gplas2_external() {
         else
             rm -rf "$OUT" "$PRED" "$DONE"; mkdir -p "$OUT"; log "  $TOOL ($SAMPLE) ..."
             local START; START=$(profile_start)
+            # gplas 1.1 cannot read the depth tag (DP) SPAdes 4 writes, and then stops with "Error in contig names" for a table it accepts on the same graph without it (found by the
+            # real-binary check of 29 December 2026). So, as for gplas2_mob, it is given a copy of the graph without the DP tags; the table is still checked against the original graph.
+            local GPLAS_GRAPH="$OUT/gplas_graph.gfa" NODES_FASTA="$OUT/graph_nodes.fasta"
             if python3 "$HERE/../python/validate_gplas_classifier.py" --graph "$GRAPH" --classifier "$CLASSIFIER" --min-contig-length "$GPLAS2_MIN_CONTIG_LENGTH" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
-                profile_exec_in_dir "$OUT" gplas -i "$GRAPH" -c predict -P "$CLASSIFIER" -n "$SAMPLE" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                python3 "$HERE/../python/gfa_nodes_to_fasta.py" --graph "$GRAPH" --gplas-graph "$GPLAS_GRAPH" --min-length "$GPLAS2_MIN_CONTIG_LENGTH" --out "$NODES_FASTA" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                gplas_predict_or_none "$OUT" "$GPLAS_GRAPH" "$CLASSIFIER" "$SAMPLE" "$LOG_DIR/${SAMPLE}.${TOOL}.log" && \
                 bash "$ADAPT/adapt_gplas.sh" "$OUT/results" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log"; then
+                # which tool seeded the table, when python/classifier_table_for_gplas.py wrote its provenance: the consensus module counts gplas2_external as repeating that tool
+                [[ -s "${CLASSIFIER%.tsv}.provenance.json" ]] && cp "${CLASSIFIER%.tsv}.provenance.json" "$OUT/seed_provenance.json" 2>/dev/null || true
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "external classifier TSV: $CLASSIFIER" "$(profile_elapsed "$START")"
             else
                 rm -f "$PRED" "$DONE"; warn "$TOOL failed for $SAMPLE; excluded from scoring"; record_status "$SAMPLE" "$TOOL" "failed" "" "see $LOG_DIR/${SAMPLE}.${TOOL}.log" "$(profile_elapsed "$START")"
@@ -1391,6 +1420,10 @@ process_sample() {
             record_missing_tool_status "$SAMPLE" "$jtool" "$jrc"
         fi
     done
+    # derived arms last: they read what the tools above recorded
+    run_consensus_arm "$SAMPLE" "$RDIR" consensus_k RUN_CONSENSUS_K
+    run_consensus_arm "$SAMPLE" "$RDIR" consensus_k_rules RUN_CONSENSUS_K_RULES
+    run_consensus_arm "$SAMPLE" "$RDIR" consensus_mob_gplas2 RUN_CONSENSUS_MOB_GPLAS2
     if [[ -n "$STAGE4_SAMPLE_WORK" ]]; then rm -rf "$STAGE4_SAMPLE_WORK"; STAGE4_SAMPLE_WORK=""; fi
 }
 
@@ -1454,6 +1487,22 @@ if [[ -f "$STATUS" ]]; then
 fi
 keep_other_rows "$STATUS" "$STATUS.tmp" 2
 mv -f "$STATUS.tmp" "$STATUS"
+# Derived arms: their own status table, never mixed into tool_status.tsv (stage 5 scores what either table lists as completed; stage 6 ranks only what scores.tsv holds).
+STATUS_DERIVED="$RESULTS_DIR/tool_status.derived.tsv"
+derived_shards=()
+while IFS=$'\t' read -r -u 3 SAMPLE ASM SRA; do
+    [[ -z "${SAMPLE:-}" ]] && continue
+    for tool in "${PLASBENCH_DERIVED_TOOLS[@]}"; do derived_shards+=("$STATUS_SHARDS/${SAMPLE}.${tool}.tsv"); done
+done 3< <(read_samples "$SAMPLE_SHEET")
+found_derived=0
+for shard in ${derived_shards[@]+"${derived_shards[@]}"}; do [[ -s "$shard" ]] && found_derived=$(( found_derived + 1 )); done
+if [[ "$found_derived" -gt 0 ]]; then
+    merge_shards "$STATUS_DERIVED.tmp" "$(printf 'sample\ttool\tstatus\tprediction_fasta\treason\truntime_seconds\tpeak_rss_kb')" ${derived_shards[@]+"${derived_shards[@]}"}
+    keep_other_rows "$STATUS_DERIVED" "$STATUS_DERIVED.tmp" 2
+    mv -f "$STATUS_DERIVED.tmp" "$STATUS_DERIVED"
+elif [[ -f "$STATUS_DERIVED" && "${PLASBENCH_KEEP_OTHER_ROWS:-0}" != "1" ]]; then
+    rm -f "$STATUS_DERIVED"                  # no derived arm ran this time: an earlier run's must not be scored as if it had
+fi
 outcome_shards=("${shards[@]/#"$STATUS_SHARDS"/"$OUTCOME_SHARDS"}")
 merge_shards "$OUTCOMES.tmp" "$(printf 'sample\ttool\tstatus\texit_code\tfailure_class\tattempts')" ${outcome_shards[@]+"${outcome_shards[@]}"}
 keep_other_rows "$OUTCOMES" "$OUTCOMES.tmp" 2

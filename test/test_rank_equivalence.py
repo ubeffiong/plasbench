@@ -39,6 +39,10 @@ def main():
         print(f"  {label}: {'PASS' if good else 'FAIL'}")
         ok &= bool(good)
 
+    import rank_equivalence as re_
+    for lo, hi, want in ((-0.05, 0.05, "equivalent"), (0.0, 0.2, "undecided"), (-0.2, 0.0, "undecided"), (0.01, 0.2, "a_ahead"),
+                         (-0.2, -0.01, "b_ahead"), (0.06, 0.2, "a_better"), (-0.2, -0.06, "b_better")):
+        check(f"verdict for [{lo}, {hi}] is {want}", re_.verdict_of(lo, hi, 0.05) == want)
     with tempfile.TemporaryDirectory() as tmp:
         tiny = [0.01, 0.02, 0.0, -0.01, 0.015, 0.005]
         row = run(tmp, tiny)

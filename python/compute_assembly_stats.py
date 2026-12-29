@@ -10,7 +10,6 @@ Usage:
 """
 
 import argparse
-import gzip
 import sys
 
 

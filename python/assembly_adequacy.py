@@ -82,10 +82,8 @@ _read_tsv = tsv_reader(comments=False)
 
 
 def _int(value):
-    try:
-        return int(float(value))
-    except (TypeError, ValueError):
-        return 0
+    from plasbench_common import int_or_zero as shared
+    return shared(value)
 
 
 def _frac(a, b):

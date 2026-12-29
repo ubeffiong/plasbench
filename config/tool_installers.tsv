@@ -22,3 +22,6 @@ plsmd	plsmd	conda_isolated	yes	plasbench-plsmd	manual	plsMD --version	Native, no
 baseline_replicon	baseline	builtin	yes	plasbench	manual	python3 python/baseline_predictors.py replicon --help	Built in; needs Abricate and its plasmidfinder database.
 plasbin_flow	plasbin_flow	isolated_source	yes	plasbin_flow	manual	plasbin_flow.py -h	MIT-licensed. Runtime installed from a pinned commit with pinned dependencies (config/source_tools.json). Needs a Gurobi licence (free for academics, which PlasBench cannot obtain for you), a gzipped GFA with dp or KC tags, a plasmid-score file and a GC-probability file; PlasBench adapts its output.
 plasmidec	plasmidec	isolated_source	yes	plasmidec	automated	plasmidEC.sh -h	Installed from the pinned plasmidEC 1.3.1 commit (config/source_tools.json); plasmidEC.sh builds its own conda environments and downloads the classifier databases the first time it runs (about 20 minutes).
+consensus_k	consensus	builtin	yes	plasbench	none	python3 python/consensus_fuse.py --help	Built-in derived arm; no install or database.
+consensus_k_rules	consensus	builtin	yes	plasbench	none	python3 python/consensus_fuse.py --help	Built-in derived arm; no install or database.
+consensus_mob_gplas2	consensus	builtin	yes	plasbench	none	python3 python/consensus_fuse.py --help	Built-in derived arm; no install or database.

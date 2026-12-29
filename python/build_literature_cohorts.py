@@ -301,8 +301,8 @@ def build_connor(args, web):
 
 def build_teixeira(args, web):
     ledger = os.path.join(ROOT, "cohorts", "candidates", "teixeira2025_self_build_candidates.tsv")
-    with open(ledger, newline="", encoding="utf-8") as handle:
-        candidates = list(csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    candidates = read_tsv_rows(ledger)
     runs = run_metadata(web, [c["sra_run"] for c in candidates] + [c["long_read_sra_run"] for c in candidates])
     rows, audit = [], []
     for candidate in candidates:

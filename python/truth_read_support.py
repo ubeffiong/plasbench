@@ -33,7 +33,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plasbench_common import iter_paf  # noqa: E402
+from plasbench_common import iter_paf, read_tsv as read_rows, read_tsv_rows  # noqa: E402
 
 DEFAULTS = {
     "min_mapq": 20,
@@ -73,18 +73,17 @@ def load_thresholds(path):
     """The defaults, overridden by `parameter<TAB>value` rows of config/truth_read_support.tsv. An unknown or unparsable row is an error, not ignored."""
     values = dict(DEFAULTS)
     if path and os.path.isfile(path):
-        with open(path, newline="", encoding="utf-8") as handle:
-            for row in csv.DictReader((line for line in handle if not line.startswith("#")), delimiter="\t"):
-                key = (row.get("parameter") or "").strip()
-                if not key:
-                    continue
-                if key not in DEFAULTS:
-                    raise ValueError(f"{path}: unknown parameter '{key}'")
-                text = (row.get("value") or "").strip()
-                try:
-                    values[key] = int(text) if key in INT_KEYS else float(text) if key in FLOAT_KEYS else text
-                except ValueError:
-                    raise ValueError(f"{path}: parameter '{key}' has the value '{text}', which is not a number")
+        for row in read_tsv_rows(path):
+            key = (row.get("parameter") or "").strip()
+            if not key:
+                continue
+            if key not in DEFAULTS:
+                raise ValueError(f"{path}: unknown parameter '{key}'")
+            text = (row.get("value") or "").strip()
+            try:
+                values[key] = int(text) if key in INT_KEYS else float(text) if key in FLOAT_KEYS else text
+            except ValueError:
+                raise ValueError(f"{path}: parameter '{key}' has the value '{text}', which is not a number")
     return values
 
 
@@ -102,13 +101,6 @@ def read_fasta(path):
     if name is not None:
         seqs[name] = "".join(parts).upper()
     return seqs
-
-
-def read_rows(path):
-    if not path or not os.path.isfile(path):
-        return []
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
 
 
 def weighted_median(pairs):

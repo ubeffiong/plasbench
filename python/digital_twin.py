@@ -39,8 +39,8 @@ MANIFEST_FIELDS = ("sample", "genome_bp", "real_read_length", "real_depth", "dep
 
 
 def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.lstrip().startswith("#")), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 def read_length(path, probe_reads=2000):

@@ -58,6 +58,10 @@ STATES = ("contradicted", "supported", "prior_only", "shared_only", "neutral", "
 STATE_RANK = {"contradicted": 0, "neutral": 1, "shared_only": 2, "prior_only": 3, "supported": 4}
 IDENTIFIABILITY = ("resolved", "supported_not_unique", "not_identifiable", "not_assessed")
 REFERENCE_PRODUCER = "plasbench-flow-reference"
+GRAPH_PRODUCER = "plasbench-pefr-graph"
+EXTRA_SUFFIXES = (".pefr_extra_evidence.tsv", ".pefr_orthogonal_evidence.tsv", ".pefr_encoder_evidence.tsv")      # evidence beside the reference-free table, in its format
+GRAPH_IDENT_SUFFIX = ".pefr_graph_identifiability.tsv"
+IDENT_ORDER = ("not_identifiable", "supported_not_unique", "resolved")      # the most cautious reading wins
 DEFAULT_MAP_PAIRS, DEFAULT_KMER_PAIRS = 500000, 200000
 DEFAULT_PERTURB = 0.10
 
@@ -481,7 +485,7 @@ def validation_values(evidence_rows, rules=None):
     return out
 
 
-def run(evidence_rows, consensus_rows, status_rows, switch_rows, rules, caps=(DEFAULT_MAP_PAIRS, DEFAULT_KMER_PAIRS), independent_reads=False, delta=DEFAULT_PERTURB):
+def run(evidence_rows, consensus_rows, status_rows, switch_rows, rules, caps=(DEFAULT_MAP_PAIRS, DEFAULT_KMER_PAIRS), independent_reads=False, delta=DEFAULT_PERTURB, graph_ident_rows=()):
     """(claims, identifiability, alternatives, next steps, ablation, sensitivity, samples)."""
     index, cargo = index_evidence(evidence_rows), cargo_rows(consensus_rows)
     samples = sorted({s for s, _ in index})
@@ -490,6 +494,16 @@ def run(evidence_rows, consensus_rows, status_rows, switch_rows, rules, caps=(DE
     for row in ident:
         if row["producer"] == REFERENCE_PRODUCER or row["sample"] not in sample_state:
             sample_state[row["sample"]] = (row["state"], row["reason"], f"{row['abstained']}" if row["abstained"] != "" else "some")
+    # The graph-level cycle model (pefr_graph.py) is a second reading of the same question. The more cautious of the two readings is the isolate's: a sampler's entropy
+    # cannot make a repeat's pairing known when no read spans it.
+    ident = list(ident) + [r for r in graph_ident_rows if r.get("sample") in samples]
+    for row in graph_ident_rows:
+        sample = row.get("sample")
+        if sample not in samples or row.get("state") not in IDENT_ORDER:
+            continue
+        current = sample_state.get(sample)
+        if current is None or current[0] not in IDENT_ORDER or IDENT_ORDER.index(row["state"]) < IDENT_ORDER.index(current[0]):
+            sample_state[sample] = (row["state"], row["reason"], f"{row['abstained']}" if row.get("abstained", "") != "" else "some")
     claims, ablation, steps, alts, units = [], [], [], [], []
     for (sample, tool), evidence in sorted(index.items()):
         if not tool:
@@ -515,7 +529,7 @@ def main(argv=None):
     parser.add_argument("--results-dir", default="results", help="folder holding benchmark.* tables (default: results)")
     parser.add_argument("--in-prefix", help="prefix of the input tables (default: <results-dir>/benchmark)")
     parser.add_argument("--evidence", help="benchmark.reference_free_evidence.tsv (default: from the prefix)")
-    parser.add_argument("--extra-evidence", help="benchmark.pefr_extra_evidence.tsv from pefr_evidence.py (default: from the prefix; optional)")
+    parser.add_argument("--extra-evidence", help="one more evidence table in the evidence format (default: benchmark.pefr_extra_evidence.tsv, pefr_orthogonal_evidence.tsv and pefr_encoder_evidence.tsv when they exist)")
     parser.add_argument("--consensus", help="benchmark.reference_free_consensus.tsv (default: from the prefix; optional)")
     parser.add_argument("--posterior-status", help="benchmark.posterior_graph_status.tsv (optional)")
     parser.add_argument("--posterior-switches", help="benchmark.posterior_switches.tsv (optional)")
@@ -534,7 +548,8 @@ def main(argv=None):
     out_prefix = args.out_prefix or prefix
     evidence_path = args.evidence or prefix + ".reference_free_evidence.tsv"
     consensus_path = args.consensus or prefix + ".reference_free_consensus.tsv"
-    extra_path = args.extra_evidence or prefix + ".pefr_extra_evidence.tsv"
+    extra_paths = [args.extra_evidence] if args.extra_evidence else [prefix + suffix for suffix in EXTRA_SUFFIXES]
+    extra_path = next((p for p in extra_paths if Path(p).is_file()), extra_paths[0])
     status_path = args.posterior_status or prefix + ".posterior_graph_status.tsv"
     switch_path = args.posterior_switches or prefix + ".posterior_switches.tsv"
     try:
@@ -548,9 +563,10 @@ def main(argv=None):
     caps = (args.map_pairs or int(os.environ.get("REFERENCE_FREE_MAP_MAX_PAIRS", DEFAULT_MAP_PAIRS)),
             args.kmer_pairs or int(os.environ.get("REFERENCE_FREE_KMER_MAX_PAIRS", DEFAULT_KMER_PAIRS)))
     load = lambda p: read_tsv_rows(p, missing=list, empty_is_missing=True)
-    evidence_rows = load(evidence_path) + load(extra_path)
+    evidence_rows = load(evidence_path) + [row for p in extra_paths for row in load(p)]
+    graph_ident = load(prefix + GRAPH_IDENT_SUFFIX)
     claims, ident, alts, steps, ablation, sens, samples = run(evidence_rows, load(consensus_path), load(status_path), load(switch_path), rules, caps,
-                                                              args.independent_reads, args.perturb)
+                                                              args.independent_reads, args.perturb, graph_ident)
     Path(out_prefix).parent.mkdir(parents=True, exist_ok=True)
     for name, fields, rows in (("pefr_claims", CLAIM_FIELDS, claims), ("pefr_identifiability", IDENTIFIABILITY_FIELDS, ident), ("pefr_alternatives", ALTERNATIVE_FIELDS, alts),
                                ("pefr_next_steps", STEP_FIELDS, steps), ("pefr_ablation", ABLATION_FIELDS, ablation), ("pefr_sensitivity", SENSITIVITY_FIELDS, sens)):

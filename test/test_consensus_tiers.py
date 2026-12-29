@@ -156,6 +156,52 @@ def bin_tests():
     check("a partner that shares almost nothing is not counted as spanned", row["diagnostic"] == "", row)
 
 
+def size_tests():
+    print("typical plasmid size per replicon")
+    sizes = ct.read_sizes()
+    check("the table has a range and a source for every family", len(sizes) >= 10 and all(low < high and src for _, _, low, high, src in sizes))
+    hit, _ = ct.size_family(["IncFIB(AP001918)", "IncFII"], sizes)
+    check("IncFIB(AP001918) and IncFII are one family, IncF", hit is not None and hit[0] == "IncF" and hit[1] == 45000, hit)
+    hit, _ = ct.size_family(["IncHI1A"], sizes)
+    check("the longest prefix wins: IncHI1A is IncHI, not a shorter match", hit is not None and hit[0] == "IncHI" and hit[1] == 150000, hit)
+    check("two families are not checked", ct.size_family(["IncFII", "IncN"], sizes) == (None, "several_replicon_families"))
+    check("an unknown replicon is not checked", ct.size_family(["rep_cluster_1234"], sizes) == (None, "replicon_not_in_table"))
+    check("no replicon is not checked", ct.size_family([], sizes) == (None, "no_replicon"))
+    check("no table is not checked", ct.size_family(["IncFII"], None) == (None, "no_size_table"))
+    check("inside the range", ct.size_check(100000, ["IncFII"], sizes)[2] == "in_range")
+    check("below the range", ct.size_check(5000, ["IncFII"], sizes)[2] == "below_range")
+    check("above the range", ct.size_check(900000, ["IncFII"], sizes)[2] == "above_range")
+    check("the edges are inside", ct.size_check(45000, ["IncFII"], sizes)[2] == "in_range" and ct.size_check(200000, ["IncFII"], sizes)[2] == "in_range")
+    contigs = {"c1": {"length": 60000, "depth": 30.0}, "c2": {"length": 50000, "depth": 31.0}}
+    bins = {"mob_recon": {"M1": ["c1", "c2"]}, "gplas2_mob": {"B1": ["c1"], "B2": ["c2"]}}
+    overlap = [overlap_row("mob_recon", "M1", "gplas2_mob", "B1", 60000, 0.55), overlap_row("mob_recon", "M1", "gplas2_mob", "B2", 50000, 0.45)]
+    mob = {"c1": {"molecule": "plasmid", "cluster": "AA1", "rep": "IncFII", "relaxase": ""}, "c2": {"molecule": "plasmid", "cluster": "AA1", "rep": "IncFII", "relaxase": ""}}
+    row = {(r["tool"], r["bin"]): r for r in ct.bin_rows("S", contigs, bins, FAMILIES, RULES, mob, {}, overlap, sizes)}[("mob_recon", "M1")]
+    check("a fragmented bin whose merged size fits the replicon: the merge is suggested and says why", row["diagnostic"] == "graph_fragmentation" and row["size_check"] == "in_range" and "inside" in row["suggested_resolution"], row)
+    small = {"c1": {"length": 6000, "depth": 30.0}, "c2": {"length": 5000, "depth": 31.0}}
+    overlap2 = [overlap_row("mob_recon", "M1", "gplas2_mob", "B1", 6000, 0.55), overlap_row("mob_recon", "M1", "gplas2_mob", "B2", 5000, 0.45)]
+    row = {(r["tool"], r["bin"]): r for r in ct.bin_rows("S", small, bins, FAMILIES, RULES, mob, {}, overlap2, sizes)}[("mob_recon", "M1")]
+    check("a merged size far below the replicon's range withholds the merge", row["size_check"] == "below_range" and row["suggested_resolution"].startswith("none"), row)
+    row = {(r["tool"], r["bin"]): r for r in ct.bin_rows("S", contigs, bins, FAMILIES, RULES, mob, {}, overlap)}[("mob_recon", "M1")]
+    check("without the table the check says not assessed and the diagnostic stands", row["size_check"] == "not_assessed:no_size_table" and row["diagnostic"] == "graph_fragmentation", row)
+    with tempfile.TemporaryDirectory() as tmp:
+        bad = Path(tmp) / "sizes.tsv"
+        bad.write_text("replicon_family\tprefixes\tmin_bp\tmax_bp\tsource\tnote\nIncZ\tIncZ\t900\t100\tx\t\n", encoding="utf-8")
+        try:
+            ct.read_sizes(bad)
+            refused = False
+        except ValueError:
+            refused = True
+        check("an empty range is an error", refused)
+        bad.write_text("replicon_family\tprefixes\tmin_bp\tmax_bp\tsource\tnote\nIncZ\tIncZ\t100\t900\t\t\n", encoding="utf-8")
+        try:
+            ct.read_sizes(bad)
+            refused = False
+        except ValueError:
+            refused = True
+        check("a range with no source is an error", refused)
+
+
 def mob_report_tests():
     print("MOB-recon's own report")
     header = "sample_id\tmolecule_type\tprimary_cluster_id\tsecondary_cluster_id\tcontig_id\tsize\tgc\tmd5\tcircularity_status\trep_type(s)\trep_type_accession(s)\trelaxase_type(s)\n"
@@ -176,6 +222,7 @@ def main():
     family_tests()
     example()
     bin_tests()
+    size_tests()
     mob_report_tests()
     if FAILURES:
         print(f"\n{len(FAILURES)} FAILED")

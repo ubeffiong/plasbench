@@ -16,6 +16,7 @@ assert abs(gc.distance({"coverage": "0.5", "identity": "0.8"}) - 0.6) < 1e-9
 assert gc.distance({"coverage": "", "identity": "1"}) is None
 assert gc.slope([(0, 1), (1, 0), (0.5, 0.5)]) < -0.99
 assert gc.slope([(0.5, 1), (0.5, 0), (0.5, 1)]) is None and gc.slope([(0, 1)]) is None
+assert gc.slope([(0, 0), (1, 1)]) is None, "two points are not a slope"
 
 with tempfile.TemporaryDirectory() as tmp:
     novelty = os.path.join(tmp, "nov.tsv")

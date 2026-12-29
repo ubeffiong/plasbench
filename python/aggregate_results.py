@@ -71,16 +71,12 @@ def sample_parents(sample_sheet):
     path = Path(sample_sheet)
     if not path.is_file():
         return parents
-    with open(path, newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(
-            (line for line in handle if line.strip() and not line.lstrip().startswith("#")),
-            delimiter="\t")
-        for row in reader:
-            sample = (row.get("sample_id") or "").strip()
-            if sample:
-                parent = (row.get("parent_sample_id") or "").strip()
-                if parent:
-                    parents[sample] = parent
+    for row in read_tsv_rows(path):
+        sample = (row.get("sample_id") or "").strip()
+        if sample:
+            parent = (row.get("parent_sample_id") or "").strip()
+            if parent:
+                parents[sample] = parent
     return parents
 
 
@@ -120,20 +116,16 @@ def sample_clusters(sample_sheet, override=None):
     path = Path(sample_sheet)
     if not path.is_file():
         return clusters, used
-    with open(path, newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(
-            (line for line in handle if line.strip() and not line.lstrip().startswith("#")),
-            delimiter="\t")
-        for row in reader:
-            sample = (row.get("sample_id") or "").strip()
-            if not sample:
-                continue
-            for column in CLUSTER_COLUMNS:
-                value = (row.get(column) or "").strip()
-                if value:
-                    clusters[sample] = f"{column}:{value}"
-                    used = used or column
-                    break
+    for row in read_tsv_rows(path):
+        sample = (row.get("sample_id") or "").strip()
+        if not sample:
+            continue
+        for column in CLUSTER_COLUMNS:
+            value = (row.get(column) or "").strip()
+            if value:
+                clusters[sample] = f"{column}:{value}"
+                used = used or column
+                break
     if override:
         # Opt-in: the registered default is the study cluster above. A sample the file does not name keeps its study cluster.
         replaced = read_cluster_override(override)

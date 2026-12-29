@@ -17,7 +17,6 @@ the report's run metadata, so a fast run is never mistaken for a standard one.
 """
 from __future__ import annotations
 
-import csv
 import json
 import os
 import re
@@ -36,12 +35,8 @@ CHOICE_VALUES = {"ISESCAN_SCOPE": set(setting_options.values("ISESCAN_SCOPE")), 
 
 
 def read_table(path=TABLE):
-    rows = []
-    with open(path, encoding="utf-8", newline="") as handle:
-        lines = [line for line in handle if line.strip() and not line.startswith("#")]
-    for row in csv.DictReader(lines, delimiter="\t"):
-        rows.append({key: (value or "").strip() for key, value in row.items()})
-    return rows
+    from plasbench_common import read_tsv_rows
+    return [{key: (value or "").strip() for key, value in row.items()} for row in read_tsv_rows(path)]
 
 
 def settings_for(profile, rows=None):

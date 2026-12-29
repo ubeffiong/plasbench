@@ -82,10 +82,8 @@ def _raw_rows(scores_path):
 
 
 def _number(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
+    from plasbench_common import number as shared
+    return shared(value)
 
 
 def strict_values(rows, raw, metric):

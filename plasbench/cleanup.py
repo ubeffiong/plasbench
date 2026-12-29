@@ -140,11 +140,10 @@ def load_catalogue(root=None, path=None) -> Catalogue:
     path = Path(path) if path else (Path(root) if root else Path(__file__).resolve().parent.parent) / CATALOGUE
     if not path.is_file():
         raise CleanupError(f"the storage catalogue is missing: {path}")
+    from .fsutil import shared
+    read_tsv_rows = shared().read_tsv_rows
     rows, cats = [], {}
-    with open(path, "r", encoding="utf-8-sig", newline="") as handle:
-        lines = [ln for ln in handle if ln.strip() and not ln.startswith("#")]
-    reader = csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE)
-    for rec in reader:
+    for rec in read_tsv_rows(path, quoting=csv.QUOTE_NONE):
         pats = []
         for raw in (rec["pattern"] or "").split("|"):
             raw = raw.strip()

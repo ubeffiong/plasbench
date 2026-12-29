@@ -56,8 +56,8 @@ def log_add(path, actor, action, holdout, purpose, utc=None):
     return fields
 
 
-def log_verify(path):
-    """(ok, message): the first line whose number, link or hash does not match."""
+def verify_chain(path, hash_of):
+    """(ok, message): the first line of a hash-chained JSON-lines log whose number, link or hash does not match; `hash_of(previous, entry)` is the log's own hash."""
     previous = GENESIS
     entries = read_log(path)
     for number, entry in enumerate(entries, 1):
@@ -65,10 +65,15 @@ def log_verify(path):
             return False, f"line {number}: sequence number {entry.get('seq')} (an entry was removed or reordered)"
         if entry.get("prev") != previous:
             return False, f"line {number}: does not link to the line before it"
-        if entry.get("hash") != entry_hash(previous, entry):
+        if entry.get("hash") != hash_of(previous, entry):
             return False, f"line {number}: content changed after it was written"
         previous = entry["hash"]
     return True, f"{len(entries)} entries, chain intact"
+
+
+def log_verify(path):
+    """(ok, message): the first line whose number, link or hash does not match."""
+    return verify_chain(path, entry_hash)
 
 
 def revcomp(seq):

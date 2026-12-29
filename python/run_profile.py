@@ -49,10 +49,8 @@ def read_tsv(path):
 
 
 def event_epoch(row):
-    try:
-        return float(row.get("epoch"))
-    except (TypeError, ValueError):
-        return None
+    from plasbench_common import event_time as shared
+    return shared(row)
 
 
 def number(value, default=None):

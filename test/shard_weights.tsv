@@ -718,8 +718,15 @@ test_graph_eval.py	1
 test_posterior_graph.py	8
 test_pefr_audit.py	3
 test_pefr_stage2.py	6
+test_pefr_stage3.py	8
 test_consensus_evidence.py	2
 test_consensus_tiers.py	1
+test_report_consensus.py	1
+test_consensus_fuse.py	2
+test_derived_arm.py	1
+test_consensus_evaluate.py	2
+test_classifier_table_for_gplas.py	1
+test_consensus_stage.sh	40.0
 test_export_definition.py	1
 test_blind_release.py	1
 test_validate_reference_materials.py	1
@@ -753,3 +760,7 @@ test_latent_class_tools.py	80
 test_repeat_depth_decomposition.py	4
 test_conformal_confidence.py	5
 test_feature_model_comparison.py	120
+test_reader_migration.py	1
+test_input_robustness.py	45
+test_mutation_guard.py	60
+test_plan_silos.py	6
