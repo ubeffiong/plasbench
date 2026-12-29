@@ -591,6 +591,7 @@ def read_loci(path):
 def build(tool_status, results_dir, data_dir, out_prefix, families=None, rules=None, samples=None):
     families = families or read_families()
     rules = rules or read_rules()
+    size_table = tiers.read_sizes()
     usable = read_status(tool_status) if tool_status and os.path.isfile(tool_status) else {}
     wanted = sorted(set(usable) & set(samples)) if samples else sorted(usable)
     loci = read_loci(out_prefix + ".reference_free_consensus.tsv")
@@ -609,7 +610,7 @@ def build(tool_status, results_dir, data_dir, out_prefix, families=None, rules=N
             rows, tiers_of, tier_info = tiers.contig_rows(sample, context["contigs"], calls, context["bins_by_tool"], families, rules, context["mob"],
                                                           {c: v for (smp, c), v in loci.items() if smp == sample} or None, labels, overlaps)
             contig_all += rows
-            bin_all += tiers.bin_rows(sample, context["contigs"], context["bins_by_tool"], families, rules, context["mob"], tiers_of, overlaps)
+            bin_all += tiers.bin_rows(sample, context["contigs"], context["bins_by_tool"], families, rules, context["mob"], tiers_of, overlaps, size_table)
             tier_info["tier_counts"] = {t: sum(1 for r in rows if r["tier"] == t) for t in ("1", "2", "3")}
             tier_info["mob_report"] = context["mob"] is not None
         summaries.append({**summary, **tier_info, "tools_used": sorted(calls), "tool_namespaces": namespaces, "families_voting": sorted(independent_families(calls, families)), "has_truth_labels": labels is not None})

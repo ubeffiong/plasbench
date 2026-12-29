@@ -719,6 +719,7 @@ test_posterior_graph.py	8
 test_pefr_audit.py	3
 test_consensus_evidence.py	2
 test_consensus_tiers.py	1
+test_report_consensus.py	1
 test_export_definition.py	1
 test_blind_release.py	1
 test_validate_reference_materials.py	1

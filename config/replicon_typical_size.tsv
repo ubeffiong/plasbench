@@ -1,0 +1,19 @@
+# Typical plasmid size per replicon family, used only to read a bin of MOB-recon: is the combined size of what it groups inside the range a plasmid of that replicon usually has?
+# Descriptive. The ranges are deliberately wide, taken from the reviews named in `source`, and are approximate: plasmids outside them exist, so a size outside the range is a flag, never a verdict.
+# They have not been checked against the PlasBench reference cohort; the evaluation (docs/validation/CONSENSUS.md) reports how often the reference plasmids fall inside them.
+# prefixes: replicon names (matched ignoring case and any text in parentheses, e.g. IncFIB(AP001918) matches FIB) that belong to the family. A bin with replicons of two families is not checked.
+replicon_family	prefixes	min_bp	max_bp	source	note
+IncF	IncF;FIA;FIB;FIC;FII;FIIK;FIIS;FIIY	45000	200000	Carattoli 2014; Rozwandowicz 2018	IncF plasmids are typically 45 to 200 kb; multi-replicon IncF plasmids (FIA, FIB, FII together) are the larger ones, so all IncF replicons share one range
+IncI	IncI1;IncI2;IncI	50000	130000	Rozwandowicz 2018	IncI1 plasmids are typically about 90 to 110 kb and IncI2 about 60 to 70 kb; the range covers both
+IncN	IncN	35000	80000	Rozwandowicz 2018	IncN plasmids are typically about 40 to 70 kb
+IncX	IncX	25000	100000	Rozwandowicz 2018	IncX plasmids are typically about 30 to 55 kb (IncX3 about 46 kb); larger IncX members exist
+IncHI	IncHI1;IncHI2;IncHI	150000	400000	Rozwandowicz 2018	IncHI1 and IncHI2 plasmids are large, typically about 200 to 350 kb
+IncA/C	IncA/C;IncA;IncC	100000	220000	Rozwandowicz 2018	IncA/C plasmids are typically about 140 to 200 kb
+IncL/M	IncL;IncM;IncL/M	50000	110000	Rozwandowicz 2018	IncL and IncM plasmids are typically about 60 to 90 kb
+IncP	IncP	25000	130000	Carattoli 2014	IncP-1 plasmids are typically about 40 to 100 kb; IncP-6 and others differ, so the range is wide
+IncR	IncR	25000	120000	Rozwandowicz 2018	IncR plasmids are typically about 40 to 100 kb and are often part of multi-replicon plasmids
+IncW	IncW	25000	60000	Carattoli 2014	IncW plasmids are typically about 30 to 50 kb
+IncY	IncY	70000	130000	Rozwandowicz 2018	IncY plasmids are phage-plasmid-like and typically about 90 to 100 kb
+IncQ	IncQ	4000	20000	Carattoli 2014	IncQ plasmids are small, typically about 5 to 14 kb
+Col	Col;ColRNAI;ColE;ColpVC;ColKP;Col156;Col440;ColMG	1000	20000	Carattoli 2014; Orlek 2017	Col-type plasmids are small, typically about 1 to 12 kb; a larger Col replicon is often found on a multi-replicon plasmid
+IncB/O/K/Z	IncB;IncO;IncK;IncZ;IncB/O/K/Z	60000	130000	Rozwandowicz 2018	IncB/O/K/Z plasmids are typically about 90 to 110 kb
