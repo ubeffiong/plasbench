@@ -27,3 +27,5 @@ repeat_work_limit	200000	2026-12-29	Search nodes per repeat; reaching it gives w
 conformal_stratum_min_units	30	2026-12-29	A stratum needs at least 30 calibration units before it supplies a quantile; the exact quantile also needs ceil((n+1)(1-alpha)) <= n
 conformal_stratum_min_clusters	10	2026-12-29	A stratum needs at least 10 independence clusters among its calibration units, because units in one cluster are not independent
 conformal_coverage_se	2.0	2026-12-29	A stratum whose held-out coverage differs from 1 - alpha by more than 2 binomial standard errors is stale
+feature_boost_rounds	50	2026-12-29	Boosted stumps run for 50 rounds at a fixed learning rate; no early stopping on the data being judged
+feature_adopt_resamples	400	2026-12-29	Cluster-bootstrap resamples of the AUC difference against the ridge baseline

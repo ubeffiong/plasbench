@@ -752,3 +752,4 @@ test_consensus_calibration.py	32
 test_latent_class_tools.py	80
 test_repeat_depth_decomposition.py	4
 test_conformal_confidence.py	5
+test_feature_model_comparison.py	120

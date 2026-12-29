@@ -1671,6 +1671,15 @@ A repeat that lies on several molecules assembles into one contig whose depth is
 * **Audit.** With a held-out table the observed coverage per stratum is compared with `1 - alpha` using a binomial standard error that is never zero; more than `conformal_coverage_se` errors below nominal is `stale`, and a coverage claim needs `conformal_min_units` held-out units.
 * **Not built.** Cross-conformal for few clusters: the predictor is supplied, not fitted here, so there is nothing to refit per fold; with few clusters the answer is withheld. The reference-free predictor itself (tier, depth uniformity, circularity closure) is an input, and its quality limits how tight the bound is.
 
+## Does a non-linear model predict difficulty better? (`feature_model_comparison.py`)
+
+`plasbench analysis feature-models` compares three deterministic models of an outcome (1 = recovered) from features a tool never sees, by **leave-one-group-out** cross-validation (the group is the plasmid lineage or the independence cluster): the ridge logistic regression of `difficulty_model.py` (the baseline), a Gaussian naive Bayes, and gradient-boosted decision stumps (fixed rounds and learning rate, no early stopping on the data being judged). A unit is predicted only by a model fitted without its group.
+
+* **Adoption rule.** A challenger is `adopted` only when its out-of-fold AUC beats the baseline's with a 95 percent cluster-bootstrap interval of the difference that excludes zero; otherwise `not_adopted` and the ridge stays. Under `min_clusters` groups every row is `too_few_clusters`. The rule exists because a flexible model on a few dozen units can look better by chance.
+* **Calibration.** The out-of-fold probabilities are mapped by Platt scaling fitted on the other groups' predictions (cross-fitted), and the expected calibration error before and after is reported.
+* **Tested.** On a linear truth neither challenger is adopted; on a non-monotone truth the baseline fails and a challenger is adopted with an interval above zero; when a group fingerprint is the only signal, leave-group-out finds nothing while a unit-level split of the same table finds it, which is the leakage the grouping prevents.
+* **Not built.** An order-k Markov composition likelihood-ratio feature: it is a plasmid-versus-chromosome classifier and needs a labelled sequence set to train, which would add a tool that competes with the tools judged (the scope decision of 2026-12-29).
+
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:

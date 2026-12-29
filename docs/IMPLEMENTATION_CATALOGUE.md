@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 410 analysis modules, 23 registered tools and baselines (20 real tools), 396 registered
-outputs, 64 run switches, 752 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 411 analysis modules, 23 registered tools and baselines (20 real tools), 396 registered
+outputs, 64 run switches, 753 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-410 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+411 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -688,6 +688,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `evidence_status.py` | which conclusions does THIS run support, and what is missing for the rest? |
 | `export_definition.py` | Export a run as a plain benchmark definition another framework can read. |
 | `failure_causes.py` | Why did a tool fail on a truth plasmid? Named causes, each labelled as inferred. |
+| `feature_model_comparison.py` | does a non-linear model predict how hard a unit is better than the ridge logistic baseline? (descriptive and advisory; never a score) |
 | `flow_posterior.py` | Reference sampler for the posterior_graph track: copy numbers of closed walks on an assembly graph. |
 | `generalisation_curve.py` | Does recovery fall as a plasmid gets further from what is already in the database? |
 | `generate_install_audit.py` | Write docs/TOOL_INSTALL_AUDIT.md from the registries (config/tool_installers.tsv, config/metagenomic_tool_installers.tsv, config/source_tools.json). |

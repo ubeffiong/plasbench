@@ -131,3 +131,5 @@ benchmark.repeat_multiplicity.tsv	1	sample,tool,repeat,depth,molecules,status,fe
 benchmark.repeat_alternatives.tsv	1	sample,tool,repeat,rank,assignment,misfit_z,relative_likelihood,representative
 benchmark.conformal_risk.tsv	1	unit,stratum,used_stratum,status,calibration_units,calibration_clusters,q_hat,predicted_loss,upper_bound_loss,reliability_lower_bound,statement
 benchmark.conformal_coverage.tsv	1	stratum,heldout_units,heldout_clusters,nominal,observed_coverage,se,z,claim_allowed,status,reason
+benchmark.feature_model_comparison.tsv	1	model,units,groups,oof_auc,auc_diff_vs_ridge,diff_low,diff_high,oof_ece_raw,oof_ece_calibrated,status,reason
+benchmark.feature_model_units.tsv	1	unit,group,outcome,ridge,naive_bayes,boosted_stumps
