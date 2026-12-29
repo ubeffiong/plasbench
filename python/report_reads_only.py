@@ -109,6 +109,32 @@ def switch_block(rows):
     return rc.Raw("<h4>Switches the graph leaves open</h4>" + note + str(table))
 
 
+CLAIM_LABELS = [("sequence_supported", "Bases in the reads"), ("plasmid_derived", "Plasmid, not chromosome"), ("molecule_membership", "One molecule"), ("structure_order", "Order of the pieces"),
+                ("circular_closure", "Ends join"), ("cargo_context", "AMR / IS placement")]
+
+
+def audit_block(claims, identifiability, steps, alternatives=()):
+    """What the evidence supports, contradicts or leaves open, claim by claim (pefr_audit.py). A state, never a number, and not a score."""
+    if not claims:
+        return ""
+    tools = sorted({r["tool"] for r in claims})
+    cell = {(r["tool"], r["claim"]): r for r in claims}
+    mark = lambda r: r["state"].replace("_", " ") + (" *" if r.get("threshold_stable") == "no" else "")
+    rows = [[t] + [mark(cell[(t, c)]) if (t, c) in cell else "" for c, _ in CLAIM_LABELS] for t in tools]
+    ident = [r for r in identifiability if r.get("producer") == "plasbench-flow-reference"] or identifiability
+    state = ident[0] if ident else None
+    lead = ("<p>Each column is a separate claim and each cell what the evidence says about it: <strong>supported</strong> (the reads or the graph support it), <strong>contradicted</strong>, "
+            "<strong>prior only</strong> or <strong>shared only</strong> (only annotation, or only agreement between tools that bin the same assembly, point that way), neutral or not measured. "
+            "These are states, not probabilities, from thresholds that are not calibrated; they are not a score and nothing ranks by them. A <strong>*</strong> marks a state that changes when a threshold is moved by 10 %. "
+            "The reads are the data the assembly was built from, so checking against them is internal consistency, not independent validation.</p>")
+    if state:
+        lead += (f"<p>Can short reads settle the structure of this isolate? <strong>{rc.esc(state['state'].replace('_', ' '))}</strong>: {rc.esc(state.get('reason', ''))}.</p>")
+    todo = sorted({(r["step"], r["because"]) for r in steps if r["step"] != "none_needed_for_the_claims_assessed"})
+    alts = ("<h5>Explanations the evidence leaves open</h5><ul>" + "".join(f"<li><strong>{rc.esc(r['tool'])}</strong>: {rc.esc(r['alternative'].replace('_', ' '))} ({rc.esc(r['because'])})</li>" for r in alternatives) + "</ul>") if alternatives else ""
+    more = ("<h5>What would settle what is left open</h5><ul>" + "".join(f"<li><strong>{rc.esc(s.replace('_', ' '))}</strong>: {rc.esc(b)}</li>" for s, b in todo) + "</ul>") if todo else ""
+    return rc.Raw("<h4>What the evidence supports, claim by claim</h4>" + lead + str(rc.panel(["Prediction"] + [label for _, label in CLAIM_LABELS], rows, sortable=True)) + alts + more)
+
+
 def evidence_block(rows):
     rest = [r for r in rows if r.get("category") != "agreement"]
     if not rest:
@@ -161,13 +187,17 @@ def render(prefix, esc, link):
     by_switch = defaultdict(list)
     for r in rc.read_tsv(f"{prefix}.posterior_switches.tsv") or []:
         by_switch[r["sample"]].append(r)
+    by_claim, by_ident, by_step, by_alt = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list)
+    for name, target in (("pefr_claims", by_claim), ("pefr_identifiability", by_ident), ("pefr_next_steps", by_step), ("pefr_alternatives", by_alt)):
+        for r in rc.read_tsv(f"{prefix}.{name}.tsv") or []:
+            target[r["sample"]].append(r)
     for r in coverage:
         by_cover[r["sample"]].append(r)
     for r in evidence:
         by_evidence[r["sample"]].append(r)
     samples = sorted(set(by_cover) | set(by_evidence))
     downloads = "".join(f" <a href='{esc(link(f'{prefix}.{name}.tsv'))}' download>{esc(name.replace('_', ' '))} table</a>"
-                        for name in ("evidence_coverage", "reference_free_evidence", "reference_free_consensus", "posterior_switches") if os.path.isfile(f"{prefix}.{name}.tsv"))
+                        for name in ("evidence_coverage", "reference_free_evidence", "reference_free_consensus", "posterior_switches", "pefr_claims", "pefr_alternatives", "pefr_ablation", "pefr_sensitivity") if os.path.isfile(f"{prefix}.{name}.tsv"))
     lead = ("Isolates with no reference sequence are reconstructed but cannot be scored. " + esc(NOT_SCORE) + (" Download:" + downloads + "." if downloads else ""))
     if not samples:
         body = rc.note("No isolate without a reference was found in this run, or its tables were not written (REFERENCE_FREE_EVIDENCE_SCOPE=off). Every isolate here was scored.", "good")
@@ -179,7 +209,7 @@ def render(prefix, esc, link):
             facts = ", ".join(f"{m.replace('input_', '').replace('_', ' ')} {descriptors[m]['value']}" for m in
                               ("input_assembly_size_bp", "input_contig_count", "input_n50", "input_gc_percent", "read_depth_x") if descriptors.get(m, {}).get("value"))
             parts.append(f"<div class='rpt-isolate'><h3>{esc(sample)}</h3>" + (f"<p class='muted'>{esc(facts)}</p>" if facts else "")
-                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(switch_block(by_switch.get(sample, []))) + str(evidence_block(rows)) + "</div>")
+                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(switch_block(by_switch.get(sample, []))) + str(audit_block(by_claim.get(sample, []), by_ident.get(sample, []), by_step.get(sample, []), by_alt.get(sample, []))) + str(evidence_block(rows)) + "</div>")
         body = "".join(parts)
     sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + validation_block(prefix, esc, link)))
     return f"<a href='#{SECTION}'>Isolates without a reference</a>", sections

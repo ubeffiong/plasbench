@@ -55,6 +55,7 @@ def produced():
     import mge_handcheck as mh
     import posterior_graph_run as pgr
     import posterior_graph_score as pgs
+    import pefr_audit as pefr
     described = {
         "reference_repeat_groups": ra.GROUP_FIELDS, "is_copy_recovery": ra.COPY_FIELDS, "is_copy_recovery_summary": ra.SUMMARY_FIELDS,
         "is_region_fragmentation": ra.FRAGMENT_FIELDS, "is_region_fragmentation_summary": ra.FRAGMENT_SUMMARY_FIELDS,
@@ -86,7 +87,9 @@ def produced():
         "truth_uncertainty": truth_uncertainty.FIELDS, "truth_uncertainty_pairs": truth_uncertainty.PAIR_FIELDS, "plasmid_lineage": plasmid_lineage.FIELDS,
         "difficulty_model": difficulty_model.OUT_FIELDS, "difficulty_plasmids": difficulty_model.PLASMID_FIELDS,
         "baseline_skill": baseline_skill.FIELDS, "boundary_stratum": boundary_stratum.FIELDS, "class_agreement": class_agreement.FIELDS, "deposition_split": deposition_split.FIELDS,
-        "irt_calibration": irt_calibration.FIELDS, "adaptive_design": adaptive_design.FIELDS, "ledger_variants": ledger_readings.VARIANT_FIELDS, "ledger_readings": ledger_readings.READING_FIELDS})
+        "irt_calibration": irt_calibration.FIELDS, "adaptive_design": adaptive_design.FIELDS, "ledger_variants": ledger_readings.VARIANT_FIELDS, "ledger_readings": ledger_readings.READING_FIELDS,
+        "pefr_claims": pefr.CLAIM_FIELDS, "pefr_identifiability": pefr.IDENTIFIABILITY_FIELDS, "pefr_alternatives": pefr.ALTERNATIVE_FIELDS, "pefr_next_steps": pefr.STEP_FIELDS,
+        "pefr_ablation": pefr.ABLATION_FIELDS, "pefr_sensitivity": pefr.SENSITIVITY_FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:

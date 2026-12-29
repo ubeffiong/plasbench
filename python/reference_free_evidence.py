@@ -19,7 +19,8 @@ One long table, benchmark.reference_free_evidence.tsv, one row per sample, tool 
   content             replicon_loci, relaxase_loci, amr_loci, rrna_loci found on the predicted sequences (annotate_reference.py, under the existing caller switches).
                       A caller that did not run leaves the value blank and says why; it is never read as zero. rRNA on a predicted plasmid points at chromosome.
   structural          validated_closure_items from pred_<tool>.structural_evidence.validation.json, when one was supplied.
-  isolate             the truth-free descriptors of the isolate: own-assembly size, contigs, N50, GC, read depth.
+  isolate             the truth-free descriptors of the isolate: own-assembly size, contigs, N50, GC, read depth; and, when the read checks ran, map_pairs_used,
+                      map_pairs_capped, kmer_pairs_used and kmer_pairs_capped (1 = the check stopped at its cap, so reads beyond it were not looked at).
   read_mapping        the isolate's reads mapped back onto each predicted FASTA: mean depth, uncovered share, spread and drops of the depth, discordant pairs.
   kmer_support        how the reads support the prediction's own k-mers (Merqury-style QV, unsupported, collapsed and excess k-mers).
   core_genes          universal single-copy marker genes found on the predicted sequence (chromosomal content).
@@ -345,7 +346,12 @@ def one_isolate(sample, track, tools, meta, results_dir, data_dir, annotate_cont
     if run_checks:
         fastas = {t: Path(results_dir) / sample / f"pred_{t}.plasmid.fasta" for t in tools}
         threads = os.environ.get("THREADS") or os.environ.get("PLASBENCH_THREADS") or "4"
-        observed = checks.observe(fastas, sample_dir, (meta.get("sra_run") or "").strip(), track, threads=int(threads) if str(threads).isdigit() else 4)
+        info = {}
+        observed = checks.observe(fastas, sample_dir, (meta.get("sra_run") or "").strip(), track, threads=int(threads) if str(threads).isdigit() else 4, info=info)
+        if info:     # whether a check stopped at its cap: the reads beyond it were not looked at
+            rows += [row(sample, "", track, "isolate", metric, value, "reads") for metric, value in (
+                ("map_pairs_used", info["pairs"]), ("map_pairs_capped", int(info["pairs"] >= info["map_pairs"])),
+                ("kmer_pairs_used", min(info["pairs"], info["kmer_pairs"])), ("kmer_pairs_capped", int(info["pairs"] >= info["kmer_pairs"])))]
         for tool in tools:
             rows += [row(sample, tool, track, category, metric, value, source, status) for category, metric, value, source, status in observed.get(tool, [])]
     if consensus is not None and eligible:

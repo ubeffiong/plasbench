@@ -14,7 +14,9 @@ correctness until it is shown to track it. This is that test, offline, on isolat
      A metric is `validated` only when the discovery interval excludes zero, the held-out interval excludes zero, the signs agree, and the held-out
      isolates cover at least --min-species organisms. Any other outcome keeps it a description (`not_validated`, `not_replicated`,
      `too_few_clusters`, `too_few_species`, `no_data`).
-  5. Reported three ways: every tool; only tools that do not use that evidence (config/tool_evidence_use.tsv says `no`); and per organism.
+  5. The evidence-fusion audit's claims (pefr_audit.py: sequence_supported, plasmid_derived, ...) join as metrics of category `pefr`, the state as an ordered score
+     (contradicted < neutral < shared_only < prior_only < supported), so they meet this same test and no other. A claim that is not measured for a tool is left out.
+  6. Reported three ways: every tool; only tools that do not use that evidence (config/tool_evidence_use.tsv says `no`); and per organism.
 
 The status of a row is the answer. With the cohorts so far the expected answer is `too_few_clusters`; it is reported, not hidden. Nothing here is read by
 a scorer, a ranking or a recommendation, and a metric is shown beside a tool only when its row is `validated` for `all_tools` AND `independent_tools_only`.
@@ -32,6 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compare_published  # noqa: E402
+import pefr_audit  # noqa: E402
 import reference_free_evidence as rfe  # noqa: E402
 import resampling  # noqa: E402
 from aggregate_results import sample_clusters  # noqa: E402
@@ -87,7 +90,11 @@ def compute_evidence(scored, outcomes, meta, results_dir, data_dir, annotate):
     evidence = {}
     for sample in sorted(scored):
         track = next((outcomes[(sample, t)][0] for t in sorted(tools[sample])), "short_read")
-        evidence[sample] = evidence_values(rfe.one_isolate(sample, track, sorted(tools[sample]), meta.get(sample, {}), results_dir, data_dir, annotate, rfe.checks_enabled()))
+        rows = rfe.one_isolate(sample, track, sorted(tools[sample]), meta.get(sample, {}), results_dir, data_dir, annotate, rfe.checks_enabled())
+        evidence[sample] = evidence_values(rows)
+        # The evidence-fusion audit's claims join as metrics of their own (category pefr; the state as an ordered score), so they meet the same registered test.
+        for claim, by_tool in pefr_audit.validation_values(rows).items():
+            evidence[sample][("pefr", claim)] = by_tool
     return evidence
 
 
