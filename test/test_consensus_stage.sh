@@ -104,6 +104,13 @@ run one RUN_MOB_RECON=1 RUN_PLATON=0 RUN_CONSENSUS_K=1 || { echo "FAIL: stage 4 
     || { echo "FAIL: one independent family must be skipped, not a result" >&2; cat "$TMP/res_one/tool_status.derived.tsv" >&2; exit 1; }
 echo "one independent family: skipped, no prediction -> PASS"
 
+# 4b. a fused method that FAILS (an impossible floor makes it exit with an error) is recorded as failed, leaves no prediction, and does not touch the real tools or stop the run
+run bad RUN_MOB_RECON=1 RUN_PLATON=1 RUN_CONSENSUS_K=1 CONSENSUS_MIN_FAMILIES=0 || { echo "FAIL: a failing fused method must not fail the run" >&2; tail -10 "$TMP/bad.log" >&2; exit 1; }
+[[ "$(awk -F'\t' '$2 == "consensus_k" {print $3}' "$TMP/res_bad/tool_status.derived.tsv")" == "failed" && ! -e "$TMP/res_bad/s1/pred_consensus_k.plasmid.fasta" && ! -e "$TMP/res_bad/s1/.consensus_k.complete" ]] \
+    || { echo "FAIL: a failing fused method must be recorded as failed with no prediction and no completion marker" >&2; cat "$TMP/res_bad/tool_status.derived.tsv" >&2; exit 1; }
+[[ "$(awk -F'\t' '$2 == "mob_recon" || $2 == "platon" {print $3}' "$TMP/res_bad/tool_status.tsv" | sort -u | tr '\n' ' ')" == "completed " ]] || { echo "FAIL: the real tools must still be completed" >&2; cat "$TMP/res_bad/tool_status.tsv" >&2; exit 1; }
+echo "a failing fused method is recorded as failed and the real tools are unaffected -> PASS"
+
 # 5. off by default: nothing written
 run off RUN_MOB_RECON=1 RUN_PLATON=1 || { echo "FAIL: stage 4 with no fused method" >&2; exit 1; }
 [[ ! -e "$TMP/res_off/tool_status.derived.tsv" && ! -e "$TMP/res_off/s1/pred_consensus_k.plasmid.fasta" ]] || { echo "FAIL: nothing derived may be written by default" >&2; ls "$TMP/res_off" >&2; exit 1; }
