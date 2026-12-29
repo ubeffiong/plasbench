@@ -46,7 +46,6 @@ tool is first. A ranking that survives this is robust to the weights; one that d
 not be reported as a ranking. Standard library only.
 """
 import argparse
-import csv
 import math
 import os
 import random

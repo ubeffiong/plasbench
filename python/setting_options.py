@@ -11,7 +11,6 @@ A value already saved that is not in the list is never rejected on a save that d
 """
 from __future__ import annotations
 
-import csv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

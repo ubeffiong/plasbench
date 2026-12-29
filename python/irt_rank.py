@@ -28,7 +28,6 @@ Choosing which new isolates to sequence by expected information gain needs candi
 informativeness column only says which of the existing isolates separate the uncertain pairs.
 """
 import argparse
-import csv
 import math
 import os
 import random

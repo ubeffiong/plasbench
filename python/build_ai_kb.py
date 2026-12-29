@@ -18,7 +18,6 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
-import csv
 import gzip
 import io
 import json

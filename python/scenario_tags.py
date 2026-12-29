@@ -28,7 +28,6 @@ number of isolates, mean F1, mean per-plasmid recall, and an `underpowered` flag
 Standard library only.
 """
 import argparse
-import csv
 import os
 import statistics
 import sys

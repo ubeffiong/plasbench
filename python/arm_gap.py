@@ -20,7 +20,6 @@ Standard library only.
 """
 import argparse
 import csv
-import os
 import statistics
 import sys
 from collections import defaultdict

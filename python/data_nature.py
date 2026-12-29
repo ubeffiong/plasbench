@@ -10,7 +10,6 @@ The bundled demo (test/demo_dataset.py) fabricates sequences and scores. Its sam
 Real means everything else, including a sample with no row in the sample sheet (an unknown is never assumed synthetic). Samples whose reads were simulated from a
 real assembly (truth_source = simulated) are a supported, separately badged kind and are not treated as synthetic here.
 """
-import csv
 
 SYNTHETIC_ORIGINS = {"synthetic", "demo", "demonstration"}
 SYNTHETIC_TRUTH_SOURCES = {"demo_synthetic"}

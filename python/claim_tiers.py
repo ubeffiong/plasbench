@@ -14,7 +14,6 @@ sharing against a truth sequence is not structural support, however exact it loo
 Standard library only.
 """
 import argparse
-import csv
 import re
 import sys
 from pathlib import Path

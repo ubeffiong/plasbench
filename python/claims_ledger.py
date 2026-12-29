@@ -9,7 +9,6 @@ one of those, that every id is unique, that the evidence file exists, and render
   python python/claims_ledger.py --check    exit 1 when the written file is stale or a row is wrong
 """
 import argparse
-import csv
 import sys
 from pathlib import Path
 

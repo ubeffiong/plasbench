@@ -41,7 +41,6 @@ Standard library only.
 """
 
 import argparse
-import csv
 import gzip
 import hashlib
 import os

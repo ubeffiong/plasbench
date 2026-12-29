@@ -21,7 +21,6 @@ raise the minimum identity, zoom and scroll, hover or focus a ribbon to highligh
 
 Called from build_html_report.py: inject(page, results_dir). Standard library only.
 """
-import json
 import os
 
 from report_svg import esc, num

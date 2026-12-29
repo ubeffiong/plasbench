@@ -7,7 +7,6 @@ refreshed in the last STALE_SECONDS. Runs started directly with the shell script
 from __future__ import annotations
 
 import contextlib
-import csv
 import json
 import os
 import socket

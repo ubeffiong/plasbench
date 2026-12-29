@@ -22,10 +22,8 @@ Standard library only.
 """
 
 import argparse
-import csv
 import datetime as dt
 import gzip
-import hashlib
 import json
 import os
 import re

@@ -14,7 +14,6 @@ claims independence its manifest does not make. Standard library only.
 """
 
 import argparse
-import csv
 import json
 import sys
 from collections import Counter

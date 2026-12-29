@@ -17,7 +17,6 @@ the report's run metadata, so a fast run is never mistaken for a standard one.
 """
 from __future__ import annotations
 
-import csv
 import json
 import os
 import re

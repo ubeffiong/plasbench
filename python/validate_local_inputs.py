@@ -17,7 +17,6 @@ usually mistakes; they do not stop the run.
 from __future__ import annotations
 
 import argparse
-import csv
 import gzip
 import sys
 from pathlib import Path

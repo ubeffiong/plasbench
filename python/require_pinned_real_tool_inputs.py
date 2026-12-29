@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Fail a release real-tool check when a required database lacks a SHA-256 pin."""
 import argparse
-import csv
 import hashlib
 import re
 import sys

@@ -8,7 +8,6 @@ A missing item blocks the release unless config/release_waivers.tsv holds an une
 Waivers are shown, never silent. Adapter fixture tests are not evidence here. The gate reads committed files only; it downloads nothing.
 """
 import argparse
-import csv
 import json
 import os
 import re

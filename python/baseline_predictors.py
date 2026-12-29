@@ -42,7 +42,6 @@ Standard library only (minimap2 is called for the reference baseline).
 
 import argparse
 import re
-import statistics
 import subprocess
 import sys
 

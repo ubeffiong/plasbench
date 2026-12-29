@@ -33,7 +33,6 @@ Exit codes: 0 nothing is missing (or everything that was missing is now regenera
 Standard library only.
 """
 import argparse
-import csv
 import datetime as dt
 import glob
 import hashlib

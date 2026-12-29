@@ -20,7 +20,6 @@ bases that independent evidence supports (it needs per-base evidence this table 
 no registered score or rank changes. Standard library only.
 """
 import argparse
-import csv
 import itertools
 import os
 import random

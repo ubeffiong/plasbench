@@ -28,7 +28,6 @@ question (--agreement-out; pairs of reviewers who both judged at least --min-sha
 score; it describes how much of the truth is trusted.
 """
 import argparse
-import csv
 import itertools
 import os
 import sys

@@ -16,7 +16,6 @@ interval: to use the lineage clusters in stage 6 itself, pass the same file to `
 import argparse
 import csv
 import sys
-from collections import defaultdict
 
 import power_analysis as pa
 from aggregate_results import read_cluster_override

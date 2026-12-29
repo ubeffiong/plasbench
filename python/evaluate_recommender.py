@@ -52,7 +52,6 @@ Outputs: <prefix>.recommender_arms.tsv (one row per profile and arm), <prefix>.r
 """
 
 import argparse
-import csv
 import json
 import math
 import os

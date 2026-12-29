@@ -5,7 +5,6 @@ A "proposed" value is a default in use; it is not a decision. `--require-ratifie
 or a protocol review is reported as complete).
 """
 import argparse
-import csv
 import sys
 from datetime import date
 from pathlib import Path

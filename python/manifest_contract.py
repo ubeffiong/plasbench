@@ -9,7 +9,6 @@ manifest_contract.py -- the contract of run_manifest.json (config/manifest_contr
 
 Standard library only.
 """
-import csv
 import os
 
 CONTRACT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "manifest_contract.tsv")

@@ -24,7 +24,6 @@ Standard library only. `python3 python/report_inputs.py --write-doc` rewrites th
 the document is stale.
 """
 import argparse
-import csv
 import glob
 import os
 import re
