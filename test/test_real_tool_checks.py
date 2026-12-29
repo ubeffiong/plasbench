@@ -194,6 +194,14 @@ def main():
     check("it covers the three tools", all(tool in text for tool in ("mob_recon", "platon", "plasmidspades")))
     check("it has no write permission and every third-party action is pinned to a commit, with its version noted", "contents: read" in text and all(re.search(r"uses: [^@\s]+@[0-9a-f]{40}\s+# v\d+", line) for line in text.splitlines() if "uses:" in line))
     check("a tool failure does not cancel the others", "fail-fast: false" in text)
+    extra = text.split("  fixture-extra:", 1)[1] if "  fixture-extra:" in text else ""
+    original = text.split("  fixture-extra:", 1)[0]
+    check("the eight local-run tools have their own jobs, started only by a person who sets extra_tools (never weekly, never on a tag)",
+          "extra_tools:" in triggers and extra.count("github.event_name == 'workflow_dispatch' && github.event.inputs.extra_tools == 'true'") == 2 and "github.event.inputs.extra_tools" not in original.split("jobs:", 1)[1])
+    check("the weekly matrix still covers only the three original tools, and the extra jobs add no matrix of those",
+          "tool: [mob_recon, platon, plasmidspades]" in original and "tool: [" not in extra)
+    check("the extra legs cover all eight tools", all(name in extra for name in ("genomad", "gplas2_mob", "gplas2_external", "plasmidhunter", "rfplasmid", "plascope", "plasgraph2", "plasmidec")))
+    check("the extra jobs say they install with install-tools and have not been run on a runner yet", "install-tools" in extra and "has not been run on a runner yet" in text)
     check("the checker it runs exists", (ROOT / "test" / "real_tools" / "check_real_tool.py").is_file() and "test/real_tools/check_real_tool.py" in text)
     print()
     if not ok:
