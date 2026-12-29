@@ -710,6 +710,7 @@ ANALYSES = {
     "claims-ledger": ("claims_ledger.py", "Write or check docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv (--check)"),
     "defect-injection": ("defect_injection.py", "Merge, split, chimera, drop and contaminant defects on one assembly: contained or collateral per tool"),
     "reproduce-check": ("reproduce_check.py", "Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any)"),
+    "consensus-calibration": ("consensus_calibration.py", "How often each consensus tier is right, with cluster intervals, and out-of-fold calibrated probabilities validated leaving one genus out (withheld below the cluster gate)"),
     "calibration-simulation": ("calibration_tools.py", "Rerun the simulation that sets the isotonic-versus-Platt size gate, or check config/model_gates.tsv against the committed one (--check-gates)"),
     "selective-prediction": ("selective_prediction.py", "Log score, risk-coverage area and coverage at 95% and 99% precision for tools that emit scores"),
     "trivial-baseline": ("trivial_baseline.py", "Write rule-based baseline predictions in the normal tool output format so the ordinary scorer scores them"),

@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 406 analysis modules, 23 registered tools and baselines (20 real tools), 396 registered
-outputs, 64 run switches, 748 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 407 analysis modules, 23 registered tools and baselines (20 real tools), 396 registered
+outputs, 64 run switches, 749 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-406 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+407 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -663,6 +663,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `cleanup_state.py` | What `plasbench clean` left behind, readable from the pipeline's bash scripts (standard library only; Python 3.9 compatible). |
 | `cluster_sensitivity.py` | Does counting independence by plasmid lineage, not by study, change how wide the intervals are? |
 | `cohort_schema.py` | the one definition of a PlasBench cohort sheet's columns, and the shared TSV writer and run-list parser. |
+| `consensus_calibration.py` | how often is a tier right, and is the probability behind it calibrated? (descriptive; never a score, never a vote) |
 | `consensus_evidence.py` | how much do the benchmarked tools AGREE, and do they make DIFFERENT mistakes? (descriptive; never a score) |
 | `consensus_tiers.py` | per-contig confidence tiers from independent evidence, and diagnostics for bins that look merged or fragmented (descriptive; never a score). |
 | `consolidate_results.py` | Consolidate the results of several batches (or of runs made on other computers) into ONE results folder. |

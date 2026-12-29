@@ -14,6 +14,7 @@ history is lost, only the numbering is cleaner. See
 ## [Unreleased]
 
 ### Added -- shared calibration toolkit and numeric gates for the evaluation-side models (M0)
+- `plasbench analysis consensus-calibration` (M1): tier precision with cluster-bootstrap intervals, an evidence-score calibrator validated leaving one genus out with clusters shared with the held-out genus purged, and out-of-fold probabilities with `ambiguous` and `out_of_domain_uncalibrated` abstentions. Withheld (`too_few_clusters`) below the gates, which is where the shipped data sits.
 - `python/calibration_tools.py`: Platt, temperature and isotonic calibration, Brier, reliability bins, ECE per stratum, deterministic cluster folds with a leakage check, a cluster bootstrap and the model-card writer, standard library only. `plasbench analysis calibration-simulation` reruns the simulation that sets the isotonic size gate (`docs/calibration_gate_simulation.tsv`; from 500 points up isotonic stays within 0.005 of Platt) or checks the gate file against it.
 - `config/model_gates.tsv`: the numeric gates (clusters, organisms, ECE, conformal units, latent-class families), fixed before any real result. Nothing here changes a score, a rank or an endpoint; the shipped data is too small for any fitted model, so they report `withheld`.
 ### Added -- measured structural evidence for truth references (advisory)

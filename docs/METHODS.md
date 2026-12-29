@@ -1630,6 +1630,16 @@ The evaluation-side models share one toolkit and one gate file. A model reports 
 
 What the simulation can and cannot show: it checks that the code recovers a planted miscalibration and that isotonic catches up with Platt as n grows; it is not evidence about plasmid data.
 
+## Calibrated tier precision (`consensus_calibration.py`)
+
+For isolates that have a reference, every contig with a tier and a truth label of plasmid or chromosome can be checked. `plasbench analysis consensus-calibration` writes, beside the scores: the share of each tier (and rule) that really is plasmid with a cluster-bootstrap interval, beside two simple comparators (the replicon rule, and all tiered contigs); a calibrator from the evidence score (smoothed share of independent families calling the contig plasmid, `(k + 0.5) / (m + 1)`) to a probability, validated **leaving one genus out**; and each contig's out-of-fold probability with a status.
+
+* **No leakage.** A fold trains on other genera only, and every cluster that holds a contig of the held-out genus is removed from training (purged), because a BioProject can span genera. The function raises if a fold ever shares a cluster or a genus.
+* **Calibrator.** Platt below `isotonic_min_points` points or `isotonic_min_clusters` clusters, isotonic at or above; both gates are in `config/model_gates.tsv`.
+* **Abstention.** A contig whose probability is within `ambiguous_band` of 0.5 is `ambiguous`; one farther from the calibration contigs than `domain_quantile` of their own nearest-neighbour distances (standardised log length and depth ratio) is `out_of_domain_uncalibrated` and gets no probability. Both are counted in the model card.
+* **Withheld.** Under `min_clusters` independence clusters or `min_organisms` genera every row is `too_few_clusters` with counts only; a genus under `stratum_min_points` contigs is `withheld`. On the shipped data (10 isolates, 4 bioprojects) this is the answer.
+* **What it does not show.** A noise floor: ECE of a few hundred contigs is near 0.05 even for a perfect calibrator, so the claim is improvement over the raw score, per genus and in the worst genus, not an absolute level. Nothing here reads a scorer or changes a score.
+
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:

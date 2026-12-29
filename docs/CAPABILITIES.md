@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-100 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+101 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -198,6 +198,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 |---|---|---|---|---|---|---|---|
 | **Selective prediction: log score and risk-coverage** | If a tool's probability is used to decide what to trust, how much can be accepted at 95% and 99% precision, and how costly are its confident mistakes? | Implemented | `plasbench analysis selective-prediction` | `benchmark.selective_prediction.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_selective_prediction.py` |
 | **Shared calibration toolkit and numeric gates for the evaluation-side models** | When is a fitted probability trustworthy enough to report, and how many independent clusters does a model need before it may report a number at all? | Implemented | `plasbench analysis calibration-simulation` | `docs/calibration_gate_simulation.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_calibration_tools.py` |
+| **Calibrated tier precision and out-of-fold probabilities** | How often is each consensus tier right on isolates with a reference, is the probability behind it calibrated in a genus it was not fitted on, and when must it abstain? | Implemented | `plasbench analysis consensus-calibration` | `benchmark.tier_calibration.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_consensus_calibration.py` |
 
 ## Comparison
 
