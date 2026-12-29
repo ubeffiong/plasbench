@@ -62,6 +62,7 @@ def produced():
     import pefr_structure as pefs
     import pefr_orthogonal as pefo
     import pefr_encoder as pefenc
+    import pefr_export as pefx
     import consensus_evidence as consensus_ev
     import consensus_tiers
     import derived_arm
@@ -106,6 +107,7 @@ def produced():
         "pefr_switches": pefs.SWITCH_FIELDS, "pefr_walks": pefs.WALK_FIELDS, "pefr_reconstruction": pefs.RECON_FIELDS, "pefr_graph_identifiability": pefs.IDENT_FIELDS,
         "pefr_bridges": pefo.BRIDGE_FIELDS, "pefr_hic": pefo.HIC_FIELDS, "pefr_orthogonal_evidence": pefe.rfe.FIELDS, "pefr_encoder_evidence": pefe.rfe.FIELDS,
         "pefr_encoder_cv": pefenc.CV_FIELDS, "pefr_calibration_real": pefp.CALIBRATION_FIELDS,
+        "pefr_exports": pefx.EXPORT_FIELDS, "pefr_decoy_fdr": pefp.DECOY_FIELDS, "pefr_panel_perturbation": pefpan.PERTURB_FIELDS,
         "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS,
         "plan_analyses": plan_analyses.FIELDS, "plasmid_lineage_samples": plasmid_lineage.SAMPLE_FIELDS,
         "truth_region_ledger": truth_region.REGION_FIELDS, "rank_stability_ledger": truth_region.PAIR_FIELDS,

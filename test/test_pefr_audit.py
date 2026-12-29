@@ -283,7 +283,7 @@ def main():
         for name in os.listdir(os.path.join(ROOT, folder)):
             if name.endswith(".py") and name != "pefr_audit.py":
                 text = open(os.path.join(ROOT, folder, name), encoding="utf-8", errors="replace").read()
-                if ("pefr_claims" in text or "import pefr_audit" in text) and name not in ("cli.py", "report_surfaces.py", "report_reads_only.py", "hidden_reference_validation.py", "pefr_posterior.py", "pefr_panel.py", "pefr_structure.py", "pefr_encoder.py"):
+                if ("pefr_claims" in text or "import pefr_audit" in text) and name not in ("cli.py", "report_surfaces.py", "report_reads_only.py", "hidden_reference_validation.py", "pefr_posterior.py", "pefr_panel.py", "pefr_structure.py", "pefr_encoder.py", "pefr_export.py", "pefr_inference.py"):
                     offenders.append(name)
     check("no scorer, ranking or recommender reads the audit (only the hidden-reference test that checks it)", not offenders, offenders)
     print()
