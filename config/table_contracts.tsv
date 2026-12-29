@@ -124,3 +124,6 @@ tool_status.tsv	1	sample,tool,status,prediction_fasta,reason,runtime_seconds,pea
 benchmark.tier_calibration.tsv	1	stratum,tier,rule_id,contigs,clusters,plasmid,precision,low,high,replicon_rule_contigs,replicon_rule_precision,all_tiered_precision,status,reason
 benchmark.score_calibration.tsv	1	genus,contigs,clusters,calibrator,train_clusters,ece_raw,ece_calibrated,brier_raw,brier_calibrated,worst_genus,status,reason
 benchmark.tier_calibration_contigs.tsv	1	sample,contig,tier,genus,score,p_calibrated,nn_distance,status
+benchmark.latent_class_tools.tsv	1	family,stratum,votes,clusters,sensitivity,specificity,balanced_accuracy,ba_low,ba_high,true_sensitivity,true_specificity,dependent_with,scope,status,reason
+benchmark.latent_class_contigs.tsv	1	sample,contig,stratum,families_voting,plasmid_votes,p_plasmid,majority_call,truth_label,status
+benchmark.latent_class_pairs.tsv	1	family_a,family_b,contigs,agree_observed,agree_expected,z,status

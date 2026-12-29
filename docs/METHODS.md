@@ -1640,6 +1640,16 @@ For isolates that have a reference, every contig with a tier and a truth label o
 * **Withheld.** Under `min_clusters` independence clusters or `min_organisms` genera every row is `too_few_clusters` with counts only; a genus under `stratum_min_points` contigs is `withheld`. On the shipped data (10 isolates, 4 bioprojects) this is the answer.
 * **What it does not show.** A noise floor: ECE of a few hundred contigs is near 0.05 even for a perfect calibrator, so the claim is improvement over the raw score, per genus and in the worst genus, not an absolute level. Nothing here reads a scorer or changes a score.
 
+## Latent-class error rates of the evidence families (`latent_class_tools.py`)
+
+`plasbench analysis latent-class-tools` fits a Dawid-Skene model to the per-contig votes of the independent evidence families (`config/tool_families.tsv`; a tool that repeats another's evidence adds no family). Each family has a sensitivity and a specificity; the contig's class is latent; EM estimates both for every family and the probability that each contig is plasmid, from the votes alone. Length bands (under 5 kb, 5 to 50 kb, 50 kb and over) borrow `latent_shrink_m` pseudo-observations from the pooled fit.
+
+* **Deterministic EM.** The start is the majority of the votes present (a tie is 0.5); MAP estimates with Beta(2,2) pseudo-counts, so nothing is exactly 0 or 1; at most 200 counted iterations; the maximised objective (log-likelihood plus the prior) never decreases and a test checks it; class 1 is always the class the families agree is plasmid (the classes are swapped if they came out reversed).
+* **Conditional, not a population rate.** The table it reads holds only contigs that at least one tool called plasmid, so a family's sensitivity here is among contigs somebody flagged. Every row says so in its `scope` column. It ranks families by how they err on contested contigs.
+* **Independence is assumed and tested.** For every pair of families the agreement is compared with what independence given the class predicts (a z score); a pair above `latent_dependence_z` is `dependent`. A family that copies another is flagged at once. Fewer than `latent_min_families` families, or under `latent_min_votes` votes for a family, and the model is `underdetermined`, not guessed.
+* **Checked against truth where truth exists.** The card records the true sensitivity and specificity of each family on the same contigs, the rank correlation of estimated and true balanced accuracy across families, and the posterior's accuracy beside the family majority's. The estimate sits beside a tool only if it tracks the truth (the hidden-reference gate's rule); it is read by no scorer and sets no weight.
+* **Withheld.** Under `min_clusters` independence clusters every row is `too_few_clusters`. Shipped data is below it.
+
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:

@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, cluster-sensitivity, compare-runs, compare-scoring, composite-score, consensus-calibration, consensus-evidence, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, outbreak-linkage, panel-cards, pefr-audit, pefr-evidence, pefr-panel, pefr-posterior, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
+| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, cluster-sensitivity, compare-runs, compare-scoring, composite-score, consensus-calibration, consensus-evidence, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, outbreak-linkage, panel-cards, pefr-audit, pefr-evidence, pefr-panel, pefr-posterior, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3691,6 +3691,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis is-truth`](#plasbench-analysis-is-truth) | The reference catalogue of insertion sequences and curated mobile elements, with confidence and resistance gene links |
 | [`plasbench analysis label-schemes`](#plasbench-analysis-label-schemes) | Truth labels under the three labelling schemes (NCBI primary) |
 | [`plasbench analysis ladder`](#plasbench-analysis-ladder) | Per plasmid correctness level L0 to L4, chimera and split classes, and payload-weighted recovery as a sensitivity range |
+| [`plasbench analysis latent-class-tools`](#plasbench-analysis-latent-class-tools) | Estimate how often each independent evidence family is wrong from the votes alone (Dawid-Skene), with a dependence test; withheld below the cluster gate |
 | [`plasbench analysis leave-taxon-out`](#plasbench-analysis-leave-taxon-out) | Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once |
 | [`plasbench analysis ledger-readings`](#plasbench-analysis-ledger-readings) | Re-score every tool through the unchanged scorer with each contested replicon labelled plasmid or not; write a variants table truth-region reads |
 | [`plasbench analysis make-sbom`](#plasbench-analysis-make-sbom) | Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only) |
@@ -5211,6 +5212,23 @@ plasbench analysis ladder --help
 | `--summary SUMMARY` |  |
 
 - **Script:** `python/reconstruction_ladder.py`
+
+## plasbench analysis latent-class-tools
+
+Estimate how often each independent evidence family is wrong from the votes alone (Dawid-Skene), with a dependence test; withheld below the cluster gate
+
+```bash
+plasbench analysis latent-class-tools --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--contigs CONTIGS` | benchmark.consensus_contigs.tsv |
+| `--sample-sheet SAMPLE_SHEET` |  |
+| `--out-prefix OUT_PREFIX` |  |
+| `--bootstrap BOOTSTRAP` | cluster-bootstrap refits for the balanced-accuracy intervals |
+
+- **Script:** `python/latent_class_tools.py`
 
 ## plasbench analysis leave-taxon-out
 
