@@ -197,18 +197,35 @@ def level_of(rep, cfg):
     return "moderate", "closure not assessed (" + rep["junction_status"] + "); " + (", ".join(notes) or "no locus problem found")
 
 
-def build(truth_rows, paf_path, reference, features, cfg, independent):
-    replicons = {r["sequence_id"]: (r.get("molecule_type", ""), int(r["length"])) for r in truth_rows}
-    by_replicon = defaultdict(list)           # replicon -> alignments passing mapq
-    read_total_aligned = defaultdict(int)     # read -> aligned query bases over ALL alignments (any mapq, any replicon)
-    read_length = {}
+def load_alignments(paf_path, replicons, cfg):
+    """(by_replicon, read_total_aligned, stats): the alignments passing mapq per replicon as (read, read length, qstart, qend, strand, tstart, tend, mapq),
+    and for every read the query bases aligned over ALL alignments (any mapq, any replicon), which is what tells a chimeric read from a clean one."""
+    by_replicon = defaultdict(list)
+    read_total_aligned = defaultdict(int)
     stats = {}
     if paf_path:
         for row in iter_paf(paf_path, stats=stats, label="long-read PAF"):
             read_total_aligned[row["qname"]] += max(row["qend"] - row["qstart"], 0)
-            read_length[row["qname"]] = row["qlen"]
             if row["tname"] in replicons and row["mapq"] >= cfg["min_mapq"]:
-                by_replicon[row["tname"]].append((row["qname"], row["qlen"], row["qstart"], row["qend"], row["strand"], row["tstart"], row["tend"]))
+                by_replicon[row["tname"]].append((row["qname"], row["qlen"], row["qstart"], row["qend"], row["strand"], row["tstart"], row["tend"], row["mapq"]))
+    return by_replicon, read_total_aligned, stats
+
+
+def span_class(aln, locus_start, locus_end, flank, read_total_aligned, cfg):
+    """How one alignment relates to a locus: "" (does not touch it), "touching" (overlaps it without the flank on both sides), "clean" (covers it and `flank`
+    bp each side) or "chimeric" (covers it, but more than `chimeric_fraction` of the read aligns somewhere else; an unaligned tail alone is not evidence of a join)."""
+    qname, qlen, qs, qe, _strand, ts, te = aln[:7]
+    if te <= locus_start or ts >= locus_end:
+        return ""
+    if ts <= locus_start - flank and te >= locus_end + flank:
+        other = read_total_aligned[qname] - (qe - qs)
+        return "chimeric" if other > cfg["chimeric_fraction"] * qlen else "clean"
+    return "touching"
+
+
+def build(truth_rows, paf_path, reference, features, cfg, independent):
+    replicons = {r["sequence_id"]: (r.get("molecule_type", ""), int(r["length"])) for r in truth_rows}
+    by_replicon, read_total_aligned, stats = load_alignments(paf_path, replicons, cfg)
     # depth per replicon from aligned bases
     depth, nreads = {}, {}
     for sid, (_, length) in replicons.items():
@@ -236,7 +253,7 @@ def build(truth_rows, paf_path, reference, features, cfg, independent):
                "depth_ratio_to_chromosome": "" if ratio is None else round(ratio, 3), "depth_band": depth_band(ratio, cfg)}
         # --- closure: reads that cross the origin
         ends, starts = defaultdict(list), defaultdict(list)
-        for qname, qlen, qs, qe, strand, ts, te in alns:
+        for qname, qlen, qs, qe, strand, ts, te, _mapq in alns:
             if te - ts < cfg["min_part_bp"]:
                 continue
             if te >= length - cfg["junction_slack_bp"]:
@@ -268,7 +285,7 @@ def build(truth_rows, paf_path, reference, features, cfg, independent):
         rep["end_depth_ratio"] = ""
         if alns and length <= cfg["max_locus_replicon_bp"] and depth[sid] > 0:
             diff = [0] * (length + 1)
-            for _, _, _, _, _, ts, te in alns:
+            for _, _, _, _, _, ts, te, _mapq in alns:
                 diff[max(ts, 0)] += 1
                 diff[min(te, length)] -= 1
             run, per_base = 0, []
@@ -301,14 +318,15 @@ def build(truth_rows, paf_path, reference, features, cfg, independent):
                 row["status"], row["reason"] = "near_replicon_end", f"less than {flank} bp of flank before the end of the replicon (a read crossing the origin is counted under closure)"
             else:
                 clean, chimeric, touching = set(), set(), set()
-                for qname, qlen, qs, qe, strand, ts, te in alns:
-                    if te <= f["start"] or ts >= f["end"]:
+                for aln in alns:
+                    kind = span_class(aln, f["start"], f["end"], flank, read_total_aligned, cfg)
+                    if not kind:
                         continue
-                    touching.add(qname)
-                    if ts <= f["start"] - flank and te >= f["end"] + flank:
-                        # chimeric: more than `chimeric_fraction` of the read aligns somewhere else (an unaligned tail alone is not evidence of a join)
-                        other = read_total_aligned[qname] - (qe - qs)
-                        (chimeric if other > cfg["chimeric_fraction"] * qlen else clean).add(qname)
+                    touching.add(aln[0])
+                    if kind == "clean":
+                        clean.add(aln[0])
+                    elif kind == "chimeric":
+                        chimeric.add(aln[0])
                 row["touching_reads"], row["clean_spanning_reads"], row["chimeric_spanning_reads"] = len(touching), len(clean), len(chimeric)
                 left = right = None
                 if kmer_counts is not None:

@@ -146,6 +146,7 @@ def main():
     ap.add_argument("--route", choices=("unicycler", "flye-polish"), default="unicycler",
                     help="unicycler: short-read-first hybrid assembly (default). flye-polish: long-read-first (Flye, Medaka for ONT, Polypolish, pypolca); see long_first_truth.py")
     ap.add_argument("--platform", choices=("ont", "hifi"), default="", help="long-read platform; required for --route flye-polish")
+    ap.add_argument("--platform-source", default="", help="where the platform came from (declared, ena); recorded in the provenance")
     ap.add_argument("--medaka-model", default="", help="Medaka model (basecaller and flow cell); required for ONT with --route flye-polish, never defaulted")
     ap.add_argument("--out-reference", required=True)
     ap.add_argument("--out-truth", required=True)
@@ -171,7 +172,7 @@ def main():
                 sys.stderr.write(f"[build_hybrid_truth] REJECTED: {reason}\n")
                 sys.exit(1)
             write_outputs(args, assembly, records, labels, chromosome_id,
-                          dict(fragment, method="self_assembled_hybrid", min_chromosome_length=args.min_chromosome_length, chromosome_id=chromosome_id,
+                          dict(fragment, platform_source=args.platform_source or "declared", method="self_assembled_hybrid", min_chromosome_length=args.min_chromosome_length, chromosome_id=chromosome_id,
                                contigs=[{"sequence_id": i, "length": n, "circular": CIRCULAR.search(h) is not None} for h, i, n in records],
                                input_reads=file_fingerprint([args.long_reads, args.r1, args.r2])))
         return

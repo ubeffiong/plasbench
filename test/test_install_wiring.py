@@ -66,6 +66,7 @@ TABLE = {
     "flye": ("flye", {"profile"}),
     "trycycler": ("trycycler", {"profile"}),
     "medaka_consensus": ("medaka", {"profile"}),
+    "medaka": ("medaka", {"profile"}),
     "plassembler": ("plassembler", {"profile"}),
     "hybracter": ("hybracter", {"profile"}),
     "iss": ("insilicoseq", {"profile"}),

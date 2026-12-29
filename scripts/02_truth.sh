@@ -46,6 +46,17 @@ truth_sample() {
     if [[ -s "$TRUTH" ]]; then
         log "  existing truth.tsv retained for $SAMPLE"
     fi
+    # Platform of the long reads: declared (the sheet's long_read_platform column, LONG_READ_PLATFORM or HYBRID_TRUTH_PLATFORM) first, else what ENA records
+    # for the long-read run (python/long_read_platform.py). A platform is never guessed: ENA's PACBIO_SMRT covers HiFi and CLR, so it needs declaring.
+    LR_RUN="$(sample_column "$SAMPLE_SHEET" "$SAMPLE" long_read_sra_run)"
+    LR_PLATFORM_JSON="$SDIR/long_read_platform.json"
+    LR_DECLARED="${LONG_READ_PLATFORM:-${HYBRID_TRUTH_PLATFORM:-$(sample_column "$SAMPLE_SHEET" "$SAMPLE" long_read_platform)}}"
+    if [[ "${LONG_READ_PLATFORM_LOOKUP:-1}" -eq 1 && -n "$LR_RUN" && "$LR_RUN" != "NA" && ! -s "$LR_PLATFORM_JSON" && "${LOCAL_INPUTS_ONLY:-0}" != "1" ]]; then
+        python3 "$HERE/../python/long_read_platform.py" lookup --run "$LR_RUN" --out "$LR_PLATFORM_JSON" 2>> "$LOG_DIR/${SAMPLE}.truth.log" \
+            || warn "platform lookup failed for $LR_RUN; declare it with long_read_platform in the sample sheet or LONG_READ_PLATFORM"
+    fi
+    LR_PLATFORM_ROUTE="$(python3 "$HERE/../python/long_read_platform.py" resolve --json "$LR_PLATFORM_JSON" --declared "$LR_DECLARED" --for-route 2>/dev/null || true)"
+    LR_PLATFORM_SOURCE="declared"; [[ -z "$LR_DECLARED" ]] && LR_PLATFORM_SOURCE="ena"
     if [[ "$TRUTH_SOURCE" == "self_assembled_hybrid" ]]; then
         # No pre-existing assembly to check for -- see build_hybrid_truth.py.
         LONG_READS="$SDIR/${LONG_READS_FILE:-long_reads.fastq.gz}"
@@ -61,7 +72,7 @@ truth_sample() {
                     --out-reference "$REF" --out-truth "$TRUTH" \
                     --out-provenance "$SDIR/truth_provenance.json" \
                     --min-chromosome-length "$HYBRID_TRUTH_MIN_CHROMOSOME_LENGTH" \
-                    --route "${HYBRID_TRUTH_ROUTE:-unicycler}" --platform "${HYBRID_TRUTH_PLATFORM:-}" --medaka-model "${HYBRID_TRUTH_MEDAKA_MODEL:-}" \
+                    --route "${HYBRID_TRUTH_ROUTE:-unicycler}" --platform "$LR_PLATFORM_ROUTE" --platform-source "$LR_PLATFORM_SOURCE" --medaka-model "${HYBRID_TRUTH_MEDAKA_MODEL:-}" \
                     --threads "$HYBRID_TRUTH_THREADS" 2> >(tee -a "$LOG_DIR/${SAMPLE}.truth.log" >&2); then
                 warn "self-assembled hybrid truth build failed for $SAMPLE; see $LOG_DIR/${SAMPLE}.truth.log"
                 return 0
@@ -171,7 +182,7 @@ truth_sample() {
     if [[ "${RUN_LONG_READ_FACTS:-1}" -eq 1 && -s "${LONG_READS:-}" ]]; then
         REF_LEN="$(awk -F'\t' 'NR>1 {s+=$3} END {print s+0}' "$TRUTH")"
         python3 "$HERE/../python/long_read_facts.py" --sample "$SAMPLE" --reads "$LONG_READS" --reference-length "$REF_LEN" \
-            --platform "${LONG_READ_PLATFORM:-${HYBRID_TRUTH_PLATFORM:-}}" --out "$SDIR/long_read_facts.tsv" \
+            --platform "$LR_DECLARED" --platform-json "$LR_PLATFORM_JSON" --out "$SDIR/long_read_facts.tsv" \
             2>> "$LOG_DIR/${SAMPLE}.truth.log" || warn "long-read facts failed for $SAMPLE"
     fi
     # Evidence-based replicon labels (python/label_truth_evidence.py): confirm
@@ -206,6 +217,12 @@ truth_sample() {
                         --read-support "$SDIR/truth_read_support.tsv" --read-support-loci "$SDIR/truth_read_support_loci.tsv" \
                         --out "$SDIR/truth_amr_linkage.tsv" 2>> "$LOG_DIR/${SAMPLE}.truth.log" \
                         || warn "resistance-gene linkage ladder failed for $SAMPLE"
+                fi
+                # Small per-locus read tables and PAF slices, for checking a spanning call by hand (python/truth_locus_slices.py). Capped in size; no score reads them.
+                if [[ "${RUN_TRUTH_LOCUS_SLICES:-1}" -eq 1 && -s "$SDIR/truth_read_support_loci.tsv" ]]; then
+                    python3 "$HERE/../python/truth_locus_slices.py" --paf "$LR_PAF" --truth "$TRUTH" --loci "$SDIR/truth_read_support_loci.tsv" \
+                        --out-dir "$SDIR/locus_slices" 2>> "$LOG_DIR/${SAMPLE}.truth.log" \
+                        || warn "locus slices failed for $SAMPLE; the spanning calls stand, but there is nothing to inspect by hand"
                 fi
             fi
             rm -f "$LR_PAF"

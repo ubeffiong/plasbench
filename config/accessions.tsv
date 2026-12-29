@@ -43,6 +43,9 @@ sample_id	assembly_accession	sra_run	organism	truth_technology	truth_quality_tie
 #   long_read_sra_run   : required when truth_source=self_assembled_hybrid; the long-read
 #                        (ONT/PacBio) SRA run PlasBench fetches and assembles alongside
 #                        sra_run. Ignored/optional otherwise.
+#   long_read_platform  : optional, ont, hifi or clr: the platform of the long reads. Blank means stage 2 asks ENA for the long-read run
+#                        (long_read_sra_run) and keeps the answer in data/<sample>/long_read_platform.json; ENA's PACBIO_SMRT is never read as
+#                        HiFi (declare it here), and the Medaka model is never taken from ENA (HYBRID_TRUTH_MEDAKA_MODEL).
 #   simulation_seed     : required when truth_source=simulated; an integer RNG seed passed
 #                        to both InSilicoSeq and Badread for reproducible simulated reads.
 #   simulation_short_depth_x : required when truth_source=simulated; the uniform simulated
