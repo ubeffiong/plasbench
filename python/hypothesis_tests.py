@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Judge the hypotheses H8 to H10 that are not about a safeguard (proposed, not registered).
+"""Judge the hypotheses H8 to H10 that are not about a safeguard (confirmed by the owner on 2026-12-29, not yet registered).
 
 H1 to H7 ask whether removing a safeguard changes a ranking and are judged by `safeguard_ablation.py`.
 These three ask about the tools, so they are judged here, from the rows of `config/research_hypotheses.tsv`
@@ -24,7 +24,7 @@ and a hypothesis is never judged below `--min-clusters` (default 20) independent
        exceeds the binners' by at least the threshold. Needs the genome count of the stress table to reach
        --min-clusters.
 
-Descriptive and exploratory until the owner confirms the wording and the hypotheses are registered.
+Exploratory for any data seen before the hypotheses are registered; confirmatory only for data first examined after registration.
 Standard library only.
 """
 import argparse
