@@ -85,6 +85,7 @@ pattern	level	written_by	stage	needs	regenerable_from	regen_key	role	sections
 {sample}/{tool}.copy_number.tsv	per_tool	copy_number.py	5	predictions, reference and truth tables	re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth		enriches	learn-copynumber
 {sample}/{tool}.bestmatch.tsv	per_tool	bin_agreement.py	5	predictions, reference and truth tables	re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth		enriches	learn-agreement
 {sample}/{tool}.dissim.tsv	per_tool	bin_agreement.py	5	predictions, reference and truth tables	re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth		enriches	learn-agreement
+{sample}/{tool}.records.tsv	per_tool	score_plasmids.py	5	a tool that gives a probability for each record, and the truth	re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth		enriches	method
 {sample}/{tool}.plaseval.{any}	per_tool	bin_agreement.py	5	predictions, reference and truth tables	re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth		enriches	
 {sample}/{tool}.contig_classification.tsv	per_tool	contig_classification.py	5	predictions, reference and truth tables	re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth		enriches	contig-layer
 {sample}/{tool}.pr_curve.tsv	per_tool	score_plasmids.py	5	predictions, reference and truth tables	re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth		enriches	samples
@@ -119,6 +120,7 @@ benchmark.panel_bundle.json	aggregate	panel_report.py	6	scores.tsv, tool_status.
 submissions.json	aggregate	submission_bundle.py	6	a finished run	make a bundle again (plasbench submission create)		enriches	method
 orthogonal_validation.summary.json	aggregate	validate_orthogonal_evidence.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	orthogonal-evidence
 samples.tsv	aggregate	curate_cohort.py	6	the sample sheet	copy of the sample sheet; supply it with --samples		enriches	samples
+truth_ledger.tsv	aggregate	truth_ledger.py	2	reviewer decisions, entered by people	supply the file; it cannot be rebuilt from other files		enriches	method
 regenerated_inputs.json	aggregate	regenerate_visuals.py	5	a regenerate-visuals run	written by plasbench regenerate-visuals; absent when nothing was regenerated		enriches	metadata
 selected_candidates/{any}	aggregate	select_unknown_sample.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	selected
 benchmark.report.html	aggregate	build_html_report.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	

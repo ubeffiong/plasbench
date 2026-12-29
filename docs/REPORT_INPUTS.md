@@ -75,7 +75,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{sample2}.mob_classifier.provenance.json` | mob_to_gplas_classifier.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | none |
 | `{sample}/report_inputs.json` | keep_report_inputs.py | 5 scoring | the kept inputs | rewritten by keep_report_inputs.py (stage 5, or --only keep) | none | enriches | `method` |
 
-## Per sample and tool (39 files)
+## Per sample and tool (40 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -100,6 +100,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.copy_number.tsv` | copy_number.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-copynumber` |
 | `{sample}/{tool}.bestmatch.tsv` | bin_agreement.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-agreement` |
 | `{sample}/{tool}.dissim.tsv` | bin_agreement.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-agreement` |
+| `{sample}/{tool}.records.tsv` | score_plasmids.py | 5 scoring | a tool that gives a probability for each record, and the truth | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `method` |
 | `{sample}/{tool}.plaseval.{any}` | bin_agreement.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | none |
 | `{sample}/{tool}.contig_classification.tsv` | contig_classification.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `contig-layer` |
 | `{sample}/{tool}.pr_curve.tsv` | score_plasmids.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `samples` |
@@ -141,6 +142,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `submissions.json` | submission_bundle.py | 6 aggregation | a finished run | make a bundle again (plasbench submission create) | none | enriches | `method` |
 | `orthogonal_validation.summary.json` | validate_orthogonal_evidence.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `orthogonal-evidence` |
 | `samples.tsv` | curate_cohort.py | 6 aggregation | the sample sheet | copy of the sample sheet; supply it with --samples | none | enriches | `samples` |
+| `truth_ledger.tsv` | truth_ledger.py | 2 truth | reviewer decisions, entered by people | supply the file; it cannot be rebuilt from other files | none | enriches | `method` |
 | `regenerated_inputs.json` | regenerate_visuals.py | 5 scoring | a regenerate-visuals run | written by plasbench regenerate-visuals; absent when nothing was regenerated | none | enriches | `metadata` |
 | `selected_candidates/{any}` | select_unknown_sample.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `selected` |
 | `benchmark.report.html` | build_html_report.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | none |

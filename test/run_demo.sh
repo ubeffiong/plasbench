@@ -255,6 +255,11 @@ python3 "$PY/is_context.py" --results-dir "$DEMO" --data-dir "$DEMO" --samples "
 
 # The descriptive analyses of the gold-standard plan that the demo's inputs allow, as stage 6 runs them (each runs, or says why it was skipped).
 python3 "$PY/plan_analyses.py" --results-dir "$DEMO" --data-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES"
+# The demo's inputs are our own, so an analysis that fails on them is a defect, not a missing input.
+if awk -F'\t' '$3 == "failed"' "$DEMO/benchmark.plan_analyses.tsv" | grep .; then
+    echo "ERROR: a plan analysis failed on the demo data (rows above)" >&2
+    exit 1
+fi
 
 python3 "$PY/build_html_report.py" \
     --project-root "$ROOT" \

@@ -13,6 +13,15 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed: inputs of the plan analyses (no registered score or rank changes)
+
+- Stage 6 passed no length filter to the failure-cause analysis, so `length_filter_dropout` could never be tagged; each tool's own minimum contig length is now passed where its setting is known.
+- Stage 6 passed no payload to the correctness ladder, so the payload-weighted columns were always blank; replicon, mobility and resistance regions of the truth are now used.
+- Mobility class agreement could never be computed: the pipeline writes relaxase features as `mob` and the analysis asked for `mobility`.
+- `boundary-classes`, `boundary-stratum`, `truth-uncertainty` and `ledger-readings` now have their own rows in `benchmark.plan_analyses.tsv`, and are skipped, not run on an earlier table, when this run's truth ledger fails.
+- Plan tables that name a tool gain a last column, `analysis_track`.
+- The offline demo's predicted sequences were mostly padding that did not match its own alignments, so sequence-based analyses reported every plasmid missing. They now hold the sequence the alignments describe; demo scores are unchanged (they come from the alignments). The demo also gains a synthetic truth ledger, probability records and truth release dates.
+
 ### Changed -- documentation and AI index for the structural-evidence work; the settings page no longer shows another setting's comment
 
 `docs/SEQUENCING_FOR_TRUTH.md` gains a step-by-step commands section and the result of the real-isolate run, including the three faults it found; `docs/METHODS.md` describes the linkage ladder and the locus slices; the sequencing guide is now in the AI help index. The generator of `docs/SETTINGS.md` carried a comment block over to every setting that followed it, so many settings (the ones added after the plsMD section among them) showed the wrong description; each setting now shows its own.
