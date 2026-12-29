@@ -23,8 +23,14 @@ window depth), excess_depth (over EXCESS_WINDOW times it: a repeat folded into o
 is not unique). A masked window is where this prediction is not checked, not where it is wrong.
 """
 import math
+import os
 import statistics
+import sys
+from collections import Counter  # noqa: F401  (callers pass a Counter to scan)
 from itertools import accumulate
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pefr_composition as composition  # noqa: E402
 
 MIN_MAPQ = 1
 WINDOW = 250
@@ -41,6 +47,19 @@ NULL_MIN, NULL_MAX = 0.005, 0.20
 _CIGAR_SPAN = "MDN=X"
 
 
+def _aligned_query(cigar):
+    """Bases of the read that are aligned (M, = or X) in a CIGAR."""
+    total, number = 0, ""
+    for ch in cigar:
+        if ch.isdigit():
+            number += ch
+        else:
+            if ch in "M=X" and number:
+                total += int(number)
+            number = ""
+    return total
+
+
 def _span(cigar):
     total, number = 0, ""
     for ch in cigar:
@@ -53,14 +72,15 @@ def _span(cigar):
     return total
 
 
-def scan(lines, lengths):
-    """One pass over SAM lines. lengths: {record: length}. Returns the raw material: depth per base, per-window read counts, proper-pair spans and end-facing candidate pairs."""
+def scan(lines, lengths, kmers=None):
+    """One pass over SAM lines. lengths: {record: length}. kmers: an optional Counter that receives the canonical k-mers of the first READ_CAP mapped reads (pefr_composition.py). Returns the raw material: depth per base, per-window read counts, proper-pair spans and end-facing candidate pairs."""
     diff = {r: [0] * (n + 1) for r, n in lengths.items()}
     span = {r: [0] * (n + 1) for r, n in lengths.items()}
     amb = {r: [0] * (n // WINDOW + 1) for r, n in lengths.items()}
     tot = {r: [0] * (n // WINDOW + 1) for r, n in lengths.items()}
     inserts, candidates = [], []
     same_pairs = improper_pairs = 0
+    kmer_reads = 0
     for line in lines:
         if not line or line[0] == "@":
             continue
@@ -78,6 +98,11 @@ def scan(lines, lengths):
         if int(f[4]) < MIN_MAPQ:
             amb[rec][window] += 1
             continue
+        if kmers is not None and kmer_reads < composition.READ_CAP and len(f) > 9:
+            read_seq = f[9].split("\t", 1)[0]      # the split above left the base qualities and tags in the last field
+            if read_seq != "*" and _aligned_query(f[5]) >= composition.WHOLE_READ * len(read_seq):
+                kmer_reads += 1
+                composition.add_read(kmers, read_seq)
         if end > start >= 0:
             diff[rec][start] += 1
             diff[rec][end] -= 1
@@ -100,7 +125,7 @@ def scan(lines, lengths):
         read_len = max(1, end - start)
         candidates.append((rec, start, end, reverse, mate, mate_start, mate_start + read_len, mate_reverse))
     return {"depth": {r: list(accumulate(d))[:-1] for r, d in diff.items()}, "span": {r: list(accumulate(d))[:-1] for r, d in span.items()},
-            "ambiguous": amb, "reads": tot, "inserts": inserts, "candidates": candidates, "same_pairs": same_pairs, "improper_pairs": improper_pairs}
+            "ambiguous": amb, "reads": tot, "inserts": inserts, "candidates": candidates, "same_pairs": same_pairs, "improper_pairs": improper_pairs, "kmers": kmers}
 
 
 def insert_model(raw):

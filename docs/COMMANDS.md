@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, cluster-sensitivity, compare-runs, compare-scoring, composite-score, consensus-evidence, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-panel, pefr-posterior, pefr-structure, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
+| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, cluster-sensitivity, compare-runs, compare-scoring, composite-score, consensus-evidence, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-panel, pefr-posterior, pefr-structure, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3703,8 +3703,10 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis pefr-audit`](#plasbench-analysis-pefr-audit) | Evidence-fusion audit of each prediction for an isolate with no reference: six claims as states (supported, contradicted, prior only, shared only), identifiability, open alternatives, next steps, an ablation and a threshold sensitivity table (experimental, uncalibrated) |
 | [`plasbench analysis pefr-encoder`](#plasbench-analysis-pefr-encoder) | PEFR stage 3: a sequence-composition encoder trained on labelled plasmid and chromosome sequence and validated by leaving whole isolates out; `train` fits and validates, `score` adds a prior-only evidence row; no model is shipped (experimental) |
 | [`plasbench analysis pefr-evidence`](#plasbench-analysis-pefr-evidence) | PEFR stage 2 evidence for each prediction: GC-corrected depth and copy-number classes, per-junction likelihoods with sequence masks from the reads, and cross-isolate recurrence (experimental, descriptive) |
-| [`plasbench analysis pefr-panel`](#plasbench-analysis-pefr-panel) | Seeded synthetic repeat panel: isolates with a repeat shared by chromosome and plasmids, known-wrong predictions, the whole PEFR chain, the identifiability check and a calibration run (software test, not evidence about real isolates) |
-| [`plasbench analysis pefr-posterior`](#plasbench-analysis-pefr-posterior) | Five explanations of each prediction scored against each other (plasmid, chromosomal segment, chimeric join, collapsed or duplicated repeat, unsupported sequence) with abstention; `calibrate` learns weights and measures held-out calibration on labelled predictions (experimental, uncalibrated) |
+| [`plasbench analysis pefr-export`](#plasbench-analysis-pefr-export) | PEFR stage 4: equivalence_classes.json (locked core, abstained regions with their alternative walks, identifiability, next steps, posterior) and bandage_nodes.csv for every isolate with an assembly graph (descriptive) |
+| [`plasbench analysis pefr-inference`](#plasbench-analysis-pefr-inference) | PEFR stage 4: the whole reference-free inference chain on one results folder in order (evidence, structure, audit, posterior, export; with --labels also calibration and the target-decoy table); experimental, descriptive, changes no score |
+| [`plasbench analysis pefr-panel`](#plasbench-analysis-pefr-panel) | Seeded synthetic repeat panel: isolates with a repeat shared by chromosome and plasmids, known-wrong predictions, the whole PEFR chain, the identifiability check, a calibration run and, with --perturb N, the same predictions on thinner reads (software test, not evidence about real isolates) |
+| [`plasbench analysis pefr-posterior`](#plasbench-analysis-pefr-posterior) | Five explanations of each prediction scored against each other (plasmid, chromosomal segment, chimeric join, collapsed or duplicated repeat, unsupported sequence) with abstention; `decoy-fdr` gives the target-decoy table on labelled predictions; `calibrate` learns weights and measures held-out calibration on labelled predictions (experimental, uncalibrated) |
 | [`plasbench analysis pefr-structure`](#plasbench-analysis-pefr-structure) | PEFR stage 3: the graph-level cycle model (which repeat switches the reads can pair, which closed walks are locked or abstained), long-read bridges and Hi-C cohesion where those reads exist, and the conditional reconstruction that writes only locked walks bridged by separate data (experimental, descriptive) |
 | [`plasbench analysis performance-drivers`](#plasbench-analysis-performance-drivers) | A multivariable, study-clustered regression of per-plasmid recovery on size, repeats, replicon family, resistance genes, species, depth and arm |
 | [`plasbench analysis performance-summary`](#plasbench-analysis-performance-summary) | Runtime, memory, reliability, cost per plasmid and scaling per tool |
@@ -3822,6 +3824,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis pefr-posterior score`](#plasbench-analysis-pefr-posterior-score) | pefr_posterior.py -- the joint posterior of PEFR stage 2: five explanations of a prediction scored against each other, with weights that can be learned (docs/PEFR.md). |
 | [`plasbench analysis pefr-posterior calibrate`](#plasbench-analysis-pefr-posterior-calibrate) | pefr_posterior.py -- the joint posterior of PEFR stage 2: five explanations of a prediction scored against each other, with weights that can be learned (docs/PEFR.md). |
 | [`plasbench analysis pefr-posterior calibrate-real`](#plasbench-analysis-pefr-posterior-calibrate-real) | pefr_posterior.py -- the joint posterior of PEFR stage 2: five explanations of a prediction scored against each other, with weights that can be learned (docs/PEFR.md). |
+| [`plasbench analysis pefr-posterior decoy-fdr`](#plasbench-analysis-pefr-posterior-decoy-fdr) | pefr_posterior.py -- the joint posterior of PEFR stage 2: five explanations of a prediction scored against each other, with weights that can be learned (docs/PEFR.md). |
 | [`plasbench analysis plaseval-replication aware`](#plasbench-analysis-plaseval-replication-aware) | Score the PlasEval paper's published plasmid bins with PlasBench, and compare with the original |
 | [`plasbench analysis plaseval-replication drop`](#plasbench-analysis-plaseval-replication-drop) | Score the PlasEval paper's published plasmid bins with PlasBench, and compare with the original |
 | [`plasbench analysis prereg list`](#plasbench-analysis-prereg-list) | The list step of analysis prereg. |
@@ -5436,9 +5439,46 @@ plasbench analysis pefr-evidence --help
 
 - **Script:** `python/pefr_evidence.py`
 
+## plasbench analysis pefr-export
+
+PEFR stage 4: equivalence_classes.json (locked core, abstained regions with their alternative walks, identifiability, next steps, posterior) and bandage_nodes.csv for every isolate with an assembly graph (descriptive)
+
+```bash
+plasbench analysis pefr-export --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--out-prefix OUT_PREFIX` | default: <results-dir>/benchmark (the PEFR tables are read from here too) |
+
+- **Script:** `python/pefr_export.py`
+
+## plasbench analysis pefr-inference
+
+PEFR stage 4: the whole reference-free inference chain on one results folder in order (evidence, structure, audit, posterior, export; with --labels also calibration and the target-decoy table); experimental, descriptive, changes no score
+
+```bash
+plasbench analysis pefr-inference --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--sample-sheet SAMPLE_SHEET` |  |
+| `--out-prefix OUT_PREFIX` | default: <results-dir>/benchmark |
+| `--no-reads` | skip the read mapping (junctions, masks, k-mer completeness) |
+| `--no-long-reads` |  |
+| `--no-hic` |  |
+| `--labels LABELS` | TSV of sample, tool, hypothesis for predictions whose explanation is known: also calibrates and writes the target-decoy table |
+
+- **Script:** `python/pefr_inference.py`
+
 ## plasbench analysis pefr-panel
 
-Seeded synthetic repeat panel: isolates with a repeat shared by chromosome and plasmids, known-wrong predictions, the whole PEFR chain, the identifiability check and a calibration run (software test, not evidence about real isolates)
+Seeded synthetic repeat panel: isolates with a repeat shared by chromosome and plasmids, known-wrong predictions, the whole PEFR chain, the identifiability check, a calibration run and, with --perturb N, the same predictions on thinner reads (software test, not evidence about real isolates)
 
 ```bash
 plasbench analysis pefr-panel --help
@@ -5450,13 +5490,14 @@ plasbench analysis pefr-panel --help
 | `--isolates ISOLATES` | independent synthetic isolates (default 24; the calibration needs at least 10) |
 | `--seed SEED` |  |
 | `--threads THREADS` |  |
+| `--perturb N` | also judge the first N isolates on 50 %, 20 %, 10 % of their reads (default 0: off; each fraction repeats the whole chain) |
 | `--no-graph` | skip the posterior-graph identifiability part |
 
 - **Script:** `python/pefr_panel.py`
 
 ## plasbench analysis pefr-posterior
 
-Five explanations of each prediction scored against each other (plasmid, chromosomal segment, chimeric join, collapsed or duplicated repeat, unsupported sequence) with abstention; `calibrate` learns weights and measures held-out calibration on labelled predictions (experimental, uncalibrated)
+Five explanations of each prediction scored against each other (plasmid, chromosomal segment, chimeric join, collapsed or duplicated repeat, unsupported sequence) with abstention; `decoy-fdr` gives the target-decoy table on labelled predictions; `calibrate` learns weights and measures held-out calibration on labelled predictions (experimental, uncalibrated)
 
 ```bash
 plasbench analysis pefr-posterior --help
@@ -7847,6 +7888,33 @@ plasbench analysis pefr-posterior calibrate-real --help
 | `--weights WEIGHTS` | score: weights written by calibrate (pefr_weights.tsv); default 1 for every family |
 
 - **Script:** `python/pefr_posterior.py calibrate-real`
+
+## plasbench analysis pefr-posterior decoy-fdr
+
+pefr_posterior.py -- the joint posterior of PEFR stage 2: five explanations of a prediction scored against each other, with weights that can be learned (docs/PEFR.md).
+
+```bash
+plasbench analysis pefr-posterior decoy-fdr --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` |  |
+| `--in-prefix IN_PREFIX` |  |
+| `--out-prefix OUT_PREFIX` |  |
+| `--evidence EVIDENCE` | default: <prefix>.reference_free_evidence.tsv |
+| `--extra-evidence EXTRA_EVIDENCE` | one more evidence table (default: the pefr_extra, pefr_orthogonal and pefr_encoder evidence tables of the prefix, when they exist) |
+| `--consensus CONSENSUS` | default: <prefix>.reference_free_consensus.tsv (optional) |
+| `--rules RULES` |  |
+| `--hypotheses HYPOTHESES` |  |
+| `--labels LABELS` | calibrate: a TSV of sample, tool, hypothesis for predictions whose explanation is known |
+| `--clusters CLUSTERS` | calibrate: a TSV of sample, cluster (default: each sample its own cluster) |
+| `--scores SCORES` | calibrate-real: scores.tsv of the run (a prediction counts as a plasmid_single success when its base precision is at least --min- precision) |
+| `--sample-sheet SAMPLE_SHEET` | calibrate-real: for the independence clusters (bioproject, else source_study) |
+| `--min-precision MIN_PRECISION` |  |
+| `--weights WEIGHTS` | score: weights written by calibrate (pefr_weights.tsv); default 1 for every family |
+
+- **Script:** `python/pefr_posterior.py decoy-fdr`
 
 ## plasbench analysis plaseval-replication aware
 

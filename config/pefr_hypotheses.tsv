@@ -92,3 +92,8 @@ chromosomal_segment	plasmid_derived	sequence_encoder	0.55	0.35	0.10
 chimeric_join	plasmid_derived	sequence_encoder	0.25	0.40	0.35	
 repeat_collapsed_or_duplicated	plasmid_derived	sequence_encoder	0.10	0.50	0.40	
 unsupported_sequence	plasmid_derived	sequence_encoder	0.20	0.55	0.25	
+plasmid_single	molecule_membership	composition	0.05	0.93	0.02	
+chromosomal_segment	molecule_membership	composition	0.1	0.88	0.02	
+chimeric_join	molecule_membership	composition	0.45	0.53	0.02	
+repeat_collapsed_or_duplicated	molecule_membership	composition	0.08	0.9	0.02	
+unsupported_sequence	molecule_membership	composition	0.15	0.83	0.02	
