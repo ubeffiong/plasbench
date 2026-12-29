@@ -1682,6 +1682,14 @@ A repeat that lies on several molecules assembles into one contig whose depth is
 * **Tested.** On a linear truth neither challenger is adopted; on a non-monotone truth the baseline fails and a challenger is adopted with an interval above zero; when a group fingerprint is the only signal, leave-group-out finds nothing while a unit-level split of the same table finds it, which is the leakage the grouping prevents.
 * **Not built.** An order-k Markov composition likelihood-ratio feature: it is a plasmid-versus-chromosome classifier and needs a labelled sequence set to train, which would add a tool that competes with the tools judged (the scope decision of 2026-12-29).
 
+## Shadow-mode ablation and the neutrality guarantee (`model_ablation.py`)
+
+`plasbench analysis model-ablation` runs the evaluation-side layers beside the raw benchmark, never replacing a number, and puts them in one matrix with simple arms on the same labelled contigs: every contig called plasmid (trivial), the replicon rule (naive), the best single evidence family (chosen on the other clusters of a five-fold split by cluster), the majority of the independent families, tier 1 and tiers 1 or 2, the latent-class posterior and the out-of-fold calibrated score (abstentions counted and called not-plasmid).
+
+* **The comparison.** Precision, recall and F1 over the labelled contigs in the table (a contig somebody flagged, so recall is among flagged contigs, not among all plasmid contigs), the F1 in each genus, and the **worst genus** among genera with at least `stratum_min_points` contigs, because a mean can hide a failing stratum. The baseline is the better, by F1, of the trivial and the naive arm.
+* **The verdict.** `adds_value` only when the 95 percent cluster-bootstrap interval of the F1 difference from the baseline is above zero; otherwise `does_not_add_value`, reported and **not tuned until it passes**. A layer that is itself withheld is `withheld`; under `min_clusters` clusters every row is `too_few_clusters`.
+* **Neutrality is tested, not asserted.** `test_models_neutrality.py` checks that no scorer or report module imports a model layer, that no layer names `scores.tsv` or opens a file for writing outside the shared writers, and that running every layer next to an existing result tree leaves each existing file (the scores, a tool's raw output, a consensus table) byte-identical and writes only its own `benchmark.*` tables. A test that plants a scorer importing a layer must fail.
+
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:

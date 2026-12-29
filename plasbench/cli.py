@@ -710,6 +710,7 @@ ANALYSES = {
     "claims-ledger": ("claims_ledger.py", "Write or check docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv (--check)"),
     "defect-injection": ("defect_injection.py", "Merge, split, chimera, drop and contaminant defects on one assembly: contained or collateral per tool"),
     "reproduce-check": ("reproduce_check.py", "Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any)"),
+    "model-ablation": ("model_ablation.py", "Shadow-mode matrix: each evaluation-side layer against the simplest baseline on the same labelled contigs, with the worst genus and an adds_value verdict from a cluster-bootstrap interval"),
     "feature-models": ("feature_model_comparison.py", "Compare the ridge baseline with naive Bayes and boosted stumps by leave-one-group-out AUC; a challenger is adopted only when its interval of improvement excludes zero"),
     "conformal-confidence": ("conformal_confidence.py", "A reference-free reliability bound calibrated on isolates with a reference: exact split-conformal quantile per stratum, backoff to a parent that passes, and a held-out coverage audit"),
     "repeat-depth": ("repeat_depth_decomposition.py", "Every integer copy assignment of a repeat that its read depth supports, with ranges, relative likelihoods and an underdetermined flag; checks a tool's own placement against depth"),
