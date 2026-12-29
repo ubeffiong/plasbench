@@ -271,3 +271,9 @@ consensus_mob_gplas2	replicon_markers	yes	a replicon or relaxase hit from MOB-re
 consensus_mob_gplas2	relaxase_markers	yes	a replicon or relaxase hit from MOB-recon is required in the agreed group	python/consensus_fuse.py	2026-12-29
 consensus_mob_gplas2	amr_genes	unknown	used only by the parents; the fused call itself does not read them at k of 2 or more	python/consensus_fuse.py	2026-12-29
 consensus_mob_gplas2	rrna_genes	unknown	used only by the parents	python/consensus_fuse.py	2026-12-29
+reference_arm	read_depth	yes	segment depth from the GFA (dp tag or cov_ in the name) sets candidates and cycle consistency	https://github.com/ubeffiong/plasbench/blob/main/tools.d/available/reference_arm/reference_bins.py	2026-12-29
+reference_arm	assembly_graph	yes	links and segments of the GFA are the whole input	https://github.com/ubeffiong/plasbench/blob/main/tools.d/available/reference_arm/reference_bins.py	2026-12-29
+reference_arm	replicon_markers	no	no replicon or marker evidence is read	https://github.com/ubeffiong/plasbench/blob/main/tools.d/available/reference_arm/reference_bins.py	2026-12-29
+reference_arm	relaxase_markers	no	no replicon or marker evidence is read	https://github.com/ubeffiong/plasbench/blob/main/tools.d/available/reference_arm/reference_bins.py	2026-12-29
+reference_arm	amr_genes	no	no gene annotation is read	https://github.com/ubeffiong/plasbench/blob/main/tools.d/available/reference_arm/reference_bins.py	2026-12-29
+reference_arm	rrna_genes	no	no gene annotation is read	https://github.com/ubeffiong/plasbench/blob/main/tools.d/available/reference_arm/reference_bins.py	2026-12-29

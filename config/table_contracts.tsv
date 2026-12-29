@@ -147,3 +147,4 @@ benchmark.feature_model_comparison.tsv	1	model,units,groups,oof_auc,auc_diff_vs_
 benchmark.feature_model_units.tsv	1	unit,group,outcome,ridge,naive_bayes,boosted_stumps
 benchmark.model_ablation.tsv	1	arm,kind,contigs,clusters,abstained,precision,recall,f1,worst_genus,worst_genus_f1,f1_diff_vs_baseline,low,high,baseline,verdict,status,reason
 benchmark.model_ablation_strata.tsv	1	arm,genus,contigs,tp,fp,fn,f1,status
+benchmark.dissim_exact.tsv	1	sample,tool,status,registered_dissimilarity,registered_search,exact_dissimilarity,exact_search,difference,repeat_families,components,largest_component_families,calls

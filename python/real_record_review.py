@@ -16,11 +16,14 @@ row already exists, or when a name is empty. It does not change the level: that 
 checks against this module. Standard library only.
 """
 import argparse
-import csv
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plasbench_common import read_tsv_rows  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "test" / "real_tools" / "records"
@@ -30,13 +33,8 @@ NOT_RECORDED = "not yet recorded"
 
 
 def read_reviews(path=REVIEWS):
-    """[row dict] of REVIEWS.tsv; comment lines (#) and blank lines are skipped."""
-    path = Path(path)
-    if not path.is_file():
-        return []
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = [line for line in handle if line.strip() and not line.startswith("#")]
-    return list(csv.DictReader(lines, delimiter="\t"))
+    """[row dict] of REVIEWS.tsv; comment lines (#) and blank lines are skipped, and a missing file gives no rows."""
+    return read_tsv_rows(str(path), missing=list)
 
 
 def newest_record(tool, folder=RECORDS):

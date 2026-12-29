@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-111 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+114 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -206,6 +206,9 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Advisory feature-model comparison** | Does a non-linear model predict recovery from features a tool never sees better than the ridge baseline, out of fold and with an interval that excludes zero? | Implemented | `plasbench analysis feature-models` | `benchmark.feature_model_comparison.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_feature_model_comparison.py` |
 | **Shadow-mode ablation of the evaluation-side models** | Does each evaluation-side layer beat the simplest rule that applies on the same labelled contigs, in the worst genus as well as overall, or is it reported as adding nothing? | Implemented | `plasbench analysis model-ablation` | `benchmark.model_ablation.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_model_ablation.py` |
 | **Validation document for the evaluation-side models** | What does each evaluation-side number mean, under which gates is it reported, and which models are withheld on the data that ships? | Implemented | `plasbench analysis model-validation` | - | - | [docs/MODEL_VALIDATION.md](../docs/MODEL_VALIDATION.md) | `test_model_validation_report.py` |
+| **Exact repeat-aware dissimilarity beside the registered value** | When the registered search hits its call cap, how far is its upper bound from the exact value? | Implemented | `plasbench analysis dissim-exact` | `benchmark.dissim_exact.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_dissim_exact.py` |
+| **Run plan for an independent-truth cohort** | What must be downloaded and run for the fitted models to leave too_few_clusters, and does the sheet meet each cluster gate? | Implemented | `plasbench analysis cohort-run-kit` | `RUN_PLAN.md` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_run_kits.py` |
+| **Reproduction kit for the evaluation-side analyses** | Can someone outside the project rebuild the new analyses from the repository alone and match the recorded hashes? | Implemented | `plasbench analysis reproduction-kit` | `reproduction_sheet.md` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_run_kits.py` |
 
 ## Repeats
 

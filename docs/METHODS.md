@@ -1694,6 +1694,22 @@ A repeat that lies on several molecules assembles into one contig whose depth is
 * **The verdict.** `adds_value` only when the 95 percent cluster-bootstrap interval of the F1 difference from the baseline is above zero; otherwise `does_not_add_value`, reported and **not tuned until it passes**. A layer that is itself withheld is `withheld`; under `min_clusters` clusters every row is `too_few_clusters`.
 * **Neutrality is tested, not asserted.** `test_models_neutrality.py` checks that no scorer or report module imports a model layer, that no layer names `scores.tsv` or opens a file for writing outside the shared writers, and that running every layer next to an existing result tree leaves each existing file (the scores, a tool's raw output, a consensus table) byte-identical and writes only its own `benchmark.*` tables. A test that plants a scorer importing a layer must fail.
 
+## Exact dissimilarity beside the registered value (`dissim_exact.py`)
+
+The registered `bin_dissimilarity` pairs the copies of every repeated contig by a branch and bound with a call cap; a search that reaches the cap returns an upper bound and says `capped`. `dissim_exact.py` computes the same quantity with a stronger method and writes both side by side (`benchmark.dissim_exact.tsv`, with a model card). It never replaces the registered value, never writes `scores.tsv` and never changes a rank.
+
+* **Why it is exact.** The dissimilarity is a sum over bins of a cost that depends only on the cells (predicted bin, truth bin) of that bin, so it is additive over the connected components of the graph linking every predicted and truth bin that share a contig. Repeat families in different components cannot affect each other; each component is searched on its own with its own budget and the optimum is the sum of the optima.
+* **Budget.** Calls are counted, never timed; the default is 2,000,000 per component (the registered search spends 200,000 on the whole instance). A component that reaches it gives `work_limit_reached` and the value is an upper bound.
+* **Measured.** On the 53-isolate PlasEval cohort (`docs/validation/dissim_exact_ecoli53.tsv`): 212 pairs, registered search capped on 2, exact finished on 1 of them (registered minus exact = 0.003047), the other still capped. This is a measurement, not a decision: whether the registered value moves is the owner's, under the scoring-change rule in `docs/FEATURE_FREEZE.md`.
+
+## Reference arm: plasmid bins by exact optimisation (`tools.d/available/reference_arm`)
+
+An optional add-on, off by default and never on the search path, that bins an assembly graph by exact set packing of depth-consistent cycles with a connected-components fallback (the baseline it must beat). Standard library only; work is counted in search nodes; bin labels are canonical. It reads no output of any benchmarked tool, never feeds a score, a rank or a consensus, and is labelled a reference arm in every table. Stated limits: link orientation is ignored, repeats are not shared between bins, a plasmid at the chromosome's depth is not a candidate, and no replicon or marker evidence is used. It has been unit-tested on planted graphs and **has not been run on a real cohort**; until it is, its scores are unmeasured.
+
+## Running the independent-truth cohort, and rebuilding the analyses (`cohort_run_kit.py`, `reproduction_kit.py`)
+
+`cohort_run_kit.py` prepares, and never runs, the cohort: a run plan with the cluster-gate arithmetic and a rough read-volume estimate, a resumable run script, and an after-run script that consolidates and calls every model. `reproduction_kit.py run` rebuilds the unit tests, the validation report and an exact-dissimilarity table for the first isolates of the PlasEval cohort on any machine, compares SHA-256 hashes (line endings normalised) with `docs/reproduction_hashes.tsv`, and writes a pass/fail sheet an outside group can send back. A recorded hash is rewritten only by `reproduction_kit.py record`, after a deliberate change.
+
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:

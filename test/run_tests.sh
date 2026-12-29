@@ -334,6 +334,9 @@ pb_run python3 test_feature_model_comparison.py
 pb_run python3 test_model_ablation.py
 pb_run python3 test_models_neutrality.py
 pb_run python3 test_model_validation_report.py
+pb_run python3 test_dissim_exact.py
+pb_run python3 test_reference_arm.py
+pb_run python3 test_run_kits.py
 pb_run python3 test_reproduce_check.py
 pb_run python3 test_defect_injection.py
 pb_run python3 test_truth_ledger.py
