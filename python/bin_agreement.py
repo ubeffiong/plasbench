@@ -68,6 +68,8 @@ def read_bins(path):
     members = {}
     with open(path, newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh, delimiter="\t"):
+            if not (row.get("bin_id") or "").strip() or not (row.get("sequence_id") or "").strip():
+                continue                        # a short or blank row is not a member of any bin; it must not become a bin named None
             members.setdefault(row["bin_id"], {})[row["sequence_id"]] = None
     return {bin_id: list(seen) for bin_id, seen in members.items()}
 
@@ -469,6 +471,9 @@ def cmd_dissim(a):
 
 def cmd_matrix(a):
     results, data = Path(a.results_dir), Path(a.data_dir)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import derived_arm
+    derived = derived_arm.derived_tools()
     acc = {}
     for sdir in sorted(p for p in results.iterdir() if p.is_dir()):
         lp = data / sdir.name / "contig_labels.tsv"
@@ -478,6 +483,8 @@ def cmd_matrix(a):
         lengths = lengths_of(labels)
         tools = {}
         for f in sorted(sdir.glob("pred_*.bins.tsv")):
+            if f.name[len("pred_"):-len(".bins.tsv")] in derived:      # a fused method is made from the other tools' bins: its agreement with them is not evidence
+                continue
             b = read_bins(f)
             if is_assembly(b, labels):
                 tools[f.name[len("pred_"):-len(".bins.tsv")]] = b
