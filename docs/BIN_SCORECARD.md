@@ -53,6 +53,7 @@ Summary per bin: `no_flags`, `review` (any flag), `suspect` (any fail), `not_ass
 | `benchmark.bin_scorecard_contigs.tsv` | per contig: depth, copy number, multi-mapped share, repeat masking, marker hits |
 | `benchmark.bin_scorecard_validation.tsv` | per rule: 2x2 counts, sensitivity, specificity and positive predictive value, by size band, with isolate-resampled intervals |
 | `benchmark.bin_truth_outcomes.tsv` | per bin: clean, merged, contaminated or both, from the alignments to the reference |
+| `benchmark.bin_scorecard_whatif.tsv` | per isolate and tool, and pooled: approximate precision and recall with and without the flagged bins (see below) |
 | `benchmark.bin_scorecard.provenance.json` | SHA-256 of the rules and replicon tables, components run, and the statement of what the table means |
 
 With `--json-dir`, one JSON per bin holds the row and its checks.
@@ -63,10 +64,13 @@ On an isolate with a reference, a bin is **contaminated** when at least 10 % of 
 
 **Circularity guard.** The truth labels themselves use replicon and MOB-typing calls (`truth_labels.tsv`, `evidence_status` evaluated). A replicon or mobility rule validated against truth those markers labelled would agree with itself, so those rules use only isolates whose truth was not labelled by markers, and the row says so. The depth, contamination and structure rules read no such evidence and use every isolate.
 
+## What if the flagged bins were left out?
+
+`benchmark.bin_scorecard_whatif.tsv` shows what a user would gain and lose by dropping flagged bins, for two filters: `suspect` only, and `review_or_suspect`. It is **approximate and is not the scorer's `lw_bin_f1`**: each bin is credited to the truth plasmid it overlaps most (no one-to-one match), precision is those bases over every base of the bin that aligns to the truth, and recall is the best bin's bases on each plasmid over the plasmids' length. Pooled rows (`sample` = `ALL`) sum bases over isolates instead of averaging. No headline score is touched.
+
 ## Not built, and what each needs
 
-* **A "what if flagged bins were removed" table** (precision and recall with and without flagged bins): it needs the scorer's per-bin inputs, so it is a separate piece of work; headline scores are unaffected either way.
-* **A dedicated report panel.** The tables are listed in the Artifact explorer; a panel beside the evidence-fusion audit is not drawn yet.
+* **A report panel for scored isolates.** The panel in "Isolates without a reference" shows each predicted bin of an isolate with no reference; the bins of scored isolates, and the validation and what-if tables, are in the tables and the Artifact explorer only.
 * **Calibrated thresholds.** Every value in `config/bin_scorecard_rules.tsv` is a starting value. The validation table is how they are examined; it needs a large cohort of isolates with an independent truth.
 * **A complete replicon compatibility table.** `config/replicon_compatibility.tsv` lists only the F-type combinations, with citations that were written from memory and are not yet re-checked; every other pair of types is flagged as unreviewed and never guessed.
 * **Partition and toxin-antitoxin genes without Bakta or Prokka.** There is no fallback search; the maintenance check says `not_measured`. In a run it reads `<tool>.proteins.tsv` only when the protein annotation ran and its sequence ids name the bin or its contigs.

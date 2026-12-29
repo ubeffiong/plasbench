@@ -66,6 +66,7 @@ benchmark.bin_checks.tsv	1	sample,tool,bin_id,category,check,status,value,reason
 benchmark.bin_scorecard.tsv	1	sample,tool,bin_id,n_contigs,length_bp,rep_count,rep_names,rep_conflict,mobility_class,relaxase,mpf,orit,size_mobility_mismatch,maintenance_genes,rrna_hits,core_marker_hits,contamination_flag,median_cn,cn_mad,repeat_masked_contigs,depth_source,graph_closed,discordant_share,low_window_share,gc_difference,replicon_status,mobility_status,maintenance_status,contamination_status,depth_status,structure_status,checks_measured,summary,tool_uses_evidence
 benchmark.bin_scorecard_contigs.tsv	1	sample,tool,bin_id,contig,length_bp,depth,copy_number,depth_source,low_mapq_share,discordant_share,low_window_share,is_loci,rrna_hits,core_marker_hits,repeat_masked
 benchmark.bin_scorecard_validation.tsv	1	rule,predicts,size_band,isolates,bins,tp,fp,fn,tn,sensitivity,sensitivity_low,sensitivity_high,specificity,specificity_low,specificity_high,ppv,ppv_low,ppv_high,truth,note
+benchmark.bin_scorecard_whatif.tsv	1	sample,tool,filter,bins,bins_removed,aligned_bp_removed,precision_before,recall_before,f1_before,precision_after,recall_after,f1_after,note
 benchmark.bin_truth_outcomes.tsv	1	sample,tool,bin_id,length_bp,size_band,aligned_bp,chromosome_share,second_plasmid_share,outcome,marker_labelled_truth
 benchmark.pefr_ablation.tsv	1	sample,tool,claim,dropped_family,state_full,state_without,changed
 benchmark.pefr_alternatives.tsv	1	sample,tool,alternative,because

@@ -198,6 +198,12 @@ def one_bin():
     wide, *_ = bs.score_bin(unit("a", "b"), ev, RULES, COMPAT)
     check("a bin that is both chimeric and contaminated keeps both flags and is suspect", wide["summary"] == "suspect" and wide["replicon_status"] == "fail" and wide["contamination_status"] == "fail"
           and wide["depth_status"] == "fail", wide)
+    ev = evidence({"a": a}, [feat("a", "replicon", "IncFII")], proteins={"zz": {"parA"}})
+    wide, *_ = bs.score_bin(unit("a"), ev, RULES, COMPAT)
+    check("a bin the protein table never mentions was not annotated: maintenance not_measured, not 'no genes'", wide["maintenance_status"] == "not_measured", wide)
+    ev = evidence({"a": a}, [feat("a", "replicon", "IncFII")], proteins={"a": set()})
+    wide, *_ = bs.score_bin(unit("a"), ev, RULES, COMPAT)
+    check("a bin the table names with no gene symbols was annotated: ok, no genes", wide["maintenance_status"] == "ok" and wide["maintenance_genes"] == "", wide)
     ev = evidence({"a": a}, features=None, callers={}, core=None, depth=None, chrom=None)
     wide, *_ = bs.score_bin(unit("a"), ev, RULES, COMPAT)
     check("nothing measured: not_assessed, never no_flags", wide["summary"] == "not_assessed" and wide["checks_measured"] == 0, wide)

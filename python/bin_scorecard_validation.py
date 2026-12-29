@@ -16,7 +16,12 @@ Circularity guard: the evidence-based truth labels use replicon and MOB-typing c
 truth that those same markers labelled would agree with itself, so those rules are validated only on isolates whose truth was not labelled by markers, and every row says how many
 isolates that was. The depth and contamination rules do not use that evidence and are validated on every isolate.
 
-Descriptive: nothing here changes a threshold, a score or a rank. Output: benchmark.bin_scorecard_validation.tsv and, per bin, benchmark.bin_truth_outcomes.tsv.
+What if the flagged bins were left out? benchmark.bin_scorecard_whatif.tsv gives, per isolate and tool and pooled over isolates, the precision and recall of the tool's bins with and
+without the bins the check flagged (review or suspect, and suspect only). The figures are APPROXIMATE and are not the scorer's lw_bin_f1: a bin is credited to the truth plasmid it
+overlaps most (no one-to-one match), precision is those bases over every base of the bin that aligns to the truth, recall is the best bin's bases on each plasmid over the plasmid's length.
+They show what a user would gain and lose by dropping flagged bins; no headline score is touched.
+
+Descriptive: nothing here changes a threshold, a score or a rank. Output: benchmark.bin_scorecard_validation.tsv, benchmark.bin_scorecard_whatif.tsv and, per bin, benchmark.bin_truth_outcomes.tsv.
 
   bin_scorecard_validation.py --scorecard results/benchmark.bin_scorecard.tsv --results-dir results --data-dir data --out-prefix results/benchmark
 """
@@ -35,6 +40,9 @@ from evidence_coverage import write_tsv  # noqa: E402
 from plasbench_common import read_tsv_rows, size_band  # noqa: E402
 from resampling import MIN_CLUSTERS_CI  # noqa: E402
 
+WHATIF_FIELDS = ["sample", "tool", "filter", "bins", "bins_removed", "aligned_bp_removed", "precision_before", "recall_before", "f1_before", "precision_after", "recall_after",
+                 "f1_after", "note"]
+FILTERS = {"suspect": ("suspect",), "review_or_suspect": ("review", "suspect")}
 OUTCOME_FIELDS = ["sample", "tool", "bin_id", "length_bp", "size_band", "aligned_bp", "chromosome_share", "second_plasmid_share", "outcome", "marker_labelled_truth"]
 FIELDS = ["rule", "predicts", "size_band", "isolates", "bins", "tp", "fp", "fn", "tn", "sensitivity", "sensitivity_low", "sensitivity_high", "specificity", "specificity_low",
           "specificity_high", "ppv", "ppv_low", "ppv_high", "truth", "note"]
@@ -85,8 +93,9 @@ def _paths(results_dir, data_dir, sample, tool):
 
 
 def collect(scorecard, results_dir, data_dir, rules):
-    """(outcome rows, joined rows). joined: {"sample", "tool", "bin_id", "row": scorecard row, "outcome", "band", "marker": bool}."""
-    outcomes, joined, seen = [], [], defaultdict(list)
+    """(outcome rows, joined rows, bases). joined: {"sample", "tool", "bin_id", "row": scorecard row, "outcome", "band", "marker": bool}.
+    bases: {(sample, tool): (plasmids, mapped_on, {bin: summary})} for the what-if table."""
+    outcomes, joined, seen, bases = [], [], defaultdict(list), {}
     for row in scorecard:
         seen[(row["sample"], row["tool"])].append(row)
     for (sample, tool), rows in sorted(seen.items()):
@@ -102,6 +111,7 @@ def collect(scorecard, results_dir, data_dir, rules):
         except (OSError, ValueError, KeyError):
             continue
         found = truth_outcomes(plasmids, chromosomes, mapped_on, sorted({r["bin_id"] for r in rows}), rules["truth_contaminated_share"], rules["truth_merged_share"])
+        bases[(sample, tool)] = (plasmids, mapped_on, {r["bin_id"]: r.get("summary", "") for r in rows})
         marker = marker_labelled(data_dir, sample)
         for r in rows:
             total, chromosome, second, outcome = found.get(r["bin_id"], (0, "", "", None))
@@ -112,7 +122,65 @@ def collect(scorecard, results_dir, data_dir, rules):
                              "marker_labelled_truth": "yes" if marker else "no"})
             if outcome:
                 joined.append({"sample": sample, "tool": tool, "bin_id": r["bin_id"], "row": r, "outcome": outcome, "band": band, "marker": marker})
-    return outcomes, joined
+    return outcomes, joined, bases
+
+
+def credited(plasmids, mapped_on, bins):
+    """(correct bp, aligned bp, {plasmid: best bin's bp on it}) for the given bins: each bin is credited to the truth plasmid it overlaps most."""
+    correct = aligned = 0
+    best = defaultdict(int)
+    by_bin = defaultdict(dict)
+    for (bin_id, target), bp in mapped_on.items():
+        if bin_id in bins:
+            by_bin[bin_id][target] = bp
+    for bin_id in sorted(by_bin):
+        on = by_bin[bin_id]
+        aligned += sum(on.values())
+        on_plasmid = {t: bp for t, bp in on.items() if t in plasmids}
+        if on_plasmid:
+            top = max(sorted(on_plasmid), key=lambda t: on_plasmid[t])
+            correct += on_plasmid[top]
+        for t, bp in on_plasmid.items():
+            best[t] = max(best[t], min(bp, plasmids[t]))
+    return correct, aligned, best
+
+
+def pr(correct, aligned, best, plasmid_total):
+    precision = ratio(correct, aligned)
+    recall = ratio(sum(best.values()), plasmid_total)
+    f1 = None if precision is None or recall is None or precision + recall == 0 else 2 * precision * recall / (precision + recall)
+    return precision, recall, f1
+
+
+def whatif(bases):
+    """Rows of WHATIF_FIELDS: per (sample, tool) and pooled over the isolates of a tool (sample "ALL"), for each filter."""
+    rows, pooled = [], defaultdict(lambda: defaultdict(list))
+    for (sample, tool), (plasmids, mapped_on, summary) in sorted(bases.items()):
+        every = set(summary)
+        total = sum(plasmids.values())
+        before = credited(plasmids, mapped_on, every)
+        for name, statuses in FILTERS.items():
+            kept = {b for b, s in summary.items() if s not in statuses}
+            after = credited(plasmids, mapped_on, kept)
+            pb, rb, fb = pr(*before, total)
+            pa, ra, fa = pr(*after, total)
+            rows.append({"sample": sample, "tool": tool, "filter": name, "bins": len(every), "bins_removed": len(every) - len(kept), "aligned_bp_removed": before[1] - after[1],
+                         "precision_before": bin_scorecard._num(pb), "recall_before": bin_scorecard._num(rb), "f1_before": bin_scorecard._num(fb),
+                         "precision_after": bin_scorecard._num(pa), "recall_after": bin_scorecard._num(ra), "f1_after": bin_scorecard._num(fa),
+                         "note": "approximate; not the scorer's lw_bin_f1"})
+            pooled[(tool, name)]["items"].append((before, after, total, len(every), len(every) - len(kept)))
+    for (tool, name), data in sorted(pooled.items()):
+        items = data["items"]
+        b_correct, b_aligned = sum(i[0][0] for i in items), sum(i[0][1] for i in items)
+        a_correct, a_aligned = sum(i[1][0] for i in items), sum(i[1][1] for i in items)
+        total = sum(i[2] for i in items)
+        pb, rb, fb = pr(b_correct, b_aligned, {k: v for k, v in enumerate(v for i in items for v in i[0][2].values())}, total)
+        pa, ra, fa = pr(a_correct, a_aligned, {k: v for k, v in enumerate(v for i in items for v in i[1][2].values())}, total)
+        rows.append({"sample": "ALL", "tool": tool, "filter": name, "bins": sum(i[3] for i in items), "bins_removed": sum(i[4] for i in items), "aligned_bp_removed": b_aligned - a_aligned,
+                     "precision_before": bin_scorecard._num(pb), "recall_before": bin_scorecard._num(rb), "f1_before": bin_scorecard._num(fb),
+                     "precision_after": bin_scorecard._num(pa), "recall_after": bin_scorecard._num(ra), "f1_after": bin_scorecard._num(fa),
+                     "note": f"approximate; pooled over {len(items)} isolates (bases summed, not averaged); not the scorer's lw_bin_f1"})
+    return rows
 
 
 def counts(items, column, fired, predicts):
@@ -188,10 +256,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
     rules = bin_scorecard.load_rules(args.rules)
     scorecard = read_tsv_rows(args.scorecard, comments=False, missing=list)
-    outcomes, joined = collect(scorecard, args.results_dir, args.data_dir, rules)
+    outcomes, joined, bases = collect(scorecard, args.results_dir, args.data_dir, rules)
     rows = validate(joined)
     write_tsv(args.out_prefix + ".bin_truth_outcomes.tsv", OUTCOME_FIELDS, outcomes)
     write_tsv(args.out_prefix + ".bin_scorecard_validation.tsv", FIELDS, rows)
+    write_tsv(args.out_prefix + ".bin_scorecard_whatif.tsv", WHATIF_FIELDS, whatif(bases))
     print(f"{len(outcomes)} bins joined to a truth outcome ({len(joined)} with truth), {len(rows)} validation rows -> {args.out_prefix}.bin_scorecard_validation.tsv")
     return 0
 

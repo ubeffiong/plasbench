@@ -44,6 +44,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import copy_number  # noqa: E402
 import reference_free_checks as checks  # noqa: E402
+from reference_free_evidence import callers_of  # noqa: E402
 import tool_evidence_use  # noqa: E402
 from evidence_coverage import write_tsv  # noqa: E402
 from plasbench_common import read_tsv_rows, reference_free_samples, sha256  # noqa: E402
@@ -254,7 +255,9 @@ def score_bin(unit, ev, rules, compat):
         if f.get("feature_type") == "replicon":
             rep_sources[f.get("source", "")].append(f["label"])
     rep, names, conflict = check_replicon(rep_sources, ev.replicon_measured(), ev.compat or compat, rules)
-    genes = None if ev.proteins is None else {gene_symbol(g) for m in members + [unit["bin_id"]] for g in ev.proteins.get(m, ())}
+    keys = members + [unit["bin_id"]]
+    # Annotated means the protein table has rows for the bin or its contigs; a bin the table never mentions was not annotated, which is not the same as having no genes.
+    genes = {gene_symbol(g) for m in keys for g in ev.proteins.get(m, ())} if ev.proteins is not None and any(m in ev.proteins for m in keys) else None
     maint, found = check_maintenance(genes, length, rules)
     mob, klass, relaxase, mpf, orit, mismatch = check_mobility([f for f in feats if f.get("feature_type") in ("mob", "mpf", "orit", "mobility")], ev.mob_ran(), length,
                                                               bool(names), found, rules)
@@ -456,7 +459,7 @@ def observe(sequences, with_annotation=True, with_core=True, workdir=None, threa
         if with_annotation:
             rows, provenance = annotate(fasta, str(work), threads)
             if "error" not in provenance:
-                callers = {n: i.get("status", "") for n, i in provenance.items() if isinstance(i, dict)}
+                callers = {n: i.get("status", "") for n, i in callers_of(provenance).items() if isinstance(i, dict)}
                 features = defaultdict(list)
                 for r in rows:
                     features[r["sequence_id"]].append(r)
@@ -479,8 +482,10 @@ def read_proteins(path):
         return None
     genes = defaultdict(set)
     for r in read_tsv_rows(path, comments=False, missing=list):
-        if r.get("sequence_id") and r.get("gene"):
-            genes[r["sequence_id"]].add(r["gene"])
+        if r.get("sequence_id"):
+            genes[r["sequence_id"]]                      # every annotated sequence is recorded, with or without a gene symbol
+            if r.get("gene"):
+                genes[r["sequence_id"]].add(r["gene"])
     return genes
 
 

@@ -64,15 +64,37 @@ def outcomes():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         rows = isolate(root, "s1")
-        out, joined = bv.collect(rows, root / "results", root / "data", RULES)
+        out, joined, bases = bv.collect(rows, root / "results", root / "data", RULES)
         by = {o["bin_id"]: o["outcome"] for o in out}
         check("a bin on one plasmid is clean, two plasmids merged, plasmid plus chromosome contaminated", by == {"clean": "clean", "merged": "merged", "dirty": "contaminated"}, by)
         check("every bin is joined to its scorecard row", {j["bin_id"] for j in joined} == {"clean", "merged", "dirty"})
         none = bv.collect([{**rows[0], "sample": "nosuch"}], root / "results", root / "data", RULES)
-        check("an isolate without truth or alignments is left out, not scored as clean", none == ([], []), none)
+        check("an isolate without truth or alignments is left out, not scored as clean", none == ([], [], {}), none)
     check("a bin that aligns to nothing has no outcome", bv.truth_outcomes({"P": 10}, {"C": 10}, {}, ["b"], 0.1, 0.2)["b"][3] is None)
     got = bv.truth_outcomes({"P1": 10, "P2": 10}, {"C": 10}, {("b", "P1"): 60, ("b", "P2"): 20, ("b", "C"): 20}, ["b"], 0.1, 0.2)
     check("both contaminated and merged is 'both'", got["b"][3] == "both", got)
+
+
+def whatif():
+    print("what if the flagged bins were left out")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        rows = isolate(root, "s1")
+        _, _, bases = bv.collect(rows, root / "results", root / "data", RULES)
+        table = bv.whatif(bases)
+        suspect = next(r for r in table if r["sample"] == "s1" and r["filter"] == "suspect")
+        # clean bin: 50000 bp on P1. merged: 40000 on P1 and 40000 on P2. dirty: 40000 on P1 and 40000 on the chromosome. Plasmids hold 160000 bp.
+        check("before: precision is correct bases over aligned bases (130000 of 210000)", suspect["precision_before"] == f"{130000 / 210000:.4f}", suspect)
+        check("before: recall is the best bin's bases on each plasmid over the plasmids (50000 + 40000 of 160000)", suspect["recall_before"] == f"{90000 / 160000:.4f}", suspect)
+        check("without the two suspect bins only the clean bin is left: precision 1, recall 50000 of 160000", suspect["precision_after"] == "1.0000" and suspect["recall_after"] == f"{50000 / 160000:.4f}"
+              and suspect["bins_removed"] == 2, suspect)
+        check("the aligned bases that were dropped are counted", suspect["aligned_bp_removed"] == 160000, suspect)
+        check("approximate, and says it is not the scorer's figure", "not the scorer" in suspect["note"])
+        both = next(r for r in table if r["sample"] == "s1" and r["filter"] == "review_or_suspect")
+        check("no bin is 'review' here, so both filters agree", both["bins_removed"] == 2)
+        pooled = [r for r in table if r["sample"] == "ALL"]
+        check("a pooled row per tool and filter", {r["filter"] for r in pooled} == {"suspect", "review_or_suspect"} and all("pooled over 1 isolates" in r["note"] for r in pooled), pooled)
+    check("nothing to compare: no rows", bv.whatif({}) == [])
 
 
 def rates():
@@ -111,6 +133,8 @@ def whole():
         check("the depth rule keeps all six", depth["truth"] == "any" and depth["tp"] == "6")
         outcomes_table = list(csv.DictReader(open(root / "benchmark.bin_truth_outcomes.tsv", encoding="utf-8"), delimiter="\t"))
         check("per-bin outcomes are written with the marker-labelled flag", len(outcomes_table) == 18 and {o["marker_labelled_truth"] for o in outcomes_table} == {"yes", "no"})
+        wi = list(csv.DictReader(open(root / "benchmark.bin_scorecard_whatif.tsv", encoding="utf-8"), delimiter="\t"))
+        check("the what-if table is written, per isolate and pooled", len(wi) == 6 * 2 + 2 and any(r["sample"] == "ALL" for r in wi), len(wi))
         check("the rules table was not changed", Path(bs.RULES_PATH).read_text(encoding="utf-8") == before)
         small = root / "small"
         for i in range(3):
@@ -123,7 +147,7 @@ def whole():
         check("three isolates: the rate is given but no interval, and the table says too_few", d["sensitivity"] == "1.0000" and d["sensitivity_low"] == "" and "too_few" in d["note"], d)
 
 
-for step in (outcomes, rates, whole):
+for step in (outcomes, whatif, rates, whole):
     step()
 
 print()
