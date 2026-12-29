@@ -62,7 +62,8 @@ def main():
         assert empty.returncode != 0 and "no segment" in empty.stderr
     stage4 = open(os.path.join(ROOT, "scripts", "04_run_tools.sh"), encoding="utf-8").read()
     gplas = stage4[stage4.index("run_gplas2_mob()"):stage4.index("# Trivial baselines")]
-    assert '-c extract' in gplas and '-c predict -P' in gplas and '--gplas-nodes' in gplas, "gplas 1.1 needs extract first and -c predict"
+    helper = open(os.path.join(ROOT, "adapters", "_gplas_predict.sh"), encoding="utf-8").read()   # the predict step lives in one helper both gplas2 modes call
+    assert '-c extract' in gplas and 'gplas_predict_or_none' in gplas and '-c predict -P' in helper and '--gplas-nodes' in gplas, "gplas 1.1 needs extract first and -c predict"
     assert "gfa_nodes_to_fasta.py" in gplas and '--mob-output "$MOB_NODES_OUT"' in gplas and '--mob-output "$MOB_OUT"' not in gplas, "gplas2 must be seeded from segments"
     external = stage4[stage4.index("run_gplas2_external()"):stage4.index("genomad_splits() {")]
     assert 'gplas_predict_or_none "$OUT" "$GPLAS_GRAPH"' in external and 'gplas -i "$GRAPH"' not in external, "gplas2_external must predict on the graph copy without DP tags, not the raw SPAdes graph"

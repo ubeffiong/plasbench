@@ -124,7 +124,7 @@ def main():
         steps, version, adapter, out, pred, bins = crt.run_tool("plasgraph2", str(asm), Path(t) / "pg", graph="g.gfa")
         check("plasgraph2 gzips the graph, classifies it and hands the adapter the csv and the graph", len(steps) == 2 and steps[1][0][0] == "plASgraph2_classify.py" and steps[1][0][1] == "gfa" and adapter[0] == "adapt_plasgraph2.sh" and adapter[2] == "g.gfa", adapter)
         steps, version, adapter, out, pred, bins = crt.run_tool("gplas2_external", str(asm), Path(t) / "ge", graph="g.gfa", classifier="c.tsv")
-        check("gplas2_external validates the table, makes the graph copy without DP tags, then runs gplas predict on that copy as stage 4 does", len(steps) == 3 and steps[0][0][1].endswith("validate_gplas_classifier.py") and steps[1][0][1].endswith("gfa_nodes_to_fasta.py") and steps[2][0][:6] == ["gplas", "-i", str(Path(t) / "ge" / "gplas_graph.gfa"), "-c", "predict", "-P"] and adapter == "adapt_gplas.sh", steps)
+        check("gplas2_external validates the table, makes the graph copy without DP tags, then runs gplas predict on that copy as stage 4 does", len(steps) == 3 and steps[0][0][1].endswith("validate_gplas_classifier.py") and steps[1][0][1].endswith("gfa_nodes_to_fasta.py") and steps[2][0][:6] == ["gplas", "-i", str(Path(t) / "ge" / "gplas2_external" / "gplas_graph.gfa"), "-c", "predict", "-P"] and adapter == "adapt_gplas.sh", steps)
         del os.environ["PLASCOPE_ECOLI_DB"]
 
     print("the verdict")
