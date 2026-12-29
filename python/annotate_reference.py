@@ -615,8 +615,13 @@ def mob_db_args(environ=None):
     return ["-d", str(store)] if all((store / n).is_file() and (store / n).stat().st_size for n in needed) else []
 
 
-def call_mob_typer(reference, timeout, sequences, threads=1):
-    """MOB-typer reports per-sequence typing, not coordinates."""
+# Extra MOB-typer columns, read only with extended=True (python/bin_scorecard.py): the mate-pair formation type, the origin-of-transfer type and MOB-typer's own mobility call.
+MOB_EXTENDED_COLUMNS = (("mpf_type", "mpf"), ("orit_type(s)", "orit"), ("predicted_mobility", "mobility"))
+
+
+def call_mob_typer(reference, timeout, sequences, threads=1, extended=False):
+    """MOB-typer reports per-sequence typing, not coordinates. extended=True also keeps the mpf, oriT and predicted-mobility columns as features of type mpf, orit and
+    mobility (off by default: the reference annotation tables are unchanged)."""
     executable = shutil.which("mob_typer")
     if not executable:
         return [], {"status": "not_evaluated", "reason": "mob_typer is not installed"}
@@ -635,7 +640,7 @@ def call_mob_typer(reference, timeout, sequences, threads=1):
             if not sequence or (sequences and sequence not in sequences):
                 continue
             length = sequences.get(sequence) if sequences else None
-            for column, kind in (("rep_type(s)", "replicon"), ("relaxase_type(s)", "mob")):
+            for column, kind in (("rep_type(s)", "replicon"), ("relaxase_type(s)", "mob")) + (MOB_EXTENDED_COLUMNS if extended else ()):
                 for label in (row.get(column) or "").split(","):
                     label = label.strip()
                     if label and label != "-":
@@ -755,7 +760,11 @@ def main():
     parser.add_argument("--cache-dir", default=os.environ.get("ANNOTATION_CACHE_DIR", ""),
                         help="shared folder of finished annotations, keyed by the reference's checksum and the callers' versions "
                              "(default: ANNOTATION_CACHE_DIR; empty turns the cache off)")
+    parser.add_argument("--mob-extended", action="store_true",
+                        help="also keep MOB-typer's mpf, oriT and predicted-mobility columns (features of type mpf, orit and mobility); turns the cache off, because a cached annotation lacks them")
     args = parser.parse_args()
+    if args.mob_extended:
+        args.cache_dir = ""
     if args.newly_switched_on:
         names = newly_switched_on(args.provenance) if args.provenance else []
         print(", ".join(names))
@@ -777,7 +786,7 @@ def main():
 
     def build_calls(timeouts, small, amr_threads, isescan_threads):
         return (
-            ("mob_typer", lambda: call_mob_typer(args.reference, timeout_for(timeouts, "mob_typer"), sequences, small)),
+            ("mob_typer", lambda: call_mob_typer(args.reference, timeout_for(timeouts, "mob_typer"), sequences, small, **({"extended": True} if args.mob_extended else {}))),
             ("abricate_amr", lambda: call_abricate(args.reference, args.amr_database, timeout_for(timeouts, "abricate"), sequences, threads=small)),
             *[("abricate_replicon" if index == 0 else f"abricate_replicon_{name}",
                lambda name=name: call_abricate(args.reference, name, timeout_for(timeouts, "abricate"), sequences, kind="replicon", threads=small))
