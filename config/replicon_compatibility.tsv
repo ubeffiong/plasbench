@@ -1,0 +1,10 @@
+# Replicon types that are known to sit together on one plasmid, for the replicon check of python/bin_scorecard.py. Two replicons of the same TYPE with different alleles in
+# one bin are a chimera candidate (fail incompatible_replicons) unless the type is listed multi_allele_ok; two different types are accepted only when listed co_resident_ok.
+# Anything else is flagged multiple_replicon_types_unreviewed and says so: the table is small on purpose and unreviewed pairs are never guessed.
+# EXPERIMENTAL: the citations were written from memory in the session that created the file and have NOT been re-checked against the sources; the maintainer confirms or corrects.
+kind	type_a	type_b	source	note
+co_resident_ok	IncFIA	IncFIB	Carattoli et al. 2005, J Microbiol Methods 63:219 (PCR-based replicon typing)	F-type plasmids commonly carry several F replicons (multireplicon)
+co_resident_ok	IncFIA	IncFII	Carattoli et al. 2005, J Microbiol Methods 63:219	multireplicon F plasmid
+co_resident_ok	IncFIB	IncFII	Carattoli et al. 2005, J Microbiol Methods 63:219	multireplicon F plasmid
+co_resident_ok	IncFIB	IncFIC	Carattoli et al. 2005, J Microbiol Methods 63:219	multireplicon F plasmid
+co_resident_ok	IncFII	IncFIC	Carattoli et al. 2005, J Microbiol Methods 63:219	multireplicon F plasmid

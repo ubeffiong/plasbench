@@ -1,0 +1,19 @@
+# The decision rules of the per-bin biological check (python/bin_scorecard.py, docs/BIN_SCORECARD.md). One row is one parameter.
+# EXPERIMENTAL and UNCALIBRATED: the values are the maintainer's checklist numbers, not fitted to any cohort. They make a status per check (ok, flag, fail, not_measured) for each
+# predicted plasmid bin; nothing is added up into a score and nothing reads the table to score, rank or recommend. A flag asks for a look; it is never a verdict. The file's SHA-256 is
+# written to benchmark.bin_scorecard.provenance.json. Do not tune these values on the cohort you then report on (benchmark.bin_scorecard_validation.tsv says how each one behaves).
+#
+parameter	value	unit	category	meaning
+small_bin_bp	15000	bp	mobility	A bin under this length is never flagged for lacking conjugation machinery or maintenance genes (small plasmids are often mobilizable or not mobilizable).
+large_bin_bp	50000	bp	mobility	A bin at or above this length with no relaxase and no mate-pair-formation gene is flagged large_without_mobility; with no replicon and no maintenance gene either, large_without_machinery. The checklist says over 30 kb is often conjugative and over 50 kb with nothing is suspect; the stricter 50 kb is used so that fewer bins are flagged.
+min_marker_bin_bp	20000	bp	contamination	Under this length the universal single-copy marker check is not measured (a short bin gives noise). rRNA is still counted.
+fail_distinct_hits	2	count	contamination	One distinct chromosomal marker (a 16S or 23S rRNA gene, or one universal single-copy marker) is a flag; this many or more is a fail.
+short_contig_bp	2000	bp	depth	A contig under this length that carries an insertion sequence or transposase, or whose reads are mostly multi-mapped, is a repeat and is left out of the depth spread (and listed).
+repeat_lowmapq_share	0.5	share	depth	A contig whose share of reads below the mapping-quality cutoff is at least this is an ambiguous repeat for the depth check.
+chromosome_min_bp	10000	bp	depth	Contigs at least this long that are in no bin of any tool give the chromosome depth estimate (as python/copy_number.py does).
+bimodal_ratio	2.0	ratio	depth	The long contigs of a bin split into two groups whose median copy numbers differ by at least this factor: fail bimodal_depth. The checklist example is 1.2x with 8.5x; 2.8x with 3.4x is one group.
+bimodal_min_group_bp	3000	bp	depth	Each of the two groups must hold at least this many bases, so one short contig cannot make a bin bimodal.
+discordant_flag	0.05	share	structure	A bin whose read pairs are discordant at least this often is flagged (the contradict value of PEFR's str_discordant rule).
+low_window_flag	0.10	share	structure	A bin with at least this share of low-depth windows is flagged (the contradict value of PEFR's str_low_windows rule).
+truth_contaminated_share	0.10	share	validation	bin_scorecard_validation.py: a bin with at least this share of its aligned bases on chromosome is 'contaminated' (the contamination test of bin_quality.py uses 0.05 to 0.10).
+truth_merged_share	0.20	share	validation	bin_scorecard_validation.py: a bin whose second-largest truth plasmid holds at least this share of its aligned bases is 'merged' (two plasmids in one bin).
