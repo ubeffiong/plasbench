@@ -12,6 +12,8 @@ PlasBench is further ahead in software than in evidence (see [the research quest
 
 ## Work packages
 
+How each analysis below runs (in stage 6, or on request and why) is in [PLAN_WIRING.md](PLAN_WIRING.md).
+
 | Id | Package | Needs | State |
 |---|---|---|---|
 | A1 | Metamorphic and determinism audit: reorder, reverse-complement, rename, subsample, thread and seed invariance, assembler swap | code | done for contig order, strand, names, threads and reruns (`metamorphic-audit`); read subsampling and assembler swap are supplied to `compare` |

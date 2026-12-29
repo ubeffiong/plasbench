@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-92 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+94 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -102,6 +102,16 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Rank robustness** | Does the order of tools survive different scoring choices? | Implemented | `plasbench analysis rank-sensitivity` | `benchmark.rank_robustness.tsv` | `rank-robustness` | [docs/METHODS.md](../docs/METHODS.md) | `test_rank_sensitivity.py` |
 | **Safeguard ablation** | Does switching off one evaluation safeguard change the leader or the order? | Implemented | `plasbench analysis safeguard-ablation` | `benchmark.safeguard_ablation.tsv` | - | [docs/PREREGISTRATION.md](../docs/PREREGISTRATION.md) | `test_prior_work_analyses.py` |
 
+## Governance
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Plan analyses wired into stage 6** | Which descriptive analyses of the plan ran on this run, which could not and why? | Implemented | `plasbench analysis plan-analyses` | `benchmark.plan_analyses.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_plan_analyses.py` |
+| **Citation block** | Which release, cohort, scoring version and tool versions must a tool paper cite for a PlasBench result? | Implemented | `plasbench analysis cite` | `stdout` | - | [docs/GOVERNANCE.md](../docs/GOVERNANCE.md) | `test_cite.py` |
+| **Claim tiers per analysis** | What may each new analysis's numbers be said to show, and is any tier stronger than its evidence? | Implemented | `plasbench analysis claim-tiers` | `docs/CLAIM_TIERS.md` | - | [docs/CLAIM_TIERS.md](../docs/CLAIM_TIERS.md) | `test_claim_tiers.py` |
+| **Blind release of aggregate scores** | Can a submission be scored against a hidden truth and only aggregates released, within a frozen version and a submission cap? | Implemented | `plasbench analysis blind-release` | `release.tsv` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_blind_release.py` |
+| **Hold-out access log, leak check and blind audit packet** | Can a blind hold-out be run so that nobody saw its truth and anyone can check it? | Implemented | `plasbench analysis holdout` | `access log, packet and key` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_holdout_governance.py` |
+
 ## Simulation
 
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
@@ -117,15 +127,6 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Reference-material truth validator** | Is a reference-material truth table well formed, with two independent closures for every replicon? | Implemented | `plasbench analysis validate-reference-materials` | - | - | [docs/REFERENCE_MATERIALS.md](../docs/REFERENCE_MATERIALS.md) | `test_validate_reference_materials.py` |
 | **Boundary classes: what stays out of the headline** | Which truth replicons sit on the plasmid/chromosome boundary (chromid, integrated element, cointegrate, multimer, undecided) and so stay out of the headline? | Implemented | `plasbench analysis boundary-classes` | `benchmark.boundary_classes.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_boundary_classes.py` |
 | **Truth evidence ledger with reviewer agreement** | For each replicon: is the sequence real, is it a plasmid, is its topology known, who decided, and where do reviewers disagree? | Implemented | `plasbench analysis truth-ledger` | `benchmark.truth_ledger.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_truth_ledger.py` |
-
-## Governance
-
-| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
-|---|---|---|---|---|---|---|---|
-| **Citation block** | Which release, cohort, scoring version and tool versions must a tool paper cite for a PlasBench result? | Implemented | `plasbench analysis cite` | `stdout` | - | [docs/GOVERNANCE.md](../docs/GOVERNANCE.md) | `test_cite.py` |
-| **Claim tiers per analysis** | What may each new analysis's numbers be said to show, and is any tier stronger than its evidence? | Implemented | `plasbench analysis claim-tiers` | `docs/CLAIM_TIERS.md` | - | [docs/CLAIM_TIERS.md](../docs/CLAIM_TIERS.md) | `test_claim_tiers.py` |
-| **Blind release of aggregate scores** | Can a submission be scored against a hidden truth and only aggregates released, within a frozen version and a submission cap? | Implemented | `plasbench analysis blind-release` | `release.tsv` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_blind_release.py` |
-| **Hold-out access log, leak check and blind audit packet** | Can a blind hold-out be run so that nobody saw its truth and anyone can check it? | Implemented | `plasbench analysis holdout` | `access log, packet and key` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_holdout_governance.py` |
 
 ## Generalisation
 
@@ -153,6 +154,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Depth, junction and recurrence evidence for predictions without a reference** | For a prediction of an isolate with no reference, how far apart is the GC-corrected depth of its contigs, which record ends do read pairs join (with a likelihood), where can the reads not vouch for the sequence, and does the sequence recur in predictions for unrelated isolates? | Implemented | `plasbench analysis pefr-evidence` | `benchmark.pefr_extra_evidence.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_stage2.py` |
 | **Five explanations of a prediction scored against each other** | For a prediction of an isolate with no reference, how probable is each of five explanations given the audit's evidence families, which is the leading one, and does the evidence separate it from the next (abstention when it does not)? | Implemented | `plasbench analysis pefr-posterior` | `benchmark.pefr_posterior_summary.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_stage2.py` |
 | **Synthetic repeat panel and calibration run for the evidence-fusion audit** | Does the whole evidence-fusion chain find the known fault in predictions made wrong in known ways on simulated isolates whose repeat the reads cannot place, and does it abstain where the repeat is shared? | Implemented | `plasbench analysis pefr-panel` | `benchmark.pefr_panel.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_stage2.py` |
+| **Tool agreement: identity of the shared assembly, bin overlap and diversity of mistakes** | Do the tools repeat each other's evidence, and do they make different mistakes (so that a consensus could help)? | Implemented | `plasbench analysis consensus-evidence` | `benchmark.contig_manifest.tsv, benchmark.bin_overlap_edges.tsv, benchmark.tool_diversity.tsv` | `all` | [docs/CONSENSUS.md](../docs/CONSENSUS.md) | `test_consensus_evidence.py` |
 
 ## Utility
 

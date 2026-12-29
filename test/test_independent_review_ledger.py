@@ -28,7 +28,7 @@ DEFINITION = {
     "E12": "main", "E13": "main", "E14": "main", "E15": "length_weighted_binning", "E16": "maximum_weight",
     "E17": "correct_reconstruction", "E20": "bootstrap_ci", "E21": "paired_permutation_pvalue", "E22": "holm_adjust",
     "E23": "attach_significance", "E24": "bootstrap_ci", "E25": "sample_clusters", "E26": "_join_clusters",
-    "E27": "<module>", "E28": "__init__", "E29": "shared_values", "E30": "build_variants", "E31": "t_factor",
+    "E27": "<module>", "E28": "__init__", "E29": "shared_values", "E30": "build_variants", "E31": "analyse",
     "E32": "main", "E33": "derive", "E35": "classify", "E36": "<module>", "E37": "write_model_card",
     "E38": "reference_bootstrap", "E40": "<module>", "E52": "<module>", "E53": "<module>", "E54": "label",
     "E55": "<module>",

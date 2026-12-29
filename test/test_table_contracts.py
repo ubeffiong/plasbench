@@ -59,6 +59,7 @@ def produced():
     import pefr_evidence as pefe
     import pefr_posterior as pefp
     import pefr_panel as pefpan
+    import consensus_evidence as consensus_ev
     described = {
         "reference_repeat_groups": ra.GROUP_FIELDS, "is_copy_recovery": ra.COPY_FIELDS, "is_copy_recovery_summary": ra.SUMMARY_FIELDS,
         "is_region_fragmentation": ra.FRAGMENT_FIELDS, "is_region_fragmentation_summary": ra.FRAGMENT_SUMMARY_FIELDS,
@@ -76,6 +77,7 @@ def produced():
     import metamorphic_audit, truth_region, irt_rank, rank_equivalence, truth_ledger, defect_injection, metric_axioms, selective_prediction
     import generalisation_curve, arm_gap, boundary_classes, failure_causes, cost_estimate, epi_fidelity, tool_cards, graph_eval, reconstruction_ladder
     import truth_uncertainty, plasmid_lineage, difficulty_model
+    import plan_analyses
     import baseline_skill, boundary_stratum, class_agreement, deposition_split, irt_calibration, adaptive_design, ledger_readings
     described.update({
         "metamorphic": metamorphic_audit.FIELDS, "truth_region": truth_region.REGION_FIELDS, "rank_stability_truth": truth_region.PAIR_FIELDS,
@@ -95,7 +97,10 @@ def produced():
         "pefr_ablation": pefr.ABLATION_FIELDS, "pefr_sensitivity": pefr.SENSITIVITY_FIELDS,
         "pefr_extra_evidence": pefe.rfe.FIELDS, "pefr_depth": pefe.DEPTH_FIELDS, "pefr_junctions": pefe.JUNCTION_FIELDS, "pefr_masks": pefe.MASK_FIELDS, "pefr_cross_isolate": pefe.CROSS_FIELDS,
         "pefr_posterior": pefp.POSTERIOR_FIELDS, "pefr_posterior_summary": pefp.SUMMARY_FIELDS, "pefr_calibration": pefp.CALIBRATION_FIELDS, "pefr_weights": pefp.WEIGHT_FIELDS,
-        "pefr_panel": pefpan.PANEL_FIELDS, "pefr_panel_graph": pefpan.GRAPH_FIELDS, "pefr_labels": pefpan.LABEL_FIELDS})
+        "pefr_panel": pefpan.PANEL_FIELDS, "pefr_panel_graph": pefpan.GRAPH_FIELDS, "pefr_labels": pefpan.LABEL_FIELDS,
+        "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS,
+        "plan_analyses": plan_analyses.FIELDS, "plasmid_lineage_samples": plasmid_lineage.SAMPLE_FIELDS,
+        "truth_region_ledger": truth_region.REGION_FIELDS, "rank_stability_ledger": truth_region.PAIR_FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:

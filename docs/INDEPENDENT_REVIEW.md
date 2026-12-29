@@ -162,7 +162,7 @@
 | **Two different intervals** sit in one table: the legacy F1 columns use BioProject-only clusters and no species balance; the headline columns use merged clusters and species balance (E25, E26). | The legacy columns were kept for continuity. | A reader can quote the narrower interval. | Show one interval per metric, or label which is which in the table header. |
 | The bootstrap and permutation "tests" re-implement the same algorithm with the same seed and compare (E38). | Easy to test; checks consistency only. | No test would catch a flaw in the algorithm itself. | A simulation of coverage and false-positive rate under clustered sampling, using the real headline metric. |
 | `rank_sensitivity.py` ranks all tools in a track by base F1 on the all-tool shared samples (E30): it ignores the task split, species balance, the tier filter and the headline metric. | Written for the earlier base-F1 ranking. | Its stability statement is about a different ranking than the headline. | Re-run it on the headline metric with the same design object. |
-| `power_analysis.py` uses Student t quantiles (the row was first reviewed against a normal approximation and the reviewer has yet to confirm the change), BioProject-only clusters and raw F1 (E31). | Added as a planning aid. | It models neither the headline nor the permutation test, so its minimum detectable difference is indicative only. | Align it with the headline design, or label it indicative wherever it appears. |
+| `power_analysis.py` uses a normal approximation, BioProject-only clusters and raw F1 (E31). | Added as a planning aid. | It models neither the headline nor the permutation test, so its minimum detectable difference is indicative only. | Align it with the headline design, or label it indicative wherever it appears. |
 | Significance is checked only for the top tool against the runner-up, and Holm counts baselines. | Simplification. | Lower-ranked differences have no verdict. | State this in the leaderboard footer. |
 | A documented "about 15% non-parametric inflation" in the cohort-size formula is **not implemented**. | Documentation ahead of code. | Cohort-size guidance is optimistic. | Implement or remove the statement. |
 
@@ -446,7 +446,7 @@ Each row names the claim, the file and line (`path:line`), and a short string th
 | E28 | Species need 20 clusters to enter the species-balanced mean | `python/headline_design.py:134` | `min_species_clusters=MIN_SPECIES_CLUSTERS` |
 | E29 | Ranking set is shared across all tools in the group | `python/headline_design.py:364` | `def shared_values` |
 | E30 | Robustness variants are built from base F1 | `python/rank_sensitivity.py:272` | `def build_variants` |
-| E31 | Power analysis uses Student t quantiles with clusters - 1 degrees of freedom (the code changed from a normal approximation after this row was first reviewed; the reviewer should confirm the new wording) | `python/power_analysis.py:72` | `t_quantile` |
+| E31 | Power analysis uses Student t quantiles over m - 1 degrees of freedom (it was a normal approximation when audited) | `python/power_analysis.py:114` | `detectable(sd, len(means), alpha, power)` |
 | E32 | Plasmid replicons under the long-read depth floor become ambiguous (default 5x) | `python/label_truth_evidence.py:154` | `--min-long-read-depth` |
 | E33 | Tier is decided from strategy, polish and cohort tier | `python/truth_provenance.py:424` | `reference_tier, tier_reason = tier(` |
 | E34 | Circularity guard for long-read tools | `scripts/lib.sh:1058` | `truth_independent_of_long_reads` |
