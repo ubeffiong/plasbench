@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, detect-dimers, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claim-tiers, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, detect-dimers, difficulty-model, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plasmid-lineage, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3640,6 +3640,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis build-reference-docs`](#plasbench-analysis-build-reference-docs) | Regenerate docs/SETTINGS.md and docs/COMPATIBILITY.md from the registries (--check tests that they are current) |
 | [`plasbench analysis call-structural-variants`](#plasbench-analysis-call-structural-variants) | Alignment-derived structural discordance calls |
 | [`plasbench analysis characterise-dataset`](#plasbench-analysis-characterise-dataset) | One table of every isolate's characteristics, each marked knowable without a reference or not |
+| [`plasbench analysis claim-tiers`](#plasbench-analysis-claim-tiers) | Attach a claim tier and its evidence to each plan analysis; refuse structural support from k-mer or alignment evidence |
 | [`plasbench analysis claims-ledger`](#plasbench-analysis-claims-ledger) | Write or check docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv (--check) |
 | [`plasbench analysis compare-runs`](#plasbench-analysis-compare-runs) | Compare repeated runs for reproducibility |
 | [`plasbench analysis compare-scoring`](#plasbench-analysis-compare-scoring) | One-off BLASTN versus minimap2 scoring cross-check |
@@ -3652,6 +3653,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis decision-summary`](#plasbench-analysis-decision-summary) | The first page of a finished run: endpoint with interval, failures and causes, spread, strict value, leader status, trade-offs, size classes, configuration, references |
 | [`plasbench analysis defect-injection`](#plasbench-analysis-defect-injection) | Merge, split, chimera, drop and contaminant defects on one assembly: contained or collateral per tool |
 | [`plasbench analysis detect-dimers`](#plasbench-analysis-detect-dimers) | Find (and optionally collapse) tandem-dimer truth plasmids |
+| [`plasbench analysis difficulty-model`](#plasbench-analysis-difficulty-model) | Per-tool logistic model of recovery on plasmid features with leave-one-sample-out AUC; advisory only above the AUC floor |
 | [`plasbench analysis discover-plasmid-free`](#plasbench-analysis-discover-plasmid-free) | Find plasmid-free negative controls (single-replicon complete genomes with long-read truth and a paired Illumina run) at NCBI |
 | [`plasbench analysis epi-fidelity`](#plasbench-analysis-epi-fidelity) | K-mer distance preservation (Spearman) and nearest-neighbour agreement between truth and reconstructed plasmids |
 | [`plasbench analysis evidence-status`](#plasbench-analysis-evidence-status) | Which conclusions a finished run supports, claim by claim, and what is missing for the others |
@@ -3675,6 +3677,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis is-retention`](#plasbench-analysis-is-retention) | What each tool keeps of the insertion sequences on the reference plasmids, and of resistance gene linkage |
 | [`plasbench analysis is-truth`](#plasbench-analysis-is-truth) | The reference catalogue of insertion sequences and curated mobile elements, with confidence and resistance gene links |
 | [`plasbench analysis label-schemes`](#plasbench-analysis-label-schemes) | Truth labels under the three labelling schemes (NCBI primary) |
+| [`plasbench analysis ladder`](#plasbench-analysis-ladder) | Per plasmid correctness level L0 to L4, chimera and split classes, and payload-weighted recovery as a sensitivity range |
 | [`plasbench analysis leave-taxon-out`](#plasbench-analysis-leave-taxon-out) | Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once |
 | [`plasbench analysis make-sbom`](#plasbench-analysis-make-sbom) | Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only) |
 | [`plasbench analysis mask-accuracy`](#plasbench-analysis-mask-accuracy) | Blank accuracy rates where truth was polished with the benchmark's reads |
@@ -3687,6 +3690,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis performance-drivers`](#plasbench-analysis-performance-drivers) | A multivariable, study-clustered regression of per-plasmid recovery on size, repeats, replicon family, resistance genes, species, depth and arm |
 | [`plasbench analysis performance-summary`](#plasbench-analysis-performance-summary) | Runtime, memory, reliability, cost per plasmid and scaling per tool |
 | [`plasbench analysis plaseval-replication`](#plasbench-analysis-plaseval-replication) | Score the PlasEval paper's published bins (53 E. coli isolates) with PlasBench and draw the error profile; optionally compare with the original program |
+| [`plasbench analysis plasmid-lineage`](#plasbench-analysis-plasmid-lineage) | Group truth plasmids by shared k-mers; write lineage weights and a sample-level cluster file the resampling reads |
 | [`plasbench analysis plsdb-novelty`](#plasbench-analysis-plsdb-novelty) | Classify each truth plasmid as known, related or novel against PLSDB and compare recovery across the classes |
 | [`plasbench analysis posterior-graph-run`](#plasbench-analysis-posterior-graph-run) | Stage 6 of a run, by hand: the posterior-graph track for every sample with an assembly graph (what RUN_POSTERIOR_GRAPH=1 does) |
 | [`plasbench analysis posterior-graph-score`](#plasbench-analysis-posterior-graph-score) | Score posterior_graph files: junction calibration, selective accuracy and an identifiability-stratified table with abstention gates (experimental) |
@@ -3721,6 +3725,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis truth-ledger`](#plasbench-analysis-truth-ledger) | Summarise a truth evidence ledger: tiers, alternatives for a scorer, and reviewer agreement (kappa) |
 | [`plasbench analysis truth-marker-overlap`](#plasbench-analysis-truth-marker-overlap) | Which tools share a database with the truth's marker evidence |
 | [`plasbench analysis truth-region`](#plasbench-analysis-truth-region) | How far a tool's score and a pair's order move across the plausible truths and scoring settings |
+| [`plasbench analysis truth-uncertainty`](#plasbench-analysis-truth-uncertainty) | Per tool: point, core, inside and outside the confident tier, and the lowest and highest score over every plausible reading of the contested replicons |
 | [`plasbench analysis validate-outputs`](#plasbench-analysis-validate-outputs) | Check that a run's result tables hold only possible values (ranges, arithmetic identities, plausibility) |
 | [`plasbench analysis validate-reference-materials`](#plasbench-analysis-validate-reference-materials) | Check a reference-material truth table (columns, topology, positive lengths, two different technologies, no repeats) |
 | [`plasbench analysis validate-truth-table`](#plasbench-analysis-validate-truth-table) | Check a truth table against its reference before scoring |
@@ -4159,6 +4164,20 @@ plasbench analysis characterise-dataset --help
 
 - **Script:** `python/characterise_dataset.py`
 
+## plasbench analysis claim-tiers
+
+Attach a claim tier and its evidence to each plan analysis; refuse structural support from k-mer or alignment evidence
+
+```bash
+plasbench analysis claim-tiers --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--check` |  |
+
+- **Script:** `python/claim_tiers.py`
+
 ## plasbench analysis claims-ledger
 
 Write or check docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv (--check)
@@ -4396,6 +4415,28 @@ plasbench analysis detect-dimers --help
 | `--no-minimap2` | always use the Hamming comparison |
 
 - **Script:** `python/detect_dimers.py`
+
+## plasbench analysis difficulty-model
+
+Per-tool logistic model of recovery on plasmid features with leave-one-sample-out AUC; advisory only above the AUC floor
+
+```bash
+plasbench analysis difficulty-model --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--out` | per tool: plasmids, recovered, cv_auc, status and the standardised coefficients |
+| `--plasmids-out` | per tool and plasmid: the features, the observed outcome and the cross-validated predicted recovery |
+| `--plasmids PLASMIDS` |  |
+| `--results-dir RESULTS_DIR` |  |
+| `--chromosome-gc CHROMOSOME_GC` |  |
+| `--min-plasmids MIN_PLASMIDS` |  |
+| `--min-auc MIN_AUC` |  |
+| `--out OUT` |  |
+| `--plasmids-out PLASMIDS_OUT` |  |
+
+- **Script:** `python/difficulty_model.py`
 
 ## plasbench analysis discover-plasmid-free
 
@@ -4851,6 +4892,30 @@ plasbench analysis label-schemes --help
 
 - **Script:** `python/label_schemes.py`
 
+## plasbench analysis ladder
+
+Per plasmid correctness level L0 to L4, chimera and split classes, and payload-weighted recovery as a sensitivity range
+
+```bash
+plasbench analysis ladder --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--truth-plasmids TRUTH_PLASMIDS` | FASTA of the truth plasmids |
+| `--chromosome CHROMOSOME` | FASTA of the truth chromosome(s), used to recognise chimeric records |
+| `--pred PRED` | tool=FASTA of the tool's plasmid records; repeatable |
+| `--payload PAYLOAD` | TSV: plasmid, start, end, kind (1-based inclusive) |
+| `--weights WEIGHTS` |  |
+| `--k K` |  |
+| `--detect DETECT` |  |
+| `--whole WHOLE` |  |
+| `--chimera CHIMERA` |  |
+| `--out OUT` |  |
+| `--summary SUMMARY` |  |
+
+- **Script:** `python/reconstruction_ladder.py`
+
 ## plasbench analysis leave-taxon-out
 
 Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once
@@ -5061,6 +5126,26 @@ plasbench analysis plaseval-replication --help
 | `--workers WORKERS` |  |
 
 - **Script:** `python/plaseval_replication.py`
+
+## plasbench analysis plasmid-lineage
+
+Group truth plasmids by shared k-mers; write lineage weights and a sample-level cluster file the resampling reads
+
+```bash
+plasbench analysis plasmid-lineage --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--out` | one row per plasmid: sample_id, replicon_id, lineage, lineage_size, weight (1 / lineage_size) |
+| `--sample-out` | one row per sample: sample_id, source_study = `lineage:<id>`. Samples that share any lineage are joined (a sample with two backbones joins them), so this file can be given where a sample sheet's cluster column is read (`--sample-sheet` of power-analysis, arm-gap) to resample whole lineages |
+| `--plasmids PLASMIDS` | FASTA of truth plasmids named <sample>/<replicon> |
+| `--k K` |  |
+| `--threshold THRESHOLD` |  |
+| `--out OUT` |  |
+| `--sample-out SAMPLE_OUT` |  |
+
+- **Script:** `python/plasmid_lineage.py`
 
 ## plasbench analysis plsdb-novelty
 
@@ -5728,6 +5813,27 @@ plasbench analysis truth-region --help
 | `--stability-out STABILITY_OUT` |  |
 
 - **Script:** `python/truth_region.py`
+
+## plasbench analysis truth-uncertainty
+
+Per tool: point, core, inside and outside the confident tier, and the lowest and highest score over every plausible reading of the contested replicons
+
+```bash
+plasbench analysis truth-uncertainty --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` | folder of <sample>/<tool>.per_plasmid.tsv |
+| `--ledger-table LEDGER_TABLE` | benchmark.truth_ledger.tsv |
+| `--variants VARIANTS` | benchmark.truth_ledger_variants.tsv |
+| `--max-enumerate MAX_ENUMERATE` |  |
+| `--samples SAMPLES` |  |
+| `--seed SEED` |  |
+| `--out OUT` |  |
+| `--pairs-out PAIRS_OUT` |  |
+
+- **Script:** `python/truth_uncertainty.py`
 
 ## plasbench analysis validate-outputs
 
