@@ -747,6 +747,7 @@ ANALYSES = {
     "digital-twin": ("digital_twin.py", "Build a simulated twin of each real isolate with its own reference, truth, measured depth, read length and plasmid copy numbers"),
     "plan-analyses": ("plan_analyses.py", "Run the plan's descriptive analyses a finished run has inputs for; write what ran, was skipped (with the reason) or failed"),
     "outbreak-linkage": ("outbreak_linkage.py", "Per tool: true and false links and missed links against the outbreak truth, with the oracle that applies the same rule to the truth sequences"),
+    "cluster-sensitivity": ("cluster_sensitivity.py", "Per tool: the interval under the study clusters beside the interval under the plasmid-lineage clusters, and the ratio of their widths"),
     "power-analysis": ("power_analysis.py", "Minimum detectable difference and clusters needed per tool pair"),
     "truth-region": ("truth_region.py", "How far a tool's score and a pair's order move across the plausible truths and scoring settings"),
     "metric-axioms": ("metric_axioms.py", "Which sensible properties the NMI, VI and ARI bin-agreement metrics keep, with counterexamples"),

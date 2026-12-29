@@ -17,6 +17,7 @@ no run holds by itself, so it stays a command.
 | `cite` | on request | printed on request for a run manifest and a cohort lock |
 | `claim-tiers` | on request | documentation, checked in the test suite |
 | `class-agreement` | in stage 6 |  |
+| `cluster-sensitivity` | in stage 6 | needs the lineage clusters that plasmid-lineage writes first |
 | `cost-estimate` | in stage 6 |  |
 | `defect-injection` | on request | re-runs every tool on damaged assemblies |
 | `deposition-split` | in stage 6 |  |

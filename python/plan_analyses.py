@@ -28,6 +28,8 @@ import sys
 import time
 from pathlib import Path
 
+from plasbench_common import read_tsv_rows
+
 HERE = Path(__file__).resolve().parent
 FIELDS = ("analysis", "command", "status", "reason", "seconds", "outputs")
 
@@ -35,7 +37,7 @@ FIELDS = ("analysis", "command", "status", "reason", "seconds", "outputs")
 WIRING = {
     "metric-axioms": ("stage6", ""), "tool-cards": ("stage6", ""), "irt-rank": ("stage6", ""), "rank-equivalence": ("stage6", ""),
     "baseline-skill": ("stage6", ""), "deposition-split": ("stage6", ""), "selective-prediction": ("stage6", ""), "plasmid-lineage": ("stage6", ""),
-    "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""), "outbreak-linkage": ("stage6", "needs an outbreak truth table; skipped without one"),
+    "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""), "cluster-sensitivity": ("stage6", "needs the lineage clusters that plasmid-lineage writes first"), "outbreak-linkage": ("stage6", "needs an outbreak truth table; skipped without one"),
     "truth-ledger": ("stage6", ""), "boundary-classes": ("stage6", ""), "boundary-stratum": ("stage6", ""), "truth-uncertainty": ("stage6", ""),
     "ledger-readings": ("stage6", ""), "truth-region": ("stage6", ""), "generalisation-curve": ("stage6", ""), "failure-causes": ("stage6", ""),
     "cost-estimate": ("stage6", ""), "plan-analyses": ("stage6", "the driver itself"),
@@ -54,8 +56,7 @@ WIRING = {
 
 
 def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.lstrip().startswith("#")), delimiter="\t"))
+    return read_tsv_rows(path)
 
 
 def read_fasta(path):
@@ -203,6 +204,14 @@ def recipes(c):
         outs = [c.out("plasmid_lineage"), str(c.R / "benchmark.plasmid_lineage_samples.tsv")]
         return [py("plasmid_lineage.py", "--plasmids", fasta, "--out", outs[0], "--sample-out", outs[1])], outs
 
+    def cluster_sensitivity():
+        lineage = str(c.R / "benchmark.plasmid_lineage_samples.tsv")
+        if not c.exists(lineage):
+            raise Skip("no plasmid lineage clusters (plasmid-lineage did not write benchmark.plasmid_lineage_samples.tsv)")
+        if not c.sheet:
+            raise Skip("no sample sheet for the study clusters")
+        return [py("cluster_sensitivity.py", "--scores", str(c.scores), "--sample-sheet", c.sheet, "--cluster-file", lineage, "--out", c.out("cluster_sensitivity"))], [c.out("cluster_sensitivity")]
+
     def difficulty_model():
         fasta = c.truth_fasta()
         if not c.has_per_plasmid():
@@ -291,7 +300,7 @@ def recipes(c):
         return [py("irt_calibration.py", "--out", c.out("irt_calibration"))], [c.out("irt_calibration")]
 
     return [("metric-axioms", metric_axioms), ("tool-cards", tool_cards), ("irt-rank", irt_rank), ("rank-equivalence", rank_equivalence), ("baseline-skill", baseline_skill),
-            ("deposition-split", deposition_split), ("selective-prediction", selective_prediction), ("plasmid-lineage", plasmid_lineage), ("difficulty-model", difficulty_model),
+            ("deposition-split", deposition_split), ("selective-prediction", selective_prediction), ("plasmid-lineage", plasmid_lineage), ("cluster-sensitivity", cluster_sensitivity), ("difficulty-model", difficulty_model),
             ("ladder", ladder), ("epi-fidelity", epi_fidelity), ("class-agreement", class_agreement), ("outbreak-linkage", outbreak_linkage), ("truth-ledger", ledger_chain), ("truth-region", truth_region),
             ("generalisation-curve", generalisation), ("failure-causes", failure_causes), ("cost-estimate", cost_estimate), ("irt-calibration", irt_calibration)]
 

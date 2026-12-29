@@ -29,6 +29,7 @@ import itertools
 import sys
 from collections import defaultdict
 
+from plasbench_common import read_tsv_rows
 from epi_fidelity import jaccard_distance, kmers, read_fasta
 
 FIELDS = ("tool", "truth_plasmids", "matched", "unmatched", "truth_linked_pairs", "called_pairs", "tp", "fp", "fn", "precision", "recall", "f1",
@@ -39,16 +40,15 @@ NONE_VALUES = {"", "none", "na", "n/a", "sporadic"}
 def read_outbreaks(path):
     """{<sample>/<replicon>: (outbreak or None, date or None)}."""
     out = {}
-    with open(path, newline="", encoding="utf-8") as handle:
-        for row in csv.DictReader((l for l in handle if l.strip() and not l.lstrip().startswith("#")), delimiter="\t"):
-            key = f"{row['sample_id']}/{row['replicon_id']}"
-            outbreak = (row.get("outbreak_id") or "").strip()
-            date = None
-            try:
-                date = datetime.date.fromisoformat((row.get("collection_date") or "").strip()[:10])
-            except ValueError:
-                pass
-            out[key] = (None if outbreak.lower() in NONE_VALUES else outbreak, date)
+    for row in read_tsv_rows(path):
+        key = f"{row['sample_id']}/{row['replicon_id']}"
+        outbreak = (row.get("outbreak_id") or "").strip()
+        date = None
+        try:
+            date = datetime.date.fromisoformat((row.get("collection_date") or "").strip()[:10])
+        except ValueError:
+            pass
+        out[key] = (None if outbreak.lower() in NONE_VALUES else outbreak, date)
     return out
 
 
