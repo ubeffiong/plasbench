@@ -277,6 +277,7 @@ pb_run python3 test_metamorphic_audit.py
 pb_run python3 test_metric_axioms.py
 pb_run python3 test_truth_region.py
 pb_run python3 test_hypothesis_tests.py
+pb_run python3 test_manual_analyses_docs.py
 pb_run python3 test_right_of_reply.py
 pb_run python3 test_plasmid_transport.py
 pb_run python3 test_cluster_sensitivity.py

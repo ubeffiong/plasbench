@@ -29,6 +29,10 @@ history is lost, only the numbering is cleaner. See
 - `.github/workflows/real-tools.yml` has a new `extra_tools` input (default `false`). When a person starts the workflow with it set to `true`, two more jobs run: `fixture-extra` (real reads of E. coli EcPF14, SPAdes contigs and graph, the known plasmid NZ_CP054231.1 and pBR322) and `real-tool-extra` (one leg each for geNomad, gplas2_mob and gplas2_external, PlasmidHunter, RFPlasmid, PlaScope, plASgraph2 and PlasmidEC). They never run weekly or on a tag, and the release gate does not read them; the weekly matrix still covers MOB-recon, Platon and plasmidSPAdes only.
 - These legs install each tool with `plasbench install-tools`, not from an environment lock, and the geNomad, PlaScope and plASgraph2 databases are not checksum-pinned; the job has not been run on a runner yet, so the first manual run is its test. A successful run can be reviewed and recorded with `python python/real_record_review.py record ... --workflow-run URL`.
 - `test_real_tool_checks.py` checks that these jobs start only on request, that the weekly matrix is unchanged and that all eight tools have a leg.
+### Added -- a guide to the analyses that stay commands
+
+- `docs/MANUAL_ANALYSES.md` says what `arm-gap`, `digital-twin`, `adaptive-design`, `graph-eval`, `metamorphic-audit`, `defect-injection`, `simulate-stress`, `cite` and `claim-tiers` need that a single run does not hold, with the shape of each input table and templates under `docs/templates/` (a test runs the graph and outbreak templates through their commands). Documentation only.
+
 ### Added -- hypotheses H8 to H10 (proposed)
 
 - `config/research_hypotheses.tsv` has three new rows, H8 to H10, with status `proposed`, and `plasbench analysis hypothesis-tests` judges them. The registration bundle lists them as hypotheses the owner has not confirmed, and must be regenerated before registration. Nothing registered changes.
