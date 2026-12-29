@@ -39,6 +39,10 @@ Before opening a pull request, run `plasbench analysis smoke --tool <tool>`, whi
 
 Cite the software release and its cohort: the Zenodo concept DOI in `CITATION.cff` always resolves to the latest archived release; give the release version and the cohort lock (`cohorts/` checksum) used. Developers may run their own tools, and the protocol is published before results. Proposed, not yet adopted: a right-of-reply round in which a developer sees their own tool's rows before a leaderboard goes public.
 
+## Right of reply (proposed)
+
+Before a ranking is published, the developers of each ranked tool could be shown their own rows and given a fixed window to accept, dispute, supply a corrected output or ask not to be listed. `plasbench analysis right-of-reply` keeps the record: per-tool packets, the SHA-256 of the results file the round opened with, a hash-chained reply log, and a `check` that blocks publication while a dispute is unresolved or the results changed. A tool that does not answer by the deadline is published as "no reply". **This is proposed policy, not adopted:** no release waits for it until the owners adopt it, and it does not decide who answers for a tool or what counts as a valid dispute.
+
 ## Biosecurity
 
 See `docs/HOLDOUT_OPERATION.md` for how resistance and virulence cargo and non-public data are shared.

@@ -29,6 +29,29 @@ history is lost, only the numbering is cleaner. See
 - `.github/workflows/real-tools.yml` has a new `extra_tools` input (default `false`). When a person starts the workflow with it set to `true`, two more jobs run: `fixture-extra` (real reads of E. coli EcPF14, SPAdes contigs and graph, the known plasmid NZ_CP054231.1 and pBR322) and `real-tool-extra` (one leg each for geNomad, gplas2_mob and gplas2_external, PlasmidHunter, RFPlasmid, PlaScope, plASgraph2 and PlasmidEC). They never run weekly or on a tag, and the release gate does not read them; the weekly matrix still covers MOB-recon, Platon and plasmidSPAdes only.
 - These legs install each tool with `plasbench install-tools`, not from an environment lock, and the geNomad, PlaScope and plASgraph2 databases are not checksum-pinned; the job has not been run on a runner yet, so the first manual run is its test. A successful run can be reviewed and recorded with `python python/real_record_review.py record ... --workflow-run URL`.
 - `test_real_tool_checks.py` checks that these jobs start only on request, that the weekly matrix is unchanged and that all eight tools have a leg.
+### Added -- a guide to the analyses that stay commands
+
+- `docs/MANUAL_ANALYSES.md` says what `arm-gap`, `digital-twin`, `adaptive-design`, `graph-eval`, `metamorphic-audit`, `defect-injection`, `simulate-stress`, `cite` and `claim-tiers` need that a single run does not hold, with the shape of each input table and templates under `docs/templates/` (a test runs the graph and outbreak templates through their commands). Documentation only.
+
+### Added -- hypotheses H8 to H10 (proposed)
+
+- `config/research_hypotheses.tsv` has three new rows, H8 to H10, with status `proposed`, and `plasbench analysis hypothesis-tests` judges them. The registration bundle lists them as hypotheses the owner has not confirmed, and must be regenerated before registration. Nothing registered changes.
+
+### Added -- right-of-reply round (proposed policy)
+
+- `plasbench analysis right-of-reply` runs a right-of-reply round for tool developers: per-tool packets, a hash-chained reply log, a deadline and a publication check. It is proposed policy and nothing in a release waits for it.
+
+### Added -- optimal-transport distance (experimental)
+
+- `plasbench analysis plasmid-transport` computes a matching-free distance between an isolate's truth plasmids and a tool's records by exact minimum-cost flow. Experimental and descriptive; no registered score or rank changes.
+
+### Added -- lineage clusters inside the resampling (opt-in)
+
+- `aggregate_results.py --cluster-file` (or `CLUSTER_FILE`) replaces the study clusters with the clusters in a file such as the plasmid lineages; without it nothing changes. `plasbench analysis cluster-sensitivity` shows both intervals side by side per tool.
+
+### Added -- outbreak linkage
+
+- `plasbench analysis outbreak-linkage` asks whether a distance threshold on a tool's reconstructed plasmids links the isolates of an outbreak the way the true plasmids do, per tool and against an oracle on the truth sequences. It needs an outbreak truth table (`docs/OUTBREAK_LINKAGE.md`). Descriptive; no registered score or rank changes.
 
 ### Added -- real-binary records for six short-read tools (awaiting review)
 - `check_real_tool.py` has run recipes for PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC, plASgraph2 and gplas2_external. Local runs on one real isolate: the first five pass and recover the whole known plasmid (and over-call, as `plasmid_share` shows); **gplas2_external fails**, because stage 4 runs `gplas predict` on the raw SPAdes graph, which gplas rejects for a table it accepts on the graph copy without depth tags. PLASMe, Plasmer and plsMD were not run (not installed or no database). No tool changes its level until a person reviews its record.

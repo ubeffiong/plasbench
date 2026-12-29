@@ -25,6 +25,7 @@ Standard library only.
 """
 
 import argparse
+from plasbench_common import read_tsv_rows
 import json
 import math
 import os
@@ -86,7 +87,21 @@ def sample_parents(sample_sheet):
 CLUSTER_COLUMNS = ("bioproject", "source_study")
 
 
-def sample_clusters(sample_sheet):
+def read_cluster_override(path):
+    """{sample_id: label} from an override file (sample_id and source_study, as `plasbench analysis plasmid-lineage --sample-out` writes)."""
+    labels = {}
+    rows = read_tsv_rows(path)
+    if not rows or "sample_id" not in rows[0] or not ({"source_study", "cluster"} & set(rows[0])):
+        raise SystemExit(f"ERROR: cluster file {path} needs a sample_id column and a source_study or cluster column")
+    for row in rows:
+        sample = (row.get("sample_id") or "").strip()
+        label = (row.get("source_study") or row.get("cluster") or "").strip()
+        if sample and label:
+            labels[sample] = label
+    return labels
+
+
+def sample_clusters(sample_sheet, override=None):
     """Map sample_id -> independence cluster label from the sample sheet.
 
     Isolates from one BioProject (one study, often one outbreak or clonal
@@ -119,6 +134,11 @@ def sample_clusters(sample_sheet):
                     clusters[sample] = f"{column}:{value}"
                     used = used or column
                     break
+    if override:
+        # Opt-in: the registered default is the study cluster above. A sample the file does not name keeps its study cluster.
+        replaced = read_cluster_override(override)
+        clusters.update({sample: label for sample, label in replaced.items()})
+        used = "cluster_file"
     return clusters, used
 
 
@@ -1406,6 +1426,9 @@ def main():
     ap.add_argument("--headline-reference-independence", choices=("independent", "any"), default=os.environ.get("HEADLINE_REFERENCE_INDEPENDENCE", ""),
                     help="the older two-valued form of --headline-independence: 'any' accepts every independence class (the tier alone decides); 'independent' or unset leaves "
                          "--headline-independence in force. HEADLINE_REFERENCE_INDEPENDENCE sets it.")
+    ap.add_argument("--cluster-file", default=os.environ.get("CLUSTER_FILE", ""),
+                    help="opt-in: a TSV (sample_id, source_study) that replaces the study clusters for the resampling, e.g. the plasmid lineages from "
+                         "`plasbench analysis plasmid-lineage --sample-out`. Default: the sample sheet's bioproject / source_study (the registered unit)")
     ap.add_argument("--headline-min-clusters", type=int, default=int(os.environ.get("HEADLINE_MIN_CLUSTERS", MIN_CLUSTERS_CI)),
                     help="independent clusters the references in the headline tiers must come from for the primary analysis to be available (default 5, the interval minimum; HEADLINE_MIN_CLUSTERS).")
     ap.add_argument("--min-species-clusters", type=int, default=MIN_SPECIES_CLUSTERS,
@@ -1455,7 +1478,7 @@ def main():
         status_counts = read_status(args.tool_status)
     except ValueError as exc:
         raise SystemExit(f"ERROR: {exc}")
-    clusters, cluster_column = sample_clusters(args.sample_sheet)
+    clusters, cluster_column = sample_clusters(args.sample_sheet, args.cluster_file or None)
     if cluster_column:
         print(f"[aggregate] CIs and permutation tests resample by {cluster_column} "
               f"cluster ({len(set(clusters.values()))} cluster(s) in the sample sheet).")

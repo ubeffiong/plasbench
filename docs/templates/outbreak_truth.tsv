@@ -1,0 +1,4 @@
+sample_id	replicon_id	outbreak_id	collection_date
+sample_a	plasmid_1	OUTBREAK_1	2026-01-05
+sample_b	plasmid_1	OUTBREAK_1	2026-01-19
+sample_c	plasmid_1	none	2026-02-02

@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-91 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+96 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -88,6 +88,9 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 |---|---|---|---|---|---|---|---|
 | **Calibration of the intervals and tests by simulation** | Do the 95 percent intervals and the 0.05 tests behave as claimed with few, unequal, correlated studies? | Implemented | `plasbench analysis simulate-validation` | - | - | [docs/METHODS.md](../docs/METHODS.md) | `test_simulate_validation.py` |
 | **Power and minimum detectable difference** | How many independent studies are needed to separate two tools? | Implemented | `plasbench analysis power-analysis` | `benchmark.power.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_power_analysis.py` |
+| **Judge the proposed hypotheses H8 to H10** | Do the tool-level hypotheses H8 (shared insertion sequences and merges), H9 (learned classifiers and database distance) and H10 (mixed strains and binners) hold on this run? | Implemented | `plasbench analysis hypothesis-tests` | `benchmark.hypothesis_tests.tsv` | - | [docs/RESEARCH_QUESTION.md](../docs/RESEARCH_QUESTION.md) | `test_hypothesis_tests.py` |
+| **Optimal-transport distance to the truth plasmids (experimental)** | How far, as a matching-free distance, is a tool's set of records from an isolate's truth plasmids? | Implemented | `plasbench analysis plasmid-transport` | `benchmark.plasmid_transport.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_plasmid_transport.py` |
+| **Intervals under study and under lineage clusters** | Do the intervals change when plasmid lineages, not studies, are counted as the independent units? | Implemented | `plasbench analysis cluster-sensitivity` | `benchmark.cluster_sensitivity.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_cluster_sensitivity.py` |
 | **Adaptive cohort design** | Which candidate isolates would best separate the tools that are still too close to call? | Implemented | `plasbench analysis adaptive-design` | `benchmark.adaptive_design.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_adaptive_design.py` |
 | **Calibration of the item-response intervals** | Do the 90% intervals of the item-response model cover the truth at 5, 10 and 20 clusters, and does the cluster bootstrap? | Implemented | `plasbench analysis irt-calibration` | `benchmark.irt_calibration.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_irt_calibration.py` |
 | **Skill over the best trivial baseline** | How much of the gap between the best trivial rule and a perfect score does each tool close? | Implemented | `plasbench analysis baseline-skill` | `benchmark.baseline_skill.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_baseline_skill.py` |
@@ -106,11 +109,19 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
-| **Plan analyses wired into stage 6** | Which descriptive analyses of the plan ran on this run, which could not and why? | Implemented | `plasbench analysis plan-analyses` | `benchmark.plan_analyses.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_plan_analyses.py` |
+| **Right-of-reply round for tool developers (proposed)** | Have the developers of every ranked tool seen their results and been able to answer before publication? | Implemented | `plasbench analysis right-of-reply` | `reply log (JSON lines) and per-tool packets` | - | [docs/GOVERNANCE.md](../docs/GOVERNANCE.md) | `test_right_of_reply.py` |
+| **Plan analyses wired into stage 6** | Which descriptive analyses of the plan ran on this run, which could not and why? | Implemented | `plasbench analysis plan-analyses` | `benchmark.plan_analyses.tsv` | - | [docs/PLAN_WIRING.md](../docs/PLAN_WIRING.md) | `test_plan_analyses.py` |
 | **Citation block** | Which release, cohort, scoring version and tool versions must a tool paper cite for a PlasBench result? | Implemented | `plasbench analysis cite` | `stdout` | - | [docs/GOVERNANCE.md](../docs/GOVERNANCE.md) | `test_cite.py` |
 | **Claim tiers per analysis** | What may each new analysis's numbers be said to show, and is any tier stronger than its evidence? | Implemented | `plasbench analysis claim-tiers` | `docs/CLAIM_TIERS.md` | - | [docs/CLAIM_TIERS.md](../docs/CLAIM_TIERS.md) | `test_claim_tiers.py` |
 | **Blind release of aggregate scores** | Can a submission be scored against a hidden truth and only aggregates released, within a frozen version and a submission cap? | Implemented | `plasbench analysis blind-release` | `release.tsv` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_blind_release.py` |
 | **Hold-out access log, leak check and blind audit packet** | Can a blind hold-out be run so that nobody saw its truth and anyone can check it? | Implemented | `plasbench analysis holdout` | `access log, packet and key` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_holdout_governance.py` |
+
+## Epidemiology
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Outbreak linkage from reconstructed plasmids** | Would a distance threshold on a tool's reconstructed plasmids link the isolates of an outbreak the way the true plasmids do? | Implemented | `plasbench analysis outbreak-linkage` | `benchmark.outbreak_linkage.tsv` | - | [docs/OUTBREAK_LINKAGE.md](../docs/OUTBREAK_LINKAGE.md) | `test_outbreak_linkage.py` |
+| **Replicon and mobility class agreement** | Does a reconstructed plasmid carry the replicon or mobility class a surveillance study would read off it? | Implemented | `plasbench analysis class-agreement` | `benchmark.class_agreement.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_class_agreement.py` |
 
 ## Simulation
 
@@ -134,12 +145,6 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 |---|---|---|---|---|---|---|---|
 | **Deposition-date split** | Do tools recover genomes deposited after their database was frozen as well as older ones? | Implemented | `plasbench analysis deposition-split` | `benchmark.deposition_split.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_deposition_split.py` |
 | **Generalisation curve against PLSDB distance** | Does recovery fall as a truth plasmid gets further from what PLSDB already holds, and how steeply for each tool? | Implemented | `plasbench analysis generalisation-curve` | `benchmark.generalisation.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_generalisation_curve.py` |
-
-## Epidemiology
-
-| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
-|---|---|---|---|---|---|---|---|
-| **Replicon and mobility class agreement** | Does a reconstructed plasmid carry the replicon or mobility class a surveillance study would read off it? | Implemented | `plasbench analysis class-agreement` | `benchmark.class_agreement.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_class_agreement.py` |
 
 ## Reconstruction
 

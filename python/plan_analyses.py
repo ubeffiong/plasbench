@@ -28,6 +28,8 @@ import sys
 import time
 from pathlib import Path
 
+from plasbench_common import read_tsv_rows
+
 HERE = Path(__file__).resolve().parent
 FIELDS = ("analysis", "command", "status", "reason", "seconds", "outputs")
 
@@ -35,7 +37,7 @@ FIELDS = ("analysis", "command", "status", "reason", "seconds", "outputs")
 WIRING = {
     "metric-axioms": ("stage6", ""), "tool-cards": ("stage6", ""), "irt-rank": ("stage6", ""), "rank-equivalence": ("stage6", ""),
     "baseline-skill": ("stage6", ""), "deposition-split": ("stage6", ""), "selective-prediction": ("stage6", ""), "plasmid-lineage": ("stage6", ""),
-    "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""),
+    "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""), "plasmid-transport": ("stage6", "experimental"), "hypothesis-tests": ("stage6", "proposed hypotheses; each is not_assessable without its evidence"), "right-of-reply": ("manual", "a process with a steward and developers, not a computation on one run"), "cluster-sensitivity": ("stage6", "needs the lineage clusters that plasmid-lineage writes first"), "outbreak-linkage": ("stage6", "needs an outbreak truth table; skipped without one"),
     "truth-ledger": ("stage6", ""), "boundary-classes": ("stage6", ""), "boundary-stratum": ("stage6", ""), "truth-uncertainty": ("stage6", ""),
     "ledger-readings": ("stage6", ""), "truth-region": ("stage6", ""), "generalisation-curve": ("stage6", ""), "failure-causes": ("stage6", ""),
     "cost-estimate": ("stage6", ""), "plan-analyses": ("stage6", "the driver itself"),
@@ -54,8 +56,7 @@ WIRING = {
 
 
 def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.lstrip().startswith("#")), delimiter="\t"))
+    return read_tsv_rows(path)
 
 
 def read_fasta(path):
@@ -203,6 +204,44 @@ def recipes(c):
         outs = [c.out("plasmid_lineage"), str(c.R / "benchmark.plasmid_lineage_samples.tsv")]
         return [py("plasmid_lineage.py", "--plasmids", fasta, "--out", outs[0], "--sample-out", outs[1])], outs
 
+    def plasmid_transport():
+        if not c.tools:
+            raise Skip("no tool in scores.tsv")
+        fasta = c.truth_fasta()
+        preds = [x for t in c.tools for x in ("--pred", f"{t}={c.pooled_pred(t)}")]
+        return [py("plasmid_transport.py", "--truth", fasta, *preds, "--out", c.out("plasmid_transport"))], [c.out("plasmid_transport")]
+
+    def hypothesis_tests():
+        args = []
+        if c.tools and c.truth_plasmids():
+            rows = []
+            for sample in sorted({n.split("/")[0] for n in c.truth_plasmids()}):
+                path = c.D / sample / "truth_features.tsv"
+                if path.is_file():
+                    rows += [{**r, "sequence_id": f"{sample}/{r['sequence_id']}"} for r in read_tsv(path) if r.get("feature_type") == "insertion_sequence"]
+            if rows:
+                features = c.work / "truth_is_features.tsv"
+                with open(features, "w", newline="", encoding="utf-8") as handle:
+                    writer = csv.DictWriter(handle, fieldnames=["sequence_id", "start", "end", "feature_type", "label"], delimiter="\t", lineterminator="\n", extrasaction="ignore")
+                    writer.writeheader()
+                    writer.writerows(rows)
+                args += ["--truth", c.truth_fasta(), "--features", str(features)] + [x for t in c.tools for x in ("--pred", f"{t}={c.pooled_pred(t)}")]
+                if c.sheet:
+                    args += ["--sample-sheet", c.sheet]
+        if c.exists(c.out("generalisation_slope")):
+            args += ["--slopes", c.out("generalisation_slope")]
+        if os.environ.get("STRESS_THRESHOLDS") and Path(os.environ["STRESS_THRESHOLDS"]).is_file():
+            args += ["--stress", os.environ["STRESS_THRESHOLDS"]]
+        return [py("hypothesis_tests.py", *args, "--out", c.out("hypothesis_tests"))], [c.out("hypothesis_tests")]
+
+    def cluster_sensitivity():
+        lineage = str(c.R / "benchmark.plasmid_lineage_samples.tsv")
+        if not c.exists(lineage):
+            raise Skip("no plasmid lineage clusters (plasmid-lineage did not write benchmark.plasmid_lineage_samples.tsv)")
+        if not c.sheet:
+            raise Skip("no sample sheet for the study clusters")
+        return [py("cluster_sensitivity.py", "--scores", str(c.scores), "--sample-sheet", c.sheet, "--cluster-file", lineage, "--out", c.out("cluster_sensitivity"))], [c.out("cluster_sensitivity")]
+
     def difficulty_model():
         fasta = c.truth_fasta()
         if not c.has_per_plasmid():
@@ -240,6 +279,13 @@ def recipes(c):
             writer.writeheader()
             writer.writerows(rows)
         return [py("class_agreement.py", "--truth", fasta, "--features", features, *preds, "--out", c.out("class_agreement"))], [c.out("class_agreement")]
+
+    def outbreak_linkage():
+        table = next((x for x in (os.environ.get("OUTBREAK_TRUTH", ""), str(c.D / "outbreak_truth.tsv") if c.D else "") if x and Path(x).is_file()), None)
+        if not table:
+            raise Skip("no outbreak truth table (set OUTBREAK_TRUTH or put outbreak_truth.tsv in the data directory; see docs/OUTBREAK_LINKAGE.md)")
+        fasta, preds = pooled("outbreak_linkage.py", "outbreak_linkage")
+        return [py("outbreak_linkage.py", "--truth", fasta, "--outbreaks", table, *preds, "--out", c.out("outbreak_linkage"))], [c.out("outbreak_linkage")]
 
     def ledger_chain():
         ledger = c.ledger()
@@ -284,8 +330,8 @@ def recipes(c):
         return [py("irt_calibration.py", "--out", c.out("irt_calibration"))], [c.out("irt_calibration")]
 
     return [("metric-axioms", metric_axioms), ("tool-cards", tool_cards), ("irt-rank", irt_rank), ("rank-equivalence", rank_equivalence), ("baseline-skill", baseline_skill),
-            ("deposition-split", deposition_split), ("selective-prediction", selective_prediction), ("plasmid-lineage", plasmid_lineage), ("difficulty-model", difficulty_model),
-            ("ladder", ladder), ("epi-fidelity", epi_fidelity), ("class-agreement", class_agreement), ("truth-ledger", ledger_chain), ("truth-region", truth_region),
+            ("deposition-split", deposition_split), ("selective-prediction", selective_prediction), ("plasmid-lineage", plasmid_lineage), ("cluster-sensitivity", cluster_sensitivity), ("plasmid-transport", plasmid_transport), ("hypothesis-tests", hypothesis_tests), ("difficulty-model", difficulty_model),
+            ("ladder", ladder), ("epi-fidelity", epi_fidelity), ("class-agreement", class_agreement), ("outbreak-linkage", outbreak_linkage), ("truth-ledger", ledger_chain), ("truth-region", truth_region),
             ("generalisation-curve", generalisation), ("failure-causes", failure_causes), ("cost-estimate", cost_estimate), ("irt-calibration", irt_calibration)]
 
 
@@ -324,7 +370,7 @@ def render_wiring():
              "Generated by `python python/plan_analyses.py --write-doc`; `test_plan_analyses.py` fails when it is stale.", "",
              "Stage 6 (and the offline demo) run `plasbench analysis plan-analyses` once; it starts every analysis marked `stage6` whose inputs the run holds and writes",
              "`benchmark.plan_analyses.tsv`: which ran, which were skipped and why, which failed. `RUN_PLAN_ANALYSES=0` skips it. An analysis marked `manual` needs something",
-             "no run holds by itself, so it stays a command.", "", "| Analysis | Runs | Why a run does not start it |", "|---|---|---|"]
+             "no run holds by itself, so it stays a command: [MANUAL_ANALYSES.md](MANUAL_ANALYSES.md) says what each needs and gives templates for the input tables.", "", "| Analysis | Runs | Why a run does not start it |", "|---|---|---|"]
     for name, (how, why) in sorted(WIRING.items()):
         lines.append(f"| `{name}` | {'in stage 6' if how == 'stage6' else 'on request'} | {why or ''} |")
     return "\n".join(lines) + "\n"
