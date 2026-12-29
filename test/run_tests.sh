@@ -276,6 +276,12 @@ pb_run python3 test_amr_truth_curation.py
 pb_run python3 test_metamorphic_audit.py
 pb_run python3 test_metric_axioms.py
 pb_run python3 test_truth_region.py
+pb_run python3 test_hypothesis_tests.py
+pb_run python3 test_manual_analyses_docs.py
+pb_run python3 test_right_of_reply.py
+pb_run python3 test_plasmid_transport.py
+pb_run python3 test_cluster_sensitivity.py
+pb_run python3 test_outbreak_linkage.py
 pb_run python3 test_plan_analyses.py
 pb_run python3 test_digital_twin.py
 pb_run python3 test_ledger_readings.py
@@ -300,6 +306,7 @@ pb_run python3 test_posterior_graph.py
 pb_run python3 test_pefr_audit.py
 pb_run python3 test_pefr_stage2.py
 pb_run python3 test_consensus_evidence.py
+pb_run python3 test_consensus_tiers.py
 pb_run python3 test_tool_cards.py
 pb_run python3 test_holdout_governance.py
 pb_run python3 test_epi_fidelity.py

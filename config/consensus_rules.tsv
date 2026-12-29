@@ -7,3 +7,10 @@ graph_index_kmer	32	Length of the k-mer used to find where each graph segment si
 graph_identity_min_mapped	0.9	Share of the graph's segment bases (segments of at least that length) found inside the contigs for the graph to count as the graph of this assembly.
 graph_identity_partial_mapped	0.1	Below this share the graph is not this assembly's graph; between the two it is partly mapped.
 graph_call_min_fraction	0.5	A contig is called plasmid by a tool that labels graph segments when at least this share of the contig's bases lie in segments the tool called plasmid.
+short_repeat_max_length	3000	A contig under this length that one family called plasmid, at repeat-like depth, is kept as uncertain (tier 2) instead of being judged chromosomal.
+repeat_depth_ratio	1.5	Depth, as a multiple of the chromosome's, at or above which a short contig counts as repeat-like.
+chromosomal_depth_low	0.75	Lowest depth, as a multiple of the chromosome's, that counts as chromosomal depth (a single-family plasmid call at it, with no replicon hit, is likely chromosomal).
+chromosomal_depth_high	1.35	Highest depth, as a multiple of the chromosome's, that counts as chromosomal depth.
+bin_incompatible_jaccard	0.3	Two tools' bins for one contig overlap by less than this (length-weighted Jaccard) and a tier 1 contig is dropped to tier 2.
+fragment_min_share	0.2	A bin of another tool must hold at least this share of a MOB-style bin's bases to count as one of the bins it spans.
+split_depth_ratio	2.0	Bins a MOB-style bin spans whose depths differ by at least this ratio are reported as a database over-merge; below it, as fragmentation.

@@ -81,7 +81,7 @@ def main():
         except ValueError:
             refused = True
         check("a dependency on a tool with no row is an error", refused)
-    check("the thresholds are the committed ones", rules == {"min_contig_length": 1000, "bootstrap_iterations": 1000, "min_diversity_isolates": 5, "graph_index_kmer": 32, "graph_identity_min_mapped": 0.9, "graph_identity_partial_mapped": 0.1, "graph_call_min_fraction": 0.5}, rules)
+    check("the thresholds are the committed ones", rules == {"min_contig_length": 1000, "bootstrap_iterations": 1000, "min_diversity_isolates": 5, "graph_index_kmer": 32, "graph_identity_min_mapped": 0.9, "graph_identity_partial_mapped": 0.1, "graph_call_min_fraction": 0.5, "short_repeat_max_length": 3000, "repeat_depth_ratio": 1.5, "chromosomal_depth_low": 0.75, "chromosomal_depth_high": 1.35, "bin_incompatible_jaccard": 0.3, "fragment_min_share": 0.2, "split_depth_ratio": 2.0}, rules)
 
     print("right-and-wrong agreement statistics")
     check("tools right and wrong together: Q = 1 and kappa = 1", ce.yule_q(10, 0, 0, 10) == 1 and ce.kappa(10, 0, 0, 10) == 1)
@@ -135,6 +135,13 @@ def main():
         write(results / "s" / "pred_plsmd.plasmid.fasta", ">new_plasmid_1\nACGT\n>new_plasmid_2\nACGT\n")
         calls, _, reason, _ = ce.tool_calls(results, "s", "plsmd", contigs, index, rules)
         check("a prediction of new sequences is not a vote on the contigs", calls is None and reason == "not_assembly_contigs", reason)
+        write(results / "s" / "pred_rfplasmid.bins.tsv", "sample\tbin\tcontig\n")
+        write(results / "s" / "pred_rfplasmid.plasmid.fasta", ">c2\nACGT\n")
+        calls, bins, _, _ = ce.tool_calls(results, "s", "rfplasmid", contigs, index, rules)
+        check("a bins file with a header and no rows does not hide the FASTA (a classifier writes both)", calls is not None and calls["c2"] == "plasmid" and calls["c1"] == "not_plasmid" and bins is None, calls)
+        write(results / "s" / "pred_rfempty.bins.tsv", "sample\tbin\tcontig\n")
+        calls, _, _, _ = ce.tool_calls(results, "s", "rfempty", contigs, index, rules)
+        check("a header-only bins file and no FASTA called nothing plasmid", calls is not None and "plasmid" not in calls.values(), calls)
         calls, _, reason, _ = ce.tool_calls(results, "s", "plascope", contigs, index, rules)
         check("no prediction file is stated", calls is None and reason == "no_prediction")
 

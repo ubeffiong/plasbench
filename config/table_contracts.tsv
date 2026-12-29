@@ -14,6 +14,9 @@ benchmark.boundary_classes.tsv	1	sample_id,replicon_id,boundary_class,reasons,in
 benchmark.boundary_stratum.tsv	1	tool,boundary_class,in_headline,replicons,scored,no_row,recovered,share_recovered,status
 benchmark.boundary_summary.tsv	1	boundary_class,replicons,share
 benchmark.class_agreement.tsv	1	tool,kind,labelled_plasmids,matched,unmatched,exact_agreement,mean_label_recall,mean_label_precision,foreign_label_share,skipped_features,status
+benchmark.cluster_sensitivity.tsv	1	track,task,metric,tool,samples,study_clusters,lineage_clusters,mean,study_low,study_high,lineage_low,lineage_high,width_ratio,status
+benchmark.consensus_bins.tsv	1	sample,tool,bin,contigs,bp,mean_depth,mob_rep_types,tier1_contigs,tier2_contigs,tier3_contigs,best_partner,best_jaccard,diagnostic,diagnostic_with,suggested_resolution,status
+benchmark.consensus_contigs.tsv	1	sample,contig,length,depth,depth_ratio_to_chromosome,mob_assignment,mob_rep_type,mob_relaxase_type,tools_plasmid,tools_not_plasmid,dependent_tools_plasmid,families_plasmid,families_not_plasmid,n_families_plasmid,n_families_eligible,bins,amr_loci,is_loci,truth_label,tier,rule_id,reason,final_assignment,status
 benchmark.contig_manifest.tsv	1	sample,contig,length,depth,sequence_sha256,in_graph,graph_identity,segments_inside,filtered_out,assembly_identity
 benchmark.cost_estimate.tsv	1	analysis_track,task,tool,profile,thread_hours_per_isolate,usd_per_isolate,kg_co2e_per_isolate,peak_memory_gb,fits_laptop,assumption
 benchmark.decision.tsv	1	analysis_track,evaluation_task,tool,is_baseline,rank,endpoint,score,ci_low,ci_high,clusters,strict_score,completed,failed,failure_rate,failure_causes,isolates_valued,median,q1,q3,lowest_decile,median_runtime_s,median_peak_rss_mb,pareto,leader_status,configuration_id,recovered_lt10kb,recovered_10_50kb,recovered_gt50kb,developer_relationship,author_review,retained_kb_per_isolate
@@ -29,6 +32,7 @@ benchmark.generalisation_slope.tsv	1	tool,plasmids,slope_recovered_per_distance,
 benchmark.graph_eval.tsv	1	tool,tp_bp,fp_bp,fn_bp,precision,recall,f1,plasmids,whole,merged,fragmented,missed
 benchmark.graph_paths.tsv	1	tool,plasmid,segments,bases,status,bins,connected_in_bin,represented_fraction,components,single_molecule_ceiling,assembly_limited
 benchmark.hidden_reference_validation.tsv	1	variant,category,metric,analysis_track,outcome,isolates,clusters,organisms,mean_rho,discovery_clusters,discovery_low,discovery_high,heldout_clusters,heldout_organisms,heldout_mean_rho,heldout_low,heldout_high,status
+benchmark.hypothesis_tests.tsv	1	hypothesis,statement,criterion,observed,n_clusters,outcome,registration_status
 benchmark.irt_calibration.tsv	1	clusters,isolates_per_cluster,tools,replicates,intervals,irt_coverage,irt_se,bootstrap_coverage,bootstrap_se,nominal,status
 benchmark.irt_isolates.tsv	1	analysis_track,task,metric,sample,cluster,difficulty_mean,informativeness,gap_on_uncertain_pairs
 benchmark.irt_pairs.tsv	1	analysis_track,task,metric,tool_a,tool_b,p_a_above_b,status
@@ -56,6 +60,7 @@ benchmark.mge_placement.tsv	1	tool,analysis_track,n_copies,own_plasmid_bin,other
 benchmark.mge_provenance.tsv	1	study_id,isolate_id,status,reason,caller,caller_status,version,database,database_sha256,chromosome_searched,grouping_min_reciprocal_overlap
 benchmark.mge_recovery.tsv	1	feature_id,feature_type,sample,study,tool,analysis_track,molecule,sequence_id,start,end,element,family,outcome,placements_checked,missing_5,missing_3,orientation,ends_within_tolerance,placement,record,bins_holding,reason,confidence
 benchmark.mge_stratification.tsv	1	tool,analysis_track,stratifier,stratum,n_copies,n_plasmids,n_studies,joined_fraction,ci_low,ci_high,underpowered,status
+benchmark.outbreak_linkage.tsv	1	tool,truth_plasmids,matched,unmatched,truth_linked_pairs,called_pairs,tp,fp,fn,precision,recall,f1,threshold,max_linked_span_days,status
 benchmark.pefr_ablation.tsv	1	sample,tool,claim,dropped_family,state_full,state_without,changed
 benchmark.pefr_alternatives.tsv	1	sample,tool,alternative,because
 benchmark.pefr_calibration.tsv	1	scope,metric,value,n,note
@@ -77,6 +82,7 @@ benchmark.pefr_weights.tsv	1	claim,family,weight
 benchmark.plan_analyses.tsv	1	analysis,command,status,reason,seconds,outputs
 benchmark.plasmid_lineage.tsv	1	sample_id,replicon_id,lineage,lineage_size,weight
 benchmark.plasmid_lineage_samples.tsv	1	sample_id,source_study
+benchmark.plasmid_transport.tsv	1	tool,samples,truth_bp,predicted_bp,cost_bp,micro_distance,macro_distance,worst_sample,worst_distance,status
 benchmark.posterior_graph.tsv	1	sample,tool,stratum,status,problems,n_plasmids,n_items,n_junctions,brier,ece,brier_graph,accuracy_at_80,auc_rc,coverage_declared,false_certainty_rate,locked_recall,gate_coverage,gate_recall,gate_chimera,gate_pass,gate_status,producer_flag
 benchmark.posterior_graph_status.tsv	1	sample,producer,source,status,reason,replicons,switches,abstained,quality,file
 benchmark.posterior_junctions.tsv	1	sample,tool,prev,node,next,stratum,p,truth,uncertainty,abstained

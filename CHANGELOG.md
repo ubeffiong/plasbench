@@ -23,10 +23,39 @@ history is lost, only the numbering is cleaner. See
 - Graph-based tools name segments, not contigs (on a real SPAdes assembly: contigs `NODE_1_length_..`, graph segments `5`, `7`, gplas2 `S13723_KC:i:298044_`), so a name match would drop them. The module places each graph segment inside the contigs by sequence and projects such a tool onto the contigs; on the E. coli EcPF14 assembly 97.9 % of the graph's segment bases were found inside the contigs and gplas2_mob's bin landed on the plasmid contig. The older `benchmark.reference_free_consensus.tsv` reads names only and still leaves graph tools out on a real run (follow-up).
 - Descriptive only: no score or rank changes. Per-contig tiers, the report panel and fused consensus methods (scored as a labelled derived arm) follow in later changes. Method and limits in docs/CONSENSUS.md and the README. The three new tables have column contracts; three claims were added to the ledger (two software_only, the family assignments untested).
 
+### Added -- per-contig tiers and bin diagnostics (second part of a consensus module)
+- `benchmark.consensus_contigs.tsv`: one row per contig any tool called plasmid, in isolates with two or more independent evidence families: families for and against, depth against the chromosome, MOB-recon replicon and relaxase, AMR and IS loci, a tier (1 supported, 2 uncertain, 3 conflict or likely chromosomal), the rule id and the reason. `benchmark.consensus_bins.tsv`: per bin, tier counts, best partner, and a diagnostic (`database_over_merge`, `graph_fragmentation`) with a suggested resolution that is never applied.
+- Eight rules and seven thresholds in `config/consensus_rules.tsv`, fixed before any result. A dependent tool adds a family only when none of its parents could assess the isolate; `gplas2_external` never counts until its seed is recorded. Depth rules say `not assessed` rather than discard a contig without a depth.
+- Fixed (first part): a classifier whose `pred_<tool>.bins.tsv` holds only a header was read as having predicted nothing, although its plasmid contigs are in `pred_<tool>.plasmid.fasta`; the FASTA is now read. Found by running the module on a real SPAdes isolate.
+- Descriptive only: no score or rank changes. Not built: a typical-size table per replicon, the report panel and the fused methods.
+
 ### Added -- a manual-only workflow job for the eight tools checked locally so far
 - `.github/workflows/real-tools.yml` has a new `extra_tools` input (default `false`). When a person starts the workflow with it set to `true`, two more jobs run: `fixture-extra` (real reads of E. coli EcPF14, SPAdes contigs and graph, the known plasmid NZ_CP054231.1 and pBR322) and `real-tool-extra` (one leg each for geNomad, gplas2_mob and gplas2_external, PlasmidHunter, RFPlasmid, PlaScope, plASgraph2 and PlasmidEC). They never run weekly or on a tag, and the release gate does not read them; the weekly matrix still covers MOB-recon, Platon and plasmidSPAdes only.
 - These legs install each tool with `plasbench install-tools`, not from an environment lock, and the geNomad, PlaScope and plASgraph2 databases are not checksum-pinned; the job has not been run on a runner yet, so the first manual run is its test. A successful run can be reviewed and recorded with `python python/real_record_review.py record ... --workflow-run URL`.
 - `test_real_tool_checks.py` checks that these jobs start only on request, that the weekly matrix is unchanged and that all eight tools have a leg.
+### Added -- a guide to the analyses that stay commands
+
+- `docs/MANUAL_ANALYSES.md` says what `arm-gap`, `digital-twin`, `adaptive-design`, `graph-eval`, `metamorphic-audit`, `defect-injection`, `simulate-stress`, `cite` and `claim-tiers` need that a single run does not hold, with the shape of each input table and templates under `docs/templates/` (a test runs the graph and outbreak templates through their commands). Documentation only.
+
+### Added -- hypotheses H8 to H10 (proposed)
+
+- `config/research_hypotheses.tsv` has three new rows, H8 to H10, with status `proposed`, and `plasbench analysis hypothesis-tests` judges them. The registration bundle lists them as hypotheses the owner has not confirmed, and must be regenerated before registration. Nothing registered changes.
+
+### Added -- right-of-reply round (proposed policy)
+
+- `plasbench analysis right-of-reply` runs a right-of-reply round for tool developers: per-tool packets, a hash-chained reply log, a deadline and a publication check. It is proposed policy and nothing in a release waits for it.
+
+### Added -- optimal-transport distance (experimental)
+
+- `plasbench analysis plasmid-transport` computes a matching-free distance between an isolate's truth plasmids and a tool's records by exact minimum-cost flow. Experimental and descriptive; no registered score or rank changes.
+
+### Added -- lineage clusters inside the resampling (opt-in)
+
+- `aggregate_results.py --cluster-file` (or `CLUSTER_FILE`) replaces the study clusters with the clusters in a file such as the plasmid lineages; without it nothing changes. `plasbench analysis cluster-sensitivity` shows both intervals side by side per tool.
+
+### Added -- outbreak linkage
+
+- `plasbench analysis outbreak-linkage` asks whether a distance threshold on a tool's reconstructed plasmids links the isolates of an outbreak the way the true plasmids do, per tool and against an oracle on the truth sequences. It needs an outbreak truth table (`docs/OUTBREAK_LINKAGE.md`). Descriptive; no registered score or rank changes.
 
 ### Added -- real-binary records for six short-read tools (awaiting review)
 - `check_real_tool.py` has run recipes for PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC, plASgraph2 and gplas2_external. Local runs on one real isolate: the first five pass and recover the whole known plasmid (and over-call, as `plasmid_share` shows); **gplas2_external fails**, because stage 4 runs `gplas predict` on the raw SPAdes graph, which gplas rejects for a table it accepts on the graph copy without depth tags. PLASMe, Plasmer and plsMD were not run (not installed or no database). No tool changes its level until a person reviews its record.
