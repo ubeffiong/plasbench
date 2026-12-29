@@ -31,7 +31,7 @@ HOW = ("<details><summary>How to read this section</summary><p>Each plasmid is p
        "10 isolates or 10 events stand behind a number it is marked <em>exploratory</em> and should not be used to rank tools. <strong>These are "
        "associations, not causes.</strong></p><p>A copy is called <em>potentially collapsed</em> only when the tool returned fewer regions than "
        "the reference has copies; when the alignments cannot tell copies apart the call is <em>ambiguous</em>, which is a property of the repeat "
-       "and not a failure of the tool. A resistance gene and an IS in the same bin are <em>not</em> counted as linked unless one record holds "
+       "and not a failure of the tool. On simulated SPAdes assemblies with a known repeat count the <em>potentially collapsed</em> call never fired (0 of 103 collapsed or broken repeats), while &ldquo;any copy not fully recovered&rdquo; flagged 79 % with no false alarm: read the collapse rate as a lower bound and the incomplete-copy classes as the informative signal (docs/validation/REPEAT_COLLAPSE.md). A resistance gene and an IS in the same bin are <em>not</em> counted as linked unless one record holds "
        "both. Blank means not available; it is never shown as zero. There is no combined mobile element score and no change to any primary "
        "score or rank.</p></details>")
 
