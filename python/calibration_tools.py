@@ -36,7 +36,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from plasbench_common import percentile, wilson_interval  # noqa: E402
+from plasbench_common import percentile, read_tsv_rows, wilson_interval  # noqa: E402
 from hidden_reference_validation import held_out  # noqa: E402,F401  (re-exported: the registered discovery / held-out split)
 
 #: The words every model table uses in its `status` column. A number is only ever shown beside `ok`, `in_domain` or `low_support_backoff`; every other word says why there is none.
@@ -323,17 +323,15 @@ def cluster_bootstrap(items_by_cluster, statistic, resamples=400, seed="cluster-
 def load_gates(path=DEFAULT_GATES):
     """{gate: value} from config/model_gates.tsv (columns gate, value, set_on, basis); numbers become float, everything else stays text. Duplicate names raise ValueError."""
     gates = {}
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.startswith("#"))
-        for row in csv.DictReader(lines, delimiter="\t"):
-            name = row["gate"].strip()
-            if name in gates:
-                raise ValueError(f"gate {name!r} appears twice")
-            raw = row["value"].strip()
-            try:
-                gates[name] = float(raw)
-            except ValueError:
-                gates[name] = raw
+    for row in read_tsv_rows(path):
+        name = row["gate"].strip()
+        if name in gates:
+            raise ValueError(f"gate {name!r} appears twice")
+        raw = row["value"].strip()
+        try:
+            gates[name] = float(raw)
+        except ValueError:
+            gates[name] = raw
     return gates
 
 

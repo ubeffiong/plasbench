@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = os.path.join(ROOT, "python")
 sys.path.insert(0, PY)
 
-NEW = ["calibration_tools", "consensus_calibration", "latent_class_tools", "repeat_depth_decomposition", "conformal_confidence", "feature_model_comparison", "model_ablation"]
+NEW = ["calibration_tools", "consensus_calibration", "latent_class_tools", "repeat_depth_decomposition", "conformal_confidence", "feature_model_comparison", "model_ablation", "model_validation_report"]
 
 # --- static: nothing but the new modules themselves imports them; none of them names scores.tsv or the registered scoring ---
 importers = {}
@@ -27,9 +27,12 @@ for module, who in importers.items():
 for module in NEW:
     text = open(os.path.join(PY, module + ".py"), encoding="utf-8").read()
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
-    assert "scores.tsv" not in re.sub(r'""".*?"""', "", code, flags=re.S), f"{module} names scores.tsv"
+    if module == "model_validation_report":      # it quotes the file name in the prose it writes; what matters is that it never opens or reads a scores file
+        assert not re.search(r"(open|read_tsv_rows|read_tsv)\([^)]*scores", code), f"{module} reads a scores file"
+    else:
+        assert "scores.tsv" not in re.sub(r'""".*?"""', "", code, flags=re.S), f"{module} names scores.tsv"
     assert not re.search(r"import (aggregate_results|score_|scoring|compare_published)", code), f"{module} imports a scoring module"
-    assert not re.search(r"open\([^)]*['\"]w['\"]", code) or module in ("calibration_tools",), f"{module} opens a file for writing directly; use write_tsv or the model card"
+    assert not re.search(r"open\([^)]*['\"]w['\"]", code) or module in ("calibration_tools", "model_validation_report"), f"{module} opens a file for writing directly; use write_tsv or the model card"
 
 # --- dynamic: run every analysis beside an existing result tree and compare hashes ---
 import calibration_tools as ct  # noqa: E402
