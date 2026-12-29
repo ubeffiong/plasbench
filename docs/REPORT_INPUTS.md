@@ -120,7 +120,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (297 files)
+## Per run (results folder top level) (299 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -343,17 +343,18 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.candidate_features.tsv` | build_candidate_quality_dataset.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `isolate-difficulty` |
 | `benchmark.candidate_labels.tsv` | build_candidate_quality_dataset.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | none |
 | `benchmark.candidate_dataset.card.json` | build_candidate_quality_dataset.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | none |
-| `benchmark.irt_rank.tsv` | irt_rank.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis irt-rank (not run by stage 6) | none | enriches | `irt-rank` |
-| `benchmark.irt_pairs.tsv` | irt_rank.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis irt-rank (not run by stage 6) | none | enriches | `irt-rank` |
-| `benchmark.irt_isolates.tsv` | irt_rank.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis irt-rank (not run by stage 6) | none | enriches | `irt-rank` |
-| `benchmark.rank_equivalence.tsv` | rank_equivalence.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis rank-equivalence (not run by stage 6) | none | enriches | `rank-equivalence` |
+| `benchmark.irt_rank.tsv` | irt_rank.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis irt-rank | none | enriches | `ev-ranking` |
+| `benchmark.irt_pairs.tsv` | irt_rank.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis irt-rank | none | enriches | `ev-ranking` |
+| `benchmark.irt_rank_distribution.tsv` | irt_rank.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis irt-rank | none | enriches | `ev-ranking` |
+| `benchmark.irt_isolates.tsv` | irt_rank.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis irt-rank | none | enriches | `ev-ranking` |
+| `benchmark.rank_equivalence.tsv` | rank_equivalence.py | 6 aggregation | scores.tsv and the sample sheet | plasbench analysis rank-equivalence | none | enriches | `ev-ranking` |
 | `benchmark.metamorphic.tsv` | metamorphic_audit.py | 6 aggregation | a tool command run on variants of one assembly | plasbench analysis metamorphic-audit (not run by stage 6) | none | enriches | `metamorphic-audit` |
 | `benchmark.metric_axioms.tsv` | metric_axioms.py | 6 aggregation | none: a property of the metrics, not of any run | plasbench analysis metric-axioms (not run by stage 6) | none | enriches | `metric-axioms` |
-| `benchmark.truth_region.tsv` | truth_region.py | 6 aggregation | the benchmark.rank_robustness.tsv written by stage 6 | plasbench analysis truth-region (not run by stage 6) | none | enriches | `truth-region` |
-| `benchmark.rank_stability_truth.tsv` | truth_region.py | 6 aggregation | the benchmark.rank_robustness.tsv written by stage 6 | plasbench analysis truth-region (not run by stage 6) | none | enriches | `truth-region` |
-| `benchmark.truth_ledger.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `truth-ledger` |
-| `benchmark.truth_ledger_agreement.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `truth-ledger` |
-| `benchmark.truth_ledger_variants.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `truth-ledger` |
+| `benchmark.truth_region.tsv` | truth_region.py | 6 aggregation | the benchmark.rank_robustness.tsv written by stage 6 | plasbench analysis truth-region (not run by stage 6) | none | enriches | `ev-truth` |
+| `benchmark.rank_stability_truth.tsv` | truth_region.py | 6 aggregation | the benchmark.rank_robustness.tsv written by stage 6 | plasbench analysis truth-region (not run by stage 6) | none | enriches | `ev-truth` |
+| `benchmark.truth_ledger.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `ev-truth` |
+| `benchmark.truth_ledger_agreement.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `ev-truth` |
+| `benchmark.truth_ledger_variants.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `ev-truth` |
 | `benchmark.defect_injection.tsv` | defect_injection.py | 6 aggregation | one assembly and a tool command | plasbench analysis defect-injection (not run by stage 6) | none | enriches | `defect-injection` |
 | `benchmark.boundary_classes.tsv` | boundary_classes.py | 6 aggregation | a truth evidence ledger file | plasbench analysis boundary-classes (not run by stage 6) | none | enriches | `boundary-classes` |
 | `benchmark.boundary_summary.tsv` | boundary_classes.py | 6 aggregation | a truth evidence ledger file | plasbench analysis boundary-classes (not run by stage 6) | none | enriches | `boundary-classes` |
@@ -370,13 +371,13 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.graph_paths.tsv` | graph_eval.py | 6 aggregation | an assembly graph, segment truth and predicted bins | plasbench analysis graph-eval (not run by stage 6) | none | enriches | `graph-eval` |
 | `benchmark.ladder.tsv` | reconstruction_ladder.py | 6 aggregation | truth plasmid FASTA and each tool's plasmid FASTA | plasbench analysis ladder (not run by stage 6) | none | enriches | `ladder` |
 | `benchmark.ladder_summary.tsv` | reconstruction_ladder.py | 6 aggregation | truth plasmid FASTA and each tool's plasmid FASTA | plasbench analysis ladder (not run by stage 6) | none | enriches | `ladder` |
-| `benchmark.truth_uncertainty.tsv` | truth_uncertainty.py | 6 aggregation | each tool's per-plasmid scores and the truth ledger | plasbench analysis truth-uncertainty (not run by stage 6) | none | enriches | `truth_uncertainty` |
-| `benchmark.truth_uncertainty_pairs.tsv` | truth_uncertainty.py | 6 aggregation | each tool's per-plasmid scores and the truth ledger | plasbench analysis truth-uncertainty (not run by stage 6) | none | enriches | `truth_uncertainty` |
+| `benchmark.truth_uncertainty.tsv` | truth_uncertainty.py | 6 aggregation | each tool's per-plasmid scores and the truth ledger | plasbench analysis truth-uncertainty (not run by stage 6) | none | enriches | `ev-truth` |
+| `benchmark.truth_uncertainty_pairs.tsv` | truth_uncertainty.py | 6 aggregation | each tool's per-plasmid scores and the truth ledger | plasbench analysis truth-uncertainty (not run by stage 6) | none | enriches | `ev-truth` |
 | `benchmark.plasmid_lineage.tsv` | plasmid_lineage.py | 6 aggregation | truth plasmid FASTA | plasbench analysis plasmid-lineage (not run by stage 6) | none | enriches | `plasmid_lineage` |
 | `benchmark.difficulty_model.tsv` | difficulty_model.py | 6 aggregation | truth plasmid FASTA and each tool's per-plasmid scores | plasbench analysis difficulty-model (not run by stage 6) | none | enriches | `difficulty_model` |
 | `benchmark.difficulty_plasmids.tsv` | difficulty_model.py | 6 aggregation | truth plasmid FASTA and each tool's per-plasmid scores | plasbench analysis difficulty-model (not run by stage 6) | none | enriches | `difficulty_model` |
 | `benchmark.baseline_skill.tsv` | baseline_skill.py | 6 aggregation | scores.tsv with the baseline_* rows | plasbench analysis baseline-skill (not run by stage 6) | none | enriches | `baseline_skill` |
-| `benchmark.boundary_stratum.tsv` | boundary_stratum.py | 6 aggregation | the boundary-class table and each tool's per-plasmid results | plasbench analysis boundary-stratum (not run by stage 6) | none | enriches | `boundary_stratum` |
+| `benchmark.boundary_stratum.tsv` | boundary_stratum.py | 6 aggregation | the boundary-class table and each tool's per-plasmid results | plasbench analysis boundary-stratum (not run by stage 6) | none | enriches | `ev-truth` |
 | `benchmark.class_agreement.tsv` | class_agreement.py | 6 aggregation | truth plasmid FASTA, truth_features.tsv and each tool's plasmid FASTA | plasbench analysis class-agreement (not run by stage 6) | none | enriches | `class_agreement` |
 | `benchmark.outbreak_linkage.tsv` | outbreak_linkage.py | 6 aggregation | truth plasmid FASTA, an outbreak truth table and each tool's plasmid FASTA | plasbench analysis outbreak-linkage (stage 6 when OUTBREAK_TRUTH or outbreak_truth.tsv exists) | none | enriches | `outbreak_linkage` |
 | `benchmark.cluster_sensitivity.tsv` | cluster_sensitivity.py | 6 aggregation | scores.tsv, the sample sheet and the plasmid lineage clusters | plasbench analysis cluster-sensitivity (stage 6 after plasmid-lineage) | none | enriches | `cluster_sensitivity` |
@@ -406,7 +407,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.conflict_summary.json` | consensus_evidence.py | 6 aggregation | contigs.fasta, assembly_graph.gfa, pred_<tool>.bins.tsv and pred_<tool>.plasmid.fasta of each isolate, contig_labels.tsv where there is truth | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis consensus-evidence | none | enriches | `all` |
 | `benchmark.plan_analyses.tsv` | plan_analyses.py | 6 aggregation | the run's results folder | stage 6 (plan-analyses) | none | enriches | `plan_analyses` |
 | `benchmark.plasmid_lineage_samples.tsv` | plasmid_lineage.py | 6 aggregation | truth plasmid FASTA | plasbench analysis plasmid-lineage | none | enriches | `plasmid_lineage` |
-| `benchmark.truth_region_ledger.tsv` | truth_region.py | 6 aggregation | benchmark.ledger_variants.tsv | plasbench analysis truth-region | none | enriches | `ledger_readings` |
+| `benchmark.truth_region_ledger.tsv` | truth_region.py | 6 aggregation | benchmark.ledger_variants.tsv | plasbench analysis truth-region | none | enriches | `ev-truth` |
 | `benchmark.rank_stability_ledger.tsv` | truth_region.py | 6 aggregation | benchmark.ledger_variants.tsv | plasbench analysis truth-region | none | enriches | `ledger_readings` |
 | `tool_status.derived.tsv` | 04_run_tools.sh | 4 tools | the stage 4 run record of the fused methods | not rebuildable; it is the record of the run | none | enriches | `all` |
 | `scores.derived.tsv` | derived_arm.py | 5 scoring | the fused predictions scored like any tool (stage 5), split out of scores.tsv | stage 5 from predictions + truth | none | enriches | `all` |

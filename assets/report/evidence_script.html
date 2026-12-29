@@ -45,6 +45,10 @@ function cardData(card) {
           total: all(table, 'tbody tr').length};
 }
 function apply() {
+  all(document, '.ev-mark[data-tool]').forEach(function (mark) {
+    mark.style.opacity = filters.tool && mark.getAttribute('data-tool') !== filters.tool ? '0.2' : '';      /* highlight, never re-draw */
+  });
+  all(document, '.ev-card[data-ev-track]').forEach(function (card) { card.hidden = !!filters.track && card.getAttribute('data-ev-track') !== filters.track; });
   all(document, '.ev-card').forEach(function (card) {
     var rows = all(card, 'tbody tr'), shown = 0, active = false;
     rows.forEach(function (row) {
@@ -92,6 +96,7 @@ function start() {
     if (filters[key]) { select.value = filters[key]; }
     select.addEventListener('change', function () {
       filters[key] = select.value; apply();
+      all(document, 'select[data-ev-filter="' + key + '"]').forEach(function (other) { other.value = select.value; });
       try { history.replaceState(null, '', formatState(location.hash, filters)); } catch (e) {}
     });
   });
