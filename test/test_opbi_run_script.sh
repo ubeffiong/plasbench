@@ -127,4 +127,8 @@ RUN databases > "$TMP/o9.txt" 2>&1 || true
 [ "$(grep -c '^DOWNLOAD' "$CALLS")" = 1 ] && grep -q "DOWNLOAD download_mobsuite_db" "$CALLS" || fail "only the missing MOB-suite database should be downloaded: $(cat "$CALLS")"
 ok "only a missing database is downloaded"
 
+# 10. a trial or registered run must never wait for a person at "Open the report now?": the first trial hung there for hours on a closed terminal
+[ "$(grep -c 'plasbench run .*--no-report-prompt' "$REAL/docs/registration/opbi_run.sh")" = 2 ] || fail "both plasbench run commands (trial and run) need --no-report-prompt"
+ok "the trial and the registered run do not stop at the report prompt"
+
 echo "ALL OPBI RUN SCRIPT TESTS PASSED"

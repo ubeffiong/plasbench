@@ -1070,6 +1070,69 @@ Compares the tables of a rebuilt run with the published ones (default `scores.ts
 1e-9 relative, after dropping columns that legitimately change such as run time, memory and timestamps), `differs` (the first differing row and column are named) or present on one side only. The exit code is 0 only
 when every file reproduces, so it can gate a release; the release checklist records who ran it. It changes nothing in either folder.
 
+**Selective prediction** (`python/selective_prediction.py`, `plasbench analysis selective-prediction`, `benchmark.selective_prediction.tsv`).
+For a tool that emits per-contig probabilities, stage 5 now also writes `<tool>.records.tsv` (probability, soft label, weight; `score_plasmids.py --records-out`, additive). Pooled over samples, the table gives the weighted log score
+(probabilities clipped to 1e-6), the area under the risk-coverage curve (records accepted from the most plasmid-like down; risk is the chromosome share of accepted bases) and the largest share of bases that can be
+called plasmid at weighted precision 0.95 and 0.99. A tool without scores is absent, never zero; fewer than 20 pooled records gives `too_few_records`. Descriptive; no score or rank changes.
+
+**Trivial baselines** (`python/trivial_baseline.py`, `plasbench analysis trivial-baseline`).
+Writes `pred_baseline_none|all|short|gc.plasmid.fasta` (call nothing; call every contig; call contigs under 200 kb; call contigs 0.03 or more below the assembly's length-weighted GC) in the ordinary tool output format, so the scorer
+scores them like any tool and a result can be read as skill over a baseline. They are reference rows with the `baseline_` prefix, never competitors and never added to a tool list. A graph oracle (the best reconstruction reachable from the
+assembly graph) is not built.
+
+**Generalisation curve** (`python/generalisation_curve.py`, `plasbench analysis generalisation-curve`, `benchmark.generalisation.tsv` and `benchmark.generalisation_slope.tsv`).
+From the `plsdb_novelty.py` table, each truth plasmid gets a distance `1 - coverage * identity` to its best PLSDB record; per tool and distance band (0-0.1, 0.1-0.25, 0.25-0.5, 0.5-0.75, 0.75-1) the table gives the plasmids, mean completeness and recovered
+share (bands under 5 plasmids are `thin`), and a second table gives the least-squares slope of recovery on distance. A steep negative slope marks a tool that looks plasmids up. Descriptive; no interval is claimed, because plasmids from one study are not
+independent. A split by deposition date after a tool's freeze is not built.
+
+**Arm gap** (`python/arm_gap.py`, `plasbench analysis arm-gap`, `benchmark.arm_gap.tsv`).
+One comparator for two questions: the digital-twin gap (arm A real reads, arm B reads simulated from the same isolate's truth) and the reference-database ablation (arm A native database, arm B a frozen older, taxon-balanced or novel one).
+Per tool and track, the gap metric(A) - metric(B) is averaged inside each study or BioProject, then the mean gap is given with a percentile cluster bootstrap interval (none under 5 clusters). A tool in one arm only is `arm_missing`, never a zero gap.
+Generating the twin reads and switching a tool's database are done by the existing simulation tools and the tool's own settings; this compares the two scores tables. Descriptive; no score or rank changes.
+
+**Boundary classes** (`python/boundary_classes.py`, `plasbench analysis boundary-classes`, `benchmark.boundary_classes.tsv` and `benchmark.boundary_summary.tsv`).
+From the truth-ledger table, a replicon is `boundary` when it has an ambiguity flag (chromid, integrated element, cointegrate, multimer, collapsed repeat), a plasmid status of ambiguous, integrated or disagreement, or a tier of review or disagreement; otherwise `headline`.
+Every boundary row names its reasons and the summary gives the share kept in the headline, so nothing is dropped silently. Scoring the boundary stratum separately is not built; this fixes the list.
+
+**Failure causes** (`python/failure_causes.py`, `plasbench analysis failure-causes`, `benchmark.failure_causes.tsv` and `benchmark.failure_causes_summary.tsv`).
+From `benchmark.candidate_multiplicity.tsv`, each failing truth plasmid gets inferred causes in a fixed order: `length_filter_dropout` (missed and shorter than the tool's own minimum contig length, given with `--min-length tool=bp`), `chimeric_join`, `fragmentation`, `duplicate_calls`, `low_coverage_recovery`, and `no_cause_inferred` for an unexplained miss.
+Every cause is labelled inferred. Graph-tip truncation, database-bias false merges and read-depth dropout need evidence this table does not hold and are not tagged. Descriptive; no score or rank changes.
+
+**Cost estimate** (`python/cost_estimate.py`, `plasbench analysis cost-estimate`, `benchmark.cost_estimate.tsv`; rates in `config/cost_assumptions.tsv`).
+The thread-hours per isolate of `benchmark.cost_accuracy.tsv` are priced with an assumed dollar and kg CO2e rate per thread-hour, and `fits_laptop` compares the peak memory with the profile's laptop memory (`unknown` with no measurement). The rates are illustrative assumptions, marked `assumption: yes` in every row;
+replace them with your provider's price and your grid's intensity before quoting a figure. Per-run temporary disk and I/O are not measured. Descriptive; no score or rank changes.
+
+**Epidemiological fidelity** (`python/epi_fidelity.py`, `plasbench analysis epi-fidelity`, `benchmark.epi_fidelity.tsv`).
+Each truth plasmid is matched to the reconstructed record sharing most of its k-mers (k = 15, at least half of them; otherwise `unmatched` and counted). Over the matched plasmids it gives the Spearman rank correlation of the pairwise k-mer Jaccard distances in truth against the same pairs after reconstruction, and the share of plasmids whose reconstructed record is still nearest to its own truth plasmid.
+Fewer than four matched plasmids gives `too_few_pairs`. Class agreement by replicon type, resistance-gene placement and outbreak linkage are not covered. Descriptive; no score or rank changes.
+
+**Hold-out governance** (`python/holdout_governance.py`, `plasbench analysis holdout log-add|log-verify|leak-check|audit-packet`; procedure in [HOLDOUT_OPERATION.md](HOLDOUT_OPERATION.md)).
+An append-only JSON-lines access log in which every entry carries the SHA-256 of the one before (`log-verify` names the first edited, removed or reordered line); a leak check that scans files about to be shown for canary names and sequences (40 bases or more, either strand) and exits 1 on any hit;
+and a seeded, stratified, blinded truth-audit packet with the key written separately. It does not name a steward, obtain a hold-out set or run reviews, and `holdout_operational` stays `no`.
+
+**Tool cards** (`python/tool_cards.py`, `plasbench analysis tool-cards`, `benchmark.tool_cards.tsv`, optional `--markdown`).
+One row per tool joined from `config/tool_capabilities.tsv`, `config/tool_installers.tsv` and `config/tool_database_releases.tsv`: method class, input, track, task, validation status, install mode, runtime, verify command, and whether and which database release it uses. A value a registry does not hold is empty, and a tool missing from the database table is `not_recorded`; nothing is guessed.
+The training-data date of a learned classifier is not a registry field and is not shown. `data_version` in the run manifest and an Omnibenchmark or OpenEBench export are not built.
+
+**Graph-native evaluation** (`python/graph_eval.py`, `plasbench analysis graph-eval`, `benchmark.graph_eval.tsv` and `benchmark.graph_paths.tsv`; experimental).
+On an assembly graph (GFA) with a truth label per segment and predicted bins per tool: node level (bases of segments, plasmid against not: precision, recall, F1) and path level per truth plasmid (`whole`, `merged`, `fragmented`, `missed`, and whether the segments in its best bin are linked in the graph).
+The tool-free ceiling per plasmid is the share of its true length the graph represents, the number of connected pieces its segments form, and the single-molecule ceiling (its largest piece over its true length); a plasmid in more than one piece cannot be returned whole from this graph by any tool, so that loss is `assembly_limited`.
+Segment truth comes from the table the user supplies; nothing is aligned here. Never used to rank tools.
+
+**Benchmark definition export** (`python/export_definition.py`, `plasbench analysis export-definition`, `benchmark.definition.json`).
+Writes `scores.tsv` and the run manifest as PlasBench's own interchange file (`plasbench.benchmark_definition.v1`): datasets, methods, metrics, every result, the PlasBench and scoring versions, and the manifest's `data_version.data_id`. It is not validated against Omnibenchmark's or OpenEBench's schemas, which this project has not checked, and says so in the file (`validated_against_external_schema: false`).
+The run manifest now also records `data_version`: one id (the SHA-256 of the sample sheet's and every truth table's checksum), so two runs on the same data share it and a changed truth table changes it; an unreadable checksum gives no id and is named.
+
+**Blind release** (`python/blind_release.py`, `plasbench analysis blind-release`; procedure in [HOLDOUT_OPERATION.md](HOLDOUT_OPERATION.md)).
+Given a `scores.tsv` from a hidden-truth run, it checks the access log's hash chain, that the tool version is the one frozen for the round, that the tool has not used its submission cap, that at least a minimum number of isolates were scored and that the release carries no canary token, then writes only per-metric aggregates (isolates and the mean) and logs a `submit` entry. A failed check writes nothing, logs `refused` with the reason and exits 1.
+It enforces what a tool can (one frozen version, a cap, aggregate-only feedback); the private re-test on a fresh slice stays the steward's procedure.
+
+**Reference-material validator** (`python/validate_reference_materials.py`, `plasbench analysis validate-reference-materials TABLE`; schema in [REFERENCE_MATERIALS.md](REFERENCE_MATERIALS.md)).
+Checks a truth table for the required columns, a whole positive length, circular or linear topology, a positive designed copy number, two different technologies, `agree` yes or no, a deposit accession and no repeated replicon. Problems are listed by row; a row where the two closures disagree is kept and counted, not rejected. It was written from the documented schema, not from a real submission, so expect its rules to change with the first one.
+
+**Smoke check** (`python/smoke_check.py`, `plasbench analysis smoke [--tool NAME]`).
+Runs `plasbench tools validate NAME` (when a tool is named) and `plasbench demo`, prints PASS or FAIL with the time of each step and stops at the first failure with the end of its output. It needs no cohort or network, ranks nothing and is not a cohort run. `--budget-seconds` fails a step that exceeds it.
+
 **Statistical power** (`python/power_analysis.py`, `benchmark.power.tsv`). Paired differences are averaged within each cluster
 (BioProject, then study), and `MDD = (t(1 - alpha/2, m - 1) + t(power, m - 1)) * sd / sqrt(m)` over `m` clusters, with Student's t quantiles
 (the standard approximation for a paired t-test; from the 28 December 2026 review on, not the normal quantile, which was optimistic with 5 to 15 clusters). A pair with fewer than five clusters gets no estimate.

@@ -15,6 +15,36 @@ history is lost, only the numbering is cleaner. See
 
 ### Added -- real-binary records for geNomad and gplas2_mob (awaiting review)
 - `test/real_tools/check_real_tool.py` can run geNomad (on a plasmid FASTA, with its database folder checked first) and gplas2_mob (the five steps of stage 4, from a SPAdes assembly graph, measured against the isolate's known plasmid with `--truth`). A local run of each passed and is committed as `test/real_tools/records/genomad.json` and `gplas2_mob.json`. The tools stay `adapter_tested` until a person reviews the records; the floors in `expected.tsv` are not set. See `docs/TOOL_COVERAGE.md`.
+### Fixed -- suite failures on a machine that has used add-ons
+
+- `test_evaluation_tasks.py` and `test_user_tool_multitask.py` now run against an empty home, because tools installed under `~/.plasbench/tools` join the capability registry and changed what "the shipped registry" and `all` meant (they failed on a machine with HyAsP and gplascc installed).
+- `claims_ledger.py` and `test_runner_diagnostics.py` no longer pass `newline=` to `Path.write_text`, which Python 3.9 lacks; `test_benchmark_program.py` caught it.
+
+### Fixed -- findings of the first trial run (28 December 2026; [record](docs/registration/trial-run-1-2026-12-28.md))
+
+- **gplas2_mob: "no suitable plasmids" is a result, not a failure.** When none of the nodes MOB-recon labelled plasmid can start a walk, gplas stops with exit 1 and "There are no suitable plasmids to create the walks". Stage 4 recorded that as `failed`, so the run was left out of scoring and a recall of 0 never reached the ranking. It is now a completed run with an empty prediction, with the reason in `tool_status.tsv`; every other gplas failure still fails (`adapters/_gplas_predict.sh`, `adapters/adapt_gplas.sh`). **This can change a number in `scores.tsv`**: an isolate on which gplas2_mob ended this way now counts with recall 0 where it was left out. Earlier results made with the old rule were not re-examined; none has been registered.
+- `opbi_run.sh trial` and `run` pass `--no-report-prompt`, so a run on a closed or unattended terminal finishes instead of waiting for "Open the report now?". Both warn when under 16 GB of memory is available.
+- The trial record names the other findings (memory on a shared 12 GB machine; plasmidSPAdes at SPAdes' own limit, already fixed by the memory retry of #320; environments that differ from the locks; two unverified databases).
+### Added -- smoke check
+
+- `plasbench analysis smoke` runs `tools validate` for a named tool and the offline demo with PASS or FAIL per step, for a tool author to run before a pull request. It ranks nothing.
+
+### Added -- reference-material validator
+
+- `plasbench analysis validate-reference-materials` checks a reference-material truth table (required columns, topology, lengths, two independent technologies, no repeats) and lists each problem by row; disagreeing closures are kept as findings. Written from the documented schema, not from real data.
+
+### Added -- blind release
+
+- `plasbench analysis blind-release` releases only aggregate scores from a hidden-truth run, after checking the access log chain, the frozen tool version, the per-round submission cap, a minimum isolate count and a canary leak check; every refusal and release is logged. No hold-out is operating.
+
+### Added -- benchmark definition export and data_version
+
+- `plasbench analysis export-definition` writes a run as a plain JSON benchmark definition (datasets, methods, metrics, results). It is not validated against Omnibenchmark or OpenEBench.
+- `run_manifest.json` gains `data_version` (an id for the sample sheet and truth tables scored, apart from the software version); `config/manifest_contract.tsv` lists it, so a run made by this version must carry it and an older run only warns.
+
+### Added -- graph-native evaluation and oracle ceiling
+
+- `plasbench analysis graph-eval` scores predicted bins on the assembly graph itself (node level and per-plasmid whole, merged, fragmented or missed, with link connectivity) and gives a tool-free ceiling per plasmid: the share of its length the graph represents, its connected pieces and the best single-molecule recovery. Experimental and descriptive; no score or rank changes.
 
 ### Added -- four more reference-free checks (descriptive; approved exception to the feature freeze, 28 December 2026)
 
@@ -22,6 +52,45 @@ history is lost, only the numbering is cleaner. See
 - Settings `REFERENCE_FREE_CHECKS` (on by default; off skips the three categories), `REFERENCE_FREE_MAP_MAX_PAIRS`, `REFERENCE_FREE_KMER_MAX_PAIRS` and `REFERENCE_FREE_CORE_HMM`. The hidden-reference test (`HIDDEN_REFERENCE_VALIDATION=on`) now includes the new metrics. None of it is a score or has been shown to track accuracy.
 ### Fixed -- the rank-posterior, equivalence, truth-region, metric-axiom and metamorphic tables are registered
 - The tables written by `irt-rank`, `rank-equivalence`, `truth-region`, `metric-axioms` and `metamorphic-audit` were missing from `python/report_surfaces.py` and `config/report_inputs.tsv`, so `test_registration_complete` failed on main. The truth ledger, its agreement and variants tables and the defect-injection table (added since) are registered the same way. All twelve are now registered as `partly` (listed in the Artifact explorer; written by their own analysis, not by stage 6).
+### Added -- tool cards
+
+- `plasbench analysis tool-cards` joins the capability, installer and database registries into one row (and one markdown section) per tool. A value the registries do not hold is left empty, never guessed. Descriptive; no score changes.
+
+### Added -- hold-out governance tools
+
+- `plasbench analysis holdout` adds a hash-chained access log (`log-add`, `log-verify`), a canary leak check (`leak-check`) and a blind truth-audit packet generator (`audit-packet`), with the procedure in `docs/HOLDOUT_OPERATION.md`. No hold-out is operating; the steward and first hold-out set are owner decisions.
+
+### Added -- epidemiological fidelity
+
+- `plasbench analysis epi-fidelity` compares the pairwise k-mer distances among truth plasmids with those among their matched reconstructions (Spearman) and checks that each reconstructed plasmid is still nearest to its own truth plasmid. Unmatched plasmids are counted, not dropped. Descriptive; no score changes.
+
+### Added -- cost estimate
+
+- `plasbench analysis cost-estimate` prices the measured thread-hours per isolate with assumed dollar and carbon rates (`config/cost_assumptions.tsv`) and flags tools whose peak memory exceeds a laptop's. The rates are assumptions and say so. Descriptive; no score changes.
+
+### Added -- failure causes
+
+- `plasbench analysis failure-causes` tags each failing truth plasmid with inferred causes (length-filter dropout, chimeric join, fragmentation, duplicate calls, low-coverage recovery, or no cause inferred), each marked inferred. Descriptive; no score changes.
+
+### Added -- boundary classes
+
+- `plasbench analysis boundary-classes` sorts the replicons of the truth ledger into headline and boundary (chromid, integrated element, cointegrate, multimer, undecided), naming the reason for every exclusion and the share kept. Descriptive; no score changes.
+
+### Added -- arm gap
+
+- `plasbench analysis arm-gap` compares two `scores.tsv` files tool by tool (real against simulated reads, or one reference database against another) and reports the mean gap with a cluster bootstrap interval. A tool present in only one arm is listed as `arm_missing`. Descriptive; no score or rank changes.
+
+### Added -- generalisation curve
+
+- `plasbench analysis generalisation-curve` turns the PLSDB novelty alignment into a curve: per tool and distance band the recovered share, and the slope of recovery on distance. Descriptive; the known/related/novel table is unchanged.
+
+### Added -- trivial baselines
+
+- `plasbench analysis trivial-baseline` writes rule-based baseline predictions (none, all, short, low-GC) in the normal tool output format so the scorer scores them like a tool and the report can show skill over a baseline. They are reference rows only. No existing output changes.
+
+### Added -- selective prediction
+
+- `plasbench analysis selective-prediction` reports the log score, the risk-coverage area and the coverage at 95% and 99% precision for tools that emit scores. `score_plasmids.py` gained an optional `--records-out` (stage 5 passes it), which writes the per-record table the analysis reads; no existing output or score changes.
 
 ### Added -- measured accuracy of the repeat-aware collapse call
 - `test/validation/validate_collapse.py` simulates plasmids with a known number of insertion sequence copies (1, 2, 3 or 5; 0 to 2 % divergence), assembles them with SPAdes and scores the repeat-aware call against exact matching on the contigs. Result in `docs/validation/REPEAT_COLLAPSE.md`: `potentially_collapsed` flagged none of 103 collapsed or broken repeats; "any copy not fully recovered" flagged 81 (79 %) with no false alarm in 27 resolved plasmids; the misses are diverged copies merged into one consensus. No score or existing table changes. New test `test_collapse_validation.py`.

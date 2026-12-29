@@ -188,13 +188,23 @@ databases() {
     echo "databases ready"
 }
 
+# memory_warning: SPAdes, plasmidSPAdes and gplas2 each need several GB; on the first trial (28 December 2026, a 12 GB WSL machine shared with other jobs) SPAdes ran out of
+# memory on one isolate and plasmidSPAdes on two. A warning only: the run's own preflight decides what it can do.
+memory_warning() {
+    local available_gb
+    available_gb="$(awk '/MemAvailable/ {printf "%d", $2 / 1048576}' /proc/meminfo 2>/dev/null || echo "")"
+    [ -n "$available_gb" ] && [ "$available_gb" -lt 16 ] && echo "WARNING: only ${available_gb} GB of memory is available; the registered tools want about 16 GB free (gplas2_mob alone about 10 GB). Close other jobs first, or expect out-of-memory failures." >&2
+    return 0
+}
+
 trial() {
     need plasbench "conda activate plasbench"
     status || true
+    memory_warning
     plasbench check
     local start
     start="$(date +%s)"
-    plasbench run --samples docs/registration/trial-isolates.tsv --study opbi-trial 2>&1 | tee opbi-trial.log
+    plasbench run --samples docs/registration/trial-isolates.tsv --study opbi-trial --no-report-prompt 2>&1 | tee opbi-trial.log
     {
         echo "seconds=$(( $(date +%s) - start ))"
         echo "cpus=$(nproc)"
@@ -207,6 +217,7 @@ trial() {
 
 run() {
     need plasbench "conda activate plasbench"
+    memory_warning
     local sheet
     sheet="$(sheet_of "${1:-}")"
     case "${OPBI_REGISTRATION:-}" in
@@ -215,7 +226,7 @@ run() {
     esac
     [ -z "$(git status --porcelain --untracked-files=no)" ] || die "the PlasBench folder has local changes; run the registered commit unchanged"
     echo "registration: $OPBI_REGISTRATION   commit: $(git rev-parse HEAD)" | tee "opbi-$1.provenance.txt"
-    plasbench run --samples "$sheet" --study "opbi-$1" --batch-size "${OPBI_BATCH_SIZE:-5}" --all-batches --keep-going 2>&1 | tee "opbi-$1.log"
+    plasbench run --samples "$sheet" --study "opbi-$1" --batch-size "${OPBI_BATCH_SIZE:-5}" --all-batches --keep-going --no-report-prompt 2>&1 | tee "opbi-$1.log"
 }
 
 bundle() {

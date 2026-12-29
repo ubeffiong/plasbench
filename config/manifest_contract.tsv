@@ -18,3 +18,4 @@ samples	1	the isolates of the run
 databases	1	the reference databases and their records
 outputs	1	the output files of the run with checksums
 warnings	1	what the manifest could not record
+data_version	1	one identifier for the data scored (sample sheet and truth-table checksums), apart from the software version

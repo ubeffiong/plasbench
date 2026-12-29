@@ -16,6 +16,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../config/config.sh"
 source "$HERE/lib.sh"
 ADAPT="$HERE/../adapters"
+# shellcheck source=adapters/_gplas_predict.sh
+source "$ADAPT/_gplas_predict.sh"
 # Pre-registration gate (python/freeze_prereg.py): with REQUIRE_PREREG=1 no tool
 # runs until config/prereg.lock.json matches config/prereg.tsv, no parameter is
 # TO_FIX, and no config variable departs from its pre-registered value.
@@ -575,9 +577,10 @@ run_gplas2_mob() {
                 python3 "$HERE/../python/mob_to_gplas_classifier.py" --graph "$GRAPH" --mob-output "$MOB_NODES_OUT" \
                 --gplas-nodes "$OUT/gplas_input/${SAMPLE}_contigs.fasta" \
                 --out "$CLASSIFIER" --provenance "$PROVENANCE" --min-contig-length "$GPLAS2_MIN_CONTIG_LENGTH" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
-                profile_exec_in_dir "$OUT" gplas -i "$GPLAS_GRAPH" -c predict -P "$CLASSIFIER" -n "$SAMPLE" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                gplas_predict_or_none "$OUT" "$GPLAS_GRAPH" "$CLASSIFIER" "$SAMPLE" "$LOG_DIR/${SAMPLE}.${TOOL}.log" && \
                 bash "$ADAPT/adapt_gplas.sh" "$OUT/results" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log"; then
-                mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "MOB hard-label classifier provenance: $PROVENANCE" "$(profile_elapsed "$START")"
+                mark_complete "$DONE"
+                record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "MOB hard-label classifier provenance: $PROVENANCE$([[ -f "$OUT/$GPLAS_NO_SEEDS_MARKER" ]] && echo "; gplas found no suitable plasmid nodes to start a walk: empty prediction")" "$(profile_elapsed "$START")"
             else
                 rm -f "$PRED" "$DONE"; warn "$TOOL failed for $SAMPLE; excluded from scoring"; record_status "$SAMPLE" "$TOOL" "failed" "" "see $LOG_DIR/${SAMPLE}.${TOOL}.log" "$(profile_elapsed "$START")"
             fi

@@ -127,6 +127,7 @@ test_git_heavy_files.py	0.3
 test_github_ops.py	4.7
 test_github_signin.py	4.3
 test_gplas_adapter.sh	0.3
+test_gplas_predict_or_none.sh	0.3
 test_gplas_classifier_validation.py	0.3
 test_guard_boundaries.py	0.3
 test_guard_mutants.py	0.3
@@ -703,3 +704,18 @@ test_truth_ledger.py	1
 test_claims_ledger.py	1
 test_defect_injection.py	1
 test_reproduce_check.py	1
+test_selective_prediction.py	1
+test_trivial_baseline.py	1
+test_generalisation_curve.py	1
+test_arm_gap.py	1
+test_boundary_classes.py	1
+test_failure_causes.py	1
+test_cost_estimate.py	1
+test_epi_fidelity.py	1
+test_holdout_governance.py	1
+test_tool_cards.py	1
+test_graph_eval.py	1
+test_export_definition.py	1
+test_blind_release.py	1
+test_validate_reference_materials.py	1
+test_smoke_check.py	1

@@ -451,15 +451,12 @@ def sweep_thresholds(covered_by_query, probabilities, truth, total_plasmid):
     return points
 
 
-def calibration(covered_by_query, probabilities, truth, bins=10):
-    """Is a tool's plasmid probability right as often as it claims?
+def soft_label_records(covered_by_query, probabilities, truth):
+    """Per scored record: (record_id, probability, plasmid_fraction, weight_bp).
 
-    Each scored record gets a soft label: the share of its truth-aligned
-    bases that land on PLASMID (vs CHROMOSOME) reference sequence, weighted by
-    those aligned bases. Records with no truth-labelled alignment are not
-    scorable and are left out (and counted). Returns (brier, ece, n_records,
-    reliability rows). Brier = weighted mean (p - y)^2; ECE = weighted mean
-    |mean p - mean y| over `bins` equal-width probability bins.
+    The soft label is the share of a record's truth-aligned bases on PLASMID
+    (vs CHROMOSOME) reference sequence; records with no labelled alignment are
+    left out. Shared by calibration() and the selective-prediction table.
     """
     plasmid_bp, chromosome_bp = defaultdict(int), defaultdict(int)
     per_query = defaultdict(lambda: defaultdict(list))
@@ -480,7 +477,21 @@ def calibration(covered_by_query, probabilities, truth, bins=10):
     for qname, probability in probabilities.items():
         weight = plasmid_bp[qname] + chromosome_bp[qname]
         if weight > 0:
-            records.append((probability, plasmid_bp[qname] / weight, weight))
+            records.append((qname, probability, plasmid_bp[qname] / weight, weight))
+    return records
+
+
+def calibration(covered_by_query, probabilities, truth, bins=10):
+    """Is a tool's plasmid probability right as often as it claims?
+
+    Each scored record gets a soft label: the share of its truth-aligned
+    bases that land on PLASMID (vs CHROMOSOME) reference sequence, weighted by
+    those aligned bases. Records with no truth-labelled alignment are not
+    scorable and are left out (and counted). Returns (brier, ece, n_records,
+    reliability rows). Brier = weighted mean (p - y)^2; ECE = weighted mean
+    |mean p - mean y| over `bins` equal-width probability bins.
+    """
+    records = [(p, y, w) for _, p, y, w in soft_label_records(covered_by_query, probabilities, truth)]
     if not records:
         return None, None, 0, []
     total = sum(w for _, _, w in records)
@@ -645,6 +656,8 @@ def main():
     ap.add_argument("--pr-curve-out", help="Write the swept (threshold, precision, recall) points here.")
     ap.add_argument("--pr-summary-out", help="Write a one-row (pr_auc, pr_n_thresholds, calibration) summary here.")
     ap.add_argument("--calibration-out", help="Write the probability reliability table (one row per bin) here.")
+    ap.add_argument("--records-out", help="Write one row per scored record (record_id, probability, plasmid_fraction, weight_bp) here; "
+                                          "input to the selective-prediction analysis.")
     ap.add_argument("--per-plasmid-out", help="Optional side file: one row per true plasmid with its covered bp and "
                                               "completeness (used by stratify_recovery.py). Never alters scores.tsv.")
     args = ap.parse_args()
@@ -709,6 +722,11 @@ def main():
             points = sweep_thresholds(candidates_covered_by_query, probabilities, truth, total_plasmid)
             pr_auc = trapezoidal_auc(points) if total_plasmid else None      # no true plasmid: undefined, not 0
             brier, ece, n_calibrated, reliability = calibration(candidates_covered_by_query, probabilities, truth)
+            if args.records_out:
+                with open(args.records_out, "w") as handle:
+                    handle.write("record_id\tprobability\tplasmid_fraction\tweight_bp\n")
+                    for rid, prob, frac, weight in soft_label_records(candidates_covered_by_query, probabilities, truth):
+                        handle.write(f"{rid}\t{prob:.6f}\t{frac:.6f}\t{weight}\n")
             if args.calibration_out:
                 with open(args.calibration_out, "w") as handle:
                     handle.write("bin_low\tbin_high\trecords\tweight_bp\tmean_probability\tobserved_plasmid_fraction\n")

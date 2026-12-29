@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-56 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+71 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -66,6 +66,9 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
 | **Run manifest: platform, container, versions, settings, tool configuration** | Under which environment, versions and parameters was this run made? | Implemented | - | `run_manifest.json` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_manifest_contract.py` |
+| **Smoke check for tool authors** | Is a tool manifest well formed and does the pipeline still run, in minutes and with no cohort? | Implemented | `plasbench analysis smoke` | - | - | [docs/METHODS.md](../docs/METHODS.md) | `test_smoke_check.py` |
+| **Benchmark definition export** | Can a run be listed in a continuous-benchmarking framework as datasets, methods, metrics and results? | Implemented | `plasbench analysis export-definition` | `benchmark.definition.json` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_export_definition.py` |
+| **Tool cards** | For each tool, what is it, what does it need and which database release does it use, in one place? | Implemented | `plasbench analysis tool-cards` | `benchmark.tool_cards.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_tool_cards.py` |
 | **Reproduction check of rebuilt tables** | Do the tables an independent team rebuilt match the published ones, and exactly where do they differ? | Implemented | `plasbench analysis reproduce-check` | - | - | [docs/METHODS.md](../docs/METHODS.md) | `test_reproduce_check.py` |
 | **Tamper-evident run attestation** | Are these the files a run read and wrote? A hash chain over input and output files, checkable later, optionally keyed. | Implemented | `plasbench analysis attest` | `run_attestation.json` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_attest.py` |
 
@@ -93,17 +96,69 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Rank robustness** | Does the order of tools survive different scoring choices? | Implemented | `plasbench analysis rank-sensitivity` | `benchmark.rank_robustness.tsv` | `rank-robustness` | [docs/METHODS.md](../docs/METHODS.md) | `test_rank_sensitivity.py` |
 | **Safeguard ablation** | Does switching off one evaluation safeguard change the leader or the order? | Implemented | `plasbench analysis safeguard-ablation` | `benchmark.safeguard_ablation.tsv` | - | [docs/PREREGISTRATION.md](../docs/PREREGISTRATION.md) | `test_prior_work_analyses.py` |
 
-## Robustness
-
-| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
-|---|---|---|---|---|---|---|---|
-| **Defect injection: does damage stay local?** | When one contig is merged, split, chimeric, dropped or contaminated, does the tool change its answer only on that contig? | Implemented | `plasbench analysis defect-injection` | `benchmark.defect_injection.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_defect_injection.py` |
-
 ## Truth
 
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
+| **Reference-material truth validator** | Is a reference-material truth table well formed, with two independent closures for every replicon? | Implemented | `plasbench analysis validate-reference-materials` | - | - | [docs/REFERENCE_MATERIALS.md](../docs/REFERENCE_MATERIALS.md) | `test_validate_reference_materials.py` |
+| **Boundary classes: what stays out of the headline** | Which truth replicons sit on the plasmid/chromosome boundary (chromid, integrated element, cointegrate, multimer, undecided) and so stay out of the headline? | Implemented | `plasbench analysis boundary-classes` | `benchmark.boundary_classes.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_boundary_classes.py` |
 | **Truth evidence ledger with reviewer agreement** | For each replicon: is the sequence real, is it a plasmid, is its topology known, who decided, and where do reviewers disagree? | Implemented | `plasbench analysis truth-ledger` | `benchmark.truth_ledger.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_truth_ledger.py` |
+
+## Governance
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Blind release of aggregate scores** | Can a submission be scored against a hidden truth and only aggregates released, within a frozen version and a submission cap? | Implemented | `plasbench analysis blind-release` | `release.tsv` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_blind_release.py` |
+| **Hold-out access log, leak check and blind audit packet** | Can a blind hold-out be run so that nobody saw its truth and anyone can check it? | Implemented | `plasbench analysis holdout` | `access log, packet and key` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_holdout_governance.py` |
+
+## Reconstruction
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Graph-native evaluation and oracle ceiling** | On the assembly graph itself, did a tool join a plasmid's segments into one molecule, and how much could any tool have recovered from this graph? | Implemented | `plasbench analysis graph-eval` | `benchmark.graph_eval.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_graph_eval.py` |
+
+## Utility
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Epidemiological fidelity** | Do reconstructed plasmids keep the pairwise relatedness and lineage assignment that a surveillance study would use? | Implemented | `plasbench analysis epi-fidelity` | `benchmark.epi_fidelity.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_epi_fidelity.py` |
+
+## Resources
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Cost, carbon and laptop fit** | What does a tool cost per isolate in dollars and carbon under stated assumptions, and does it fit on a laptop? | Implemented | `plasbench analysis cost-estimate` | `benchmark.cost_estimate.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_cost_estimate.py` |
+
+## Diagnosis
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Failure causes (inferred)** | Why did a tool miss, fragment or merge a truth plasmid, as far as the run's own numbers say? | Implemented | `plasbench analysis failure-causes` | `benchmark.failure_causes.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_failure_causes.py` |
+
+## Robustness
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Arm gap: digital twin and database ablation** | How far does a tool's score move between two arms of the same experiment: real against simulated reads, or its native database against another? | Implemented | `plasbench analysis arm-gap` | `benchmark.arm_gap.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_arm_gap.py` |
+| **Defect injection: does damage stay local?** | When one contig is merged, split, chimeric, dropped or contaminated, does the tool change its answer only on that contig? | Implemented | `plasbench analysis defect-injection` | `benchmark.defect_injection.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_defect_injection.py` |
+
+## Generalisation
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Generalisation curve against PLSDB distance** | Does recovery fall as a truth plasmid gets further from what PLSDB already holds, and how steeply for each tool? | Implemented | `plasbench analysis generalisation-curve` | `benchmark.generalisation.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_generalisation_curve.py` |
+
+## Baselines
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Trivial baselines: the floor a tool must clear** | Does a real plasmid tool beat rules that use no plasmid knowledge (call nothing, call everything, call short contigs, call low-GC contigs)? | Implemented | `plasbench analysis trivial-baseline` | `pred_baseline_<rule>.plasmid.fasta` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_trivial_baseline.py` |
+
+## Calibration
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Selective prediction: log score and risk-coverage** | If a tool's probability is used to decide what to trust, how much can be accepted at 95% and 99% precision, and how costly are its confident mistakes? | Implemented | `plasbench analysis selective-prediction` | `benchmark.selective_prediction.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_selective_prediction.py` |
 
 ## Comparison
 
