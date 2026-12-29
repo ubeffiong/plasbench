@@ -57,8 +57,8 @@ NONE_WORDS = ("none", "unset", "no limit", "nolimit", "off")   # for a setting t
 
 
 def _read(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        rows = list(csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    rows = read_tsv_rows(path)
     return [{k: (v if v is not None else "") for k, v in row.items()} for row in rows]   # a row with fewer cells than the header reads as empty cells
 
 

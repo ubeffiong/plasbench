@@ -293,6 +293,9 @@ db_mark_complete() { date -u +%Y-%m-%dT%H:%M:%SZ > "$1/$PB_DB_MARKER"; }
 PLASBENCH_TOOLS=(mob_recon gplas2_mob platon plasmidspades gplas2_external genomad plasme rfplasmid plasmidhunter plasmer plascope plasmidec plasgraph2 baseline_coverage baseline_reference plsmd baseline_replicon plasbin_flow)
 # The long-read and hybrid tools of stage 7.
 # shellcheck disable=SC2034
+# Derived arms (python/consensus_fuse.py): predictions fused from the OTHER tools' outputs. Kept out of PLASBENCH_TOOLS on purpose: their status goes to tool_status.derived.tsv and their
+# scores to scores.derived.tsv, so no ranking, comparison or recommendation ever reads them (python/derived_arm.py).
+PLASBENCH_DERIVED_TOOLS=(consensus_k consensus_k_rules consensus_mob_gplas2)
 PLASBENCH_LONG_TOOLS=(flye_mob_recon plassembler hybracter_long hybracter_hybrid trycycler_mob_recon)
 # The tools an operational (reads-only) reconstruction may name: real reconstruction tools, not baselines, and not those that need a reference or an external output.
 # shellcheck disable=SC2034

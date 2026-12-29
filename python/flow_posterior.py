@@ -70,10 +70,8 @@ def chromosome_segments(graph, explicit=None):
     parent = {n: n for n in graph.lengths}
 
     def find(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
+        from plasbench_common import union_find_root
+        return union_find_root(parent, x)
 
     for a, outs in graph.succ.items():
         for b in outs:

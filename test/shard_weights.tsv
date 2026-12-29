@@ -722,6 +722,13 @@ test_pefr_stage3.py	8
 test_pefr_stage4.py	6
 test_consensus_evidence.py	2
 test_consensus_tiers.py	1
+test_report_consensus.py	1
+test_consensus_fuse.py	2
+test_derived_arm.py	1
+test_consensus_evaluate.py	2
+test_consensus_adversarial.py	3
+test_classifier_table_for_gplas.py	1
+test_consensus_stage.sh	40.0
 test_export_definition.py	1
 test_blind_release.py	1
 test_validate_reference_materials.py	1
@@ -749,3 +756,12 @@ test_hypothesis_tests.py	2
 test_manual_analyses_docs.py	1
 test_truth_read_support.py	0.5
 test_truth_amr_linkage.py	0.3
+test_structural_evidence_report.py	0.3
+test_amr_chromosomal_leak.py	0.3
+test_long_first_truth.py	1.0
+test_long_read_facts.py	0.3
+test_amr_integrity_and_circular_recovery.py	0.3
+test_reader_migration.py	1
+test_input_robustness.py	45
+test_mutation_guard.py	60
+test_plan_silos.py	6

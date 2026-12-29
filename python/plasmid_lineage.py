@@ -67,10 +67,8 @@ def lineages(records, k=15, threshold=0.5):
     parent = {n: n for n in names}
 
     def find(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
+        from plasbench_common import union_find_root
+        return union_find_root(parent, x)
     for i, a in enumerate(names):
         for b in names[i + 1:]:
             small = min(len(sets[a]), len(sets[b]))
@@ -141,4 +139,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from plasbench_common import run_cli
+
+    sys.exit(run_cli(main))

@@ -35,9 +35,8 @@ UNREVIEWED_STUDY = re.compile(r"pending|needs?_|unverified|unknown|tbd|candidate
 
 
 def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t")
-        return list(reader), reader.fieldnames or []
+    from plasbench_common import read_tsv_table
+    return read_tsv_table(path)
 
 
 def ncbi_json(endpoint, params, email=None, api_key=None, retries=4):

@@ -17,7 +17,6 @@ usually mistakes; they do not stop the run.
 from __future__ import annotations
 
 import argparse
-import csv
 import gzip
 import sys
 from pathlib import Path
@@ -30,10 +29,8 @@ GZIP_MAGIC = b"\x1f\x8b"
 
 
 def read_sheet(path: Path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        stream = (line for line in handle
-                  if line.strip() and not line.lstrip().startswith("#"))
-        return list(csv.DictReader(stream, delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 def first_reads(path: Path, count: int):

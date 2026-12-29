@@ -73,11 +73,8 @@ def atomic_write(path: Path, text: str) -> None:
 
 
 def read_json(path: Path) -> dict:
-    try:
-        value = json.loads(Path(path).read_text(encoding="utf-8"))
-        return value if isinstance(value, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    from .fsutil import read_json as shared
+    return shared(path)
 
 
 def pid_alive(pid: int) -> bool:

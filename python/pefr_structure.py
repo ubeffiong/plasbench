@@ -22,7 +22,6 @@ the pairings that remain open, is part of the output. Nothing is guessed between
 import argparse
 import os
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

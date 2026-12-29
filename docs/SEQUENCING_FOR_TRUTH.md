@@ -11,7 +11,7 @@ A benchmark score is only as good as the reference it is scored against. This pa
 | A reference you build yourself from both read types | Hybrid assembly (`python/build_hybrid_truth.py`, Unicycler today) | Accepts it only if one chromosome and every other contig are circular; records that it depends on the short reads |
 | Proof that a gene lies on a given plasmid | Long reads that span from the plasmid backbone across any repeat into the gene, with the read evidence kept | `python/truth_read_support.py` counts those reads and gives a level; see below |
 
-A long-read-first route with polishing (Flye, then Medaka for ONT only, then short-read polishing) is **not yet built into PlasBench**; do it outside and give PlasBench the finished assembly, the reads and the polishing record (`truth_polish_reads`, polisher and version).
+A long-read-first route is built: `python/build_hybrid_truth.py --route flye-polish` (settings `HYBRID_TRUTH_ROUTE`, `HYBRID_TRUTH_PLATFORM`, `HYBRID_TRUTH_MEDAKA_MODEL`) runs Flye (`--nano-hq` or `--pacbio-hifi`), Medaka for ONT only, then Polypolish and pypolca when short reads are given. The Medaka model must be named (a wrong one quietly degrades the assembly), HiFi reads are never run through Medaka, a contig Flye leaves open rejects the sample, and a polisher that changes the contigs rejects it too. Short reads that polish the reference are normally the benchmark's own, so the reference is recorded as partially independent; with no short reads it is long-read-only. The tools are installed separately (see the support-tools table, `long_first_truth`). It has been tested with stub tools, not on a real isolate.
 
 ## At the bench
 
@@ -28,8 +28,11 @@ A long-read-first route with polishing (Flye, then Medaka for ONT only, then sho
 | Does a read cross a repeat into a gene? | Counts reads covering an insertion sequence or resistance gene plus 1000 bp of flank on both sides in one alignment; says `ambiguous_flank` when the flank itself repeats | `truth_read_support_loci.tsv` |
 | Is the depth what the plasmid should have? | Long-read depth against the chromosome, in bands (`very_low`, `low_copy`, `multi_copy`, `very_high`); no pass or fail, because copy number differs by plasmid | `truth_read_support.tsv` (`depth_band`) |
 | Is a plasmid missing from the long reads? | Yes, `TRUTH_MIN_LONG_READ_DEPTH` | `truth_long_read_depth.tsv` |
-| Does a resistance gene sit on this plasmid and nowhere else? | Position on the reference only; **not** linked by reads | `amr_placement*` |
-| Is the assembly free of base errors in the genes? | Not measured | |
+| Does a resistance gene sit on this plasmid and nowhere else? | Position on the reference, plus a ladder of read evidence (on the reference, on a plasmid, plasmid closed by reads, gene spanned by reads, independent reads) | `truth_amr_linkage.tsv`, `amr_placement*` |
+| Does a tool report a chromosomal gene as plasmid-borne? | Yes, per tool and isolate | `<tool>.amr_chromosomal_leak.tsv` |
+| Is a recovered resistance gene still in frame in a tool's sequence? | Yes, per tool and gene copy, from the CIGAR of the alignment to the reference allele (a frameshift is indels inside the gene that do not add up to a multiple of three) | `<tool>.amr_gene_integrity.tsv` |
+| Did a tool return each truth plasmid as one record, and call it closed? | Yes: one record covering at least 95% of the plasmid and no more than 1.05 times its length; "closed" only where the tool writes a `circular=` flag | `<tool>.circular_recovery.tsv` |
+| Is the reference itself free of base errors in its genes? | Not measured | |
 
 ## Reading the evidence level
 

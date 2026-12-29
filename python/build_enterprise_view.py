@@ -11,7 +11,6 @@ number that no run produced.
 Standard library only.
 """
 
-import csv
 import json
 from collections import defaultdict
 from pathlib import Path

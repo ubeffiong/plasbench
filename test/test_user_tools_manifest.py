@@ -85,6 +85,9 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
+        # Tools the person installed under their own home folder must not change what this test counts.
+        (base / "home").mkdir()
+        os.environ["HOME"] = os.environ["USERPROFILE"] = str(base / "home")
         first, second = base / "first", base / "second"
         write(first / "my_binner", GOOD)
         write(second / "my_binner", GOOD.replace("My Binner", "Other"))

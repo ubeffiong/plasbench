@@ -20,7 +20,6 @@ bases that independent evidence supports (it needs per-base evidence this table 
 no registered score or rank changes. Standard library only.
 """
 import argparse
-import csv
 import itertools
 import os
 import random
@@ -32,8 +31,8 @@ PAIR_FIELDS = ("tool_a", "tool_b", "readings", "a_above", "b_above", "tied", "sh
 
 
 def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.lstrip().startswith("#")), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 def read_recovery(results_dir):
@@ -126,10 +125,8 @@ def analyse(recovery, ledger, variants, max_enumerate=12, samples=4096, seed=1, 
 
 
 def write(path, fields, rows):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    from plasbench_common import write_table
+    write_table(path, fields, rows)
 
 
 def main(argv=None):
@@ -160,4 +157,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from plasbench_common import run_cli
+
+    sys.exit(run_cli(main))

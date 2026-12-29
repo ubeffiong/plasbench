@@ -137,10 +137,8 @@ def write_icons(folder: Path = ICON_DIR) -> dict:
 
 # ------------------------------------------------------------------------------------------------ where am I
 def in_wsl() -> bool:
-    try:
-        return "microsoft" in Path("/proc/sys/kernel/osrelease").read_text(encoding="utf-8").lower()
-    except OSError:
-        return False
+    from .fsutil import in_wsl as shared
+    return shared()
 
 
 def _run(argv, **kw):

@@ -12,7 +12,6 @@ from __future__ import annotations
 import os
 import re
 import shlex
-from pathlib import Path
 
 DOCKER_REASON = ("This window runs inside Docker: there is no desktop to open a folder window in. The folders you can choose are the ones mounted into the container; "
                  "to use another folder, restart the container with it mounted")
@@ -25,10 +24,8 @@ UNC_WSL_RE = re.compile(r"^[\\/]{2}wsl(?:\.localhost|\$)[\\/]+([^\\/]+)(?:[\\/]+
 
 
 def _read(path: str) -> str | None:
-    try:
-        return Path(path).read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return None
+    from .fsutil import read_text
+    return read_text(path)
 
 
 # ---------------------------------------------------------------- is this window inside a container?

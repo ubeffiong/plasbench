@@ -99,9 +99,8 @@ def main():
     ap.add_argument("--sheet-out", help="copy of --samples with truth_assembly_strategy/truth_polish_reads filled")
     ap.add_argument("--api-key", default=os.environ.get("NCBI_API_KEY"))
     args = ap.parse_args()
-    with open(args.samples, newline="", encoding="utf-8") as handle:
-        lines = [line for line in handle if line.strip() and not line.startswith("#")]
-    rows = list(csv.DictReader(lines, delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    rows = read_tsv_rows(args.samples)
     fields = list(rows[0]) if rows else []
     if rows:
         from plasbench_common import net_require

@@ -69,9 +69,10 @@ def main():
     untiered = sorted(p.name for p in (ROOT / "adapters").glob("adapt_meta_*.sh") if p.stem[len("adapt_meta_"):] not in meta)
     check("every metagenomic adapter is in config/metagenomic_tools.tsv, which says whether it has run on real software", not untiered and all(meta.values()), untiered)
     check("every mapped tool is in the registry", set(ADAPTER_OF) <= set(caps), sorted(set(ADAPTER_OF) - set(caps)))
-    check("not_applicable is only for PlasBench's own baselines and the synthetic demo methods",
+    check("not_applicable is only for PlasBench's own baselines, its derived consensus arms and the synthetic demo methods",
           {t for t, c in caps.items() if c.get("validation_status") == "not_applicable"} == {"mob_like", "platon_like", "spades_like", "gplas_like", "weak_like",
-                                                                                          "baseline_coverage", "baseline_reference", "baseline_replicon"})
+                                                                                          "baseline_coverage", "baseline_reference", "baseline_replicon",
+                                                                                          "consensus_k", "consensus_k_rules", "consensus_mob_gplas2"})
     doc = (ROOT / "adapters" / "REGISTRY.md").read_text(encoding="utf-8")
     check("the registry documents the tiers and the interface", all(t in doc for t in tc.VALIDATION_TIERS) and "Validation tiers" in doc and "bin_id" in doc)
     check("a bad tier is rejected by the reader", _rejects())

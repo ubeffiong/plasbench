@@ -33,7 +33,6 @@ import json
 import math
 import os
 import re
-from pathlib import Path
 from urllib.parse import quote
 
 import report_common as rc
@@ -765,9 +764,8 @@ CVD_COLOURS = {"replication": "#332288", "amr": "#D55E00", "mobile": "#88CCEE", 
 
 def viewer_asset(name):
     """A viewer fragment from assets/report/ (style, pure core, DOM glue)."""
-    path = Path(__file__).resolve().parent.parent / "assets" / "report" / name
-    with open(path, encoding="utf-8", newline="") as handle:
-        return handle.read()
+    from plasbench_common import read_asset as shared
+    return shared(name)
 
 
 def json_for_script(obj):

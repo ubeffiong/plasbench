@@ -1,0 +1,25 @@
+derived_tool	analysis_track	metric	metric_label	n_isolates	n_isolates_scored_by_all	mean_value	comparison	comparator	comparator_mean	n_paired	mean_difference	wins	ties	losses	exploratory	note
+consensus_k	short_read	f1	base-level F1	3	2	0.9144	parent	genomad	0.5538	3	0.3606	3	0	0	yes	the parent was read by this method on these isolates
+consensus_k	short_read	f1	base-level F1	3	2	0.9144	parent	gplas2_mob	0.8055	2	0.0671	2	0	0	yes	the parent was read by this method on these isolates
+consensus_k	short_read	f1	base-level F1	3	2	0.9144	parent	mob_recon	0.8878	3	0.0266	2	1	0	yes	the parent was read by this method on these isolates
+consensus_k	short_read	f1	base-level F1	3	2	0.9144	parent	platon	0.8978	3	0.0167	1	2	0	yes	the parent was read by this method on these isolates
+consensus_k	short_read	f1	base-level F1	3	2	0.9144	best_parent_per_isolate_oracle		0.8989	3	0.0156	1	2	0	yes	an oracle: it picks the best parent after seeing the score, so it can only be beaten by a method that finds what no parent found
+consensus_k	short_read	f1	base-level F1	3	2	0.9144	best_baseline		0.1348	3	0.7797	3	0	0	yes	
+consensus_k	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	parent	genomad		0		0	0	0	yes	no isolate was scored for both
+consensus_k	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	parent	gplas2_mob	0.5909	2	0.2447	2	0	0	yes	the parent was read by this method on these isolates
+consensus_k	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	parent	mob_recon	0.8609	3	0.0289	2	1	0	yes	the parent was read by this method on these isolates
+consensus_k	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	parent	platon		0		0	0	0	yes	no isolate was scored for both
+consensus_k	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	best_parent_per_isolate_oracle		0.8609	3	0.0289	2	1	0	yes	an oracle: it picks the best parent after seeing the score, so it can only be beaten by a method that finds what no parent found
+consensus_k	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	best_baseline			0		0	0	0	yes	no isolate was scored for both
+consensus_k_rules	short_read	f1	base-level F1	3	2	0.9144	parent	genomad	0.5538	3	0.3606	3	0	0	yes	the parent was read by this method on these isolates
+consensus_k_rules	short_read	f1	base-level F1	3	2	0.9144	parent	gplas2_mob	0.8055	2	0.0671	2	0	0	yes	the parent was read by this method on these isolates
+consensus_k_rules	short_read	f1	base-level F1	3	2	0.9144	parent	mob_recon	0.8878	3	0.0266	2	1	0	yes	the parent was read by this method on these isolates
+consensus_k_rules	short_read	f1	base-level F1	3	2	0.9144	parent	platon	0.8978	3	0.0167	1	2	0	yes	the parent was read by this method on these isolates
+consensus_k_rules	short_read	f1	base-level F1	3	2	0.9144	best_parent_per_isolate_oracle		0.8989	3	0.0156	1	2	0	yes	an oracle: it picks the best parent after seeing the score, so it can only be beaten by a method that finds what no parent found
+consensus_k_rules	short_read	f1	base-level F1	3	2	0.9144	best_baseline		0.1348	3	0.7797	3	0	0	yes	
+consensus_k_rules	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	parent	genomad		0		0	0	0	yes	no isolate was scored for both
+consensus_k_rules	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	parent	gplas2_mob	0.5909	2	0.2447	2	0	0	yes	the parent was read by this method on these isolates
+consensus_k_rules	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	parent	mob_recon	0.8609	3	0.0289	2	1	0	yes	the parent was read by this method on these isolates
+consensus_k_rules	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	parent	platon		0		0	0	0	yes	no isolate was scored for both
+consensus_k_rules	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	best_parent_per_isolate_oracle		0.8609	3	0.0289	2	1	0	yes	an oracle: it picks the best parent after seeing the score, so it can only be beaten by a method that finds what no parent found
+consensus_k_rules	short_read	lw_bin_f1	length-weighted bin F1	3	0	0.8898	best_baseline			0		0	0	0	yes	no isolate was scored for both

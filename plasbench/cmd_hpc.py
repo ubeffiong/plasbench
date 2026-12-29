@@ -48,12 +48,13 @@ def _py(root, name):
 
 def read_sheet(path):
     """[dict] rows of a sample sheet (comment and blank lines skipped); [] when unreadable."""
+    from .fsutil import shared
+    read_tsv_rows = shared().read_tsv_rows
     try:
-        with open(path, newline="", encoding="utf-8") as handle:
-            lines = [ln for ln in handle if ln.strip() and not ln.lstrip().startswith("#")]
+        rows = read_tsv_rows(path)
     except OSError:
         return []
-    return [r for r in csv.DictReader(lines, delimiter="\t") if (r.get("sample_id") or "").strip()]
+    return [r for r in rows if (r.get("sample_id") or "").strip()]
 
 
 def sheet_path(root, cohort=None, samples=None):

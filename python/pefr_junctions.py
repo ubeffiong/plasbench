@@ -240,10 +240,8 @@ def link_fraction(group, lengths, joined):
     parent = {r: r for r in group}
 
     def find(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
+        from plasbench_common import union_find_root
+        return union_find_root(parent, x)
     for j in joined:
         a, b = j["a"][0], j["b"][0]
         if a in parent and b in parent and a != b:

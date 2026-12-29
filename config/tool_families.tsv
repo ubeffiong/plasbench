@@ -31,3 +31,6 @@ platon_like	database_homology	contig_class	independent		Demo stand-in imitating 
 spades_like	reassembly	sequence	excluded		Demo stand-in imitating a reassembly tool (test data only): writes sequences, not labels on the shared contigs.
 gplas_like	graph_walk	contig_bins	dependent	mob_like	Demo stand-in imitating gplas2 seeded by MOB-recon (test data only, not a real tool).
 weak_like	kmer_ml	contig_class	independent		Demo stand-in for a weak classifier (test data only, not a real tool).
+consensus_k	consensus_derived	contig_bins	reference		Derived arm built from the other tools' outputs; never a vote, so it cannot count its own parents twice.
+consensus_k_rules	consensus_derived	contig_bins	reference		Derived arm built from the other tools' outputs; never a vote, so it cannot count its own parents twice.
+consensus_mob_gplas2	consensus_derived	contig_bins	reference		Derived arm built from the other tools' outputs; never a vote, so it cannot count its own parents twice.

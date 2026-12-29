@@ -113,6 +113,99 @@ def number(value):
         return None
 
 
+
+# --- small helpers that were copied between modules ---------------------------------------------------
+
+def read_json(path, default=None, dict_only=False):
+    """The JSON value in a file, or `default` when the file is missing or not JSON; dict_only returns {} for a value that is not an object."""
+    import json
+    try:
+        with open(path, encoding="utf-8") as handle:
+            value = json.load(handle)
+    except (OSError, ValueError):
+        return {} if dict_only else default
+    if dict_only and not isinstance(value, dict):
+        return {}
+    return value
+
+
+def int_or_zero(value):
+    """int(float(value)), or 0 when it is missing or not numeric."""
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return 0
+
+
+def required_number(value, label):
+    """float(value); a value that is not numeric ends the program with a message naming `label`."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        raise SystemExit(f"ERROR: invalid numeric {label}: {value!r}")
+
+
+def event_time(row):
+    """The `epoch` of an event row as a float, or None."""
+    return number(row.get("epoch"))
+
+
+def sha256_file(path, block=1 << 20):
+    """The SHA-256 of a file's bytes, as hex."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(block), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def read_asset(name):
+    """A fragment of the report viewer from assets/report/."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "report", name), encoding="utf-8", newline="") as handle:
+        return handle.read()
+
+
+def find_sample_file(name, sample, *roots):
+    """<root>/<sample>/<name> for the first root that has it, or None."""
+    for root in roots:
+        if root:
+            path = os.path.join(root, sample, name)
+            if os.path.isfile(path):
+                return path
+    return None
+
+
+def write_table(path, fields, rows, fmt=None):
+    """Write rows (dicts) as a TSV with the given columns and LF line ends; `fmt` formats each cell."""
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(fields), delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        if fmt is None:
+            writer.writerows(rows)
+        else:
+            for row in rows:
+                writer.writerow({k: fmt(row.get(k)) for k in fields})
+
+
+def read_truth_lengths(path):
+    """{sequence_id: {"molecule_type": UPPER, "length": int}} from a truth.tsv."""
+    records = {}
+    with open(path, encoding="utf-8") as handle:
+        header = handle.readline().rstrip("\n").split("\t")
+        index = {name: header.index(name) for name in ("sequence_id", "molecule_type", "length")}
+        for line in handle:
+            fields = line.rstrip("\n").split("\t")
+            records[fields[index["sequence_id"]]] = {"molecule_type": fields[index["molecule_type"]].upper(), "length": int(fields[index["length"]])}
+    return records
+
+
+def union_find_root(parent, item):
+    """The root of `item` in a union-find forest held as a dict or list `parent`, compressing the path as it goes."""
+    while parent[item] != item:
+        parent[item] = parent[parent[item]]
+        item = parent[item]
+    return item
+
 def finite_number(value):
     """float(value), or None when it is missing, not numeric, NaN or infinite."""
     result = number(value)
@@ -165,18 +258,47 @@ def tsv_data_lines(handle, comments=True):
     return (line for line in handle if line.strip())
 
 
-def read_tsv_rows(path, comments=True, missing=RAISE, empty_is_missing=False, encoding="utf-8-sig"):
+def open_tsv_text(path, encoding="utf-8-sig", errors="strict"):
+    """An open text handle on a TSV, or on a .gz one (the cohort tables may be gzipped)."""
+    if str(path).endswith(".gz"):
+        import gzip
+        return gzip.open(path, "rt", encoding=encoding, errors=errors, newline="")
+    return open(path, newline="", encoding=encoding, errors=errors)
+
+
+def read_tsv_table(path, comments=True, missing=RAISE, empty_is_missing=False, encoding="utf-8-sig", quoting=csv.QUOTE_MINIMAL, errors="strict"):
+    """(rows, header) of a TSV: the rows as read_tsv_rows gives them and the column names in file order ([] for an empty file).
+
+    The same options as read_tsv_rows. A missing file gives `missing` for the rows and [] for the header, so `rows, header = read_tsv_table(p, missing=list)` works for both.
+    """
+    if missing is not RAISE and (not path or not os.path.isfile(path) or (empty_is_missing and os.path.getsize(path) == 0)):
+        return (missing() if callable(missing) else missing), []
+    with open_tsv_text(path, encoding, errors) as handle:
+        reader = csv.DictReader(tsv_data_lines(handle, comments), delimiter="\t", quoting=quoting)
+        return list(reader), list(reader.fieldnames or [])
+
+
+def parse_tsv_text(text, comments=True, quoting=csv.QUOTE_MINIMAL):
+    """(rows, header) of TSV text held in memory (a sheet not yet written to disk), with the same comment and blank-line rule as read_tsv_rows."""
+    import io
+    reader = csv.DictReader(tsv_data_lines(io.StringIO(text), comments), delimiter="\t", quoting=quoting)
+    return list(reader), list(reader.fieldnames or [])
+
+
+def read_tsv_rows(path, comments=True, missing=RAISE, empty_is_missing=False, encoding="utf-8-sig", quoting=csv.QUOTE_MINIMAL, errors="strict"):
     """Rows of a TSV as dicts. The one reader of comment-bearing config and sheet tables.
 
     comments          skip blank lines and '#' comment lines (the rule every config table and cohort sheet follows).
     missing           what to return when the path is empty or not a file: RAISE (default) lets open() raise; a callable (list) is called, anything else is returned as is.
     empty_is_missing  a zero-byte file counts as missing too.
     encoding          utf-8-sig, so a byte-order mark never becomes part of the first column name.
+    quoting           csv.QUOTE_NONE for the tables whose cells hold quote characters that are not quoting.
+    errors            "replace" for a sheet that may hold bytes that are not UTF-8; a path ending in .gz is read through gzip.
     """
     if missing is not RAISE and (not path or not os.path.isfile(path) or (empty_is_missing and os.path.getsize(path) == 0)):
         return missing() if callable(missing) else missing
-    with open(path, newline="", encoding=encoding) as handle:
-        return list(csv.DictReader(tsv_data_lines(handle, comments), delimiter="\t"))
+    with open_tsv_text(path, encoding, errors) as handle:
+        return list(csv.DictReader(tsv_data_lines(handle, comments), delimiter="\t", quoting=quoting))
 
 
 def tsv_reader(**options):
@@ -844,3 +966,28 @@ def percentile(values, fraction):
     low = int(position)
     high = min(low + 1, len(ordered) - 1)
     return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+
+
+def run_cli(main, argv=None):
+    """Run a command's main(); turn an unusable input file into one clear line and exit code 2, not a Python traceback.
+
+    Only the failures a person causes by pointing at the wrong file are caught: a path that is missing, not a file or not readable (OSError), bytes
+    that are not text (UnicodeDecodeError) and a table the csv module cannot parse (csv.Error). Any other exception is a bug in the program and keeps
+    its traceback. Set PLASBENCH_DEBUG=1 to see the traceback for these too.
+    """
+    try:
+        return main() if argv is None else main(argv)
+    except (OSError, UnicodeDecodeError, csv.Error) as exc:
+        if os.environ.get("PLASBENCH_DEBUG"):
+            raise
+        if isinstance(exc, FileNotFoundError):
+            what = "file not found: %s" % (exc.filename or exc)
+        elif isinstance(exc, UnicodeDecodeError):
+            what = "a file is not readable text (it may be binary or compressed): %s" % exc.reason
+        elif isinstance(exc, csv.Error):
+            what = "a table could not be parsed: %s" % exc
+        else:
+            what = "%s: %s" % (exc.strerror or type(exc).__name__, exc.filename or "")
+        prog = os.path.splitext(os.path.basename(sys.argv[0]))[0]
+        sys.stderr.write("error (%s): %s\n" % (prog, what))
+        return 2

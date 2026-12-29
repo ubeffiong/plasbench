@@ -23,7 +23,6 @@ import csv
 import html
 import os
 import sys
-from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

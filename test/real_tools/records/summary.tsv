@@ -10,3 +10,4 @@ plascope	1.3.1	/home/effiong/.plasbench/databases/plascope/ecoli/chromosome_plas
 plasgraph2	plasgraph2 v1.0.0 (commit 7bc4e92df857)	/home/effiong/miniforge3/envs/plasbench-plasgraph2/plasbench-src/model/ESKAPEE_model	0	0	24	2.6318	0.0000		pass	1.0000	0.0000
 gplas2_external	gplas version 1.1.0	none required	1	-1	10	0.0000	0.0000	the tool exited 1; the adapter exited -1; the tool called nothing as plasmid on an input that is a plasmid; log tail: Execution halted |  | Please modify format on input files and re-run gplas	fail	0.0000	0.0000
 plasmidec	plasmidec 1.3.1 (commit 26abc74a7f79)	none required	0	0	576	1.6817	0.0000		pass	1.0000	0.0000
+gplas2_external	gplas version 1.1.0	none required	0	0	116	1.0108	0.0000		pass	1.0000	0.0000

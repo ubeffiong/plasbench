@@ -9,6 +9,7 @@ exits 1 even when it worked, so its exit code is never read); then `xdg-open`, `
 """
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -24,6 +25,42 @@ def in_wsl() -> bool:
         return "microsoft" in Path("/proc/sys/kernel/osrelease").read_text(encoding="utf-8").lower()
     except OSError:
         return False
+
+
+def shared():
+    """The python/plasbench_common module, with python/ put on sys.path once.
+
+    The package can be imported without python/ on the path (a test, or the detached runner), so a package module that needs the shared table
+    reader or number parser asks for it here instead of importing it by name.
+    """
+    folder = str(Path(__file__).resolve().parent.parent / "python")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    import plasbench_common
+    return plasbench_common
+
+
+def json_or_none(path):
+    """The JSON value in a file, or None when it is missing or not JSON. Standard library only, so the detached runner can use it."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return None
+
+
+def read_json(path) -> dict:
+    """The JSON object in a file; {} when it is missing, not JSON, or not an object."""
+    value = json_or_none(path)
+    return value if isinstance(value, dict) else {}
+
+
+def read_text(path) -> str | None:
+    """The text of a file (undecodable bytes replaced), or None when it cannot be read."""
+    try:
+        return Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
 
 
 def wslpath_windows(path: str, run=subprocess.run) -> str | None:

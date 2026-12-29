@@ -224,19 +224,16 @@ def plasmid_rows(sample, tool, walks, items):
 
 
 def write(path, fields, rows):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    from plasbench_common import write_table
+    write_table(path, fields, rows)
 
 
 def load_gates(path=GATES_FILE):
     """{gate: float} from config/posterior_graph_gates.tsv; the built-in proposals when the file is absent."""
     gates = dict(GATE_DEFAULTS)
+    from plasbench_common import read_tsv_rows
     try:
-        with open(path, encoding="utf-8") as handle:
-            lines = [ln for ln in handle if ln.strip() and not ln.startswith("#")]
-        for row in csv.DictReader(lines, delimiter="\t"):
+        for row in read_tsv_rows(path):
             if row["gate"] in gates:
                 gates[row["gate"]] = float(row["value"])
     except (OSError, KeyError, ValueError):
