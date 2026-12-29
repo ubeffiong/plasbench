@@ -725,6 +725,7 @@ test_report_consensus.py	1
 test_consensus_fuse.py	2
 test_derived_arm.py	1
 test_consensus_evaluate.py	2
+test_consensus_adversarial.py	3
 test_classifier_table_for_gplas.py	1
 test_consensus_stage.sh	40.0
 test_export_definition.py	1

@@ -21,6 +21,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -145,7 +146,9 @@ def write_outputs(prefix, sample, tool, kept, refused, bins, info, contigs_path)
     with open(contigs_path, encoding="utf-8") as handle:
         for line in handle:
             if line.startswith(">"):
-                name = line[1:].strip().split()[0]
+                name = line[1:].strip().split()[0] if line[1:].strip() else ""
+                if not name or name in sequences:
+                    raise ValueError(f"{contigs_path}: contig name {name!r} is {'empty' if not name else 'used twice'}; the assembly cannot be read by name")
                 sequences[name] = []
             elif name is not None:
                 sequences[name].append(line.strip())
@@ -183,6 +186,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.min_families < 1:
         parser.error("--min-families must be at least 1")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", args.sample):
+        parser.error(f"--sample {args.sample!r} is not a sample name (letters, digits, '.', '_' and '-' only): it names folders and files")
+    if args.tool_status and not os.path.isfile(args.tool_status):
+        parser.error(f"--tool-status {args.tool_status} does not exist")
+    if args.status_shards and not os.path.isdir(args.status_shards):
+        parser.error(f"--status-shards {args.status_shards} is not a folder")
     if args.status_shards:
         usable = read_shards(args.status_shards, args.sample)
     elif args.tool_status:
@@ -197,7 +206,11 @@ def main(argv=None):
         return NOT_APPLICABLE
     if not kept:
         print(f"[consensus_fuse] {args.tool} kept no contig of {args.sample} ({len(refused)} refused); an empty prediction is written")
-    write_outputs(args.out_prefix, args.sample, args.tool, kept, refused, bins, info, os.path.join(args.data_dir, args.sample, "contigs.fasta"))
+    try:
+        write_outputs(args.out_prefix, args.sample, args.tool, kept, refused, bins, info, os.path.join(args.data_dir, args.sample, "contigs.fasta"))
+    except (ValueError, OSError) as error:
+        print(f"[consensus_fuse] {args.tool} {args.sample}: {error}", file=sys.stderr)
+        return 1
     print(f"[consensus_fuse] {args.tool} {args.sample}: kept {len(kept)} contig(s) in {len(bins)} bin(s), refused {len(refused)}; read {', '.join(info['tools_read'])}")
     return 0
 

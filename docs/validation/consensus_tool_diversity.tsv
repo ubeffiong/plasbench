@@ -1,0 +1,11 @@
+tool_a	tool_b	family_a	family_b	same_family	n_isolates	n_contigs	bp_both_right	bp_only_a_right	bp_only_b_right	bp_both_wrong	yule_q	yule_q_ci_low	yule_q_ci_high	kappa	kappa_ci_low	kappa_ci_high	truth_plasmid_bp	bp_found_by_only_one	share_found_by_only_one	union_recall_bp	intersection_precision_bp	status
+baseline_coverage	genomad	depth_baseline	marker_hmm	0	3	255	13487449	1322232	676951	56247	-0.082516			-0.008861			830368	674801	0.812653	0.932263	1.000000	descriptive_few_isolates
+baseline_coverage	gplas2_mob	depth_baseline	graph_walk	0	2	213	9950212	142811	593335	46945	0.692905			0.088248			742116	620164	0.835670	0.938599	0.982279	descriptive_few_isolates
+baseline_coverage	mob_recon	depth_baseline	mob_database	0	3	255	14731621	78060	691296	41902	0.839217			0.086104			830368	719835	0.866887	0.952652	0.964961	descriptive_few_isolates
+baseline_coverage	platon	depth_baseline	database_homology	0	3	255	14796936	12745	654357	78841	0.985804			0.182617			830368	640126	0.770894	0.905053	1.000000	descriptive_few_isolates
+genomad	gplas2_mob	marker_hmm	graph_walk	0	2	213	9279348	163047	1264199	26709	0.091897			0.005417			742116	120983	0.163024	0.964010	1.000000	descriptive_few_isolates
+genomad	mob_recon	marker_hmm	mob_database	0	3	255	14063330	101070	1359587	18892	0.318213			0.011174			830368	135534	0.163222	0.977249	1.000000	descriptive_few_isolates
+genomad	platon	marker_hmm	database_homology	0	3	255	14099052	65348	1352241	26238	0.614371			0.024921			830368	120183	0.144735	0.968402	1.000000	descriptive_few_isolates
+gplas2_mob	mob_recon	graph_walk	mob_database	1	2	213	10531028	12519	82313	107443	0.998180			0.689560			742116	20949	0.028229	0.889085	0.962151	descriptive_few_isolates
+gplas2_mob	platon	graph_walk	database_homology	0	2	213	10469593	73954	172124	17632	0.870984			0.115157			742116	149650	0.201653	0.976241	1.000000	descriptive_few_isolates
+mob_recon	platon	mob_database	database_homology	0	3	255	15344198	78719	107095	12867	0.918097			0.115737			830368	158097	0.190394	0.984504	1.000000	descriptive_few_isolates

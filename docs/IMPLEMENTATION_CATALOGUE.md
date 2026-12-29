@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 414 analysis modules, 26 registered tools and baselines (20 real tools), 408 registered
-outputs, 68 run switches, 754 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 414 analysis modules, 26 registered tools and baselines (20 real tools), 409 registered
+outputs, 68 run switches, 755 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -846,7 +846,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-408 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+409 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -905,6 +905,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.decision.tsv` | decision_summary.py | files | partly | Decision summary, one row per tool: Listed in the Run files panel. |
 | `benchmark.defect_injection.tsv` | defect_injection.py | defect-injection | partly | Defect injection: contained or collateral per tool: Written by running plasbench analysis defect-injection, not by stage 6; listed in the Artifact explorer. |
 | `benchmark.deposition_split.tsv` | deposition_split.py | deposition_split | partly | Recovery before and after the database release: Written by running plasbench analysis deposition-split, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
+| `benchmark.derived_arm.tsv` | derived_arm.py | consensus | shown | Fused methods beside the tools they are built from: Per fused (consensus) method and metric: its mean over the isolates it ran on, and the same isolates for each parent tool, for the best parent of each isolate (an oracle) and for the best trivial baseline, with wins, ties and losses; drawn in the Tool agreement and contig tiers section. Descriptive: no test, no rank, and the fused methods are in no ranking. |
 | `benchmark.difficulty_model.tsv` | difficulty_model.py | difficulty_model | partly | Difficulty model per tool: Written by running plasbench analysis difficulty-model, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.difficulty_plasmids.tsv` | difficulty_model.py | difficulty_model | partly | Difficulty model: features and prediction per plasmid: Written by running plasbench analysis difficulty-model, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.epi_fidelity.tsv` | epi_fidelity.py | epi-fidelity | partly | Epidemiological fidelity: Written by running plasbench analysis epi-fidelity, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |

@@ -17,7 +17,9 @@ Nothing here ranks or tests. How much a result may be read as a finding is set b
   python python/consensus_evaluate.py --source-results RESULTS --data-dir DATA --sample-sheet SHEET --out-dir OUT [--methods consensus_k,...] [--no-score]
 """
 import argparse
+import contextlib
 import csv
+import io
 import os
 import shutil
 import subprocess
@@ -64,18 +66,25 @@ def fuse_all(out_dir, data_dir, samples, methods, min_families):
                     os.remove(stale)
             argv = ["--tool", method, "--sample", sample, "--results-dir", out_dir, "--data-dir", data_dir, "--tool-status", tool_status, "--out-prefix", prefix,
                     "--min-families", str(min_families)]
+            captured = io.StringIO()
             try:
-                code = fuse.main(argv)
+                with contextlib.redirect_stdout(captured):
+                    code = fuse.main(argv)
+            except SystemExit as stop:      # argparse refusing a sample name or a path
+                code = stop.code if isinstance(stop.code, int) and stop.code else 2
             except Exception as error:     # a broken input is a failed run of the method, not a missing row
-                print(f"[consensus_evaluate] {method} {sample}: {error}", file=sys.stderr)
+                captured.write(f"{error}\n")
                 code = 1
+            lines = [x for x in captured.getvalue().splitlines() if x.strip()]
+            said = (lines[-1] if lines else "").replace("[consensus_fuse] ", "")[:300]
+            print(said)
             if code == 0:
                 Path(marker).write_text("written by consensus_evaluate.py from the recorded outputs of the tools that completed\n", encoding="utf-8")
                 rows.append({"sample": sample, "tool": method, "status": "completed", "prediction_fasta": prefix + ".plasmid.fasta", "reason": "derived arm from the other tools' outputs"})
             elif code == fuse.NOT_APPLICABLE:
-                rows.append({"sample": sample, "tool": method, "status": "skipped", "prediction_fasta": "", "reason": "not applicable (see the line printed above)"})
+                rows.append({"sample": sample, "tool": method, "status": "skipped", "prediction_fasta": "", "reason": f"not applicable: {said}"})
             else:
-                rows.append({"sample": sample, "tool": method, "status": "failed", "prediction_fasta": "", "reason": "see the message printed above"})
+                rows.append({"sample": sample, "tool": method, "status": "failed", "prediction_fasta": "", "reason": f"failed: {said}"})
     return rows
 
 
@@ -116,6 +125,8 @@ def main(argv=None):
     source, out_dir = os.path.abspath(args.source_results), os.path.abspath(args.out_dir)
     if not os.path.isfile(os.path.join(source, "tool_status.tsv")):
         parser.error(f"{source} has no tool_status.tsv: it is not a finished run")
+    if out_dir == source or out_dir.startswith(source + os.sep) or source.startswith(out_dir + os.sep):
+        parser.error("--out-dir must be a different folder, outside the source results (a copy cannot be made inside itself)")
     if os.path.exists(out_dir) and os.listdir(out_dir):
         parser.error(f"{out_dir} is not empty; the evaluation never overwrites")
     methods = [m for m in args.methods.split(",") if m]
