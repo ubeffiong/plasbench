@@ -33,9 +33,9 @@ def sequence_writers():
     of the assembly shared by every tool scores near the ceiling on them whatever it does, so they say nothing about it. Tools the registry does not know (user tools) are kept."""
     import tool_capabilities
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "tool_capabilities.tsv")
+    from plasbench_common import read_tsv_rows
     try:
-        with open(path, newline="", encoding="utf-8") as handle:
-            return {r["tool"]: tool_capabilities.evaluation_task(r) == "sequence_reassembly" for r in csv.DictReader((l for l in handle if not l.startswith("#")), delimiter=chr(9))}
+        return {r["tool"]: tool_capabilities.evaluation_task(r) == "sequence_reassembly" for r in read_tsv_rows(path)}
     except (OSError, ValueError, KeyError):
         return {}
 

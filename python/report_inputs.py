@@ -42,9 +42,8 @@ STAGES = {"0": "0 setup", "1": "1 download", "2": "2 truth", "3": "3 assembly", 
 
 
 def load(path=TABLE):
-    with open(path, encoding="utf-8", newline="") as handle:
-        lines = [line for line in handle if line.strip() and not line.startswith("#")]
-    return [{k: (v or "").strip() for k, v in row.items()} for row in csv.DictReader(lines, delimiter="\t")]
+    from plasbench_common import read_tsv_rows
+    return [{k: (v or "").strip() for k, v in row.items()} for row in read_tsv_rows(path)]
 
 
 def by_pattern(rows=None):

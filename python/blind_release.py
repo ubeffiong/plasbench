@@ -31,10 +31,8 @@ ID_COLUMNS = ("sample", "tool", "analysis_track")
 
 
 def number(v):
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return None
+    from plasbench_common import number as shared
+    return shared(v)
 
 
 def aggregate(rows, tool):

@@ -44,15 +44,15 @@ def strip_demo_boilerplate(page):
 
 def read_sheet(path):
     """sample id -> row for a sample sheet or cohort file (comment lines starting with # are skipped); {} when absent or unreadable."""
+    from plasbench_common import read_tsv_rows
     if not path:
         return {}
     try:
-        with open(path, newline="", encoding="utf-8") as handle:
-            lines = [line for line in handle if not line.startswith("#")]
+        table = read_tsv_rows(path)
     except OSError:
         return {}
     rows = {}
-    for row in csv.DictReader(lines, delimiter="\t"):
+    for row in table:
         key = row.get("sample_id") or row.get("sample")
         if key:
             rows[key] = row

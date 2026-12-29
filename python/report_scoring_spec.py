@@ -192,14 +192,7 @@ def label_schemes_section(summary, schemes, provenance, data_dir):
 
 def crosscheck_summary(rows):
     """(status text, basis) for the contig layer from contig_crosscheck.py compare rows."""
-    if not rows:
-        return "implemented, not cross-checked in this run", "no independent-scorer table (RUN_CONTIG_CROSSCHECK=0, or no contigs)"
-    deltas = [float(r["delta_f1_bp"]) for r in rows if r.get("delta_f1_bp")]
-    disagree = sum(r.get("status") == "disagree" for r in rows)
-    worst = f"max |delta F1| {max(deltas):.4f}" if deltas else "no defined F1"
-    if disagree:
-        return "cross-checked: disagreements", f"{disagree} of {len(rows)} (sample, tool) pairs differ beyond 0.02; {worst}"
-    return "cross-checked against an independent scorer", f"{len(rows)} (sample, tool) pairs agree within 0.02; {worst}"
+    return report_3d.crosscheck_summary(rows)
 
 
 def contig_layer_section(leaderboard, scores, crosscheck=()):

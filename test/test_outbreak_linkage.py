@@ -80,4 +80,13 @@ with tempfile.TemporaryDirectory() as d:
     assert rows(out)["perfect"]["status"] == "too_few_pairs", rows(out)["perfect"]
     bad = run(["--truth", p("truth.fa"), "--outbreaks", p("outbreaks.tsv"), "--pred", "nofile", "--out", out])
     assert bad.returncode == 2
+import outbreak_linkage as ol
+pair = {"s1/p": ("O1", None), "s2/p": ("O1", None)}
+assert ol.score(list(pair), pair, lambda a, b: 0.01, 0.01)["tp"] == 1, "a distance equal to the threshold is a link"
+low = ol.score(list(pair), pair, lambda a, b: 0.01, 0.0099)
+assert low["tp"] == 0 and low["fn"] == 1, low
+assert ol.score(list(pair), pair, lambda a, b: None, 1.0)["called"] == 0, "no record, no call"
+half_truth, half_pred = {"s1/p": set(range(10))}, {"s1/r": set(range(5))}
+assert ol.best_matches(half_truth, half_pred, 0.5) == {"s1/p": "s1/r"}, "containment equal to the minimum matches"
+assert ol.best_matches(half_truth, half_pred, 0.51) == {}, "containment below the minimum does not"
 print("ALL OUTBREAK LINKAGE TESTS PASSED")

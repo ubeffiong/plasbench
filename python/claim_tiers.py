@@ -29,8 +29,8 @@ MEANING = {"sequence_recovered": "bases of the truth are present", "molecule_ass
 
 
 def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.lstrip().startswith("#")), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 def problems(rows, plan_commands, known_commands):

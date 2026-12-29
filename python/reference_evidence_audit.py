@@ -41,10 +41,8 @@ COLUMNS = ["sample", "reference_tier", "reference_quality", "evaluation_independ
 
 
 def read(path):
-    if not path or not os.path.isfile(path):
-        return None
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((x for x in handle if x.strip() and not x.startswith("#")), delimiter=TAB))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path, missing=None)
 
 
 def count_of(value):

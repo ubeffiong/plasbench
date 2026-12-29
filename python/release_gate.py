@@ -35,12 +35,12 @@ def load_waivers(path, today):
     path = Path(path)
     if not path.is_file():
         return {}, []
-    lines = [x for x in path.read_text(encoding="utf-8-sig").splitlines() if x.strip() and not x.startswith("#")]
-    reader = csv.DictReader(lines, delimiter="\t")
-    if reader.fieldnames != WAIVER_COLUMNS:
+    from plasbench_common import read_tsv_table
+    table, header = read_tsv_table(path)
+    if header != WAIVER_COLUMNS:
         return {}, [f"{path.name}: columns must be {', '.join(WAIVER_COLUMNS)}"]
     active, problems = {}, []
-    for row in reader:
+    for row in table:
         label = f"waiver {row.get('tool')}/{row.get('check')}"
         if None in row.values() or not all(str(v).strip() for v in row.values()) or row["check"] not in CHECKS:
             problems.append(f"{label}: every column is required and check is one of {', '.join(CHECKS)}")

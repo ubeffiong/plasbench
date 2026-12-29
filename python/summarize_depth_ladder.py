@@ -19,10 +19,8 @@ read_tsv = tsv_reader(comments=False)
 
 
 def number(value, label):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        raise SystemExit(f"ERROR: invalid numeric {label}: {value!r}")
+    from plasbench_common import required_number
+    return required_number(value, label)
 
 
 def write_svg(summary, out, metric):

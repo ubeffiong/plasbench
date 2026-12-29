@@ -226,10 +226,8 @@ def summarise(rows):
 
 
 def write_rows(path, fields, rows):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(fields), delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    from plasbench_common import write_table
+    write_table(path, fields, rows)
 
 
 def _read_map(path):

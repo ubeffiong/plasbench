@@ -42,11 +42,8 @@ PERF_FIELDS = ("analysis_track", "scenario", "tool", "n_samples", "mean_f1", "me
 
 
 def read_tsv(path, skip_comments=False):
-    if not path or not os.path.isfile(path):
-        return []
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        lines = (line for line in handle if line.strip() and not (skip_comments and line.lstrip().startswith("#")))
-        return list(csv.DictReader(lines, delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path, comments=skip_comments, missing=list)
 
 
 def classify(sample, data_dir, depth, args):
@@ -118,11 +115,8 @@ def fmt(value):
 
 
 def write(path, fields, rows):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        for row in rows:
-            writer.writerow({k: fmt(row.get(k)) for k in fields})
+    from plasbench_common import write_table
+    write_table(path, fields, rows, fmt=fmt)
 
 
 def main():

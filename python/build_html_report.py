@@ -34,9 +34,8 @@ def info_script():
 def report_asset(name):
     """Static CSS/JS/HTML fragment shipped in assets/report/ (kept out of the code so this
     module holds logic, not 1,000+ lines of embedded web assets)."""
-    path = Path(__file__).resolve().parent.parent / "assets" / "report" / name
-    with open(path, encoding="utf-8", newline="") as handle:
-        return handle.read()
+    from plasbench_common import read_asset as shared
+    return shared(name)
 
 # Placeholder swapped in for any case-insensitive "</script" match found in a
 # vendored document before it is wrapped in an outer <script type='text/template'>
@@ -3537,10 +3536,8 @@ def main():
     # reference type; the full per-sample table stays downloadable. Blank or
     # non-numeric QUAST fields are left out of a mean, never counted as zero.
     def _quast_number(value):
-        try:
-            return float(value)
-        except (TypeError, ValueError):
-            return None
+        from plasbench_common import number as shared
+        return shared(value)
 
     quast_groups = defaultdict(list)
     for row in quast_diagnostics:

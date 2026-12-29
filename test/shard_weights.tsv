@@ -754,3 +754,7 @@ test_hypothesis_tests.py	2
 test_manual_analyses_docs.py	1
 test_truth_read_support.py	0.5
 test_truth_amr_linkage.py	0.3
+test_reader_migration.py	1
+test_input_robustness.py	45
+test_mutation_guard.py	60
+test_plan_silos.py	6

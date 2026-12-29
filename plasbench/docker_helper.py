@@ -25,10 +25,8 @@ UNC_WSL_RE = re.compile(r"^[\\/]{2}wsl(?:\.localhost|\$)[\\/]+([^\\/]+)(?:[\\/]+
 
 
 def _read(path: str) -> str | None:
-    try:
-        return Path(path).read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return None
+    from .fsutil import read_text
+    return read_text(path)
 
 
 # ---------------------------------------------------------------- is this window inside a container?

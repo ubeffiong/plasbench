@@ -70,11 +70,8 @@ EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 
 
 def read_curated_accessions(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(
-            (line for line in handle if line.strip() and not line.lstrip().startswith("#")),
-            delimiter="\t",
-        ))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 def fetch_fasta(accession, email, api_key):

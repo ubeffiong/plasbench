@@ -46,11 +46,8 @@ CSS = """<style>
 
 
 def read_json(path):
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle)
-    except (OSError, ValueError):
-        return None
+    from plasbench_common import read_json as shared
+    return shared(path)
 
 
 def identity(block):

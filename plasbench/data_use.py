@@ -21,9 +21,11 @@ STALE_SECONDS = 900
 
 
 def sheet_samples(sheet) -> list:
+    from .fsutil import shared
+    read_tsv_rows = shared().read_tsv_rows
     try:
-        lines = [line for line in Path(sheet).read_text(encoding="utf-8-sig", errors="replace").splitlines() if line.strip() and not line.startswith("#")]
-        return [(row.get("sample_id") or "").strip() for row in csv.DictReader(lines, delimiter="\t") if (row.get("sample_id") or "").strip()]
+        rows = read_tsv_rows(sheet, errors="replace")
+        return [(row.get("sample_id") or "").strip() for row in rows if (row.get("sample_id") or "").strip()]
     except OSError:
         return []
 

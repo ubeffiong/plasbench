@@ -219,3 +219,15 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 |---|---|---|---|---|---|---|---|
 | **One view of which tool suits which plasmids, how it fails and what it costs** | Which tool does well for which plasmids, at what cost, with what evidence? | Implemented | - | `benchmark.recovery_by_replicon.tsv` | `which-tool` | [docs/METHODS.md](../docs/METHODS.md) | `test_report_which_tool.py` |
 
+## AMR
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **AMR gene copy placement** | Is each antimicrobial-resistance gene copy placed on the right plasmid (by gene class)? | Implemented | `plasbench analysis amr-placement` | `amr_placement.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_amr_placement.py` |
+
+## Recommendation
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Leave-one-taxon-out transfer** | Does the recommender work on a genus or phylum it never saw? | Implemented | `plasbench analysis leave-taxon-out` | `<out-prefix>.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_leave_taxon_out.py` |
+

@@ -28,19 +28,18 @@ MEANING = {
 
 
 def read(path=LEDGER, root=ROOT):
+    from plasbench_common import read_tsv_rows
     rows, errors, seen = [], [], set()
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        for n, row in enumerate(csv.DictReader(lines, delimiter="\t"), start=1):
-            where = f"row {n} ({row.get('id')})"
-            if not row.get("id") or row["id"] in seen:
-                errors.append(f"{where}: id is empty or repeated")
-            seen.add(row.get("id"))
-            if row.get("level") not in LEVELS:
-                errors.append(f"{where}: level {row.get('level')!r} is not one of {', '.join(LEVELS)}")
-            if not (root / (row.get("evidence") or "/nonexistent")).exists():
-                errors.append(f"{where}: evidence file {row.get('evidence')!r} does not exist")
-            rows.append(row)
+    for n, row in enumerate(read_tsv_rows(path), start=1):
+        where = f"row {n} ({row.get('id')})"
+        if not row.get("id") or row["id"] in seen:
+            errors.append(f"{where}: id is empty or repeated")
+        seen.add(row.get("id"))
+        if row.get("level") not in LEVELS:
+            errors.append(f"{where}: level {row.get('level')!r} is not one of {', '.join(LEVELS)}")
+        if not (root / (row.get("evidence") or "/nonexistent")).exists():
+            errors.append(f"{where}: evidence file {row.get('evidence')!r} does not exist")
+        rows.append(row)
     return rows, errors
 
 

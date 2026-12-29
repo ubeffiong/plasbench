@@ -1,0 +1,4 @@
+clusters	isolates_per_cluster	tools	replicates	intervals	irt_coverage	irt_se	bootstrap_coverage	bootstrap_se	nominal	status
+5	3	4	40	160	0.9000	0.0237	0.7625	0.0336	0.9000	ok
+10	3	4	40	160	0.9125	0.0223	0.8187	0.0305	0.9000	ok
+20	3	4	40	160	0.9062	0.0230	0.8625	0.0272	0.9000	ok

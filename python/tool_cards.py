@@ -26,11 +26,8 @@ FIELDS = ("tool", "method_class", "primary_input", "analysis_track", "evaluation
 
 
 def read(path):
-    if not os.path.isfile(path):
-        return {}
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return {row["tool"]: row for row in csv.DictReader(lines, delimiter="\t") if row.get("tool")}
+    from plasbench_common import read_tsv_rows
+    return {row["tool"]: row for row in read_tsv_rows(path, missing=list) if row.get("tool")}
 
 
 def build(config):
@@ -85,4 +82,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from plasbench_common import run_cli
+
+    sys.exit(run_cli(main))

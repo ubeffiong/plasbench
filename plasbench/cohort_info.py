@@ -37,7 +37,9 @@ def _sheet(path: Path):
             comments.append(line.lstrip("#").strip())
         elif line.strip():
             lines.append(line)
-    rows = list(csv.DictReader(lines, delimiter="\t"))
+    from .fsutil import shared
+    parse_tsv_text = shared().parse_tsv_text
+    rows, _header = parse_tsv_text("\n".join(lines), comments=False)
     return comments, (rows[0].keys() if rows else []), rows
 
 
@@ -58,10 +60,8 @@ def _counts(rows, key, top=12):
 
 
 def _num(v):
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return None
+    from .fsutil import shared
+    return shared().number(v)
 
 
 def _country(geo: str) -> str:

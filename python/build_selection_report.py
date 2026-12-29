@@ -43,10 +43,8 @@ def open_text(path):
 
 
 def read_tsv(path):
-    if not path or not os.path.isfile(path):
-        return []
-    with open_text(path) as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path, missing=list)
 
 
 from plasbench_common import species_name  # noqa: E402
@@ -60,11 +58,8 @@ from plasbench_common import number as number  # noqa: E402
 
 
 def sha256_file(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
+    from plasbench_common import sha256_file as shared
+    return shared(path)
 
 
 # ------------------------------------------------------------------------------------------------ reasons

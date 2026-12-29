@@ -77,10 +77,8 @@ def evaluated_classes(provenance_path: Path):
 
 
 def _int(value):
-    try:
-        return int(float(value))
-    except (TypeError, ValueError):
-        return 0
+    from plasbench_common import int_or_zero as shared
+    return shared(value)
 
 
 def audit_sample(sample: str, sample_dir: Path, chromid_min_bp: int = CHROMID_MIN_BP, large_plasmid_bp: int = LARGE_PLASMID_BP):

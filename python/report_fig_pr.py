@@ -225,12 +225,8 @@ def _int(value):
 
 
 def _first_file(name, sample, *roots):
-    for root in roots:
-        if root:
-            path = os.path.join(root, sample, name)
-            if os.path.isfile(path):
-                return path
-    return None
+    from plasbench_common import find_sample_file as shared
+    return shared(name, sample, *roots)
 
 
 def read_curve(path):

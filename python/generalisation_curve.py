@@ -104,10 +104,8 @@ def curve(per_tool, min_per_band):
 
 
 def write(path, fields, rows):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    from plasbench_common import write_table
+    write_table(path, fields, rows)
 
 
 def main(argv=None):
@@ -130,4 +128,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from plasbench_common import run_cli
+
+    sys.exit(run_cli(main))

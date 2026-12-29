@@ -35,9 +35,8 @@ BLANK_WATCH = ("organism", "bioproject", "truth_assembly_strategy", "truth_polis
 
 
 def read_sheet(path):
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return list(csv.DictReader(lines, delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 from plasbench_common import species_name  # noqa: E402

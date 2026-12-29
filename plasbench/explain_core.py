@@ -27,11 +27,12 @@ def _python(root):
 
 
 def table(root) -> list:
+    from .fsutil import shared
+    read_tsv_rows = shared().read_tsv_rows
     try:
-        lines = [ln for ln in (Path(root) / TABLE).read_text(encoding="utf-8").splitlines(True) if not ln.startswith("#")]
+        return read_tsv_rows(Path(root) / TABLE)
     except OSError:
         return []
-    return list(csv.DictReader(io.StringIO("".join(lines)), delimiter="\t"))
 
 
 def _evidence(text, rx, limit=3):

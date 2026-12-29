@@ -196,10 +196,8 @@ def _components(contigs_in, bins_by_tool):
     parent = {c: c for c in contigs_in}
 
     def find(c):
-        while parent[c] != c:
-            parent[c] = parent[parent[c]]
-            c = parent[c]
-        return c
+        from plasbench_common import union_find_root
+        return union_find_root(parent, c)
     for bins in bins_by_tool.values():
         for members in bins.values():
             inside = [c for c in members if c in parent]

@@ -22,12 +22,12 @@ NUMBER, PATH = "@number", "@path"
 def load(root=ROOT) -> dict:
     """key -> {"kind", "options": [{"value", "label", "meaning", "default"}], "source", "number": {...} or None, "path": bool}. A missing table is an empty dict, never an error."""
     out = {}
+    from plasbench_common import read_tsv_rows
     try:
-        with open(Path(root) / TABLE, encoding="utf-8", newline="") as handle:
-            lines = [ln for ln in handle if ln.strip() and not ln.startswith("#")]
+        rows = read_tsv_rows(Path(root) / TABLE)
     except OSError:
         return out
-    for row in csv.DictReader(lines, delimiter="\t"):
+    for row in rows:
         key = (row.get("key") or "").strip()
         if not key:
             continue

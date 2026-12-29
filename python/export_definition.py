@@ -21,10 +21,8 @@ ID_COLUMNS = ("sample", "tool", "analysis_track")
 
 
 def number(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
+    from plasbench_common import number as shared
+    return shared(value)
 
 
 def build(scores_rows, manifest):

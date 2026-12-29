@@ -22,8 +22,8 @@ SETTING = re.compile(r'^export ([A-Z][A-Z0-9_]*)="\$\{\1:-(.*?)\}"\s*(?:#\s*(.*)
 
 
 def table(name):
-    with open(os.path.join(ROOT, "config", name), newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(os.path.join(ROOT, "config", name))
 
 
 def cell(text):

@@ -32,10 +32,8 @@ def _is_dir(path):
         return False
 
 def in_wsl() -> bool:
-    try:
-        return "microsoft" in Path("/proc/sys/kernel/osrelease").read_text(encoding="utf-8").lower()
-    except OSError:
-        return False
+    from .fsutil import in_wsl as shared
+    return shared()
 
 
 def mount_command(letter: str = "E") -> str:

@@ -168,9 +168,8 @@ def markdown_chunks(rel: str, text: str) -> list:
 
 
 def tsv_rows(path: Path) -> list:
-    with open(path, encoding="utf-8", newline="") as fh:
-        lines = [l for l in fh if not l.startswith("#")]
-    return list(csv.DictReader(io.StringIO("".join(lines)), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 def one(rel, title, text, kind):

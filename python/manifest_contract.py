@@ -17,11 +17,8 @@ MUST_CARRY_A_VALUE = ("run_id", "scoring_version", "tool_version")
 
 
 def load(path=CONTRACT):
-    if not os.path.isfile(path):
-        return []
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return [(row["path"], row["schema_version"]) for row in csv.DictReader(lines, delimiter="\t")]
+    from plasbench_common import read_tsv_rows
+    return [(row["path"], row["schema_version"]) for row in read_tsv_rows(path, missing=list)]
 
 
 def lookup(manifest, path):
