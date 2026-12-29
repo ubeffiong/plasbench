@@ -1,0 +1,52 @@
+{
+  "adapter_exit": -1,
+  "adapter_outputs": {},
+  "database": {
+    "declared": "none required",
+    "genomad": null,
+    "mob_suite": null,
+    "platon": null,
+    "source_archive_evidence": {
+      "reason": "source archive digest evidence was not captured",
+      "verified": false
+    }
+  },
+  "duration_seconds": "12",
+  "evidence_type": "real_tool_run",
+  "fixture": {
+    "assembly_path": "contigs.fasta",
+    "assembly_sha256": "90d18f0175a186f9fbed88a97d9c05d2876781ec452058e8e044483eb7a3bb26",
+    "graph_sha256": "4e72bad2baf8e4f450705c7ebba66a6b61e927318fdff23abcb1bd89e4c92bde",
+    "reads_sha256": [],
+    "truth_plasmid_sha256": "ef0a3b789df03ccfb7dd16380634fb38b820e8a38c305b6206e4f86f504b0e03"
+  },
+  "measured": {
+    "expected_min_recovered": 0.0,
+    "expected_min_share": 0.0,
+    "plasmid_recovered": 0.0,
+    "plasmid_share": 0.0,
+    "standard": "accuracy"
+  },
+  "observed_at": "2026-12-29T05:58:50.011179+00:00",
+  "plasbench_revision": "41595a20cee82df40e04c9f4fd9966967e0ccc6e",
+  "plasbench_revision_source": "PLASBENCH_REVISION, given by the caller",
+  "problems": "the tool exited 1; the adapter exited -1; the tool called nothing as plasmid on an input that is a plasmid; log tail: Execution halted |  | Please modify format on input files and re-run gplas",
+  "runtime": {
+    "container_digest": null,
+    "container_image": null,
+    "platform": "linux",
+    "python": "3.11.9"
+  },
+  "schema_version": "1.0",
+  "status": "fail",
+  "tool_exit": 1,
+  "tool_id": "gplas2_external",
+  "tool_version": "gplas version 1.1.0",
+  "validation_checks": [
+    "real process exit",
+    "adapter output presence",
+    "output naming and bins structure",
+    "fixture recovery guard"
+  ],
+  "validation_tier": "real_tool_run_failed"
+}

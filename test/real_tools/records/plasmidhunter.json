@@ -1,0 +1,69 @@
+{
+  "adapter_exit": 0,
+  "adapter_outputs": {
+    "pred_plasmidhunter.bins.tsv": {
+      "bytes": 19,
+      "sha256": "ed443824ecf1b1183598269adec55033204fe813174d6e08c23ed89344aedbba"
+    },
+    "pred_plasmidhunter.candidates.fasta": {
+      "bytes": 5085144,
+      "sha256": "051a005614a6cbd8f8675b349aa87bf0023ee095c8d5486b397a21514fb0e7b1"
+    },
+    "pred_plasmidhunter.plasmid.fasta": {
+      "bytes": 81609,
+      "sha256": "f50d608e7ffea0b3970286660133dcb9e9b0a1786cc2d4f79cbbd1681a8bbccf"
+    },
+    "pred_plasmidhunter.scores.tsv": {
+      "bytes": 3303,
+      "sha256": "99c5781e40048dd007c9fe43041a8bef67f7b2c491ec2edb11d05ebda08bc907"
+    }
+  },
+  "database": {
+    "declared": "none required",
+    "genomad": null,
+    "mob_suite": null,
+    "platon": null,
+    "source_archive_evidence": {
+      "reason": "source archive digest evidence was not captured",
+      "verified": false
+    }
+  },
+  "duration_seconds": "156",
+  "evidence_type": "real_tool_run",
+  "fixture": {
+    "assembly_path": "contigs.fasta",
+    "assembly_sha256": "90d18f0175a186f9fbed88a97d9c05d2876781ec452058e8e044483eb7a3bb26",
+    "graph_sha256": null,
+    "reads_sha256": [],
+    "truth_plasmid_sha256": "ef0a3b789df03ccfb7dd16380634fb38b820e8a38c305b6206e4f86f504b0e03"
+  },
+  "measured": {
+    "expected_min_recovered": 0.0,
+    "expected_min_share": 0.0,
+    "plasmid_recovered": 1.0,
+    "plasmid_share": 11.1321,
+    "standard": "accuracy"
+  },
+  "observed_at": "2026-12-29T05:56:07.028679+00:00",
+  "plasbench_revision": "41595a20cee82df40e04c9f4fd9966967e0ccc6e",
+  "plasbench_revision_source": "PLASBENCH_REVISION, given by the caller",
+  "problems": "",
+  "runtime": {
+    "container_digest": null,
+    "container_image": null,
+    "platform": "linux",
+    "python": "3.11.9"
+  },
+  "schema_version": "1.0",
+  "status": "pass",
+  "tool_exit": 0,
+  "tool_id": "plasmidhunter",
+  "tool_version": "/home/effiong/miniforge3/envs/plasbench-plasmidhunter/lib/python3.10/site-packages/PlasmidHunter/PlasmidHunter.py:3: Use",
+  "validation_checks": [
+    "real process exit",
+    "adapter output presence",
+    "output naming and bins structure",
+    "fixture recovery guard"
+  ],
+  "validation_tier": "real_tool_run_passed"
+}

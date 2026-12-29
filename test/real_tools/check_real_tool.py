@@ -301,6 +301,29 @@ def judge(problems, tool_exit, adapter_exit, share, floor, recovered=None, min_r
     return ("fail" if reasons else "pass"), reasons
 
 
+def installed_version(tool, command=None):
+    """The installed version of a tool that has no usable --version, from how PlasBench installed it, or None. A tool installed from a pinned source commit has
+    `plasbench-install.json` (ref and commit) in its own environment; PlasmidHunter is a pip package in its own environment. `command` is the program in the main environment."""
+    try:
+        program = shutil.which(command or tool)
+        if not program:
+            return None
+        envs = Path(program).resolve().parent.parent.parent    # <envs>/<main environment>/bin/<program>, resolved through any wrapper link
+        for prefix in (envs / f"plasbench-{tool}", envs / tool):
+            record = prefix / "plasbench-install.json"
+            if record.is_file():
+                data = json.loads(record.read_text(encoding="utf-8"))
+                return f"{tool} {data.get('ref', 'unknown')} (commit {str(data.get('commit', ''))[:12]})"
+        if tool == "plasmidhunter":
+            done = subprocess.run([str(envs / "plasbench-plasmidhunter" / "bin" / "python"), "-m", "pip", "show", "plasmidhunter"], capture_output=True, text=True, timeout=60)
+            for line in done.stdout.splitlines():
+                if line.startswith("Version:"):
+                    return "plasmidhunter " + line.split(":", 1)[1].strip()
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
 def version_of(command):
     try:
         done = subprocess.run(command, capture_output=True, text=True, timeout=120)
@@ -424,7 +447,7 @@ def main():
         row.update(problems=problem, status="fail")
     else:
         command, version, adapter, out, pred, bins = run_tool(args.tool, args.assembly, workdir, reads, graph=args.graph, classifier=args.classifier)
-        row["version"] = version_of(version)
+        row["version"] = (installed_version(args.tool, version[0]) if args.tool in ("plasmidhunter", "plasmidec", "plasgraph2") else None) or version_of(version)
         started = time.time()
         log = workdir / f"{args.tool}.log"
         with open(log, "w", encoding="utf-8") as handle:
