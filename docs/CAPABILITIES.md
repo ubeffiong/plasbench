@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-103 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+104 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -200,6 +200,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Shared calibration toolkit and numeric gates for the evaluation-side models** | When is a fitted probability trustworthy enough to report, and how many independent clusters does a model need before it may report a number at all? | Implemented | `plasbench analysis calibration-simulation` | `docs/calibration_gate_simulation.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_calibration_tools.py` |
 | **Calibrated tier precision and out-of-fold probabilities** | How often is each consensus tier right on isolates with a reference, is the probability behind it calibrated in a genus it was not fitted on, and when must it abstain? | Implemented | `plasbench analysis consensus-calibration` | `benchmark.tier_calibration.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_consensus_calibration.py` |
 | **Latent-class error rates of the evidence families** | How often is each independent evidence family wrong on contested contigs, estimated without trusting any one of them, and are two families really independent? | Implemented | `plasbench analysis latent-class-tools` | `benchmark.latent_class_tools.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_latent_class_tools.py` |
+| **Conformal reliability bound** | How reliable is a reconstruction that has no reference, judged from isolates that do, and does the stated reliability hold on held-out units? | Implemented | `plasbench analysis conformal-confidence` | `benchmark.conformal_risk.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_conformal_confidence.py` |
 
 ## Repeats
 

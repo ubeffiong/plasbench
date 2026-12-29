@@ -129,3 +129,5 @@ benchmark.latent_class_contigs.tsv	1	sample,contig,stratum,families_voting,plasm
 benchmark.latent_class_pairs.tsv	1	family_a,family_b,contigs,agree_observed,agree_expected,z,status
 benchmark.repeat_multiplicity.tsv	1	sample,tool,repeat,depth,molecules,status,feasible_ranges,representative,representative_relative_likelihood,alternatives,subtraction,subtraction_agrees,tool_assignment,tool_assignment_status,work_nodes,reason
 benchmark.repeat_alternatives.tsv	1	sample,tool,repeat,rank,assignment,misfit_z,relative_likelihood,representative
+benchmark.conformal_risk.tsv	1	unit,stratum,used_stratum,status,calibration_units,calibration_clusters,q_hat,predicted_loss,upper_bound_loss,reliability_lower_bound,statement
+benchmark.conformal_coverage.tsv	1	stratum,heldout_units,heldout_clusters,nominal,observed_coverage,se,z,claim_allowed,status,reason

@@ -1661,6 +1661,16 @@ A repeat that lies on several molecules assembles into one contig whose depth is
 * **Validated on planted truth only.** A test draws 300 repeats on random molecule depths with 5 percent noise: at least 90 percent have the true assignment among the alternatives (or are flagged underdetermined with it inside) and at most 3 percent are a unique, wrong answer. Real read depth is noisier and mapping of repeat reads is ambiguous, which is where this is least reliable. It is not a statement about real data.
 * **Bias to know.** A bin's mean depth includes the repeat itself, so a deep repeat inflates the molecule it sits on.
 
+## Conformal reliability bound (`conformal_confidence.py`)
+
+`plasbench analysis conformal-confidence` is split conformal prediction of a loss. A reference-free predictor gives each unit a `predicted` loss (0 perfect, 1 worst); on calibration isolates that have a reference the loss was also measured (`observed`). With the signed residuals `observed - predicted`, for a new unit drawn like the calibration units `P(loss <= predicted + q) >= 1 - alpha`, where `q` is the k-th smallest residual, `k = ceil((n + 1)(1 - alpha))`. The reported `reliability_lower_bound` is `1 - min(1, predicted + q)`.
+
+* **Exact, never capped.** When `k > n` (for alpha 0.05, fewer than 19 units) there is no finite quantile, and nothing is reported for that stratum. Capping at the largest residual would claim coverage the data cannot give.
+* **Mondrian strata and backoff.** Strata are `taxon_group / sequencing_mode / size_class`. A stratum supplies a quantile only with `conformal_stratum_min_units` units, `conformal_stratum_min_clusters` independence clusters (units of one cluster are not independent) and a finite quantile. A unit whose own stratum fails takes the first ancestor (mode, then taxon, then all units) that itself passes (`low_support_backoff`); with none, `out_of_domain_uncalibrated`, no number.
+* **What the sentence says.** Marginal over units drawn like the calibration set, not conditional on this unit: "of units with a reported reliability of at least X, at least 95% were that reliable (n calibration units in m clusters)". It is called a reliability score, never guaranteed precision.
+* **Audit.** With a held-out table the observed coverage per stratum is compared with `1 - alpha` using a binomial standard error that is never zero; more than `conformal_coverage_se` errors below nominal is `stale`, and a coverage claim needs `conformal_min_units` held-out units.
+* **Not built.** Cross-conformal for few clusters: the predictor is supplied, not fitted here, so there is nothing to refit per fold; with few clusters the answer is withheld. The reference-free predictor itself (tier, depth uniformity, circularity closure) is an input, and its quality limits how tight the bound is.
+
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:

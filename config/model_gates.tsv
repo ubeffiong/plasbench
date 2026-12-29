@@ -24,3 +24,6 @@ repeat_margin	2.0	2026-12-29	Every assignment within 2 log-likelihood units of t
 repeat_hard_z	4.0	2026-12-29	An assignment more than 4 standard deviations from the observed depth is not a solution; with none left the repeat is infeasible
 repeat_huber_delta	2.0	2026-12-29	Huber slack: residuals beyond 2 standard deviations count linearly, so one noisy contig cannot force a wrong integer
 repeat_work_limit	200000	2026-12-29	Search nodes per repeat; reaching it gives work_limit_reached and ranges only, never wall-clock time
+conformal_stratum_min_units	30	2026-12-29	A stratum needs at least 30 calibration units before it supplies a quantile; the exact quantile also needs ceil((n+1)(1-alpha)) <= n
+conformal_stratum_min_clusters	10	2026-12-29	A stratum needs at least 10 independence clusters among its calibration units, because units in one cluster are not independent
+conformal_coverage_se	2.0	2026-12-29	A stratum whose held-out coverage differs from 1 - alpha by more than 2 binomial standard errors is stale
