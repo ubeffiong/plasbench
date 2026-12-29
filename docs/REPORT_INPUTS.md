@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (218 files)
+## Per run (results folder top level) (220 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -334,6 +334,8 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.truth_ledger_agreement.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `truth-ledger` |
 | `benchmark.truth_ledger_variants.tsv` | truth_ledger.py | 6 aggregation | a truth evidence ledger file | plasbench analysis truth-ledger (not run by stage 6) | none | enriches | `truth-ledger` |
 | `benchmark.defect_injection.tsv` | defect_injection.py | 6 aggregation | one assembly and a tool command | plasbench analysis defect-injection (not run by stage 6) | none | enriches | `defect-injection` |
+| `benchmark.boundary_classes.tsv` | boundary_classes.py | 6 aggregation | a truth evidence ledger file | plasbench analysis boundary-classes (not run by stage 6) | none | enriches | `boundary-classes` |
+| `benchmark.boundary_summary.tsv` | boundary_classes.py | 6 aggregation | a truth evidence ledger file | plasbench analysis boundary-classes (not run by stage 6) | none | enriches | `boundary-classes` |
 
 ## Figure sections from branches that are not merged yet
 

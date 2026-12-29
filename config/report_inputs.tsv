@@ -315,3 +315,5 @@ benchmark.truth_ledger.tsv	aggregate	truth_ledger.py	6	a truth evidence ledger f
 benchmark.truth_ledger_agreement.tsv	aggregate	truth_ledger.py	6	a truth evidence ledger file	plasbench analysis truth-ledger (not run by stage 6)		enriches	truth-ledger
 benchmark.truth_ledger_variants.tsv	aggregate	truth_ledger.py	6	a truth evidence ledger file	plasbench analysis truth-ledger (not run by stage 6)		enriches	truth-ledger
 benchmark.defect_injection.tsv	aggregate	defect_injection.py	6	one assembly and a tool command	plasbench analysis defect-injection (not run by stage 6)		enriches	defect-injection
+benchmark.boundary_classes.tsv	aggregate	boundary_classes.py	6	a truth evidence ledger file	plasbench analysis boundary-classes (not run by stage 6)		enriches	boundary-classes
+benchmark.boundary_summary.tsv	aggregate	boundary_classes.py	6	a truth evidence ledger file	plasbench analysis boundary-classes (not run by stage 6)		enriches	boundary-classes
