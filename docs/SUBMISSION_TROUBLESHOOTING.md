@@ -151,6 +151,12 @@ A bundle that passes is complete and traceable. It is not thereby scored, ranked
 
 **Fix:** See config/output_contracts.tsv: bins need the columns bin_id and sequence_id naming sequences in the sample's FASTA; contig labels are a FASTA of the contigs called plasmid, or a table with sequence_id and label.
 
+## SUB_POSTERIOR_GRAPH
+
+**Problem:** A posterior_graph output does not follow the posterior-graph contract, or belongs to another sample.
+
+**Fix:** Write it as plasbench.posterior_graph/1 (docs/POSTERIOR_GRAPH.md) with sample_id equal to the result's sample_id, then check it with plasbench analysis posterior-graph-validate FILE --gfa GRAPH.gfa.
+
 ## SUB_CHECKSUM
 
 **Problem:** A file changed after its checksum was written.

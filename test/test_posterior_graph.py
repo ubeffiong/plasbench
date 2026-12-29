@@ -253,6 +253,219 @@ with tempfile.TemporaryDirectory() as tmp:
     r = subprocess.run([sys.executable, os.path.join(ROOT, "python", "flow_posterior.py"), "--gfa", path("missing.gfa"), "--sample", "x", "--out", out], capture_output=True, text=True)
     check("a missing graph is an error, not a crash", r.returncode == 2 and "ERROR" in r.stderr)
 
+
+# --- regression: `converged` must never ignore a replicon's copy number -----------------------------------------
+# The first version judged convergence by the switches alone. A graph with no switch has none to judge, so chains that had not settled on a
+# plasmid's copy number still reported converged: true.
+check("copy-number spread: chains at 2 and 8 copies differ by 0.75", abs(fp.copy_spread({"chain_copies": [{0: [2, 2, 2]}, {0: [8, 8, 8]}]}, [0]) - 0.75) < 1e-9)
+check("copy-number spread: chains that agree give 0", fp.copy_spread({"chain_copies": [{0: [4, 4]}, {0: [4, 4]}]}, [0]) == 0.0)
+check("one chain cannot disagree with itself", fp.copy_spread({"chain_copies": [{0: [4, 4]}]}, [0]) == 0.0)
+check("agreeing junctions do not excuse a copy-number disagreement", not fp.is_converged(0.0, 0.0, 0.75, 0.2))
+check("every term can break convergence", not fp.is_converged(0.5, 0.0, 0.0, 0.2) and not fp.is_converged(0.0, 0.5, 0.0, 0.2))
+check("all three within tolerance converges", fp.is_converged(0.1, 0.1, 0.1, 0.2))
+NOSWITCH = ("S\tC1\t*\tLN:i:200000\tdp:f:50\nS\tC2\t*\tLN:i:150000\tdp:f:50\nL\tC1\t+\tC2\t+\t0M\nL\tC2\t+\tC1\t+\t0M\n"
+            "S\tp0\t*\tLN:i:3000\tdp:f:400\nS\tp1\t*\tLN:i:4000\tdp:f:400\nL\tp0\t+\tp1\t+\t0M\nL\tp1\t+\tp0\t+\t0M\n")
+with tempfile.TemporaryDirectory() as tmp:
+    with open(os.path.join(tmp, "noswitch.gfa"), "w") as f:
+        f.write(NOSWITCH)
+    g0 = pg.read_gfa(os.path.join(tmp, "noswitch.gfa"))
+    check("the regression graph has no switch", g0.switches() == [])
+    unsettled = 0
+    for seed in range(1, 13):
+        d = fp.run(g0, "noswitch", dict(fp.defaults(), steps=60, burn=10, thin=5, chains=4), seed=seed)["diagnostics"]
+        check(f"seed {seed}: no switch, so no junction can disagree", d["chain_disagreement_posterior"] == 0.0 and d["chain_disagreement_equivalence"] == 0.0)
+        check(f"seed {seed}: converged is exactly 'copy numbers agree'", d["converged"] == (d["copy_number_disagreement"] <= 0.2), d)
+        if d["copy_number_disagreement"] > 0.2:
+            unsettled += 1
+            check(f"seed {seed}: unsettled copy numbers are not reported as converged", d["converged"] is False, d)
+    check("short chains do leave copy numbers unsettled on some seeds (the case being guarded)", unsettled >= 1, unsettled)
+
+# --- degraded and malformed input: clean errors, never a traceback ---------------------------------------------------
+PY = sys.executable
+
+
+def cli(script, *args, env=None):
+    return subprocess.run([PY, os.path.join(ROOT, "python", script), *args], capture_output=True, text=True, env=dict(os.environ, **(env or {})))
+
+
+def clean(r, code, label, words=()):
+    check(f"{label}: exit {code}", r.returncode == code, (r.returncode, r.stdout[-200:], r.stderr[-300:]))
+    check(f"{label}: no traceback", "Traceback" not in r.stderr, r.stderr[-300:])
+    for w in words:
+        check(f"{label}: says {w!r}", w in r.stderr + r.stdout, (r.stdout[-200:], r.stderr[-300:]))
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    def path(name):
+        return os.path.join(tmp, name)
+
+    def put(name, text):
+        with open(path(name), "w", newline="") as f:
+            f.write(text)
+        return path(name)
+
+    good_gfa = put("good.gfa", GFA)
+    walks_tsv = put("truth.tsv", "plasmid\torder\tnode\n" + "".join(f"{a}\t{b}\t{c}\n" for a, b, c in TRUTH))
+    out = path("o.json")
+    fast = ["--steps", "6000", "--burn", "1500", "--thin", "30", "--chains", "3"]
+    # the sampler
+    clean(cli("flow_posterior.py", "--gfa", path("absent.gfa"), "--sample", "x", "--out", out), 2, "sampler, graph missing", ("ERROR",))
+    clean(cli("flow_posterior.py", "--gfa", put("empty.gfa", ""), "--sample", "x", "--out", out), 2, "sampler, empty graph", ("single-copy depth",))
+    clean(cli("flow_posterior.py", "--gfa", put("badS.gfa", "S\tonly\n"), "--sample", "x", "--out", out), 2, "sampler, a segment with no sequence", ("GFA line 1",))
+    clean(cli("flow_posterior.py", "--gfa", put("badL.gfa", "S\ta\t*\tLN:i:5\tdp:f:9\nL\ta\t+\tzz\t+\t0M\n"), "--sample", "x", "--out", out), 2, "sampler, a link to a missing segment", ("zz",))
+    clean(cli("flow_posterior.py", "--gfa", put("nodepth.gfa", "S\ta\t*\tLN:i:5000\nS\tb\t*\tLN:i:5000\nL\ta\t+\tb\t+\t0M\nL\tb\t+\ta\t+\t0M\n"), "--sample", "x", "--out", out), 2,
+          "sampler, a graph with no depth", ("single-copy depth",))
+    clean(cli("flow_posterior.py", "--gfa", good_gfa, "--sample", "x", "--out", out, "--steps", "100", "--burn", "100"), 2, "sampler, burn-in not shorter than the run", ("--burn",))
+    clean(cli("flow_posterior.py", "--gfa", good_gfa, "--sample", "x", "--out", out, "--depth", put("d.tsv", "node\tdepth\nR\tmany\n")), 2, "sampler, a depth table with text for a number")
+    clean(cli("flow_posterior.py", "--gfa", good_gfa, "--sample", "x", "--out", out, "--links", put("l.tsv", "prev\tnode\tnext\tsupport\nC1+\tR+\tx+\t3\n")), 2,
+          "sampler, a link that is not a junction of the graph", ("not a junction",))
+    check("a failed run leaves no output file", not os.path.exists(out))
+    # a truncated enumeration: succeeds, says so, and every switch abstains
+    cut = path("cut.json")
+    r = cli("flow_posterior.py", "--gfa", good_gfa, "--sample", "oracle", "--out", cut, "--max-cycles", "2", *fast)
+    clean(r, 0, "sampler, enumeration cut short", ("truncated=True", "switch(es) abstained"))
+    cdoc = json.load(open(cut))
+    check("the truncated file flags itself and abstains everywhere", cdoc["diagnostics"]["enumeration_truncated"] and all(s["abstain"] for s in cdoc["switches"])
+          and all(reg["reason"] == "unreliable_inference" for rep in cdoc["replicons"] for reg in rep["abstain_regions"]))
+    check("the truncated file's junctions are all unlocked", all(not j["locked"] for j in cdoc["junctions"]))
+    clean(cli("posterior_graph.py", cut, "--gfa", good_gfa), 0, "validator, truncated file", ("OK",))
+    other_gfa = put("other.gfa", GFA.replace("LN:i:1000\tdp:f:300", "LN:i:1001\tdp:f:300"))
+    clean(cli("posterior_graph.py", cut, "--gfa", other_gfa), 1, "validator, a different graph", ("different graph",))
+    clean(cli("posterior_graph.py", put("junk.json", "{not json"), "--gfa", good_gfa), 2, "validator, not JSON", ("ERROR",))
+    clean(cli("posterior_graph.py", put("arr.json", "[1, 2]"), "--gfa", good_gfa), 1, "validator, JSON that is not an object", ("INVALID",))
+    clean(cli("posterior_graph.py", path("absent.json")), 2, "validator, file missing", ("ERROR",))
+    # the scorer
+    scored = path("s.tsv")
+    base = ["--truth-walks", walks_tsv, "--out", scored]
+    clean(cli("posterior_graph_score.py", "--gfa", path("absent.gfa"), *base, "--pred", f"x={cut}"), 2, "scorer, graph missing", ("ERROR",))
+    clean(cli("posterior_graph_score.py", "--gfa", good_gfa, "--truth-walks", put("t1.tsv", "plasmid\torder\tnode\nP\t1\tnope+\n"), "--out", scored, "--pred", f"x={cut}"), 2, "scorer, truth names an unknown node", ("not an oriented node",))
+    clean(cli("posterior_graph_score.py", "--gfa", good_gfa, "--truth-walks", put("t2.tsv", "plasmid\torder\tnode\nP\t1\tR+\nP\t2\tb+\n"), "--out", scored, "--pred", f"x={cut}"), 2, "scorer, truth steps that are not links", ("not a link",))
+    clean(cli("posterior_graph_score.py", "--gfa", good_gfa, "--truth-walks", put("t3.tsv", "plasmid\tnode\nP\tR+\n"), "--out", scored, "--pred", f"x={cut}"), 2, "scorer, truth without an order column", ("order",))
+    clean(cli("posterior_graph_score.py", "--gfa", good_gfa, *base, "--pred", f"x={put('notjson.json', 'nope')}"), 2, "scorer, a prediction that is not JSON", ("ERROR",))
+    clean(cli("posterior_graph_score.py", "--gfa", good_gfa, *base, "--pred", "x"), 2, "scorer, a --pred without a path", ("tool=JSON",))
+    clean(cli("posterior_graph_score.py", "--gfa", good_gfa, *base, "--pred", f"x={path('nowhere.json')}"), 2, "scorer, a prediction file that is missing", ("ERROR",))
+    clean(cli("posterior_graph_score.py", "--gfa", good_gfa, *base, "--pred", f"cut={cut}", "--pred", f"wrong={put('w.json', json.dumps({'contract': 'x'}))}"), 0, "scorer, one truncated and one invalid file", ("not scored",))
+    rows = list(csv.DictReader(open(scored), delimiter="\t"))
+    check("the invalid file gets one invalid row and the truncated file is flagged unreliable",
+          [r["status"] for r in rows if r["tool"] == "wrong"] == ["invalid"] and {r["producer_flag"] for r in rows if r["tool"] == "cut"} == {"unreliable"}, rows[:2])
+    check("every row says the gates are experimental", {r["gate_status"] for r in rows} == {"experimental"})
+
+    # --- the gates are experimental and gate nothing unless asked -------------------------------------------------------
+    gate_rows = [ln.rstrip("\n").split("\t") for ln in open(os.path.join(ROOT, "config", "posterior_graph_gates.tsv")) if ln.strip() and not ln.startswith("#")]
+    check("the gate registry lists four gates, every one experimental", [g[0] for g in gate_rows[1:]] == ["tau_low", "min_coverage", "min_recall", "max_false_certainty"]
+          and {g[2] for g in gate_rows[1:]} == {"experimental"}, gate_rows)
+    check("the scorer reads its defaults from that registry", ps.load_gates() == {"tau_low": 0.5, "min_coverage": 0.5, "min_recall": 0.5, "max_false_certainty": 0.2})
+    check("a missing registry falls back to the built-in proposals", ps.load_gates(path("none.tsv")) == ps.GATE_DEFAULTS)
+    sure = {"contract": pg.CONTRACT, "sample_id": "oracle", "graph_digest": pg.read_gfa(good_gfa).digest, "posterior_samples": 1, "replicons": [],
+            "junctions": [{"prev": "x+", "node": "R+", "next": "y+", "p": 1.0}, {"prev": "y+", "node": "R+", "next": "x+", "p": 1.0},
+                          {"prev": "a+", "node": "b+", "next": "c+", "p": 1.0}],
+            "switches": [{"unitig_id": "R", "switch_entropy": 0.0}, {"unitig_id": "R2", "switch_entropy": 0.0}, {"unitig_id": "b", "switch_entropy": 0.0}]}
+    sure_path = put("sure.json", json.dumps(sure))
+    r = cli("posterior_graph_score.py", "--gfa", good_gfa, *base, "--pred", f"sure={sure_path}")
+    clean(r, 0, "scorer, a tool that fails a gate, by default", ("would fail: sure", "experimental"))
+    clean(cli("posterior_graph_score.py", "--gfa", good_gfa, *base, "--pred", f"sure={sure_path}", "--enforce-gates"), 4, "scorer, the same with --enforce-gates")
+
+    # --- the demo in demo/posterior_graph runs as documented, through the plasbench command ------------------------------------
+    demo = os.path.join(ROOT, "demo", "posterior_graph")
+    env = dict(os.environ, PYTHONPATH=ROOT)
+    post = path("demo.posterior.json")
+    steps = ["--steps", "20000", "--burn", "4000", "--thin", "40"]
+    run = lambda *a: subprocess.run([PY, "-m", "plasbench", "analysis", *a], capture_output=True, text=True, cwd=ROOT, env=env)  # noqa: E731
+    r = run("flow-posterior", "--gfa", "demo/posterior_graph/oracle.gfa", "--sample", "oracle", "--out", post, *steps)
+    clean(r, 0, "demo: flow-posterior")
+    r = run("posterior-graph-validate", post, "--gfa", "demo/posterior_graph/oracle.gfa")
+    clean(r, 0, "demo: posterior-graph-validate", ("OK",))
+    r = run("posterior-graph-score", "--gfa", "demo/posterior_graph/oracle.gfa", "--truth-walks", "demo/posterior_graph/oracle_truth_walks.tsv",
+            "--pred", f"sampler={post}", "--out", path("demo.tsv"), "--junctions-out", path("demo_j.tsv"), "--plasmids-out", path("demo_p.tsv"))
+    clean(r, 0, "demo: posterior-graph-score")
+    dsw = {s["unitig_id"]: s["abstain"] for s in json.load(open(post))["switches"]}
+    check("demo: the two shared repeats abstain and the unique switch is resolved", dsw == {"R": True, "R2": True, "b": False}, dsw)
+    drows = {(r["stratum"]): r for r in csv.DictReader(open(path("demo.tsv")), delimiter="\t")}
+    check("demo: the stratified table has all three strata and passes its experimental gates", set(drows) == {"all", "unique", "repeat_ambiguous"} and drows["all"]["gate_pass"] == "yes")
+    with open(os.path.join(demo, "oracle.gfa"), "rb") as f:
+        check("demo: the graph file has LF line endings (its digest is part of the contract)", b"\r" not in f.read())
+    clean(run("posterior-graph-validate", "--help"), 0, "demo: the analysis names resolve")
+
+    # --- the stage-6 job: a data folder, one sample at a time, every failure named -----------------------------------------------
+    data, results = path("data"), path("results")
+    os.makedirs(os.path.join(data, "oracle", "posterior_graph"))
+    os.makedirs(os.path.join(data, "nograph"))
+    os.makedirs(os.path.join(data, "nodepth"))
+    os.makedirs(os.path.join(data, "big"))
+    os.makedirs(os.path.join(data, "stray"))
+    os.makedirs(results)
+    for name, text in (("oracle/assembly_graph.gfa", GFA), ("nodepth/assembly_graph.gfa", "S\ta\t*\tLN:i:5000\nS\tb\t*\tLN:i:5000\nL\ta\t+\tb\t+\t0M\nL\tb\t+\ta\t+\t0M\n"),
+                       ("big/assembly_graph.gfa", GFA), ("stray/assembly_graph.gfa", GFA),
+                       ("oracle/truth_walks.tsv", "plasmid\torder\tnode\n" + "".join(f"{a}\t{b}\t{c}\n" for a, b, c in TRUTH))):
+        with open(os.path.join(data, *name.split("/")), "w", newline="") as f:
+            f.write(text)
+    sure_doc = json.loads(open(sure_path).read())
+    with open(os.path.join(data, "oracle", "posterior_graph", "sure.json"), "w") as f:
+        json.dump(sure_doc, f)
+    with open(os.path.join(data, "oracle", "posterior_graph", "broken.json"), "w") as f:
+        f.write("{oops")
+    with open(os.path.join(data, "stray", "posterior_graph.json"), "w") as f:
+        f.write("{}")
+    os.makedirs(os.path.join(data, "stray", "posterior_graph"))
+    with open(os.path.join(data, "stray", "posterior_graph", "elsewhere.json"), "w") as f:
+        json.dump(dict(sure_doc, sample_id="another_sample"), f)
+    sheet = put("sheet.tsv", "sample_id\tassembly_accession\noracle\tX\nnograph\t\nnodepth\t\nbig\t\nstray\t\nghost\t\n")
+    prefix = os.path.join(results, "benchmark")
+    env6 = {"POSTERIOR_GRAPH_STEPS": "9000", "POSTERIOR_GRAPH_CHAINS": "3", "POSTERIOR_GRAPH_MAX_SEGMENTS": "20000"}
+    r = cli("posterior_graph_run.py", "--sample-sheet", sheet, "--data-dir", data, "--results-dir", results, "--out-prefix", prefix, env=env6)
+    clean(r, 0, "stage 6 job", ("6 sample(s)",))
+    status = {(x["sample"], x["producer"]): x for x in csv.DictReader(open(prefix + ".posterior_graph_status.tsv"), delimiter="\t")}
+    check("the reference sampler ran on the sample with a graph and its output was scored", status[("oracle", "plasbench-flow-reference")]["status"] == "scored")
+    check("a tool-supplied file was validated and scored", status[("oracle", "sure")]["status"] == "scored")
+    check("an unreadable tool file is named, not fatal", status[("oracle", "broken")]["status"] == "invalid" and "not readable JSON" in status[("oracle", "broken")]["reason"])
+    check("a tool file for another sample is refused", status[("stray", "elsewhere")]["status"] == "invalid" and "folder of sample" in status[("stray", "elsewhere")]["reason"])
+    check("a sample with no graph says so", status[("nograph", "plasbench-flow-reference")]["status"] == "no_graph")
+    check("a sample in the sheet with no folder says so too", status[("ghost", "plasbench-flow-reference")]["status"] == "no_graph")
+    check("a graph with no depth says so", status[("nodepth", "plasbench-flow-reference")]["status"] == "no_depth", status[("nodepth", "plasbench-flow-reference")])
+    check("the sampler's file is on disk and valid", not pg.validate(json.load(open(os.path.join(results, "posterior_graph", "oracle.reference.posterior.json"))), pg.read_gfa(good_gfa)))
+    switches6 = [x for x in csv.DictReader(open(prefix + ".posterior_switches.tsv"), delimiter="\t") if x["producer"] == "plasbench-flow-reference" and x["sample"] == "oracle"]
+    check("the switches table names R and R2 as abstaining and b as resolved", {x["unitig_id"]: x["abstain"] for x in switches6} == {"R": "yes", "R2": "yes", "b": "no"}, switches6)
+    scored6 = list(csv.DictReader(open(prefix + ".posterior_graph.tsv"), delimiter="\t"))
+    check("the scored table carries the sample, the tool and the experimental gate status", {r["sample"] for r in scored6} == {"oracle"} and {r["tool"] for r in scored6} == {"plasbench-flow-reference", "sure"}
+          and {r["gate_status"] for r in scored6} == {"experimental"})
+    sure_all = next(r for r in scored6 if r["tool"] == "sure" and r["stratum"] == "all")
+    check("the confident tool is flagged by its gate (experimental, not enforced)", sure_all["gate_pass"] == "no")
+    for name, fields in (("posterior_graph_status", None), ("posterior_switches", None), ("posterior_graph", ps.SUMMARY_FIELDS), ("posterior_junctions", ps.JUNCTION_FIELDS), ("posterior_plasmids", ps.PLASMID_FIELDS)):
+        header = open(prefix + f".{name}.tsv").readline().rstrip("\n").split("\t")
+        check(f"{name}.tsv has its columns", bool(header) and (fields is None or header == fields), header)
+    r = cli("posterior_graph_run.py", "--sample-sheet", sheet, "--data-dir", data, "--results-dir", results, "--out-prefix", prefix + "2", env=dict(env6, POSTERIOR_GRAPH_MAX_SEGMENTS="3"))
+    clean(r, 0, "stage 6 job, graphs above the size limit", ("too_large",))
+    clean(cli("posterior_graph_run.py", "--sample-sheet", path("none.tsv"), "--data-dir", data, "--results-dir", results, "--out-prefix", prefix), 2, "stage 6 job, sample sheet missing", ("sample sheet",))
+    r = cli("posterior_graph_run.py", "--sample-sheet", put("nocol.tsv", "name\nx\n"), "--data-dir", data, "--results-dir", results, "--out-prefix", prefix + "3")
+    clean(r, 0, "stage 6 job, a sheet with no sample_id column does nothing", ("nothing to do",))
+
+# --- robustness: random graphs always give a valid, bounded, repeatable file ---------------------------------------------------
+import random  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    for seed in range(1, 9):
+        rng = random.Random(seed)
+        lines, names = [], []
+        for i in range(rng.randint(4, 9)):
+            lines.append(f"S\ts{i}\t*\tLN:i:{rng.randint(800, 30000)}\tdp:f:{rng.choice([40, 50, 50, 100, 200, 400])}")
+            names.append(f"s{i}")
+        for _ in range(rng.randint(len(names), 2 * len(names))):
+            a, b = rng.choice(names), rng.choice(names)
+            lines.append(f"L\t{a}\t{rng.choice('+-')}\t{b}\t{rng.choice('+-')}\t0M")
+        gpath = os.path.join(tmp, f"r{seed}.gfa")
+        with open(gpath, "w", newline="") as f:
+            f.write("\n".join(lines) + "\n")
+        g = pg.read_gfa(gpath)
+        params = dict(fp.defaults(), steps=1500, burn=300, thin=20, chains=3, max_cycles=60, max_walks=120, max_bp=10 ** 9)
+        d1 = fp.run(g, f"r{seed}", params, seed=seed)
+        d2 = fp.run(g, f"r{seed}", params, seed=seed)
+        check(f"random graph {seed}: the file follows the contract", not pg.validate(d1, g), pg.validate(d1, g)[:2])
+        check(f"random graph {seed}: probabilities and entropies are in [0, 1]", all(0 <= j["p"] <= 1 for j in d1["junctions"]) and all(0 <= s["switch_entropy"] <= 1 for s in d1["switches"]))
+        check(f"random graph {seed}: the same seed gives the same file", json.dumps(d1, sort_keys=True) == json.dumps(d2, sort_keys=True))
+        check(f"random graph {seed}: every reported walk is a closed walk of the graph",
+              all(g.has_edge(rep["walk"][i], rep["walk"][(i + 1) % len(rep["walk"])]) for rep in d1["replicons"] for i in range(len(rep["walk"]))))
+        check(f"random graph {seed}: a truncated enumeration is never reported as locked", not d1["diagnostics"]["enumeration_truncated"] or all(s["abstain"] for s in d1["switches"]))
+
 if FAILED:
     print(f"test_posterior_graph: {len(FAILED)} failed")
     sys.exit(1)

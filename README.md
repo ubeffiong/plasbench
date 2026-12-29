@@ -437,9 +437,13 @@ They differ in how a way in is **paired** with a way out. So:
 | Risk-coverage | items taken from least to most uncertain, equal $U$ taken together; risk = share wrong. `auc_rc` = mean risk (lower is better); `accuracy_at_80` = 1 − risk at the first point with coverage ≥ 0.8 |
 | False certainty | wrong share among items not abstained; on `repeat_ambiguous` this is the chimera and merge penalty |
 | Locked recall | truth plasmid junctions at switches with $p\ge0.5$ **and** not abstained, over all of them |
-| Gates (`all` row) | on `unique` items: declared coverage ≥ 0.5 and locked recall ≥ 0.5 (a tool must resolve what can be resolved); on `repeat_ambiguous` items: false certainty ≤ 0.2 (it must not be sure where nothing can be). The values are proposals, not registered |
+| Gates (`all` row) | on `unique` items: declared coverage ≥ 0.5 and locked recall ≥ 0.5 (a tool must resolve what can be resolved); on `repeat_ambiguous` items: false certainty ≤ 0.2 (it must not be sure where nothing can be). The values (0.5, 0.5, 0.2) are **experimental and non-gating**: they live in `config/posterior_graph_gates.tsv`, every scored row carries `gate_status = experimental`, and the command exits 0 unless `--enforce-gates` is given (exit 4). They stay so until a synthetic IS-swap panel and a clade/time holdout calibration have been run |
 
 The summary is read per stratum (`unique`, `repeat_ambiguous`, `all`). **It has no rank column and PlasBench does not rank tools on it**: the project's rule is that nothing is ranked until the registered protocol says so.
+
+### In the pipeline, and what to do when it degrades
+
+Stage 6 can run the track for every sample (`RUN_POSTERIOR_GRAPH=1`; default off, an advisory job that cannot fail the run). For each sample it reads `<data-dir>/<sample>/assembly_graph.gfa`, runs the reference sampler, validates and scores any `<data-dir>/<sample>/posterior_graph/*.json` files a tool left there (against `<data-dir>/<sample>/truth_walks.tsv` when it exists) and writes `benchmark.posterior_graph_status.tsv` (one row per producer, with a status), `benchmark.posterior_switches.tsv`, `benchmark.posterior_graph.tsv`, `benchmark.posterior_junctions.tsv` and `benchmark.posterior_plasmids.tsv`, plus a switch block in the report. The statuses are `written`, `scored`, `invalid`, `no_graph`, `no_depth`, `too_large` (more segments than `POSTERIOR_GRAPH_MAX_SEGMENTS`) and `error`; a sample never stops the others. A SPAdes 3 graph with `KC:i:` read counts and no `DP:f:` depth is read through its counts and lengths. When enumeration is truncated (a repeat-rich chromosome) the file says `enumeration_truncated` and every switch abstains with the reason `unreliable_inference`: read that as "not resolved", not as an error. A `demo/posterior_graph/` oracle graph and truth table ship with the repository for a first run.
 
 ### What the proposal asked for that is not built
 
@@ -449,7 +453,7 @@ The summary is read per stratum (`unique`, `repeat_ambiguous`, `all`). **It has 
 * Annealed Gibbs, parallel tempering, GFlowNet: **not built**. Plain Metropolis with four chains and a disagreement check.
 * A chromosome as a walk with its own conservation constraint: **not built**; the chromosome contributes 0, 1 or 2 copies to a segment inside its component. Candidates join at most two simple closed walks.
 * Temporal and clade holdouts, swap-and-spike chimeras with real cassettes, wet-lab spike-ins, optical or proximity maps, methylation-concordance audits: **not run.** Only the in-silico identifiability oracle exists.
-* Submission through `plasbench submission ...` (package, submit, intake) does not yet accept a posterior file; the track runs as `plasbench analysis`. No result from it has been checked against real isolates.
+* Scoring through `plasbench submission` intake: a bundle may now carry a posterior file (`role: posterior_graph`; it is checked against the contract and its `sample_id`, error code `SUB_POSTERIOR_GRAPH`), but the benchmark panels hold no assembly graph and no truth walks, so intake cannot score it; scoring runs as `plasbench analysis posterior-graph-score` or in the opt-in stage-6 job below. No result from the track has been checked against real isolates.
 
 ### Checked so far
 

@@ -1,6 +1,6 @@
 # Feature freeze
 
-**In force from the merge of this page** until every exit condition below is met.
+**Lifted on 29 December 2026 by UbEffiong, to be frozen again after the next release.** While it is lifted, the exceptions listed below were used to add the reference-free checks and the posterior-graph track; the exit conditions are **not** met (the protocol is not registered, no independent-truth cohort is archived, nobody outside the project has rebuilt it), so the rules under "Allowed", "Not allowed" and "Scoring changes" return unchanged at the refreeze. A change that alters a number in `scores.tsv` or a rank still needs everything under "Scoring changes" while the freeze is lifted.
 
 ## Why
 

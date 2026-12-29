@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 373 analysis modules, 23 registered tools and baselines (20 real tools), 332 registered
-outputs, 58 run switches, 720 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 374 analysis modules, 23 registered tools and baselines (20 real tools), 337 registered
+outputs, 59 run switches, 720 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-373 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+374 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -735,6 +735,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `plasmid_diagnosis.py` | one error profile per tool, comparable across binners and tools that write sequences. |
 | `plsdb_novelty.py` | How novel is each truth plasmid against PLSDB, and does recovery depend on it? |
 | `posterior_graph.py` | The posterior_graph track: the file contract, the oriented assembly graph and the validator. |
+| `posterior_graph_run.py` | Stage 6 of a run: the posterior-graph track for every sample that has an assembly graph (opt-in: RUN_POSTERIOR_GRAPH=1). |
 | `posterior_graph_score.py` | Score posterior_graph files: calibrated junctions, selective accuracy, and an identifiability-stratified table. |
 | `prefetch_history.py` | Remember, across runs, that the SRA Toolkit's `prefetch` does not work on this computer, so stage 1 stops losing about a minute per isolate to a call that will  |
 | `preflight_resources.py` | Check, before the heavy stages, that the computer has what they need: disk, memory, CPUs and writable folders. |
@@ -802,7 +803,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-332 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+337 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -925,6 +926,11 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.plsdb_novelty.json` | plsdb_novelty.py | learn-novelty | shown | PLSDB novelty summary: PLSDB file and provenance, thresholds, class counts and caveats. |
 | `benchmark.plsdb_novelty.tsv` | plsdb_novelty.py | learn-novelty | partly | PLSDB novelty per truth plasmid: Best PLSDB record, coverage, identity and class (known, related, novel) for each truth plasmid; summarised by tool in the novelty table. |
 | `benchmark.plsdb_novelty_recovery.tsv` | plsdb_novelty.py | learn-novelty | shown | Recovery by PLSDB novelty: Per tool and class: plasmids, studies, mean completeness, recovered share, and the gap to known with a study-clustered interval. |
+| `benchmark.posterior_graph.tsv` | posterior_graph_run.py | reads-only | partly | Posterior-graph scoring, per stratum: Calibration, selective accuracy and the experimental abstention gates per tool, sample and stratum; written only where truth walks exist. Listed in the Artifact explorer. Never ranked. |
+| `benchmark.posterior_graph_status.tsv` | posterior_graph_run.py | reads-only | partly | Posterior-graph track: what ran for each sample: One row per sample and producer: written, scored, invalid, no_graph, no_depth, too_large or error, with the reason. Written only with RUN_POSTERIOR_GRAPH=1; listed in the Artifact explorer. Experimental. |
+| `benchmark.posterior_junctions.tsv` | posterior_graph_run.py | reads-only | partly | Posterior-graph scoring, per junction: Every scored junction with its probability, truth, uncertainty and abstention, so any number can be re-derived. Listed in the Artifact explorer. |
+| `benchmark.posterior_plasmids.tsv` | posterior_graph_run.py | reads-only | partly | Posterior-graph scoring, per truth plasmid: Each truth plasmid as resolved, abstained, wrong or without switches. Listed in the Artifact explorer. |
+| `benchmark.posterior_switches.tsv` | posterior_graph_run.py | reads-only | shown | Switches the assembly graph leaves open: Per switch, how undetermined its pairings are by the data alone and with the parsimony prior, and whether it abstains (Isolates without a reference). Written only with RUN_POSTERIOR_GRAPH=1. Descriptive, not a score. |
 | `benchmark.power.tsv` | power_analysis.py | power | shown | Statistical power: Table. |
 | `benchmark.published_comparison.html` | compare_published.py | learn-published | partly | Published comparison, standalone page: The same comparison as a stand-alone page beside the report; the report's section shows the tables. |
 | `benchmark.published_comparison.json` | compare_published.py | learn-published | shown | Published-comparison verdict: Per study and metric: the status, tool-order agreement, tools with no counterpart and the caveats. |
@@ -1190,6 +1196,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_RANKING_STABILITY` | `1` | leave-one-study/species-out ranking stability (python/ranking_stability.py) |
 | `RUN_COMPOSITE_VIEW` | `0` | 1: also write the weighted five-dimension composite (benchmark.composite*.tsv). Off by default: its weights are a proposal, not a standard |
 | `RUN_EVIDENCE_ANALYSES` | `1` | evidence status, safeguard ablation and contig-clustering views (descriptive; docs/RESEARCH_QUESTION.md) |
+| `RUN_POSTERIOR_GRAPH` | `0` | 1: run the experimental posterior-graph track in stage 6 for every sample with an assembly graph (benchmark.posterior_*.tsv; docs/POSTERIOR_GRAPH.md). Off by default: it costs minutes per isolate and changes no score |
 | `RUN_PLASEVAL_GATE` | `auto` | see the comment block above it in config/config.sh |
 | `RUN_COPY_NUMBER` | `1` | see the comment block above it in config/config.sh |
 | `RUN_ASSEMBLY_ADEQUACY` | `1` | see the comment block above it in config/config.sh |

@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, detect-dimers, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, detect-dimers, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3688,6 +3688,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis performance-summary`](#plasbench-analysis-performance-summary) | Runtime, memory, reliability, cost per plasmid and scaling per tool |
 | [`plasbench analysis plaseval-replication`](#plasbench-analysis-plaseval-replication) | Score the PlasEval paper's published bins (53 E. coli isolates) with PlasBench and draw the error profile; optionally compare with the original program |
 | [`plasbench analysis plsdb-novelty`](#plasbench-analysis-plsdb-novelty) | Classify each truth plasmid as known, related or novel against PLSDB and compare recovery across the classes |
+| [`plasbench analysis posterior-graph-run`](#plasbench-analysis-posterior-graph-run) | Stage 6 of a run, by hand: the posterior-graph track for every sample with an assembly graph (what RUN_POSTERIOR_GRAPH=1 does) |
 | [`plasbench analysis posterior-graph-score`](#plasbench-analysis-posterior-graph-score) | Score posterior_graph files: junction calibration, selective accuracy and an identifiability-stratified table with abstention gates (experimental) |
 | [`plasbench analysis posterior-graph-validate`](#plasbench-analysis-posterior-graph-validate) | Check a posterior_graph JSON against the contract and, with --gfa, against the assembly graph |
 | [`plasbench analysis power-analysis`](#plasbench-analysis-power-analysis) | Minimum detectable difference and clusters needed per tool pair |
@@ -5086,6 +5087,23 @@ plasbench analysis plsdb-novelty --help
 
 - **Script:** `python/plsdb_novelty.py`
 
+## plasbench analysis posterior-graph-run
+
+Stage 6 of a run, by hand: the posterior-graph track for every sample with an assembly graph (what RUN_POSTERIOR_GRAPH=1 does)
+
+```bash
+plasbench analysis posterior-graph-run --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--sample-sheet SAMPLE_SHEET` |  |
+| `--data-dir DATA_DIR` |  |
+| `--results-dir RESULTS_DIR` |  |
+| `--out-prefix OUT_PREFIX` | e.g. results/benchmark |
+
+- **Script:** `python/posterior_graph_run.py`
+
 ## plasbench analysis posterior-graph-score
 
 Score posterior_graph files: junction calibration, selective accuracy and an identifiability-stratified table with abstention gates (experimental)
@@ -5102,10 +5120,11 @@ plasbench analysis posterior-graph-score --help
 | `--out OUT` | summary table: one row per tool and stratum |
 | `--junctions-out JUNCTIONS_OUT` | audit table: one row per tool and junction |
 | `--plasmids-out PLASMIDS_OUT` | one row per tool and truth plasmid |
-| `--tau-low TAU_LOW` | a switch with uncertainty >= this is abstained (default 0.5) |
+| `--tau-low TAU_LOW` | a switch with uncertainty >= this is abstained (config/posterior_graph_gates.tsv) |
 | `--min-coverage MIN_COVERAGE` |  |
 | `--min-recall MIN_RECALL` |  |
 | `--max-false-certainty MAX_FALSE_CERTAINTY` |  |
+| `--enforce-gates` | exit with status 4 if any tool fails a gate. Off by default: the gates are experimental and gate nothing |
 
 - **Script:** `python/posterior_graph_score.py`
 

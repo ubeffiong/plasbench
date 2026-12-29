@@ -70,11 +70,15 @@ You build it by mapping the closed reference replicon onto the unitigs; PlasBenc
 
 `benchmark.posterior_junctions.tsv` lists every scored junction (tool, junction, stratum, p, truth, uncertainty, abstained) so any number can be re-derived; `benchmark.posterior_plasmids.tsv` gives each truth plasmid as `resolved`, `abstained`, `wrong` or `no_switches`.
 
+## In the pipeline
+
+Stage 6 can run the track for every sample (`RUN_POSTERIOR_GRAPH=1`; default off, an advisory job that cannot fail the run). For each sample it reads `<data-dir>/<sample>/assembly_graph.gfa`, runs the reference sampler, validates and scores any `<data-dir>/<sample>/posterior_graph/*.json` files a tool left there (against `<data-dir>/<sample>/truth_walks.tsv` when it exists) and writes `benchmark.posterior_graph_status.tsv` (one row per producer, with a status), `benchmark.posterior_switches.tsv`, `benchmark.posterior_graph.tsv`, `benchmark.posterior_junctions.tsv` and `benchmark.posterior_plasmids.tsv`, plus a switch block in the report. The statuses are `written`, `scored`, `invalid`, `no_graph`, `no_depth`, `too_large` (more segments than `POSTERIOR_GRAPH_MAX_SEGMENTS`) and `error`; a sample never stops the others. A SPAdes 3 graph with `KC:i:` read counts and no `DP:f:` depth is read through its counts and lengths. When enumeration is truncated (a repeat-rich chromosome) the file says `enumeration_truncated` and every switch abstains with the reason `unreliable_inference`: read that as "not resolved", not as an error. A `demo/posterior_graph/` oracle graph and truth table ship with the repository for a first run.
+
 ## Reading it
 
 * Read the strata apart. A tool that abstains at every switch looks safe on `repeat_ambiguous` and fails on `unique`; a tool that is always sure fails on `repeat_ambiguous`. The gates exist to catch each.
 * A confident answer that happens to be right at one repeat is not credit: on a graph with two repeats and a different truth at each, the always-the-same-pairing tool has half its sure answers wrong and a worse Brier than honest uncertainty.
-* The gate values are proposals. The table is not a ranking and has no rank column; the project does not rank tools until the registered protocol says so.
+* The gate values (0.5, 0.5, 0.2) are **experimental and non-gating**. They live in `config/posterior_graph_gates.tsv` with `status = experimental`, every scored row carries `gate_status = experimental`, and `posterior-graph-score` exits 0 whatever `gate_pass` says unless you pass `--enforce-gates` (exit 4). They stay that way until a synthetic IS-swap panel and a clade/time holdout calibration have been run and the values are registered. The table is not a ranking and has no rank column; the project does not rank tools until the registered protocol says so.
 * `producer_flag = unreliable` means the producer says its own sampling did not settle: read its numbers as abstentions.
 
 ## Limits

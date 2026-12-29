@@ -493,6 +493,11 @@ def copy_spread(summary, walks_in_map):
     return worst
 
 
+def is_converged(post_spread, eq_spread, copy_number_spread, tolerance):
+    """Converged only if the chains agree on every reported junction AND on every reported replicon's copy number."""
+    return max(post_spread, eq_spread, copy_number_spread) <= tolerance
+
+
 def build_document(graph, model, walks, post, eq, diag, sample_id, tau, params):
     switch_names = sorted(post["entropy"]) if post["entropy"] else sorted(eq["entropy"])
     unreliable = bool(diag["enumeration_truncated"] or not diag["converged"])
@@ -587,7 +592,7 @@ def run(graph, sample_id, params, chrom_nodes=None, bio=None, links=None, seed=1
             "segments_outside_every_walk": len([s for s in graph.lengths if s not in chrom and s not in covered_walk_segs]),
             "chain_disagreement_posterior": round(post_spread, 4), "chain_disagreement_equivalence": round(eq_spread, 4),
             "copy_number_disagreement": round(cn_spread, 4),
-            "converged": max(post_spread, eq_spread, cn_spread) <= params["max_disagreement"],
+            "converged": is_converged(post_spread, eq_spread, cn_spread, params["max_disagreement"]),
             "lambda_pars": round(model.lam, 4), "single_copy_depth": round(rho, 4), "chromosome_segments": len(chrom)}
     return build_document(graph, model, walks, post, eq, diag, sample_id, params["tau_low"], params)
 

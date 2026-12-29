@@ -7,6 +7,7 @@ of the switches it will not resolve. `posterior_graph_score.py` scores that file
 is a reference sampler that writes one. Both import this module.
 
 Vocabulary
+  depth           from a dp:f: or DP:f: tag, else KC:i: over the length (a relative depth), else a SPAdes `_cov_<x>` in the name
   oriented node   a GFA segment and a strand, written `name+` or `name-` (the last character is the strand)
   junction        three oriented nodes (prev, node, next) that follow each other in the graph: the pairing of
                   one way in with one way out at a segment. Written as a triple. A junction and its reverse
@@ -119,7 +120,7 @@ class Graph:
 
 
 def read_gfa(path):
-    """Read a GFA 1 file. Depth comes from a dp:f: or DP:f: tag, or a SPAdes-style `_cov_<x>` in the name."""
+    """Read a GFA 1 file. Depth: dp:f:/DP:f:, else KC:i: / length, else a SPAdes-style `_cov_<x>` in the name."""
     with open(path, "rb") as handle:
         raw = handle.read()
     graph = Graph()
@@ -138,8 +139,11 @@ def read_gfa(path):
                 raise ValueError(f"GFA line {number}: segment {name!r} is defined twice")
             graph.lengths[name] = length
             dp = next((x for x in f[3:] if x[:5] in ("dp:f:", "DP:f:")), None)
+            kc = next((x for x in f[3:] if x.startswith("KC:i:")), None)
             if dp:
                 graph.depth[name] = float(dp[5:])
+            elif kc:  # SPAdes 3 writes no depth tag: k-mer count over length is a relative depth (the single-copy depth is taken from it too)
+                graph.depth[name] = int(kc[5:]) / length
             else:
                 m = _SPADES_COV.search(name)
                 if m:

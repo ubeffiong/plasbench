@@ -37,22 +37,26 @@ Columns (per tool and stratum)
                                    --max-false-certainty (a tool must not be sure where nothing can be). A gate
                                    with no item to judge is blank, and gate_pass needs every assessable gate
 
-Nothing here ranks a tool: the table is read per stratum. The gate values are proposals, not registered.
+Nothing here ranks a tool: the table is read per stratum. The gate values (config/posterior_graph_gates.tsv) are EXPERIMENTAL and NON-GATING: every row carries gate_status=experimental, and the command exits 0 unless --enforce-gates is given. They stay so until a synthetic IS-swap panel and a clade/time holdout calibration have been run.
 Standard library only.
 """
 import argparse
 import csv
 import json
+import os
 import sys
 from collections import Counter, defaultdict
 
 import posterior_graph as pg
 
-SUMMARY_FIELDS = ["tool", "stratum", "status", "problems", "n_plasmids", "n_items", "n_junctions", "brier", "ece", "brier_graph",
+GATES_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "posterior_graph_gates.tsv")
+GATE_DEFAULTS = {"tau_low": 0.5, "min_coverage": 0.5, "min_recall": 0.5, "max_false_certainty": 0.2}
+
+SUMMARY_FIELDS = ["sample", "tool", "stratum", "status", "problems", "n_plasmids", "n_items", "n_junctions", "brier", "ece", "brier_graph",
                   "accuracy_at_80", "auc_rc", "coverage_declared", "false_certainty_rate", "locked_recall",
-                  "gate_coverage", "gate_recall", "gate_chimera", "gate_pass", "producer_flag"]
-JUNCTION_FIELDS = ["tool", "prev", "node", "next", "stratum", "p", "truth", "uncertainty", "abstained"]
-PLASMID_FIELDS = ["tool", "plasmid", "stratum", "switches", "status"]
+                  "gate_coverage", "gate_recall", "gate_chimera", "gate_pass", "gate_status", "producer_flag"]
+JUNCTION_FIELDS = ["sample", "tool", "prev", "node", "next", "stratum", "p", "truth", "uncertainty", "abstained"]
+PLASMID_FIELDS = ["sample", "tool", "plasmid", "stratum", "switches", "status"]
 STRATA = ("all", "unique", "repeat_ambiguous")
 
 
@@ -159,7 +163,7 @@ def stratum_numbers(sel, probs):
             "false_certainty": sum(1 for it in locked if not it["correct"]) / len(locked) if locked else None}
 
 
-def summarise(tool, graph, probs, items, truth_j, tau, min_cov, min_rec, max_fc, flag):
+def summarise(sample, tool, graph, probs, items, truth_j, tau, min_cov, min_rec, max_fc, flag):
     rows = []
     for stratum in STRATA:
         sel = [it for it in items if stratum == "all" or it["stratum"] == stratum]
@@ -168,14 +172,14 @@ def summarise(tool, graph, probs, items, truth_j, tau, min_cov, min_rec, max_fc,
         locked = [it for it in sel if not it["abstained"]]
         truth_here = [(t, it) for it in sel for t in it["js"] if it["y"][t]]
         recalled = sum(1 for t, it in truth_here if probs.get(t, 0.0) >= 0.5 and not it["abstained"])
-        row = {"tool": tool, "stratum": stratum, "status": "scored", "problems": 0,
+        row = {"sample": sample, "tool": tool, "stratum": stratum, "status": "scored", "problems": 0,
                "n_plasmids": "", "n_items": len(sel), "n_junctions": len(pairs),
                "brier": fmt(sum((p - y) ** 2 for p, y in pairs) / len(pairs)) if pairs else "", "ece": fmt(ece(pairs)),
                "brier_graph": "", "accuracy_at_80": fmt(acc80), "auc_rc": fmt(auc),
                "coverage_declared": fmt(len(locked) / len(sel)) if sel else "",
                "false_certainty_rate": fmt(sum(1 for it in locked if not it["correct"]) / len(locked)) if locked else "",
                "locked_recall": fmt(recalled / len(truth_here)) if truth_here else "",
-               "gate_coverage": "", "gate_recall": "", "gate_chimera": "", "gate_pass": "", "producer_flag": flag}
+               "gate_coverage": "", "gate_recall": "", "gate_chimera": "", "gate_pass": "", "gate_status": "experimental", "producer_flag": flag}
         if stratum == "all":
             every = [(probs.get(t, 0.0), 1 if t in truth_j else 0) for t in graph.all_junctions()]
             row["brier_graph"] = fmt(sum((p - y) ** 2 for p, y in every) / len(every)) if every else ""
@@ -197,7 +201,7 @@ def summarise(tool, graph, probs, items, truth_j, tau, min_cov, min_rec, max_fc,
     return rows
 
 
-def plasmid_rows(tool, walks, items):
+def plasmid_rows(sample, tool, walks, items):
     by_u = {it["u"]: it for it in items}
     rows = []
     for name, nodes in sorted(walks.items()):
@@ -215,7 +219,7 @@ def plasmid_rows(tool, walks, items):
                 status = "abstained"
             else:
                 status = "resolved"
-        rows.append({"tool": tool, "plasmid": name, "stratum": stratum, "switches": len(switches), "status": status})
+        rows.append({"sample": sample, "tool": tool, "plasmid": name, "stratum": stratum, "switches": len(switches), "status": status})
     return rows
 
 
@@ -226,7 +230,56 @@ def write(path, fields, rows):
         writer.writerows(rows)
 
 
+def load_gates(path=GATES_FILE):
+    """{gate: float} from config/posterior_graph_gates.tsv; the built-in proposals when the file is absent."""
+    gates = dict(GATE_DEFAULTS)
+    try:
+        with open(path, encoding="utf-8") as handle:
+            lines = [ln for ln in handle if ln.strip() and not ln.startswith("#")]
+        for row in csv.DictReader(lines, delimiter="\t"):
+            if row["gate"] in gates:
+                gates[row["gate"]] = float(row["value"])
+    except (OSError, KeyError, ValueError):
+        pass
+    return gates
+
+
+def score_graph(graph, walks, preds, gates):
+    """Score every posterior_graph document in `preds` ([(tool, doc)]) on one graph. Returns (summary rows, junction rows, plasmid rows).
+    A document that does not follow the contract, or names another graph, gets one `invalid` row and is not scored."""
+    truth_j = truth_tables(walks)[0]
+    summary, junction_rows, plasmid_out = [], [], []
+    for tool, doc in preds:
+        sample = doc.get("sample_id", "") if isinstance(doc, dict) else ""
+        problems = pg.validate(doc, graph)
+        if problems:
+            summary.append({f: "" for f in SUMMARY_FIELDS} | {"sample": sample, "tool": tool, "stratum": "all", "status": "invalid",
+                                                                "problems": len(problems), "gate_status": "experimental"})
+            print(f"WARNING: {tool}: {len(problems)} problem(s), not scored; first: {problems[0]}", file=sys.stderr)
+            continue
+        diag = doc.get("diagnostics") or {}
+        flag = "unreliable" if diag.get("enumeration_truncated") or diag.get("converged") is False else ""
+        probs, items, _ = score_tool(graph, doc, walks, gates["tau_low"])
+        rows = summarise(sample, tool, graph, probs, items, truth_j, gates["tau_low"], gates["min_coverage"], gates["min_recall"],
+                         gates["max_false_certainty"], flag)
+        plasmids = plasmid_rows(sample, tool, walks, items)
+        counts = {"all": len([k for k in walks if k != "chromosome"])}
+        for stratum in ("unique", "repeat_ambiguous"):
+            counts[stratum] = sum(1 for p in plasmids if p["stratum"] == stratum)
+        for r in rows:
+            r["n_plasmids"] = counts[r["stratum"]]
+        summary.extend(rows)
+        plasmid_out.extend(plasmids)
+        for it in items:
+            for t in it["js"]:
+                junction_rows.append({"sample": sample, "tool": tool, "prev": t[0], "node": t[1], "next": t[2], "stratum": it["stratum"],
+                                      "p": f"{probs.get(t, 0.0):.4f}", "truth": it["y"][t], "uncertainty": f"{it['unc']:.4f}",
+                                      "abstained": "yes" if it["abstained"] else "no"})
+    return summary, junction_rows, plasmid_out
+
+
 def main(argv=None):
+    gates = load_gates()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gfa", required=True)
     ap.add_argument("--truth-walks", required=True, help="TSV: plasmid, order, node (oriented). plasmid 'chromosome' = context only")
@@ -234,11 +287,14 @@ def main(argv=None):
     ap.add_argument("--out", required=True, help="summary table: one row per tool and stratum")
     ap.add_argument("--junctions-out", help="audit table: one row per tool and junction")
     ap.add_argument("--plasmids-out", help="one row per tool and truth plasmid")
-    ap.add_argument("--tau-low", type=float, default=0.5, help="a switch with uncertainty >= this is abstained (default 0.5)")
-    ap.add_argument("--min-coverage", type=float, default=0.5)
-    ap.add_argument("--min-recall", type=float, default=0.5)
-    ap.add_argument("--max-false-certainty", type=float, default=0.2)
+    ap.add_argument("--tau-low", type=float, default=gates["tau_low"], help="a switch with uncertainty >= this is abstained (config/posterior_graph_gates.tsv)")
+    ap.add_argument("--min-coverage", type=float, default=gates["min_coverage"])
+    ap.add_argument("--min-recall", type=float, default=gates["min_recall"])
+    ap.add_argument("--max-false-certainty", type=float, default=gates["max_false_certainty"])
+    ap.add_argument("--enforce-gates", action="store_true",
+                    help="exit with status 4 if any tool fails a gate. Off by default: the gates are experimental and gate nothing")
     args = ap.parse_args(argv)
+    gates.update(tau_low=args.tau_low, min_coverage=args.min_coverage, min_recall=args.min_recall, max_false_certainty=args.max_false_certainty)
     try:
         graph = pg.read_gfa(args.gfa)
         walks = read_truth_walks(args.truth_walks, graph)
@@ -252,38 +308,16 @@ def main(argv=None):
     except (OSError, ValueError, KeyError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
-    truth_j, _passes, _owners = truth_tables(walks)
-    summary, junction_rows, plasmid_out = [], [], []
-    for tool, doc in preds:
-        problems = pg.validate(doc, graph)
-        if problems:
-            summary.append({f: "" for f in SUMMARY_FIELDS} | {"tool": tool, "stratum": "all", "status": "invalid", "problems": len(problems)})
-            print(f"WARNING: {tool}: {len(problems)} problem(s), not scored; first: {problems[0]}", file=sys.stderr)
-            continue
-        diag = doc.get("diagnostics") or {}
-        flag = "unreliable" if diag.get("enumeration_truncated") or diag.get("converged") is False else ""
-        probs, items, _ = score_tool(graph, doc, walks, args.tau_low)
-        rows = summarise(tool, graph, probs, items, truth_j, args.tau_low, args.min_coverage, args.min_recall, args.max_false_certainty, flag)
-        n_plasmids = {"all": len([k for k in walks if k != "chromosome"])}
-        plasmids = plasmid_rows(tool, walks, items)
-        for stratum in ("unique", "repeat_ambiguous"):
-            n_plasmids[stratum] = sum(1 for p in plasmids if p["stratum"] == stratum)
-        for r in rows:
-            r["n_plasmids"] = n_plasmids[r["stratum"]]
-        summary.extend(rows)
-        plasmid_out.extend(plasmids)
-        for it in items:
-            for t in it["js"]:
-                junction_rows.append({"tool": tool, "prev": t[0], "node": t[1], "next": t[2], "stratum": it["stratum"],
-                                      "p": f"{probs.get(t, 0.0):.4f}", "truth": it["y"][t], "uncertainty": f"{it['unc']:.4f}",
-                                      "abstained": "yes" if it["abstained"] else "no"})
+    summary, junction_rows, plasmid_out = score_graph(graph, walks, preds, gates)
     write(args.out, SUMMARY_FIELDS, summary)
     if args.junctions_out:
         write(args.junctions_out, JUNCTION_FIELDS, junction_rows)
     if args.plasmids_out:
         write(args.plasmids_out, PLASMID_FIELDS, plasmid_out)
-    print(f"wrote {args.out} ({len(summary)} rows, {len(preds)} tool(s))")
-    return 0
+    failed = sorted({r["tool"] for r in summary if r.get("gate_pass") == "no"})
+    print(f"wrote {args.out} ({len(summary)} rows, {len(preds)} tool(s)); gates are experimental"
+          + (f"; would fail: {', '.join(failed)}" if failed else ""))
+    return 4 if (args.enforce_gates and failed) else 0
 
 
 if __name__ == "__main__":
