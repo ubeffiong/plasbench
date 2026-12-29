@@ -1,0 +1,14 @@
+# Numeric gates for the evaluation-side models. Append-only: a value is fixed here BEFORE any real result is looked at, with the reason.
+# isotonic_min_points is derived by python/calibration_tools.py from docs/calibration_gate_simulation.tsv (a test re-derives it).
+# Simulated data validates code only; it says nothing about real-world reliability.
+gate	value	set_on	basis
+isotonic_min_points	500	2026-12-29	Simulation, 60 seeds: from n=500 up isotonic error stays within 0.005 of Platt averaged over the identity, sigmoid and step families; below it Platt is used
+isotonic_min_clusters	10	2026-12-29	At least 10 independent clusters before any isotonic map, whatever the number of contigs
+min_clusters	20	2026-12-29	At least 20 clusters (10 per half) before a fitted model reports numbers; else withheld
+min_clusters_per_half	10	2026-12-29	Same as the hidden-reference gate
+min_organisms	3	2026-12-29	Same as the hidden-reference gate
+ece_max	0.05	2026-12-29	Calibrated expected calibration error at most 0.05 per stratum above the size gate
+conformal_min_units	200	2026-12-29	At least 200 held-out units before a coverage claim: the binomial standard error at n=100 is about 2.2 points
+conformal_alpha	0.05	2026-12-29	Target miscoverage 0.05
+latent_min_families	3	2026-12-29	Dawid-Skene is not identifiable with fewer than 3 independent evidence families
+repeat_min_correct_or_flagged	0.9	2026-12-29	On planted-truth panels at least 90 percent of repeat assignments correct or flagged underdetermined

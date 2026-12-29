@@ -1619,6 +1619,17 @@ published in [validation/simulated_truth.tsv](validation/simulated_truth.tsv) an
 Separate from all methods above: communities are scored on assembly contigs against per-contig truth. Metric definitions, thresholds, their sources and the
 statistical rules are in [METAGENOMIC_STANDARDS.md](METAGENOMIC_STANDARDS.md). These methods are not covered by the pre-registration of the isolate benchmark.
 
+## Models: what each assumes and when it is withheld (`calibration_tools.py`)
+
+The evaluation-side models share one toolkit and one gate file. A model reports a number only when its input passes the gates of `config/model_gates.tsv`; otherwise the row says why (`withheld`, `too_few_clusters`, `out_of_domain_uncalibrated`) and carries no number.
+
+* **Calibration.** Platt scaling, temperature scaling and pool-adjacent-violators isotonic regression, all by fixed iteration counts (no random state). Isotonic is used only at or above `isotonic_min_points` points and `isotonic_min_clusters` independent clusters; the size gate comes from `docs/calibration_gate_simulation.tsv` (`python python/calibration_tools.py --check-gates` compares the two). Brier score, reliability bins with Wilson intervals, and ECE per stratum, with the worst stratum as the headline.
+* **Splits.** By cluster, never by contig or isolate alone; `assert_no_group_split` is the leakage test every layer runs.
+* **Uncertainty.** A cluster bootstrap resamples whole clusters; with fewer than two clusters the interval is empty.
+* **Provenance.** `write_model_card` writes sorted JSON with the SHA-256 of each input and no time stamp.
+
+What the simulation can and cannot show: it checks that the code recovers a planted miscalibration and that isotonic catches up with Platt as n grows; it is not evidence about plasmid data.
+
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:

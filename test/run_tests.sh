@@ -317,6 +317,7 @@ pb_run python3 test_arm_gap.py
 pb_run python3 test_generalisation_curve.py
 pb_run python3 test_trivial_baseline.py
 pb_run python3 test_selective_prediction.py
+pb_run python3 test_calibration_tools.py
 pb_run python3 test_reproduce_check.py
 pb_run python3 test_defect_injection.py
 pb_run python3 test_truth_ledger.py
