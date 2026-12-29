@@ -276,6 +276,7 @@ pb_run python3 test_amr_truth_curation.py
 pb_run python3 test_metamorphic_audit.py
 pb_run python3 test_metric_axioms.py
 pb_run python3 test_truth_region.py
+pb_run python3 test_plasmid_transport.py
 pb_run python3 test_cluster_sensitivity.py
 pb_run python3 test_outbreak_linkage.py
 pb_run python3 test_plan_analyses.py

@@ -37,6 +37,7 @@ no run holds by itself, so it stays a command.
 | `outbreak-linkage` | in stage 6 | needs an outbreak truth table; skipped without one |
 | `plan-analyses` | in stage 6 | the driver itself |
 | `plasmid-lineage` | in stage 6 |  |
+| `plasmid-transport` | in stage 6 | experimental |
 | `rank-equivalence` | in stage 6 |  |
 | `selective-prediction` | in stage 6 |  |
 | `simulate-stress` | on request | builds simulated isolates from a reference |
