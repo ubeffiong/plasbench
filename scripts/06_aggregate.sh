@@ -292,6 +292,16 @@ job_pefr_evidence() {
     python3 "$HERE/../python/pefr_evidence.py" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --sample-sheet "$SAMPLE_SHEET" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "the PEFR stage 2 evidence was not written; the other results are unaffected"
 }
+job_pefr_structure() {
+    [[ -f "$RESULTS_DIR/benchmark.reference_free_evidence.tsv" ]] || return 0
+    # PEFR stage 3 (RUN_PEFR_STRUCTURE=1, default): the graph-level cycle model, long-read and Hi-C evidence where present, the conditional reconstruction. Descriptive; read by nothing but the audit.
+    python3 "$HERE/../python/pefr_structure.py" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --sample-sheet "$SAMPLE_SHEET" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "the PEFR stage 3 structure tables were not written; the other results are unaffected"
+    if [[ -n "${PEFR_ENCODER_MODEL:-}" && -f "$PEFR_ENCODER_MODEL" ]]; then
+        python3 "$HERE/../python/pefr_encoder.py" score --model "$PEFR_ENCODER_MODEL" --results-dir "$RESULTS_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
+            || warn "the PEFR encoder evidence was not written; the other results are unaffected"
+    fi
+}
 job_pefr_posterior() {
     [[ -f "$RESULTS_DIR/benchmark.reference_free_evidence.tsv" ]] || return 0
     # The joint posterior (RUN_PEFR_POSTERIOR=1, default): five explanations of each prediction scored against each other. Descriptive and uncalibrated; read by nothing.
@@ -438,6 +448,7 @@ advisory_job job_reference_free_evidence
 advisory_job job_hidden_reference_validation
 [[ "${RUN_POSTERIOR_GRAPH:-0}" == "1" ]] && advisory_job job_posterior_graph
 [[ "${RUN_PEFR_EVIDENCE:-1}" == "1" ]] && advisory_job job_pefr_evidence
+[[ "${RUN_PEFR_STRUCTURE:-1}" == "1" ]] && advisory_job job_pefr_structure
 [[ "${RUN_PEFR_AUDIT:-1}" == "1" ]] && advisory_job job_pefr_audit
 [[ "${RUN_PEFR_POSTERIOR:-1}" == "1" ]] && advisory_job job_pefr_posterior
 [[ "${RUN_CONSENSUS_EVIDENCE:-1}" == "1" ]] && advisory_job job_consensus_evidence

@@ -52,6 +52,18 @@ plasbench analysis pefr-panel --out panel_out --isolates 24 --seed 7            
 
 The new rules are in `config/pefr_rules.tsv` (`mem_corrected_depth_spread`, `mem_copy_classes`, `mem_linked`, `clo_read_pairs`, `str_masked`, `mem_recurrence`) and the posterior's tables in `config/pefr_hypotheses.tsv`; both files' SHA-256 go into the provenance records. Everything is experimental and uncalibrated. The synthetic panel is the maintainer's own simulation: it shows that the chain runs and what it finds on a simulated world, not how it behaves on real isolates, and the claims ledger records it as `software_only`. The first run of the panel (24 isolates, seed 7) is described in the README section "Phase two": the expert values name the right explanation for 47 % of the predictions and resolve none; with weights learned by held-out cluster the figure is 78.7 % but the calibration gate is not passed; the posterior-graph track called 6 of 24 shared-repeat graphs resolved.
 
+## Stage 3: graph model, orthogonal evidence, encoder, conditional reconstruction
+
+```bash
+plasbench analysis pefr-structure --results-dir results --data-dir data --sample-sheet samples.tsv   # graph model; long reads and Hi-C if the isolate folder holds long_reads.fastq / hic_R1.fastq + hic_R2.fastq
+plasbench analysis pefr-structure --results-dir results --no-long-reads --no-hic                      # short reads and the graph only
+plasbench analysis pefr-encoder train --labels labels.tsv --model encoder.json                        # labels: isolate, class (plasmid|chromosome), fasta
+plasbench analysis pefr-encoder score --model encoder.json --results-dir results
+plasbench analysis pefr-posterior calibrate-real --scores results/scores.tsv --sample-sheet samples.tsv
+```
+
+Setting `RUN_PEFR_STRUCTURE=1` (default) runs the structure step in stage 6; `PEFR_ENCODER_MODEL` names a validated model (none ships). Tables: `benchmark.pefr_switches`, `pefr_walks`, `pefr_bridges`, `pefr_hic`, `pefr_reconstruction`, `pefr_graph_identifiability`, `pefr_orthogonal_evidence`, `pefr_encoder_evidence`, `pefr_encoder_cv`, `pefr_calibration_real`. Formulas and the synthetic-panel result are in the README section "Phase three". New rules: `mem_walk`, `mem_hic`, `clo_long_reads`, `mem_encoder`; `test/test_pefr_stage3.py` checks each on inputs whose answer is known.
+
 ## The six claims
 
 | Claim | Asks | Families that speak to it |
@@ -105,4 +117,4 @@ From the posterior-graph track's own tables: `resolved` (no switch the data leav
 
 ## Not built (and what it needs)
 
-See the README section for the full list. Built in stage 2: GC-corrected depth and copy-number classes, per-junction likelihoods and masks, cross-isolate recurrence, the five-explanation posterior with abstention, learned weights with a held-out calibration command, and the synthetic repeat panel with a calibration run on it. Still not built: calibration on real isolates (needs multi-clade closed-genome holdouts with hidden truth; until then every probability is `uncalibrated`), a graph-level cycle-decomposition model inside the audit (the posterior-graph track holds the sampler; the audit reads its switches), a fitted insert-size and orientation model for junctions, mappability- and repeat-corrected depth beyond the masks, simulated reads from each hypothesis on the real isolate, a second mapper and several k-mer sizes, learned mobilome encoders with leakage control, orthogonal evidence beyond a supplied structural-validation file (long-read spanning molecules, a second library, Hi-C, junction PCR), and conditional reconstruction.
+See the README section for the full list. Stage 3 built the graph model, the fitted insert model, long-read and Hi-C evidence, the encoder (no model shipped) and the conditional reconstruction; real-isolate calibration is a command with no real cohort run. Built in stage 2: GC-corrected depth and copy-number classes, per-junction likelihoods and masks, cross-isolate recurrence, the five-explanation posterior with abstention, learned weights with a held-out calibration command, and the synthetic repeat panel with a calibration run on it. Still not built: calibration on real isolates (needs multi-clade closed-genome holdouts with hidden truth; until then every probability is `uncalibrated`), a graph-level cycle-decomposition model inside the audit (the posterior-graph track holds the sampler; the audit reads its switches), a fitted insert-size and orientation model for junctions, mappability- and repeat-corrected depth beyond the masks, simulated reads from each hypothesis on the real isolate, a second mapper and several k-mer sizes, learned mobilome encoders with leakage control, orthogonal evidence beyond a supplied structural-validation file (long-read spanning molecules, a second library, Hi-C, junction PCR), and conditional reconstruction.

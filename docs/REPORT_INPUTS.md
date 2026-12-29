@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (282 files)
+## Per run (results folder top level) (292 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -398,6 +398,16 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.plasmid_lineage_samples.tsv` | plasmid_lineage.py | 6 aggregation | truth plasmid FASTA | plasbench analysis plasmid-lineage | none | enriches | `plasmid_lineage` |
 | `benchmark.truth_region_ledger.tsv` | truth_region.py | 6 aggregation | benchmark.ledger_variants.tsv | plasbench analysis truth-region | none | enriches | `ledger_readings` |
 | `benchmark.rank_stability_ledger.tsv` | truth_region.py | 6 aggregation | benchmark.ledger_variants.tsv | plasbench analysis truth-region | none | enriches | `ledger_readings` |
+| `benchmark.pefr_switches.tsv` | pefr_structure.py | 6 aggregation | the isolate's assembly graph and reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure | none | enriches | `reads-only` |
+| `benchmark.pefr_walks.tsv` | pefr_structure.py | 6 aggregation | the isolate's assembly graph and reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure | none | enriches | `reads-only` |
+| `benchmark.pefr_bridges.tsv` | pefr_structure.py | 6 aggregation | the isolate's graph and long reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure | none | enriches | `reads-only` |
+| `benchmark.pefr_hic.tsv` | pefr_structure.py | 6 aggregation | the isolate's contigs and Hi-C reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure | none | enriches | `reads-only` |
+| `benchmark.pefr_reconstruction.tsv` | pefr_structure.py | 6 aggregation | the isolate's graph and long reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure | none | enriches | `reads-only` |
+| `benchmark.pefr_graph_identifiability.tsv` | pefr_structure.py | 6 aggregation | the isolate's assembly graph and reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure | none | enriches | `reads-only` |
+| `benchmark.pefr_orthogonal_evidence.tsv` | pefr_structure.py | 6 aggregation | the isolate's graph, long reads and Hi-C reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure | none | enriches | `reads-only` |
+| `benchmark.pefr_encoder_evidence.tsv` | pefr_encoder.py | 6 aggregation | a validated encoder model (PEFR_ENCODER_MODEL) and the predictions | plasbench analysis pefr-encoder score | none | enriches | `reads-only` |
+| `benchmark.pefr_encoder_cv.tsv` | pefr_encoder.py | 6 aggregation | labelled plasmid and chromosome sequence | plasbench analysis pefr-encoder train | none | enriches | `reads-only` |
+| `benchmark.pefr_calibration_real.tsv` | pefr_posterior.py | 6 aggregation | benchmark.pefr_claims inputs and scored predictions | plasbench analysis pefr-posterior calibrate-real | none | enriches | `reads-only` |
 
 ## Figure sections from branches that are not merged yet
 
