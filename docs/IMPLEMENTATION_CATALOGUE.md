@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 390 analysis modules, 23 registered tools and baselines (20 real tools), 376 registered
-outputs, 61 run switches, 736 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 391 analysis modules, 23 registered tools and baselines (20 real tools), 380 registered
+outputs, 61 run switches, 737 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-390 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+391 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -746,6 +746,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `pefr_audit.py` | the evidence-fusion audit of a predicted plasmid, for an isolate that has no reference (PEFR, docs/PEFR.md). |
 | `performance_drivers.py` | What drives per-plasmid reconstruction accuracy? A multivariable, study-clustered regression per tool. |
 | `pipeline_overlap.py` | PIPELINE_OVERLAP=1 (default 0): start stage 2 (truth and reference annotation) for an isolate as soon as stage 1 has finished it, while stage 1 goes on download |
+| `plan_analyses.py` | Run the descriptive analyses of docs/GOLD_STANDARD_PLAN.md that a finished run has the inputs for. |
 | `plasmid_diagnosis.py` | one error profile per tool, comparable across binners and tools that write sequences. |
 | `plasmid_lineage.py` | Group truth plasmids into lineages so that near-copies are not counted as independent evidence. |
 | `plsdb_novelty.py` | How novel is each truth plasmid against PLSDB, and does recovery depend on it? |
@@ -819,7 +820,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-376 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+380 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -969,10 +970,12 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.performance_drivers.json` | performance_drivers.py | learn-drivers | shown | Performance-drivers models: Per tool: plasmids, studies, R2, the size effect, drivers left out and warnings; or why it was not estimable. |
 | `benchmark.performance_drivers.tsv` | performance_drivers.py | learn-drivers | shown | Performance drivers: Per tool and term: effect on per-plasmid recovery, 95% interval, status and the variance the driver explains. |
 | `benchmark.performance_profile.tsv` | decision_summary.py | files | partly | Performance profile: Share of shared isolates within a margin of the best tool. Listed in the Run files panel. |
+| `benchmark.plan_analyses.tsv` | plan_analyses.py | plan_analyses | partly | Plan analyses: what ran, was skipped or failed: Written by stage 6 (plan-analyses). Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.plaseval_gate.json` | plaseval_gate.py | learn-agreement | shown | PlasEval gate verdict: PASS, FAIL, PARTIAL, NOT_RUN or NO_DATA, with the tolerance, the original's commit and the counts. |
 | `benchmark.plaseval_gate.tsv` | plaseval_gate.py | learn-agreement | shown | Comparison with the original PlasEval program: Per isolate and tool: PlasBench's dissimilarity and best-match F1 against the original program's. |
 | `benchmark.plasmid_diagnosis.tsv` | plasmid_diagnosis.py | which-tool | shown | Plasmid error profile: Per tool: the share of truth plasmids that were whole, fragmented, duplicated, chimeric or missed, comparable across binners and sequence-writing tools. Descriptive (Which tool, for what). |
 | `benchmark.plasmid_lineage.tsv` | plasmid_lineage.py | plasmid_lineage | partly | Plasmid lineages of the truth plasmids: Written by running plasbench analysis plasmid-lineage, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
+| `benchmark.plasmid_lineage_samples.tsv` | plasmid_lineage.py | plasmid_lineage | partly | Plasmid lineages as sample clusters: Written by plasbench analysis plasmid-lineage. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.plsdb_novelty.json` | plsdb_novelty.py | learn-novelty | shown | PLSDB novelty summary: PLSDB file and provenance, thresholds, class counts and caveats. |
 | `benchmark.plsdb_novelty.tsv` | plsdb_novelty.py | learn-novelty | partly | PLSDB novelty per truth plasmid: Best PLSDB record, coverage, identity and class (known, related, novel) for each truth plasmid; summarised by tool in the novelty table. |
 | `benchmark.plsdb_novelty_recovery.tsv` | plsdb_novelty.py | learn-novelty | shown | Recovery by PLSDB novelty: Per tool and class: plasmids, studies, mean completeness, recovered share, and the gap to known with a study-clustered interval. |
@@ -988,6 +991,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.published_comparison_pairs.tsv` | compare_published.py | learn-published | partly | Every matched published pair: Each isolate or plasmid with the published value and PlasBench's; summarised in the comparison table. |
 | `benchmark.rank_equivalence.tsv` | rank_equivalence.py | rank-equivalence | partly | Pairwise verdicts against a practical margin: Written by running plasbench analysis rank-equivalence, not by stage 6. Exploratory; listed in the Artifact explorer. |
 | `benchmark.rank_robustness.tsv` | rank_sensitivity.py | rank-robustness | shown | Rank robustness: Table. |
+| `benchmark.rank_stability_ledger.tsv` | truth_region.py | ledger_readings | partly | Pair stability under the ledger's readings: Written by plasbench analysis truth-region. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.rank_stability_truth.tsv` | truth_region.py | truth-region | partly | Rank stability of each pair over the plausible truths: Written by running plasbench analysis truth-region on benchmark.rank_robustness.tsv, not by stage 6; listed in the Artifact explorer. |
 | `benchmark.ranking_stability.tsv` | ranking_stability.py | learn-stability | shown | Ranking stability: Per task: does the leader or the order change when one study or species is removed, or every study weighs the same. |
 | `benchmark.recommendation_model.card.md` | fit_recommendation_model.py | recommendations | partly | Recommendation model card: Quoted in the recommendations. |
@@ -1057,6 +1061,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.truth_mge_features.tsv` | is_truth.py | is-truth | partly | Reference catalogue of mobile elements: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.truth_provenance.tsv` | truth_provenance.py | headline-design | shown | Truth provenance: Tier shown with the design. |
 | `benchmark.truth_region.tsv` | truth_region.py | truth-region | partly | Score interval over the plausible truths: Written by running plasbench analysis truth-region on benchmark.rank_robustness.tsv, not by stage 6; listed in the Artifact explorer. |
+| `benchmark.truth_region_ledger.tsv` | truth_region.py | ledger_readings | partly | Truth region under the ledger's readings: Written by plasbench analysis truth-region. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.truth_uncertainty.tsv` | truth_uncertainty.py | truth_uncertainty | partly | Truth uncertainty: score under every plausible truth: Written by running plasbench analysis truth-uncertainty, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.truth_uncertainty_pairs.tsv` | truth_uncertainty.py | truth_uncertainty | partly | Truth uncertainty: pairwise order under every reading: Written by running plasbench analysis truth-uncertainty, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.warning_eval.tsv` | evaluate_warnings.py | recommender-eval | shown | Evaluation of the warnings: Tab in the recommender detail panel (CSV export), table collapsed under the view. |

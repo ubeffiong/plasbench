@@ -92,7 +92,7 @@ def produced():
         "irt_calibration": irt_calibration.FIELDS, "adaptive_design": adaptive_design.FIELDS, "ledger_variants": ledger_readings.VARIANT_FIELDS, "ledger_readings": ledger_readings.READING_FIELDS,
         "pefr_claims": pefr.CLAIM_FIELDS, "pefr_identifiability": pefr.IDENTIFIABILITY_FIELDS, "pefr_alternatives": pefr.ALTERNATIVE_FIELDS, "pefr_next_steps": pefr.STEP_FIELDS,
         "pefr_ablation": pefr.ABLATION_FIELDS, "pefr_sensitivity": pefr.SENSITIVITY_FIELDS,
-        "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS})
+        "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS,
         "plan_analyses": plan_analyses.FIELDS, "plasmid_lineage_samples": plasmid_lineage.SAMPLE_FIELDS,
         "truth_region_ledger": truth_region.REGION_FIELDS, "rank_stability_ledger": truth_region.PAIR_FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
