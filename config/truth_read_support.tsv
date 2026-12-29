@@ -1,0 +1,22 @@
+# Provisional thresholds for python/truth_read_support.py. They are NOT calibrated on PlasBench data: they are working values, written into every
+# output header so a reader sees what was used. Changing one changes advisory columns only; no score, rank or tier reads them.
+# Edit a value here (or pass --config) and rerun; an unknown parameter name is an error.
+parameter	value	note
+min_mapq	20	alignments below this mapping quality are ignored (as in long_read_support.py)
+min_part_bp	200	each side of a read that crosses the origin must align at least this long
+min_junction_reads	3	reads crossing the origin needed for closure to count as supported
+junction_slack_bp	100	an alignment reaches the end of the replicon when it stops within this many bases of it
+query_gap_slack_bp	300	the two parts of a read that crosses the origin must be contiguous in the read within this many bases
+end_overlap_min_bp	100	the last bases repeating the first bases by at least this many is reported as a duplicated end
+end_overlap_max_scan_bp	2000	longest duplicated end looked for
+end_window_bp	500	window at each end for the end-depth ratio
+min_flank_bp	1000	flank on each side of a locus that one alignment must cover for a read to count as spanning
+min_spanning_reads	3	clean spanning reads needed for a locus to be spanned
+flank_kmer	21	k-mer size for flank uniqueness
+flank_unique_fraction	0.90	share of flank k-mers that must occur once in the replicon, else the locus is ambiguous_flank
+chimeric_fraction	0.10	a spanning read with more than this share of its length aligned elsewhere is counted as chimeric
+depth_very_low	0.30	replicon depth over chromosome depth below this is very_low
+depth_multi_copy	1.50	at or above this is multi_copy (below it, low_copy)
+depth_very_high	20.0	at or above this is very_high
+max_locus_replicon_bp	600000	longer replicons (chromosomes) skip the per-locus and end-depth checks
+feature_kinds	insertion_sequence,amr	feature types from truth_features.tsv that are checked for spanning

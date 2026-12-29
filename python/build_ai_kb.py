@@ -33,8 +33,9 @@ SCHEMA = 1
 GUIDES = ["README.md", "FAQ.md", "INSTALL.md", "SUPPORT.md", "docs/USER_GUIDE.md", "docs/METHODS.md", "docs/SCIENTIFIC_GUIDE.md", "docs/METAGENOMICS.md", "docs/METAGENOMIC_STANDARDS.md", "docs/METAGENOMIC_VALIDATION.md",
           "docs/ADDING_TOOLS.md", "docs/RESOURCE_ADAPTATION.md", "docs/TOOL_INSTALL_AUDIT.md", "docs/publishing/README.md", "docs/INPUT_GUIDE.md", "docs/FINDING_DATA.md",
           "docs/COHORTS.md", "SECURITY.md", "docs/AI_HELP.md", "docs/AI_CAPABILITIES.md", "docs/TROUBLESHOOTING.md", "docs/CLI_PARITY.md", "docs/HPC.md", "docs/OPERATING_RUNS.md", "docs/RESOURCES_AND_PARALLEL.md", "docs/CLI_RECIPES.md",
-          "docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md", "docs/PEFR.md", "docs/POSTERIOR_GRAPH.md", "docs/CLAIMS_LEDGER.md", "docs/SUBMISSION_TROUBLESHOOTING.md", "docs/METRIC_AUDIT.md",
-          "docs/EXTERNAL_BENCHMARK_PROTOCOL.md", "docs/RELEASE_CHECKLIST_EXTERNAL.md", "docs/METRIC_CARDS.md", "docs/FILTERS.md", "docs/BATCHES.md", "docs/CLEANUP.md", "docs/SUPPORT_TOOLS.md"]
+          "docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md", "docs/PEFR.md", "docs/CONSENSUS.md", "docs/POSTERIOR_GRAPH.md", "docs/CLAIMS_LEDGER.md", "docs/SUBMISSION_TROUBLESHOOTING.md", "docs/METRIC_AUDIT.md",
+          "docs/EXTERNAL_BENCHMARK_PROTOCOL.md", "docs/RELEASE_CHECKLIST_EXTERNAL.md", "docs/METRIC_CARDS.md", "docs/FILTERS.md", "docs/BATCHES.md", "docs/CLEANUP.md", "docs/SUPPORT_TOOLS.md",
+          "docs/GOLD_STANDARD_PLAN.md", "docs/PLAN_WIRING.md", "docs/MANUAL_ANALYSES.md", "docs/OUTBREAK_LINKAGE.md", "docs/CLAIM_TIERS.md", "docs/GOVERNANCE.md", "docs/METRIC_AXIOMS.md"]
 MIN_WORDS, MAX_WORDS = 70, 330
 
 sys.path.insert(0, str(ROOT))

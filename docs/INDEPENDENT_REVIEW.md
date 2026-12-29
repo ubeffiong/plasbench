@@ -419,15 +419,15 @@ Each row names the claim, the file and line (`path:line`), and a short string th
 | E1 | TP is reference plasmid bases covered by the prediction | `python/score_plasmids.py:248` | `tp = 0` |
 | E2 | FN is plasmid bases minus TP | `python/score_plasmids.py:258` | `fn = total_plasmid - tp` |
 | E3 | Unmapped predicted bases are counted separately and are not FP | `python/score_plasmids.py:180` | `unmapped_pred_bp += max` |
-| E4 | Scorer CLI default minimum alignment length is 1 | `python/score_plasmids.py:625` | `--min-alignment-length` |
-| E5 | Scorer CLI default minimum identity is 0 | `python/score_plasmids.py:627` | `--min-alignment-identity` |
-| E6 | Scorer CLI default minimum MAPQ is 0 | `python/score_plasmids.py:629` | `--min-alignment-mapq` |
-| E7 | Scorer CLI default query coverage is 0 | `python/score_plasmids.py:631` | `--min-alignment-query-coverage` |
+| E4 | Scorer CLI default minimum alignment length is 1 | `python/score_plasmids.py:636` | `--min-alignment-length` |
+| E5 | Scorer CLI default minimum identity is 0 | `python/score_plasmids.py:638` | `--min-alignment-identity` |
+| E6 | Scorer CLI default minimum MAPQ is 0 | `python/score_plasmids.py:640` | `--min-alignment-mapq` |
+| E7 | Scorer CLI default query coverage is 0 | `python/score_plasmids.py:642` | `--min-alignment-query-coverage` |
 | E8 | Pipeline default minimum alignment length is 200 | `config/config.sh:781` | `MIN_ALIGNMENT_LENGTH` |
 | E9 | Pipeline default identity is 0.90 | `config/config.sh:782` | `MIN_ALIGNMENT_IDENTITY` |
 | E10 | Pipeline default MAPQ is 20 | `config/config.sh:783` | `MIN_ALIGNMENT_MAPQ` |
 | E11 | Pipeline default query coverage is 0.20 | `config/config.sh:784` | `MIN_ALIGNMENT_QUERY_COVERAGE` |
-| E12 | A fixed 0.99995 completeness band | `python/score_plasmids.py:787` | `0.99995` |
+| E12 | A fixed 0.99995 completeness band | `python/score_plasmids.py:805` | `0.99995` |
 | E13 | Bin purity gate default 0.9 | `python/score_bins.py:467` | `--min-bin-purity` |
 | E14 | Split threshold default 0.1 | `python/score_bins.py:468` | `--split-threshold` |
 | E15 | Length-weighted binning precision uses bases that aligned | `python/score_bins.py:338` | `def length_weighted_binning` |
@@ -446,7 +446,7 @@ Each row names the claim, the file and line (`path:line`), and a short string th
 | E28 | Species need 20 clusters to enter the species-balanced mean | `python/headline_design.py:134` | `min_species_clusters=MIN_SPECIES_CLUSTERS` |
 | E29 | Ranking set is shared across all tools in the group | `python/headline_design.py:364` | `def shared_values` |
 | E30 | Robustness variants are built from base F1 | `python/rank_sensitivity.py:272` | `def build_variants` |
-| E31 | Power analysis uses a normal approximation | `python/power_analysis.py:69` | `NormalDist().inv_cdf` |
+| E31 | Power analysis uses Student t quantiles over m - 1 degrees of freedom (it was a normal approximation when audited) | `python/power_analysis.py:114` | `detectable(sd, len(means), alpha, power)` |
 | E32 | Plasmid replicons under the long-read depth floor become ambiguous (default 5x) | `python/label_truth_evidence.py:154` | `--min-long-read-depth` |
 | E33 | Tier is decided from strategy, polish and cohort tier | `python/truth_provenance.py:424` | `reference_tier, tier_reason = tier(` |
 | E34 | Circularity guard for long-read tools | `scripts/lib.sh:1058` | `truth_independent_of_long_reads` |

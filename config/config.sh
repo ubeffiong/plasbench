@@ -1050,6 +1050,11 @@ export REFERENCE_FREE_MAP_MAX_PAIRS="${REFERENCE_FREE_MAP_MAX_PAIRS:-500000}"   
 export REFERENCE_FREE_KMER_MAX_PAIRS="${REFERENCE_FREE_KMER_MAX_PAIRS:-200000}"   # read pairs counted for the k-mer support check
 export REFERENCE_FREE_CORE_HMM="${REFERENCE_FREE_CORE_HMM:-}"   # marker HMM file for the core-gene check; empty: checkm/hmms/phylo.hmm in the database folder (python/reference_free_checks.py)
 export RUN_PEFR_AUDIT="${RUN_PEFR_AUDIT:-1}"   # 0: skip the evidence-fusion audit in stage 6 (benchmark.pefr_*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote, costs seconds and changes no score
+export RUN_PEFR_EVIDENCE="${RUN_PEFR_EVIDENCE:-1}"   # 0: skip PEFR stage 2 evidence in stage 6 (corrected depth, junction likelihoods and masks, cross-isolate recurrence; benchmark.pefr_depth/junctions/masks/cross_isolate.tsv). It maps at most REFERENCE_FREE_MAP_MAX_PAIRS read pairs onto each prediction, changes no score, and is skipped when the isolate has no reads
+export RUN_PEFR_POSTERIOR="${RUN_PEFR_POSTERIOR:-1}"   # 0: skip the joint posterior in stage 6 (benchmark.pefr_posterior*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote and changes no score
+export RUN_PEFR_STRUCTURE="${RUN_PEFR_STRUCTURE:-1}"   # 0: skip PEFR stage 3 in stage 6 (graph-level cycle model, long-read and Hi-C evidence when those reads exist, conditional reconstruction; benchmark.pefr_switches/walks/bridges/hic/reconstruction/graph_identifiability/orthogonal_evidence.tsv). Reads the contigs and reads already on disk, skips an isolate with no graph, and changes no score
+export PEFR_ENCODER_MODEL="${PEFR_ENCODER_MODEL:-}"   # path of a validated model written by `plasbench analysis pefr-encoder train`; empty (default): no encoder evidence row is scored. None ships with PlasBench
+export RUN_CONSENSUS_EVIDENCE="${RUN_CONSENSUS_EVIDENCE:-1}"   # 0: skip the tool-agreement tables in stage 6 (benchmark.contig_manifest.tsv, bin_overlap_edges.tsv, tool_diversity.tsv; docs/CONSENSUS.md). Reads files stage 4 and 5 wrote, runs no tool and changes no score or rank
 export RUN_POSTERIOR_GRAPH="${RUN_POSTERIOR_GRAPH:-0}"   # 1: run the experimental posterior-graph track in stage 6 for every sample with an assembly graph (benchmark.posterior_*.tsv; docs/POSTERIOR_GRAPH.md). Off by default: it costs minutes per isolate and changes no score
 export POSTERIOR_GRAPH_STEPS="${POSTERIOR_GRAPH_STEPS:-30000}"   # Metropolis steps per chain of the reference sampler of the posterior-graph track
 export POSTERIOR_GRAPH_CHAINS="${POSTERIOR_GRAPH_CHAINS:-4}"   # chains per ensemble; they are compared, and a disagreement makes every switch abstain
@@ -1069,6 +1074,9 @@ export MIN_ASSEMBLY_ADEQUACY="${MIN_ASSEMBLY_ADEQUACY:-0.90}"
 export RUN_REPEAT_CONTENT="${RUN_REPEAT_CONTENT:-1}"
 export REPEAT_KMER="${REPEAT_KMER:-29}"
 export RUN_TRUTH_DEPTH_ANOMALIES="${RUN_TRUTH_DEPTH_ANOMALIES:-0}"
+# RUN_TRUTH_READ_SUPPORT (on, needs LONG_READS and minimap2): python/truth_read_support.py measures closure at the origin, repeat spanning and depth
+# class of each truth replicon from long reads (thresholds: config/truth_read_support.tsv). Advisory; same reads as the assembly = consistency only.
+export RUN_TRUTH_READ_SUPPORT="${RUN_TRUTH_READ_SUPPORT:-1}"
 export DEPTH_WINDOW_BP="${DEPTH_WINDOW_BP:-1000}"
 export DEPTH_ANOMALY_Z="${DEPTH_ANOMALY_Z:-3}"
 # PlasBin-flow (adapters/adapt_plasbin_flow.sh): adapts the tool's own output; PlasBench does not run it (it needs a Gurobi

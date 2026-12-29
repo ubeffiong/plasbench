@@ -21,6 +21,49 @@ In a run, stage 6 does it for you after the reference-free evidence and posterio
 | `RUN_PEFR_AUDIT` | 1 | run the audit in stage 6 |
 | `REFERENCE_FREE_MAP_MAX_PAIRS`, `REFERENCE_FREE_KMER_MAX_PAIRS` | 500000, 200000 | read pairs the mapping and k-mer checks may use; the evidence table records whether a cap was reached and the audit carries it as a `reads_capped` caveat |
 
+## Stage 2: evidence, joint posterior and the synthetic panel
+
+The audit reads three more kinds of evidence (written by `pefr_evidence.py`, formulas in the README section "Phase two") and a second command scores five explanations of each prediction against each other.
+
+```bash
+plasbench analysis pefr-evidence --results-dir results --data-dir data --sample-sheet samples.tsv     # corrected depth, junction likelihoods and masks, recurrence -> benchmark.pefr_*.tsv
+plasbench analysis pefr-evidence --results-dir results --data-dir data --no-reads                       # depth and recurrence only (no read mapping)
+plasbench analysis pefr-audit --results-dir results                                                    # now also reads benchmark.pefr_extra_evidence.tsv
+plasbench analysis pefr-posterior score --results-dir results                                          # benchmark.pefr_posterior.tsv and benchmark.pefr_posterior_summary.tsv
+plasbench analysis pefr-posterior calibrate --results-dir results --labels labels.tsv --clusters clusters.tsv   # held-out calibration on predictions whose explanation is known
+plasbench analysis pefr-panel --out panel_out --isolates 24 --seed 7                                   # the seeded synthetic repeat panel and its calibration run
+```
+
+| Table | What it holds |
+|---|---|
+| `benchmark.pefr_extra_evidence.tsv` | the new observations (categories `copy_number`, `junction_reads`, `cross_isolate`) in the evidence table's own columns |
+| `benchmark.pefr_depth.tsv` | per contig: GC, depth, corrected depth, copy ratio to the chromosome, copy-number class |
+| `benchmark.pefr_junctions.tsv` | per candidate junction between record ends: spanning pairs, pairs expected if joined and if not, LLR, probability |
+| `benchmark.pefr_masks.tsv` | per stretch the reads cannot vouch for: record, start, end, reason (uncovered, low_depth, excess_depth, ambiguous) |
+| `benchmark.pefr_cross_isolate.tsv` | per prediction: sketch size, recurrence fraction, clusters sharing it |
+| `benchmark.pefr_posterior.tsv`, `..._summary.tsv` | five probabilities per prediction; the leading explanation, margin, entropy and `resolved` or `unresolved: A or B` |
+| `benchmark.pefr_calibration.tsv`, `benchmark.pefr_weights.tsv` | only from `calibrate`: held-out metrics with the gate, and the fitted weights |
+| `benchmark.pefr_panel.tsv`, `..._panel_graph.tsv`, `..._labels.tsv` | only from the panel: each prediction's label, leading explanation and claim states; the identifiability check; the labels |
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `RUN_PEFR_EVIDENCE` | 1 | run `pefr_evidence.py` in stage 6 (maps at most `REFERENCE_FREE_MAP_MAX_PAIRS` pairs onto each prediction; skipped for an isolate with no reads) |
+| `RUN_PEFR_POSTERIOR` | 1 | run `pefr_posterior.py score` in stage 6 (reads tables only) |
+
+The new rules are in `config/pefr_rules.tsv` (`mem_corrected_depth_spread`, `mem_copy_classes`, `mem_linked`, `clo_read_pairs`, `str_masked`, `mem_recurrence`) and the posterior's tables in `config/pefr_hypotheses.tsv`; both files' SHA-256 go into the provenance records. Everything is experimental and uncalibrated. The synthetic panel is the maintainer's own simulation: it shows that the chain runs and what it finds on a simulated world, not how it behaves on real isolates, and the claims ledger records it as `software_only`. The first run of the panel (24 isolates, seed 7) is described in the README section "Phase two": the expert values name the right explanation for 47 % of the predictions and resolve none; with weights learned by held-out cluster the figure is 78.7 % but the calibration gate is not passed; the posterior-graph track called 6 of 24 shared-repeat graphs resolved.
+
+## Stage 3: graph model, orthogonal evidence, encoder, conditional reconstruction
+
+```bash
+plasbench analysis pefr-structure --results-dir results --data-dir data --sample-sheet samples.tsv   # graph model; long reads and Hi-C if the isolate folder holds long_reads.fastq / hic_R1.fastq + hic_R2.fastq
+plasbench analysis pefr-structure --results-dir results --no-long-reads --no-hic                      # short reads and the graph only
+plasbench analysis pefr-encoder train --labels labels.tsv --model encoder.json                        # labels: isolate, class (plasmid|chromosome), fasta
+plasbench analysis pefr-encoder score --model encoder.json --results-dir results
+plasbench analysis pefr-posterior calibrate-real --scores results/scores.tsv --sample-sheet samples.tsv
+```
+
+Setting `RUN_PEFR_STRUCTURE=1` (default) runs the structure step in stage 6; `PEFR_ENCODER_MODEL` names a validated model (none ships). Tables: `benchmark.pefr_switches`, `pefr_walks`, `pefr_bridges`, `pefr_hic`, `pefr_reconstruction`, `pefr_graph_identifiability`, `pefr_orthogonal_evidence`, `pefr_encoder_evidence`, `pefr_encoder_cv`, `pefr_calibration_real`. Formulas and the synthetic-panel result are in the README section "Phase three". New rules: `mem_walk`, `mem_hic`, `clo_long_reads`, `mem_encoder`; `test/test_pefr_stage3.py` checks each on inputs whose answer is known.
+
 ## The six claims
 
 | Claim | Asks | Families that speak to it |
@@ -74,4 +117,4 @@ From the posterior-graph track's own tables: `resolved` (no switch the data leav
 
 ## Not built (and what it needs)
 
-See the README section for the full list. In short: the joint posterior with learned weights (needs calibration on multi-clade closed-genome holdouts), per-window and per-junction likelihoods and ambiguity masks on the predicted sequence, GC- and mappability-adjusted depth, scoring of the alternatives against each other, simulated-read checks of each hypothesis, an alternative mapper and several k-mer sizes, cross-isolate evidence, and a calibration run through the hidden-reference test. The audit is the first stage of the plan: confidence auditor, then graph hypothesis scorer, then blind and synthetic calibration, and only then reconstruction.
+See the README section for the full list. Stage 3 built the graph model, the fitted insert model, long-read and Hi-C evidence, the encoder (no model shipped) and the conditional reconstruction; real-isolate calibration is a command with no real cohort run. Built in stage 2: GC-corrected depth and copy-number classes, per-junction likelihoods and masks, cross-isolate recurrence, the five-explanation posterior with abstention, learned weights with a held-out calibration command, and the synthetic repeat panel with a calibration run on it. Still not built: calibration on real isolates (needs multi-clade closed-genome holdouts with hidden truth; until then every probability is `uncalibrated`), a graph-level cycle-decomposition model inside the audit (the posterior-graph track holds the sampler; the audit reads its switches), a fitted insert-size and orientation model for junctions, mappability- and repeat-corrected depth beyond the masks, simulated reads from each hypothesis on the real isolate, a second mapper and several k-mer sizes, learned mobilome encoders with leakage control, orthogonal evidence beyond a supplied structural-validation file (long-read spanning molecules, a second library, Hi-C, junction PCR), and conditional reconstruction.

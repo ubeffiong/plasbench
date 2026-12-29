@@ -286,11 +286,39 @@ job_reference_free_evidence() {
         --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "reference-free evidence was not written; the other results are unaffected"
 }
+job_pefr_evidence() {
+    [[ -f "$RESULTS_DIR/benchmark.reference_free_evidence.tsv" ]] || return 0   # no isolate without a reference, or the evidence step was off
+    # PEFR stage 2 evidence (RUN_PEFR_EVIDENCE=1, default): corrected depth, per-junction likelihoods and masks, cross-isolate recurrence. Descriptive; read by nothing but the audit.
+    python3 "$HERE/../python/pefr_evidence.py" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --sample-sheet "$SAMPLE_SHEET" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "the PEFR stage 2 evidence was not written; the other results are unaffected"
+}
+job_pefr_structure() {
+    [[ -f "$RESULTS_DIR/benchmark.reference_free_evidence.tsv" ]] || return 0
+    # PEFR stage 3 (RUN_PEFR_STRUCTURE=1, default): the graph-level cycle model, long-read and Hi-C evidence where present, the conditional reconstruction. Descriptive; read by nothing but the audit.
+    python3 "$HERE/../python/pefr_structure.py" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --sample-sheet "$SAMPLE_SHEET" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "the PEFR stage 3 structure tables were not written; the other results are unaffected"
+    if [[ -n "${PEFR_ENCODER_MODEL:-}" && -f "$PEFR_ENCODER_MODEL" ]]; then
+        python3 "$HERE/../python/pefr_encoder.py" score --model "$PEFR_ENCODER_MODEL" --results-dir "$RESULTS_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
+            || warn "the PEFR encoder evidence was not written; the other results are unaffected"
+    fi
+}
+job_pefr_posterior() {
+    [[ -f "$RESULTS_DIR/benchmark.reference_free_evidence.tsv" ]] || return 0
+    # The joint posterior (RUN_PEFR_POSTERIOR=1, default): five explanations of each prediction scored against each other. Descriptive and uncalibrated; read by nothing.
+    python3 "$HERE/../python/pefr_posterior.py" score --results-dir "$RESULTS_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "the PEFR posterior was not written; the other results are unaffected"
+}
 job_pefr_audit() {
     [[ -f "$RESULTS_DIR/benchmark.reference_free_evidence.tsv" ]] || return 0   # nothing to audit: no isolate without a reference, or the evidence step was off
     # The evidence-fusion audit (RUN_PEFR_AUDIT=1, default): six claims per prediction read from the reference-free evidence and the posterior-graph tables. Descriptive; read by nothing.
     python3 "$HERE/../python/pefr_audit.py" --results-dir "$RESULTS_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "the evidence-fusion audit was not written; the other results are unaffected"
+}
+job_consensus_evidence() {
+    # Do the tools repeat each other's evidence, and do they make different mistakes? (RUN_CONSENSUS_EVIDENCE=1, default.) The shared assembly's identity by hash, how each
+    # tool's bins overlap the others', and the tool-by-tool diversity of right and wrong calls. Descriptive; read by no scorer or recommender.
+    python3 "$HERE/../python/consensus_evidence.py" --tool-status "$RESULTS_DIR/tool_status.tsv" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "the tool-agreement tables were not written; the other results are unaffected"
 }
 job_posterior_graph() {
     # The experimental posterior-graph track (RUN_POSTERIOR_GRAPH=1): the reference sampler on each sample's assembly graph, any tool-supplied files validated, scored where truth walks exist. Descriptive; read by nothing.
@@ -419,7 +447,11 @@ advisory_job job_evidence_coverage
 advisory_job job_reference_free_evidence
 advisory_job job_hidden_reference_validation
 [[ "${RUN_POSTERIOR_GRAPH:-0}" == "1" ]] && advisory_job job_posterior_graph
+[[ "${RUN_PEFR_EVIDENCE:-1}" == "1" ]] && advisory_job job_pefr_evidence
+[[ "${RUN_PEFR_STRUCTURE:-1}" == "1" ]] && advisory_job job_pefr_structure
 [[ "${RUN_PEFR_AUDIT:-1}" == "1" ]] && advisory_job job_pefr_audit
+[[ "${RUN_PEFR_POSTERIOR:-1}" == "1" ]] && advisory_job job_pefr_posterior
+[[ "${RUN_CONSENSUS_EVIDENCE:-1}" == "1" ]] && advisory_job job_consensus_evidence
 advisory_job job_cost_accuracy
 advisory_job job_database_provenance
 advisory_job job_truth_depth_anomalies
@@ -606,6 +638,14 @@ if [[ "${RUN_EVIDENCE_ANALYSES:-1}" == "1" ]]; then
     python3 "$HERE/../python/decision_summary.py" "${EVIDENCE_ARGS[@]}" --out-prefix "$RESULTS_DIR/benchmark" || warn "the decision summary was not written; the other results are unaffected"
 fi
 
+# The descriptive analyses of docs/GOLD_STANDARD_PLAN.md that this run holds the inputs for (python/plan_analyses.py): each runs, is skipped with its reason, or fails
+# without stopping another; benchmark.plan_analyses.tsv says which. They sit beside the registered scores and never change one. RUN_PLAN_ANALYSES=0 skips them.
+if [[ "${RUN_PLAN_ANALYSES:-1}" == "1" ]]; then
+    PLAN_ARGS=(--results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET")
+    [[ -n "${TRUTH_LEDGER:-}" ]] && PLAN_ARGS+=(--ledger "$TRUTH_LEDGER")
+    python3 "$HERE/../python/plan_analyses.py" "${PLAN_ARGS[@]}" || warn "the plan analyses did not run; the other results are unaffected"
+fi
+
 # Optional MultiQC companion over the fastp (and QUAST) outputs (MULTIQC_REPORT: auto runs it only when multiqc is installed). It never fails the run: a problem is a
 # warning event and a note in the report's QC panel, which links to results/multiqc/multiqc_report.html when it exists.
 python3 "$HERE/../python/run_multiqc.py" --data-dir "$DATA_DIR" --results-dir "$RESULTS_DIR" || warn "the optional MultiQC step stopped unexpectedly; the report is unaffected"
@@ -677,6 +717,7 @@ log "  Recovery by replicon/MOB: $RESULTS_DIR/benchmark.recovery_by_replicon.tsv
 log "  Truth-label audit : $RESULTS_DIR/benchmark.truth_label_audit.tsv (advisory only)"
 log "  Slowest scripts of this stage (seconds, from $STAGE6_TIMING_FILE): $(tail -n +2 "$STAGE6_TIMING_FILE" | sort -t"$(printf '	')" -k2,2nr | head -n 5 | awk -F'	' '{printf "%s%s %s", (NR > 1 ? ", " : ""), $1, $2}')"
 log "  Further dimensions: $RESULTS_DIR/benchmark.{accuracy,missing_regions,feature_preservation,ngoc,bin_quality,performance,power,scenarios,scenario_performance,composite,composite_sensitivity}.tsv (advisory only)"
+log "  Plan analyses     : $RESULTS_DIR/benchmark.plan_analyses.tsv (which of the plan's descriptive analyses ran, were skipped, or failed)"
 log "  Study holdout test : $RESULTS_DIR/benchmark.recommendation_validation.tsv"
 log "  Cohort QC flags   : $RESULTS_DIR/benchmark.cohort_qc_flags.tsv (advisory only)"
 log "  Scoring spec      : $RESULTS_DIR/benchmark.{label_schemes,label_scheme_summary,outcome_states,recommender_eval,recommender_regret,warning_eval,leave_taxon_out,amr_placement,assembly_qc}.tsv and benchmark.scoring_spec.md"
