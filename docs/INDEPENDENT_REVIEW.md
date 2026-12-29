@@ -437,19 +437,19 @@ Each row names the claim, the file and line (`path:line`), and a short string th
 | E19 | CPRR minimum identity 0.99 | `config/config.sh:92` | `CPRR_MIN_IDENTITY` |
 | E20 | Interval requires at least five clusters (named MIN_CLUSTERS_CI) | `python/resampling.py:176` | `or len(units) < MIN_CLUSTERS_CI or _has_nan(values)` |
 | E21 | Permutation test requires at least six clusters (FIXED in v0.4.0: was five, which cannot reach p < 0.05; named MIN_CLUSTERS_TEST, exact up to 12) | `python/resampling.py:260` | `or len(units) < MIN_CLUSTERS_TEST or _has_nan(differences)` |
-| E22 | Holm adjustment across pairs | `python/aggregate_results.py:772` | `def holm_adjust` |
-| E23 | Significance attached to top versus runner-up | `python/aggregate_results.py:949` | `def attach_significance` |
+| E22 | Holm adjustment across pairs | `python/aggregate_results.py:784` | `def holm_adjust` |
+| E23 | Significance attached to top versus runner-up | `python/aggregate_results.py:961` | `def attach_significance` |
 | E24 | Percentile cluster bootstrap | `python/resampling.py:167` | `def bootstrap_ci` |
-| E25 | Legacy clusters are BioProject or study only | `python/aggregate_results.py:89` | `def sample_clusters` |
-| E26 | Headline clusters merge clonal groups with union-find | `python/headline_design.py:178` | `UnionFind()` |
-| E27 | Headline fell back to all samples when no sample reached the tiers (FIXED in v0.4.0: the primary analysis is reported unavailable and the numbers are provisional) | `python/headline_design.py:125` | `PRIMARY_UNAVAILABLE = "unavailable"` |
-| E28 | Species need 20 clusters to enter the species-balanced mean | `python/headline_design.py:134` | `min_species_clusters=MIN_SPECIES_CLUSTERS` |
-| E29 | Ranking set is shared across all tools in the group | `python/headline_design.py:364` | `def shared_values` |
+| E25 | Legacy clusters are BioProject or study only | `python/aggregate_results.py:100` | `def sample_clusters` |
+| E26 | Headline clusters merge clonal groups with union-find | `python/headline_design.py:177` | `UnionFind()` |
+| E27 | Headline fell back to all samples when no sample reached the tiers (FIXED in v0.4.0: the primary analysis is reported unavailable and the numbers are provisional) | `python/headline_design.py:124` | `PRIMARY_UNAVAILABLE = "unavailable"` |
+| E28 | Species need 20 clusters to enter the species-balanced mean | `python/headline_design.py:133` | `min_species_clusters=MIN_SPECIES_CLUSTERS` |
+| E29 | Ranking set is shared across all tools in the group | `python/headline_design.py:363` | `def shared_values` |
 | E30 | Robustness variants are built from base F1 | `python/rank_sensitivity.py:272` | `def build_variants` |
-| E31 | Power analysis uses Student t quantiles over m - 1 degrees of freedom (it was a normal approximation when audited) | `python/power_analysis.py:114` | `detectable(sd, len(means), alpha, power)` |
+| E31 | Power analysis uses Student t quantiles over m - 1 degrees of freedom (it was a normal approximation when audited) | `python/power_analysis.py:111` | `detectable(sd, len(means), alpha, power)` |
 | E32 | Plasmid replicons under the long-read depth floor become ambiguous (default 5x) | `python/label_truth_evidence.py:154` | `--min-long-read-depth` |
-| E33 | Tier is decided from strategy, polish and cohort tier | `python/truth_provenance.py:424` | `reference_tier, tier_reason = tier(` |
-| E34 | Circularity guard for long-read tools | `scripts/lib.sh:1058` | `truth_independent_of_long_reads` |
+| E33 | Tier is decided from strategy, polish and cohort tier | `python/truth_provenance.py:447` | `reference_tier, tier_reason = tier(` |
+| E34 | Circularity guard for long-read tools | `scripts/lib.sh:1061` | `truth_independent_of_long_reads` |
 | E35 | Date-based overlap screen | `python/flag_database_overlap.py:100` | `possible_overlap` |
 | E36 | Mash screen is marked experimental and unvalidated | `python/classify_operational_plasmid.py:4` | `EXPERIMENTAL AND UNVALIDATED` |
 | E37 | The recommender's ridge penalty is chosen on the folds it reports | `python/fit_recommendation_model.py:243` | `lambda was selected on the same LOSO folds` |

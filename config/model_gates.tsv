@@ -1,0 +1,31 @@
+# Numeric gates for the evaluation-side models. Append-only: a value is fixed here BEFORE any real result is looked at, with the reason.
+# isotonic_min_points is derived by python/calibration_tools.py from docs/calibration_gate_simulation.tsv (a test re-derives it).
+# Simulated data validates code only; it says nothing about real-world reliability.
+gate	value	set_on	basis
+isotonic_min_points	500	2026-12-29	Simulation, 60 seeds: from n=500 up isotonic error stays within 0.005 of Platt averaged over the identity, sigmoid and step families; below it Platt is used
+isotonic_min_clusters	10	2026-12-29	At least 10 independent clusters before any isotonic map, whatever the number of contigs
+min_clusters	20	2026-12-29	At least 20 clusters (10 per half) before a fitted model reports numbers; else withheld
+min_clusters_per_half	10	2026-12-29	Same as the hidden-reference gate
+min_organisms	3	2026-12-29	Same as the hidden-reference gate
+ece_max	0.05	2026-12-29	Calibrated expected calibration error at most 0.05 per stratum above the size gate
+conformal_min_units	200	2026-12-29	At least 200 held-out units before a coverage claim: the binomial standard error at n=100 is about 2.2 points
+conformal_alpha	0.05	2026-12-29	Target miscoverage 0.05
+latent_min_families	3	2026-12-29	Dawid-Skene is not identifiable with fewer than 3 independent evidence families
+repeat_min_correct_or_flagged	0.9	2026-12-29	On planted-truth panels at least 90 percent of repeat assignments correct or flagged underdetermined
+stratum_min_points	50	2026-12-29	A per-genus ECE needs at least 50 contigs; fewer is withheld, not reported
+ambiguous_band	0.1	2026-12-29	A calibrated probability within 0.1 of 0.5 is ambiguous and abstained on, with the count reported
+domain_quantile	0.95	2026-12-29	A contig farther from the calibration set than 95 percent of the calibration contigs are from each other is out of domain
+latent_min_votes	30	2026-12-29	A family needs at least 30 votes on the contigs before its error rates are estimated; fewer and it is left out
+latent_dependence_z	3	2026-12-29	Two families whose agreement exceeds what independence given the class predicts by more than 3 standard errors are flagged as dependent
+latent_shrink_m	20	2026-12-29	A length band borrows 20 pseudo-observations from the pooled estimate
+repeat_rel_sd	0.15	2026-12-29	Relative standard deviation of a depth measurement used to judge how well an integer copy assignment explains a repeat depth
+repeat_nmax	6	2026-12-29	At most 6 copies of a repeat per molecule are considered
+repeat_margin	2.0	2026-12-29	Every assignment within 2 log-likelihood units of the best is reported as an alternative
+repeat_hard_z	4.0	2026-12-29	An assignment more than 4 standard deviations from the observed depth is not a solution; with none left the repeat is infeasible
+repeat_huber_delta	2.0	2026-12-29	Huber slack: residuals beyond 2 standard deviations count linearly, so one noisy contig cannot force a wrong integer
+repeat_work_limit	200000	2026-12-29	Search nodes per repeat; reaching it gives work_limit_reached and ranges only, never wall-clock time
+conformal_stratum_min_units	30	2026-12-29	A stratum needs at least 30 calibration units before it supplies a quantile; the exact quantile also needs ceil((n+1)(1-alpha)) <= n
+conformal_stratum_min_clusters	10	2026-12-29	A stratum needs at least 10 independence clusters among its calibration units, because units in one cluster are not independent
+conformal_coverage_se	2.0	2026-12-29	A stratum whose held-out coverage differs from 1 - alpha by more than 2 binomial standard errors is stale
+feature_boost_rounds	50	2026-12-29	Boosted stumps run for 50 rounds at a fixed learning rate; no early stopping on the data being judged
+feature_adopt_resamples	400	2026-12-29	Cluster-bootstrap resamples of the AUC difference against the ridge baseline
