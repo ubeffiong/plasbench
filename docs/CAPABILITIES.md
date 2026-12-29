@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-89 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+90 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -150,6 +150,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Reference sampler for the posterior-graph track** | Which pairings at a repeat can the depth and link evidence not tell apart (a likelihood-equivalence entropy), and what does a flow-conserving sampler report for them? | Implemented | `plasbench analysis flow-posterior` | - | - | [docs/POSTERIOR_GRAPH.md](../docs/POSTERIOR_GRAPH.md) | `test_posterior_graph.py` |
 | **Posterior-graph track in a run (stage 6, opt-in)** | For each sample with an assembly graph, which switches does the graph leave open, and are tool-supplied posterior files valid and, where truth walks exist, scored? | Implemented | `plasbench analysis posterior-graph-run` | `benchmark.posterior_switches.tsv` | `reads-only` | [docs/POSTERIOR_GRAPH.md](../docs/POSTERIOR_GRAPH.md) | `test_posterior_graph.py` |
 | **Evidence-fusion audit of predictions without a reference** | For a prediction of an isolate with no reference, which of six claims (bases in the reads, plasmid or chromosome, one molecule, order of the pieces, closure, AMR and insertion-sequence placement) does the evidence support, contradict or leave open, can short reads settle its structure, and what evidence would? | Implemented | `plasbench analysis pefr-audit` | `benchmark.pefr_claims.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_audit.py` |
+| **Tool agreement: identity of the shared assembly, bin overlap and diversity of mistakes** | Do the tools repeat each other's evidence, and do they make different mistakes (so that a consensus could help)? | Implemented | `plasbench analysis consensus-evidence` | `benchmark.contig_manifest.tsv, benchmark.bin_overlap_edges.tsv, benchmark.tool_diversity.tsv` | `all` | [docs/CONSENSUS.md](../docs/CONSENSUS.md) | `test_consensus_evidence.py` |
 
 ## Utility
 

@@ -9,10 +9,12 @@ benchmark.arg_mge_summary.tsv	1	tool_id,analysis_track,measure,group,numerator,d
 benchmark.arg_recovery.tsv	1	study_id,isolate_id,reference_replicon_id,tool_id,analysis_track,arg_id,gene,start,end,recovery_class,reference_coverage,reconstructed_record,bin_id,replicon_assignment,nearest_is_tier,in_curated_structure,evidence
 benchmark.arm_gap.tsv	1	analysis_track,task,metric,tool,label_a,label_b,paired_samples,clusters,mean_a,mean_b,mean_gap,ci_low,ci_high,largest_gap_sample,status
 benchmark.baseline_skill.tsv	1	analysis_track,task,metric,tool,baselines,paired_samples,no_headroom,clusters,mean_tool,mean_best_baseline,mean_skill,ci_low,ci_high,share_above_baseline,status
+benchmark.bin_overlap_edges.tsv	1	sample,tool_a,bin_a,tool_b,bin_b,shared_contigs,shared_bp,bp_a,bp_b,jaccard_bp,best_match,status
 benchmark.boundary_classes.tsv	1	sample_id,replicon_id,boundary_class,reasons,in_headline
 benchmark.boundary_stratum.tsv	1	tool,boundary_class,in_headline,replicons,scored,no_row,recovered,share_recovered,status
 benchmark.boundary_summary.tsv	1	boundary_class,replicons,share
 benchmark.class_agreement.tsv	1	tool,kind,labelled_plasmids,matched,unmatched,exact_agreement,mean_label_recall,mean_label_precision,foreign_label_share,skipped_features,status
+benchmark.contig_manifest.tsv	1	sample,contig,length,depth,sequence_sha256,in_graph,graph_identity,segments_inside,filtered_out,assembly_identity
 benchmark.cost_estimate.tsv	1	analysis_track,task,tool,profile,thread_hours_per_isolate,usd_per_isolate,kg_co2e_per_isolate,peak_memory_gb,fits_laptop,assumption
 benchmark.decision.tsv	1	analysis_track,evaluation_task,tool,is_baseline,rank,endpoint,score,ci_low,ci_high,clusters,strict_score,completed,failed,failure_rate,failure_causes,isolates_valued,median,q1,q3,lowest_decile,median_runtime_s,median_peak_rss_mb,pareto,leader_status,configuration_id,recovered_lt10kb,recovered_10_50kb,recovered_gt50kb,developer_relationship,author_review,retained_kb_per_isolate
 benchmark.defect_injection.tsv	1	tool,defect,status,affected,called_before,called_after,collateral,detail
@@ -79,6 +81,7 @@ benchmark.repeat_resolution_ambiguity.tsv	1	study_id,isolate_id,reference_replic
 benchmark.repeat_resolution_ambiguity_summary.tsv	1	tool_id,analysis_track,uniquely_resolved,partially_resolved,repeat_ambiguous,replicon_ambiguous,insufficient_evidence,not_evaluable,n_groups,n_plasmids,uniquely_resolved_rate,repeat_ambiguous_rate,ambiguous_among_unresolved,underpowered
 benchmark.selective_prediction.tsv	1	tool,samples,records,weight_bp,log_score,aurc,coverage_at_p95,coverage_at_p99,status
 benchmark.tool_cards.tsv	1	tool,method_class,primary_input,analysis_track,evaluation_task,validation_status,install_mode,runtime,verify_command,uses_reference_database,database,database_release_date,database_version
+benchmark.tool_diversity.tsv	1	tool_a,tool_b,family_a,family_b,same_family,n_isolates,n_contigs,bp_both_right,bp_only_a_right,bp_only_b_right,bp_both_wrong,yule_q,yule_q_ci_low,yule_q_ci_high,kappa,kappa_ci_low,kappa_ci_high,truth_plasmid_bp,bp_found_by_only_one,share_found_by_only_one,union_recall_bp,intersection_precision_bp,status
 benchmark.truth_ledger.tsv	1	sample_id,replicon_id,reviewers,sequence_present,plasmid_status,topology,flags,independent_technologies,tier
 benchmark.truth_ledger_agreement.tsv	1	question,reviewer_a,reviewer_b,replicons,agreement,kappa
 benchmark.truth_ledger_variants.tsv	1	sample_id,replicon_id,tier,alternatives

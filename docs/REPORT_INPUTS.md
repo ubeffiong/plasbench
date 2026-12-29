@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (258 files)
+## Per run (results folder top level) (262 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -374,6 +374,10 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.adaptive_design.tsv` | adaptive_design.py | 6 aggregation | benchmark.irt_isolates.tsv and isolate feature tables | plasbench analysis adaptive-design (not run by stage 6) | none | enriches | `adaptive_design` |
 | `benchmark.ledger_variants.tsv` | ledger_readings.py | 6 aggregation | scores.tsv, the alignments and the truth ledger | plasbench analysis ledger-readings (not run by stage 6) | none | enriches | `ledger_readings` |
 | `benchmark.ledger_readings.tsv` | ledger_readings.py | 6 aggregation | the truth ledger | plasbench analysis ledger-readings (not run by stage 6) | none | enriches | `ledger_readings` |
+| `benchmark.contig_manifest.tsv` | consensus_evidence.py | 6 aggregation | contigs.fasta, assembly_graph.gfa, pred_<tool>.bins.tsv and pred_<tool>.plasmid.fasta of each isolate, contig_labels.tsv where there is truth | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis consensus-evidence | none | enriches | `all` |
+| `benchmark.bin_overlap_edges.tsv` | consensus_evidence.py | 6 aggregation | contigs.fasta, assembly_graph.gfa, pred_<tool>.bins.tsv and pred_<tool>.plasmid.fasta of each isolate, contig_labels.tsv where there is truth | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis consensus-evidence | none | enriches | `all` |
+| `benchmark.tool_diversity.tsv` | consensus_evidence.py | 6 aggregation | contigs.fasta, assembly_graph.gfa, pred_<tool>.bins.tsv and pred_<tool>.plasmid.fasta of each isolate, contig_labels.tsv where there is truth | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis consensus-evidence | none | enriches | `all` |
+| `benchmark.conflict_summary.json` | consensus_evidence.py | 6 aggregation | contigs.fasta, assembly_graph.gfa, pred_<tool>.bins.tsv and pred_<tool>.plasmid.fasta of each isolate, contig_labels.tsv where there is truth | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis consensus-evidence | none | enriches | `all` |
 
 ## Figure sections from branches that are not merged yet
 
