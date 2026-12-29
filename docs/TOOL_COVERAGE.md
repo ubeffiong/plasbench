@@ -117,14 +117,14 @@ On 28 December 2026, 3 of the 28 registry rows are real-binary checked (MOB-reco
 
 | Order | Tools | Why this order | Needs |
 |---|---|---|---|
-| 1 | geNomad, gplas2 (MOB hard-label seeds) | Both ran for real on real isolates in the four-isolate trial; only a reviewed record is missing. | A command in `run_tool`, the geNomad database identity, a run of the check on the plasmid fixture, and a person's review of its artifact. |
+| 1 | geNomad, gplas2 (MOB hard-label seeds) | Both ran for real on real isolates in the four-isolate trial; only a reviewed record is missing. | A command in `run_tool` (done for both: 29 December), the geNomad database identity, a run of the check on the plasmid fixture, and a person's review of its artifact. |
 | 2 | PLASMe, RFPlasmid, PlasmidHunter, Plasmer, PlaScope, PlasmidEC, plsMD (assembly input); plASgraph2, gplas2 external (assembly graph input) | Short-read tools; most need a database download, and the two graph tools need the assembler's graph, not only its contigs. | Per tool: install route, database identity, command, expected output floor in `test/real_tools/expected.tsv`; for the graph tools a graph in the fixture. |
 | 3 | Flye + MOB-recon, Trycycler + MOB-recon, Hybracter (long and hybrid), Plassembler | Long-read or hybrid inputs. The current fixture is an assembly, so they need a long-read fixture. | A long-read fixture with a recorded hash, and the time and disk the runner allows. |
 | 4 | PlasBin-Flow | Needs a Gurobi licence, which a public runner cannot hold. | A licence on a machine the owner controls; a record made there and reviewed. |
 
 **Acceptance for a tool to become `real_binary_checked`:** a record that names the tool and its version, the database identity, the fixture hash, the adapter's exit and the naming and known-output checks; a person reviews it; the JSON is committed under `test/real_tools/records/`; only then is `config/tool_capabilities.tsv` changed. A workflow artifact alone is not enough.
 
-**Until a tool has a record, it stays labelled as it is**, and under [the decision of 28 December 2026](decisions/2026-12-28-inferential-claims.md) it may appear in descriptive tables but not in an inferential claim. Nothing here has been run yet; the first step needs the four-isolate trial to finish and the WSL machine to be free.
+**Until a tool has a record, it stays labelled as it is**, and under [the decision of 28 December 2026](decisions/2026-12-28-inferential-claims.md) it may appear in descriptive tables but not in an inferential claim. **Status, 29 December 2026:** the checker has run recipes for geNomad and gplas2_mob, and one local run of each passed (geNomad called pBR322 with score 0.9948; gplas2_mob returned the 7,231 bp segment that carries the known 7,154 bp plasmid of E. coli EcPF14, recovered 1.0). Their records are in `test/real_tools/records/` and wait for a person's review, so both tools are still labelled `adapter_tested`. Two limits are written into the records: they come from one computer, not the workflow, and the floors in `expected.tsv` are not set, so they show that each tool ran and returned the plasmid, not an accuracy standard. Next: the nine short-read tools.
 
 ## Adding a tool that is not listed
 

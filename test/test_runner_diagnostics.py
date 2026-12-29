@@ -34,15 +34,15 @@ try:
     work.mkdir()
     shutil.copy(HERE / "pb_env_header.sh", work / "pb_env_header.sh")
     body = ('pb_run bash t_ok.sh\npb_run bash t_fail.sh\npb_run bash t_ok2.sh\n')
-    (work / "run_tests.sh").write_text(script[:first] + body + script[last:], encoding="utf-8", newline="\n")
-    (work / "t_ok.sh").write_text("echo first test ran\n", newline="\n")
-    (work / "t_fail.sh").write_text("echo the failing test ran\nexit 3\n", newline="\n")
-    (work / "t_ok2.sh").write_text("echo last test ran\n", newline="\n")
-    (work / "t_slow.sh").write_text("sleep 30\n", newline="\n")
+    (work / "run_tests.sh").write_bytes((script[:first] + body + script[last:]).encode("utf-8"))
+    (work / "t_ok.sh").write_bytes(("echo first test ran\n").encode("utf-8"))
+    (work / "t_fail.sh").write_bytes(("echo the failing test ran\nexit 3\n").encode("utf-8"))
+    (work / "t_ok2.sh").write_bytes(("echo last test ran\n").encode("utf-8"))
+    (work / "t_slow.sh").write_bytes(("sleep 30\n").encode("utf-8"))
 
     def run(extra_env=None, tests=None):
         if tests is not None:
-            (work / "run_tests.sh").write_text(script[:first] + tests + script[last:], encoding="utf-8", newline="\n")
+            (work / "run_tests.sh").write_bytes((script[:first] + tests + script[last:]).encode("utf-8"))
         env = {k: v for k, v in os.environ.items() if not k.startswith("PB_") and k not in ("REQUIRE_NO_SKIPS", "REQUIRE_NO_SKIPS_EXCEPT", "SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT")}
         env.update(extra_env or {})
         done = subprocess.run([BASH, str(work / "run_tests.sh")], capture_output=True, text=True, env=env, timeout=300)

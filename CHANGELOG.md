@@ -13,6 +13,13 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- real-binary records for geNomad and gplas2_mob (awaiting review)
+- `test/real_tools/check_real_tool.py` can run geNomad (on a plasmid FASTA, with its database folder checked first) and gplas2_mob (the five steps of stage 4, from a SPAdes assembly graph, measured against the isolate's known plasmid with `--truth`). A local run of each passed and is committed as `test/real_tools/records/genomad.json` and `gplas2_mob.json`. The tools stay `adapter_tested` until a person reviews the records; the floors in `expected.tsv` are not set. See `docs/TOOL_COVERAGE.md`.
+### Fixed -- suite failures on a machine that has used add-ons
+
+- `test_evaluation_tasks.py` and `test_user_tool_multitask.py` now run against an empty home, because tools installed under `~/.plasbench/tools` join the capability registry and changed what "the shipped registry" and `all` meant (they failed on a machine with HyAsP and gplascc installed).
+- `claims_ledger.py` and `test_runner_diagnostics.py` no longer pass `newline=` to `Path.write_text`, which Python 3.9 lacks; `test_benchmark_program.py` caught it.
+
 ### Fixed -- findings of the first trial run (28 December 2026; [record](docs/registration/trial-run-1-2026-12-28.md))
 
 - **gplas2_mob: "no suitable plasmids" is a result, not a failure.** When none of the nodes MOB-recon labelled plasmid can start a walk, gplas stops with exit 1 and "There are no suitable plasmids to create the walks". Stage 4 recorded that as `failed`, so the run was left out of scoring and a recall of 0 never reached the ranking. It is now a completed run with an empty prediction, with the reason in `tool_status.tsv`; every other gplas failure still fails (`adapters/_gplas_predict.sh`, `adapters/adapt_gplas.sh`). **This can change a number in `scores.tsv`**: an isolate on which gplas2_mob ended this way now counts with recall 0 where it was left out. Earlier results made with the old rule were not re-examined; none has been registered.

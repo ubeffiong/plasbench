@@ -1,0 +1,75 @@
+{
+  "adapter_exit": 0,
+  "adapter_outputs": {
+    "pred_genomad.bins.tsv": {
+      "bytes": 19,
+      "sha256": "ed443824ecf1b1183598269adec55033204fe813174d6e08c23ed89344aedbba"
+    },
+    "pred_genomad.candidates.fasta": {
+      "bytes": 4476,
+      "sha256": "2d6aed656794577332720ffaac5352c56ba5cf34e3a173869fbc1aa705b33aeb"
+    },
+    "pred_genomad.plasmid.fasta": {
+      "bytes": 4485,
+      "sha256": "84ef4aecebea5b4f15a2a4bb937cbc539ee3f67a14e313c8c9b1124750422cb8"
+    },
+    "pred_genomad.scores.tsv": {
+      "bytes": 38,
+      "sha256": "4a4119dadf0b567396b4fec9a08a6875bc63d9b3949a91bdebac4b5ba4de8072"
+    }
+  },
+  "database": {
+    "declared": "/home/effiong/.plasbench/databases/genomad",
+    "genomad": {
+      "available": true,
+      "file_count": 36,
+      "identity_kind": "relative-path-size-mtime inventory; not content-hashed",
+      "identity_sha256": "2522f5a7680cfb9d0d2ca9ad640f2001c75cb5a2daf9843d7e1e0cc46c2841a8",
+      "path": "/home/effiong/.plasbench/databases/genomad/genomad_db"
+    },
+    "mob_suite": null,
+    "platon": null,
+    "source_archive_evidence": {
+      "reason": "source archive digest evidence was not captured",
+      "verified": false
+    }
+  },
+  "duration_seconds": "675",
+  "evidence_type": "real_tool_run",
+  "fixture": {
+    "assembly_path": "pBR322.fasta",
+    "assembly_sha256": "2d6aed656794577332720ffaac5352c56ba5cf34e3a173869fbc1aa705b33aeb",
+    "graph_sha256": null,
+    "reads_sha256": [],
+    "truth_plasmid_sha256": null
+  },
+  "measured": {
+    "expected_min_recovered": 0.0,
+    "expected_min_share": 0.0,
+    "plasmid_recovered": 1.0,
+    "plasmid_share": 1.0,
+    "standard": "accuracy"
+  },
+  "observed_at": "2026-12-29T04:58:25.456945+00:00",
+  "plasbench_revision": "63eb589b57da0d9f6b46dd59a81e1bffcba3d219",
+  "plasbench_revision_source": "PLASBENCH_REVISION, given by the caller",
+  "problems": "",
+  "runtime": {
+    "container_digest": null,
+    "container_image": null,
+    "platform": "linux",
+    "python": "3.11.9"
+  },
+  "schema_version": "1.0",
+  "status": "pass",
+  "tool_exit": 0,
+  "tool_id": "genomad",
+  "tool_version": "geNomad, version 1.12.0",
+  "validation_checks": [
+    "real process exit",
+    "adapter output presence",
+    "output naming and bins structure",
+    "fixture recovery guard"
+  ],
+  "validation_tier": "real_tool_run_passed"
+}
