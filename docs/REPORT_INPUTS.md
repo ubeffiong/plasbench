@@ -117,6 +117,7 @@ The table has one row for every file the report reads (the registry in `python/r
 ## Per run (results folder top level) (263 files)
 ## Per run (results folder top level) (264 files)
 ## Per run (results folder top level) (265 files)
+## Per run (results folder top level) (270 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
