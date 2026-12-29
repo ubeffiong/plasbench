@@ -9,8 +9,17 @@
 # plasmidSPAdes: corrected 2026-12-05. An earlier note said it recovered 0.099 of the 7,154 bp plasmid NZ_CP054231.1 (share 7.0). Those are the values obtained
 # when its output is compared with pBR322, which a manually started run did by mistake; against its own plasmid it recovers 1.0 (share 4.27; runs of 2 and 5 December).
 # The floors are unchanged and the standard stays smoke_only until a reviewed decision raises them.
+# The eight tools added on 29 December 2026 each have one local run on one fixture, so their floors are smoke_only: they show the tool ran and returned the plasmid, not how well it separates plasmids from a chromosome (see plasmid_share, which is far above 1 for the tools that over-call).
 # standard: accuracy = the floors are a quality bar; smoke_only = the floors only show the tool ran and returned part of the input. The release gate prints smoke_only tools as such.
 tool	min_plasmid_share	min_recovered	standard	note
 mob_recon	0.9	0.9	accuracy	observed share 1.00, recovered 1.00 (2026-11-17)
 platon	0.9	0.9	accuracy	observed share 1.00, recovered 1.00 (2026-11-17)
 plasmidspades	1.0	0.05	smoke_only	SMOKE ONLY, not an accuracy standard: 0.05 only proves it returned some of the plasmid (real reads of E. coli EcPF14); observed 1.00 recovered, share 4.27 (2026-12-05); the earlier 0.099 compared the output with the wrong plasmid
+genomad	0.9	0.9	smoke_only	SMOKE ONLY: one lone 4.4 kb plasmid (pBR322); observed share 1.00, recovered 1.00, score 0.9948 (29 December 2026, local run)
+gplas2_mob	0.9	0.9	smoke_only	SMOKE ONLY: one real isolate (E. coli EcPF14, 35x); observed share 1.01, recovered 1.00 (29 December 2026, local run)
+gplas2_external	0.9	0.9	smoke_only	SMOKE ONLY: same isolate, with the table the gplas2_mob run wrote as the stand-in table; observed share 1.01, recovered 1.00 (29 December 2026, local run)
+plasmidhunter	0.9	0.9	smoke_only	SMOKE ONLY: same isolate; observed share 11.13 (it over-calls), recovered 1.00 (29 December 2026, local run)
+rfplasmid	0.9	0.9	smoke_only	SMOKE ONLY: same isolate, Enterobacteriaceae model; observed share 8.12 (it over-calls), recovered 1.00 (29 December 2026, local run)
+plascope	0.9	0.9	smoke_only	SMOKE ONLY: same isolate, E. coli database; observed share 1.92, recovered 1.00 (29 December 2026, local run)
+plasmidec	0.9	0.9	smoke_only	SMOKE ONLY: same isolate, E. coli; observed share 1.68, recovered 1.00 (29 December 2026, local run)
+plasgraph2	0.9	0.9	smoke_only	SMOKE ONLY: same isolate, ESKAPEE model; observed share 2.63, recovered 1.00 (29 December 2026, local run)

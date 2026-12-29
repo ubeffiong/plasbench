@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- eight tools raised to real_binary_checked (smoke only)
+- geNomad, gplas2_mob, gplas2_external, PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC and plASgraph2 are now `real_binary_checked`: each has a committed passing record of a local run on one real isolate (E. coli EcPF14) and a row in `test/real_tools/records/REVIEWS.tsv` naming the reviewer and approver (29 Dec 2026, from the committed records, not from the workflow). Floors in `test/real_tools/expected.tsv` are smoke only.
+- `python/real_record_review.py` (`status`, `record`) writes the review row and refuses when the newest record did not pass; `test_tool_validation_tiers.py` now requires a passing newest record AND a review row for every `real_binary_checked` tool.
+- Not a validation of accuracy: one isolate, one run, local machine. The manual-only workflow jobs have not been run on a runner yet.
+
 ### Added -- evaluation-side models: shared toolkit and gates, tier calibration, latent-class error rates, repeat multiplicity, conformal reliability, feature-model comparison (M0 to M5)
 - `plasbench analysis consensus-calibration` (M1): tier precision with cluster-bootstrap intervals, an evidence-score calibrator validated leaving one genus out with clusters shared with the held-out genus purged, and out-of-fold probabilities with `ambiguous` and `out_of_domain_uncalibrated` abstentions. Withheld (`too_few_clusters`) below the gates, which is where the shipped data sits.
 - `plasbench analysis latent-class-tools` (M2): Dawid-Skene error rates of the independent evidence families from the votes alone, stated as conditional on contigs somebody flagged, with a pairwise dependence test, length-band shrinkage, a cluster-bootstrap interval and a check against truth where truth exists. Withheld below the cluster gate and below three families.
