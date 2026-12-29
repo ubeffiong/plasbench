@@ -22,6 +22,7 @@ Switch a default tool off the same way (`--set RUN_PLATON=0`). most tools also h
 |---|---|---|
 | `assembly` | `plasmidspades` | `plasbench install-tools assembly --yes` |
 | `baseline` | `baseline_coverage`, `baseline_reference`, `baseline_replicon` | `plasbench install-tools baseline --yes` |
+| `consensus` | `consensus_k`, `consensus_k_rules`, `consensus_mob_gplas2` | `plasbench install-tools consensus --yes` |
 | `genomad` | `genomad` | `plasbench install-tools genomad --yes` |
 | `gplas2` | `gplas2_mob`, `gplas2_external` | `plasbench install-tools gplas2 --yes` |
 | `hybracter` | `hybracter_long`, `hybracter_hybrid` | `plasbench install-tools hybracter --yes` |
@@ -67,6 +68,9 @@ Switch a default tool off the same way (`--set RUN_PLATON=0`). most tools also h
 | `baseline_replicon` | no | classification / short_read | not_applicable | builtin (plasbench) | manual |
 | `plasbin_flow` | no | binning_reconstruction / short_read | adapter_tested | isolated_source (plasbin_flow) | manual |
 | `plasmidec` | no | classification / short_read | adapter_tested | isolated_source (plasmidec) | automated |
+| `consensus_k` | no | binning_reconstruction / short_read | not_applicable | builtin (plasbench) | none |
+| `consensus_k_rules` | no | binning_reconstruction / short_read | not_applicable | builtin (plasbench) | none |
+| `consensus_mob_gplas2` | no | binning_reconstruction / short_read | not_applicable | builtin (plasbench) | none |
 
 ## Commands per tool
 
@@ -1051,6 +1055,120 @@ If it fails:
 | A tool database is missing or corrupt | plasbench databases status | plasbench databases install NAME --yes |
 | Tool install failure (conda solve) | plasbench install-tools NAME --dry-run | bash env/setup_conda.sh to get an environment you own; plasbench install-tools NAME --yes |
 | Download failures (ENA, NCBI, SRA) | plasbench net ; plasbench explain --last | rerun (downloads resume); plasbench settings set READ_SOURCE=ena ; set NCBI_API_KEY |
+
+### consensus_k
+
+Derived arm: contigs that at least k independent evidence families call plasmid, bins from MOB-recon clusters; built from the other tools' recorded outputs.
+
+| | |
+|---|---|
+| Task / track | binning_reconstruction / short_read (`--analysis-track short_read` scores only this track) |
+| Evidence | not_applicable |
+| Install | profile `consensus`, builtin, environment `plasbench` |
+| Database | none; none (the other tools' outputs) |
+| Switch | `RUN_CONSENSUS_K` (default 0); no flag of its own, use `--set` |
+
+```bash
+plasbench install-tools consensus --dry-run                  # what the install would do
+plasbench install-tools consensus --yes                      # install it (profile consensus)
+plasbench settings describe RUN_CONSENSUS_K                    # default 0
+plasbench run --cohort public-v4 --set RUN_CONSENSUS_K=1                # benchmark it with the default tools
+plasbench run --cohort public-v4 --set RUN_CONSENSUS_K=1                # the same, as a setting
+plasbench hpc prestage --cohort public-v4 --enable consensus_k            # login node: install it, download, print the compute command with RUN_ set
+```
+
+Check it is installed: `python3 python/consensus_fuse.py --help`. Built-in derived arm; no install or database.
+
+Its settings (`plasbench settings describe NAME`; set with `--set NAME=VALUE`):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `RUN_CONSENSUS_K` | `0` | Derived arms (python/consensus_fuse.py, stage 4, after the tools they read): a prediction fused from the OTHER tools' recorded outputs, scored like any tool but shown as a labelled derived arm and left out of the headline ranking. Off by default: each needs its parent tools to have run. consensus_k keeps contigs that CONSENSUS_MIN_FAMILIES independent evidence families call plasmid; consensus_k_ru |
+
+If it fails:
+
+| Problem | Diagnose | Fix |
+|---|---|---|
+| A tool fails for one isolate | plasbench study show NAME ; read logs/<sample>.<tool>.log and results/tool_status.tsv | fix the cause then plasbench study resume NAME (only failed work is repeated); --force-rerun-tools for all |
+| Empty prediction scored F1 = 0 | check results/score_failures.tsv and the adapter output header | fix the adapter output columns then plasbench run --study NAME --force-rerun-tools |
+| Out of memory | plasbench explain --last ; plasbench computer | plasbench run --study NAME --threads 2 --memory-gb 8 ; plasbench settings describe MEMORY_GB |
+| A tool's output format changed and its adapter refused it | plasbench logs --study NAME ; plasbench support-tools status | install the pinned tool version (plasbench install-tools list), or update the adapter in adapters/ |
+
+### consensus_k_rules
+
+Derived arm: consensus_k with MOB-recon bins that span depth-distinct graph bins split per graph bin.
+
+| | |
+|---|---|
+| Task / track | binning_reconstruction / short_read (`--analysis-track short_read` scores only this track) |
+| Evidence | not_applicable |
+| Install | profile `consensus`, builtin, environment `plasbench` |
+| Database | none; none (the other tools' outputs) |
+| Switch | `RUN_CONSENSUS_K_RULES` (default 0); no flag of its own, use `--set` |
+
+```bash
+plasbench install-tools consensus --dry-run                  # what the install would do
+plasbench install-tools consensus --yes                      # install it (profile consensus)
+plasbench settings describe RUN_CONSENSUS_K_RULES                    # default 0
+plasbench run --cohort public-v4 --set RUN_CONSENSUS_K_RULES=1                # benchmark it with the default tools
+plasbench run --cohort public-v4 --set RUN_CONSENSUS_K_RULES=1                # the same, as a setting
+plasbench hpc prestage --cohort public-v4 --enable consensus_k_rules            # login node: install it, download, print the compute command with RUN_ set
+```
+
+Check it is installed: `python3 python/consensus_fuse.py --help`. Built-in derived arm; no install or database.
+
+Its settings (`plasbench settings describe NAME`; set with `--set NAME=VALUE`):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `RUN_CONSENSUS_K_RULES` | `0` |  |
+
+If it fails:
+
+| Problem | Diagnose | Fix |
+|---|---|---|
+| A tool fails for one isolate | plasbench study show NAME ; read logs/<sample>.<tool>.log and results/tool_status.tsv | fix the cause then plasbench study resume NAME (only failed work is repeated); --force-rerun-tools for all |
+| Empty prediction scored F1 = 0 | check results/score_failures.tsv and the adapter output header | fix the adapter output columns then plasbench run --study NAME --force-rerun-tools |
+| Out of memory | plasbench explain --last ; plasbench computer | plasbench run --study NAME --threads 2 --memory-gb 8 ; plasbench settings describe MEMORY_GB |
+| A tool's output format changed and its adapter refused it | plasbench logs --study NAME ; plasbench support-tools status | install the pinned tool version (plasbench install-tools list), or update the adapter in adapters/ |
+
+### consensus_mob_gplas2
+
+Derived arm: contigs MOB-recon and classifier-seeded gplas2 (gplas2_external) both call plasmid, in MOB-recon bins.
+
+| | |
+|---|---|
+| Task / track | binning_reconstruction / short_read (`--analysis-track short_read` scores only this track) |
+| Evidence | not_applicable |
+| Install | profile `consensus`, builtin, environment `plasbench` |
+| Database | none; none (the other tools' outputs) |
+| Switch | `RUN_CONSENSUS_MOB_GPLAS2` (default 0); no flag of its own, use `--set` |
+
+```bash
+plasbench install-tools consensus --dry-run                  # what the install would do
+plasbench install-tools consensus --yes                      # install it (profile consensus)
+plasbench settings describe RUN_CONSENSUS_MOB_GPLAS2                    # default 0
+plasbench run --cohort public-v4 --set RUN_CONSENSUS_MOB_GPLAS2=1                # benchmark it with the default tools
+plasbench run --cohort public-v4 --set RUN_CONSENSUS_MOB_GPLAS2=1                # the same, as a setting
+plasbench hpc prestage --cohort public-v4 --enable consensus_mob_gplas2            # login node: install it, download, print the compute command with RUN_ set
+```
+
+Check it is installed: `python3 python/consensus_fuse.py --help`. Built-in derived arm; no install or database.
+
+Its settings (`plasbench settings describe NAME`; set with `--set NAME=VALUE`):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `RUN_CONSENSUS_MOB_GPLAS2` | `0` |  |
+
+If it fails:
+
+| Problem | Diagnose | Fix |
+|---|---|---|
+| A tool fails for one isolate | plasbench study show NAME ; read logs/<sample>.<tool>.log and results/tool_status.tsv | fix the cause then plasbench study resume NAME (only failed work is repeated); --force-rerun-tools for all |
+| Empty prediction scored F1 = 0 | check results/score_failures.tsv and the adapter output header | fix the adapter output columns then plasbench run --study NAME --force-rerun-tools |
+| Out of memory | plasbench explain --last ; plasbench computer | plasbench run --study NAME --threads 2 --memory-gb 8 ; plasbench settings describe MEMORY_GB |
+| A tool's output format changed and its adapter refused it | plasbench logs --study NAME ; plasbench support-tools status | install the pinned tool version (plasbench install-tools list), or update the adapter in adapters/ |
 
 ## Add-on tools (shipped, not switched on)
 

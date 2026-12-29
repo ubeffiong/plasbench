@@ -13,6 +13,18 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- fused consensus methods, a derived arm, the report section and a replicon size table
+- `consensus_k`, `consensus_k_rules` and `consensus_mob_gplas2` (python/consensus_fuse.py; `RUN_CONSENSUS_K`, `RUN_CONSENSUS_K_RULES`, `RUN_CONSENSUS_MOB_GPLAS2`, all 0 by default; `CONSENSUS_MIN_FAMILIES`, default 2) keep what independent evidence families agree on and write an ordinary prediction. A method that cannot apply (no recorded `gplas2_external` seed other than MOB-recon, one family only) is recorded as skipped with the reason, never as a zero score. Parents are the tools whose status says completed or reused.
+- A derived arm: stage 5 scores a fused prediction into `scores.derived.tsv` and stage 4 records it in `tool_status.derived.tsv`; `scores.tsv` and `tool_status.tsv` never hold it, so no ranking, comparison or recommendation can see it (tested byte-identical with the arm on and off). `benchmark.derived_arm.tsv` (stage 6, `plasbench analysis derived-arm`) shows each beside its parents, the best-parent-per-isolate oracle (labelled) and the best baseline. Descriptive: no test, no rank. This replaces the plan's idea of marking them in the ranking code.
+- `plasbench analysis classifier-for-gplas` turns a classifier's table (PlasmidEC) into gplas2's input and records the seed, so `gplas2_external` can be an independent pair with MOB-recon; the evidence families then count it as dependent on that seed for the isolate.
+- `config/replicon_typical_size.tsv` and a size check in `benchmark.consensus_bins.tsv` (`size_family`, `size_range_bp`, `size_check`, appended). Wide ranges from the literature, not validated on a cohort; the size never changes a tier.
+- The report has a **Tool agreement** section (tiers, contig table, diversity, bin diagnostics, the derived arm).
+- `plasbench analysis consensus-evaluate` runs the fused methods on a finished run, on a copy, scores them with stage 5, checks no other score changed and writes the derived-arm table. Not done: a recorded result on a cohort, so there is no claim that a fused method beats its parents.
+
+### Fixed
+- A classifier whose `bins.tsv` held only a header was read as having predicted nothing even though its contigs were in its FASTA.
+
+
 ### Fixed -- gplas2_external now predicts on the graph copy without depth tags
 - `run_gplas2_external` in `scripts/04_run_tools.sh` gave gplas the raw SPAdes graph, and gplas 1.1 stopped with "Error in contig names" for a table it accepts on the graph copy without the DP tags (found by the real-binary check). It now makes that copy, as `gplas2_mob` does, and uses the shared `gplas_predict_or_none` step, so a run with no usable plasmid seed is an empty prediction, not a failure. The record before the fix is kept; the record after it passes. `test_mob_to_gplas_classifier` follows the shared helper.
 
@@ -26,6 +38,7 @@ history is lost, only the numbering is cleaner. See
 - `plasbench analysis pefr-evidence` (stage 6, `RUN_PEFR_EVIDENCE=1`) writes GC-corrected depth and copy-number classes (`benchmark.pefr_depth.tsv`), per-junction likelihoods and sequence masks from the reads (`benchmark.pefr_junctions.tsv`, `benchmark.pefr_masks.tsv`) and cross-isolate recurrence (`benchmark.pefr_cross_isolate.tsv`); the audit reads them through six new rules in `config/pefr_rules.tsv`.
 - `plasbench analysis pefr-posterior` (stage 6, `RUN_PEFR_POSTERIOR=1`) scores five explanations of each prediction against each other (`config/pefr_hypotheses.tsv`) with an abstention; `calibrate` learns weights and measures held-out calibration and writes `benchmark.pefr_calibration.tsv` and `benchmark.pefr_weights.tsv`. Every probability is labelled uncalibrated.
 - `plasbench analysis pefr-panel` builds a seeded synthetic repeat panel, runs the whole chain on it and a calibration run. The hidden-reference test adds `p_plasmid_single` as a metric. The review ledger test is repaired (line numbers moved; E31 reworded for the t-quantile power analysis, awaiting the reviewer). Formulas and deviations are in the README and `docs/PEFR.md`.
+
 ### Added -- do the tools repeat each other, and do they make different mistakes (first part of a consensus module)
 - `plasbench analysis consensus-evidence` (stage 6, `RUN_CONSENSUS_EVIDENCE=1`, advisory) writes `benchmark.contig_manifest.tsv` (the shared assembly's contigs with sequence hashes and a by-hash check against the assembly graph), `benchmark.bin_overlap_edges.tsv` (each tool's bins matched to the others' by length-weighted overlap, never by name), `benchmark.tool_diversity.tsv` (Yule's Q, Cohen's kappa, plasmid bases only one tool found, union recall and intersection precision, with an interval resampled over isolates) and `benchmark.conflict_summary.json` (what was read, what was left out and why).
 - `config/tool_families.tsv` puts every registered tool in an evidence family and says which ones repeat another's evidence (gplas2_mob on MOB-recon, PlasmidEC on RFPlasmid, PlaScope and Platon), so support is counted in independent families. `config/consensus_rules.tsv` fixes the thresholds. A new tool without a family row fails `test_consensus_evidence.py`.

@@ -320,6 +320,12 @@ job_consensus_evidence() {
     python3 "$HERE/../python/consensus_evidence.py" --tool-status "$RESULTS_DIR/tool_status.tsv" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "the tool-agreement tables were not written; the other results are unaffected"
 }
+job_derived_arm() {
+    # The fused (consensus) methods beside the tools they are built from. Runs only when stage 5 scored one (scores.derived.tsv); they are in no ranking. Descriptive: no test, no rank.
+    [[ -s "$RESULTS_DIR/scores.derived.tsv" ]] || return 0
+    python3 "$HERE/../python/derived_arm.py" summarise --results-dir "$RESULTS_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "the derived-arm table was not written; the other results are unaffected"
+}
 job_posterior_graph() {
     # The experimental posterior-graph track (RUN_POSTERIOR_GRAPH=1): the reference sampler on each sample's assembly graph, any tool-supplied files validated, scored where truth walks exist. Descriptive; read by nothing.
     python3 "$HERE/../python/posterior_graph_run.py" --sample-sheet "$SAMPLE_SHEET" --data-dir "$DATA_DIR" --results-dir "$RESULTS_DIR" \
@@ -452,6 +458,7 @@ advisory_job job_hidden_reference_validation
 [[ "${RUN_PEFR_AUDIT:-1}" == "1" ]] && advisory_job job_pefr_audit
 [[ "${RUN_PEFR_POSTERIOR:-1}" == "1" ]] && advisory_job job_pefr_posterior
 [[ "${RUN_CONSENSUS_EVIDENCE:-1}" == "1" ]] && advisory_job job_consensus_evidence
+advisory_job job_derived_arm
 advisory_job job_cost_accuracy
 advisory_job job_database_provenance
 advisory_job job_truth_depth_anomalies

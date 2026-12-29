@@ -721,6 +721,12 @@ test_pefr_stage2.py	6
 test_pefr_stage3.py	8
 test_consensus_evidence.py	2
 test_consensus_tiers.py	1
+test_report_consensus.py	1
+test_consensus_fuse.py	2
+test_derived_arm.py	1
+test_consensus_evaluate.py	2
+test_classifier_table_for_gplas.py	1
+test_consensus_stage.sh	40.0
 test_export_definition.py	1
 test_blind_release.py	1
 test_validate_reference_materials.py	1
