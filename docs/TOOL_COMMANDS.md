@@ -48,26 +48,26 @@ Switch a default tool off the same way (`--set RUN_PLATON=0`). most tools also h
 | `mob_recon` | yes | binning_reconstruction / short_read | real_binary_checked | conda (plasbench) | automated |
 | `platon` | yes | classification / short_read | real_binary_checked | conda (plasbench) | automated |
 | `plasmidspades` | yes | sequence_reassembly / short_read | real_binary_checked | conda (plasbench) | none |
-| `gplas2_mob` | no | binning_reconstruction / short_read | adapter_tested | isolated_source (gplas2) | none |
-| `gplas2_external` | no | binning_reconstruction / short_read | adapter_tested | isolated_source (gplas2) | none |
+| `gplas2_mob` | no | binning_reconstruction / short_read | real_binary_checked | isolated_source (gplas2) | none |
+| `gplas2_external` | no | binning_reconstruction / short_read | real_binary_checked | isolated_source (gplas2) | none |
 | `flye_mob_recon` | no | binning_reconstruction / long_read | adapter_tested | conda (plasbench) | automated |
 | `plassembler` | no | sequence_reassembly / hybrid | untested | conda (plasbench) | automated |
 | `hybracter_long` | no | sequence_reassembly / long_read | adapter_tested | conda (plasbench) | automated |
 | `hybracter_hybrid` | no | sequence_reassembly / hybrid | adapter_tested | conda (plasbench) | automated |
 | `trycycler_mob_recon` | no | binning_reconstruction / long_read | adapter_tested | conda_isolated (plasbench-trycycler) | automated |
-| `genomad` | no | classification / short_read | adapter_tested | conda (plasbench) | automated |
+| `genomad` | no | classification / short_read | real_binary_checked | conda (plasbench) | automated |
 | `plasme` | no | classification / short_read | adapter_tested | isolated_source (plasme) | automated |
-| `rfplasmid` | no | classification / short_read | adapter_tested | conda_isolated (plasbench-rfplasmid) | automated |
-| `plasmidhunter` | no | classification / short_read | adapter_tested | conda_isolated (plasbench-plasmidhunter) | none |
+| `rfplasmid` | no | classification / short_read | real_binary_checked | conda_isolated (plasbench-rfplasmid) | automated |
+| `plasmidhunter` | no | classification / short_read | real_binary_checked | conda_isolated (plasbench-plasmidhunter) | none |
 | `plasmer` | no | classification / short_read | adapter_tested | conda_isolated (plasbench-plasmer) | manual |
-| `plascope` | no | classification / short_read | adapter_tested | conda_isolated (plasbench-plascope) | automated |
-| `plasgraph2` | no | classification / short_read | adapter_tested | isolated_source (plasgraph2) | none |
+| `plascope` | no | classification / short_read | real_binary_checked | conda_isolated (plasbench-plascope) | automated |
+| `plasgraph2` | no | classification / short_read | real_binary_checked | isolated_source (plasgraph2) | none |
 | `baseline_coverage` | yes | classification / short_read | not_applicable | builtin (plasbench) | none |
 | `baseline_reference` | yes | classification / short_read | not_applicable | builtin (plasbench) | manual |
 | `plsmd` | no | sequence_reassembly / short_read | adapter_tested | conda_isolated (plasbench-plsmd) | manual |
 | `baseline_replicon` | no | classification / short_read | not_applicable | builtin (plasbench) | manual |
 | `plasbin_flow` | no | binning_reconstruction / short_read | adapter_tested | isolated_source (plasbin_flow) | manual |
-| `plasmidec` | no | classification / short_read | adapter_tested | isolated_source (plasmidec) | automated |
+| `plasmidec` | no | classification / short_read | real_binary_checked | isolated_source (plasmidec) | automated |
 | `consensus_k` | no | binning_reconstruction / short_read | not_applicable | builtin (plasbench) | none |
 | `consensus_k_rules` | no | binning_reconstruction / short_read | not_applicable | builtin (plasbench) | none |
 | `consensus_mob_gplas2` | no | binning_reconstruction / short_read | not_applicable | builtin (plasbench) | none |
@@ -208,7 +208,7 @@ Graph binning seeded from validated MOB membership.
 | | |
 |---|---|
 | Task / track | binning_reconstruction / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `gplas2`, isolated_source, environment `gplas2` |
 | Database | none; MOB-suite database v3.1.8 (Zenodo 10.5281/zenodo.10304948) via mob_recon classification |
 | Switch | `RUN_GPLAS2_MOB` (default 0); flag `--gplas2-mob on\|off` |
@@ -247,7 +247,7 @@ Graph binning with externally validated classifier labels.
 | | |
 |---|---|
 | Task / track | binning_reconstruction / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `gplas2`, isolated_source, environment `gplas2` |
 | Database | none; depends on the external classifier supplied |
 | Switch | `RUN_GPLAS2_EXTERNAL` (default 0); flag `--gplas2-external on\|off` |
@@ -502,7 +502,7 @@ Gene-based neural classifier for plasmid/virus detection on assembly contigs.
 | | |
 |---|---|
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `genomad`, conda, environment `plasbench` |
 | Database | automated; geNomad database v1.9 (portal.nersc.gov/genomad/__data__/genomad_db_v1.9.tar.gz) |
 | Switch | `RUN_GENOMAD` (default 0); flag `--genomad on\|off` |
@@ -594,7 +594,7 @@ Random-forest classifier over single-copy marker genes, plasmid genes, and kmers
 | | |
 |---|---|
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `rfplasmid`, conda_isolated, environment `plasbench-rfplasmid` |
 | Database | automated; RFPlasmid 0.0.18 bundled trained models |
 | Switch | `RUN_RFPLASMID` (default 0); flag `--rfplasmid on\|off` |
@@ -639,7 +639,7 @@ Diamond+Prodigal gene-content classifier (Naive Bayes) for plasmid/chromosome co
 | | |
 |---|---|
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `plasmidhunter`, conda_isolated, environment `plasbench-plasmidhunter` |
 | Database | none; PlasmidHunter trained model and protein database (bundled in the pip package) |
 | Switch | `RUN_PLASMIDHUNTER` (default 0); flag `--plasmidhunter on\|off` |
@@ -725,7 +725,7 @@ Centrifuge-based hard classification (chromosome/plasmid/unclassified) against a
 | | |
 |---|---|
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `plascope`, conda_isolated, environment `plasbench-plascope` |
 | Database | automated; PlaScope E. coli database v1.1 (Zenodo 10.5281/zenodo.1311641) |
 | Switch | `RUN_PLASCOPE` (default 0); flag `--plascope on\|off` |
@@ -769,7 +769,7 @@ GNN per-node classifier over the assembly graph; no derived multi-contig groupin
 | | |
 |---|---|
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `plasgraph2`, isolated_source, environment `plasgraph2` |
 | Database | none; plASgraph2 trained model (ESKAPEE, 70 training samples, ships in the pinned v1.0.0 checkout) |
 | Switch | `RUN_PLASGRAPH2` (default 0); flag `--plasgraph2 on\|off` |
@@ -1018,7 +1018,7 @@ Majority-vote ensemble of RFPlasmid, PlaScope and Platon (Paganini et al.); pre-
 | | |
 |---|---|
 | Task / track | classification / short_read (`--analysis-track short_read` scores only this track) |
-| Evidence | adapter_tested |
+| Evidence | real_binary_checked |
 | Install | profile `plasmidec`, isolated_source, environment `plasmidec` |
 | Database | automated; PlasmidEC bundled models (RFPlasmid, PlaScope, Platon databases) |
 | Switch | `RUN_PLASMIDEC` (default 0); flag `--plasmidec on\|off` |
