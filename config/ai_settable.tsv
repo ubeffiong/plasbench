@@ -105,3 +105,7 @@ PIPELINE_OVERLAP	flag	0|1	Start stage 2 for an isolate while stage 1 downloads t
 PLASBENCH_FAIL_ON_WARNINGS	flag	0|1	Exit 1 when a run finishes with failed tool runs	low
 HIDDEN_REFERENCE_VALIDATION	choice	off|on	Test whether the reference-free evidence tracks accuracy by hiding the reference of scored isolates (off, on; descriptive, needs many studies)	low
 REFERENCE_FREE_EVIDENCE_SCOPE	choice	reads_only|all|off	Which isolates get the reference-free evidence table (reads_only, all, off; descriptive, never a score)	low
+RUN_CONSENSUS_EVIDENCE	flag	0|1	1 (default) writes the tool agreement tables (evidence families, tiers, diversity) in stage 6; 0 skips them	low
+RUN_CONSENSUS_K	flag	0|1	1 also makes the fused consensus_k prediction from the other tools' outputs and scores it beside them as a derived arm (needs the parent tools); 0 (default) does not	low
+RUN_CONSENSUS_K_RULES	flag	0|1	1 also makes consensus_k_rules (consensus_k with over-merged bins split by depth) as a derived arm; 0 (default) does not	low
+RUN_CONSENSUS_MOB_GPLAS2	flag	0|1	1 also makes consensus_mob_gplas2 (MOB-recon and an independently seeded gplas2_external agree) as a derived arm; 0 (default) does not	low

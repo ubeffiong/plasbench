@@ -28,9 +28,15 @@ history is lost, only the numbering is cleaner. See
 - `plasbench analysis classifier-for-gplas` turns a classifier's table (PlasmidEC) into gplas2's input and records the seed, so `gplas2_external` can be an independent pair with MOB-recon; the evidence families then count it as dependent on that seed for the isolate.
 - `config/replicon_typical_size.tsv` and a size check in `benchmark.consensus_bins.tsv` (`size_family`, `size_range_bp`, `size_check`, appended). Wide ranges from the literature, not validated on a cohort; the size never changes a tier.
 - The report has a **Tool agreement** section (tiers, contig table, diversity, bin diagnostics, the derived arm).
-- `plasbench analysis consensus-evaluate` runs the fused methods on a finished run, on a copy, scores them with stage 5, checks no other score changed and writes the derived-arm table. Not done: a recorded result on a cohort, so there is no claim that a fused method beats its parents.
+- `plasbench analysis consensus-evaluate` runs the fused methods on a finished run, on a copy, scores them with stage 5, checks no other score changed and writes the derived-arm table. First recorded use on the registration trial (`docs/validation/CONSENSUS.md`): three isolates scored, exploratory, no claim that a fused method beats its parents; `consensus_mob_gplas2` could not be evaluated (no independently seeded `gplas2_external`).
 
-### Fixed
+### Fixed -- found by testing the consensus module against bad input
+- A bins file with a short or blank row gave a bin named `None` and crashed the tier tables; such a row is now skipped (`bin_agreement.read_bins`, shared by stage 5).
+- `consensus_fuse` accepted an assembly with a repeated contig name and wrote the last sequence for it; it now refuses, and a sample name that is a path or a pattern is refused.
+- A `nan` or `inf` score was averaged into the derived-arm table; only finite scores count. `derived_arm split` no longer crashes on an empty scores file.
+- The agreement matrix (`bin_agreement matrix`) no longer lists a fused method, whose agreement with its own parents is not evidence.
+- `consensus-evaluate` refuses an output folder inside (or equal to, or above) the run it reads, and keeps the real reason a method was skipped.
+- The new settings (`RUN_CONSENSUS_EVIDENCE`, `RUN_CONSENSUS_K`, `RUN_CONSENSUS_K_RULES`, `RUN_CONSENSUS_MOB_GPLAS2`) and tools were missing from the workflow steps and the AI allow-list; added.
 - A classifier whose `bins.tsv` held only a header was read as having predicted nothing even though its contigs were in its FASTA.
 
 

@@ -19,6 +19,7 @@ Standard library only.
 import argparse
 import csv
 import json
+import math
 import os
 import statistics
 import sys
@@ -47,7 +48,9 @@ def split(scores, derived_out, capabilities=None):
     with open(scores, encoding="utf-8", newline="") as handle:
         lines = handle.read().split("\n")
     header = lines[0]
-    columns = header.split("\t")
+    columns = header.lstrip("\ufeff").rstrip("\r").split("\t")
+    if "tool" not in columns:
+        return max(len(lines) - 1, 0), 0          # an empty file or one with no tool column holds no derived arm; leave it as it is
     tool_at = columns.index("tool")
     kept, taken = [], []
     for line in lines[1:]:
@@ -70,9 +73,10 @@ def split(scores, derived_out, capabilities=None):
 
 def number(value):
     try:
-        return float(value) if value not in ("", None) else None
+        number_ = float(value) if value not in ("", None) else None
     except ValueError:
         return None
+    return number_ if number_ is None or math.isfinite(number_) else None      # nan and inf are not scores
 
 
 def parents_read(results_dir):
