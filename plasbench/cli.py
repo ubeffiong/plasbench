@@ -745,6 +745,7 @@ ANALYSES = {
     "adaptive-design": ("adaptive_design.py", "Rank candidate isolates for sequencing by the predicted gap on uncertain tool pairs, preferring new clusters"),
     "ledger-readings": ("ledger_readings.py", "Re-score every tool through the unchanged scorer with each contested replicon labelled plasmid or not; write a variants table truth-region reads"),
     "digital-twin": ("digital_twin.py", "Build a simulated twin of each real isolate with its own reference, truth, measured depth, read length and plasmid copy numbers"),
+    "plan-analyses": ("plan_analyses.py", "Run the plan's descriptive analyses a finished run has inputs for; write what ran, was skipped (with the reason) or failed"),
     "power-analysis": ("power_analysis.py", "Minimum detectable difference and clusters needed per tool pair"),
     "truth-region": ("truth_region.py", "How far a tool's score and a pair's order move across the plausible truths and scoring settings"),
     "metric-axioms": ("metric_axioms.py", "Which sensible properties the NMI, VI and ARI bin-agreement metrics keep, with counterexamples"),

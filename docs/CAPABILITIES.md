@@ -102,6 +102,16 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Rank robustness** | Does the order of tools survive different scoring choices? | Implemented | `plasbench analysis rank-sensitivity` | `benchmark.rank_robustness.tsv` | `rank-robustness` | [docs/METHODS.md](../docs/METHODS.md) | `test_rank_sensitivity.py` |
 | **Safeguard ablation** | Does switching off one evaluation safeguard change the leader or the order? | Implemented | `plasbench analysis safeguard-ablation` | `benchmark.safeguard_ablation.tsv` | - | [docs/PREREGISTRATION.md](../docs/PREREGISTRATION.md) | `test_prior_work_analyses.py` |
 
+## Governance
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Plan analyses wired into stage 6** | Which descriptive analyses of the plan ran on this run, which could not and why? | Implemented | `plasbench analysis plan-analyses` | `benchmark.plan_analyses.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_plan_analyses.py` |
+| **Citation block** | Which release, cohort, scoring version and tool versions must a tool paper cite for a PlasBench result? | Implemented | `plasbench analysis cite` | `stdout` | - | [docs/GOVERNANCE.md](../docs/GOVERNANCE.md) | `test_cite.py` |
+| **Claim tiers per analysis** | What may each new analysis's numbers be said to show, and is any tier stronger than its evidence? | Implemented | `plasbench analysis claim-tiers` | `docs/CLAIM_TIERS.md` | - | [docs/CLAIM_TIERS.md](../docs/CLAIM_TIERS.md) | `test_claim_tiers.py` |
+| **Blind release of aggregate scores** | Can a submission be scored against a hidden truth and only aggregates released, within a frozen version and a submission cap? | Implemented | `plasbench analysis blind-release` | `release.tsv` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_blind_release.py` |
+| **Hold-out access log, leak check and blind audit packet** | Can a blind hold-out be run so that nobody saw its truth and anyone can check it? | Implemented | `plasbench analysis holdout` | `access log, packet and key` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_holdout_governance.py` |
+
 ## Simulation
 
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
@@ -117,15 +127,6 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Reference-material truth validator** | Is a reference-material truth table well formed, with two independent closures for every replicon? | Implemented | `plasbench analysis validate-reference-materials` | - | - | [docs/REFERENCE_MATERIALS.md](../docs/REFERENCE_MATERIALS.md) | `test_validate_reference_materials.py` |
 | **Boundary classes: what stays out of the headline** | Which truth replicons sit on the plasmid/chromosome boundary (chromid, integrated element, cointegrate, multimer, undecided) and so stay out of the headline? | Implemented | `plasbench analysis boundary-classes` | `benchmark.boundary_classes.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_boundary_classes.py` |
 | **Truth evidence ledger with reviewer agreement** | For each replicon: is the sequence real, is it a plasmid, is its topology known, who decided, and where do reviewers disagree? | Implemented | `plasbench analysis truth-ledger` | `benchmark.truth_ledger.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_truth_ledger.py` |
-
-## Governance
-
-| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
-|---|---|---|---|---|---|---|---|
-| **Citation block** | Which release, cohort, scoring version and tool versions must a tool paper cite for a PlasBench result? | Implemented | `plasbench analysis cite` | `stdout` | - | [docs/GOVERNANCE.md](../docs/GOVERNANCE.md) | `test_cite.py` |
-| **Claim tiers per analysis** | What may each new analysis's numbers be said to show, and is any tier stronger than its evidence? | Implemented | `plasbench analysis claim-tiers` | `docs/CLAIM_TIERS.md` | - | [docs/CLAIM_TIERS.md](../docs/CLAIM_TIERS.md) | `test_claim_tiers.py` |
-| **Blind release of aggregate scores** | Can a submission be scored against a hidden truth and only aggregates released, within a frozen version and a submission cap? | Implemented | `plasbench analysis blind-release` | `release.tsv` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_blind_release.py` |
-| **Hold-out access log, leak check and blind audit packet** | Can a blind hold-out be run so that nobody saw its truth and anyone can check it? | Implemented | `plasbench analysis holdout` | `access log, packet and key` | - | [docs/HOLDOUT_OPERATION.md](../docs/HOLDOUT_OPERATION.md) | `test_holdout_governance.py` |
 
 ## Generalisation
 

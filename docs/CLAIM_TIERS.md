@@ -46,3 +46,4 @@ A reported number is never said to show more than its tier. `structure_supported
 | `digital-twin` | `not_a_claim` | none | a construction step: the simulated twin of a real isolate, not a measurement |
 | `leave-taxon-out` | `not_a_claim` | none | regret of a method selector on a held-out genus or phylum, not a statement about a plasmid |
 | `simulate-stress` | `not_a_claim` | none | a construction step: derived isolates with one condition changed, simulated, never in the headline |
+| `plan-analyses` | `not_a_claim` | none | orchestration: runs the others and records what ran, was skipped or failed |
