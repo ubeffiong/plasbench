@@ -14,10 +14,9 @@ benchmark.boundary_classes.tsv	1	sample_id,replicon_id,boundary_class,reasons,in
 benchmark.boundary_stratum.tsv	1	tool,boundary_class,in_headline,replicons,scored,no_row,recovered,share_recovered,status
 benchmark.boundary_summary.tsv	1	boundary_class,replicons,share
 benchmark.class_agreement.tsv	1	tool,kind,labelled_plasmids,matched,unmatched,exact_agreement,mean_label_recall,mean_label_precision,foreign_label_share,skipped_features,status
+benchmark.cluster_sensitivity.tsv	1	track,task,metric,tool,samples,study_clusters,lineage_clusters,mean,study_low,study_high,lineage_low,lineage_high,width_ratio,status
 benchmark.consensus_bins.tsv	1	sample,tool,bin,contigs,bp,mean_depth,mob_rep_types,tier1_contigs,tier2_contigs,tier3_contigs,best_partner,best_jaccard,diagnostic,diagnostic_with,suggested_resolution,status
 benchmark.consensus_contigs.tsv	1	sample,contig,length,depth,depth_ratio_to_chromosome,mob_assignment,mob_rep_type,mob_relaxase_type,tools_plasmid,tools_not_plasmid,dependent_tools_plasmid,families_plasmid,families_not_plasmid,n_families_plasmid,n_families_eligible,bins,amr_loci,is_loci,truth_label,tier,rule_id,reason,final_assignment,status
-benchmark.contig_manifest.tsv	1	sample,contig,length,depth,sequence_sha256,in_graph,graph_identity,segments_inside,filtered_out,assembly_identity
-benchmark.cluster_sensitivity.tsv	1	track,task,metric,tool,samples,study_clusters,lineage_clusters,mean,study_low,study_high,lineage_low,lineage_high,width_ratio,status
 benchmark.contig_manifest.tsv	1	sample,contig,length,depth,sequence_sha256,in_graph,graph_identity,segments_inside,filtered_out,assembly_identity
 benchmark.cost_estimate.tsv	1	analysis_track,task,tool,profile,thread_hours_per_isolate,usd_per_isolate,kg_co2e_per_isolate,peak_memory_gb,fits_laptop,assumption
 benchmark.decision.tsv	1	analysis_track,evaluation_task,tool,is_baseline,rank,endpoint,score,ci_low,ci_high,clusters,strict_score,completed,failed,failure_rate,failure_causes,isolates_valued,median,q1,q3,lowest_decile,median_runtime_s,median_peak_rss_mb,pareto,leader_status,configuration_id,recovered_lt10kb,recovered_10_50kb,recovered_gt50kb,developer_relationship,author_review,retained_kb_per_isolate
