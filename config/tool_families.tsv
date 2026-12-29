@@ -1,11 +1,11 @@
 # Evidence families for the consensus module (python/consensus_evidence.py). A consensus counts INDEPENDENT FAMILIES, not tools.
-# vote: independent = adds one family; dependent = repeats evidence of the tools in depends_on (adds none); reference = a baseline, shown but never a vote; excluded = cannot vote on the shared contigs (reason in note).
+# vote: independent = adds one family; dependent = repeats evidence of the tools in depends_on (adds none while any of them could assess the isolate; counts as one family of its own when none could; never counts with no depends_on); reference = a baseline, shown but never a vote; excluded = cannot vote on the shared contigs (reason in note).
 # output_level: contig_class (plasmid or not, per contig), contig_bins (also groups contigs into molecules), sequence (new sequences), other_assembly (another assembly), none.
 # Every tool of config/tool_capabilities.tsv must have a row (test_consensus_evidence.py).
 tool	evidence_family	output_level	vote	depends_on	note
 mob_recon	mob_database	contig_bins	independent		MOB-suite: replicon and relaxase typing plus a plasmid reference database; clusters contigs by database homology.
 gplas2_mob	graph_walk	contig_bins	dependent	mob_recon	gplas2 seeded by MOB-recon's own hard labels, so its plasmid call repeats MOB-recon's evidence; it adds graph grouping, not an independent vote.
-gplas2_external	graph_walk	contig_bins	dependent		gplas2 seeded by a classifier table you supply; the seed tool is not recorded yet, so until it is the call is treated as dependent (a later change resolves the seed per run).
+gplas2_external	graph_walk	contig_bins	dependent		gplas2 seeded by a classifier table you supply; the seed tool is not recorded yet, so until it is its call never counts as a vote (a later change records the seed per run).
 platon	database_homology	contig_class	independent		Platon: replicon, marker and plasmid-database homology on contigs, with a random-forest filter for ambiguous ones.
 plascope	database_homology	contig_class	independent		PlaScope: Centrifuge classification against chromosome and plasmid databases of one species.
 plsmd	database_homology	sequence	independent		plsMD: alignment to PLSDB and a new assembly; writes sequences, not contig labels.
