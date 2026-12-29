@@ -1075,6 +1075,22 @@ export RUN_TRUTH_DEPTH_ANOMALIES="${RUN_TRUTH_DEPTH_ANOMALIES:-0}"
 # RUN_TRUTH_READ_SUPPORT (on, needs LONG_READS and minimap2): python/truth_read_support.py measures closure at the origin, repeat spanning and depth
 # class of each truth replicon from long reads (thresholds: config/truth_read_support.tsv). Advisory; same reads as the assembly = consistency only.
 export RUN_TRUTH_READ_SUPPORT="${RUN_TRUTH_READ_SUPPORT:-1}"
+# RUN_AMR_CHROMOSOMAL_LEAK (on, needs the reference annotation): python/amr_chromosomal_leak.py counts chromosomal resistance genes that a tool reports
+# as plasmid-borne, per tool and isolate. Descriptive; it changes no score.
+export RUN_AMR_CHROMOSOMAL_LEAK="${RUN_AMR_CHROMOSOMAL_LEAK:-1}"
+# RUN_STRUCTURAL_TOOL_CHECKS (on): python/amr_gene_integrity.py (a recovered resistance gene still in frame?) and python/circular_recovery.py (a truth plasmid as one
+# record, called closed?) per tool and isolate. Descriptive; they change no score.
+export RUN_STRUCTURAL_TOOL_CHECKS="${RUN_STRUCTURAL_TOOL_CHECKS:-1}"
+# HYBRID_TRUTH_ROUTE (unicycler): how a self_assembled_hybrid truth is built. unicycler = short-read-first hybrid assembly. flye-polish = long-read-first
+# (python/long_first_truth.py: Flye, Medaka for ONT, Polypolish, pypolca); it needs HYBRID_TRUTH_PLATFORM (ont or hifi) and, for ONT, HYBRID_TRUTH_MEDAKA_MODEL,
+# which is never defaulted. The reference is then recorded as partially independent of the benchmark reads (their short reads polished it).
+export HYBRID_TRUTH_ROUTE="${HYBRID_TRUTH_ROUTE:-unicycler}"
+export HYBRID_TRUTH_PLATFORM="${HYBRID_TRUTH_PLATFORM:-}"
+export HYBRID_TRUTH_MEDAKA_MODEL="${HYBRID_TRUTH_MEDAKA_MODEL:-}"
+# RUN_LONG_READ_FACTS (on, needs LONG_READS): python/long_read_facts.py writes long_read_facts.tsv (reads, N50, depth against the reference, platform and its source).
+# LONG_READ_PLATFORM (blank) declares the platform (ont, hifi or clr); it is never guessed from the reads. Depth floors are working figures, not calibrated.
+export RUN_LONG_READ_FACTS="${RUN_LONG_READ_FACTS:-1}"
+export LONG_READ_PLATFORM="${LONG_READ_PLATFORM:-}"
 export DEPTH_WINDOW_BP="${DEPTH_WINDOW_BP:-1000}"
 export DEPTH_ANOMALY_Z="${DEPTH_ANOMALY_Z:-3}"
 # PlasBin-flow (adapters/adapt_plasbin_flow.sh): adapts the tool's own output; PlasBench does not run it (it needs a Gurobi

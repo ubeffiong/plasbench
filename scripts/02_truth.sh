@@ -61,6 +61,7 @@ truth_sample() {
                     --out-reference "$REF" --out-truth "$TRUTH" \
                     --out-provenance "$SDIR/truth_provenance.json" \
                     --min-chromosome-length "$HYBRID_TRUTH_MIN_CHROMOSOME_LENGTH" \
+                    --route "${HYBRID_TRUTH_ROUTE:-unicycler}" --platform "${HYBRID_TRUTH_PLATFORM:-}" --medaka-model "${HYBRID_TRUTH_MEDAKA_MODEL:-}" \
                     --threads "$HYBRID_TRUTH_THREADS" 2> >(tee -a "$LOG_DIR/${SAMPLE}.truth.log" >&2); then
                 warn "self-assembled hybrid truth build failed for $SAMPLE; see $LOG_DIR/${SAMPLE}.truth.log"
                 return 0
@@ -165,6 +166,14 @@ truth_sample() {
         fi
     fi
     step_mark annotation
+    # Measured facts of the long-read file (python/long_read_facts.py): reads, N50, depth against this reference, the platform and where it came from.
+    # Descriptive: a depth under the working floor is flagged for review and never excludes the isolate.
+    if [[ "${RUN_LONG_READ_FACTS:-1}" -eq 1 && -s "${LONG_READS:-}" ]]; then
+        REF_LEN="$(awk -F'\t' 'NR>1 {s+=$3} END {print s+0}' "$TRUTH")"
+        python3 "$HERE/../python/long_read_facts.py" --sample "$SAMPLE" --reads "$LONG_READS" --reference-length "$REF_LEN" \
+            --platform "${LONG_READ_PLATFORM:-${HYBRID_TRUTH_PLATFORM:-}}" --out "$SDIR/long_read_facts.tsv" \
+            2>> "$LOG_DIR/${SAMPLE}.truth.log" || warn "long-read facts failed for $SAMPLE"
+    fi
     # Evidence-based replicon labels (python/label_truth_evidence.py): confirm
     # each source label with plasmid markers / rRNA / long-read support and
     # mark conflicting replicons AMBIGUOUS. truth.tsv stays complete (the

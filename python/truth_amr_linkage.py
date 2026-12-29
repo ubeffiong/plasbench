@@ -23,6 +23,10 @@ import argparse
 import csv
 import os
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plasbench_common import read_tsv_rows  # noqa: E402
 
 FIELDS = ["sequence_id", "start", "end", "label", "molecule_type", "rung", "rung_name", "stopped_at", "stopped_because", "evidence_basis", "spanning_reads"]
 RUNGS = ["on_reference", "on_plasmid", "plasmid_closed_by_reads", "locus_spanned_by_reads", "independent_reads"]
@@ -31,8 +35,7 @@ RUNGS = ["on_reference", "on_plasmid", "plasmid_closed_by_reads", "locus_spanned
 def read_rows(path):
     if not path or not os.path.isfile(path):
         return None
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader((line for line in handle if not line.startswith("#")), delimiter="\t"))
+    return read_tsv_rows(path)
 
 
 def ladder(feature, replicon, rep_support, locus_row):

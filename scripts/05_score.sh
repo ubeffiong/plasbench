@@ -462,6 +462,42 @@ score_sample() {
                 --out "$RDIR/${tool}.amr_placement.tsv" 2>> "$LOG_DIR/${SAMPLE}.${tool}.score.log" \
                 || warn "AMR placement failed for $SAMPLE/$tool"
         fi
+        # Chromosomal resistance genes that the tool reports as plasmid-borne (python/amr_chromosomal_leak.py): the opposite error to a misplaced plasmid gene.
+        # Needs the reference annotation (truth_features.tsv); descriptive, never ranks a tool.
+        rm -f "$RDIR/${tool}.amr_chromosomal_leak.tsv"
+        if [[ "${RUN_AMR_CHROMOSOMAL_LEAK:-1}" -eq 1 && -s "$FEATURES" && -s "$PAF" && -s "$PRED" ]]; then
+            local LEAK_ARGS=()
+            [[ -s "$BINS" ]] && binning_capable "$tool" && LEAK_ARGS+=(--bins "$BINS")
+            [[ -s "$CONTIG_LABELS" ]] && LEAK_ARGS+=(--contig-labels "$CONTIG_LABELS")
+            python3 "$HERE/../python/amr_chromosomal_leak.py" --sample "$SAMPLE" --tool "$tool" --truth "$SCORE_TRUTH" --features "$FEATURES" \
+                --paf "$PAF" --pred-fasta "$PRED" "${LEAK_ARGS[@]+"${LEAK_ARGS[@]}"}" \
+                --min-alignment-length "$MIN_ALIGNMENT_LENGTH" --min-alignment-identity "$MIN_ALIGNMENT_IDENTITY" \
+                --min-alignment-mapq "$MIN_ALIGNMENT_MAPQ" --min-alignment-query-coverage "$MIN_ALIGNMENT_QUERY_COVERAGE" \
+                --out "$RDIR/${tool}.amr_chromosomal_leak.tsv" 2>> "$LOG_DIR/${SAMPLE}.${tool}.score.log" \
+                || warn "chromosomal resistance-gene check failed for $SAMPLE/$tool"
+        fi
+        # Gene integrity (python/amr_gene_integrity.py): is each recovered resistance gene copy still in frame in the tool's sequence? Needs a PAF with cg tags.
+        # Circular recovery (python/circular_recovery.py): did the tool return each truth plasmid as one record, and call it closed? Both descriptive.
+        rm -f "$RDIR/${tool}.amr_gene_integrity.tsv" "$RDIR/${tool}.circular_recovery.tsv"
+        if [[ "${RUN_STRUCTURAL_TOOL_CHECKS:-1}" -eq 1 && -s "$PAF" && -s "$PRED" ]]; then
+            local INTEGRITY_ARGS=()
+            if [[ -s "${AMR:-}" ]]; then INTEGRITY_ARGS=(--amr-truth "$AMR"); elif [[ -s "$FEATURES" ]]; then INTEGRITY_ARGS=(--features "$FEATURES"); fi
+            if [[ ${#INTEGRITY_ARGS[@]} -gt 0 ]]; then
+                python3 "$HERE/../python/amr_gene_integrity.py" --sample "$SAMPLE" --tool "$tool" --paf "$PAF" "${INTEGRITY_ARGS[@]}" \
+                    --min-alignment-length "$MIN_ALIGNMENT_LENGTH" --min-alignment-identity "$MIN_ALIGNMENT_IDENTITY" --min-alignment-mapq "$MIN_ALIGNMENT_MAPQ" \
+                    --out "$RDIR/${tool}.amr_gene_integrity.tsv" 2>> "$LOG_DIR/${SAMPLE}.${tool}.score.log" \
+                    || warn "gene integrity check failed for $SAMPLE/$tool"
+            fi
+            local CIRC_ARGS=()
+            if [[ -s "$SDIR/circularity_manifest.tsv" ]]; then CIRC_ARGS=(--circularity "$SDIR/circularity_manifest.tsv")
+            elif [[ -s "$SDIR/truth_read_support.tsv" ]]; then CIRC_ARGS=(--circularity "$SDIR/truth_read_support.tsv"); fi
+            python3 "$HERE/../python/circular_recovery.py" --sample "$SAMPLE" --tool "$tool" --truth "$SCORE_TRUTH" --paf "$PAF" --pred-fasta "$PRED" \
+                "${CIRC_ARGS[@]+"${CIRC_ARGS[@]}"}" \
+                --min-alignment-length "$MIN_ALIGNMENT_LENGTH" --min-alignment-identity "$MIN_ALIGNMENT_IDENTITY" --min-alignment-mapq "$MIN_ALIGNMENT_MAPQ" \
+                --min-alignment-query-coverage "$MIN_ALIGNMENT_QUERY_COVERAGE" \
+                --out "$RDIR/${tool}.circular_recovery.tsv" 2>> "$LOG_DIR/${SAMPLE}.${tool}.score.log" \
+                || warn "circular recovery check failed for $SAMPLE/$tool"
+        fi
         # Plasmid copy-number concordance (python/copy_number.py): the tool's depth-based copy number for each matched
         # bin against the truth copy number. Needs SPAdes/Unicycler depth headers and a per-replicon truth depth table
         # (truth_long_read_depth.tsv, written when long reads are staged); otherwise the row says why. Descriptive only.
