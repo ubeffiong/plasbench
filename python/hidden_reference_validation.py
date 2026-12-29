@@ -35,6 +35,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compare_published  # noqa: E402
 import pefr_audit  # noqa: E402
+import pefr_posterior  # noqa: E402
 import reference_free_evidence as rfe  # noqa: E402
 import resampling  # noqa: E402
 from aggregate_results import sample_clusters  # noqa: E402
@@ -95,6 +96,9 @@ def compute_evidence(scored, outcomes, meta, results_dir, data_dir, annotate):
         # The evidence-fusion audit's claims join as metrics of their own (category pefr; the state as an ordered score), so they meet the same registered test.
         for claim, by_tool in pefr_audit.validation_values(rows).items():
             evidence[sample][("pefr", claim)] = by_tool
+        by_p = {t: (p, "unknown") for t, p in pefr_posterior.p_plasmid_values(rows).items()}      # p(plasmid_single): a value to rank within an isolate, nothing more
+        if by_p:
+            evidence[sample][("pefr", "p_plasmid_single")] = by_p
     return evidence
 
 

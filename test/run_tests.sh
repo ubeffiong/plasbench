@@ -304,6 +304,7 @@ pb_run python3 test_export_definition.py
 pb_run python3 test_graph_eval.py
 pb_run python3 test_posterior_graph.py
 pb_run python3 test_pefr_audit.py
+pb_run python3 test_pefr_stage2.py
 pb_run python3 test_consensus_evidence.py
 pb_run python3 test_consensus_tiers.py
 pb_run python3 test_tool_cards.py

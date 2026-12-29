@@ -515,6 +515,7 @@ def main(argv=None):
     parser.add_argument("--results-dir", default="results", help="folder holding benchmark.* tables (default: results)")
     parser.add_argument("--in-prefix", help="prefix of the input tables (default: <results-dir>/benchmark)")
     parser.add_argument("--evidence", help="benchmark.reference_free_evidence.tsv (default: from the prefix)")
+    parser.add_argument("--extra-evidence", help="benchmark.pefr_extra_evidence.tsv from pefr_evidence.py (default: from the prefix; optional)")
     parser.add_argument("--consensus", help="benchmark.reference_free_consensus.tsv (default: from the prefix; optional)")
     parser.add_argument("--posterior-status", help="benchmark.posterior_graph_status.tsv (optional)")
     parser.add_argument("--posterior-switches", help="benchmark.posterior_switches.tsv (optional)")
@@ -533,6 +534,7 @@ def main(argv=None):
     out_prefix = args.out_prefix or prefix
     evidence_path = args.evidence or prefix + ".reference_free_evidence.tsv"
     consensus_path = args.consensus or prefix + ".reference_free_consensus.tsv"
+    extra_path = args.extra_evidence or prefix + ".pefr_extra_evidence.tsv"
     status_path = args.posterior_status or prefix + ".posterior_graph_status.tsv"
     switch_path = args.posterior_switches or prefix + ".posterior_switches.tsv"
     try:
@@ -546,13 +548,14 @@ def main(argv=None):
     caps = (args.map_pairs or int(os.environ.get("REFERENCE_FREE_MAP_MAX_PAIRS", DEFAULT_MAP_PAIRS)),
             args.kmer_pairs or int(os.environ.get("REFERENCE_FREE_KMER_MAX_PAIRS", DEFAULT_KMER_PAIRS)))
     load = lambda p: read_tsv_rows(p, missing=list, empty_is_missing=True)
-    claims, ident, alts, steps, ablation, sens, samples = run(load(evidence_path), load(consensus_path), load(status_path), load(switch_path), rules, caps,
+    evidence_rows = load(evidence_path) + load(extra_path)
+    claims, ident, alts, steps, ablation, sens, samples = run(evidence_rows, load(consensus_path), load(status_path), load(switch_path), rules, caps,
                                                               args.independent_reads, args.perturb)
     Path(out_prefix).parent.mkdir(parents=True, exist_ok=True)
     for name, fields, rows in (("pefr_claims", CLAIM_FIELDS, claims), ("pefr_identifiability", IDENTIFIABILITY_FIELDS, ident), ("pefr_alternatives", ALTERNATIVE_FIELDS, alts),
                                ("pefr_next_steps", STEP_FIELDS, steps), ("pefr_ablation", ABLATION_FIELDS, ablation), ("pefr_sensitivity", SENSITIVITY_FIELDS, sens)):
         write_tsv(f"{out_prefix}.{name}.tsv", fields, rows)
-    inputs = {"evidence": evidence_path, "consensus": consensus_path if Path(consensus_path).is_file() else None,
+    inputs = {"evidence": evidence_path, "extra_evidence": extra_path if Path(extra_path).is_file() else None, "consensus": consensus_path if Path(consensus_path).is_file() else None,
               "posterior_status": status_path if Path(status_path).is_file() else None, "posterior_switches": switch_path if Path(switch_path).is_file() else None}
     record = {"generated_at": datetime.now(timezone.utc).isoformat(), "samples": samples, "claims_rows": len(claims), "rules_file": str(args.rules),
               "rules_sha256": sha256(args.rules), "rules": len(rules), "read_cap_pairs": {"mapping": caps[0], "kmer": caps[1]}, "independent_reads_declared": bool(args.independent_reads),

@@ -135,6 +135,19 @@ def audit_block(claims, identifiability, steps, alternatives=()):
     return rc.Raw("<h4>What the evidence supports, claim by claim</h4>" + lead + str(rc.panel(["Prediction"] + [label for _, label in CLAIM_LABELS], rows, sortable=True)) + alts + more)
 
 
+def posterior_block(rows, depth, junctions):
+    """Five explanations of each prediction scored against each other (pefr_posterior.py), and the junctions the reads support (pefr_evidence.py). Expert values, not calibrated."""
+    if not rows:
+        return ""
+    table = [[display_tool_name(r["tool"]), r["top_hypothesis"].replace("_", " ") or "-", f"{float(r['top_probability']):.2f}" if r["top_probability"] else "-",
+              r["second_hypothesis"].replace("_", " ") or "-", r["resolved"].replace("_", " ")] for r in rows]
+    facts = (f" {len(depth)} contig(s) have a GC-corrected copy ratio and {len(junctions)} junction(s) between record ends have a likelihood (download the tables)." if depth or junctions else "")
+    return rc.Raw("<h4>Five explanations scored against each other</h4><p>The audit's evidence families put in one model: plasmid, chromosomal segment, chimeric join, collapsed or duplicated "
+                  "repeat, unsupported sequence. The numbers start from the maintainer's own values and have not been calibrated, so they are <strong>not</strong> accuracy and nothing ranks by them; "
+                  "<strong>unresolved</strong> means the evidence does not separate the two leading explanations." + facts + "</p>"
+                  + rc.panel(["Prediction", "Leading explanation", "Probability", "Next", "Resolved?"], table, sortable=True))
+
+
 def evidence_block(rows):
     rest = [r for r in rows if r.get("category") != "agreement"]
     if not rest:
@@ -187,8 +200,10 @@ def render(prefix, esc, link):
     by_switch = defaultdict(list)
     for r in rc.read_tsv(f"{prefix}.posterior_switches.tsv") or []:
         by_switch[r["sample"]].append(r)
-    by_claim, by_ident, by_step, by_alt = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list)
-    for name, target in (("pefr_claims", by_claim), ("pefr_identifiability", by_ident), ("pefr_next_steps", by_step), ("pefr_alternatives", by_alt)):
+    by_claim, by_ident, by_step, by_alt, by_post = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list)
+    by_depth, by_junction = defaultdict(list), defaultdict(list)
+    for name, target in (("pefr_claims", by_claim), ("pefr_identifiability", by_ident), ("pefr_next_steps", by_step), ("pefr_alternatives", by_alt), ("pefr_posterior_summary", by_post),
+                         ("pefr_depth", by_depth), ("pefr_junctions", by_junction)):
         for r in rc.read_tsv(f"{prefix}.{name}.tsv") or []:
             target[r["sample"]].append(r)
     for r in coverage:
@@ -197,7 +212,7 @@ def render(prefix, esc, link):
         by_evidence[r["sample"]].append(r)
     samples = sorted(set(by_cover) | set(by_evidence))
     downloads = "".join(f" <a href='{esc(link(f'{prefix}.{name}.tsv'))}' download>{esc(name.replace('_', ' '))} table</a>"
-                        for name in ("evidence_coverage", "reference_free_evidence", "reference_free_consensus", "posterior_switches", "pefr_claims", "pefr_alternatives", "pefr_ablation", "pefr_sensitivity") if os.path.isfile(f"{prefix}.{name}.tsv"))
+                        for name in ("evidence_coverage", "reference_free_evidence", "reference_free_consensus", "posterior_switches", "pefr_claims", "pefr_alternatives", "pefr_ablation", "pefr_sensitivity", "pefr_posterior_summary", "pefr_posterior", "pefr_depth", "pefr_junctions", "pefr_masks", "pefr_cross_isolate", "pefr_calibration") if os.path.isfile(f"{prefix}.{name}.tsv"))
     lead = ("Isolates with no reference sequence are reconstructed but cannot be scored. " + esc(NOT_SCORE) + (" Download:" + downloads + "." if downloads else ""))
     if not samples:
         body = rc.note("No isolate without a reference was found in this run, or its tables were not written (REFERENCE_FREE_EVIDENCE_SCOPE=off). Every isolate here was scored.", "good")
@@ -209,7 +224,7 @@ def render(prefix, esc, link):
             facts = ", ".join(f"{m.replace('input_', '').replace('_', ' ')} {descriptors[m]['value']}" for m in
                               ("input_assembly_size_bp", "input_contig_count", "input_n50", "input_gc_percent", "read_depth_x") if descriptors.get(m, {}).get("value"))
             parts.append(f"<div class='rpt-isolate'><h3>{esc(sample)}</h3>" + (f"<p class='muted'>{esc(facts)}</p>" if facts else "")
-                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(switch_block(by_switch.get(sample, []))) + str(audit_block(by_claim.get(sample, []), by_ident.get(sample, []), by_step.get(sample, []), by_alt.get(sample, []))) + str(evidence_block(rows)) + "</div>")
+                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(switch_block(by_switch.get(sample, []))) + str(audit_block(by_claim.get(sample, []), by_ident.get(sample, []), by_step.get(sample, []), by_alt.get(sample, []))) + str(posterior_block(by_post.get(sample, []), by_depth.get(sample, []), by_junction.get(sample, []))) + str(evidence_block(rows)) + "</div>")
         body = "".join(parts)
     sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + validation_block(prefix, esc, link)))
     return f"<a href='#{SECTION}'>Isolates without a reference</a>", sections

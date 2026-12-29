@@ -56,6 +56,9 @@ def produced():
     import posterior_graph_run as pgr
     import posterior_graph_score as pgs
     import pefr_audit as pefr
+    import pefr_evidence as pefe
+    import pefr_posterior as pefp
+    import pefr_panel as pefpan
     import consensus_evidence as consensus_ev
     import consensus_tiers
     described = {
@@ -93,6 +96,9 @@ def produced():
         "irt_calibration": irt_calibration.FIELDS, "adaptive_design": adaptive_design.FIELDS, "ledger_variants": ledger_readings.VARIANT_FIELDS, "ledger_readings": ledger_readings.READING_FIELDS,
         "pefr_claims": pefr.CLAIM_FIELDS, "pefr_identifiability": pefr.IDENTIFIABILITY_FIELDS, "pefr_alternatives": pefr.ALTERNATIVE_FIELDS, "pefr_next_steps": pefr.STEP_FIELDS,
         "pefr_ablation": pefr.ABLATION_FIELDS, "pefr_sensitivity": pefr.SENSITIVITY_FIELDS,
+        "pefr_extra_evidence": pefe.rfe.FIELDS, "pefr_depth": pefe.DEPTH_FIELDS, "pefr_junctions": pefe.JUNCTION_FIELDS, "pefr_masks": pefe.MASK_FIELDS, "pefr_cross_isolate": pefe.CROSS_FIELDS,
+        "pefr_posterior": pefp.POSTERIOR_FIELDS, "pefr_posterior_summary": pefp.SUMMARY_FIELDS, "pefr_calibration": pefp.CALIBRATION_FIELDS, "pefr_weights": pefp.WEIGHT_FIELDS,
+        "pefr_panel": pefpan.PANEL_FIELDS, "pefr_panel_graph": pefpan.GRAPH_FIELDS, "pefr_labels": pefpan.LABEL_FIELDS,
         "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS,
         "plan_analyses": plan_analyses.FIELDS, "plasmid_lineage_samples": plasmid_lineage.SAMPLE_FIELDS,
         "truth_region_ledger": truth_region.REGION_FIELDS, "rank_stability_ledger": truth_region.PAIR_FIELDS,
