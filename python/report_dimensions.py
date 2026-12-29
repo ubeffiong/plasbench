@@ -10,22 +10,15 @@ Tables read, all written beside the leaderboard as <prefix>.<name>.tsv:
   accuracy, missing_regions, feature_preservation, ngoc, bin_quality, performance, power,
   scenarios, scenario_performance, composite, composite_sensitivity, reproducibility_tools, stats_validation, stats_validation_by_studies
 """
-import csv
 import os
 from collections import defaultdict
 from plasbench_common import number as num  # noqa: E402
 from plasbench_common import display_tool_name  # noqa: E402
+from plasbench_common import read_tsv  # noqa: E402
 import report_compare_apply as apply  # noqa: E402  (comparison tables that keep each plain table in a closed fold)
 
 TABLES = ("accuracy", "missing_regions", "feature_preservation", "ngoc", "bin_quality", "performance", "power",
           "scenarios", "scenario_performance", "composite", "composite_sensitivity", "reproducibility_tools", "stats_validation", "stats_validation_by_studies")
-
-
-def read_tsv(path):
-    if not os.path.isfile(path):
-        return []
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
 
 
 def sequence_writers():

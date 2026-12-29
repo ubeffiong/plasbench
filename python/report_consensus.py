@@ -11,7 +11,6 @@ Standard library only.
 """
 import html
 import json
-import math
 import os
 import sys
 
@@ -37,12 +36,7 @@ def esc(text):
     return html.escape(str(text), quote=True)
 
 
-def _number(value):
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return None if math.isnan(number) else number
+_number = rra.num
 
 
 def _counts(rows, key):

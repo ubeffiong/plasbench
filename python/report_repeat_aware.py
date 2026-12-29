@@ -5,7 +5,6 @@ Nothing here scores or ranks a tool. Every figure carries its denominator; zero,
 (a blank cell is "not available", never 0), a shared bin is never shown as physical linkage, and there is no composite mobile element score.
 """
 import html
-import math
 
 COPY_CLASSES = (("fully_recovered", "#1b7837"), ("partially_recovered", "#7fbf7b"), ("split_across_contigs", "#d9d98c"),
                 ("ambiguous_copy_assignment", "#8da0cb"), ("potentially_collapsed", "#e08214"), ("unplaced", "#999999"),
@@ -40,12 +39,7 @@ def esc(text):
     return html.escape(str(text), quote=True)
 
 
-def num(value):
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    return None if math.isnan(number) else number
+from plasbench_common import non_nan_number as num  # noqa: E402
 
 
 def cell(value, digits=3):
