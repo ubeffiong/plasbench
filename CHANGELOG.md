@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- the two boundary-class tables are registered
+- `benchmark.boundary_classes.tsv` and `benchmark.boundary_summary.tsv` (written by `boundary-classes`) were missing from `python/report_surfaces.py` and `config/report_inputs.tsv`, so `test_registration_complete` failed on main. Registered as `partly` (Artifact explorer; written by their own analysis, not stage 6).
+
 ### Added -- real-binary records for geNomad and gplas2_mob (awaiting review)
 - `test/real_tools/check_real_tool.py` can run geNomad (on a plasmid FASTA, with its database folder checked first) and gplas2_mob (the five steps of stage 4, from a SPAdes assembly graph, measured against the isolate's known plasmid with `--truth`). A local run of each passed and is committed as `test/real_tools/records/genomad.json` and `gplas2_mob.json`. The tools stay `adapter_tested` until a person reviews the records; the floors in `expected.tsv` are not set. See `docs/TOOL_COVERAGE.md`.
 ### Fixed -- suite failures on a machine that has used add-ons
