@@ -326,8 +326,6 @@ benchmark.selective_prediction.tsv	aggregate	selective_prediction.py	6	the <tool
 benchmark.generalisation.tsv	aggregate	generalisation_curve.py	6	the benchmark.plsdb_novelty.tsv and the per-plasmid tables	plasbench analysis generalisation-curve (not run by stage 6)		enriches	generalisation-curve
 benchmark.generalisation_slope.tsv	aggregate	generalisation_curve.py	6	the benchmark.plsdb_novelty.tsv and the per-plasmid tables	plasbench analysis generalisation-curve (not run by stage 6)		enriches	generalisation-curve
 benchmark.arm_gap.tsv	aggregate	arm_gap.py	6	two scores.tsv files	plasbench analysis arm-gap (not run by stage 6)		enriches	arm-gap
-benchmark.boundary_classes.tsv	aggregate	boundary_classes.py	6	the benchmark.truth_ledger.tsv	plasbench analysis boundary-classes (not run by stage 6)		enriches	boundary-classes
-benchmark.boundary_summary.tsv	aggregate	boundary_classes.py	6	the benchmark.truth_ledger.tsv	plasbench analysis boundary-classes (not run by stage 6)		enriches	boundary-classes
 benchmark.failure_causes.tsv	aggregate	failure_causes.py	6	the benchmark.candidate_multiplicity.tsv written by stage 6	plasbench analysis failure-causes (not run by stage 6)		enriches	failure-causes
 benchmark.failure_causes_summary.tsv	aggregate	failure_causes.py	6	the benchmark.candidate_multiplicity.tsv written by stage 6	plasbench analysis failure-causes (not run by stage 6)		enriches	failure-causes
 benchmark.cost_estimate.tsv	aggregate	cost_estimate.py	6	the benchmark.cost_accuracy.tsv written by stage 6	plasbench analysis cost-estimate (not run by stage 6)		enriches	cost-estimate

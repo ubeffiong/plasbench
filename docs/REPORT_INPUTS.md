@@ -114,6 +114,7 @@ The table has one row for every file the report reads (the registry in `python/r
 
 ## Per run (results folder top level) (225 files)
 ## Per run (results folder top level) (240 files)
+## Per run (results folder top level) (238 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -346,8 +347,6 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.generalisation.tsv` | generalisation_curve.py | 6 aggregation | the benchmark.plsdb_novelty.tsv and the per-plasmid tables | plasbench analysis generalisation-curve (not run by stage 6) | none | enriches | `generalisation-curve` |
 | `benchmark.generalisation_slope.tsv` | generalisation_curve.py | 6 aggregation | the benchmark.plsdb_novelty.tsv and the per-plasmid tables | plasbench analysis generalisation-curve (not run by stage 6) | none | enriches | `generalisation-curve` |
 | `benchmark.arm_gap.tsv` | arm_gap.py | 6 aggregation | two scores.tsv files | plasbench analysis arm-gap (not run by stage 6) | none | enriches | `arm-gap` |
-| `benchmark.boundary_classes.tsv` | boundary_classes.py | 6 aggregation | the benchmark.truth_ledger.tsv | plasbench analysis boundary-classes (not run by stage 6) | none | enriches | `boundary-classes` |
-| `benchmark.boundary_summary.tsv` | boundary_classes.py | 6 aggregation | the benchmark.truth_ledger.tsv | plasbench analysis boundary-classes (not run by stage 6) | none | enriches | `boundary-classes` |
 | `benchmark.failure_causes.tsv` | failure_causes.py | 6 aggregation | the benchmark.candidate_multiplicity.tsv written by stage 6 | plasbench analysis failure-causes (not run by stage 6) | none | enriches | `failure-causes` |
 | `benchmark.failure_causes_summary.tsv` | failure_causes.py | 6 aggregation | the benchmark.candidate_multiplicity.tsv written by stage 6 | plasbench analysis failure-causes (not run by stage 6) | none | enriches | `failure-causes` |
 | `benchmark.cost_estimate.tsv` | cost_estimate.py | 6 aggregation | the benchmark.cost_accuracy.tsv written by stage 6 | plasbench analysis cost-estimate (not run by stage 6) | none | enriches | `cost-estimate` |
