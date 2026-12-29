@@ -316,10 +316,11 @@ def _blank(metrics, status):
     return {m: ("", status) for m in metrics}
 
 
-def observe(fastas, sample_dir, run, track, threads=4, map_pairs=None, kmer_pairs=None, hmm=None):
+def observe(fastas, sample_dir, run, track, threads=4, map_pairs=None, kmer_pairs=None, hmm=None, info=None):
     """Observations for every tool of one isolate. fastas: {tool: predicted FASTA path or None}.
 
-    Returns {tool: [(category, metric, value, evidence_source, status)]}. Anything that cannot be measured is blank with the reason."""
+    Returns {tool: [(category, metric, value, evidence_source, status)]}. Anything that cannot be measured is blank with the reason.
+    info: an optional dict that receives {"pairs": read pairs written, "map_pairs": cap, "kmer_pairs": cap}, so a caller can say whether a cap was reached."""
     map_pairs = int(map_pairs if map_pairs is not None else os.environ.get("REFERENCE_FREE_MAP_MAX_PAIRS", DEFAULT_MAP_PAIRS))
     kmer_pairs = int(kmer_pairs if kmer_pairs is not None else os.environ.get("REFERENCE_FREE_KMER_MAX_PAIRS", DEFAULT_KMER_PAIRS))
     hmm = hmm if hmm is not None else default_core_hmm()
@@ -339,6 +340,8 @@ def observe(fastas, sample_dir, run, track, threads=4, map_pairs=None, kmer_pair
         status = "not_applicable_long_reads" if track != "short_read" else "no_reads"
         if reads:
             mate1, mate2, pairs = sample_pairs(reads[0], reads[1], max(map_pairs, kmer_pairs), work)
+            if info is not None:
+                info.update(pairs=pairs, map_pairs=max(map_pairs, kmer_pairs), kmer_pairs=kmer_pairs)
             status = "no_reads" if not pairs else ""
         for tool, recs in records.items():
             lengths = {n: len(s) for n, s in recs.items()}

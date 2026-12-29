@@ -1049,6 +1049,7 @@ export REFERENCE_FREE_CHECKS="${REFERENCE_FREE_CHECKS:-on}"   # on: also map the
 export REFERENCE_FREE_MAP_MAX_PAIRS="${REFERENCE_FREE_MAP_MAX_PAIRS:-500000}"   # read pairs (the first ones of the trimmed reads) mapped back by the reference-free checks
 export REFERENCE_FREE_KMER_MAX_PAIRS="${REFERENCE_FREE_KMER_MAX_PAIRS:-200000}"   # read pairs counted for the k-mer support check
 export REFERENCE_FREE_CORE_HMM="${REFERENCE_FREE_CORE_HMM:-}"   # marker HMM file for the core-gene check; empty: checkm/hmms/phylo.hmm in the database folder (python/reference_free_checks.py)
+export RUN_PEFR_AUDIT="${RUN_PEFR_AUDIT:-1}"   # 0: skip the evidence-fusion audit in stage 6 (benchmark.pefr_*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote, costs seconds and changes no score
 export RUN_POSTERIOR_GRAPH="${RUN_POSTERIOR_GRAPH:-0}"   # 1: run the experimental posterior-graph track in stage 6 for every sample with an assembly graph (benchmark.posterior_*.tsv; docs/POSTERIOR_GRAPH.md). Off by default: it costs minutes per isolate and changes no score
 export POSTERIOR_GRAPH_STEPS="${POSTERIOR_GRAPH_STEPS:-30000}"   # Metropolis steps per chain of the reference sampler of the posterior-graph track
 export POSTERIOR_GRAPH_CHAINS="${POSTERIOR_GRAPH_CHAINS:-4}"   # chains per ensemble; they are compared, and a disagreement makes every switch abstain
