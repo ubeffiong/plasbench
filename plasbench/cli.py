@@ -710,6 +710,7 @@ ANALYSES = {
     "claims-ledger": ("claims_ledger.py", "Write or check docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv (--check)"),
     "defect-injection": ("defect_injection.py", "Merge, split, chimera, drop and contaminant defects on one assembly: contained or collateral per tool"),
     "reproduce-check": ("reproduce_check.py", "Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any)"),
+    "repeat-depth": ("repeat_depth_decomposition.py", "Every integer copy assignment of a repeat that its read depth supports, with ranges, relative likelihoods and an underdetermined flag; checks a tool's own placement against depth"),
     "latent-class-tools": ("latent_class_tools.py", "Estimate how often each independent evidence family is wrong from the votes alone (Dawid-Skene), with a dependence test; withheld below the cluster gate"),
     "consensus-calibration": ("consensus_calibration.py", "How often each consensus tier is right, with cluster intervals, and out-of-fold calibrated probabilities validated leaving one genus out (withheld below the cluster gate)"),
     "calibration-simulation": ("calibration_tools.py", "Rerun the simulation that sets the isotonic-versus-Platt size gate, or check config/model_gates.tsv against the committed one (--check-gates)"),

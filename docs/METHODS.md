@@ -1650,6 +1650,17 @@ For isolates that have a reference, every contig with a tier and a truth label o
 * **Checked against truth where truth exists.** The card records the true sensitivity and specificity of each family on the same contigs, the rank correlation of estimated and true balanced accuracy across families, and the posterior's accuracy beside the family majority's. The estimate sits beside a tool only if it tracks the truth (the hidden-reference gate's rule); it is read by no scorer and sets no weight.
 * **Withheld.** Under `min_clusters` independence clusters every row is `too_few_clusters`. Shipped data is below it.
 
+## Repeat multiplicity from read depth (`repeat_depth_decomposition.py`)
+
+A repeat that lies on several molecules assembles into one contig whose depth is about the sum of its copies: `depth ~ sum_j n_j * depth_j`, `n_j` = 0, 1, 2, ... copies on molecule `j` (the chromosome is a molecule). `plasbench analysis repeat-depth` finds **every** integer assignment the depth supports, not one.
+
+* **Exact and counted.** Enumeration with pruning; the work is counted in search nodes (`repeat_work_limit`), never wall-clock, so the same input gives the same bytes. Reaching the limit is `work_limit_reached` and the ranges describe what was seen.
+* **Slack.** A Huber loss on the residual in units of `repeat_rel_sd` times the depth: beyond `repeat_huber_delta` deviations the penalty is linear, so one noisy contig does not force a wrong integer. More than `repeat_hard_z` deviations away is not a solution; with none left the repeat is `infeasible` and the nearest distance is reported.
+* **Alternatives, not a point.** Every assignment within `repeat_margin` log-likelihood units of the best is listed with its relative likelihood; each molecule's feasible range is the minimum and maximum over them. The simplest assignment (fewest molecules, then fewest copies, then name order) is labelled the representative and "one of several" whenever more than one exists. Molecules of equal depth give `underdetermined`: depth cannot tell them apart.
+* **Cross-checks.** An iterative-subtraction solver is reported beside the exact answer (`subtraction_agrees`). Where a tool's bins place the repeat, its implied assignment (one copy on each molecule that holds it) is `consistent` or `inconsistent` with depth, or `not_evaluable`.
+* **Validated on planted truth only.** A test draws 300 repeats on random molecule depths with 5 percent noise: at least 90 percent have the true assignment among the alternatives (or are flagged underdetermined with it inside) and at most 3 percent are a unique, wrong answer. Real read depth is noisier and mapping of repeat reads is ambiguous, which is where this is least reliable. It is not a statement about real data.
+* **Bias to know.** A bin's mean depth includes the repeat itself, so a deep repeat inflates the molecule it sits on.
+
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:

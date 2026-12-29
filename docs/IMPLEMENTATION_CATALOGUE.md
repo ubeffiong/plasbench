@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 408 analysis modules, 23 registered tools and baselines (20 real tools), 396 registered
-outputs, 64 run switches, 750 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 409 analysis modules, 23 registered tools and baselines (20 real tools), 396 registered
+outputs, 64 run switches, 751 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-408 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+409 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -784,6 +784,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `release_gate.py` | May a release be published? Each release-supported tool (decision release_supported_tools) needs: |
 | `release_rehearsal.py` | A repeatable, offline rehearsal of the external benchmark program, written as a record: pass, fail or not covered, never assumed. |
 | `repeat_aware.py` | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
+| `repeat_depth_decomposition.py` | how many copies of a repeat does the read depth support, and on which molecules? (descriptive; never a score) |
 | `repeat_resolution.py` | score the predicted sequence that the primary alignment filters leave out. |
 | `reproduce_check.py` | Does a rebuilt set of result tables match the published ones? |
 | `reproduce_teixeira_reconstruction.py` | run PlasBench's contig-clustering code on a published benchmark's own predictions. |

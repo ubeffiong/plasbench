@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, cluster-sensitivity, compare-runs, compare-scoring, composite-score, consensus-calibration, consensus-evidence, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, outbreak-linkage, panel-cards, pefr-audit, pefr-evidence, pefr-panel, pefr-posterior, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
+| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, cluster-sensitivity, compare-runs, compare-scoring, composite-score, consensus-calibration, consensus-evidence, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, outbreak-linkage, panel-cards, pefr-audit, pefr-evidence, pefr-panel, pefr-posterior, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, repeat-depth, reproduce-check, reproduce-teixeira, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3727,6 +3727,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis registration-bundle`](#plasbench-analysis-registration-bundle) | Collect the files a public protocol registration needs into one reproducible zip, and list what still blocks it (submits nothing) |
 | [`plasbench analysis repeat-aware`](#plasbench-analysis-repeat-aware) | Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stages copies, fragmentation, arg, complexity) |
 | [`plasbench analysis repeat-content`](#plasbench-analysis-repeat-content) | K-mer repeat content of the truth replicons |
+| [`plasbench analysis repeat-depth`](#plasbench-analysis-repeat-depth) | Every integer copy assignment of a repeat that its read depth supports, with ranges, relative likelihoods and an underdetermined flag; checks a tool's own placement against depth |
 | [`plasbench analysis reproduce-check`](#plasbench-analysis-reproduce-check) | Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any) |
 | [`plasbench analysis reproduce-teixeira`](#plasbench-analysis-reproduce-teixeira) | Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run) |
 | [`plasbench analysis right-of-reply`](#plasbench-analysis-right-of-reply) | Open a reply round with a fixed results hash and per-tool packets, record replies in a hash-chained log, show status and check whether publication is allowed (proposed policy) |
@@ -5917,6 +5918,25 @@ plasbench analysis repeat-content --help
 | `--max-chromosome-bp MAX_CHROMOSOME_BP` |  |
 
 - **Script:** `python/repeat_content.py`
+
+## plasbench analysis repeat-depth
+
+Every integer copy assignment of a repeat that its read depth supports, with ranges, relative likelihoods and an underdetermined flag; checks a tool's own placement against depth
+
+```bash
+plasbench analysis repeat-depth --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--repeats REPEATS` |  |
+| `--molecules MOLECULES` |  |
+| `--from-consensus` | build the repeats and molecules from the consensus tables |
+| `--contigs CONTIGS` | benchmark.consensus_contigs.tsv (with --from-consensus) |
+| `--bins BINS` | benchmark.consensus_bins.tsv (with --from-consensus) |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/repeat_depth_decomposition.py`
 
 ## plasbench analysis reproduce-check
 

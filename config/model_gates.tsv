@@ -18,3 +18,9 @@ domain_quantile	0.95	2026-12-29	A contig farther from the calibration set than 9
 latent_min_votes	30	2026-12-29	A family needs at least 30 votes on the contigs before its error rates are estimated; fewer and it is left out
 latent_dependence_z	3	2026-12-29	Two families whose agreement exceeds what independence given the class predicts by more than 3 standard errors are flagged as dependent
 latent_shrink_m	20	2026-12-29	A length band borrows 20 pseudo-observations from the pooled estimate
+repeat_rel_sd	0.15	2026-12-29	Relative standard deviation of a depth measurement used to judge how well an integer copy assignment explains a repeat depth
+repeat_nmax	6	2026-12-29	At most 6 copies of a repeat per molecule are considered
+repeat_margin	2.0	2026-12-29	Every assignment within 2 log-likelihood units of the best is reported as an alternative
+repeat_hard_z	4.0	2026-12-29	An assignment more than 4 standard deviations from the observed depth is not a solution; with none left the repeat is infeasible
+repeat_huber_delta	2.0	2026-12-29	Huber slack: residuals beyond 2 standard deviations count linearly, so one noisy contig cannot force a wrong integer
+repeat_work_limit	200000	2026-12-29	Search nodes per repeat; reaching it gives work_limit_reached and ranges only, never wall-clock time
