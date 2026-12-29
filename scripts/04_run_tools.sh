@@ -826,8 +826,12 @@ run_gplas2_external() {
         else
             rm -rf "$OUT" "$PRED" "$DONE"; mkdir -p "$OUT"; log "  $TOOL ($SAMPLE) ..."
             local START; START=$(profile_start)
+            # gplas 1.1 cannot read the depth tag (DP) SPAdes 4 writes, and then stops with "Error in contig names" for a table it accepts on the same graph without it (found by the
+            # real-binary check of 29 December 2026). So, as for gplas2_mob, it is given a copy of the graph without the DP tags; the table is still checked against the original graph.
+            local GPLAS_GRAPH="$OUT/gplas_graph.gfa" NODES_FASTA="$OUT/graph_nodes.fasta"
             if python3 "$HERE/../python/validate_gplas_classifier.py" --graph "$GRAPH" --classifier "$CLASSIFIER" --min-contig-length "$GPLAS2_MIN_CONTIG_LENGTH" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
-                profile_exec_in_dir "$OUT" gplas -i "$GRAPH" -c predict -P "$CLASSIFIER" -n "$SAMPLE" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                python3 "$HERE/../python/gfa_nodes_to_fasta.py" --graph "$GRAPH" --gplas-graph "$GPLAS_GRAPH" --min-length "$GPLAS2_MIN_CONTIG_LENGTH" --out "$NODES_FASTA" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+                gplas_predict_or_none "$OUT" "$GPLAS_GRAPH" "$CLASSIFIER" "$SAMPLE" "$LOG_DIR/${SAMPLE}.${TOOL}.log" && \
                 bash "$ADAPT/adapt_gplas.sh" "$OUT/results" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log"; then
                 # which tool seeded the table, when python/classifier_table_for_gplas.py wrote its provenance: the consensus module counts gplas2_external as repeating that tool
                 [[ -s "${CLASSIFIER%.tsv}.provenance.json" ]] && cp "${CLASSIFIER%.tsv}.provenance.json" "$OUT/seed_provenance.json" 2>/dev/null || true

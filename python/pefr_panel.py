@@ -38,6 +38,8 @@ import json
 import math
 import os
 import random
+import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -45,6 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pefr_audit  # noqa: E402
 import pefr_evidence  # noqa: E402
 import pefr_posterior  # noqa: E402
+import pefr_structure  # noqa: E402
 import reference_free_checks as checks  # noqa: E402
 import reference_free_evidence as rfe  # noqa: E402
 from evidence_coverage import write_tsv  # noqa: E402
@@ -56,7 +59,9 @@ COMP = str.maketrans("ACGT", "TGCA")
 LABEL_FIELDS = ["sample", "tool", "hypothesis"]
 PANEL_FIELDS = ["sample", "tool", "label", "top_hypothesis", "p_label", "resolved", "sequence_supported", "plasmid_derived", "molecule_membership", "structure_order", "circular_closure",
                 "note"]
-GRAPH_FIELDS = ["sample", "identifiability", "reason", "shared_repeat", "false_certainty"]
+GRAPH_FIELDS = ["sample", "identifiability", "sampler_state", "graph_model_state", "reason", "shared_repeat", "false_certainty"]
+ORTH_FIELDS = ["sample", "identifiability_short_only", "identifiability_with_long_reads", "walks_locked", "walks_written", "truth_plasmids_recovered", "written_not_in_truth",
+               "membership_chimeric_AB_short_only", "membership_chimeric_AB_with_orthogonal", "hic_enrichment_true_A", "hic_enrichment_chimeric_AB"]
 MOBILE_SEED = 20261229
 
 
@@ -126,6 +131,47 @@ def simulate_pairs(genomes, rng):
     return one, two
 
 
+LONG_LEN = (6000, 12000)
+LONG_ERROR = 0.04
+HIC_PAIRS = 6000
+
+
+def simulate_long(genomes, rng):
+    """FASTQ text of long reads (6 to 12 kb, 4 % errors) from the circular molecules, at a third of each molecule's short-read depth, on either strand."""
+    out, n = [], 0
+    for name, (seq, depth) in genomes.items():
+        length = len(seq)
+        wrapped = seq + seq
+        for _ in range(max(2, int(length * depth / 3 / 9000))):
+            size = min(rng.randint(*LONG_LEN), length)
+            start = rng.randrange(length)
+            read = mutate(rng, wrapped[start:start + size], LONG_ERROR)
+            if rng.random() < 0.5:
+                read = revcomp(read)
+            n += 1
+            out.append(f"@L{n}\n{read}\n+\n{'I' * len(read)}\n")
+    return "".join(out)
+
+
+def simulate_hic(genomes, rng):
+    """(mate 1 text, mate 2 text): Hi-C pairs, 95 % between two places of one molecule (the molecule chosen in proportion to length times depth), 5 % between two molecules."""
+    names = list(genomes)
+    weights = [len(genomes[n][0]) * genomes[n][1] for n in names]
+    one, two = [], []
+    for i in range(HIC_PAIRS):
+        a = rng.choices(names, weights)[0]
+        b = a if rng.random() < 0.95 else rng.choices(names, weights)[0]
+        reads = []
+        for m in (a, b):
+            seq = genomes[m][0]
+            p = rng.randrange(len(seq) - READ_LEN)
+            r = seq[p:p + READ_LEN]
+            reads.append(revcomp(r) if rng.random() < 0.5 else r)
+        one.append(f"@h{i}/1\n{reads[0]}\n+\n{'I' * READ_LEN}\n")
+        two.append(f"@h{i}/2\n{reads[1]}\n+\n{'I' * READ_LEN}\n")
+    return "".join(one), "".join(two)
+
+
 def write_fasta(path, records):
     Path(path).write_text("".join(f">{n}\n{s}\n" for n, s in records), encoding="utf-8")
 
@@ -141,6 +187,10 @@ def write_isolate(root, sample, iso, rng):
     one, two = simulate_pairs(iso["genomes"], rng)
     for mate, lines in (("1", one), ("2", two)):
         (data / f"{sample}_{mate}.fastq").write_text("".join(lines), encoding="utf-8")
+    (data / "long_reads.fastq").write_text(simulate_long(iso["genomes"], rng), encoding="utf-8")
+    h1, h2 = simulate_hic(iso["genomes"], rng)
+    (data / "hic_R1.fastq").write_text(h1, encoding="utf-8")
+    (data / "hic_R2.fastq").write_text(h2, encoding="utf-8")
     for tool, (records, _) in iso["predictions"].items():
         write_fasta(res / f"pred_{tool}.plasmid.fasta", [(ids.get(n, n), s) for n, s in records])
         members = [ids[n] for n, _ in records if n in ids]
@@ -149,6 +199,57 @@ def write_isolate(root, sample, iso, rng):
     link = lambda a, b: f"L\t{ids[a]}\t+\t{ids[b]}\t+\t0M"
     gfa += [link(a, b) for a, b in (("c1", "IS"), ("IS", "c2"), ("c2", "IS"), ("IS", "c3"), ("c3", "IS"), ("IS", "c1"), ("A_bb", "IS"), ("IS", "A_bb"), ("B_bb", "IS"), ("IS", "B_bb"))]
     (data / "assembly_graph.gfa").write_text("\n".join(gfa) + "\n", encoding="utf-8")
+
+
+TRUTH_SETS = (frozenset({"A_bb", "IS"}), frozenset({"B_bb", "IS"}))
+_SEGMENT = re.compile(r"_(c1|c2|c3|IS|A_bb|B_bb|C_bb)$")
+
+
+def short_name(name):
+    m = _SEGMENT.search(name)
+    return m.group(1) if m else name
+
+
+def orthogonal_arm(out, prefix, base_rows, samples):
+    """The same isolates with long reads and Hi-C: identifiability, the locked walks, what the conditional reconstruction wrote against the truth, and what the orthogonal evidence does to the chimeric bin."""
+    folder = out / "orthogonal"
+    folder.mkdir(exist_ok=True)
+    oprefix = str(folder / "benchmark")
+    for suffix in (".reference_free_evidence.tsv", ".pefr_extra_evidence.tsv", ".posterior_graph_status.tsv", ".posterior_switches.tsv"):
+        if Path(prefix + suffix).is_file():
+            shutil.copy(prefix + suffix, oprefix + suffix)
+    results = out / "orthogonal" / "results"
+    # the orthogonal arm reads the same predictions
+    for sample in samples:
+        link = results / sample
+        if not link.exists():
+            shutil.copytree(out / "results" / sample, link)
+    full = pefr_structure.collect(base_rows, results, out / "data", [], use_long=True, use_hic=True)
+    pefr_structure.write_all(oprefix, full)
+    pefr_audit.main(["--results-dir", str(folder), "--in-prefix", oprefix, "--out-prefix", oprefix])
+    short_ident = {r["sample"]: r["state"] for r in pefr_audit.read_tsv_rows(prefix + ".pefr_graph_identifiability.tsv")}
+    full_ident = {r["sample"]: r["state"] for r in full["ident"]}
+    walks, written = {}, {}
+    for w in full["walks"]:
+        if w["state"] == "locked":
+            walks.setdefault(w["sample"], []).append(w)
+    for r in full["recon"]:
+        if r["status"] == "written":
+            written.setdefault(r["sample"], []).append(frozenset(short_name(n) for n in r["segments"].split(";")))
+    claims = {(r["sample"], r["tool"], r["claim"]): r["state"] for r in pefr_audit.read_tsv_rows(prefix + ".pefr_claims.tsv")}
+    claims_o = {(r["sample"], r["tool"], r["claim"]): r["state"] for r in pefr_audit.read_tsv_rows(oprefix + ".pefr_claims.tsv")}
+    hic = {(r["sample"], r["tool"]): r["value"] for r in full["evidence"] if r["metric"] == "hic_cohesion_enrichment"}
+    rows = []
+    for sample in samples:
+        sets = written.get(sample, [])
+        rows.append({"sample": sample, "identifiability_short_only": short_ident.get(sample, ""), "identifiability_with_long_reads": full_ident.get(sample, ""),
+                     "walks_locked": len(walks.get(sample, [])), "walks_written": len(sets), "truth_plasmids_recovered": sum(1 for t in TRUTH_SETS if t in sets),
+                     "written_not_in_truth": sum(1 for x in sets if x not in TRUTH_SETS),
+                     "membership_chimeric_AB_short_only": claims.get((sample, "chimeric_AB", "molecule_membership"), ""),
+                     "membership_chimeric_AB_with_orthogonal": claims_o.get((sample, "chimeric_AB", "molecule_membership"), ""),
+                     "hic_enrichment_true_A": hic.get((sample, "true_A"), ""), "hic_enrichment_chimeric_AB": hic.get((sample, "chimeric_AB"), "")})
+    write_tsv(prefix + ".pefr_panel_orthogonal.tsv", ORTH_FIELDS, rows)
+    return rows
 
 
 def run_panel(out, isolates, seed, threads=4, graph=True):
@@ -171,6 +272,8 @@ def run_panel(out, isolates, seed, threads=4, graph=True):
     write_tsv(prefix + ".reference_free_evidence.tsv", rfe.FIELDS, base_rows)
     extra = pefr_evidence.collect(base_rows, out / "results", out / "data", [], checks.DEFAULT_MAP_PAIRS)
     pefr_evidence.write_all(prefix, *extra)
+    short = pefr_structure.collect(base_rows, out / "results", out / "data", [], use_long=False, use_hic=False)      # the world without long reads or Hi-C
+    pefr_structure.write_all(prefix, short)
     sheet = out / "samples.tsv"
     sheet.write_text("sample_id\tsra_run\n" + "".join(f"{s}\t\n" for s in samples), encoding="utf-8")
     graph_rows = []
@@ -195,13 +298,20 @@ def run_panel(out, isolates, seed, threads=4, graph=True):
                       **{c: state.get((sample, tool, c), "not_measured") for c in pefr_audit.CLAIMS[:5]},
                       "note": "known blind spot: a real plasmid without its repeat; not in the calibration" if tool == "truncated_A" else ""})
     write_tsv(prefix + ".pefr_panel.tsv", PANEL_FIELDS, panel)
+    by_sample = {}
     for r in pefr_audit.read_tsv_rows(prefix + ".pefr_identifiability.tsv"):
-        shared = "yes"                                    # every isolate in the panel shares the IS between the chromosome and both plasmids
-        graph_rows.append({"sample": r["sample"], "identifiability": r["state"], "reason": r["reason"], "shared_repeat": shared,
-                           "false_certainty": "yes" if r["state"] == "resolved" else "no"})
+        by_sample.setdefault(r["sample"], []).append(r)
+    order = ("not_identifiable", "supported_not_unique", "resolved")
+    for sample, rows in sorted(by_sample.items()):
+        shown = sorted((r for r in rows if r["state"] in order), key=lambda r: order.index(r["state"])) or rows      # the audit's reading: the most cautious
+        sampler = next((r["state"] for r in rows if r["producer"] == pefr_audit.REFERENCE_PRODUCER), "")
+        graph_state = next((r["state"] for r in rows if r["producer"] == pefr_audit.GRAPH_PRODUCER), "")
+        graph_rows.append({"sample": sample, "identifiability": shown[0]["state"], "sampler_state": sampler, "graph_model_state": graph_state, "reason": shown[0]["reason"],
+                           "shared_repeat": "yes", "false_certainty": "yes" if shown[0]["state"] == "resolved" else "no"})      # every isolate in the panel shares the IS between the chromosome and both plasmids
     write_tsv(prefix + ".pefr_panel_graph.tsv", GRAPH_FIELDS, graph_rows)
+    orth = orthogonal_arm(out, prefix, base_rows, samples)
     cal = pefr_audit.read_tsv_rows(prefix + ".pefr_calibration.tsv")
-    return {"panel": panel, "calibration": cal, "graph": graph_rows, "labels": labels}
+    return {"panel": panel, "calibration": cal, "graph": graph_rows, "labels": labels, "orthogonal": orth}
 
 
 def main(argv=None):

@@ -16,7 +16,7 @@ family) gives a signal s_g (contradicts, neutral, supports) and
 A family that was not measured adds nothing (it is never a neutral signal). The result is five probabilities, the entropy, the margin between the best two, and `resolved` only when the
 best hypothesis has at least RESOLVED_P and leads by at least RESOLVED_MARGIN; otherwise the prediction is `unresolved` and the leading alternatives are named. That is the abstention.
 
-Calibration (`calibrate`): predictions with a known hypothesis are split by independence cluster into folds; the weights and emissions are fitted on the other folds and the held-out
+Temperature step: after the model is fitted, one number T rescales the probabilities (p ** (1/T), renormalised); T is found on predictions the model made for clusters it was not fitted on (inner cross-fitting), so the held-out figures stay honest. Calibration (`calibrate`): predictions with a known hypothesis are split by independence cluster into folds; the weights and emissions are fitted on the other folds and the held-out
 predictions scored (multiclass Brier score, log loss, accuracy, top-class expected calibration error over 10 bins, the calibration slope of p(plasmid_single), selective accuracy at 80 %
 coverage and the risk-coverage area) against two baselines: the prior alone and the strongest single family. The fused model PASSES only if it beats the strongest single family on held-out
 log loss and its calibration error is at most MAX_ECE; with fewer than MIN_CLUSTERS clusters the status is too_few_clusters and nothing is claimed. Fitted weights are written beside the
@@ -27,6 +27,7 @@ import hashlib
 import json
 import math
 import os
+import statistics
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,6 +50,9 @@ MIN_CLUSTERS = 10
 MAX_ECE = 0.10
 FOLDS = 5
 EPS = 1e-9
+TEMPERATURES = [round(0.30 + 0.05 * i, 2) for i in range(0, 55)]      # 0.30 to 3.00
+INNER_FOLDS = 4
+TEMPERATURE_KEY = ("temperature", "-")
 
 POSTERIOR_FIELDS = ["sample", "tool", "hypothesis", "probability", "calibration"]
 SUMMARY_FIELDS = ["sample", "tool", "top_hypothesis", "top_probability", "second_hypothesis", "margin", "entropy", "p_plasmid_single", "resolved", "families_used", "calibration"]
@@ -114,6 +118,21 @@ def posterior(model, signals, origins, weights=None):
 
 def entropy(p):
     return -sum(v * math.log(v) for v in p.values() if v > 0) / math.log(len(p))
+
+
+def temper(p, t):
+    """Temperature scaling: probabilities p_i ** (1 / t), renormalised. t < 1 sharpens (the model was under-confident), t > 1 flattens (over-confident); t = 1 changes nothing."""
+    if abs(t - 1) < 1e-12:
+        return dict(p)
+    logs = {h: math.log(max(v, EPS)) / t for h, v in p.items()}
+    peak = max(logs.values())
+    norm = sum(math.exp(v - peak) for v in logs.values())
+    return {h: math.exp(v - peak) / norm for h, v in logs.items()}
+
+
+def fit_temperature(preds, labels):
+    """The temperature in TEMPERATURES that minimises log loss on (preds, labels): a single number fitted after the model, the standard one-parameter recalibration."""
+    return min(TEMPERATURES, key=lambda t: log_loss([temper(p, t) for p in preds], labels))
 
 
 def summary(p):
@@ -221,6 +240,26 @@ def folds_by_cluster(data, k):
     return [[item for item in data if assign[item["cluster"]] == f] for f in range(k)]
 
 
+def inner_temperature(model, train):
+    """The temperature for a model fitted on `train`, found on predictions that model made for clusters it was NOT fitted on (inner cross-fitting by cluster), so the temperature is not tuned on data the weights saw."""
+    clusters = {i["cluster"] for i in train}
+    k = min(INNER_FOLDS, len(clusters))
+    if k < 2:
+        return 1.0
+    preds, labels = [], []
+    folds = folds_by_cluster(train, k)
+    for f, held in enumerate(folds):
+        rest = [i for g, fold in enumerate(folds) if g != f for i in fold]
+        if not held or not rest:
+            continue
+        learned = reestimate(model, rest)
+        weights = fit_weights(learned, rest, iterations=120)
+        for item in held:
+            preds.append(posterior(learned, item["signals"], item["origins"], weights))
+            labels.append(item["label"])
+    return fit_temperature(preds, labels) if preds else 1.0
+
+
 def calibrate(model, data):
     """(rows of CALIBRATION_FIELDS, weights, status). data: [{"signals", "origins", "label", "cluster"}]."""
     rows = []
@@ -231,15 +270,19 @@ def calibrate(model, data):
     counts = {h: sum(1 for i in data if i["label"] == h) for h in HYPOTHESES}
     thin = [h for h, n in counts.items() if n < 5]
     k = min(FOLDS, len(clusters))
-    preds, labels, base_prior, single = [], [], [], {}
+    preds, raw_preds, temperatures, labels, base_prior, single = [], [], [], [], [], {}
     for f, held in enumerate(folds_by_cluster(data, k)):
         train = [i for g, fold in enumerate(folds_by_cluster(data, k)) if g != f for i in fold]
         if not held or not train:
             continue
         learned = reestimate(model, train)
         weights = fit_weights(learned, train)
+        temperature = inner_temperature(model, train)
         for item in held:
-            preds.append(posterior(learned, item["signals"], item["origins"], weights))
+            raw_p = posterior(learned, item["signals"], item["origins"], weights)
+            raw_preds.append(raw_p)
+            temperatures.append(temperature)
+            preds.append(temper(raw_p, temperature))
             base_prior.append({h: learned["prior"][h] for h in HYPOTHESES})
             labels.append(item["label"])
             for key in learned["emission"]:
@@ -254,7 +297,12 @@ def calibrate(model, data):
     slope = slope_of([p["plasmid_single"] for p in preds], [1 if y == "plasmid_single" else 0 for y in labels])
     error = ece(conf, correct)
     passed = best_single is not None and fused < best_single[0] and error <= MAX_ECE
-    for metric, value, note in (("brier", brier(preds, labels), "multiclass, lower is better"), ("log_loss", fused, "held-out"), ("accuracy", sum(correct) / n, "top hypothesis"),
+    conf_raw = [max(p.values()) for p in raw_preds]
+    correct_raw = [1 if max(p, key=p.get) == y else 0 for p, y in zip(raw_preds, labels)]
+    for metric, value, note in (("temperature_median", statistics.median(temperatures), "fitted on inner cross-fitted predictions; under 1 sharpens, over 1 flattens"),
+                                ("ece_top_class_before_temperature", ece(conf_raw, correct_raw), "the same model without the temperature step"),
+                                ("log_loss_before_temperature", log_loss(raw_preds, labels), "the same model without the temperature step"),
+                                ("brier", brier(preds, labels), "multiclass, lower is better"), ("log_loss", fused, "held-out, after the temperature step"), ("accuracy", sum(correct) / n, "top hypothesis"),
                                 ("ece_top_class", error, f"10 bins; the gate needs at most {MAX_ECE}"), ("calibration_slope_plasmid_single", slope, "1 is calibrated; under 1 over-confident"),
                                 ("accuracy_at_80_coverage", cov80, "the 80 % most confident predictions"), ("risk_coverage_area", auc, "lower is better"),
                                 ("baseline_log_loss_prior_only", prior_only, "no evidence"),
@@ -263,7 +311,50 @@ def calibrate(model, data):
     rows.append({"scope": "heldout", "metric": "gate", "value": "passed" if passed else "not_passed", "n": n,
                  "note": "fused log loss below the strongest single family and calibration error within the limit" + (f"; hypotheses with under 5 labels: {', '.join(thin)}" if thin else "")})
     learned = reestimate(model, data)
-    return rows, fit_weights(learned, data), "passed" if passed else "not_passed"
+    final = fit_weights(learned, data)
+    final[TEMPERATURE_KEY] = inner_temperature(model, data)
+    return rows, final, "passed" if passed else "not_passed"
+
+
+def auroc(p_list, y_list):
+    """Area under the ROC curve of p against a yes/no outcome (the chance that a random success has a higher p than a random failure; ties count half). None when one class is missing."""
+    pos = [p for p, y in zip(p_list, y_list) if y]
+    neg = [p for p, y in zip(p_list, y_list) if not y]
+    if not pos or not neg:
+        return None
+    return sum((1.0 if a > b else 0.5 if a == b else 0.0) for a in pos for b in neg) / (len(pos) * len(neg))
+
+
+def calibrate_real(units, score_rows, sheet, min_precision, model, rules):
+    """Rows of CALIBRATION_FIELDS: p(plasmid_single) of real predictions against whether the scored precision was at least min_precision. The hypothesis of a real prediction is not known, so only this
+    binary outcome is tested. too_few_clusters when the scored isolates fall in fewer than MIN_CLUSTERS independence clusters, or no_scored_predictions when none has both evidence and a score."""
+    cluster = {r.get("sample_id"): (r.get("bioproject") or r.get("source_study") or "").strip() for r in sheet}
+    outcome = {}
+    for r in score_rows:
+        precision = number(r.get("precision"))
+        if precision is not None:
+            outcome[(r.get("sample"), r.get("tool"))] = 1 if precision >= min_precision else 0
+    ps, ys, groups = [], [], set()
+    for key, u in sorted(units.items()):
+        if key not in outcome:
+            continue
+        known = {k: v for k, v in u["signals"].items() if k in model["emission"]}
+        if not known:
+            continue
+        ps.append(posterior(model, known, {k: u["origins"][k] for k in known})["plasmid_single"])
+        ys.append(outcome[key])
+        groups.add(cluster.get(key[0]) or key[0])
+    if not ps:
+        return [{"scope": "real", "metric": "status", "value": "no_scored_predictions", "n": 0, "note": "no prediction has both reference-free evidence and a score"}]
+    rows = []
+    if len(groups) < MIN_CLUSTERS:
+        rows.append({"scope": "real", "metric": "status", "value": "too_few_clusters", "n": len(ps),
+                     "note": f"{len(groups)} independence cluster(s) among the scored isolates; at least {MIN_CLUSTERS} are needed, so the figures below are descriptive only"})
+    else:
+        rows.append({"scope": "real", "metric": "status", "value": "evaluated", "n": len(ps), "note": f"{len(groups)} independence clusters; probabilities are still uncalibrated until a gate passes"})
+    for metric, value in binary_calibration(ps, ys) + [("auroc", auroc(ps, ys))]:
+        rows.append({"scope": "real", "metric": metric, "value": "" if value is None else f"{value:.4f}", "n": len(ps), "note": f"outcome: precision >= {min_precision}"})
+    return rows
 
 
 def binary_calibration(p_list, y_list):
@@ -303,7 +394,7 @@ def run(units, model, weights=None, calibration="uncalibrated"):
             summ.append({"sample": sample, "tool": tool, "top_hypothesis": "", "top_probability": "", "second_hypothesis": "", "margin": "", "entropy": "", "p_plasmid_single": "",
                          "resolved": "not_assessed: no evidence family measured", "families_used": 0, "calibration": calibration})
             continue
-        p = posterior(model, known, {k: u["origins"][k] for k in known}, weights)
+        p = temper(posterior(model, known, {k: u["origins"][k] for k in known}, weights), (weights or {}).get(TEMPERATURE_KEY, 1.0))
         s = summary(p)
         post += [{"sample": sample, "tool": tool, "hypothesis": h, "probability": f"{p[h]:.4f}", "calibration": calibration} for h in HYPOTHESES]
         summ.append({"sample": sample, "tool": tool, "top_hypothesis": s["top"], "top_probability": f"{s['top_p']:.4f}", "second_hypothesis": s["second"], "margin": f"{s['margin']:.4f}",
@@ -347,23 +438,26 @@ def write_tsv(path, fields, rows):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("score", "calibrate"), help="score: the posterior of every prediction; calibrate: held-out calibration on labelled predictions")
+    parser.add_argument("command", choices=("score", "calibrate", "calibrate-real"), help="score: the posterior of every prediction; calibrate: held-out calibration on labelled predictions; calibrate-real: p(plasmid_single) against the scored outcome of real isolates")
     parser.add_argument("--results-dir", default="results")
     parser.add_argument("--in-prefix")
     parser.add_argument("--out-prefix")
     parser.add_argument("--evidence", help="default: <prefix>.reference_free_evidence.tsv")
-    parser.add_argument("--extra-evidence", help="default: <prefix>.pefr_extra_evidence.tsv (optional)")
+    parser.add_argument("--extra-evidence", help="one more evidence table (default: the pefr_extra, pefr_orthogonal and pefr_encoder evidence tables of the prefix, when they exist)")
     parser.add_argument("--consensus", help="default: <prefix>.reference_free_consensus.tsv (optional)")
     parser.add_argument("--rules", default=str(pefr_audit.RULES_FILE))
     parser.add_argument("--hypotheses", default=str(HYPOTHESES_FILE))
     parser.add_argument("--labels", help="calibrate: a TSV of sample, tool, hypothesis for predictions whose explanation is known")
     parser.add_argument("--clusters", help="calibrate: a TSV of sample, cluster (default: each sample its own cluster)")
+    parser.add_argument("--scores", help="calibrate-real: scores.tsv of the run (a prediction counts as a plasmid_single success when its base precision is at least --min-precision)")
+    parser.add_argument("--sample-sheet", help="calibrate-real: for the independence clusters (bioproject, else source_study)")
+    parser.add_argument("--min-precision", type=float, default=0.90)
     parser.add_argument("--weights", help="score: weights written by calibrate (pefr_weights.tsv); default 1 for every family")
     args = parser.parse_args(argv)
     prefix = args.in_prefix or str(Path(args.results_dir) / "benchmark")
     out_prefix = args.out_prefix or prefix
     evidence_path = args.evidence or prefix + ".reference_free_evidence.tsv"
-    extra_path = args.extra_evidence or prefix + ".pefr_extra_evidence.tsv"
+    extra_paths = [args.extra_evidence] if args.extra_evidence else [prefix + suffix for suffix in pefr_audit.EXTRA_SUFFIXES]
     consensus_path = args.consensus or prefix + ".reference_free_consensus.tsv"
     try:
         rules, model = pefr_audit.load_rules(args.rules), load_model(args.hypotheses)
@@ -374,9 +468,17 @@ def main(argv=None):
         print(f"pefr_posterior: {evidence_path} does not exist; run stage 6 first", file=sys.stderr)
         return 2
     load = lambda p: read_tsv_rows(p, missing=list, empty_is_missing=True)
-    units = collect(load(evidence_path) + load(extra_path), load(consensus_path), rules)
+    units = collect(load(evidence_path) + [row for p in extra_paths for row in load(p)], load(consensus_path), rules)
     Path(out_prefix).parent.mkdir(parents=True, exist_ok=True)
     weights, status = None, "uncalibrated"
+    if args.command == "calibrate-real":
+        if not args.scores:
+            print("pefr_posterior: calibrate-real needs --scores", file=sys.stderr)
+            return 2
+        rows = calibrate_real(units, load(args.scores), load(args.sample_sheet) if args.sample_sheet else [], args.min_precision, load_model(args.hypotheses), pefr_audit.load_rules(args.rules))
+        write_tsv(out_prefix + ".pefr_calibration_real.tsv", CALIBRATION_FIELDS, rows)
+        print(f"pefr_posterior: real-isolate calibration {rows[0]['value'] if rows[0]['metric'] == 'status' else 'written'} -> {out_prefix}.pefr_calibration_real.tsv", file=sys.stderr)
+        return 0
     if args.command == "calibrate":
         if not args.labels:
             print("pefr_posterior: calibrate needs --labels (sample, tool, hypothesis)", file=sys.stderr)

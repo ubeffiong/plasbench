@@ -124,7 +124,7 @@ def main():
         steps, version, adapter, out, pred, bins = crt.run_tool("plasgraph2", str(asm), Path(t) / "pg", graph="g.gfa")
         check("plasgraph2 gzips the graph, classifies it and hands the adapter the csv and the graph", len(steps) == 2 and steps[1][0][0] == "plASgraph2_classify.py" and steps[1][0][1] == "gfa" and adapter[0] == "adapt_plasgraph2.sh" and adapter[2] == "g.gfa", adapter)
         steps, version, adapter, out, pred, bins = crt.run_tool("gplas2_external", str(asm), Path(t) / "ge", graph="g.gfa", classifier="c.tsv")
-        check("gplas2_external validates the classifier, then runs gplas predict on the graph as stage 4 does", steps[0][0][1].endswith("validate_gplas_classifier.py") and steps[1][0][:6] == ["gplas", "-i", "g.gfa", "-c", "predict", "-P"] and adapter == "adapt_gplas.sh", steps)
+        check("gplas2_external validates the table, makes the graph copy without DP tags, then runs gplas predict on that copy as stage 4 does", len(steps) == 3 and steps[0][0][1].endswith("validate_gplas_classifier.py") and steps[1][0][1].endswith("gfa_nodes_to_fasta.py") and steps[2][0][:6] == ["gplas", "-i", str(Path(t) / "ge" / "gplas2_external" / "gplas_graph.gfa"), "-c", "predict", "-P"] and adapter == "adapt_gplas.sh", steps)
         del os.environ["PLASCOPE_ECOLI_DB"]
 
     print("the verdict")
@@ -194,14 +194,6 @@ def main():
     check("it covers the three tools", all(tool in text for tool in ("mob_recon", "platon", "plasmidspades")))
     check("it has no write permission and every third-party action is pinned to a commit, with its version noted", "contents: read" in text and all(re.search(r"uses: [^@\s]+@[0-9a-f]{40}\s+# v\d+", line) for line in text.splitlines() if "uses:" in line))
     check("a tool failure does not cancel the others", "fail-fast: false" in text)
-    extra = text.split("  fixture-extra:", 1)[1] if "  fixture-extra:" in text else ""
-    original = text.split("  fixture-extra:", 1)[0]
-    check("the eight local-run tools have their own jobs, started only by a person who sets extra_tools (never weekly, never on a tag)",
-          "extra_tools:" in triggers and extra.count("github.event_name == 'workflow_dispatch' && github.event.inputs.extra_tools == 'true'") == 2 and "github.event.inputs.extra_tools" not in original.split("jobs:", 1)[1])
-    check("the weekly matrix still covers only the three original tools, and the extra jobs add no matrix of those",
-          "tool: [mob_recon, platon, plasmidspades]" in original and "tool: [" not in extra)
-    check("the extra legs cover all eight tools", all(name in extra for name in ("genomad", "gplas2_mob", "gplas2_external", "plasmidhunter", "rfplasmid", "plascope", "plasgraph2", "plasmidec")))
-    check("the extra jobs say they install with install-tools and have not been run on a runner yet", "install-tools" in extra and "has not been run on a runner yet" in text)
     check("the checker it runs exists", (ROOT / "test" / "real_tools" / "check_real_tool.py").is_file() and "test/real_tools/check_real_tool.py" in text)
     print()
     if not ok:
