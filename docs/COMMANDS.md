@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, classifier-for-gplas, cluster-sensitivity, compare-runs, compare-scoring, composite-score, consensus-evaluate, consensus-evidence, consensus-fuse, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, derived-arm, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-panel, pefr-posterior, pefr-structure, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
+| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, classifier-for-gplas, cluster-sensitivity, compare-runs, compare-scoring, composite-score, conformal-confidence, consensus-calibration, consensus-evaluate, consensus-evidence, consensus-fuse, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, derived-arm, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-models, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, model-ablation, model-validation, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-panel, pefr-posterior, pefr-structure, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, repeat-depth, reproduce-check, reproduce-teixeira, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3641,6 +3641,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis build-literature-cohorts`](#plasbench-analysis-build-literature-cohorts) | Build the Connor 2025 and Teixeira 2025 self-built-truth cohorts from public metadata, with an audit |
 | [`plasbench analysis build-published-outcomes`](#plasbench-analysis-build-published-outcomes) | Rebuild the published-outcome tables (cohorts/published/) from the plsMD and Teixeira supplementary workbooks |
 | [`plasbench analysis build-reference-docs`](#plasbench-analysis-build-reference-docs) | Regenerate docs/SETTINGS.md and docs/COMPATIBILITY.md from the registries (--check tests that they are current) |
+| [`plasbench analysis calibration-simulation`](#plasbench-analysis-calibration-simulation) | Rerun the simulation that sets the isotonic-versus-Platt size gate, or check config/model_gates.tsv against the committed one (--check-gates) |
 | [`plasbench analysis call-structural-variants`](#plasbench-analysis-call-structural-variants) | Alignment-derived structural discordance calls |
 | [`plasbench analysis characterise-dataset`](#plasbench-analysis-characterise-dataset) | One table of every isolate's characteristics, each marked knowable without a reference or not |
 | [`plasbench analysis cite`](#plasbench-analysis-cite) | Print the citation block for a run: the release and DOI, the cohort lock, the run's versions and the neutrality statement |
@@ -3652,6 +3653,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis compare-runs`](#plasbench-analysis-compare-runs) | Compare repeated runs for reproducibility |
 | [`plasbench analysis compare-scoring`](#plasbench-analysis-compare-scoring) | One-off BLASTN versus minimap2 scoring cross-check |
 | [`plasbench analysis composite-score`](#plasbench-analysis-composite-score) | Optional five-dimension composite with gates and weight sensitivity |
+| [`plasbench analysis conformal-confidence`](#plasbench-analysis-conformal-confidence) | A reference-free reliability bound calibrated on isolates with a reference: exact split-conformal quantile per stratum, backoff to a parent that passes, and a held-out coverage audit |
+| [`plasbench analysis consensus-calibration`](#plasbench-analysis-consensus-calibration) | How often each consensus tier is right, with cluster intervals, and out-of-fold calibrated probabilities validated leaving one genus out (withheld below the cluster gate) |
 | [`plasbench analysis consensus-evaluate`](#plasbench-analysis-consensus-evaluate) | Evaluate the fused (consensus) methods on a finished run, on a copy: make them from the recorded tool outputs, score them with stage 5, check no other score changed, and show them beside their parents (descriptive; exploratory below five isolates) |
 | [`plasbench analysis consensus-evidence`](#plasbench-analysis-consensus-evidence) | Do the tools repeat each other's evidence and do they make different mistakes: the shared assembly's identity by hash, how each tool's bins overlap the others', the tool-by-tool diversity of right and wrong calls, and a tier for every plasmid contig with bin diagnostics and a typical-size check, counting independent evidence families (descriptive; no score or rank changes) |
 | [`plasbench analysis consensus-fuse`](#plasbench-analysis-consensus-fuse) | One fused (consensus) prediction for one isolate from the recorded outputs of the tools that ran: consensus_k, consensus_k_rules or consensus_mob_gplas2 (what RUN_CONSENSUS_K=1 and the others do in stage 4) |
@@ -3672,6 +3675,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis evidence-status`](#plasbench-analysis-evidence-status) | Which conclusions a finished run supports, claim by claim, and what is missing for the others |
 | [`plasbench analysis export-definition`](#plasbench-analysis-export-definition) | Write a run as a plain JSON benchmark definition (datasets, methods, metrics, results, data id) |
 | [`plasbench analysis failure-causes`](#plasbench-analysis-failure-causes) | Tag each failing truth plasmid with inferred causes (length filter, chimeric join, fragmentation, duplicates) |
+| [`plasbench analysis feature-models`](#plasbench-analysis-feature-models) | Compare the ridge baseline with naive Bayes and boosted stumps by leave-one-group-out AUC; a challenger is adopted only when its interval of improvement excludes zero |
 | [`plasbench analysis feature-preservation`](#plasbench-analysis-feature-preservation) | Gene, replicon, mobility and AMR preservation and NGOC for one sample and tool |
 | [`plasbench analysis flag-cohort-outliers`](#plasbench-analysis-flag-cohort-outliers) | Advisory outlier flags for cohort assembly statistics |
 | [`plasbench analysis flag-database-overlap`](#plasbench-analysis-flag-database-overlap) | Screen truth genomes that may already be in a tool's database |
@@ -3693,6 +3697,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis is-truth`](#plasbench-analysis-is-truth) | The reference catalogue of insertion sequences and curated mobile elements, with confidence and resistance gene links |
 | [`plasbench analysis label-schemes`](#plasbench-analysis-label-schemes) | Truth labels under the three labelling schemes (NCBI primary) |
 | [`plasbench analysis ladder`](#plasbench-analysis-ladder) | Per plasmid correctness level L0 to L4, chimera and split classes, and payload-weighted recovery as a sensitivity range |
+| [`plasbench analysis latent-class-tools`](#plasbench-analysis-latent-class-tools) | Estimate how often each independent evidence family is wrong from the votes alone (Dawid-Skene), with a dependence test; withheld below the cluster gate |
 | [`plasbench analysis leave-taxon-out`](#plasbench-analysis-leave-taxon-out) | Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once |
 | [`plasbench analysis ledger-readings`](#plasbench-analysis-ledger-readings) | Re-score every tool through the unchanged scorer with each contested replicon labelled plasmid or not; write a variants table truth-region reads |
 | [`plasbench analysis make-sbom`](#plasbench-analysis-make-sbom) | Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only) |
@@ -3702,6 +3707,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis metric-axioms`](#plasbench-analysis-metric-axioms) | Which sensible properties the NMI, VI and ARI bin-agreement metrics keep, with counterexamples |
 | [`plasbench analysis mge-handcheck`](#plasbench-analysis-mge-handcheck) | A fixed-seed sample of mobile element outcomes, judged again from the raw alignments (kept whole, broken, lost, unplaceable), with the agreement rate |
 | [`plasbench analysis mobile-context`](#plasbench-analysis-mobile-context) | Describe the mobile element context of annotated reference plasmids: candidate composite transposons, genes beside each IS, replicon and MOB types, sharing with the chromosome |
+| [`plasbench analysis model-ablation`](#plasbench-analysis-model-ablation) | Shadow-mode matrix: each evaluation-side layer against the simplest baseline on the same labelled contigs, with the worst genus and an adds_value verdict from a cluster-bootstrap interval |
+| [`plasbench analysis model-validation`](#plasbench-analysis-model-validation) | Write or check (--check) docs/MODEL_VALIDATION.md: what each evaluation-side number means, its gates, and which models are withheld on the data that ships |
 | [`plasbench analysis outbreak-linkage`](#plasbench-analysis-outbreak-linkage) | Per tool: true and false links and missed links against the outbreak truth, with the oracle that applies the same rule to the truth sequences |
 | [`plasbench analysis panel-cards`](#plasbench-analysis-panel-cards) | Write (or --check) a dataset card for every released benchmark panel: counts from the sheet, what it can and cannot support, what is not recorded |
 | [`plasbench analysis pefr-audit`](#plasbench-analysis-pefr-audit) | Evidence-fusion audit of each prediction for an isolate with no reference: six claims as states (supported, contradicted, prior only, shared only), identifiability, open alternatives, next steps, an ablation and a threshold sensitivity table (experimental, uncalibrated) |
@@ -3732,6 +3739,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis registration-bundle`](#plasbench-analysis-registration-bundle) | Collect the files a public protocol registration needs into one reproducible zip, and list what still blocks it (submits nothing) |
 | [`plasbench analysis repeat-aware`](#plasbench-analysis-repeat-aware) | Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stages copies, fragmentation, arg, complexity) |
 | [`plasbench analysis repeat-content`](#plasbench-analysis-repeat-content) | K-mer repeat content of the truth replicons |
+| [`plasbench analysis repeat-depth`](#plasbench-analysis-repeat-depth) | Every integer copy assignment of a repeat that its read depth supports, with ranges, relative likelihoods and an underdetermined flag; checks a tool's own placement against depth |
 | [`plasbench analysis reproduce-check`](#plasbench-analysis-reproduce-check) | Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any) |
 | [`plasbench analysis reproduce-teixeira`](#plasbench-analysis-reproduce-teixeira) | Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run) |
 | [`plasbench analysis right-of-reply`](#plasbench-analysis-right-of-reply) | Open a reply round with a fixed results hash and per-tool packets, record replies in a hash-chained log, show status and check whether publication is allowed (proposed policy) |
@@ -4232,6 +4240,23 @@ plasbench analysis build-reference-docs --help
 
 - **Script:** `python/build_reference_docs.py`
 
+## plasbench analysis calibration-simulation
+
+Rerun the simulation that sets the isotonic-versus-Platt size gate, or check config/model_gates.tsv against the committed one (--check-gates)
+
+```bash
+plasbench analysis calibration-simulation --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--out OUT` | write the simulation table here (default: print the derived gate only) |
+| `--seeds SEEDS` |  |
+| `--n-test N_TEST` |  |
+| `--check-gates` | compare isotonic_min_points in config/model_gates.tsv with the committed simulation table |
+
+- **Script:** `python/calibration_tools.py`
+
 ## plasbench analysis call-structural-variants
 
 Alignment-derived structural discordance calls
@@ -4439,6 +4464,39 @@ plasbench analysis composite-score --help
 | `--sensitivity-out SENSITIVITY_OUT` |  |
 
 - **Script:** `python/composite_score.py`
+
+## plasbench analysis conformal-confidence
+
+A reference-free reliability bound calibrated on isolates with a reference: exact split-conformal quantile per stratum, backoff to a parent that passes, and a held-out coverage audit
+
+```bash
+plasbench analysis conformal-confidence --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--calibration CALIBRATION` |  |
+| `--targets TARGETS` |  |
+| `--heldout HELDOUT` |  |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/conformal_confidence.py`
+
+## plasbench analysis consensus-calibration
+
+How often each consensus tier is right, with cluster intervals, and out-of-fold calibrated probabilities validated leaving one genus out (withheld below the cluster gate)
+
+```bash
+plasbench analysis consensus-calibration --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--contigs CONTIGS` | benchmark.consensus_contigs.tsv |
+| `--sample-sheet SAMPLE_SHEET` |  |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/consensus_calibration.py`
 
 ## plasbench analysis consensus-evaluate
 
@@ -4836,6 +4894,21 @@ plasbench analysis failure-causes --help
 | `--summary SUMMARY` |  |
 
 - **Script:** `python/failure_causes.py`
+
+## plasbench analysis feature-models
+
+Compare the ridge baseline with naive Bayes and boosted stumps by leave-one-group-out AUC; a challenger is adopted only when its interval of improvement excludes zero
+
+```bash
+plasbench analysis feature-models --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--table TABLE` |  |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/feature_model_comparison.py`
 
 ## plasbench analysis feature-preservation
 
@@ -5264,6 +5337,23 @@ plasbench analysis ladder --help
 
 - **Script:** `python/reconstruction_ladder.py`
 
+## plasbench analysis latent-class-tools
+
+Estimate how often each independent evidence family is wrong from the votes alone (Dawid-Skene), with a dependence test; withheld below the cluster gate
+
+```bash
+plasbench analysis latent-class-tools --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--contigs CONTIGS` | benchmark.consensus_contigs.tsv |
+| `--sample-sheet SAMPLE_SHEET` |  |
+| `--out-prefix OUT_PREFIX` |  |
+| `--bootstrap BOOTSTRAP` | cluster-bootstrap refits for the balanced-accuracy intervals |
+
+- **Script:** `python/latent_class_tools.py`
+
 ## plasbench analysis leave-taxon-out
 
 Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once
@@ -5418,6 +5508,36 @@ plasbench analysis mobile-context --help
 | `--max-span MAX_SPAN` | largest distance (bp) between two flanking IS (default 20000) |
 
 - **Script:** `python/mobile_context.py`
+
+## plasbench analysis model-ablation
+
+Shadow-mode matrix: each evaluation-side layer against the simplest baseline on the same labelled contigs, with the worst genus and an adds_value verdict from a cluster-bootstrap interval
+
+```bash
+plasbench analysis model-ablation --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--contigs CONTIGS` |  |
+| `--sample-sheet SAMPLE_SHEET` |  |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/model_ablation.py`
+
+## plasbench analysis model-validation
+
+Write or check (--check) docs/MODEL_VALIDATION.md: what each evaluation-side number means, its gates, and which models are withheld on the data that ships
+
+```bash
+plasbench analysis model-validation --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--check` | exit 1 when docs/MODEL_VALIDATION.md differs from what the sources produce |
+
+- **Script:** `python/model_validation_report.py`
 
 ## plasbench analysis outbreak-linkage
 
@@ -6032,6 +6152,25 @@ plasbench analysis repeat-content --help
 | `--max-chromosome-bp MAX_CHROMOSOME_BP` |  |
 
 - **Script:** `python/repeat_content.py`
+
+## plasbench analysis repeat-depth
+
+Every integer copy assignment of a repeat that its read depth supports, with ranges, relative likelihoods and an underdetermined flag; checks a tool's own placement against depth
+
+```bash
+plasbench analysis repeat-depth --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--repeats REPEATS` |  |
+| `--molecules MOLECULES` |  |
+| `--from-consensus` | build the repeats and molecules from the consensus tables |
+| `--contigs CONTIGS` | benchmark.consensus_contigs.tsv (with --from-consensus) |
+| `--bins BINS` | benchmark.consensus_bins.tsv (with --from-consensus) |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/repeat_depth_decomposition.py`
 
 ## plasbench analysis reproduce-check
 

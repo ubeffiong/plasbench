@@ -1627,6 +1627,75 @@ published in [validation/simulated_truth.tsv](validation/simulated_truth.tsv) an
 Separate from all methods above: communities are scored on assembly contigs against per-contig truth. Metric definitions, thresholds, their sources and the
 statistical rules are in [METAGENOMIC_STANDARDS.md](METAGENOMIC_STANDARDS.md). These methods are not covered by the pre-registration of the isolate benchmark.
 
+## Models: what each assumes and when it is withheld (`calibration_tools.py`)
+
+The evaluation-side models share one toolkit and one gate file. A model reports a number only when its input passes the gates of `config/model_gates.tsv`; otherwise the row says why (`withheld`, `too_few_clusters`, `out_of_domain_uncalibrated`) and carries no number.
+
+* **Calibration.** Platt scaling, temperature scaling and pool-adjacent-violators isotonic regression, all by fixed iteration counts (no random state). Isotonic is used only at or above `isotonic_min_points` points and `isotonic_min_clusters` independent clusters; the size gate comes from `docs/calibration_gate_simulation.tsv` (`python python/calibration_tools.py --check-gates` compares the two). Brier score, reliability bins with Wilson intervals, and ECE per stratum, with the worst stratum as the headline.
+* **Splits.** By cluster, never by contig or isolate alone; `assert_no_group_split` is the leakage test every layer runs.
+* **Uncertainty.** A cluster bootstrap resamples whole clusters; with fewer than two clusters the interval is empty.
+* **Provenance.** `write_model_card` writes sorted JSON with the SHA-256 of each input and no time stamp.
+
+What the simulation can and cannot show: it checks that the code recovers a planted miscalibration and that isotonic catches up with Platt as n grows; it is not evidence about plasmid data.
+
+## Calibrated tier precision (`consensus_calibration.py`)
+
+For isolates that have a reference, every contig with a tier and a truth label of plasmid or chromosome can be checked. `plasbench analysis consensus-calibration` writes, beside the scores: the share of each tier (and rule) that really is plasmid with a cluster-bootstrap interval, beside two simple comparators (the replicon rule, and all tiered contigs); a calibrator from the evidence score (smoothed share of independent families calling the contig plasmid, `(k + 0.5) / (m + 1)`) to a probability, validated **leaving one genus out**; and each contig's out-of-fold probability with a status.
+
+* **No leakage.** A fold trains on other genera only, and every cluster that holds a contig of the held-out genus is removed from training (purged), because a BioProject can span genera. The function raises if a fold ever shares a cluster or a genus.
+* **Calibrator.** Platt below `isotonic_min_points` points or `isotonic_min_clusters` clusters, isotonic at or above; both gates are in `config/model_gates.tsv`.
+* **Abstention.** A contig whose probability is within `ambiguous_band` of 0.5 is `ambiguous`; one farther from the calibration contigs than `domain_quantile` of their own nearest-neighbour distances (standardised log length and depth ratio) is `out_of_domain_uncalibrated` and gets no probability. Both are counted in the model card.
+* **Withheld.** Under `min_clusters` independence clusters or `min_organisms` genera every row is `too_few_clusters` with counts only; a genus under `stratum_min_points` contigs is `withheld`. On the shipped data (10 isolates, 4 bioprojects) this is the answer.
+* **What it does not show.** A noise floor: ECE of a few hundred contigs is near 0.05 even for a perfect calibrator, so the claim is improvement over the raw score, per genus and in the worst genus, not an absolute level. Nothing here reads a scorer or changes a score.
+
+## Latent-class error rates of the evidence families (`latent_class_tools.py`)
+
+`plasbench analysis latent-class-tools` fits a Dawid-Skene model to the per-contig votes of the independent evidence families (`config/tool_families.tsv`; a tool that repeats another's evidence adds no family). Each family has a sensitivity and a specificity; the contig's class is latent; EM estimates both for every family and the probability that each contig is plasmid, from the votes alone. Length bands (under 5 kb, 5 to 50 kb, 50 kb and over) borrow `latent_shrink_m` pseudo-observations from the pooled fit.
+
+* **Deterministic EM.** The start is the majority of the votes present (a tie is 0.5); MAP estimates with Beta(2,2) pseudo-counts, so nothing is exactly 0 or 1; at most 200 counted iterations; the maximised objective (log-likelihood plus the prior) never decreases and a test checks it; class 1 is always the class the families agree is plasmid (the classes are swapped if they came out reversed).
+* **Conditional, not a population rate.** The table it reads holds only contigs that at least one tool called plasmid, so a family's sensitivity here is among contigs somebody flagged. Every row says so in its `scope` column. It ranks families by how they err on contested contigs.
+* **Independence is assumed and tested.** For every pair of families the agreement is compared with what independence given the class predicts (a z score); a pair above `latent_dependence_z` is `dependent`. A family that copies another is flagged at once. Fewer than `latent_min_families` families, or under `latent_min_votes` votes for a family, and the model is `underdetermined`, not guessed.
+* **Checked against truth where truth exists.** The card records the true sensitivity and specificity of each family on the same contigs, the rank correlation of estimated and true balanced accuracy across families, and the posterior's accuracy beside the family majority's. The estimate sits beside a tool only if it tracks the truth (the hidden-reference gate's rule); it is read by no scorer and sets no weight.
+* **Withheld.** Under `min_clusters` independence clusters every row is `too_few_clusters`. Shipped data is below it.
+
+## Repeat multiplicity from read depth (`repeat_depth_decomposition.py`)
+
+A repeat that lies on several molecules assembles into one contig whose depth is about the sum of its copies: `depth ~ sum_j n_j * depth_j`, `n_j` = 0, 1, 2, ... copies on molecule `j` (the chromosome is a molecule). `plasbench analysis repeat-depth` finds **every** integer assignment the depth supports, not one.
+
+* **Exact and counted.** Enumeration with pruning; the work is counted in search nodes (`repeat_work_limit`), never wall-clock, so the same input gives the same bytes. Reaching the limit is `work_limit_reached` and the ranges describe what was seen.
+* **Slack.** A Huber loss on the residual in units of `repeat_rel_sd` times the depth: beyond `repeat_huber_delta` deviations the penalty is linear, so one noisy contig does not force a wrong integer. More than `repeat_hard_z` deviations away is not a solution; with none left the repeat is `infeasible` and the nearest distance is reported.
+* **Alternatives, not a point.** Every assignment within `repeat_margin` log-likelihood units of the best is listed with its relative likelihood; each molecule's feasible range is the minimum and maximum over them. The simplest assignment (fewest molecules, then fewest copies, then name order) is labelled the representative and "one of several" whenever more than one exists. Molecules of equal depth give `underdetermined`: depth cannot tell them apart.
+* **Cross-checks.** An iterative-subtraction solver is reported beside the exact answer (`subtraction_agrees`). Where a tool's bins place the repeat, its implied assignment (one copy on each molecule that holds it) is `consistent` or `inconsistent` with depth, or `not_evaluable`.
+* **Validated on planted truth only.** A test draws 300 repeats on random molecule depths with 5 percent noise: at least 90 percent have the true assignment among the alternatives (or are flagged underdetermined with it inside) and at most 3 percent are a unique, wrong answer. Real read depth is noisier and mapping of repeat reads is ambiguous, which is where this is least reliable. It is not a statement about real data.
+* **Bias to know.** A bin's mean depth includes the repeat itself, so a deep repeat inflates the molecule it sits on.
+
+## Conformal reliability bound (`conformal_confidence.py`)
+
+`plasbench analysis conformal-confidence` is split conformal prediction of a loss. A reference-free predictor gives each unit a `predicted` loss (0 perfect, 1 worst); on calibration isolates that have a reference the loss was also measured (`observed`). With the signed residuals `observed - predicted`, for a new unit drawn like the calibration units `P(loss <= predicted + q) >= 1 - alpha`, where `q` is the k-th smallest residual, `k = ceil((n + 1)(1 - alpha))`. The reported `reliability_lower_bound` is `1 - min(1, predicted + q)`.
+
+* **Exact, never capped.** When `k > n` (for alpha 0.05, fewer than 19 units) there is no finite quantile, and nothing is reported for that stratum. Capping at the largest residual would claim coverage the data cannot give.
+* **Mondrian strata and backoff.** Strata are `taxon_group / sequencing_mode / size_class`. A stratum supplies a quantile only with `conformal_stratum_min_units` units, `conformal_stratum_min_clusters` independence clusters (units of one cluster are not independent) and a finite quantile. A unit whose own stratum fails takes the first ancestor (mode, then taxon, then all units) that itself passes (`low_support_backoff`); with none, `out_of_domain_uncalibrated`, no number.
+* **What the sentence says.** Marginal over units drawn like the calibration set, not conditional on this unit: "of units with a reported reliability of at least X, at least 95% were that reliable (n calibration units in m clusters)". It is called a reliability score, never guaranteed precision.
+* **Audit.** With a held-out table the observed coverage per stratum is compared with `1 - alpha` using a binomial standard error that is never zero; more than `conformal_coverage_se` errors below nominal is `stale`, and a coverage claim needs `conformal_min_units` held-out units.
+* **Not built.** Cross-conformal for few clusters: the predictor is supplied, not fitted here, so there is nothing to refit per fold; with few clusters the answer is withheld. The reference-free predictor itself (tier, depth uniformity, circularity closure) is an input, and its quality limits how tight the bound is.
+
+## Does a non-linear model predict difficulty better? (`feature_model_comparison.py`)
+
+`plasbench analysis feature-models` compares three deterministic models of an outcome (1 = recovered) from features a tool never sees, by **leave-one-group-out** cross-validation (the group is the plasmid lineage or the independence cluster): the ridge logistic regression of `difficulty_model.py` (the baseline), a Gaussian naive Bayes, and gradient-boosted decision stumps (fixed rounds and learning rate, no early stopping on the data being judged). A unit is predicted only by a model fitted without its group.
+
+* **Adoption rule.** A challenger is `adopted` only when its out-of-fold AUC beats the baseline's with a 95 percent cluster-bootstrap interval of the difference that excludes zero; otherwise `not_adopted` and the ridge stays. Under `min_clusters` groups every row is `too_few_clusters`. The rule exists because a flexible model on a few dozen units can look better by chance.
+* **Calibration.** The out-of-fold probabilities are mapped by Platt scaling fitted on the other groups' predictions (cross-fitted), and the expected calibration error before and after is reported.
+* **Tested.** On a linear truth neither challenger is adopted; on a non-monotone truth the baseline fails and a challenger is adopted with an interval above zero; when a group fingerprint is the only signal, leave-group-out finds nothing while a unit-level split of the same table finds it, which is the leakage the grouping prevents.
+* **Not built.** An order-k Markov composition likelihood-ratio feature: it is a plasmid-versus-chromosome classifier and needs a labelled sequence set to train, which would add a tool that competes with the tools judged (the scope decision of 2026-12-29).
+
+## Shadow-mode ablation and the neutrality guarantee (`model_ablation.py`)
+
+`plasbench analysis model-ablation` runs the evaluation-side layers beside the raw benchmark, never replacing a number, and puts them in one matrix with simple arms on the same labelled contigs: every contig called plasmid (trivial), the replicon rule (naive), the best single evidence family (chosen on the other clusters of a five-fold split by cluster), the majority of the independent families, tier 1 and tiers 1 or 2, the latent-class posterior and the out-of-fold calibrated score (abstentions counted and called not-plasmid).
+
+* **The comparison.** Precision, recall and F1 over the labelled contigs in the table (a contig somebody flagged, so recall is among flagged contigs, not among all plasmid contigs), the F1 in each genus, and the **worst genus** among genera with at least `stratum_min_points` contigs, because a mean can hide a failing stratum. The baseline is the better, by F1, of the trivial and the naive arm.
+* **The verdict.** `adds_value` only when the 95 percent cluster-bootstrap interval of the F1 difference from the baseline is above zero; otherwise `does_not_add_value`, reported and **not tuned until it passes**. A layer that is itself withheld is `withheld`; under `min_clusters` clusters every row is `too_few_clusters`.
+* **Neutrality is tested, not asserted.** `test_models_neutrality.py` checks that no scorer or report module imports a model layer, that no layer names `scores.tsv` or opens a file for writing outside the shared writers, and that running every layer next to an existing result tree leaves each existing file (the scores, a tool's raw output, a consensus table) byte-identical and writes only its own `benchmark.*` tables. A test that plants a scorer importing a layer must fail.
+
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:
