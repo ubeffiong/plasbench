@@ -22,6 +22,8 @@ REJECTED (non-zero exit, specific reason), never a partial/uncertain truth.
 This mirrors the same "Complete Genome" bar every NCBI-downloaded truth
 assembly must already clear (validate_cohort.py's ACCESSION check).
 
+Routes: `--route unicycler` (default, short-read-first) or `--route flye-polish` (long-read-first with Medaka for ONT and short-read polishing; python/long_first_truth.py).
+
 Writes:
   --out-reference   reference.fna, Unicycler's own assembly FASTA, unchanged.
   --out-truth       truth.tsv, in make_truth.py's exact 3-column shape
@@ -139,8 +141,12 @@ def file_fingerprint(paths):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--long-reads", required=True)
-    ap.add_argument("--r1", required=True)
-    ap.add_argument("--r2", required=True)
+    ap.add_argument("--r1", default="", help="short reads (required for the unicycler route; optional polishing reads for flye-polish)")
+    ap.add_argument("--r2", default="")
+    ap.add_argument("--route", choices=("unicycler", "flye-polish"), default="unicycler",
+                    help="unicycler: short-read-first hybrid assembly (default). flye-polish: long-read-first (Flye, Medaka for ONT, Polypolish, pypolca); see long_first_truth.py")
+    ap.add_argument("--platform", choices=("ont", "hifi"), default="", help="long-read platform; required for --route flye-polish")
+    ap.add_argument("--medaka-model", default="", help="Medaka model (basecaller and flow cell); required for ONT with --route flye-polish, never defaulted")
     ap.add_argument("--out-reference", required=True)
     ap.add_argument("--out-truth", required=True)
     ap.add_argument("--out-provenance", required=True)
@@ -148,6 +154,31 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     args = ap.parse_args()
 
+    if args.route == "flye-polish":
+        import long_first_truth as lft
+        if not args.platform:
+            sys.stderr.write("[build_hybrid_truth] --route flye-polish needs --platform ont|hifi\n")
+            sys.exit(1)
+        with tempfile.TemporaryDirectory(prefix="build_hybrid_truth_") as tmp:
+            try:
+                assembly, records, fragment = lft.run_route(Path(tmp), args.long_reads, args.r1, args.r2, args.platform, args.medaka_model,
+                                                            args.threads, subprocess_timeout(), read_fasta_records)
+            except lft.RouteError as exc:
+                sys.stderr.write(f"[build_hybrid_truth] REJECTED: {exc}\n")
+                sys.exit(1)
+            labels, chromosome_id, reason = classify_contigs(records, args.min_chromosome_length)
+            if labels is None:
+                sys.stderr.write(f"[build_hybrid_truth] REJECTED: {reason}\n")
+                sys.exit(1)
+            write_outputs(args, assembly, records, labels, chromosome_id,
+                          dict(fragment, method="self_assembled_hybrid", min_chromosome_length=args.min_chromosome_length, chromosome_id=chromosome_id,
+                               contigs=[{"sequence_id": i, "length": n, "circular": CIRCULAR.search(h) is not None} for h, i, n in records],
+                               input_reads=file_fingerprint([args.long_reads, args.r1, args.r2])))
+        return
+
+    if not (args.r1 and args.r2):
+        sys.stderr.write("[build_hybrid_truth] --route unicycler needs --r1 and --r2\n")
+        sys.exit(1)
     # Resolved explicitly (not left to subprocess.run's own bare-name lookup,
     # which -- unlike shutil.which() -- does not do a PATHEXT-style search on
     # Windows) -- matches annotate_reference.py's own shutil.which()-first
@@ -179,15 +210,8 @@ def main():
             sys.stderr.write(f"[build_hybrid_truth] REJECTED: {reason}\n")
             sys.exit(1)
 
-        Path(args.out_reference).write_bytes(assembly.read_bytes())
-        with open(args.out_truth, "w") as out:
-            out.write("sequence_id\tmolecule_type\tlength\n")
-            for _, seq_id, length in records:
-                out.write(f"{seq_id}\t{labels[seq_id]}\t{length}\n")
-
-        n_plasmid = sum(1 for value in labels.values() if value == "PLASMID")
         provenance = {
-            "method": "self_assembled_hybrid",
+            "method": "self_assembled_hybrid", "route": "unicycler",
             "assembler": "unicycler", "assembler_version": unicycler_version(unicycler_path),
             "command": command,
             "min_chromosome_length": args.min_chromosome_length,
@@ -196,12 +220,30 @@ def main():
                         for header, seq_id, length in records],
             "input_reads": file_fingerprint([args.long_reads, args.r1, args.r2]),
         }
-        Path(args.out_provenance).write_text(json.dumps(provenance, indent=2) + "\n")
+        write_outputs(args, assembly, records, labels, chromosome_id, provenance)
 
-        sys.stderr.write(
-            f"[build_hybrid_truth] wrote {args.out_truth}: 1 chromosome ({chromosome_id}), "
-            f"{n_plasmid} plasmid(s)\n"
-        )
+
+def write_outputs(args, assembly, records, labels, chromosome_id, provenance):
+    """reference.fna, truth.tsv (make_truth.py's 3-column shape) and truth_provenance.json; shared by both routes."""
+    Path(args.out_reference).write_bytes(Path(assembly).read_bytes())
+    with open(args.out_truth, "w") as out:
+        out.write("sequence_id\tmolecule_type\tlength\n")
+        for _, seq_id, length in records:
+            out.write(f"{seq_id}\t{labels[seq_id]}\t{length}\n")
+
+    n_plasmid = sum(1 for value in labels.values() if value == "PLASMID")
+    # One manifest for every route, so the structural checks read circularity the same way whatever built the reference (never from gene content).
+    manifest = Path(args.out_truth).parent / "circularity_manifest.tsv"
+    with open(manifest, "w") as out:
+        out.write("sequence_id\tlength\tis_circular\tmolecule_type\tsource\n")
+        for header, seq_id, length in records:
+            out.write(f"{seq_id}\t{length}\t{'yes' if CIRCULAR.search(header) else 'no'}\t{labels[seq_id]}\t{provenance.get('route', 'unicycler')}\n")
+    Path(args.out_provenance).write_text(json.dumps(provenance, indent=2) + "\n")
+
+    sys.stderr.write(
+        f"[build_hybrid_truth] wrote {args.out_truth}: 1 chromosome ({chromosome_id}), "
+        f"{n_plasmid} plasmid(s)\n"
+    )
 
 
 if __name__ == "__main__":

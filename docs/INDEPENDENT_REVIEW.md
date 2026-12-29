@@ -448,7 +448,7 @@ Each row names the claim, the file and line (`path:line`), and a short string th
 | E30 | Robustness variants are built from base F1 | `python/rank_sensitivity.py:272` | `def build_variants` |
 | E31 | Power analysis uses Student t quantiles over m - 1 degrees of freedom (it was a normal approximation when audited) | `python/power_analysis.py:111` | `detectable(sd, len(means), alpha, power)` |
 | E32 | Plasmid replicons under the long-read depth floor become ambiguous (default 5x) | `python/label_truth_evidence.py:154` | `--min-long-read-depth` |
-| E33 | Tier is decided from strategy, polish and cohort tier | `python/truth_provenance.py:424` | `reference_tier, tier_reason = tier(` |
+| E33 | Tier is decided from strategy, polish and cohort tier | `python/truth_provenance.py:447` | `reference_tier, tier_reason = tier(` |
 | E34 | Circularity guard for long-read tools | `scripts/lib.sh:1061` | `truth_independent_of_long_reads` |
 | E35 | Date-based overlap screen | `python/flag_database_overlap.py:100` | `possible_overlap` |
 | E36 | Mash screen is marked experimental and unvalidated | `python/classify_operational_plasmid.py:4` | `EXPERIMENTAL AND UNVALIDATED` |
