@@ -43,8 +43,8 @@ def parse_date(text):
 
 
 def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader((l for l in handle if l.strip() and not l.lstrip().startswith("#")), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 def read_per_plasmid(results_dir):
@@ -138,4 +138,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from plasbench_common import run_cli
+
+    sys.exit(run_cli(main))

@@ -60,11 +60,9 @@ from plasbench_common import finite_number as number  # noqa: E402
 
 
 def read_tsv(path):
-    if not path or not os.path.isfile(path) or os.path.getsize(path) == 0:
-        return None
+    from plasbench_common import read_tsv_rows
     try:
-        with open(path, newline="", encoding="utf-8-sig") as handle:
-            return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t")) or None
+        return read_tsv_rows(path, missing=None, empty_is_missing=True) or None
     except (OSError, UnicodeDecodeError, csv.Error):
         return None
 
@@ -98,11 +96,8 @@ def judge(value, t):
 
 
 def read_json(path):
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle)
-    except (OSError, ValueError):
-        return None
+    from plasbench_common import read_json as shared
+    return shared(path)
 
 
 def is_synthetic(results_dir):

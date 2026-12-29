@@ -33,7 +33,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plasbench_common import iter_paf, read_tsv_rows  # noqa: E402
+from plasbench_common import iter_paf, read_tsv as read_rows, read_tsv_rows  # noqa: E402
 
 DEFAULTS = {
     "min_mapq": 20,
@@ -101,12 +101,6 @@ def read_fasta(path):
     if name is not None:
         seqs[name] = "".join(parts).upper()
     return seqs
-
-
-def read_rows(path):
-    if not path or not os.path.isfile(path):
-        return []
-    return read_tsv_rows(path)
 
 
 def weighted_median(pairs):

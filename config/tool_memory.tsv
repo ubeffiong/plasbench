@@ -21,3 +21,6 @@ plasbin_flow	8	assumed	yes	Not measured.
 baseline_coverage	1	measured	yes	Under a second per isolate.
 baseline_reference	1	assumed	yes	A small alignment.
 baseline_replicon	1	assumed	yes	A marker search.
+consensus_k	1	measured	yes	Under a second per isolate.
+consensus_k_rules	1	measured	yes	Under a second per isolate.
+consensus_mob_gplas2	1	measured	yes	Under a second per isolate.

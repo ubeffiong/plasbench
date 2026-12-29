@@ -68,8 +68,8 @@ def digest(path):
 
 
 def rows_of(path):
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader((line for line in handle if line.strip() and not line.startswith("#")), delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path)
 
 
 def safe_name(name):

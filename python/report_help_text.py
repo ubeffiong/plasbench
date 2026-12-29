@@ -417,6 +417,13 @@ HELP = {
         "Higher recovery and continuity are better. Read the exploratory flags and the denominators before any comparison.",
         "Separates a repeat that cannot be resolved from a tool that lost it, and keeps a shared bin apart from physical linkage.",
         "Associations from a few isolates, not causes. Depends on the reference annotation. Changes no score or rank."),
+    "consensus": H(
+        "Whether the tools repeat each other's evidence, how well supported each plasmid contig is by independent evidence, and which bins look merged or fragmented.",
+        "The tools' own outputs on the shared assembly, MOB-recon's report (replicon and relaxase), contig depth, the insertion sequence and resistance gene calls, and the reference label where there is one.",
+        "Tools are grouped into evidence families so a tool that repeats another adds no vote; a contig gets a tier from fixed rules (agreement of independent families, a replicon in the agreed group, depth, insertion sequences and resistance genes); diversity is Yule's Q and kappa of being right or wrong together.",
+        "Tier 1 is supported by independent families and a replicon; tier 3 is a conflict or a likely chromosomal contig. A low Q and a large share found by only one tool is the condition under which combining tools can help.",
+        "Shows whether agreement between tools is independent support or the same evidence counted twice, and where a database bin spans graph bins of different depth.",
+        "A tier is a rule's output, not a measurement; the thresholds are judgment calls and no cohort has validated them. Diversity needs truth labels and five isolates for an interval. Changes no score or rank."),
     "mge-maps": H(
         "Where on each reference plasmid each tool kept, cut or lost the insertion sequences, the genes beside them and composite transposons.",
         "The reference catalogue, the outcome of every insertion sequence copy and the stage 5 alignments of each tool's records.",

@@ -56,12 +56,9 @@ TRUTH_DERIVED = [name for name, basis, *_ in FEATURES if basis == "truth_derived
 
 
 def read_rows(path):
-    path = Path(path)
-    if not path.is_file() or path.stat().st_size == 0:
-        return []
+    from plasbench_common import read_tsv_rows
     try:
-        with path.open(newline="", encoding="utf-8") as handle:
-            return list(csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t"))
+        return read_tsv_rows(Path(path), missing=list, empty_is_missing=True)
     except (OSError, csv.Error):
         return []
 

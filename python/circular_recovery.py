@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import score_plasmids as sp  # noqa: E402
-from plasbench_common import read_tsv_rows  # noqa: E402
+from plasbench_common import read_tsv_rows, union_length  # noqa: E402
 
 FIELDS = ["sample", "tool", "sequence_id", "length", "truth_circular", "single_record", "covering_record", "record_length", "coverage", "topology_reported", "record_circular"]
 TOPOLOGY = re.compile(r"\bcircular=(true|false|y|n|yes|no)\b", re.IGNORECASE)
@@ -49,14 +49,9 @@ def circular_flag(header):
     return "yes" if match.group(1).lower() in ("true", "y", "yes") else "no"
 
 
-def union_bp(intervals, start, end):
-    total, cursor = 0, start
-    for s, e in sorted(intervals):
-        s, e = max(s, cursor), min(e, end)
-        if e > s:
-            total += e - s
-            cursor = e
-    return total
+def clipped_bp(intervals, start, end):
+    """Bases of [start, end) covered by the union of the (s, e) intervals."""
+    return union_length((max(s, start), min(e, end)) for s, e in intervals)
 
 
 def topology_from_rows(rows):
@@ -83,7 +78,7 @@ def classify(plasmids, covered_by_query, pred_lengths, headers, truth_circular, 
             per_query[query].append((qs, qe))
         best, best_bp = "", 0
         for query, spans in per_query.items():
-            bp = union_bp(spans, 0, length)
+            bp = clipped_bp(spans, 0, length)
             if bp > best_bp:
                 best, best_bp = query, bp
         cov = best_bp / length if length else 0.0

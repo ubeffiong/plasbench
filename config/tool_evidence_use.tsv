@@ -253,3 +253,21 @@ plasmidid	read_depth	unknown	add-on added 2026-12-16; its method was not reviewe
 plasmidid	relaxase_markers	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/plasmidid/plasbench-tool.ini	2026-12-16
 plasmidid	replicon_markers	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/plasmidid/plasbench-tool.ini	2026-12-16
 plasmidid	rrna_genes	unknown	add-on added 2026-12-16; its method was not reviewed for this kind of evidence	tools.d/available/plasmidid/plasbench-tool.ini	2026-12-16
+consensus_k	read_depth	yes	chromosome depth sets the likely-chromosomal rule and the repeat-like rule (config/consensus_rules.tsv)	python/consensus_fuse.py	2026-12-29
+consensus_k	assembly_graph	yes	graph-based parents are projected onto contigs by sequence placement	python/consensus_fuse.py	2026-12-29
+consensus_k	replicon_markers	yes	a replicon or relaxase hit from MOB-recon is required in the agreed group	python/consensus_fuse.py	2026-12-29
+consensus_k	relaxase_markers	yes	a replicon or relaxase hit from MOB-recon is required in the agreed group	python/consensus_fuse.py	2026-12-29
+consensus_k	amr_genes	unknown	used only by the parents; the fused call itself does not read them at k of 2 or more	python/consensus_fuse.py	2026-12-29
+consensus_k	rrna_genes	unknown	used only by the parents	python/consensus_fuse.py	2026-12-29
+consensus_k_rules	read_depth	yes	chromosome depth sets the likely-chromosomal rule and the repeat-like rule (config/consensus_rules.tsv)	python/consensus_fuse.py	2026-12-29
+consensus_k_rules	assembly_graph	yes	graph-based parents are projected onto contigs by sequence placement	python/consensus_fuse.py	2026-12-29
+consensus_k_rules	replicon_markers	yes	a replicon or relaxase hit from MOB-recon is required in the agreed group	python/consensus_fuse.py	2026-12-29
+consensus_k_rules	relaxase_markers	yes	a replicon or relaxase hit from MOB-recon is required in the agreed group	python/consensus_fuse.py	2026-12-29
+consensus_k_rules	amr_genes	unknown	used only by the parents; the fused call itself does not read them at k of 2 or more	python/consensus_fuse.py	2026-12-29
+consensus_k_rules	rrna_genes	unknown	used only by the parents	python/consensus_fuse.py	2026-12-29
+consensus_mob_gplas2	read_depth	yes	chromosome depth sets the likely-chromosomal rule and the repeat-like rule (config/consensus_rules.tsv)	python/consensus_fuse.py	2026-12-29
+consensus_mob_gplas2	assembly_graph	yes	graph-based parents are projected onto contigs by sequence placement	python/consensus_fuse.py	2026-12-29
+consensus_mob_gplas2	replicon_markers	yes	a replicon or relaxase hit from MOB-recon is required in the agreed group	python/consensus_fuse.py	2026-12-29
+consensus_mob_gplas2	relaxase_markers	yes	a replicon or relaxase hit from MOB-recon is required in the agreed group	python/consensus_fuse.py	2026-12-29
+consensus_mob_gplas2	amr_genes	unknown	used only by the parents; the fused call itself does not read them at k of 2 or more	python/consensus_fuse.py	2026-12-29
+consensus_mob_gplas2	rrna_genes	unknown	used only by the parents	python/consensus_fuse.py	2026-12-29

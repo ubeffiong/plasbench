@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Fail a release real-tool check when a required database lacks a SHA-256 pin."""
 import argparse
-import csv
 import hashlib
 import re
 import sys
@@ -13,12 +12,12 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 def read_registry(path):
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        reader = csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t")
-        required = {"label", "url", "sha256", "bytes", "status"}
-        if not required.issubset(set(reader.fieldnames or [])):
-            raise ValueError(f"{path}: missing columns: {', '.join(sorted(required - set(reader.fieldnames or [])))}")
-        return {row["label"]: row for row in reader}
+    from plasbench_common import read_tsv_table
+    rows, header = read_tsv_table(path)
+    required = {"label", "url", "sha256", "bytes", "status"}
+    if not required.issubset(set(header)):
+        raise ValueError(f"{path}: missing columns: {', '.join(sorted(required - set(header)))}")
+    return {row["label"]: row for row in rows}
 
 
 def problems(tools, path=None):

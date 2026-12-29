@@ -29,7 +29,58 @@ CONTIG_FIELDS = ["sample", "contig", "length", "depth", "depth_ratio_to_chromoso
                  "dependent_tools_plasmid", "families_plasmid", "families_not_plasmid", "n_families_plasmid", "n_families_eligible", "bins", "amr_loci", "is_loci", "truth_label",
                  "tier", "rule_id", "reason", "final_assignment", "status"]
 BIN_FIELDS = ["sample", "tool", "bin", "contigs", "bp", "mean_depth", "mob_rep_types", "tier1_contigs", "tier2_contigs", "tier3_contigs", "best_partner", "best_jaccard",
-              "diagnostic", "diagnostic_with", "suggested_resolution", "status"]
+              "diagnostic", "diagnostic_with", "suggested_resolution", "status", "size_family", "size_range_bp", "size_check"]
+
+SIZE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "replicon_typical_size.tsv")
+
+
+def read_sizes(path=None):
+    """[(family, [prefix lower-case], min_bp, max_bp, source)] from config/replicon_typical_size.tsv. A bad row is an error: a wrong range would silently change a check."""
+    from plasbench_common import read_tsv_rows
+    out = []
+    for row in read_tsv_rows(path or SIZE_PATH):
+        low, high = int(row["min_bp"]), int(row["max_bp"])
+        if not (0 < low < high):
+            raise ValueError(f"replicon_typical_size: {row['replicon_family']} has an empty range {low}-{high}")
+        if not row["source"].strip():
+            raise ValueError(f"replicon_typical_size: {row['replicon_family']} names no source")
+        out.append((row["replicon_family"], [x.strip().lower() for x in row["prefixes"].split(";") if x.strip()], low, high, row["source"]))
+    return out
+
+
+def size_family(rep_types, sizes):
+    """(family, min_bp, max_bp) when every replicon of a bin is in one family of the table, else (None, reason). A replicon name is matched ignoring case and any text in
+    parentheses (IncFIB(AP001918) is FIB); the longest matching prefix wins, so IncHI1 is not read as IncH. Unknown replicons or two families: not checked."""
+    import re
+    if not sizes:
+        return None, "no_size_table"
+    if not rep_types:
+        return None, "no_replicon"
+    found = set()
+    for rep in rep_types:
+        name = re.sub(r"\(.*?\)", "", rep).strip().lower()
+        best = None
+        for family, prefixes, low, high, _ in sizes:
+            for prefix in prefixes:
+                if name.startswith(prefix) and (best is None or len(prefix) > best[0]):
+                    best = (len(prefix), family, low, high)
+        if best is None:
+            return None, "replicon_not_in_table"
+        found.add(best[1:])
+    if len(found) != 1:
+        return None, "several_replicon_families"
+    return found.pop(), None
+
+
+def size_check(total_bp, rep_types, sizes):
+    """(family, 'low-high', check): check is in_range, below_range, above_range, or not_assessed:<reason>."""
+    hit, reason = size_family(rep_types, sizes)
+    if hit is None:
+        return "", "", f"not_assessed:{reason}"
+    family, low, high = hit
+    state = "below_range" if total_bp < low else "above_range" if total_bp > high else "in_range"
+    return family, f"{low}-{high}", state
+
 
 FINAL = {"1": "plasmid", "2": "plasmid_uncertain", "3": "chromosome_likely"}
 
@@ -144,10 +195,8 @@ def _components(contigs_in, bins_by_tool):
     parent = {c: c for c in contigs_in}
 
     def find(c):
-        while parent[c] != c:
-            parent[c] = parent[parent[c]]
-            c = parent[c]
-        return c
+        from plasbench_common import union_find_root
+        return union_find_root(parent, c)
     for bins in bins_by_tool.values():
         for members in bins.values():
             inside = [c for c in members if c in parent]
@@ -240,8 +289,9 @@ def _mean_depth(members, contigs):
     return sum(v * w for v, w in pairs) / total if total else None
 
 
-def bin_rows(sample, contigs, bins_by_tool, families, rules, mob, tiers, overlap):
-    """One row per bin of each tool that groups contigs. diagnostic: database_over_merge (one MOB-style bin spans two or more graph bins of different depth) or
+def bin_rows(sample, contigs, bins_by_tool, families, rules, mob, tiers, overlap, sizes=None):
+    """One row per bin of each tool that groups contigs. sizes (config/replicon_typical_size.tsv): when given, a MOB-style bin that spans several graph bins is checked against the
+    typical size of its replicon family, which can confirm or withhold the suggestion. diagnostic: database_over_merge (one MOB-style bin spans two or more graph bins of different depth) or
     graph_fragmentation (it spans two or more graph bins of similar depth and one replicon type). Diagnostics only: nothing is split or merged."""
     rows = {}
     for tool, bins in bins_by_tool.items():
@@ -254,7 +304,7 @@ def bin_rows(sample, contigs, bins_by_tool, families, rules, mob, tiers, overlap
             rows[(tool, bin_id)] = {"sample": sample, "tool": tool, "bin": bin_id, "contigs": len(members), "bp": sum(contigs[c]["length"] for c in members),
                                     "mean_depth": "" if depth is None else f"{depth:.4f}", "mob_rep_types": ";".join(reps), "tier1_contigs": counts["1"], "tier2_contigs": counts["2"],
                                     "tier3_contigs": counts["3"], "best_partner": "", "best_jaccard": "", "diagnostic": "", "diagnostic_with": "", "suggested_resolution": "",
-                                    "status": "ok", "_depth": depth, "_reps": reps}
+                                    "size_family": "", "size_range_bp": "", "size_check": "", "status": "ok", "_depth": depth, "_reps": reps}
     best = {}
     edges = defaultdict(list)
     for r in overlap:
@@ -281,10 +331,17 @@ def bin_rows(sample, contigs, bins_by_tool, families, rules, mob, tiers, overlap
                 continue
             depths = [rows[p]["_depth"] for p in partners if rows[p]["_depth"]]
             ratio = (max(depths) / min(depths)) if len(depths) == len(partners) and min(depths) > 0 else None
+            row["size_family"], row["size_range_bp"], row["size_check"] = size_check(row["bp"], row["_reps"], sizes)
             if ratio is not None and ratio >= rules["split_depth_ratio"]:
                 row["diagnostic"], row["suggested_resolution"] = "database_over_merge", "split_per_graph_bin"
+                if row["size_check"] == "above_range":
+                    row["suggested_resolution"] += " (size above the replicon's range supports it)"
             elif ratio is not None and len(row["_reps"]) <= 1:
                 row["diagnostic"], row["suggested_resolution"] = "graph_fragmentation", "merge_graph_bins"
+                if row["size_check"] in ("below_range", "above_range"):
+                    row["suggested_resolution"] = f"none: the merged size is {row['size_check'].replace('_', ' ')} of {row['size_family']} plasmids"
+                elif row["size_check"] == "in_range":
+                    row["suggested_resolution"] += " (merged size is inside the replicon's range)"
             else:
                 row["diagnostic"], row["suggested_resolution"] = "spans_several_graph_bins", "none: depth or replicon evidence cannot say"
             row["diagnostic_with"] = ";".join(f"{p[0]}:{p[1]}" for p in partners)

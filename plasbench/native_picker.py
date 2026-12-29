@@ -51,10 +51,8 @@ WSL_CONF = "/etc/wsl.conf"
 
 
 def _read(path: str) -> str | None:
-    try:
-        return Path(path).read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return None
+    from .fsutil import read_text
+    return read_text(path)
 
 
 def _platform(platform: str | None = None, wsl: bool | None = None) -> str:

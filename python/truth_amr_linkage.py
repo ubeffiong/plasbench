@@ -21,21 +21,15 @@ Standard library only; coordinates are 0-based half-open.
 
 import argparse
 import csv
-import os
 import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plasbench_common import read_tsv_rows  # noqa: E402
 
 FIELDS = ["sequence_id", "start", "end", "label", "molecule_type", "rung", "rung_name", "stopped_at", "stopped_because", "evidence_basis", "spanning_reads"]
 RUNGS = ["on_reference", "on_plasmid", "plasmid_closed_by_reads", "locus_spanned_by_reads", "independent_reads"]
 
 
 def read_rows(path):
-    if not path or not os.path.isfile(path):
-        return None
-    return read_tsv_rows(path)
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path, missing=None)
 
 
 def ladder(feature, replicon, rep_support, locus_row):

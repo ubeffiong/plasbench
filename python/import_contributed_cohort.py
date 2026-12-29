@@ -41,7 +41,6 @@ Standard library only.
 """
 
 import argparse
-import csv
 import gzip
 import hashlib
 import os
@@ -67,11 +66,8 @@ def open_text(path):
 
 
 def read_tsv(path):
-    if not path or not os.path.isfile(path):
-        return []
-    with open_text(path) as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return list(csv.DictReader(lines, delimiter="\t"))
+    from plasbench_common import read_tsv_rows
+    return read_tsv_rows(path, missing=list)
 
 
 from plasbench_common import species_name  # noqa: E402

@@ -121,7 +121,8 @@ def audit_block(claims, identifiability, steps, alternatives=()):
     cell = {(r["tool"], r["claim"]): r for r in claims}
     mark = lambda r: r["state"].replace("_", " ") + (" *" if r.get("threshold_stable") == "no" else "")
     rows = [[t] + [mark(cell[(t, c)]) if (t, c) in cell else "" for c, _ in CLAIM_LABELS] for t in tools]
-    ident = [r for r in identifiability if r.get("producer") == "plasbench-flow-reference"] or identifiability
+    order = ("not_identifiable", "supported_not_unique", "resolved")      # the most cautious of the readings (the sampler's and the graph model's) is the isolate's
+    ident = sorted(identifiability, key=lambda r: order.index(r["state"]) if r.get("state") in order else len(order))
     state = ident[0] if ident else None
     lead = ("<p>Each column is a separate claim and each cell what the evidence says about it: <strong>supported</strong> (the reads or the graph support it), <strong>contradicted</strong>, "
             "<strong>prior only</strong> or <strong>shared only</strong> (only annotation, or only agreement between tools that bin the same assembly, point that way), neutral or not measured. "

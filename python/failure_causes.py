@@ -31,10 +31,8 @@ SUMMARY_FIELDS = ("tool", "cause", "plasmids", "share_of_tool_failures")
 
 
 def num(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
+    from plasbench_common import number as shared
+    return shared(value)
 
 
 def causes_of(row, min_length, whole=0.9, missed=0.1):
@@ -111,4 +109,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from plasbench_common import run_cli
+
+    sys.exit(run_cli(main))

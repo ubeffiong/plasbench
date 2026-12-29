@@ -29,19 +29,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import score_bins  # noqa: E402
 import score_plasmids as sp  # noqa: E402
-from plasbench_common import read_tsv_rows  # noqa: E402
+from plasbench_common import read_tsv_rows, union_length  # noqa: E402
 
 FIELDS = ["sample", "tool", "sequence_id", "start", "end", "label", "covering_record", "assigned_bin", "status"]
 
 
-def union_bp(intervals, start, end):
-    total, cursor = 0, start
-    for s, e in sorted(intervals):
-        s, e = max(s, cursor), min(e, end)
-        if e > s:
-            total += e - s
-            cursor = e
-    return total
+def clipped_bp(intervals, start, end):
+    """Bases of [start, end) covered by the union of the (s, e) intervals."""
+    return union_length((max(s, start), min(e, end)) for s, e in intervals)
 
 
 def classify(calls, covered_by_query, membership, binner, labels, min_cov):
@@ -57,7 +52,7 @@ def classify(calls, covered_by_query, membership, binner, labels, min_cov):
             per_query[query].append((qs, qe))
         best, best_bp = "", 0
         for query, spans in per_query.items():
-            bp = union_bp(spans, start, end)
+            bp = clipped_bp(spans, start, end)
             if bp > best_bp:
                 best, best_bp = query, bp
         row = {"sequence_id": sid, "start": start, "end": end, "label": call.get("label", ""), "covering_record": "", "assigned_bin": "",

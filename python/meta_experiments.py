@@ -131,10 +131,8 @@ def consensus(predictions_dir: Path, tools: list[str], community: str, name: str
     parent = {c: c for c in kept}
 
     def find(c):
-        while parent[c] != c:
-            parent[c] = parent[parent[c]]
-            c = parent[c]
-        return c
+        from plasbench_common import union_find_root
+        return union_find_root(parent, c)
 
     for (a, b), who in pairs.items():
         if a in kept and b in kept and len(who) >= min_support:

@@ -21,7 +21,6 @@ raise the minimum identity, zoom and scroll, hover or focus a ribbon to highligh
 
 Called from build_html_report.py: inject(page, results_dir). Standard library only.
 """
-import json
 import os
 
 from report_svg import esc, num
@@ -46,11 +45,8 @@ CSS = """<style>
 
 
 def read_json(path):
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle)
-    except (OSError, ValueError):
-        return None
+    from plasbench_common import read_json as shared
+    return shared(path)
 
 
 def identity(block):

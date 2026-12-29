@@ -93,11 +93,11 @@ def name_of(header):
 
 
 def read_thresholds(path):
+    from plasbench_common import read_tsv_rows
     rows, text = [], open(path, "rb").read()
-    with open(path, newline="", encoding="utf-8") as handle:
-        for row in csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter=TAB):
-            rows.append({"metric": row["metric"], "direction": row["direction"], "warn": row["warn"].strip(),
-                         "reject": row["reject"].strip(), "status": row["status"].strip()})
+    for row in read_tsv_rows(path):
+        rows.append({"metric": row["metric"], "direction": row["direction"], "warn": row["warn"].strip(),
+                     "reject": row["reject"].strip(), "status": row["status"].strip()})
     policy = "frozen" if rows and all(r["status"] == "frozen" for r in rows) else "provisional"
     return rows, policy, hashlib.sha256(text).hexdigest()[:12]
 

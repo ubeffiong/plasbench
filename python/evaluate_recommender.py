@@ -52,7 +52,6 @@ Outputs: <prefix>.recommender_arms.tsv (one row per profile and arm), <prefix>.r
 """
 
 import argparse
-import csv
 import json
 import math
 import os
@@ -515,10 +514,8 @@ def summarise(profile, metric, regrets, rows, taus, n_tools, n_folds, near_margi
 
 
 def write(path, fields, rows):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    from plasbench_common import write_table
+    write_table(path, fields, rows)
 
 
 def main():

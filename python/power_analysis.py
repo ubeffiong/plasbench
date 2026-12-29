@@ -52,17 +52,14 @@ def read_scores(path, metric, ranking=None):
 
 
 def read_clusters(path):
+    from plasbench_common import read_tsv_rows
     clusters = {}
-    if not path or not os.path.isfile(path):
-        return clusters
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        for row in csv.DictReader(lines, delimiter="\t"):
-            sample = (row.get("sample_id") or "").strip()
-            for column in ("bioproject", "source_study"):
-                if sample and (row.get(column) or "").strip():
-                    clusters[sample] = f"{column}:{row[column].strip()}"
-                    break
+    for row in read_tsv_rows(path, missing=list):
+        sample = (row.get("sample_id") or "").strip()
+        for column in ("bioproject", "source_study"):
+            if sample and (row.get(column) or "").strip():
+                clusters[sample] = f"{column}:{row[column].strip()}"
+                break
     return clusters
 
 

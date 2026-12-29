@@ -17,12 +17,12 @@ TITLES = [("input_unit", "Computed over"), ("weighting", "Weighting"), ("chromos
 
 
 def load(path=None):
-    lines = [x for x in Path(path or PATH).read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
-    reader = csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE)
-    if reader.fieldnames != ["id"] + [name for name, _t in TITLES]:
+    from plasbench_common import read_tsv_table
+    table, header = read_tsv_table(Path(path or PATH), quoting=csv.QUOTE_NONE)
+    if header != ["id"] + [name for name, _t in TITLES]:
         raise ValueError("metric cards: unexpected columns")
     cards = {}
-    for row in reader:
+    for row in table:
         if row["id"] in cards or None in row.values() or any(not str(v).strip() for v in row.values()):
             raise ValueError(f"metric cards: {row.get('id')}: duplicated, short or blank field")
         cards[row["id"]] = row
