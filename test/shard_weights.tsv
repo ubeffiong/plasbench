@@ -721,3 +721,7 @@ test_blind_release.py	1
 test_validate_reference_materials.py	1
 test_smoke_check.py	1
 test_reconstruction_ladder.py	2
+test_truth_uncertainty.py	1
+test_plasmid_lineage.py	1
+test_difficulty_model.py	2
+test_claim_tiers.py	1

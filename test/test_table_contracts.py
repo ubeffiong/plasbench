@@ -71,6 +71,7 @@ def produced():
     # The descriptive analyses added with the gold-standard plan (docs/GOLD_STANDARD_PLAN.md). Header = the module's own field list.
     import metamorphic_audit, truth_region, irt_rank, rank_equivalence, truth_ledger, defect_injection, metric_axioms, selective_prediction
     import generalisation_curve, arm_gap, boundary_classes, failure_causes, cost_estimate, epi_fidelity, tool_cards, graph_eval, reconstruction_ladder
+    import truth_uncertainty, plasmid_lineage, difficulty_model
     described.update({
         "metamorphic": metamorphic_audit.FIELDS, "truth_region": truth_region.REGION_FIELDS, "rank_stability_truth": truth_region.PAIR_FIELDS,
         "irt_rank": irt_rank.RANK_FIELDS, "irt_pairs": irt_rank.PAIR_FIELDS, "irt_isolates": irt_rank.ISOLATE_FIELDS,
@@ -80,7 +81,9 @@ def produced():
         "arm_gap": arm_gap.FIELDS, "boundary_classes": boundary_classes.OUT_FIELDS, "boundary_summary": boundary_classes.SUMMARY_FIELDS,
         "failure_causes": failure_causes.OUT_FIELDS, "failure_causes_summary": failure_causes.SUMMARY_FIELDS, "cost_estimate": cost_estimate.FIELDS,
         "epi_fidelity": epi_fidelity.FIELDS, "tool_cards": tool_cards.FIELDS, "graph_eval": graph_eval.NODE_FIELDS, "graph_paths": graph_eval.PATH_FIELDS,
-        "ladder": reconstruction_ladder.FIELDS, "ladder_summary": reconstruction_ladder.SUMMARY_FIELDS})
+        "ladder": reconstruction_ladder.FIELDS, "ladder_summary": reconstruction_ladder.SUMMARY_FIELDS,
+        "truth_uncertainty": truth_uncertainty.FIELDS, "truth_uncertainty_pairs": truth_uncertainty.PAIR_FIELDS, "plasmid_lineage": plasmid_lineage.FIELDS,
+        "difficulty_model": difficulty_model.OUT_FIELDS, "difficulty_plasmids": difficulty_model.PLASMID_FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:
