@@ -16,6 +16,10 @@ on:
         description: 'NCBI nuccore accession to use for EVERY tool; leave empty for each tool''s own known plasmid (check the record before relying on it)'
         required: false
         default: ''
+      extra_tools:
+        description: 'Also run the eight tools that so far have local-run records only (geNomad, gplas2_mob, gplas2_external, PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC, plASgraph2). Manual only: never on the weekly run or a tag. Installs each tool with install-tools, not from a lock, and its databases are not checksum-pinned.'
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -145,4 +149,130 @@ jobs:
             work/real-environment.explicit.txt
             platon_db/db.tar.gz.sha256
             work/${{ matrix.tool }}/*.log
+          if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------------------------------------------------------------------------------
+  # The eight tools below have so far been checked on a local machine only (test/real_tools/records/, docs/TOOL_COVERAGE.md). These jobs repeat those
+  # checks on a clean runner so that a run can be reviewed (python python/real_record_review.py record ... --workflow-run URL).
+  # They run ONLY when a person starts this workflow with extra_tools = true. They never run weekly or on a tag, the release gate does not read them,
+  # and a failure here changes nothing else. Two differences from the three jobs above, both stated in each record: the tools are installed with
+  # `plasbench install-tools` (not from an env lock), and the geNomad, PlaScope and plASgraph2 databases are not checksum-pinned.
+  # This job set has not been run on a runner yet: the first dispatch is its test.
+  # ---------------------------------------------------------------------------------------------------------------------------------------------------
+  fixture-extra:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.extra_tools == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39  # v3
+        with:
+          micromamba-version: latest
+      - name: SPAdes from the main lock
+        run: micromamba create -y -n real -c conda-forge -c bioconda $(grep -E '^https://' env/environment.lock.yml)
+      - name: Fetch the known plasmid and the real reads
+        run: |
+          # The same isolate as the plasmidSPAdes job: E. coli EcPF14 (SRR11905452), whose one plasmid is NZ_CP054231.1; the first 600,000 read pairs.
+          mkdir -p work
+          curl -fsS "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NZ_CP054231.1&rettype=fasta&retmode=text" -o work/truth.fasta
+          curl -fsS "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=J01749.1&rettype=fasta&retmode=text" -o work/pBR322.fasta
+          head -c 1 work/truth.fasta | grep -q '>' && head -c 1 work/pBR322.fasta | grep -q '>' || { echo "a fetched file is not FASTA"; exit 1; }
+          complete() { [ -f work/r1.fq ] && [ -f work/r2.fq ] && [ "$(wc -l < work/r1.fq)" -eq 2400000 ] && [ "$(wc -l < work/r2.fq)" -eq 2400000 ]; }
+          for i in 1 2; do
+            curl -fsS --retry 3 --retry-all-errors --connect-timeout 30 "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR119/052/SRR11905452/SRR11905452_${i}.fastq.gz" | gzip -dc | head -n 2400000 > "work/r${i}.fq" || true
+          done
+          if ! complete; then
+            echo "::warning::ENA could not be read; taking the reads from NCBI SRA"
+            rm -f work/r1.fq work/r2.fq
+            micromamba create -y -n sra -c conda-forge -c bioconda sra-tools
+            micromamba run -n sra fastq-dump -X 600000 --split-files --outdir work/sra SRR11905452
+            mv work/sra/SRR11905452_1.fastq work/r1.fq
+            mv work/sra/SRR11905452_2.fastq work/r2.fq
+          fi
+          complete || { echo "the read download was incomplete"; exit 1; }
+      - name: Assemble with SPAdes
+        shell: micromamba run -n real bash -eo pipefail {0}
+        run: |
+          spades.py -1 work/r1.fq -2 work/r2.fq -o work/spades --threads 2 --memory 6
+          mkdir -p fixture
+          cp work/spades/contigs.fasta work/spades/assembly_graph_with_scaffolds.gfa work/truth.fasta work/pBR322.fasta fixture/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: real-tool-extra-fixture
+          path: fixture/
+          if-no-files-found: error
+
+  real-tool-extra:
+    needs: fixture-extra
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.extra_tools == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        # gplas2 runs gplas2_mob and then gplas2_external, which is given the classifier table the first one wrote.
+        leg: [genomad, gplas2, plasmidhunter, rfplasmid, plascope, plasgraph2, plasmidec]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: real-tool-extra-fixture
+          path: fixture
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+      - run: python -m pip install --no-deps .
+      - name: Conda (env/bootstrap_conda.sh)
+        run: |
+          bash env/bootstrap_conda.sh --yes
+          echo "$HOME/miniforge3/bin" >> "$GITHUB_PATH"
+      - name: Main environment
+        run: conda create -y -n plasbench -c conda-forge python=3.12 pip
+      - name: Install the tool and its database (plasbench install-tools)
+        run: |
+          case "${{ matrix.leg }}" in
+            gplas2) PROFILES="mobsuite gplas2" ;;
+            *)      PROFILES="${{ matrix.leg }}" ;;
+          esac
+          for p in $PROFILES; do plasbench install-tools "$p" --yes; done
+      - name: Run the real tool and check its output
+        run: |
+          export PATH="$HOME/miniforge3/envs/plasbench/bin:$HOME/miniforge3/bin:$PATH"
+          export PLASBENCH_DB_DIR="$HOME/.plasbench/databases"
+          export GENOMAD_DB="$PLASBENCH_DB_DIR/genomad"
+          export PLASCOPE_ECOLI_DB="$PLASBENCH_DB_DIR/plascope/ecoli/chromosome_plasmid_db"
+          export PLASGRAPH2_MODEL_DIR="$HOME/miniforge3/envs/plasbench-plasgraph2/plasbench-src/model/ESKAPEE_model"
+          export PLASBENCH_REVISION="${GITHUB_SHA}"
+          mkdir -p work/records
+          G=fixture/assembly_graph_with_scaffolds.gfa
+          run() {  # tool, extra arguments...
+            local t="$1"; shift
+            python test/real_tools/check_real_tool.py --tool "$t" --workdir "work/$t" --summary "work/summary.$t.tsv" --record "work/records/$t.json" --timeout 5400 "$@"
+          }
+          case "${{ matrix.leg }}" in
+            genomad)  run genomad --assembly fixture/pBR322.fasta ;;
+            gplas2)
+              run gplas2_mob --assembly fixture/contigs.fasta --graph "$G" --truth fixture/truth.fasta
+              run gplas2_external --assembly fixture/contigs.fasta --graph "$G" --truth fixture/truth.fasta --classifier work/gplas2_mob/fixture.mob_classifier.tsv ;;
+            plasgraph2) run plasgraph2 --assembly fixture/contigs.fasta --graph "$G" --truth fixture/truth.fasta ;;
+            *)        run "${{ matrix.leg }}" --assembly fixture/contigs.fasta --truth fixture/truth.fasta ;;
+          esac
+      - name: Summary
+        if: always()
+        run: |
+          for s in work/summary.*.tsv; do
+            [ -f "$s" ] || continue
+            echo "### $(basename "$s" .tsv | sed 's/^summary\.//')" >> "$GITHUB_STEP_SUMMARY"
+            column -t -s$'\t' "$s" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: real-tool-extra-${{ matrix.leg }}
+          path: |
+            work/summary.*.tsv
+            work/records/*.json
+            work/*/*.log
           if-no-files-found: warn
