@@ -407,9 +407,13 @@ def run_tool(tool, assembly, workdir, reads=None, threads=2, graph=None, classif
         if not graph or not classifier:
             raise SystemExit("ERROR: gplas2_external needs --graph and --classifier (the table of another classifier)")
         out.mkdir(parents=True, exist_ok=True)
-        steps = [([sys.executable or "python3", str(ROOT / "python" / "validate_gplas_classifier.py"), "--graph", str(graph), "--classifier", str(classifier),
-                   "--min-contig-length", GPLAS_MIN_CONTIG], None),
-                 (["gplas", "-i", str(graph), "-c", "predict", "-P", str(classifier), "-n", SAMPLE_NAME], out)]
+        # as run_gplas2_external() in scripts/04_run_tools.sh: gplas reads a copy of the graph without the DP tags SPAdes 4 writes (on the raw graph it stops with "Error in contig names")
+        gplas_graph = out / "gplas_graph.gfa"
+        python = sys.executable or "python3"
+        steps = [([python, str(ROOT / "python" / "validate_gplas_classifier.py"), "--graph", str(graph), "--classifier", str(classifier), "--min-contig-length", GPLAS_MIN_CONTIG], None),
+                 ([python, str(ROOT / "python" / "gfa_nodes_to_fasta.py"), "--graph", str(graph), "--gplas-graph", str(gplas_graph), "--min-length", GPLAS_MIN_CONTIG,
+                   "--out", str(out / "graph_nodes.fasta")], None),
+                 (["gplas", "-i", str(gplas_graph), "-c", "predict", "-P", str(classifier), "-n", SAMPLE_NAME], out)]
         return steps, ["gplas", "--version"], "adapt_gplas.sh", out / "results", pred, bins
     raise SystemExit(f"ERROR: no real-run recipe for {tool}")
 
