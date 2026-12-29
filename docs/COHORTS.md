@@ -586,11 +586,12 @@ be tied to the condition and not to a different genome:
 
 | Knob | What changes in the derived reference |
 |---|---|
-| `copy_number` | each plasmid is simulated at VALUE times the chromosome depth (only the per-replicon depth table changes) |
+| `copy_number` | each plasmid is simulated at VALUE times the chromosome depth (only the per-replicon depth table changes); any positive VALUE is allowed, including above 100, and the chromosome depth is lowered when needed so no plasmid passes `--max-plasmid-depth` (default 3000x), keeping the ratio asked for |
 | `plasmid_count` | the isolate has VALUE plasmids: more come from `--donors` (plasmids of other real isolates), fewer keeps the largest |
 | `similarity` | a second copy of the largest plasmid, diverged by a substitution rate of VALUE |
 | `inserted_repeats` | VALUE copies of one 1.3 kb element (random, both strands) placed in every replicon, so a repeat is shared by all of them |
 | `contamination` | a VALUE bp stretch of the chromosome is copied into the largest plasmid |
+| `mixed_strain` | a second strain is sequenced with the first: its chromosome and diverged copies of every other plasmid (largest first) differ by a substitution rate of VALUE; the remaining plasmids stay in the first strain only and a `--donors` plasmid belongs to the second strain only |
 
 A `baseline` condition (nothing changed) is always built, because every threshold is relative to it. The manifest (`stress_manifest.tsv`) records what was asked and what was
 MEASURED in the derived reference (realised divergence, repeat copies found, bp added), so a condition that did not do what it says is visible. Each isolate gets a

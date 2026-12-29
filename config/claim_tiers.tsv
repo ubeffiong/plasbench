@@ -25,3 +25,14 @@ plasmid-lineage	not_a_claim	kmer	grouping of near-copies for resampling
 difficulty-model	not_a_claim	kmer	predicted difficulty; advisory only when cross-validated
 amr-placement	context_preserved	alignment	resistance-gene copies placed on the right plasmid, by gene class; placement is judged by alignment of the gene to the truth, not by read or graph linkage, so no structure claim
 claim-tiers	not_a_claim	none	bookkeeping: the tier of each analysis, not a statement about any plasmid
+baseline-skill	not_a_claim	none	a statistic: how much of the gap to a perfect score a tool closes over the best trivial baseline
+boundary-stratum	sequence_recovered	alignment	recovery of the boundary replicons by alignment coverage; says nothing about what the replicons are
+class-agreement	context_preserved	kmer	whether the replicon or mobility label of a truth plasmid is carried by its matched record; labels come from the truth features and the match from k-mer sharing, so no structure claim
+deposition-split	sequence_recovered	alignment	recovery of genomes released before and after a database date; it dates the genome, not each plasmid
+cite	not_a_claim	none	bookkeeping: the release, cohort and run facts a citation needs
+irt-calibration	not_a_claim	none	a simulation of interval coverage under the model's own assumptions, not a result about plasmid tools
+adaptive-design	not_a_claim	none	advice on which isolates to sequence next, from a nearest-neighbour prediction
+ledger-readings	sequence_recovered	alignment	base-level scores under each reading of the contested truth replicons, re-scored from the alignments
+digital-twin	not_a_claim	none	a construction step: the simulated twin of a real isolate, not a measurement
+leave-taxon-out	not_a_claim	none	regret of a method selector on a held-out genus or phylum, not a statement about a plasmid
+simulate-stress	not_a_claim	none	a construction step: derived isolates with one condition changed, simulated, never in the headline

@@ -72,6 +72,7 @@ def produced():
     import metamorphic_audit, truth_region, irt_rank, rank_equivalence, truth_ledger, defect_injection, metric_axioms, selective_prediction
     import generalisation_curve, arm_gap, boundary_classes, failure_causes, cost_estimate, epi_fidelity, tool_cards, graph_eval, reconstruction_ladder
     import truth_uncertainty, plasmid_lineage, difficulty_model
+    import baseline_skill, boundary_stratum, class_agreement, deposition_split, irt_calibration, adaptive_design, ledger_readings
     described.update({
         "metamorphic": metamorphic_audit.FIELDS, "truth_region": truth_region.REGION_FIELDS, "rank_stability_truth": truth_region.PAIR_FIELDS,
         "irt_rank": irt_rank.RANK_FIELDS, "irt_pairs": irt_rank.PAIR_FIELDS, "irt_isolates": irt_rank.ISOLATE_FIELDS,
@@ -83,7 +84,9 @@ def produced():
         "epi_fidelity": epi_fidelity.FIELDS, "tool_cards": tool_cards.FIELDS, "graph_eval": graph_eval.NODE_FIELDS, "graph_paths": graph_eval.PATH_FIELDS,
         "ladder": reconstruction_ladder.FIELDS, "ladder_summary": reconstruction_ladder.SUMMARY_FIELDS,
         "truth_uncertainty": truth_uncertainty.FIELDS, "truth_uncertainty_pairs": truth_uncertainty.PAIR_FIELDS, "plasmid_lineage": plasmid_lineage.FIELDS,
-        "difficulty_model": difficulty_model.OUT_FIELDS, "difficulty_plasmids": difficulty_model.PLASMID_FIELDS})
+        "difficulty_model": difficulty_model.OUT_FIELDS, "difficulty_plasmids": difficulty_model.PLASMID_FIELDS,
+        "baseline_skill": baseline_skill.FIELDS, "boundary_stratum": boundary_stratum.FIELDS, "class_agreement": class_agreement.FIELDS, "deposition_split": deposition_split.FIELDS,
+        "irt_calibration": irt_calibration.FIELDS, "adaptive_design": adaptive_design.FIELDS, "ledger_variants": ledger_readings.VARIANT_FIELDS, "ledger_readings": ledger_readings.READING_FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:
