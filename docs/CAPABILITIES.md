@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-110 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+111 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -205,6 +205,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Conformal reliability bound** | How reliable is a reconstruction that has no reference, judged from isolates that do, and does the stated reliability hold on held-out units? | Implemented | `plasbench analysis conformal-confidence` | `benchmark.conformal_risk.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_conformal_confidence.py` |
 | **Advisory feature-model comparison** | Does a non-linear model predict recovery from features a tool never sees better than the ridge baseline, out of fold and with an interval that excludes zero? | Implemented | `plasbench analysis feature-models` | `benchmark.feature_model_comparison.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_feature_model_comparison.py` |
 | **Shadow-mode ablation of the evaluation-side models** | Does each evaluation-side layer beat the simplest rule that applies on the same labelled contigs, in the worst genus as well as overall, or is it reported as adding nothing? | Implemented | `plasbench analysis model-ablation` | `benchmark.model_ablation.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_model_ablation.py` |
+| **Validation document for the evaluation-side models** | What does each evaluation-side number mean, under which gates is it reported, and which models are withheld on the data that ships? | Implemented | `plasbench analysis model-validation` | - | - | [docs/MODEL_VALIDATION.md](../docs/MODEL_VALIDATION.md) | `test_model_validation_report.py` |
 
 ## Repeats
 

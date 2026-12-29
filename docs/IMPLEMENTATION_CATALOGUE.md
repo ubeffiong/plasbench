@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 421 analysis modules, 26 registered tools and baselines (20 real tools), 409 registered
-outputs, 68 run switches, 766 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 422 analysis modules, 26 registered tools and baselines (20 real tools), 409 registered
+outputs, 68 run switches, 767 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-421 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+422 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -751,6 +751,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `mge_handcheck.py` | A reproducible sample of mobile element outcomes, re-judged from the raw alignments, to see whether the scoring does what it says. |
 | `mobile_context.py` | Mobile element context of annotated reference plasmids (docs/INSERTION_SEQUENCE_PLAN.md, phase 5, the parts that need no tool results). |
 | `model_ablation.py` | does each evaluation-side layer add anything over the simplest rule that applies? (shadow mode: descriptive; never a score, never replaces a number) |
+| `model_validation_report.py` | writes docs/MODEL_VALIDATION.md: what each evaluation-side number means, where it is calibrated, the gates it must pass, and which models are withheld on the da |
 | `multiqc_note.py` | The one plain-language note on MultiQC versus PlasBench's own QC panel, shared by every place that shows it. |
 | `ncbi_client.py` | one retry/pacing helper for every NCBI (E-utilities, Datasets) and ENA-portal client in PlasBench. |
 | `net_bench.py` | plasbench net-bench: how fast does ENA deliver to THIS computer with 1, 4, 8 and 16 connections, and what should ENA_MAX_CONNECTIONS be? |

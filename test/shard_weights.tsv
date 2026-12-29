@@ -766,3 +766,4 @@ test_mutation_guard.py	60
 test_plan_silos.py	6
 test_model_ablation.py	60
 test_models_neutrality.py	60
+test_model_validation_report.py	2
