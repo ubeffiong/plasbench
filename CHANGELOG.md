@@ -13,6 +13,8 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- real-binary records for geNomad and gplas2_mob (awaiting review)
+- `test/real_tools/check_real_tool.py` can run geNomad (on a plasmid FASTA, with its database folder checked first) and gplas2_mob (the five steps of stage 4, from a SPAdes assembly graph, measured against the isolate's known plasmid with `--truth`). A local run of each passed and is committed as `test/real_tools/records/genomad.json` and `gplas2_mob.json`. The tools stay `adapter_tested` until a person reviews the records; the floors in `expected.tsv` are not set. See `docs/TOOL_COVERAGE.md`.
 ### Fixed -- suite failures on a machine that has used add-ons
 
 - `test_evaluation_tasks.py` and `test_user_tool_multitask.py` now run against an empty home, because tools installed under `~/.plasbench/tools` join the capability registry and changed what "the shipped registry" and `all` meant (they failed on a machine with HyAsP and gplascc installed).

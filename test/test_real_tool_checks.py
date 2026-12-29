@@ -66,6 +66,36 @@ def main():
     with tempfile.TemporaryDirectory() as t:
         check("a configured database directory is accepted", crt.database_problem("platon", {"PLATON_DB": t}) is None)
 
+    with tempfile.TemporaryDirectory() as t:
+        check("geNomad's database folder must hold genomad_db", "has no genomad_db folder" in (crt.database_problem("genomad", {"GENOMAD_DB": t}) or ""))
+        (Path(t) / "genomad_db").mkdir()
+        check("geNomad's database is accepted with its genomad_db folder", crt.database_problem("genomad", {"GENOMAD_DB": t}) is None)
+
+    print("the run recipes of geNomad and gplas2_mob")
+    with tempfile.TemporaryDirectory() as t:
+        os.environ["GENOMAD_DB"] = t
+        command, version, adapter, out, pred, bins = crt.run_tool("genomad", "asm.fasta", t)
+        check("geNomad runs end-to-end on the assembly with the database folder", command[:2] == ["genomad", "end-to-end"] and command[-1] == str(Path(t) / "genomad_db") and "asm.fasta" in command, command)
+        check("geNomad uses its adapter and names its prediction", adapter == "adapt_genomad.sh" and pred.name == "pred_genomad.plasmid.fasta" and bins.name == "pred_genomad.bins.tsv")
+        try:
+            crt.run_tool("gplas2_mob", "asm.fasta", t)
+            needs_graph = False
+        except SystemExit:
+            needs_graph = True
+        check("gplas2_mob refuses to run without an assembly graph", needs_graph)
+        steps, version, adapter, out, pred, bins = crt.run_tool("gplas2_mob", "asm.fasta", t, graph="g.gfa")
+        names = [(argv[0] if not argv[0].endswith("python") and "python" not in Path(argv[0]).name else Path(argv[1]).name) for argv, _cwd in steps]
+        check("gplas2_mob has the five steps of stage 4, in order", names == ["gfa_nodes_to_fasta.py", "gplas", "mob_recon", "mob_to_gplas_classifier.py", "gplas"], names)
+        check("gplas2_mob extracts and predicts with gplas in its own folder", steps[1][0][4] == "extract" and steps[4][0][4] == "predict" and steps[1][1] == Path(t) and steps[4][1] == Path(t))
+        check("gplas2_mob's adapter reads gplas's results folder", adapter == "adapt_gplas.sh" and out == Path(t) / "results")
+        del os.environ["GENOMAD_DB"]
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        (t / "truth.fasta").write_text(">p\n" + "ACGT" * 25 + "\n")
+        (t / "pred.fasta").write_text(">n1\n" + "ACGT" * 25 + "\n>n2\n" + "TTGA" * 25 + "\n")
+        check("with a known plasmid, share is bases called over the plasmid's bases", abs(crt.plasmid_share(t / "pred.fasta", t / "truth.fasta") - 2.0) < 1e-9)
+        check("with a known plasmid, recovery is the plasmid's own k-mers found", crt.plasmid_recovered(t / "pred.fasta", t / "truth.fasta") == 1.0)
+
     print("the verdict")
     check("clean run passes", crt.judge([], 0, 0, 0.5, 0.0)[0] == "pass")
     check("a share of 0 fails even against a floor of 0: calling nothing as plasmid on a plasmid is a failure", crt.judge([], 0, 0, 0.0, 0.0)[0] == "fail")
