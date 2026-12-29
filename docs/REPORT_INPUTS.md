@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (264 files)
+## Per run (results folder top level) (268 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -380,6 +380,10 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.consensus_contigs.tsv` | consensus_evidence.py | 6 aggregation | contigs.fasta, assembly_graph.gfa, pred_<tool>.bins.tsv and pred_<tool>.plasmid.fasta of each isolate, MOB-recon's contig_report.txt, the reference-free consensus table for AMR and IS loci, contig_labels.tsv where there is truth | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis consensus-evidence | none | enriches | `all` |
 | `benchmark.consensus_bins.tsv` | consensus_evidence.py | 6 aggregation | contigs.fasta, assembly_graph.gfa, pred_<tool>.bins.tsv and pred_<tool>.plasmid.fasta of each isolate, MOB-recon's contig_report.txt, the reference-free consensus table for AMR and IS loci, contig_labels.tsv where there is truth | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis consensus-evidence | none | enriches | `all` |
 | `benchmark.conflict_summary.json` | consensus_evidence.py | 6 aggregation | contigs.fasta, assembly_graph.gfa, pred_<tool>.bins.tsv and pred_<tool>.plasmid.fasta of each isolate, contig_labels.tsv where there is truth | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis consensus-evidence | none | enriches | `all` |
+| `benchmark.plan_analyses.tsv` | plan_analyses.py | 6 aggregation | the run's results folder | stage 6 (plan-analyses) | none | enriches | `plan_analyses` |
+| `benchmark.plasmid_lineage_samples.tsv` | plasmid_lineage.py | 6 aggregation | truth plasmid FASTA | plasbench analysis plasmid-lineage | none | enriches | `plasmid_lineage` |
+| `benchmark.truth_region_ledger.tsv` | truth_region.py | 6 aggregation | benchmark.ledger_variants.tsv | plasbench analysis truth-region | none | enriches | `ledger_readings` |
+| `benchmark.rank_stability_ledger.tsv` | truth_region.py | 6 aggregation | benchmark.ledger_variants.tsv | plasbench analysis truth-region | none | enriches | `ledger_readings` |
 
 ## Figure sections from branches that are not merged yet
 

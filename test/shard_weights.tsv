@@ -737,3 +737,4 @@ test_irt_calibration.py	2
 test_adaptive_design.py	1
 test_ledger_readings.py	2
 test_digital_twin.py	1
+test_plan_analyses.py	3

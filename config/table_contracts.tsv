@@ -64,13 +64,16 @@ benchmark.pefr_claims.tsv	1	sample,tool,claim,state,families_supporting,families
 benchmark.pefr_identifiability.tsv	1	sample,producer,state,switches,abstained,reason,status
 benchmark.pefr_next_steps.tsv	1	sample,tool,step,because
 benchmark.pefr_sensitivity.tsv	1	rule_id,claim,factor,predictions_assessed,predictions_changed,changed
+benchmark.plan_analyses.tsv	1	analysis,command,status,reason,seconds,outputs
 benchmark.plasmid_lineage.tsv	1	sample_id,replicon_id,lineage,lineage_size,weight
+benchmark.plasmid_lineage_samples.tsv	1	sample_id,source_study
 benchmark.posterior_graph.tsv	1	sample,tool,stratum,status,problems,n_plasmids,n_items,n_junctions,brier,ece,brier_graph,accuracy_at_80,auc_rc,coverage_declared,false_certainty_rate,locked_recall,gate_coverage,gate_recall,gate_chimera,gate_pass,gate_status,producer_flag
 benchmark.posterior_graph_status.tsv	1	sample,producer,source,status,reason,replicons,switches,abstained,quality,file
 benchmark.posterior_junctions.tsv	1	sample,tool,prev,node,next,stratum,p,truth,uncertainty,abstained
 benchmark.posterior_plasmids.tsv	1	sample,tool,plasmid,stratum,switches,status
 benchmark.posterior_switches.tsv	1	sample,producer,unitig_id,switch_entropy,posterior_entropy,abstain,configurations_seen,quality
 benchmark.rank_equivalence.tsv	1	analysis_track,task,metric,tool_a,tool_b,paired_samples,clusters,mean_difference_isolates,mean_difference_clusters,aggregation_disagrees,ci_lo,ci_hi,margin,wins,ties,losses,declared_tie,verdict,status
+benchmark.rank_stability_ledger.tsv	1	analysis_track,tool_a,tool_b,variants,a_above_b,b_above_a,level,share_a_above_b,share_b_above_a,verdict
 benchmark.rank_stability_truth.tsv	1	analysis_track,tool_a,tool_b,variants,a_above_b,b_above_a,level,share_a_above_b,share_b_above_a,verdict
 benchmark.reference_free_evidence.tsv	1	sample,tool,analysis_track,category,metric,value,evidence_source,tool_uses_same_evidence,status
 benchmark.reference_repeat_groups.tsv	1	study_id,isolate_id,reference_replicon_id,group_id,feature_id,element,family,start,end,group_size,group_families,identity_min,identity_max,genome_group_size
@@ -90,6 +93,7 @@ benchmark.truth_ledger_variants.tsv	1	sample_id,replicon_id,tier,alternatives
 benchmark.truth_mge_features.tsv	1	study_id,isolate_id,plasmid_id,feature_id,feature_type,family,element_name,start,end,strand,length,completeness,caller,database_version,confidence,validation_status,review_status,upstream_gene,upstream_distance,downstream_gene,downstream_distance,nearest_arg,arg_distance,arg_within_1kb,composite_element,copies_on_plasmid,on_chromosome
 benchmark.truth_provenance.tsv	1	sample,truth_assembly_strategy,truth_polish_reads,provenance_source,base_level_metrics_valid,labels_evidence_checked,reference_tier,tier_reason,provenance_reason,ambiguous_plasmids,marker_free_plasmids,truth_quality_grade,grade_reason,assembly_technology,circularity_evidence,read_support,replicon_evidence,structural_integrity,independent_validation,evidence_recorded,evidence_sources,reference_quality,evaluation_independence,independence_reason,reference_group,base_qv,reference_read_depth_x,reference_validated_by,reference_quality_sources,circularity_by_replicon,circularity_recorded
 benchmark.truth_region.tsv	1	analysis_track,tool,variants,baseline_value,min_value,max_value,interval_width,baseline_rank,best_rank,worst_rank,overlaps_other_tool
+benchmark.truth_region_ledger.tsv	1	analysis_track,tool,variants,baseline_value,min_value,max_value,interval_width,baseline_rank,best_rank,worst_rank,overlaps_other_tool
 benchmark.truth_uncertainty.tsv	1	tool,replicons,unreviewed,confident,uncertain,point,core,inside,outside,low,high,spread,readings,status
 benchmark.truth_uncertainty_pairs.tsv	1	tool_a,tool_b,readings,a_above,b_above,tied,share_a_above,status
 metagenomics.bin_metrics.tsv	1	community_id,tool,predicted_bin_id,matched_truth_bin_id,contigs,bin_length,true_plasmid_contigs,chromosome_contigs,virus_contigs,unknown_contigs,bin_precision,bin_recall,bin_f1,chromosome_contamination_fraction,virus_contamination_fraction,ambiguous_contigs,abstained_contigs,mean_path_confidence,declared_graph_paths

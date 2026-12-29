@@ -253,6 +253,9 @@ python3 "$PY/is_retention.py" --results-dir "$DEMO" --data-dir "$DEMO" --samples
 python3 "$PY/is_context.py" --results-dir "$DEMO" --data-dir "$DEMO" --samples "$SAMPLES" --scores "$SCORES" --tool-status "$STATUS" \
     --out-prefix "$DEMO/benchmark"
 
+# The descriptive analyses of the gold-standard plan that the demo's inputs allow, as stage 6 runs them (each runs, or says why it was skipped).
+python3 "$PY/plan_analyses.py" --results-dir "$DEMO" --data-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES"
+
 python3 "$PY/build_html_report.py" \
     --project-root "$ROOT" \
     --scores "$SCORES" \
