@@ -10,22 +10,15 @@ Tables read, all written beside the leaderboard as <prefix>.<name>.tsv:
   accuracy, missing_regions, feature_preservation, ngoc, bin_quality, performance, power,
   scenarios, scenario_performance, composite, composite_sensitivity, reproducibility_tools, stats_validation, stats_validation_by_studies
 """
-import csv
 import os
 from collections import defaultdict
 from plasbench_common import number as num  # noqa: E402
 from plasbench_common import display_tool_name  # noqa: E402
+from plasbench_common import read_tsv  # noqa: E402
 import report_compare_apply as apply  # noqa: E402  (comparison tables that keep each plain table in a closed fold)
 
 TABLES = ("accuracy", "missing_regions", "feature_preservation", "ngoc", "bin_quality", "performance", "power",
           "scenarios", "scenario_performance", "composite", "composite_sensitivity", "reproducibility_tools", "stats_validation", "stats_validation_by_studies")
-
-
-def read_tsv(path):
-    if not os.path.isfile(path):
-        return []
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
 
 
 def sequence_writers():
@@ -33,9 +26,9 @@ def sequence_writers():
     of the assembly shared by every tool scores near the ceiling on them whatever it does, so they say nothing about it. Tools the registry does not know (user tools) are kept."""
     import tool_capabilities
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "tool_capabilities.tsv")
+    from plasbench_common import read_tsv_rows
     try:
-        with open(path, newline="", encoding="utf-8") as handle:
-            return {r["tool"]: tool_capabilities.evaluation_task(r) == "sequence_reassembly" for r in csv.DictReader((l for l in handle if not l.startswith("#")), delimiter=chr(9))}
+        return {r["tool"]: tool_capabilities.evaluation_task(r) == "sequence_reassembly" for r in read_tsv_rows(path)}
     except (OSError, ValueError, KeyError):
         return {}
 

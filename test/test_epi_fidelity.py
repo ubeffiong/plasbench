@@ -16,6 +16,8 @@ assert ef.jaccard_distance({1, 2}, {1, 2}) == 0.0 and ef.jaccard_distance({1}, {
 assert ef.rank([3, 1, 1]) == [3.0, 1.5, 1.5]
 assert abs(ef.spearman([1, 2, 3, 4], [10, 20, 30, 40]) - 1.0) < 1e-9 and ef.spearman([1, 2, 3, 4], [4, 3, 2, 1]) < -0.99
 assert ef.spearman([1, 1, 1], [1, 2, 3]) is None
+assert abs(ef.jaccard_distance({1, 2}, {2, 3}) - 2 / 3) < 1e-9 and abs(ef.jaccard_distance({1}, {1, 2, 3, 4}) - 0.75) < 1e-9
+assert ef.spearman([1, 2], [1, 2]) is None, "two points are not a correlation"
 
 rng = random.Random(5)
 

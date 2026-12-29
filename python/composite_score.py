@@ -46,7 +46,6 @@ tool is first. A ranking that survives this is robust to the weights; one that d
 not be reported as a ranking. Standard library only.
 """
 import argparse
-import csv
 import math
 import os
 import random
@@ -232,11 +231,8 @@ def fmt(value):
 
 
 def write(path, fields, rows):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        for row in rows:
-            writer.writerow({k: fmt(row.get(k)) for k in fields})
+    from plasbench_common import write_table
+    write_table(path, fields, rows, fmt=fmt)
 
 
 def main():

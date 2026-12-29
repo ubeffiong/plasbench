@@ -28,7 +28,6 @@ question (--agreement-out; pairs of reviewers who both judged at least --min-sha
 score; it describes how much of the truth is trusted.
 """
 import argparse
-import csv
 import itertools
 import os
 import sys
@@ -48,34 +47,33 @@ AGREEMENT_FIELDS = ("question", "reviewer_a", "reviewer_b", "replicons", "agreem
 
 
 def read_ledger(path):
+    from plasbench_common import read_tsv_table
     rows, errors = [], []
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        reader = csv.DictReader(lines, delimiter="\t")
-        missing = [c for c in COLUMNS if c not in (reader.fieldnames or [])]
-        if missing:
-            raise ValueError(f"ledger lacks columns: {', '.join(missing)}")
-        for n, row in enumerate(reader, start=2):
-            where = f"row {n} ({row.get('sample_id')}/{row.get('replicon_id')})"
-            for q in QUESTIONS:
-                if row[q] not in ALLOWED[q]:
-                    errors.append(f"{where}: {q} {row[q]!r} is not one of {sorted(ALLOWED[q])}")
-            flags = {f for f in (row["ambiguity_flags"] or "").split(",") if f.strip() and f.strip() != "none"}
-            flags = {f.strip() for f in flags}
-            if flags - FLAGS:
-                errors.append(f"{where}: unknown ambiguity flag(s) {sorted(flags - FLAGS)}")
-            try:
-                independent = int(row["independent_technologies"])
-                if independent < 0:
-                    raise ValueError
-            except ValueError:
-                errors.append(f"{where}: independent_technologies must be a whole number")
-                independent = 0
-            if not row["reviewer"].strip():
-                errors.append(f"{where}: reviewer is empty")
-            row = dict(row)
-            row["_flags"], row["_independent"] = flags, independent
-            rows.append(row)
+    table, header = read_tsv_table(path)
+    missing = [c for c in COLUMNS if c not in header]
+    if missing:
+        raise ValueError(f"ledger lacks columns: {', '.join(missing)}")
+    for n, row in enumerate(table, start=2):
+        where = f"row {n} ({row.get('sample_id')}/{row.get('replicon_id')})"
+        for q in QUESTIONS:
+            if row[q] not in ALLOWED[q]:
+                errors.append(f"{where}: {q} {row[q]!r} is not one of {sorted(ALLOWED[q])}")
+        flags = {f for f in (row["ambiguity_flags"] or "").split(",") if f.strip() and f.strip() != "none"}
+        flags = {f.strip() for f in flags}
+        if flags - FLAGS:
+            errors.append(f"{where}: unknown ambiguity flag(s) {sorted(flags - FLAGS)}")
+        try:
+            independent = int(row["independent_technologies"])
+            if independent < 0:
+                raise ValueError
+        except ValueError:
+            errors.append(f"{where}: independent_technologies must be a whole number")
+            independent = 0
+        if not row["reviewer"].strip():
+            errors.append(f"{where}: reviewer is empty")
+        row = dict(row)
+        row["_flags"], row["_independent"] = flags, independent
+        rows.append(row)
     return rows, errors
 
 
@@ -164,10 +162,8 @@ def agreement(rows, min_shared):
 
 
 def write(path, fields, rows):
-    with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(fields), delimiter="\t", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    from plasbench_common import write_table
+    write_table(path, fields, rows)
 
 
 def main(argv=None):
@@ -196,4 +192,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from plasbench_common import run_cli
+
+    sys.exit(run_cli(main))

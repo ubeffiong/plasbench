@@ -5,7 +5,6 @@ A "proposed" value is a default in use; it is not a decision. `--require-ratifie
 or a protocol review is reported as complete).
 """
 import argparse
-import csv
 import sys
 from datetime import date
 from pathlib import Path
@@ -32,15 +31,15 @@ CHECKS = {
 def load(path=None):
     """{key: row}. Raises ValueError on an unreadable or invalid policy: nothing falls back to a silent default."""
     path = Path(path or PATH)
+    from plasbench_common import read_tsv_table
     try:
-        lines = [line for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip() and not line.startswith("#")]
+        table, header = read_tsv_table(path)
     except (OSError, UnicodeError) as exc:
         raise ValueError(f"cannot read the benchmark policy {path}: {exc}") from exc
-    reader = csv.DictReader(lines, delimiter="\t")
-    if reader.fieldnames != COLUMNS:
+    if header != COLUMNS:
         raise ValueError(f"{path}: columns must be {', '.join(COLUMNS)}")
     rows = {}
-    for row in reader:
+    for row in table:
         key = row["key"]
         if key in rows:
             raise ValueError(f"{path}: {key} appears twice")

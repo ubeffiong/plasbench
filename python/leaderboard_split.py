@@ -29,9 +29,8 @@ TABLES = {"leaderboard": (GROUPS_FILE, KEY, "leaderboard"),
 
 def load_groups(path=GROUPS_FILE):
     """{column: group} from config/leaderboard_groups.tsv."""
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return {r["column"]: r["group"] for r in csv.DictReader(lines, delimiter="\t")}
+    from plasbench_common import read_tsv_rows
+    return {r["column"]: r["group"] for r in read_tsv_rows(path)}
 
 
 def split(header, groups=None):

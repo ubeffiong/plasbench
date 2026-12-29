@@ -35,7 +35,6 @@ assembly a run proceeds with; the alternatives are retained in the candidate tab
 Standard library only (minimap2 optional, for read support).
 """
 import argparse
-import csv
 import os
 import shutil
 import subprocess

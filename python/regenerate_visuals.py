@@ -33,7 +33,6 @@ Exit codes: 0 nothing is missing (or everything that was missing is now regenera
 Standard library only.
 """
 import argparse
-import csv
 import datetime as dt
 import glob
 import hashlib
@@ -80,18 +79,14 @@ def config_default(name, fallback=""):
 
 
 def read_json(path):
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle)
-    except (OSError, ValueError):
-        return None
+    from plasbench_common import read_json as shared
+    return shared(path)
 
 
 def read_tsv_rows(path):
+    from plasbench_common import read_tsv_rows as shared_rows
     try:
-        with open(path, encoding="utf-8", newline="") as handle:
-            lines = [line for line in handle if line.strip() and not line.startswith("#")]
-        return list(csv.DictReader(lines, delimiter="\t"))
+        return shared_rows(path)
     except OSError:
         return []
 

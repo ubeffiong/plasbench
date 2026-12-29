@@ -71,14 +71,10 @@ HOLDOUT_DESIGNS = ("isolate", "study", "clonal_group", "study_and_clonal", "spec
 
 def read_clonal_groups(path):
     """{sample: clonal group} from benchmark.clonal_groups.tsv; an 'isolate:' group means no clonal partner."""
-    import csv
-    import os
-    if not path or not os.path.isfile(path):
-        return {}
-    with open(path, newline="", encoding="utf-8") as handle:
-        rows = csv.DictReader((l for l in handle if l.strip() and not l.startswith("#")), delimiter="\t")
-        return {r["sample"]: (r.get("clonal_group") or "").strip() for r in rows
-                if r.get("sample") and (r.get("clonal_group") or "").strip() and not (r.get("clonal_group") or "").startswith("isolate:")}
+    from plasbench_common import read_tsv_rows
+    rows = read_tsv_rows(path, missing=list)
+    return {r["sample"]: (r.get("clonal_group") or "").strip() for r in rows
+            if r.get("sample") and (r.get("clonal_group") or "").strip() and not (r.get("clonal_group") or "").startswith("isolate:")}
 
 
 from plasbench_common import species_name  # noqa: E402

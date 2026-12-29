@@ -35,7 +35,6 @@ Standard library only (minimap2 optional).
 
 import argparse
 import csv
-import gzip
 import os
 import shutil
 import subprocess

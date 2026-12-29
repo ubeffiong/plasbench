@@ -38,13 +38,13 @@ from plasbench_common import sha256 as sha256  # noqa: E402
 
 
 def read_tsv(path):
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        reader = csv.DictReader((line for line in handle if line.strip() and not line.lstrip().startswith("#")), delimiter="\t")
-        if not reader.fieldnames:
-            raise ValueError(f"{path}: TSV has no header")
-        if len(reader.fieldnames) != len(set(reader.fieldnames)):
-            raise ValueError(f"{path}: duplicate TSV column names")
-        return list(reader), list(reader.fieldnames)
+    from plasbench_common import read_tsv_table
+    rows, header = read_tsv_table(path)
+    if not header:
+        raise ValueError(f"{path}: TSV has no header")
+    if len(header) != len(set(header)):
+        raise ValueError(f"{path}: duplicate TSV column names")
+    return rows, header
 
 
 def _relative_file(base, value, label, errors):

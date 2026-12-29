@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-101 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+103 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -218,4 +218,16 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
 | **One view of which tool suits which plasmids, how it fails and what it costs** | Which tool does well for which plasmids, at what cost, with what evidence? | Implemented | - | `benchmark.recovery_by_replicon.tsv` | `which-tool` | [docs/METHODS.md](../docs/METHODS.md) | `test_report_which_tool.py` |
+
+## AMR
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **AMR gene copy placement** | Is each antimicrobial-resistance gene copy placed on the right plasmid (by gene class)? | Implemented | `plasbench analysis amr-placement` | `amr_placement.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_amr_placement.py` |
+
+## Recommendation
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Leave-one-taxon-out transfer** | Does the recommender work on a genus or phylum it never saw? | Implemented | `plasbench analysis leave-taxon-out` | `<out-prefix>.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_leave_taxon_out.py` |
 

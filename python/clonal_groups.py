@@ -34,9 +34,8 @@ from plasbench_common import MASH_SKETCH_SIZE, UnionFind, mash_dist_limit, subpr
 
 
 def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
-        lines = (line for line in handle if line.strip() and not line.lstrip().startswith("#"))
-        return [row for row in csv.DictReader(lines, delimiter="\t") if row.get("sample_id")]
+    from plasbench_common import read_tsv_rows
+    return [row for row in read_tsv_rows(path) if row.get("sample_id")]
 
 
 def mash_pairs(references, max_distance, threads):
