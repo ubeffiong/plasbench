@@ -369,6 +369,7 @@ def main():
     reads = (args.reads_1, args.reads_2) if args.reads_1 and args.reads_2 else None
     problem = database_problem(args.tool)
     database_label = ("MOB-suite database (checksum-gated download)" if args.tool == "mob_recon" else
+                      "MOB-suite database, used by MOB-recon on the graph segments (the tool's own, as in stage 4)" if args.tool == "gplas2_mob" else
                       os.environ.get(NEEDS_DATABASE[args.tool], "") if args.tool in NEEDS_DATABASE else "none required")
     row = {"tool": args.tool, "version": "", "database": database_label,
            "tool_exit": "", "adapter_exit": "", "seconds": "", "plasmid_share": "", "expected_min_share": "", "problems": "", "status": ""}
