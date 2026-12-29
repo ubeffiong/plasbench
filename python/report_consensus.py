@@ -158,6 +158,25 @@ def left_out_panel(summary):
     return "".join(out)
 
 
+def derived_panel(rows):
+    out = ["<h3 id='cs-f'>F. Fused methods beside the tools they are built from</h3>"]
+    if not rows:
+        out.append("<div class='panel'><p>Not run: no fused method was scored (switch one on with <code>RUN_CONSENSUS_K=1</code>, <code>RUN_CONSENSUS_K_RULES=1</code> or "
+                   "<code>RUN_CONSENSUS_MOB_GPLAS2=1</code>; each needs the tools it reads to have run). A derived arm is in no ranking: it is built from tools that are already ranked.</p></div>")
+        return "".join(out)
+    tools = sorted({r["derived_tool"] for r in rows})
+    out.append("<p class='lead'>%d fused method(s). Each is built from the other tools' recorded outputs, scored like any prediction, and <strong>left out of every ranking</strong> and of every "
+               "comparison among independent tools, so it moves no other tool's rank. Below, its mean over the isolates it ran on, against the same isolates for each parent, for the "
+               "best parent of each isolate (an oracle: it picks the best after seeing the score) and for the best trivial baseline. Wins, ties and losses are counts of isolates. "
+               "No test and no rank: whether a fused method beats its parents is decided by the evaluation record under its conditions, not by this table.</p>" % len(tools))
+    out.append(rra.table(rows, (
+        ("derived_tool", "Fused method"), ("analysis_track", "Track"), ("metric_label", "Measure"), ("n_isolates", "Isolates", "number"), ("mean_value", "Mean", "number"),
+        ("comparison", "Compared with"), ("comparator", "Tool"), ("comparator_mean", "Its mean", "number"), ("n_paired", "Paired isolates", "number"),
+        ("mean_difference", "Mean difference", "number"), ("wins", "Wins", "number"), ("ties", "Ties", "number"), ("losses", "Losses", "number"), ("exploratory", "Exploratory"),
+        ("note", "Note"))))
+    return "".join(out)
+
+
 def read_summary(path):
     try:
         with open(path, encoding="utf-8") as handle:
@@ -170,11 +189,12 @@ def section(tables, links="", summary=None):
     """The report section's HTML, or "" when the contig, bin and diversity tables have no row and no isolate was read."""
     summary = summary or {}
     contigs, bins, diversity = tables.get("consensus_contigs", []), tables.get("consensus_bins", []), tables.get("tool_diversity", [])
-    if not (contigs or bins or diversity or summary.get("isolates")):
+    derived = tables.get("derived_arm", [])
+    if not (contigs or bins or diversity or derived or summary.get("isolates")):
         return ""
     return ("<section id='consensus'><h2>Tool agreement and contig tiers</h2><p class='lead'>Do the tools repeat each other, and how well supported is each plasmid contig by "
-            "<em>independent</em> evidence? <strong>Descriptive: it changes no score or rank.</strong> %s</p>%s%s%s%s%s%s</section>"
-            % (links, HOW, overview(contigs, summary), contig_table(contigs), diversity_panel(diversity), bin_panel(bins), left_out_panel(summary)))
+            "<em>independent</em> evidence? <strong>Descriptive: it changes no score or rank.</strong> %s</p>%s%s%s%s%s%s%s</section>"
+            % (links, HOW, overview(contigs, summary), contig_table(contigs), diversity_panel(diversity), bin_panel(bins), left_out_panel(summary), derived_panel(derived)))
 
 
 def missing():

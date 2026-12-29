@@ -937,6 +937,13 @@ export RUN_BASELINE_REPLICON="${RUN_BASELINE_REPLICON:-0}"
 export REPLICON_ABRICATE_DBS="${REPLICON_ABRICATE_DBS:-plasmidfinder}"
 export BASELINE_COVERAGE_RATIO="${BASELINE_COVERAGE_RATIO:-1.5}"
 export BASELINE_MIN_CONTIG_LENGTH="${BASELINE_MIN_CONTIG_LENGTH:-1000}"
+# Derived arms (python/consensus_fuse.py, stage 4, after the tools they read): a prediction fused from the OTHER tools' recorded outputs, scored like any tool but shown as a labelled
+# derived arm and left out of the headline ranking. Off by default: each needs its parent tools to have run. consensus_k keeps contigs that CONSENSUS_MIN_FAMILIES independent evidence
+# families call plasmid; consensus_k_rules also splits a MOB-recon bin that spans depth-distinct graph bins; consensus_mob_gplas2 keeps contigs MOB-recon and gplas2_external both call.
+export RUN_CONSENSUS_K="${RUN_CONSENSUS_K:-0}"
+export RUN_CONSENSUS_K_RULES="${RUN_CONSENSUS_K_RULES:-0}"
+export RUN_CONSENSUS_MOB_GPLAS2="${RUN_CONSENSUS_MOB_GPLAS2:-0}"
+export CONSENSUS_MIN_FAMILIES="${CONSENSUS_MIN_FAMILIES:-2}"
 export BASELINE_REFERENCE_MIN_QUERY_COVERAGE="${BASELINE_REFERENCE_MIN_QUERY_COVERAGE:-0.8}"
 
 # Optional standardized CDS/product annotation for truth and every predicted

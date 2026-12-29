@@ -21,7 +21,8 @@ source "$HERE/lib.sh"
 need minimap2
 need python3
 mkdir -p "$RESULTS_DIR" "$LOG_DIR"
-TOOL_STATUS_FILE="${TOOL_STATUS_FILE:-$RESULTS_DIR/tool_status.tsv}"      # stage 4's record of what it produced in its last run: only completed/reused tools are scored
+TOOL_STATUS_FILE="${TOOL_STATUS_FILE:-$RESULTS_DIR/tool_status.tsv}"
+DERIVED_STATUS_FILE="$RESULTS_DIR/tool_status.derived.tsv"                                            # the derived arms' own status (python/derived_arm.py); scored, then kept out of scores.tsv      # stage 4's record of what it produced in its last run: only completed/reused tools are scored
 acquire_run_lock "stage 5 (score)"
 stage_timing_begin 5
 auto_parallel_apply 5       # AUTO_PARALLEL: several isolates scored at once, threads divided (python/parallel_plan.py)
@@ -268,7 +269,8 @@ score_sample() {
         [[ -e "$DONE" ]] || { warn "  ignoring incomplete $tool result for $SAMPLE"; continue; }
         # Only what stage 4 produced in ITS last run is scored: a leftover prediction of a tool that was skipped, disabled or failed this time is not a result.
         # Without a status file (stage 4 never ran here, or a hand-made results folder) every complete prediction is scored, as before.
-        if [[ -f "$TOOL_STATUS_FILE" ]] && ! awk -F'	' -v s="$SAMPLE" -v t="$tool" '$1 == s && $2 == t && ($3 == "completed" || $3 == "reused") { ok = 1 } END { exit !ok }' "$TOOL_STATUS_FILE"; then
+        if [[ -f "$TOOL_STATUS_FILE" ]] && ! awk -F'	' -v s="$SAMPLE" -v t="$tool" '$1 == s && $2 == t && ($3 == "completed" || $3 == "reused") { ok = 1 } END { exit !ok }' "$TOOL_STATUS_FILE" \
+                && ! { [[ -f "$DERIVED_STATUS_FILE" ]] && awk -F'	' -v s="$SAMPLE" -v t="$tool" '$1 == s && $2 == t && ($3 == "completed" || $3 == "reused") { ok = 1 } END { exit !ok }' "$DERIVED_STATUS_FILE"; }; then
             warn "  ignoring $tool for $SAMPLE: stage 4 did not complete it in its last run (see $TOOL_STATUS_FILE)"; continue
         fi
         local TOOL_TRACK
@@ -590,6 +592,9 @@ rm -rf "$SCORE_SHARDS" "$FAILURE_SHARDS"
 [[ -s "$SCORES" ]] && python3 "$HERE/../python/merge_pr_metrics.py" --scores "$SCORES" --results-dir "$RESULTS_DIR"
 [[ -s "$SCORES" ]] && python3 "$HERE/../python/contig_classification.py" merge --scores "$SCORES" --results-dir "$RESULTS_DIR"
 [[ -s "$SCORES" ]] && python3 "$HERE/../python/bin_agreement.py" merge --scores "$SCORES" --results-dir "$RESULTS_DIR"
+# Derived arms (consensus_*): scored like any prediction, with every per-tool detail merged in above, then taken out of scores.tsv so that no ranking, comparison or recommendation reads them.
+# Their scores are in scores.derived.tsv; an earlier run's file is removed when this run scored none.
+[[ -s "$SCORES" ]] && python3 "$HERE/../python/derived_arm.py" split --scores "$SCORES" --derived-out "$RESULTS_DIR/scores.derived.tsv"
 
 # Merge every per-sample-per-tool QUAST diagnostics file into one combined
 # TSV, same "first non-empty file's header, then every file's data rows"

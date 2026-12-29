@@ -65,6 +65,8 @@ With a benchmark run, set `ANNOTATE_WITH_ISESCAN=1` (and `ISFINDER_FASTA=your_fi
 
 To see whether repeats, rather than the tool, explain a loss (identical IS copies, fragmentation around them, resistance gene linkage), a run with IS calls adds the **Repeat complexity and reconstruction** report section on its own (`RUN_REPEAT_AWARE=0` turns it off); from finished results: `plasbench analysis repeat-aware all --results-dir results --data-dir data --samples sheet.tsv --scores results/scores.tsv --out-prefix results/benchmark`.
 
+To see which tools repeat each other's evidence and which plasmid contigs several independent kinds of evidence agree on, stage 6 writes the tool agreement tables and the report's **Tool agreement** section on its own (`RUN_CONSENSUS_EVIDENCE=0` turns it off); from finished results: `plasbench analysis consensus-evidence --results-dir results`. To score a fused prediction beside its parent tools, set `RUN_CONSENSUS_K=1` (and the parents must have run); it appears in `benchmark.derived_arm.tsv` and the report, never in the ranking. Method and limits: [CONSENSUS.md](CONSENSUS.md).
+
 ## Metagenomic communities (experimental, separate track)
 
 ```bash

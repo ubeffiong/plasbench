@@ -3506,9 +3506,9 @@ def main():
         ra_html = report_repeat_aware.section(ra_tables, maps_present="id='mge-maps'" in is_section and "Not run: the maps need" not in is_section)
         is_nav += "<a href='#repeat-aware'>Repeat complexity</a>"
         is_section += ra_html or report_repeat_aware.missing()
-        cs_tables = {name: (read_tsv(is_file(name)) if is_file(name) else []) for name in ("consensus_contigs", "consensus_bins", "tool_diversity")}
+        cs_tables = {name: (read_tsv(is_file(name)) if is_file(name) else []) for name in ("consensus_contigs", "consensus_bins", "tool_diversity", "derived_arm")}
         cs_summary = report_consensus.read_summary("%s.conflict_summary.json" % args.is_results_prefix)
-        cs_links = is_links((("consensus_contigs", "Every contig."), ("consensus_bins", "Bins."), ("tool_diversity", "Diversity."), ("bin_overlap_edges", "Bin overlap."),
+        cs_links = is_links((("consensus_contigs", "Every contig."), ("consensus_bins", "Bins."), ("tool_diversity", "Diversity."), ("derived_arm", "Fused methods."), ("bin_overlap_edges", "Bin overlap."),
                              ("contig_manifest", "Assembly.")))
         cs_html = report_consensus.section(cs_tables, cs_links, cs_summary)
         is_nav += "<a href='#consensus'>Tool agreement</a>"

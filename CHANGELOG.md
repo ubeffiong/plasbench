@@ -13,6 +13,17 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- fused consensus methods, a derived arm, the report section and a replicon size table
+- `consensus_k`, `consensus_k_rules` and `consensus_mob_gplas2` (python/consensus_fuse.py; `RUN_CONSENSUS_K`, `RUN_CONSENSUS_K_RULES`, `RUN_CONSENSUS_MOB_GPLAS2`, all 0 by default; `CONSENSUS_MIN_FAMILIES`, default 2) keep what independent evidence families agree on and write an ordinary prediction. A method that cannot apply (no recorded `gplas2_external` seed other than MOB-recon, one family only) is recorded as skipped with the reason, never as a zero score. Parents are the tools whose status says completed or reused.
+- A derived arm: stage 5 scores a fused prediction into `scores.derived.tsv` and stage 4 records it in `tool_status.derived.tsv`; `scores.tsv` and `tool_status.tsv` never hold it, so no ranking, comparison or recommendation can see it (tested byte-identical with the arm on and off). `benchmark.derived_arm.tsv` (stage 6, `plasbench analysis derived-arm`) shows each beside its parents, the best-parent-per-isolate oracle (labelled) and the best baseline. Descriptive: no test, no rank. This replaces the plan's idea of marking them in the ranking code.
+- `plasbench analysis classifier-for-gplas` turns a classifier's table (PlasmidEC) into gplas2's input and records the seed, so `gplas2_external` can be an independent pair with MOB-recon; the evidence families then count it as dependent on that seed for the isolate.
+- `config/replicon_typical_size.tsv` and a size check in `benchmark.consensus_bins.tsv` (`size_family`, `size_range_bp`, `size_check`, appended). Wide ranges from the literature, not validated on a cohort; the size never changes a tier.
+- The report has a **Tool agreement** section (tiers, contig table, diversity, bin diagnostics, the derived arm).
+- Not done: the evaluation of whether a fused method beats its parents (no cohort run).
+
+### Fixed
+- A classifier whose `bins.tsv` held only a header was read as having predicted nothing even though its contigs were in its FASTA.
+
 ### Added -- do the tools repeat each other, and do they make different mistakes (first part of a consensus module)
 - `plasbench analysis consensus-evidence` (stage 6, `RUN_CONSENSUS_EVIDENCE=1`, advisory) writes `benchmark.contig_manifest.tsv` (the shared assembly's contigs with sequence hashes and a by-hash check against the assembly graph), `benchmark.bin_overlap_edges.tsv` (each tool's bins matched to the others' by length-weighted overlap, never by name), `benchmark.tool_diversity.tsv` (Yule's Q, Cohen's kappa, plasmid bases only one tool found, union recall and intersection precision, with an interval resampled over isolates) and `benchmark.conflict_summary.json` (what was read, what was left out and why).
 - `config/tool_families.tsv` puts every registered tool in an evidence family and says which ones repeat another's evidence (gplas2_mob on MOB-recon, PlasmidEC on RFPlasmid, PlaScope and Platon), so support is counted in independent families. `config/consensus_rules.tsv` fixes the thresholds. A new tool without a family row fails `test_consensus_evidence.py`.

@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 392 analysis modules, 23 registered tools and baselines (20 real tools), 382 registered
-outputs, 61 run switches, 738 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 396 analysis modules, 26 registered tools and baselines (20 real tools), 385 registered
+outputs, 64 run switches, 743 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -349,7 +349,7 @@ Take the dissimilarity between MOB-recon's bins and the truth for one isolate.
 
 ## 5. The tools
 
-The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools and 3 baselines used to calibrate the scores (a baseline is a trivial predictor every real tool should beat). Each tool is bound to one evaluation task, and that task, not its output format, decides which endpoint ranks it.
+The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools and 6 baselines used to calibrate the scores (a baseline is a trivial predictor every real tool should beat). Each tool is bound to one evaluation task, and that task, not its output format, decides which endpoint ranks it.
 
 | Tool | Method class | Track | Evaluation task | Validation status |
 |---|---|---|---|---|
@@ -376,10 +376,13 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `baseline_coverage` | baseline | short_read | classification | not_applicable |
 | `baseline_reference` | baseline | short_read | classification | not_applicable |
 | `baseline_replicon` | baseline | short_read | classification | not_applicable |
+| `consensus_k` | consensus | short_read | binning_reconstruction | not_applicable |
+| `consensus_k_rules` | consensus | short_read | binning_reconstruction | not_applicable |
+| `consensus_mob_gplas2` | consensus | short_read | binning_reconstruction | not_applicable |
 
 ## 6. Every module
 
-392 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+396 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -570,6 +573,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `report_compare_apply.py` | turn the report's metric-by-tool tables into comparison tables (python/report_compare_table.py), keeping each original table. |
 | `report_compare_table.py` | the comparison table: a QUAST-style grid of metrics (rows, in groups) by tools (columns) that opens into a side panel. |
 | `report_condense.py` | shorten the report page from the inside: sub-tabs, windowed long tables, consistent table typography. |
+| `report_consensus.py` | Report section `consensus`: do the tools repeat each other, and how well supported is each plasmid contig? Drawn only from the tables consensus_evidence.py wrot |
 | `report_dimensions.py` | HTML sections for the further benchmark dimensions, built from stage-6 tables. |
 | `report_fig_binerrors.py` | Binning error profile: why a binner scores as it does, not only how much. |
 | `report_fig_complexity.py` | FIGURE 'Does isolate complexity explain performance?' (section fig-complexity). |
@@ -657,9 +661,11 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `claim_tiers.py` | Attach a claim tier to every analysis the gold-standard plan added, and refuse a claim stronger than its evidence. |
 | `claims_ledger.py` | Write docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv, and check the ledger. |
 | `class_agreement.py` | Does a reconstructed plasmid carry the replicon or mobility class a surveillance study would read off it? |
+| `classifier_table_for_gplas.py` | turn a contig classifier's calls (PlasmidEC, Platon, geNomad ...) into the table gplas2_external is seeded with. |
 | `cleanup_state.py` | What `plasbench clean` left behind, readable from the pipeline's bash scripts (standard library only; Python 3.9 compatible). |
 | `cohort_schema.py` | the one definition of a PlasBench cohort sheet's columns, and the shared TSV writer and run-list parser. |
 | `consensus_evidence.py` | how much do the benchmarked tools AGREE, and do they make DIFFERENT mistakes? (descriptive; never a score) |
+| `consensus_fuse.py` | the fused (consensus) methods: one prediction per isolate built from the recorded outputs of the tools that already ran. Opt-in; never a default. |
 | `consensus_tiers.py` | per-contig confidence tiers from independent evidence, and diagnostics for bins that look merged or fragmented (descriptive; never a score). |
 | `consolidate_results.py` | Consolidate the results of several batches (or of runs made on other computers) into ONE results folder. |
 | `cost_accuracy.py` | what does a tool's accuracy cost in compute? (descriptive; sits beside the headline, never inside it) |
@@ -669,6 +675,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `defect_injection.py` | Does a defect in one contig stay in that contig, or does it spread to the tool's answer on the others? |
 | `deposition_split.py` | Do tools recover genomes deposited after their database was frozen as well as older ones? |
 | `depth_cap.py` | The read-depth cap: fetch only the first N read pairs of a very deep short-read run (READ_DEPTH_CAP_X, default 150; 0 or `off` = whole files). |
+| `derived_arm.py` | keep the fused (consensus) methods out of every ranking, and show how they do beside the tools they are built from. |
 | `difficulty_model.py` | Predict how hard a plasmid is from features a tool never sees, and say when the prediction is not good enough to use. |
 | `digital_twin.py` | Build a simulated twin of each real isolate, so the gap between real and simulated reads can be measured. |
 | `disk_usage_record.py` | how much disk a run holds, recorded at the start and end of every stage (results/disk_usage.tsv). |
@@ -821,7 +828,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-382 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+385 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -843,7 +850,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.assembly_adequacy.tsv` | assembly_adequacy.py | learn-adequacy | shown | Assembly adequacy: Table. |
 | `benchmark.assembly_qc.tsv` | assembly_qc_gate.py | assembly-quality | shown | Assembly quality gate, all samples: The gate result of every sample is tabulated. |
 | `benchmark.baseline_skill.tsv` | baseline_skill.py | baseline_skill | partly | Skill over the best trivial baseline: Written by running plasbench analysis baseline-skill, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
-| `benchmark.bin_overlap_edges.tsv` | consensus_evidence.py | all | partly | How each tool's bins overlap the other tools' bins: For every pair of tools that group contigs into bins, the length-weighted overlap of each bin of one with each bin of the other, so bins are matched by content and not by name; listed in the Artifact explorer. |
+| `benchmark.bin_overlap_edges.tsv` | consensus_evidence.py | consensus | partly | How each tool's bins overlap the other tools' bins: For every pair of tools that group contigs into bins, the length-weighted overlap of each bin of one with each bin of the other, so bins are matched by content and not by name; its counts are summarised in the Tool agreement and contig tiers section; the file is listed in the Artifact explorer. |
 | `benchmark.bin_quality.tsv` | bin_quality.py | bin-quality | shown | Bin quality tiers: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.boundary_classes.tsv` | boundary_classes.py | boundary-classes | partly | Boundary classes: what stays out of the headline: Written by running plasbench analysis boundary-classes, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.boundary_stratum.tsv` | boundary_stratum.py | boundary_stratum | partly | Boundary stratum: recovery of the replicons the headline leaves out: Written by running plasbench analysis boundary-stratum, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
@@ -860,12 +867,12 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.complementarity_summary.tsv` | tool_complementarity.py | files | partly | Tool complementarity, summary: Per tool, per pair and the upper bounds of a combination. Listed in the Run files panel. |
 | `benchmark.composite.tsv` | composite_score.py | composite | shown | Five-dimension composite: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.composite_sensitivity.tsv` | composite_score.py | composite | shown | Composite weight sensitivity: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
-| `benchmark.conflict_summary.json` | consensus_evidence.py | all | partly | Tool agreement: what was read and what was left out: The tools and evidence families used per isolate, the tools left out and why (a tool that writes sequences, another assembly, a prediction that is not on the shared contigs, a mismatching graph), the thresholds and the hashes of the inputs; listed in the Artifact explorer. |
-| `benchmark.consensus_bins.tsv` | consensus_evidence.py | all | partly | Tiers: what looks merged or fragmented in each tool's bins: One row per bin of each tool that groups contigs: size, mean depth, replicon types, how many of its contigs fall in each tier, its best-matching bin of another tool, and a diagnostic where one database bin spans several graph bins (database_over_merge when their depths differ, graph_fragmentation when they do not); a diagnostic only, nothing is split or merged; listed in the Artifact explorer. |
-| `benchmark.consensus_contigs.tsv` | consensus_evidence.py | all | partly | Tiers: how well each plasmid contig is supported by independent evidence: One row per contig that at least one tool called plasmid, in isolates where two or more independent evidence families could assess it: which families called it plasmid and which did not, depth against the chromosome, MOB-recon's replicon and relaxase hit, the tier (1 supported by independent families and a replicon, 2 uncertain, 3 conflict or likely chromosomal), the rule that decided it and the reason; listed in the Artifact explorer. Descriptive, not a score. |
+| `benchmark.conflict_summary.json` | consensus_evidence.py | consensus | partly | Tool agreement: what was read and what was left out: The tools and evidence families used per isolate, the tools left out and why (a tool that writes sequences, another assembly, a prediction that is not on the shared contigs, a mismatching graph), the thresholds and the hashes of the inputs; its counts are summarised in the Tool agreement and contig tiers section; the file is listed in the Artifact explorer. |
+| `benchmark.consensus_bins.tsv` | consensus_evidence.py | consensus | shown | Tiers: what looks merged or fragmented in each tool's bins: One row per bin of each tool that groups contigs: size, mean depth, replicon types, how many of its contigs fall in each tier, its best-matching bin of another tool, and a diagnostic where one database bin spans several graph bins (database_over_merge when their depths differ, graph_fragmentation when they do not); a diagnostic only, nothing is split or merged; drawn in the Tool agreement and contig tiers section. |
+| `benchmark.consensus_contigs.tsv` | consensus_evidence.py | consensus | shown | Tiers: how well each plasmid contig is supported by independent evidence: One row per contig that at least one tool called plasmid, in isolates where two or more independent evidence families could assess it: which families called it plasmid and which did not, depth against the chromosome, MOB-recon's replicon and relaxase hit, the tier (1 supported by independent families and a replicon, 2 uncertain, 3 conflict or likely chromosomal), the rule that decided it and the reason; drawn in the Tool agreement and contig tiers section. Descriptive, not a score. |
 | `benchmark.contig_clustering.tsv` | contig_clustering.py | files | partly | Contig clustering as published benchmarks compute it: Per tool, taxon group, scope and weighting. Listed in the Run files panel. |
 | `benchmark.contig_crosscheck.tsv` | contig_crosscheck.py | contig-layer | shown | Contig cross-check: Marker on each 3D bar, per-tool rows in the detail panel (CSV export), full table collapsed under the view. |
-| `benchmark.contig_manifest.tsv` | consensus_evidence.py | all | partly | Shared assembly: contigs, sequence hashes and graph identity: One row per contig of the assembly every tool was run on: length, depth, a hash of its sequence, whether the assembly graph holds the same sequence (checked by hash, not by name) and whether it is under the length floor; listed in the Artifact explorer. |
+| `benchmark.contig_manifest.tsv` | consensus_evidence.py | consensus | partly | Shared assembly: contigs, sequence hashes and graph identity: One row per contig of the assembly every tool was run on: length, depth, a hash of its sequence, whether the assembly graph holds the same sequence (checked by hash, not by name) and whether it is under the length floor; its counts are summarised in the Tool agreement and contig tiers section; the file is listed in the Artifact explorer. |
 | `benchmark.copy_number.tsv` | copy_number.py | learn-copynumber | shown | Copy number: Table. |
 | `benchmark.copy_number_recall.tsv` | copy_number_recall.py | files | partly | Recall counted by copy number: Recall weighted by each truth plasmid's copy number, beside the plain recall over the same plasmids. Listed in the Run files panel. |
 | `benchmark.cost_accuracy.tsv` | cost_accuracy.py | which-tool | shown | Accuracy per thread-hour: Per tool: the ranking metric per thread-hour with a study-clustered interval, median peak memory and which tools dominate it. Descriptive (Which tool, for what). |
@@ -879,6 +886,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.decision.tsv` | decision_summary.py | files | partly | Decision summary, one row per tool: Listed in the Run files panel. |
 | `benchmark.defect_injection.tsv` | defect_injection.py | defect-injection | partly | Defect injection: contained or collateral per tool: Written by running plasbench analysis defect-injection, not by stage 6; listed in the Artifact explorer. |
 | `benchmark.deposition_split.tsv` | deposition_split.py | deposition_split | partly | Recovery before and after the database release: Written by running plasbench analysis deposition-split, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
+| `benchmark.derived_arm.tsv` | derived_arm.py | consensus | shown | Fused methods beside the tools they are built from: Per fused (consensus) method and metric: its mean over the isolates it ran on, and the same isolates for each parent tool, for the best parent of each isolate (an oracle) and for the best trivial baseline, with wins, ties and losses; drawn in the Tool agreement and contig tiers section. Descriptive: no test, no rank, and the fused methods are in no ranking. |
 | `benchmark.difficulty_model.tsv` | difficulty_model.py | difficulty_model | partly | Difficulty model per tool: Written by running plasbench analysis difficulty-model, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.difficulty_plasmids.tsv` | difficulty_model.py | difficulty_model | partly | Difficulty model: features and prediction per plasmid: Written by running plasbench analysis difficulty-model, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.epi_fidelity.tsv` | epi_fidelity.py | epi-fidelity | partly | Epidemiological fidelity: Written by running plasbench analysis epi-fidelity, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
@@ -1052,7 +1060,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `benchmark.tool_agreement.tsv` | bin_agreement.py | learn-agreement | shown | Tool-versus-tool dissimilarity: Matrix. |
 | `benchmark.tool_cards.tsv` | tool_cards.py | tool-cards | partly | Tool cards: Written by running plasbench analysis tool-cards, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.tool_complementarity.tsv` | tool_complementarity.py | files | partly | Tool complementarity, per plasmid: Which tools recovered each plasmid. Listed in the Run files panel. |
-| `benchmark.tool_diversity.tsv` | consensus_evidence.py | all | partly | Do two tools make different mistakes: For each pair of tools, on contigs whose truth label is plasmid or chromosome: Yule's Q and Cohen's kappa of being right or wrong together, the share of plasmid bases only one tool found, and the recall of the union and precision of the intersection, pooled over isolates with an interval resampled over isolates; listed in the Artifact explorer. Descriptive, not a score. |
+| `benchmark.tool_diversity.tsv` | consensus_evidence.py | consensus | shown | Do two tools make different mistakes: For each pair of tools, on contigs whose truth label is plasmid or chromosome: Yule's Q and Cohen's kappa of being right or wrong together, the share of plasmid bases only one tool found, and the recall of the union and precision of the intersection, pooled over isolates with an interval resampled over isolates; drawn in the Tool agreement and contig tiers section. Descriptive, not a score. |
 | `benchmark.truth_depth_anomalies.tsv` | truth_depth_anomalies.py | learn-truthqc | shown | Depth anomalies of the truth: Table. |
 | `benchmark.truth_exclusion_sensitivity.tsv` | truth_exclusion_sensitivity.py | truth-label-audit | shown | Headline with and without the truth exclusion: Table. |
 | `benchmark.truth_exclusion_sensitivity_reconstruction.tsv` | truth_exclusion_sensitivity.py | truth-label-audit | shown | Reconstruction headlines under both truth schemes: Paired re-scores from retained stage-5 files; limited to tools with bins and samples with both truth tables. |
@@ -1084,6 +1092,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `run_manifest.json` | write_manifest.py | method | shown | Run manifest (versions, settings): Method and reproducibility section. |
 | `samples.tsv` | curate_cohort.py | samples | shown | Sample sheet: Sample metadata drives the strata and the drill-down. |
 | `score_failures.tsv` | 05_score.sh | outcome-states | shown | Runs that could not be scored: Listed with the reason. |
+| `scores.derived.tsv` | derived_arm.py | consensus | partly | Scores of the fused (consensus) methods: Kept out of scores.tsv so that no ranking reads them; summarised beside their parents in the Tool agreement and contig tiers section. |
 | `scores.tsv` | score_plasmids.py | scores | shown | Scores, one row per sample and tool: Table with filters and download. |
 | `selected_candidates/{any}` | select_unknown_sample.py | selected | shown | Selected candidate downloads: Linked from the selection cards. |
 | `short_read_qc.provenance.json` | make_demo_readqc.py | learn-readqc | shown | Marker: the QC tables are synthetic: Written only by the offline demo's generator; the QC panel then carries a Synthetic note. |
@@ -1091,6 +1100,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `short_read_qc_status.tsv` | short_read_qc.py | learn-readqc | shown | Short-read QC decision: PASS, WARN or REJECT per sample and the action taken: Decisions and reasons in the QC panel. |
 | `submissions.json` | submission_bundle.py | method | partly | Submission bundles made from this run: Listed in run_manifest.json. |
 | `tool_outcomes.tsv` | aggregate_results.py | outcome-states | partly | Outcome of each tool run: Folded into outcome states. |
+| `tool_status.derived.tsv` | 04_run_tools.sh | consensus | partly | How each fused (consensus) method run ended: Kept out of tool_status.tsv; a method that could not apply to an isolate is recorded as skipped with the reason. |
 | `tool_status.tsv` | 04_run_tools.sh | outcome-states | shown | How each run ended: Every run's status and reason. |
 | `{any}.log` | scripts/*.sh | None | partly | Run logs: Kept for debugging. It is listed in the Artifact explorer only. |
 | `benchmark.leaderboard.tsv::Base-level accuracy` | aggregate_results.py | leaderboard | shown | Leaderboard columns: Base-level accuracy: Mean and interval columns of the leaderboard, as a comparison table (per-isolate values in its side panel) with the plain table folded; every column is under More columns of the leaderboard. |
@@ -1251,6 +1261,9 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_BASELINE_COVERAGE` | `1` | see the comment block above it in config/config.sh |
 | `RUN_BASELINE_REFERENCE` | `1` | see the comment block above it in config/config.sh |
 | `RUN_BASELINE_REPLICON` | `0` | see the comment block above it in config/config.sh |
+| `RUN_CONSENSUS_K` | `0` | see the comment block above it in config/config.sh |
+| `RUN_CONSENSUS_K_RULES` | `0` | see the comment block above it in config/config.sh |
+| `RUN_CONSENSUS_MOB_GPLAS2` | `0` | see the comment block above it in config/config.sh |
 | `RUN_PROTEIN_ANNOTATION` | `0` | see the comment block above it in config/config.sh |
 | `RUN_PLSMD` | `0` | see the comment block above it in config/config.sh |
 | `RUN_BIN_AGREEMENT` | `1` | see the comment block above it in config/config.sh |

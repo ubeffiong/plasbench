@@ -537,9 +537,30 @@ def read_status(path):
     return usable
 
 
+def read_seed(results_dir, sample):
+    """The tool that seeded gplas2_external for this isolate, from the provenance record classifier_table_for_gplas.py wrote and stage 4 copied beside the run
+    (results/<sample>/gplas2_external/seed_provenance.json), or None when nothing was recorded (a seed the user supplied by hand)."""
+    path = Path(results_dir) / sample / "gplas2_external" / "seed_provenance.json"
+    try:
+        value = json.loads(path.read_text(encoding="utf-8")).get("seed_tool")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return value if isinstance(value, str) and value else None
+
+
+def isolate_families(families, results_dir, sample):
+    """The families table for one isolate: gplas2_external repeats whichever tool seeded it, so with the seed recorded it depends on that tool instead of on nobody."""
+    seed = read_seed(results_dir, sample)
+    if seed and seed in families and "gplas2_external" in families and seed != "gplas2_external":
+        families = dict(families)
+        families["gplas2_external"] = dict(families["gplas2_external"], depends_on=[seed], note=f"seeded by {seed} (recorded)")
+    return families, seed
+
+
 def one_isolate(sample, tools, families, rules, results_dir, data_dir):
     """(manifest rows, manifest summary, overlap rows, calls {tool: calls}, labels or None, tools left out {tool: reason}, namespaces {tool: namespace}, context for the tiers)."""
     sample_dir = Path(data_dir) / sample
+    families, seed = isolate_families(families, results_dir, sample)
     manifest, summary, assembly = load_assembly(sample, sample_dir, rules)
     if assembly is not None:
         assembly["identity"] = summary["assembly_identity"]
@@ -570,7 +591,7 @@ def one_isolate(sample, tools, families, rules, results_dir, data_dir):
     labels_path = sample_dir / "contig_labels.tsv"
     labels = read_labels(labels_path) if labels_path.is_file() else None
     mob = tiers.read_mob_report(str(Path(results_dir) / sample / "mob_recon" / "contig_report.txt"), contigs, index) if contigs else None
-    context = {"contigs": contigs, "bins_by_tool": bins_by_tool, "mob": mob}
+    context = {"contigs": contigs, "bins_by_tool": bins_by_tool, "mob": mob, "families": families, "gplas2_external_seed": seed}
     return manifest, summary, overlaps, calls_by_tool, labels, left_out, namespaces, context
 
 
@@ -600,20 +621,21 @@ def build(tool_status, results_dir, data_dir, out_prefix, families=None, rules=N
     for sample in wanted:
         manifest, summary, overlaps, calls, labels, left_out, namespaces, context = one_isolate(sample, usable[sample], families, rules, results_dir, data_dir)
         manifest_rows += manifest
+        isolate_fams = context["families"]
         overlap_all += overlaps
         isolates.append({"sample": sample, "calls": calls, "labels": labels})
         tier_info = {}
-        eligible = {fam for fam in (tiers.vote_family(t, families, set(calls)) for t in calls) if fam}
+        eligible = {fam for fam in (tiers.vote_family(t, isolate_fams, set(calls)) for t in calls) if fam}
         if len(eligible) < 2:
             tier_skipped[sample] = f"{len(eligible)} independent evidence family could assess it; tiers need two" if eligible else "no independent evidence family could assess it; tiers need two"
         else:
-            rows, tiers_of, tier_info = tiers.contig_rows(sample, context["contigs"], calls, context["bins_by_tool"], families, rules, context["mob"],
+            rows, tiers_of, tier_info = tiers.contig_rows(sample, context["contigs"], calls, context["bins_by_tool"], isolate_fams, rules, context["mob"],
                                                           {c: v for (smp, c), v in loci.items() if smp == sample} or None, labels, overlaps)
             contig_all += rows
-            bin_all += tiers.bin_rows(sample, context["contigs"], context["bins_by_tool"], families, rules, context["mob"], tiers_of, overlaps, size_table)
+            bin_all += tiers.bin_rows(sample, context["contigs"], context["bins_by_tool"], isolate_fams, rules, context["mob"], tiers_of, overlaps, size_table)
             tier_info["tier_counts"] = {t: sum(1 for r in rows if r["tier"] == t) for t in ("1", "2", "3")}
             tier_info["mob_report"] = context["mob"] is not None
-        summaries.append({**summary, **tier_info, "tools_used": sorted(calls), "tool_namespaces": namespaces, "families_voting": sorted(independent_families(calls, families)), "has_truth_labels": labels is not None})
+        summaries.append({**summary, **tier_info, "tools_used": sorted(calls), "tool_namespaces": namespaces, "families_voting": sorted(independent_families(calls, isolate_fams)), "has_truth_labels": labels is not None, "gplas2_external_seed": context.get("gplas2_external_seed")})
         if left_out:
             left_out_all[sample] = left_out
     diversity = diversity_rows([i for i in isolates if i["labels"]], families, rules["bootstrap_iterations"], rules["min_diversity_isolates"])

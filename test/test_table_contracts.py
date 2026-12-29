@@ -58,6 +58,7 @@ def produced():
     import pefr_audit as pefr
     import consensus_evidence as consensus_ev
     import consensus_tiers
+    import derived_arm
     described = {
         "reference_repeat_groups": ra.GROUP_FIELDS, "is_copy_recovery": ra.COPY_FIELDS, "is_copy_recovery_summary": ra.SUMMARY_FIELDS,
         "is_region_fragmentation": ra.FRAGMENT_FIELDS, "is_region_fragmentation_summary": ra.FRAGMENT_SUMMARY_FIELDS,
@@ -96,7 +97,8 @@ def produced():
         "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS,
         "plan_analyses": plan_analyses.FIELDS, "plasmid_lineage_samples": plasmid_lineage.SAMPLE_FIELDS,
         "truth_region_ledger": truth_region.REGION_FIELDS, "rank_stability_ledger": truth_region.PAIR_FIELDS,
-        "consensus_contigs": consensus_tiers.CONTIG_FIELDS, "consensus_bins": consensus_tiers.BIN_FIELDS})
+        "consensus_contigs": consensus_tiers.CONTIG_FIELDS, "consensus_bins": consensus_tiers.BIN_FIELDS,
+        "derived_arm": derived_arm.FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:
