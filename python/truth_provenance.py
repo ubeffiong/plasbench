@@ -394,6 +394,17 @@ def grade(reference_tier, same_extraction):
     return "B", "reference tier 2"
 
 
+def self_built_record(data_dir, sample):
+    """The truth_provenance.json that build_hybrid_truth.py wrote for a self-built truth ({} when absent or unreadable: the Unicycler default then applies)."""
+    path = os.path.join(data_dir, sample, "truth_provenance.json") if data_dir else ""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def derive(row, data_dir):
     sample = row["sample_id"]
     strategy = (row.get("truth_assembly_strategy") or "").strip()
@@ -406,8 +417,20 @@ def derive(row, data_dir):
     truth_source = (row.get("truth_source") or "").strip()
     if not strategy:
         if truth_source == "self_assembled_hybrid":
-            strategy, derived_polish = "short_read_first_hybrid", "same_as_benchmark"
-            source, reason = "plasbench_self_built", "self-built Unicycler hybrid truth (short-read-first)"
+            built = self_built_record(data_dir, sample)
+            if built.get("route") == "flye-polish":
+                # long-read-first: the structure comes from the long reads; the bases are corrected by the short reads when any were given
+                medaka = " + Medaka" if "medaka" in built.get("polishers", []) else ""
+                if built.get("short_read_polished"):
+                    strategy, derived_polish = "long_read_first_hybrid", "same_as_benchmark"
+                    reason = f"self-built long-read-first truth (Flye{medaka}, polished with the short reads of the benchmark)"
+                else:
+                    strategy, derived_polish = "long_read_only", "none"
+                    reason = f"self-built long-read-only truth (Flye{medaka}, no short-read polishing)"
+                source = "plasbench_self_built"
+            else:
+                strategy, derived_polish = "short_read_first_hybrid", "same_as_benchmark"
+                source, reason = "plasbench_self_built", "self-built Unicycler hybrid truth (short-read-first)"
         else:
             method, tech = assembly_info(data_dir, sample)
             strategy, derived_polish, reason = classify_method(method, tech)

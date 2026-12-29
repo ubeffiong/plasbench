@@ -8,7 +8,7 @@ The table has one row for every file the report reads (the registry in `python/r
 - **required**: the section cannot draw without the file. **enriches**: it draws less without it.
 - **--only key**: the part of `plasbench regenerate-visuals` that rebuilds the file from cheaper inputs. `keep` copies a small table from the data folder into the results folder. A blank key means the file can only be rebuilt by re-running a stage (see the column).
 
-## Per sample (58 files)
+## Per sample (62 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -35,6 +35,10 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/truth_depth_anomalies.tsv` | truth_depth_anomalies.py | 2 truth | reference FASTA and its sequence report; reads for depth rows; annotation tools and databases for feature rows | re-run stage 2 (scripts/02_truth.sh) against the data dir | none | enriches | `learn-truthqc` |
 | `{sample}/truth_depth_anomaly_summary.tsv` | truth_depth_anomalies.py | 2 truth | reference FASTA and its sequence report; reads for depth rows; annotation tools and databases for feature rows | re-run stage 2 (scripts/02_truth.sh) against the data dir | none | enriches | `learn-truthqc` |
 | `{sample}/truth_long_read_depth.tsv` | 02_truth.sh | 2 truth | reference FASTA and its sequence report; reads for depth rows; annotation tools and databases for feature rows | re-run stage 2 (scripts/02_truth.sh) against the data dir | none | enriches | `learn-copynumber` |
+| `{sample}/truth_read_support.tsv` | truth_read_support.py | 2 truth | long reads, minimap2 and the reference sequence; annotation for the loci | re-run stage 2 (scripts/02_truth.sh) against the data dir | none | enriches | `learn-truthqc` |
+| `{sample}/truth_read_support_loci.tsv` | truth_read_support.py | 2 truth | long reads, minimap2 and the reference sequence; annotation for the loci | re-run stage 2 (scripts/02_truth.sh) against the data dir | none | enriches | none |
+| `{sample}/truth_amr_linkage.tsv` | truth_amr_linkage.py | 2 truth | long reads, minimap2 and the reference sequence; annotation for the loci | re-run stage 2 (scripts/02_truth.sh) against the data dir | none | enriches | `learn-truthqc` |
+| `{sample}/long_read_facts.tsv` | long_read_facts.py | 2 truth | the long-read file and the truth table | re-run stage 2 (scripts/02_truth.sh) against the data dir | none | enriches | none |
 | `{sample}/truth_long_reads.paf` | 02_truth.sh | 2 truth | reference FASTA and its sequence report; reads for depth rows; annotation tools and databases for feature rows | re-run stage 2 (scripts/02_truth.sh) against the data dir | none | enriches | none |
 | `{sample}/truth_plasmid_windows.paf` | 02_truth.sh | 2 truth | reference FASTA and its sequence report; reads for depth rows; annotation tools and databases for feature rows | re-run stage 2 (scripts/02_truth.sh) against the data dir | none | enriches | none |
 | `{sample}/truth_reads.bam` | 02_truth.sh | 2 truth | reference FASTA and its sequence report; reads for depth rows; annotation tools and databases for feature rows | re-run stage 2 (scripts/02_truth.sh) against the data dir | none | enriches | none |
@@ -71,7 +75,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{sample2}.mob_classifier.provenance.json` | mob_to_gplas_classifier.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | none |
 | `{sample}/report_inputs.json` | keep_report_inputs.py | 5 scoring | the kept inputs | rewritten by keep_report_inputs.py (stage 5, or --only keep) | none | enriches | `method` |
 
-## Per sample and tool (36 files)
+## Per sample and tool (39 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -90,6 +94,9 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.bin_summary.tsv` | score_bins.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `bin-diagnostics` |
 | `{sample}/{tool}.cprr.tsv` | score_bins.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `bin-diagnostics` |
 | `{sample}/{tool}.amr_placement.tsv` | score_amr_placement.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `amr-placement` |
+| `{sample}/{tool}.circular_recovery.tsv` | circular_recovery.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | none |
+| `{sample}/{tool}.amr_gene_integrity.tsv` | amr_gene_integrity.py | 5 scoring | predictions, reference, truth and a PAF with cg tags | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | none |
+| `{sample}/{tool}.amr_chromosomal_leak.tsv` | amr_chromosomal_leak.py | 5 scoring | predictions, reference and the reference annotation (truth_features.tsv) | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | none |
 | `{sample}/{tool}.copy_number.tsv` | copy_number.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-copynumber` |
 | `{sample}/{tool}.bestmatch.tsv` | bin_agreement.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-agreement` |
 | `{sample}/{tool}.dissim.tsv` | bin_agreement.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-agreement` |

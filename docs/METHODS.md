@@ -548,6 +548,10 @@ separate gene copies.
 
 The six fields of the evidence record are declared or inferred from metadata. `python/truth_read_support.py` measures three of the facts behind them when long reads are available: whether reads cross the origin of a replicon and whether its end repeats its start (closure); whether reads cover an insertion sequence or resistance gene together with at least 1000 bp of flank on each side in one alignment, counting only flank that is unique in the replicon (spanning); and the long-read depth of the replicon against the chromosome (a band, not a pass or fail). It never edits the truth and nothing in scoring reads its tables (`truth_read_support.tsv`, `truth_read_support_loci.tsv`). The reads that built an assembly cannot validate it, so the evidence is labelled `consistency_only` unless an independent library is given. Thresholds are provisional (`config/truth_read_support.tsv`) and recorded in every output. See `docs/SEQUENCING_FOR_TRUTH.md` for what this does and does not verify.
 
+### Chromosomal genes, reading frame and closed plasmids on the tool side (advisory)
+
+Three further descriptive checks per tool and isolate, none of which changes a score or a rank. `amr_chromosomal_leak.py` counts chromosomal resistance-gene calls of the reference annotation that a tool reports as plasmid-borne (`leaked_into_prediction`; a record shared with another replicon is counted apart; the rate is blank when the isolate has no chromosomal gene). `amr_gene_integrity.py` reads the CIGAR of the alignment that covers a recovered gene copy and reports `intact`, `frameshift` or `not_covered`. `circular_recovery.py` reports whether each truth plasmid came back as one record and, for tools that write a `circular=` flag, whether that record is flagged closed; a tool that writes no topology gets a blank, not a no. They rest on the alignment to the reference and on its annotation, and are only as good as both.
+
 ### Recovery by replicon and mobility type (descriptive, non-ranking)
 
 Pooled F1 cannot say *which kinds* of plasmid a tool misses. `score_plasmids.py`

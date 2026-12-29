@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 414 analysis modules, 26 registered tools and baselines (20 real tools), 409 registered
-outputs, 68 run switches, 758 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 419 analysis modules, 26 registered tools and baselines (20 real tools), 416 registered
+outputs, 71 run switches, 763 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-414 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+419 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -634,6 +634,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 |---|---|
 | `adaptive_design.py` | Which candidate isolates would separate the tools that are still too close to call? |
 | `adoption_snapshot.py` | Save today's public usage figures of PlasBench to a folder: release downloads, stars, forks, repository traffic, Zenodo and citation counts. |
+| `amr_chromosomal_leak.py` | does a tool put a CHROMOSOMAL resistance gene into its plasmid prediction? (descriptive; never ranks a tool) |
+| `amr_gene_integrity.py` | is each recovered resistance gene copy still in frame in the tool's sequence? (descriptive; never ranks a tool) |
 | `archive_run.py` | keep everything a finished run's scores rest on, and let someone else rebuild them. |
 | `arm_gap.py` | How much does a tool's score move between two arms of the same experiment? |
 | `attest.py` | Tamper-evident record of what a run read and wrote: a hash chain over files, checkable later by anyone. |
@@ -659,6 +661,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `bundled_database.py` | the databases some tools keep inside their own installation (RFPlasmid, PlasmidHunter). |
 | `check_prediction_fasta.py` | Stage-4 well-formedness check of a tool's prediction FASTA (audit AU-035). |
 | `check_submission_pr.py` | The intake check of a submissions repository: a pull request adds exactly one new submission folder, and the folder meets the rules. |
+| `circular_recovery.py` | did the tool return each truth plasmid as ONE record, and did it say that record is closed? (descriptive; never ranks a tool) |
 | `cite.py` | Print the block a tool paper should use to cite a PlasBench result. |
 | `claim_tiers.py` | Attach a claim tier to every analysis the gold-standard plan added, and refuse a claim stronger than its evidence. |
 | `claims_ledger.py` | Write docs/CLAIMS_LEDGER.md from config/claims_ledger.tsv, and check the ledger. |
@@ -721,6 +724,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `keep_report_inputs.py` | keep the small per-sample inputs the report needs inside the results folder. |
 | `leaderboard_split.py` | the leaderboard in pieces a person can read: one short core table, and detail tables written by column name. |
 | `ledger_readings.py` | Score every tool against the truths the ledger says are plausible, through the unchanged scorer. |
+| `long_first_truth.py` | the long-read-first route of build_hybrid_truth.py (`--route flye-polish`). |
+| `long_read_facts.py` | what the long-read file of an isolate is, measured (descriptive; never excludes an isolate). |
 | `make_demo_readqc.py` | SYNTHETIC short-read QC and assembly-candidate tables for the six isolates of the offline demonstration. Never for real data. |
 | `make_sbom.py` | a software bill of materials (CycloneDX 1.5, JSON) for a PlasBench release. |
 | `make_submissions_repo.py` | Write a ready-to-push submissions repository from docs/submissions-repo-template, pinned to one PlasBench commit and one curator. |
@@ -846,7 +851,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-409 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+416 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -1178,6 +1183,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `{sample}/fastp.html` | 03_assemble.sh | None | partly | Read trimming report (HTML): Trimming log. It is listed in the Artifact explorer only. |
 | `{sample}/fastp.json` | 03_assemble.sh | None | partly | Read trimming report: Trimming log. It is listed in the Artifact explorer only. |
 | `{sample}/label_schemes.tsv` | label_schemes.py | label-schemes | shown | Label under each labelling scheme: Merged into the labelling-scheme table. |
+| `{sample}/long_read_facts.tsv` | long_read_facts.py | None | partly | Facts of the long-read file: Reads, N50, depth against the reference and the platform with its source. It is listed in the Artifact explorer only. |
 | `{sample}/observed_depth.tsv` | measure_depth.py | isolate-difficulty | partly | Observed read depth: Gives the depth stratum; not listed. |
 | `{sample}/observed_read_quality.tsv` | measure_read_quality.py | isolate-difficulty | partly | Observed read quality: Gives the quality stratum; not listed. |
 | `{sample}/plasmid_assembly_coverage.tsv` | assembly_adequacy.py | learn-adequacy | partly | How much of each truth plasmid the assembly contains: Summarised as assembly adequacy; the per-plasmid coverage is not listed. |
@@ -1198,6 +1204,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `{sample}/truth_amr.draft.tsv` | derive_amr_truth.py | None | partly | Auto-derived AMR truth draft: A draft for curation, never scored. It is listed in the Artifact explorer only. |
 | `{sample}/truth_amr.scored.tsv` | 05_score.sh | None | partly | AMR truth restricted to scored plasmids: Intermediate of the scorer. It is listed in the Artifact explorer only. |
 | `{sample}/truth_amr.tsv` | validate_amr_truth.py | fig-presence | shown | Curated truth AMR genes: Drawn as the AMR gene-class and gene blocks of the feature matrix (prevalence bars, per-plasmid table); gene counts and placement also appear in AMR placement. |
+| `{sample}/truth_amr_linkage.tsv` | truth_amr_linkage.py | learn-truthqc | shown | Resistance-gene linkage ladder: Rung and reason per resistance gene, as a table (advisory). |
 | `{sample}/truth_circular.scored.tsv` | 05_score.sh | None | partly | Circular truth restricted to scored plasmids: Intermediate of the scorer. It is listed in the Artifact explorer only. |
 | `{sample}/truth_circular.tsv` | make_truth.py | scores | partly | Truth circular plasmids: Appears as circular-truth recovery in the score table. |
 | `{sample}/truth_depth.tsv` | 02_truth.sh | None | partly | Read depth of the truth: Input of the depth-window step. It is listed in the Artifact explorer only. |
@@ -1212,6 +1219,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `{sample}/truth_proteins.provenance.json` | annotate_proteins.py | None | partly | Truth protein annotation provenance: Recorded for reproducibility. It is listed in the Artifact explorer only. |
 | `{sample}/truth_proteins.tsv` | annotate_proteins.py | feature-preservation | partly | Truth proteins: Used as the reference for feature preservation; proteins are not listed. |
 | `{sample}/truth_provenance.json` | build_hybrid_truth.py | headline-design | partly | Truth provenance (how the truth was built): Summarised as the truth-provenance tier in the headline design. |
+| `{sample}/truth_read_support.tsv` | truth_read_support.py | learn-truthqc | shown | Structural evidence per truth replicon: Closure, depth band and the evidence level per replicon, as a table (advisory). |
+| `{sample}/truth_read_support_loci.tsv` | truth_read_support.py | None | partly | Spanning of insertion sequences and resistance genes on the truth: Counted into the loci-spanned column of the structural-evidence table. It is listed in the Artifact explorer only. |
 | `{sample}/truth_reads.bam` | 02_truth.sh | None | partly | Reads mapped to the truth: Intermediate. It is listed in the Artifact explorer only. |
 | `{sample}/truth_reads.bam.bai` | 02_truth.sh | None | partly | Index of the truth read mapping: Intermediate. It is listed in the Artifact explorer only. |
 | `{sample}/truth_repeat_content.tsv` | repeat_content.py | learn-truthqc | shown | Repeat content of the truth: Merged into the repeat-content table. |
@@ -1230,6 +1239,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `{sample}/pred_{tool}.scores.tsv` | 04_run_tools.sh | baselines-calibration | partly | Per-record probability: Gives PR-AUC and calibration. |
 | `{sample}/pred_{tool}.structural_evidence.validation.json` | validate_structural_evidence.py | orthogonal-evidence | partly | Validation of the supplied structural evidence: Summarised. |
 | `{sample}/{tool}.accuracy.tsv` | alignment_accuracy.py | accuracy-dimension | partly | Nucleotide accuracy: Merged into benchmark.accuracy. |
+| `{sample}/{tool}.amr_chromosomal_leak.tsv` | amr_chromosomal_leak.py | None | partly | Chromosomal resistance genes reported as plasmid-borne: Per chromosomal gene call: not in the prediction, leaked into it, or in a shared record (advisory). It is listed in the Artifact explorer only. |
+| `{sample}/{tool}.amr_gene_integrity.tsv` | amr_gene_integrity.py | None | partly | Reading frame of recovered resistance genes: Per gene copy: intact, frameshift or not covered by one record (advisory). It is listed in the Artifact explorer only. |
 | `{sample}/{tool}.amr_placement.tsv` | score_amr_placement.py | amr-placement | shown | AMR gene placement: Every gene copy is a marker on that tool's ring in the 3D ring tower, with a detail panel and CSV export; the AMR regions section draws each resistance region with its mobile context and one lane per tool. |
 | `{sample}/{tool}.bestmatch.tsv` | bin_agreement.py | learn-agreement | partly | Best-match precision and recall: Merged into scores and summarised. |
 | `{sample}/{tool}.bin_matches.tsv` | score_bins.py | bin-diagnostics | shown | Bin to plasmid matches: Drawn as the bin flow. |
@@ -1237,6 +1248,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `{sample}/{tool}.bin_summary.tsv` | score_bins.py | bin-diagnostics | partly | Bin summary: Counts appear in the bin diagnostics. |
 | `{sample}/{tool}.calibration.tsv` | score_plasmids.py | baselines-calibration | shown | Calibration bins: Pooled into the calibration view. |
 | `{sample}/{tool}.candidates_vs_ref.paf` | 05_score.sh | baselines-calibration | partly | Candidates mapped to the reference: Source of the PR curve. |
+| `{sample}/{tool}.circular_recovery.tsv` | circular_recovery.py | None | partly | Truth plasmids returned as one closed record: Per truth plasmid: one record or not, and the tool's own topology flag where it writes one (advisory). It is listed in the Artifact explorer only. |
 | `{sample}/{tool}.contig_classification.tsv` | contig_classification.py | contig-layer | partly | Contig-level classification: Scored; contigs are not listed. |
 | `{sample}/{tool}.copy_number.tsv` | copy_number.py | learn-copynumber | partly | Copy number per matched bin: Merged into the copy-number table. |
 | `{sample}/{tool}.cprr.tsv` | score_bins.py | bin-diagnostics | partly | Correct plasmid reconstruction per plasmid: Rate and counts shown; per-plasmid rows are not. |
@@ -1326,6 +1338,9 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_REPEAT_CONTENT` | `1` | see the comment block above it in config/config.sh |
 | `RUN_TRUTH_DEPTH_ANOMALIES` | `0` | see the comment block above it in config/config.sh |
 | `RUN_TRUTH_READ_SUPPORT` | `1` | see the comment block above it in config/config.sh |
+| `RUN_AMR_CHROMOSOMAL_LEAK` | `1` | see the comment block above it in config/config.sh |
+| `RUN_STRUCTURAL_TOOL_CHECKS` | `1` | see the comment block above it in config/config.sh |
+| `RUN_LONG_READ_FACTS` | `1` | see the comment block above it in config/config.sh |
 | `RUN_PLASBIN_FLOW` | `0` | see the comment block above it in config/config.sh |
 | `RUN_STATS_VALIDATION` | `0` | see the comment block above it in config/config.sh |
 | `RUN_RANK_SENSITIVITY` | `1` | see the comment block above it in config/config.sh |
