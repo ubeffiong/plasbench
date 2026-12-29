@@ -286,6 +286,18 @@ job_reference_free_evidence() {
         --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "reference-free evidence was not written; the other results are unaffected"
 }
+job_pefr_evidence() {
+    [[ -f "$RESULTS_DIR/benchmark.reference_free_evidence.tsv" ]] || return 0   # no isolate without a reference, or the evidence step was off
+    # PEFR stage 2 evidence (RUN_PEFR_EVIDENCE=1, default): corrected depth, per-junction likelihoods and masks, cross-isolate recurrence. Descriptive; read by nothing but the audit.
+    python3 "$HERE/../python/pefr_evidence.py" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --sample-sheet "$SAMPLE_SHEET" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "the PEFR stage 2 evidence was not written; the other results are unaffected"
+}
+job_pefr_posterior() {
+    [[ -f "$RESULTS_DIR/benchmark.reference_free_evidence.tsv" ]] || return 0
+    # The joint posterior (RUN_PEFR_POSTERIOR=1, default): five explanations of each prediction scored against each other. Descriptive and uncalibrated; read by nothing.
+    python3 "$HERE/../python/pefr_posterior.py" score --results-dir "$RESULTS_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "the PEFR posterior was not written; the other results are unaffected"
+}
 job_pefr_audit() {
     [[ -f "$RESULTS_DIR/benchmark.reference_free_evidence.tsv" ]] || return 0   # nothing to audit: no isolate without a reference, or the evidence step was off
     # The evidence-fusion audit (RUN_PEFR_AUDIT=1, default): six claims per prediction read from the reference-free evidence and the posterior-graph tables. Descriptive; read by nothing.
@@ -431,7 +443,9 @@ advisory_job job_evidence_coverage
 advisory_job job_reference_free_evidence
 advisory_job job_hidden_reference_validation
 [[ "${RUN_POSTERIOR_GRAPH:-0}" == "1" ]] && advisory_job job_posterior_graph
+[[ "${RUN_PEFR_EVIDENCE:-1}" == "1" ]] && advisory_job job_pefr_evidence
 [[ "${RUN_PEFR_AUDIT:-1}" == "1" ]] && advisory_job job_pefr_audit
+[[ "${RUN_PEFR_POSTERIOR:-1}" == "1" ]] && advisory_job job_pefr_posterior
 [[ "${RUN_CONSENSUS_EVIDENCE:-1}" == "1" ]] && advisory_job job_consensus_evidence
 advisory_job job_derived_arm
 advisory_job job_cost_accuracy

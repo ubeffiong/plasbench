@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 396 analysis modules, 26 registered tools and baselines (20 real tools), 385 registered
-outputs, 64 run switches, 743 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 409 analysis modules, 26 registered tools and baselines (20 real tools), 399 registered
+outputs, 67 run switches, 752 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-396 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+409 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -426,11 +426,13 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `simulate_reads.py` | Simulate short+long reads from a REAL, complete reference assembly, for |
 | `summarize_depth_ladder.py` | Summarize PlasBench score rows from a deterministic depth-ladder experiment. |
 | `summarize_read_quality_ladder.py` | Summarize PlasBench score rows from a deterministic read-quality-ladder |
+| `truth_amr_linkage.py` | how far the evidence goes for "this resistance gene sits on this plasmid" on the truth reference (advisory; never scored). |
 | `truth_depth_anomalies.py` | Advisory truth QC: coverage-anomaly regions from benchmark-read depth. |
 | `truth_exclusion_sensitivity.py` | the headline with and without the evidence-based truth exclusion (audit AU-051). |
 | `truth_ledger.py` | Truth evidence ledger: three separate questions per replicon, who decided what, and where reviewers disagree. |
 | `truth_marker_overlap.py` | which tools share a database with the evidence that labelled the truth? |
 | `truth_provenance.py` | how was each truth assembly built, and how far can it |
+| `truth_read_support.py` | what the long reads say about the structure of each truth replicon (advisory; never edits truth, never scored). |
 | `truth_region.py` | How far does a tool's score, and a pair's order, move across the plausible truths? |
 | `truth_uncertainty.py` | Score tools under every plausible truth, and inside and outside the confident part of the truth. |
 | `validate_cohort.py` | Validate a PlasBench cohort locally and against linked NCBI metadata. |
@@ -663,6 +665,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `class_agreement.py` | Does a reconstructed plasmid carry the replicon or mobility class a surveillance study would read off it? |
 | `classifier_table_for_gplas.py` | turn a contig classifier's calls (PlasmidEC, Platon, geNomad ...) into the table gplas2_external is seeded with. |
 | `cleanup_state.py` | What `plasbench clean` left behind, readable from the pipeline's bash scripts (standard library only; Python 3.9 compatible). |
+| `cluster_sensitivity.py` | Does counting independence by plasmid lineage, not by study, change how wide the intervals are? |
 | `cohort_schema.py` | the one definition of a PlasBench cohort sheet's columns, and the shared TSV writer and run-list parser. |
 | `consensus_evidence.py` | how much do the benchmarked tools AGREE, and do they make DIFFERENT mistakes? (descriptive; never a score) |
 | `consensus_fuse.py` | the fused (consensus) methods: one prediction per isolate built from the recorded outputs of the tools that already ran. Opt-in; never a default. |
@@ -697,6 +700,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `hidden_reference_validation.py` | does any reference-free evidence track accuracy? (the gate before it may sit beside a tool) |
 | `holdout_governance.py` | Tools for running a blind hold-out honestly: an access log, a leak check and a blind audit packet. |
 | `hpc_env.py` | What this job or login session may actually use: CPUs, memory, scratch space, scheduler, file systems. |
+| `hypothesis_tests.py` | Judge the hypotheses H8 to H10 that are not about a safeguard (proposed, not registered). |
 | `import_conjscan.py` | MacSyFinder + CONJScan conjugation systems as ICE and IME rows of `truth_mobile_elements.tsv` (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `import_integronfinder.py` | IntegronFinder's integrons and gene cassettes as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `import_mefinder.py` | MobileElementFinder's transposon calls as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
@@ -745,6 +749,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `net_bench.py` | plasbench net-bench: how fast does ENA deliver to THIS computer with 1, 4, 8 and 16 connections, and what should ENA_MAX_CONNECTIONS be? |
 | `opbi_consent.py` | may OPBI show or use a submission beyond listing it? |
 | `opbi_leaderboard.py` | re-score accepted submissions on one footing and compute the leaderboard tables of each OPBI panel. |
+| `outbreak_linkage.py` | Would a reconstructed plasmid link the isolates of an outbreak the way the true plasmid does? |
 | `panel_baseline.py` | Baseline snapshots of a panel run, and what differs between two of them. |
 | `panel_cards.py` | a dataset card for every released benchmark panel: what is in it, what it can show and what it cannot, in one page. |
 | `panel_exposure_audit.py` | Leakage controls for a blind holdout: an exposure audit, a tamper-evident access log, and retirement. |
@@ -752,11 +757,18 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `panel_summary.py` | Per-tool and per-stratum results of one panel run, on the panel task's headline measure, with every denominator. |
 | `parallel_plan.py` | AUTO_PARALLEL: how many isolates a stage runs at the same time, sized to this computer. |
 | `pefr_audit.py` | the evidence-fusion audit of a predicted plasmid, for an isolate that has no reference (PEFR, docs/PEFR.md). |
+| `pefr_cross.py` | cross-isolate recurrence of a predicted sequence (a library of PEFR stage 2, run by pefr_evidence.py; docs/PEFR.md). |
+| `pefr_depth.py` | GC-corrected depth and copy-number clusters of an isolate's assembly (a library of PEFR stage 2, run by pefr_evidence.py; docs/PEFR.md). |
+| `pefr_evidence.py` | the extra evidence of PEFR stage 2: corrected depth, per-junction likelihoods with sequence masks, and cross-isolate recurrence (docs/PEFR.md). |
+| `pefr_junctions.py` | per-junction likelihoods and sequence masks from the reads mapped onto a predicted plasmid (a library of PEFR stage 2, run by pefr_evidence.py). |
+| `pefr_panel.py` | the synthetic repeat panel and the calibration run of PEFR stage 2 (docs/PEFR.md). |
+| `pefr_posterior.py` | the joint posterior of PEFR stage 2: five explanations of a prediction scored against each other, with weights that can be learned (docs/PEFR.md). |
 | `performance_drivers.py` | What drives per-plasmid reconstruction accuracy? A multivariable, study-clustered regression per tool. |
 | `pipeline_overlap.py` | PIPELINE_OVERLAP=1 (default 0): start stage 2 (truth and reference annotation) for an isolate as soon as stage 1 has finished it, while stage 1 goes on download |
 | `plan_analyses.py` | Run the descriptive analyses of docs/GOLD_STANDARD_PLAN.md that a finished run has the inputs for. |
 | `plasmid_diagnosis.py` | one error profile per tool, comparable across binners and tools that write sequences. |
 | `plasmid_lineage.py` | Group truth plasmids into lineages so that near-copies are not counted as independent evidence. |
+| `plasmid_transport.py` | An optimal-transport distance between the plasmids of an isolate and what a tool reconstructed (experimental). |
 | `plsdb_novelty.py` | How novel is each truth plasmid against PLSDB, and does recovery depend on it? |
 | `posterior_graph.py` | The posterior_graph track: the file contract, the oriented assembly graph and the validator. |
 | `posterior_graph_run.py` | Stage 6 of a run: the posterior-graph track for every sample that has an assembly graph (opt-in: RUN_POSTERIOR_GRAPH=1). |
@@ -783,6 +795,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `resolve_contributed_cohort.py` | verify importer candidates against NCBI, run the |
 | `resource_adapt.py` | Resource adaptation: classify why a tool failed for lack of a resource, choose ONE safe response, remember what an isolate needs. |
 | `rfplasmid_species.py` | the RFPlasmid model for one isolate's organism. |
+| `right_of_reply.py` | A right-of-reply round: tool developers see their results, and may answer, before anything is published. |
 | `run_consistency.py` | Do the run tables agree before anything is ranked? |
 | `run_inputs.py` | read a finished run the way the leaderboard reads it, for post-hoc analyses. |
 | `run_lock_host.py` | Is a run lock live or stale when the results folder may be shared between machines? |
@@ -828,7 +841,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-385 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+399 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -863,6 +876,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.candidates.tsv` | candidate_multiplicity.py | learn-multiplicity | shown | Every predicted record: Per candidate: relationship to the others, chimera partners, off-target and unmapped bases. |
 | `benchmark.class_agreement.tsv` | class_agreement.py | class_agreement | partly | Replicon and mobility class agreement: Written by running plasbench analysis class-agreement, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.clonal_groups.tsv` | clonal_groups.py | cohort-qc | shown | Clonal groups of isolates: The groups and their members are listed under the cohort QC flags. |
+| `benchmark.cluster_sensitivity.tsv` | cluster_sensitivity.py | cluster_sensitivity | partly | Intervals under study and lineage clusters: Written by stage 6 when plasmid-lineage wrote lineage clusters. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.cohort_qc_flags.tsv` | flag_cohort_outliers.py | cohort-qc | shown | Cohort QC flags: Table. |
 | `benchmark.complementarity_summary.tsv` | tool_complementarity.py | files | partly | Tool complementarity, summary: Per tool, per pair and the upper bounds of a combination. Listed in the Run files panel. |
 | `benchmark.composite.tsv` | composite_score.py | composite | shown | Five-dimension composite: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
@@ -905,6 +919,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.hidden_reference_validation.provenance.json` | hidden_reference_validation.py | reads-only | shown | Hidden-reference validation: record: The design fixed beforehand, the cohort status and the validated metrics (Isolates without a reference). |
 | `benchmark.hidden_reference_validation.tsv` | hidden_reference_validation.py | reads-only | shown | Hidden-reference validation of the reference-free evidence: Whether any reference-free metric tracks accuracy across tools, with the cohort status (Isolates without a reference). Written only with HIDDEN_REFERENCE_VALIDATION=on. Descriptive. |
 | `benchmark.hypothesis_outcomes.tsv` | safeguard_ablation.py | files | partly | Research hypothesis outcomes: config/research_hypotheses.tsv judged on this run. Listed in the Run files panel. |
+| `benchmark.hypothesis_tests.tsv` | hypothesis_tests.py | hypothesis_tests | partly | Proposed hypotheses H8 to H10: Written by stage 6. The hypotheses are proposed, not registered, so the outcomes are exploratory; listed in the Artifact explorer. |
 | `benchmark.input_consistency.tsv` | run_consistency.py | leaderboard | partly | Run tables that disagree: Empty when the tables agree; otherwise a banner above the ranking and this list. |
 | `benchmark.input_fingerprint.json` | aggregate_results.py | leaderboard | partly | Input fingerprint: Which score table and tool set the leaderboard was ranked from; the report refuses a leaderboard paired with different scores. |
 | `benchmark.irt_calibration.tsv` | irt_calibration.py | irt_calibration | partly | Interval calibration at 5, 10 and 20 clusters: Written by running plasbench analysis irt-calibration, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
@@ -965,6 +980,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.mge_structural_preservation.tsv` | is_context.py | is-context | partly | Curated mobile elements kept by each tool: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.missing_regions.tsv` | alignment_accuracy.py | accuracy-dimension | shown | Missing regions: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.ngoc.tsv` | feature_preservation.py | feature-preservation | shown | Gene order conservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
+| `benchmark.outbreak_linkage.tsv` | outbreak_linkage.py | outbreak_linkage | partly | Outbreak linkage: Written by running plasbench analysis outbreak-linkage or by stage 6 when an outbreak truth table is present. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.outcome_states.tsv` | aggregate_results.py | outcome-states | shown | Run outcome states: Table. |
 | `benchmark.output_validation.tsv` | validate_outputs.py | files | partly | Output validation: Impossible or implausible values, if any. Listed in the Run files panel. |
 | `benchmark.paired_comparisons.tsv` | aggregate_results.py | statistics | shown | Paired tool comparisons: Table. |
@@ -973,10 +989,20 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.pefr.provenance.json` | pefr_audit.py | reads-only | partly | Evidence-fusion audit: provenance: The SHA-256 of the rules file, the inputs, the read caps and the statement that nothing is calibrated; listed in the Artifact explorer. |
 | `benchmark.pefr_ablation.tsv` | pefr_audit.py | reads-only | partly | Evidence-fusion audit: what each family changes: What each claim would say without one evidence family; listed in the Artifact explorer. |
 | `benchmark.pefr_alternatives.tsv` | pefr_audit.py | reads-only | shown | Evidence-fusion audit: explanations left open: For each prediction, the explanations the evidence does not rule out (chromosomal segment, repeat-ambiguous path, fusion or chimeric join, integrated element, novel sequence) with the observations behind each (Isolates without a reference). Hypotheses, not findings. |
+| `benchmark.pefr_calibration.tsv` | pefr_posterior.py | reads-only | partly | PEFR stage 2: held-out calibration: Held-out Brier score, log loss, calibration error and selective accuracy against two baselines, or too_few_clusters; written only by the calibrate command. |
 | `benchmark.pefr_claims.tsv` | pefr_audit.py | reads-only | shown | Evidence-fusion audit: six claims per prediction: For each prediction of an isolate without a reference: sequence supported, plasmid or chromosome, one molecule, structure, closure and cargo, each a state (supported, contradicted, prior only, shared only, neutral, not measured) with the evidence families behind it (Isolates without a reference). Experimental, uncalibrated, not a score. |
+| `benchmark.pefr_cross_isolate.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: recurrence across isolates: The share of each prediction's sketch found in predictions for isolates of other independence clusters; listed in the Artifact explorer. |
+| `benchmark.pefr_depth.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: GC-corrected depth of every contig: Each contig's depth corrected for the isolate's own GC bias, its copy ratio to the chromosome and its copy-number class; the count is shown in Isolates without a reference. |
+| `benchmark.pefr_extra_evidence.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: extra evidence rows: Corrected-depth, junction and recurrence rows in the evidence table's own format, read by the audit; listed in the Artifact explorer. |
 | `benchmark.pefr_identifiability.tsv` | pefr_audit.py | reads-only | shown | Evidence-fusion audit: can short reads settle the structure: Resolved, supported but not unique, not identifiable or not assessed, from the posterior-graph track's switches (Isolates without a reference). |
+| `benchmark.pefr_junctions.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: junctions between record ends: Each candidate junction with its spanning read pairs, the pairs expected if joined and if not, and the probability that it is joined; the count is shown in Isolates without a reference. |
+| `benchmark.pefr_masks.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: where the reads cannot vouch for a prediction: Uncovered, low-depth, excess-depth and ambiguous stretches of each predicted sequence; listed in the Artifact explorer. |
 | `benchmark.pefr_next_steps.tsv` | pefr_audit.py | reads-only | shown | Evidence-fusion audit: what would settle what is left open: The evidence that would settle each open or contradicted claim, such as deeper reads, long reads, Hi-C or junction PCR (Isolates without a reference). |
+| `benchmark.pefr_posterior.provenance.json` | pefr_posterior.py | reads-only | partly | PEFR stage 2: posterior provenance: The SHA-256 of the hypotheses and rules files and the statement that nothing is calibrated; listed in the Artifact explorer. |
+| `benchmark.pefr_posterior.tsv` | pefr_posterior.py | reads-only | partly | PEFR stage 2: probability of each explanation: The five probabilities for each prediction; the leading one is shown in Isolates without a reference. Not calibrated. |
+| `benchmark.pefr_posterior_summary.tsv` | pefr_posterior.py | reads-only | shown | PEFR stage 2: leading explanation and abstention: The leading explanation of each prediction, its margin over the next, its entropy and whether the evidence separates them (Isolates without a reference). Not calibrated. |
 | `benchmark.pefr_sensitivity.tsv` | pefr_audit.py | reads-only | partly | Evidence-fusion audit: what moving a threshold does: For each rule and each claim, how many predictions change state when its thresholds move by 10 %; listed in the Artifact explorer. |
+| `benchmark.pefr_weights.tsv` | pefr_posterior.py | reads-only | partly | PEFR stage 2: learned family weights: The weights fitted by the calibrate command; never written into config. |
 | `benchmark.performance.tsv` | performance_summary.py | performance | shown | Computational performance: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.performance_drivers.json` | performance_drivers.py | learn-drivers | shown | Performance-drivers models: Per tool: plasmids, studies, R2, the size effect, drivers left out and warnings; or why it was not estimable. |
 | `benchmark.performance_drivers.tsv` | performance_drivers.py | learn-drivers | shown | Performance drivers: Per tool and term: effect on per-plasmid recovery, 95% interval, status and the variance the driver explains. |
@@ -987,6 +1013,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.plasmid_diagnosis.tsv` | plasmid_diagnosis.py | which-tool | shown | Plasmid error profile: Per tool: the share of truth plasmids that were whole, fragmented, duplicated, chimeric or missed, comparable across binners and sequence-writing tools. Descriptive (Which tool, for what). |
 | `benchmark.plasmid_lineage.tsv` | plasmid_lineage.py | plasmid_lineage | partly | Plasmid lineages of the truth plasmids: Written by running plasbench analysis plasmid-lineage, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.plasmid_lineage_samples.tsv` | plasmid_lineage.py | plasmid_lineage | partly | Plasmid lineages as sample clusters: Written by plasbench analysis plasmid-lineage. Exploratory and descriptive; listed in the Artifact explorer. |
+| `benchmark.plasmid_transport.tsv` | plasmid_transport.py | plasmid_transport | partly | Optimal-transport distance (experimental): Written by stage 6 for every run with truth plasmids. Experimental and descriptive, never used for a ranking; listed in the Artifact explorer. |
 | `benchmark.plsdb_novelty.json` | plsdb_novelty.py | learn-novelty | shown | PLSDB novelty summary: PLSDB file and provenance, thresholds, class counts and caveats. |
 | `benchmark.plsdb_novelty.tsv` | plsdb_novelty.py | learn-novelty | partly | PLSDB novelty per truth plasmid: Best PLSDB record, coverage, identity and class (known, related, novel) for each truth plasmid; summarised by tool in the novelty table. |
 | `benchmark.plsdb_novelty_recovery.tsv` | plsdb_novelty.py | learn-novelty | shown | Recovery by PLSDB novelty: Per tool and class: plasmids, studies, mean completeness, recovered share, and the gap to known with a study-clustered interval. |
@@ -1273,6 +1300,8 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_COMPOSITE_VIEW` | `0` | 1: also write the weighted five-dimension composite (benchmark.composite*.tsv). Off by default: its weights are a proposal, not a standard |
 | `RUN_EVIDENCE_ANALYSES` | `1` | evidence status, safeguard ablation and contig-clustering views (descriptive; docs/RESEARCH_QUESTION.md) |
 | `RUN_PEFR_AUDIT` | `1` | 0: skip the evidence-fusion audit in stage 6 (benchmark.pefr_*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote, costs seconds and changes no score |
+| `RUN_PEFR_EVIDENCE` | `1` | 0: skip PEFR stage 2 evidence in stage 6 (corrected depth, junction likelihoods and masks, cross-isolate recurrence; benchmark.pefr_depth/junctions/masks/cross_isolate.tsv). It maps at most REFERENCE_FREE_MAP_MAX_PAIRS read pairs onto each prediction, changes no score, and is skipped when the isolate has no reads |
+| `RUN_PEFR_POSTERIOR` | `1` | 0: skip the joint posterior in stage 6 (benchmark.pefr_posterior*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote and changes no score |
 | `RUN_CONSENSUS_EVIDENCE` | `1` | 0: skip the tool-agreement tables in stage 6 (benchmark.contig_manifest.tsv, bin_overlap_edges.tsv, tool_diversity.tsv; docs/CONSENSUS.md). Reads files stage 4 and 5 wrote, runs no tool and changes no score or rank |
 | `RUN_POSTERIOR_GRAPH` | `0` | 1: run the experimental posterior-graph track in stage 6 for every sample with an assembly graph (benchmark.posterior_*.tsv; docs/POSTERIOR_GRAPH.md). Off by default: it costs minutes per isolate and changes no score |
 | `RUN_PLASEVAL_GATE` | `auto` | see the comment block above it in config/config.sh |
@@ -1280,6 +1309,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_ASSEMBLY_ADEQUACY` | `1` | see the comment block above it in config/config.sh |
 | `RUN_REPEAT_CONTENT` | `1` | see the comment block above it in config/config.sh |
 | `RUN_TRUTH_DEPTH_ANOMALIES` | `0` | see the comment block above it in config/config.sh |
+| `RUN_TRUTH_READ_SUPPORT` | `1` | see the comment block above it in config/config.sh |
 | `RUN_PLASBIN_FLOW` | `0` | see the comment block above it in config/config.sh |
 | `RUN_STATS_VALIDATION` | `0` | see the comment block above it in config/config.sh |
 | `RUN_RANK_SENSITIVITY` | `1` | see the comment block above it in config/config.sh |

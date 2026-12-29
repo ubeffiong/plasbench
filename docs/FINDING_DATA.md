@@ -304,3 +304,5 @@ it by hand.
 5. A maintainer reviews the PR (`.github/CODEOWNERS` gates every merge) the
    same way any other contribution is reviewed, and merges it once
    satisfied.
+
+See also [Sequencing an isolate so that its reference can be trusted](SEQUENCING_FOR_TRUTH.md) when you generate the reads yourself.

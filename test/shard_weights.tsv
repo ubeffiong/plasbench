@@ -717,6 +717,7 @@ test_tool_cards.py	1
 test_graph_eval.py	1
 test_posterior_graph.py	8
 test_pefr_audit.py	3
+test_pefr_stage2.py	6
 test_consensus_evidence.py	2
 test_consensus_tiers.py	1
 test_report_consensus.py	1
@@ -743,3 +744,11 @@ test_adaptive_design.py	1
 test_ledger_readings.py	2
 test_digital_twin.py	1
 test_plan_analyses.py	3
+test_outbreak_linkage.py	1
+test_cluster_sensitivity.py	1
+test_plasmid_transport.py	2
+test_right_of_reply.py	1
+test_hypothesis_tests.py	2
+test_manual_analyses_docs.py	1
+test_truth_read_support.py	0.5
+test_truth_amr_linkage.py	0.3

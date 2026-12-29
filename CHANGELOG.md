@@ -24,6 +24,15 @@ history is lost, only the numbering is cleaner. See
 ### Fixed
 - A classifier whose `bins.tsv` held only a header was read as having predicted nothing even though its contigs were in its FASTA.
 
+
+### Added -- measured structural evidence for truth references (advisory)
+- `python/truth_read_support.py` (stage 2, `RUN_TRUTH_READ_SUPPORT=1`, needs `LONG_READS` and minimap2) measures from the long reads what the six declared reference fields only state: reads that cross the origin of each replicon (closure) and a duplicated end, reads that cover each insertion sequence or resistance gene plus 1000 bp of flank in one alignment (separating clean from chimeric reads, and reporting `ambiguous_flank` when the flank repeats elsewhere in the replicon), and the depth band against the chromosome. Output: `truth_read_support.tsv` and `truth_read_support_loci.tsv` with a four-level summary (`high`, `moderate`, `low`, `unresolved`; `not_assessed` when there is no evidence) and the counts and reason beside it. Reads that built the assembly give `consistency_only` evidence; `--independent-reads` is for a second library. Thresholds are provisional and live in `config/truth_read_support.tsv`, and each output records them. It changes no score, rank, tier, endpoint or cohort, and a test checks that nothing in scoring, ranking, selection or recommendation reads it.
+- `docs/SEQUENCING_FOR_TRUTH.md`: how to sequence an isolate so its reference can carry a plasmid-linkage claim, and what PlasBench measures about a reference and what it takes on trust.
+### Added -- PEFR stage 2: corrected depth, junction likelihoods, recurrence, the joint posterior and the synthetic panel
+- `plasbench analysis pefr-evidence` (stage 6, `RUN_PEFR_EVIDENCE=1`) writes GC-corrected depth and copy-number classes (`benchmark.pefr_depth.tsv`), per-junction likelihoods and sequence masks from the reads (`benchmark.pefr_junctions.tsv`, `benchmark.pefr_masks.tsv`) and cross-isolate recurrence (`benchmark.pefr_cross_isolate.tsv`); the audit reads them through six new rules in `config/pefr_rules.tsv`.
+- `plasbench analysis pefr-posterior` (stage 6, `RUN_PEFR_POSTERIOR=1`) scores five explanations of each prediction against each other (`config/pefr_hypotheses.tsv`) with an abstention; `calibrate` learns weights and measures held-out calibration and writes `benchmark.pefr_calibration.tsv` and `benchmark.pefr_weights.tsv`. Every probability is labelled uncalibrated.
+- `plasbench analysis pefr-panel` builds a seeded synthetic repeat panel, runs the whole chain on it and a calibration run. The hidden-reference test adds `p_plasmid_single` as a metric. The review ledger test is repaired (line numbers moved; E31 reworded for the t-quantile power analysis, awaiting the reviewer). Formulas and deviations are in the README and `docs/PEFR.md`.
+
 ### Added -- do the tools repeat each other, and do they make different mistakes (first part of a consensus module)
 - `plasbench analysis consensus-evidence` (stage 6, `RUN_CONSENSUS_EVIDENCE=1`, advisory) writes `benchmark.contig_manifest.tsv` (the shared assembly's contigs with sequence hashes and a by-hash check against the assembly graph), `benchmark.bin_overlap_edges.tsv` (each tool's bins matched to the others' by length-weighted overlap, never by name), `benchmark.tool_diversity.tsv` (Yule's Q, Cohen's kappa, plasmid bases only one tool found, union recall and intersection precision, with an interval resampled over isolates) and `benchmark.conflict_summary.json` (what was read, what was left out and why).
 - `config/tool_families.tsv` puts every registered tool in an evidence family and says which ones repeat another's evidence (gplas2_mob on MOB-recon, PlasmidEC on RFPlasmid, PlaScope and Platon), so support is counted in independent families. `config/consensus_rules.tsv` fixes the thresholds. A new tool without a family row fails `test_consensus_evidence.py`.
@@ -40,6 +49,29 @@ history is lost, only the numbering is cleaner. See
 - `.github/workflows/real-tools.yml` has a new `extra_tools` input (default `false`). When a person starts the workflow with it set to `true`, two more jobs run: `fixture-extra` (real reads of E. coli EcPF14, SPAdes contigs and graph, the known plasmid NZ_CP054231.1 and pBR322) and `real-tool-extra` (one leg each for geNomad, gplas2_mob and gplas2_external, PlasmidHunter, RFPlasmid, PlaScope, plASgraph2 and PlasmidEC). They never run weekly or on a tag, and the release gate does not read them; the weekly matrix still covers MOB-recon, Platon and plasmidSPAdes only.
 - These legs install each tool with `plasbench install-tools`, not from an environment lock, and the geNomad, PlaScope and plASgraph2 databases are not checksum-pinned; the job has not been run on a runner yet, so the first manual run is its test. A successful run can be reviewed and recorded with `python python/real_record_review.py record ... --workflow-run URL`.
 - `test_real_tool_checks.py` checks that these jobs start only on request, that the weekly matrix is unchanged and that all eight tools have a leg.
+### Added -- a guide to the analyses that stay commands
+
+- `docs/MANUAL_ANALYSES.md` says what `arm-gap`, `digital-twin`, `adaptive-design`, `graph-eval`, `metamorphic-audit`, `defect-injection`, `simulate-stress`, `cite` and `claim-tiers` need that a single run does not hold, with the shape of each input table and templates under `docs/templates/` (a test runs the graph and outbreak templates through their commands). Documentation only.
+
+### Added -- hypotheses H8 to H10 (proposed)
+
+- `config/research_hypotheses.tsv` has three new rows, H8 to H10, with status `proposed`, and `plasbench analysis hypothesis-tests` judges them. The registration bundle lists them as hypotheses the owner has not confirmed, and must be regenerated before registration. Nothing registered changes.
+
+### Added -- right-of-reply round (proposed policy)
+
+- `plasbench analysis right-of-reply` runs a right-of-reply round for tool developers: per-tool packets, a hash-chained reply log, a deadline and a publication check. It is proposed policy and nothing in a release waits for it.
+
+### Added -- optimal-transport distance (experimental)
+
+- `plasbench analysis plasmid-transport` computes a matching-free distance between an isolate's truth plasmids and a tool's records by exact minimum-cost flow. Experimental and descriptive; no registered score or rank changes.
+
+### Added -- lineage clusters inside the resampling (opt-in)
+
+- `aggregate_results.py --cluster-file` (or `CLUSTER_FILE`) replaces the study clusters with the clusters in a file such as the plasmid lineages; without it nothing changes. `plasbench analysis cluster-sensitivity` shows both intervals side by side per tool.
+
+### Added -- outbreak linkage
+
+- `plasbench analysis outbreak-linkage` asks whether a distance threshold on a tool's reconstructed plasmids links the isolates of an outbreak the way the true plasmids do, per tool and against an oracle on the truth sequences. It needs an outbreak truth table (`docs/OUTBREAK_LINKAGE.md`). Descriptive; no registered score or rank changes.
 
 ### Added -- real-binary records for six short-read tools (awaiting review)
 - `check_real_tool.py` has run recipes for PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC, plASgraph2 and gplas2_external. Local runs on one real isolate: the first five pass and recover the whole known plasmid (and over-call, as `plasmid_share` shows); **gplas2_external fails**, because stage 4 runs `gplas predict` on the raw SPAdes graph, which gplas rejects for a table it accepts on the graph copy without depth tags. PLASMe, Plasmer and plsMD were not run (not installed or no database). No tool changes its level until a person reviews its record.
