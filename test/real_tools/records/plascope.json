@@ -20,7 +20,7 @@
       "verified": false
     }
   },
-  "duration_seconds": "4",
+  "duration_seconds": "9",
   "evidence_type": "real_tool_run",
   "fixture": {
     "assembly_path": "contigs.fasta",
@@ -36,8 +36,8 @@
     "plasmid_share": 1.9178,
     "standard": "accuracy"
   },
-  "observed_at": "2026-12-29T05:58:11.155230+00:00",
-  "plasbench_revision": "41595a20cee82df40e04c9f4fd9966967e0ccc6e",
+  "observed_at": "2026-12-29T06:25:30.920867+00:00",
+  "plasbench_revision": "898da0e89dc965685bb36c14593e9b5d41353570",
   "plasbench_revision_source": "PLASBENCH_REVISION, given by the caller",
   "problems": "",
   "runtime": {

@@ -28,7 +28,7 @@
       "verified": false
     }
   },
-  "duration_seconds": "15",
+  "duration_seconds": "24",
   "evidence_type": "real_tool_run",
   "fixture": {
     "assembly_path": "contigs.fasta",
@@ -44,8 +44,8 @@
     "plasmid_share": 2.6318,
     "standard": "accuracy"
   },
-  "observed_at": "2026-12-29T05:58:36.992353+00:00",
-  "plasbench_revision": "41595a20cee82df40e04c9f4fd9966967e0ccc6e",
+  "observed_at": "2026-12-29T06:25:55.923804+00:00",
+  "plasbench_revision": "898da0e89dc965685bb36c14593e9b5d41353570",
   "plasbench_revision_source": "PLASBENCH_REVISION, given by the caller",
   "problems": "",
   "runtime": {
@@ -58,7 +58,7 @@
   "status": "pass",
   "tool_exit": 0,
   "tool_id": "plasgraph2",
-  "tool_version": "usage: plASgraph2_classify.py [-h] {set,gfa} ...",
+  "tool_version": "plasgraph2 v1.0.0 (commit 7bc4e92df857)",
   "validation_checks": [
     "real process exit",
     "adapter output presence",

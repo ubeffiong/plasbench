@@ -11,7 +11,7 @@
       "verified": false
     }
   },
-  "duration_seconds": "12",
+  "duration_seconds": "10",
   "evidence_type": "real_tool_run",
   "fixture": {
     "assembly_path": "contigs.fasta",
@@ -27,8 +27,8 @@
     "plasmid_share": 0.0,
     "standard": "accuracy"
   },
-  "observed_at": "2026-12-29T05:58:50.011179+00:00",
-  "plasbench_revision": "41595a20cee82df40e04c9f4fd9966967e0ccc6e",
+  "observed_at": "2026-12-29T06:26:06.762805+00:00",
+  "plasbench_revision": "898da0e89dc965685bb36c14593e9b5d41353570",
   "plasbench_revision_source": "PLASBENCH_REVISION, given by the caller",
   "problems": "the tool exited 1; the adapter exited -1; the tool called nothing as plasmid on an input that is a plasmid; log tail: Execution halted |  | Please modify format on input files and re-run gplas",
   "runtime": {
