@@ -544,6 +544,10 @@ copy or rename the reviewed file to `truth_amr.tsv`, which must still pass
 by default (`--source` widens this), so overlapping databases are not counted as
 separate gene copies.
 
+### What long reads say about the structure of a truth replicon (advisory)
+
+The six fields of the evidence record are declared or inferred from metadata. `python/truth_read_support.py` measures three of the facts behind them when long reads are available: whether reads cross the origin of a replicon and whether its end repeats its start (closure); whether reads cover an insertion sequence or resistance gene together with at least 1000 bp of flank on each side in one alignment, counting only flank that is unique in the replicon (spanning); and the long-read depth of the replicon against the chromosome (a band, not a pass or fail). It never edits the truth and nothing in scoring reads its tables (`truth_read_support.tsv`, `truth_read_support_loci.tsv`). The reads that built an assembly cannot validate it, so the evidence is labelled `consistency_only` unless an independent library is given. Thresholds are provisional (`config/truth_read_support.tsv`) and recorded in every output. See `docs/SEQUENCING_FOR_TRUTH.md` for what this does and does not verify.
+
 ### Recovery by replicon and mobility type (descriptive, non-ranking)
 
 Pooled F1 cannot say *which kinds* of plasmid a tool misses. `score_plasmids.py`

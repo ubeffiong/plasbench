@@ -746,3 +746,5 @@ test_plasmid_transport.py	2
 test_right_of_reply.py	1
 test_hypothesis_tests.py	2
 test_manual_analyses_docs.py	1
+test_truth_read_support.py	0.5
+test_truth_amr_linkage.py	0.3

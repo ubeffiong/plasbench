@@ -13,10 +13,16 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+<<<<<<< HEAD
 ### Added
 
 - PEFR stage 3 (experimental, descriptive, changes no score): the graph-level cycle model (switches, bridged pairings, locked and abstained walks) inside the audit; a fitted insert-size model for junctions; long-read bridges and Hi-C cohesion; conditional reconstruction that writes only locked walks bridged by long reads; a sequence-composition encoder trained and validated by leaving isolates out (no model shipped); temperature recalibration of the posterior and a `calibrate-real` command for real isolates. Commands `plasbench analysis pefr-structure` and `pefr-encoder`; stage 6 setting `RUN_PEFR_STRUCTURE`. On the synthetic panel the calibration gate passes (error 0.059 against a limit of 0.10) and no shared-repeat graph is called resolved; no real cohort has been run. See README "Phase three" and docs/PEFR.md.
 
+=======
+### Added -- measured structural evidence for truth references (advisory)
+- `python/truth_read_support.py` (stage 2, `RUN_TRUTH_READ_SUPPORT=1`, needs `LONG_READS` and minimap2) measures from the long reads what the six declared reference fields only state: reads that cross the origin of each replicon (closure) and a duplicated end, reads that cover each insertion sequence or resistance gene plus 1000 bp of flank in one alignment (separating clean from chimeric reads, and reporting `ambiguous_flank` when the flank repeats elsewhere in the replicon), and the depth band against the chromosome. Output: `truth_read_support.tsv` and `truth_read_support_loci.tsv` with a four-level summary (`high`, `moderate`, `low`, `unresolved`; `not_assessed` when there is no evidence) and the counts and reason beside it. Reads that built the assembly give `consistency_only` evidence; `--independent-reads` is for a second library. Thresholds are provisional and live in `config/truth_read_support.tsv`, and each output records them. It changes no score, rank, tier, endpoint or cohort, and a test checks that nothing in scoring, ranking, selection or recommendation reads it.
+- `docs/SEQUENCING_FOR_TRUTH.md`: how to sequence an isolate so its reference can carry a plasmid-linkage claim, and what PlasBench measures about a reference and what it takes on trust.
+>>>>>>> origin/main
 ### Added -- PEFR stage 2: corrected depth, junction likelihoods, recurrence, the joint posterior and the synthetic panel
 - `plasbench analysis pefr-evidence` (stage 6, `RUN_PEFR_EVIDENCE=1`) writes GC-corrected depth and copy-number classes (`benchmark.pefr_depth.tsv`), per-junction likelihoods and sequence masks from the reads (`benchmark.pefr_junctions.tsv`, `benchmark.pefr_masks.tsv`) and cross-isolate recurrence (`benchmark.pefr_cross_isolate.tsv`); the audit reads them through six new rules in `config/pefr_rules.tsv`.
 - `plasbench analysis pefr-posterior` (stage 6, `RUN_PEFR_POSTERIOR=1`) scores five explanations of each prediction against each other (`config/pefr_hypotheses.tsv`) with an abstention; `calibrate` learns weights and measures held-out calibration and writes `benchmark.pefr_calibration.tsv` and `benchmark.pefr_weights.tsv`. Every probability is labelled uncalibrated.

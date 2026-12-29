@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 407 analysis modules, 23 registered tools and baselines (20 real tools), 406 registered
-outputs, 64 run switches, 746 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 409 analysis modules, 23 registered tools and baselines (20 real tools), 406 registered
+outputs, 65 run switches, 748 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -379,7 +379,7 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 
 ## 6. Every module
 
-407 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+409 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -423,11 +423,13 @@ The registry (`config/tool_capabilities.tsv`) lists 23 entries: 20 real tools an
 | `simulate_reads.py` | Simulate short+long reads from a REAL, complete reference assembly, for |
 | `summarize_depth_ladder.py` | Summarize PlasBench score rows from a deterministic depth-ladder experiment. |
 | `summarize_read_quality_ladder.py` | Summarize PlasBench score rows from a deterministic read-quality-ladder |
+| `truth_amr_linkage.py` | how far the evidence goes for "this resistance gene sits on this plasmid" on the truth reference (advisory; never scored). |
 | `truth_depth_anomalies.py` | Advisory truth QC: coverage-anomaly regions from benchmark-read depth. |
 | `truth_exclusion_sensitivity.py` | the headline with and without the evidence-based truth exclusion (audit AU-051). |
 | `truth_ledger.py` | Truth evidence ledger: three separate questions per replicon, who decided what, and where reviewers disagree. |
 | `truth_marker_overlap.py` | which tools share a database with the evidence that labelled the truth? |
 | `truth_provenance.py` | how was each truth assembly built, and how far can it |
+| `truth_read_support.py` | what the long reads say about the structure of each truth replicon (advisory; never edits truth, never scored). |
 | `truth_region.py` | How far does a tool's score, and a pair's order, move across the plausible truths? |
 | `truth_uncertainty.py` | Score tools under every plausible truth, and inside and outside the confident part of the truth. |
 | `validate_cohort.py` | Validate a PlasBench cohort locally and against linked NCBI metadata. |
@@ -1309,6 +1311,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_ASSEMBLY_ADEQUACY` | `1` | see the comment block above it in config/config.sh |
 | `RUN_REPEAT_CONTENT` | `1` | see the comment block above it in config/config.sh |
 | `RUN_TRUTH_DEPTH_ANOMALIES` | `0` | see the comment block above it in config/config.sh |
+| `RUN_TRUTH_READ_SUPPORT` | `1` | see the comment block above it in config/config.sh |
 | `RUN_PLASBIN_FLOW` | `0` | see the comment block above it in config/config.sh |
 | `RUN_STATS_VALIDATION` | `0` | see the comment block above it in config/config.sh |
 | `RUN_RANK_SENSITIVITY` | `1` | see the comment block above it in config/config.sh |

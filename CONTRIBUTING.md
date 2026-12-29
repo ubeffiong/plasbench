@@ -88,6 +88,8 @@ your own GitHub login is required.
    questions about provenance or curation — that scrutiny is what keeps the
    cohort's evidence rules meaningful.
 
+If you sequence the isolate yourself, read [Sequencing an isolate so that its reference can be trusted](docs/SEQUENCING_FOR_TRUTH.md) first: it says how to get a reference that can carry a plasmid-linkage claim and which parts PlasBench measures.
+
 ### What this is not
 
 This is a manual, one-contributor-at-a-time workflow, not an automated
