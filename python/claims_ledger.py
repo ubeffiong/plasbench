@@ -74,7 +74,7 @@ def main(argv=None):
             print("docs/CLAIMS_LEDGER.md is stale: run python python/claims_ledger.py", file=sys.stderr)
             return 1
         return 0
-    OUT.write_text(text, encoding="utf-8", newline="\n")
+    OUT.write_bytes((text).encode("utf-8"))
     print(f"wrote {OUT.relative_to(ROOT)} ({len(rows)} claims)")
     return 0
 

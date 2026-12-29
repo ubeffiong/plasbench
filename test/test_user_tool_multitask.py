@@ -12,6 +12,15 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Tools installed under the real home (~/.plasbench/tools) join the capability registry, so a machine that has used add-ons would change what
+# "the shipped registry" and "all" mean here. Run against an empty home and no extra tool folders.
+import atexit as _atexit
+import shutil as _shutil
+_HOME = tempfile.mkdtemp(prefix="pb_test_home_")
+_atexit.register(_shutil.rmtree, _HOME, True)
+os.environ["HOME"] = os.environ["USERPROFILE"] = _HOME
+os.environ.pop("PLASBENCH_TOOLS_PATH", None)
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
 
