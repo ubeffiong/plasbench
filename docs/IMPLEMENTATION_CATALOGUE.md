@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 419 analysis modules, 26 registered tools and baselines (20 real tools), 416 registered
-outputs, 71 run switches, 764 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 420 analysis modules, 26 registered tools and baselines (20 real tools), 416 registered
+outputs, 71 run switches, 765 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-419 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+420 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -790,6 +790,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `propose_independent_cohort.py` | a proposed cohort of isolates whose truth does not depend on the reads the tools are tested on. |
 | `publish_biotools.py` | Update the bio.tools entry from docs/publishing/biotools.json (.github/workflows/publish-platforms.yml runs this after a release). |
 | `qc_pilot.py` | A short-read QC pilot on real reads: the first part of each run's paired FASTQ files, measured with short_read_qc.py. |
+| `real_record_review.py` | Who reviewed each real-run record, and may a tool be called `real_binary_checked`? |
 | `reconstruction_ladder.py` | A named ladder of correctness for each truth plasmid, with chimera and rotation-invariant exactness. |
 | `record_host.py` | which machine did this run use? One row per distinct host in results/run_hosts.tsv. |
 | `regenerate_visuals.py` | say which report sections a finished results folder can draw, and rebuild the cheap missing inputs in place. |

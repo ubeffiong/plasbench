@@ -48,16 +48,10 @@ def main():
     check("the evidence file actually mentions the tool's adapter", not unmentioned, unmentioned)
     records = ROOT / "test" / "real_tools" / "records"
     claimed = [t for t, c in caps.items() if c.get("validation_status") == "real_binary_checked"]
-    def passed(tool):
-        """A record file with a ROW for this tool whose status is exactly 'pass' (not a substring match: 'bypass' or a problem text containing 'pass' is not a pass)."""
-        import csv
-        for path in (records.glob("*.tsv") if records.is_dir() else []):
-            with open(path, newline="", encoding="utf-8") as handle:
-                if any(r.get("tool") == tool and r.get("status") == "pass" for r in csv.DictReader(handle, delimiter="\t")):
-                    return True
-        return False
-    missing = [t for t in claimed if not passed(t)]
-    check("real_binary_checked needs a reviewed workflow record that passed for that tool (none is claimed until one exists)", not missing, missing)
+    sys.path.insert(0, str(ROOT / "python"))
+    import real_record_review  # noqa: E402
+    missing = {t: real_record_review.problems(t) for t in claimed if real_record_review.problems(t)}
+    check("real_binary_checked needs a committed record whose newest run passed AND a REVIEWS.tsv row about that record (python/real_record_review.py)", not missing, missing)
     untested = {t for t, c in caps.items() if c.get("validation_status") == "untested"}
     check("every untested tool is acknowledged (a new adapter cannot ship untested by accident)", untested <= ACKNOWLEDGED_UNTESTED, sorted(untested - ACKNOWLEDGED_UNTESTED))
     check("an acknowledged-untested tool that has since been tested is removed from the list", ACKNOWLEDGED_UNTESTED <= untested, sorted(ACKNOWLEDGED_UNTESTED - untested))
