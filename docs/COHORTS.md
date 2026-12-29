@@ -57,6 +57,19 @@ BioProject identifiers exactly match the cohort row. It cannot prove biological
 identity beyond deposited metadata; curators should still review strain/isolate
 names, collection metadata, and associated publications.
 
+## Tiers of evidence: the Challenge Atlas (proposed naming)
+
+The plan in [GOLD_STANDARD_PLAN.md](GOLD_STANDARD_PLAN.md) groups the cohorts into three public tiers, so a reader sees what each can support. This is a naming and
+labelling proposal; no cohort is renamed and no file changes.
+
+| Tier | What it is | Where it stands |
+|---|---|---|
+| 1. Closed reference | The existing locked cohorts and panels | exists |
+| 2. Adversarial and repeat-hard | Stress simulations and defect-injection sets (`simulate_stress.py`, `defect-injection`) | exists as tools; no published set |
+| 3. Blinded hold-out | Truth held by a steward ([HOLDOUT_OPERATION.md](HOLDOUT_OPERATION.md)) | not operating |
+
+Each release should state what it can and cannot support, and a hard-case dimension needs a minimum number of independent clusters before any subgroup claim.
+
 ## Strict candidate screening
 
 For a 40-60 isolate public release, start with a broad candidate table rather
@@ -573,11 +586,12 @@ be tied to the condition and not to a different genome:
 
 | Knob | What changes in the derived reference |
 |---|---|
-| `copy_number` | each plasmid is simulated at VALUE times the chromosome depth (only the per-replicon depth table changes) |
+| `copy_number` | each plasmid is simulated at VALUE times the chromosome depth (only the per-replicon depth table changes); any positive VALUE is allowed, including above 100, and the chromosome depth is lowered when needed so no plasmid passes `--max-plasmid-depth` (default 3000x), keeping the ratio asked for |
 | `plasmid_count` | the isolate has VALUE plasmids: more come from `--donors` (plasmids of other real isolates), fewer keeps the largest |
 | `similarity` | a second copy of the largest plasmid, diverged by a substitution rate of VALUE |
 | `inserted_repeats` | VALUE copies of one 1.3 kb element (random, both strands) placed in every replicon, so a repeat is shared by all of them |
 | `contamination` | a VALUE bp stretch of the chromosome is copied into the largest plasmid |
+| `mixed_strain` | a second strain is sequenced with the first: its chromosome and diverged copies of every other plasmid (largest first) differ by a substitution rate of VALUE; the remaining plasmids stay in the first strain only and a `--donors` plasmid belongs to the second strain only |
 
 A `baseline` condition (nothing changed) is always built, because every threshold is relative to it. The manifest (`stress_manifest.tsv`) records what was asked and what was
 MEASURED in the derived reference (realised divergence, repeat copies found, bp added), so a condition that did not do what it says is visible. Each isolate gets a

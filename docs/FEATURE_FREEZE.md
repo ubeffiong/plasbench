@@ -1,6 +1,6 @@
 # Feature freeze
 
-**In force from the merge of this page** until every exit condition below is met.
+**Lifted on 29 December 2026 by UbEffiong, to be frozen again after the next release.** While it is lifted, the exceptions listed below were used to add the reference-free checks and the posterior-graph track; the exit conditions are **not** met (the protocol is not registered, no independent-truth cohort is archived, nobody outside the project has rebuilt it), so the rules under "Allowed", "Not allowed" and "Scoring changes" return unchanged at the refreeze. A change that alters a number in `scores.tsv` or a rank still needs everything under "Scoring changes" while the freeze is lifted.
 
 ## Why
 
@@ -72,3 +72,4 @@ This records what was built. The repeat-aware module is approved (line above). T
 * **Under "Allowed", as a fix:** reads whose quality scores were not kept (every base `?`) stopped SPAdes with "Failed to determine offset". PlasBench now passes `--phred-offset 33` for such reads and flags them in the read check. This is a crash fix with a test that fails without it.
 * **The four-isolate trial** (`docs/registration/opbi_run.sh trial`) is a rehearsal of the run procedure before registration. It was still running on 28 December 2026.
 * **2026-12-28 — reference-free checks of predictions — approved by UbEffiong, to be frozen again after the next release.** Four further descriptive observations for isolates without a reference: the reads mapped back onto each prediction, k-mer support, universal marker genes on the prediction, and a per-contig consensus between tools ([METHODS](METHODS.md#reference-free-evidence-descriptive)). They add metrics and one table, change no score, rank, recommendation or run, and are read by no scorer. Until the hidden-reference test has shown that any of them tracks accuracy, each stays a description.
+* **2026-12-29 — the posterior-graph track (the second phase of the reference-free work) — approved by UbEffiong, to be frozen again after the next release.** A file contract for calibrated junction probabilities and abstention masks, a scorer with identifiability-stratified tables and abstention gates, and a reference sampler, all run as `plasbench analysis` commands. It changes no score, rank or existing output, and ranks no tool. See [the track](POSTERIOR_GRAPH.md).

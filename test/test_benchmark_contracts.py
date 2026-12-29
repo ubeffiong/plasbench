@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 import benchmark_panels as panels  # noqa: E402
 import benchmark_submission as submission  # noqa: E402
+import submission_help  # noqa: E402
 import metric_audit  # noqa: E402
 import require_pinned_real_tool_inputs as pins  # noqa: E402
 import write_manifest  # noqa: E402
@@ -183,6 +184,30 @@ def main():
             extra_file.write_bytes(content)
             check(f"{name} content {content!r} is {'accepted' if valid else 'rejected'}", (submission.content_check(extra_file, "") == []) is valid)
             extra_file.unlink()
+        # a posterior_graph output (docs/POSTERIOR_GRAPH.md) is read against its contract and its sample; any other role is only parsed
+        post = bundle / "outputs" / "post.json"
+
+        def posterior_doc(sample_id, **change):
+            doc = {"contract": "plasbench.posterior_graph/1", "sample_id": sample_id, "graph_digest": "sha256:" + "0" * 64,
+                   "posterior_samples": 10, "replicons": [], "junctions": []}
+            doc.update(change)
+            return doc
+
+        def with_posterior(content, role="posterior_graph"):
+            post.write_text(json.dumps(content), encoding="utf-8")
+
+            def add(payload):
+                payload["results"][0]["outputs"].append({"path": "outputs/post.json", "role": role, "media_type": "application/json",
+                                                         "producer": "my_tool 1", "sha256": digest(post), "size_bytes": post.stat().st_size})
+            report = run(add)
+            post.unlink()
+            return report
+
+        check("a sound posterior_graph output is accepted", with_posterior(posterior_doc(sample))["valid"])
+        check("a posterior_graph output for another sample is rejected", codes(with_posterior(posterior_doc(others[0]))) == {"SUB_POSTERIOR_GRAPH"})
+        check("a posterior_graph output that breaks the contract is rejected", codes(with_posterior(posterior_doc(sample, posterior_samples=0))) == {"SUB_POSTERIOR_GRAPH"})
+        check("the same file under another role is only parsed", with_posterior(posterior_doc(sample, posterior_samples=0), role="notes")["valid"])
+        check("the new code has a fix", submission_help.fix_for("SUB_POSTERIOR_GRAPH").startswith("Write it as plasbench.posterior_graph/1"))
         (bundle / "notes.txt").write_text("x", encoding="utf-8")
         check("an unlisted file is rejected", codes(run()) == {"SUB_FILE_UNLISTED"})
         (bundle / "notes.txt").unlink()

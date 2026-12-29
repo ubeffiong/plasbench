@@ -19,6 +19,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import posterior_graph  # noqa: E402
 import strict_json  # noqa: E402
 import submission_help  # noqa: E402
 from benchmark_panels import ROOT, load_manifest, read_tsv, validate as validate_panel  # noqa: E402
@@ -122,6 +123,19 @@ def content_check(path, media_type):
     except (OSError, UnicodeError, ValueError, csv.Error, RecursionError) as exc:
         return [str(exc)]
     return None
+
+
+def posterior_problems(path, sample_id):
+    """Problems in a posterior_graph output (docs/POSTERIOR_GRAPH.md). The graph itself is not in a bundle, so ids, links and the digest are
+    checked later, by whoever scores it with the graph (posterior-graph-score); here only the contract and the sample are."""
+    try:
+        doc = strict_json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, ValueError, RecursionError) as exc:
+        return [str(exc)]
+    found = posterior_graph.validate(doc, None)
+    if not found and isinstance(sample_id, str) and doc.get("sample_id") != sample_id:
+        found = [f"sample_id is {doc.get('sample_id')!r}, the result is for {sample_id!r}"]
+    return found[:3]
 
 
 def output_contracts():
@@ -478,6 +492,9 @@ def validate(manifest_path, bundle_dir=None, panel_path=None, report_path=None):
                         warnings.append(f"{out_label}: content of {rel} was not checked (only TSV, CSV, JSON and FASTA are read)")
                     for problem in problems or []:
                         errors.add("SUB_FILE_CONTENT", f"{out_label}: {rel}: {problem}")
+                    if output.get("role") == "posterior_graph" and not problems:
+                        for problem in posterior_problems(file_path, sample_id):
+                            errors.add("SUB_POSTERIOR_GRAPH", f"{out_label}: {rel}: {problem}")
         if status == "completed" and isinstance(tool.get("output_unit"), str):
             for out_label, primary in primaries:
                 if not primary.stat().st_size:

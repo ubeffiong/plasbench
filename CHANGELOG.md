@@ -15,9 +15,67 @@ history is lost, only the numbering is cleaner. See
 
 ### Added -- real-binary records for six short-read tools (awaiting review)
 - `check_real_tool.py` has run recipes for PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC, plASgraph2 and gplas2_external. Local runs on one real isolate: the first five pass and recover the whole known plasmid (and over-call, as `plasmid_share` shows); **gplas2_external fails**, because stage 4 runs `gplas predict` on the raw SPAdes graph, which gplas rejects for a table it accepts on the graph copy without depth tags. PLASMe, Plasmer and plsMD were not run (not installed or no database). No tool changes its level until a person reviews its record.
+### Added -- mixed strains and high copy numbers in the stress simulator
+
+- `plasbench analysis simulate-stress` has a `mixed_strain` knob (a second strain whose chromosome and diverged copies of every other plasmid differ by the rate asked for; the other plasmids stay in the first strain only, a `--donors` plasmid in the second only; the manifest measures the realised divergence and counts the shared, first-only and second-only plasmids). `copy_number` is validated (positive and finite) and any value above 100 is allowed; the chromosome depth is lowered so no plasmid passes `--max-plasmid-depth` (default 3000x), keeping the ratio asked for, and the manifest says so. `mixed_strain` is harder as the value falls, as `similarity` is.
+
+### Added -- digital twins
+
+- `plasbench analysis digital-twin` builds a simulated twin of each real isolate (same reference and truth, reads at the isolate's measured depth and read length, plasmids at their measured copy numbers) so `arm-gap` can measure the real-versus-simulated gap per tool. What the simulator does not copy is listed. Twins are `truth_source=simulated`.
+
+### Added -- scoring under each reading of the truth ledger
+
+- `plasbench analysis ledger-readings` re-scores every tool, through the unchanged scorer and the registered alignment filters, under each reading of the replicons the truth ledger leaves contested, and writes a variants table that `truth-region` reads for the identification interval and pair stability. No registered score changes.
+
+### Added -- adaptive cohort design
+
+- `plasbench analysis adaptive-design` ranks candidate isolates for sequencing by the predicted score gap on the tool pairs still too close to call, preferring new clusters, and says whether the cohort would reach the minimum number of clusters. Candidates far from the existing isolates are marked `extrapolating`.
+
+### Added -- interval calibration
+
+- `plasbench analysis irt-calibration` simulates cohorts of 5, 10 and 20 clusters and reports how often the item-response 90% interval and the cluster-bootstrap interval cover the true tool ability. In the default setting the model covers 0.88 to 0.91 and the bootstrap 0.73 to 0.86, reproducing the under-coverage of finding 7 for the bootstrap; both under the model's own assumptions.
+
+### Added -- citation block
+
+- `plasbench analysis cite` prints the block a tool paper should cite: the release and DOI from `CITATION.cff`, the cohort lock, and, from a run manifest, the scoring version, data id and tool versions, flagging a run from another release or on another sheet than the lock. Text, BibTeX or JSON; a missing fact reads `not recorded`.
+
+### Added -- deposition-date split
+
+- `plasbench analysis deposition-split` compares per-plasmid recovery on genomes released before and after each tool's database release date (or one common cutoff), with the gap, counting undated samples apart. Descriptive; no score changes.
+
+### Added -- replicon and mobility class agreement
+
+- `plasbench analysis class-agreement` asks whether each reconstructed plasmid carries the replicon or mobility labels of the truth plasmid it matches, and whether a merge makes it carry another plasmid's label. Descriptive; no score changes.
+
+### Added -- scored boundary stratum
+
+- `plasbench analysis boundary-stratum` scores the replicons the headline leaves out, per tool and boundary class, beside the headline, counting a replicon with no per-plasmid row as `no_row` rather than a miss. Never part of the headline.
+
+### Added -- skill over baseline
+
+- `plasbench analysis baseline-skill` gives each tool's skill over the best trivial baseline sample by sample, (tool - best baseline) / (1 - best baseline), averaged by study with an interval from 5 clusters, and the share of samples above the baseline. Samples where a baseline is perfect are counted as having no headroom. Descriptive; the registered `beats_best_baseline` column and every score are unchanged.
 
 ### Fixed -- the two boundary-class tables are registered
 - `benchmark.boundary_classes.tsv` and `benchmark.boundary_summary.tsv` (written by `boundary-classes`) were missing from `python/report_surfaces.py` and `config/report_inputs.tsv`, so `test_registration_complete` failed on main. Registered as `partly` (Artifact explorer; written by their own analysis, not stage 6).
+### Added -- claim tiers
+
+- `plasbench analysis claim-tiers` writes `docs/CLAIM_TIERS.md` from `config/claim_tiers.tsv` (the claim tier and evidence of each analysis the plan added) and, with `--check`, refuses structural support on k-mer or alignment evidence and an analysis without a tier.
+
+### Added -- difficulty model
+
+- `plasbench analysis difficulty-model` fits, per tool, how plasmid length, GC offset, repeat density and sharing predict recovery, checks it leave-one-sample-out, and marks it `advisory` only above an AUC of 0.65 with enough plasmids; otherwise `withheld`. Descriptive; no registered score changes.
+
+### Added -- plasmid lineages
+
+- `plasbench analysis plasmid-lineage` groups truth plasmids by shared k-mers and writes a weight per plasmid and a sample cluster file in the form the existing resampling reads, so near-copies of one backbone can be resampled as one unit. No registered score changes.
+
+### Added -- truth uncertainty
+
+- `plasbench analysis truth-uncertainty` scores each tool's recovery under every plausible reading of the contested truth replicons (from the truth ledger) and reports the point, confident-core, inside and outside scores, the lowest and highest, and for each pair the share of readings in which one tool scores above the other. A bound, not a probability. No registered score changes.
+
+### Added -- correctness ladder
+
+- `plasbench analysis ladder` gives each truth plasmid a level from L0 (detected) to L4 (exact circle, up to rotation and strand), a chimera or split class, and a payload-weighted recovery range. Rotating or reverse-complementing a perfect circle does not change anything. Descriptive; no registered score changes.
 
 ### Added -- real-binary records for geNomad and gplas2_mob (awaiting review)
 - `test/real_tools/check_real_tool.py` can run geNomad (on a plasmid FASTA, with its database folder checked first) and gplas2_mob (the five steps of stage 4, from a SPAdes assembly graph, measured against the isolate's known plasmid with `--truth`). A local run of each passed and is committed as `test/real_tools/records/genomad.json` and `gplas2_mob.json`. The tools stay `adapter_tested` until a person reviews the records; the floors in `expected.tsv` are not set. See `docs/TOOL_COVERAGE.md`.
@@ -51,6 +109,16 @@ history is lost, only the numbering is cleaner. See
 ### Added -- graph-native evaluation and oracle ceiling
 
 - `plasbench analysis graph-eval` scores predicted bins on the assembly graph itself (node level and per-plasmid whole, merged, fragmented or missed, with link connectivity) and gives a tool-free ceiling per plasmid: the share of its length the graph represents, its connected pieces and the best single-molecule recovery. Experimental and descriptive; no score or rank changes.
+
+### Added -- posterior-graph track: calibrated junctions, identifiability and abstention (second phase of the reference-free work; approved exception to the feature freeze, 29 December 2026)
+
+- A tool can submit, for an assembly graph, a probability for every junction it considers and a mask of the switches it will not resolve (`plasbench.posterior_graph/1`, `python/posterior_graph.py`; `plasbench analysis posterior-graph-validate`). A junction is the pairing of one way in with one way out at a segment, on oriented nodes, so a shared repeat is visible where edge flow is not.
+- `plasbench analysis posterior-graph-score` scores those files against a table of closed truth walks: Brier and expected calibration error of the junction probabilities, selective accuracy at 80 % coverage and the area under the risk-coverage curve, false certainty, locked recall and three abstention gates, each read in the strata `unique` and `repeat_ambiguous` (a segment the truth passes twice or more). It writes a stratified table, not a ranking. The three gate values (0.5, 0.5, 0.2) are **experimental and non-gating**: they are read from `config/posterior_graph_gates.tsv`, every row carries `gate_status = experimental`, and the command exits 0 unless `--enforce-gates` is given (exit 4), until a synthetic IS-swap panel and a clade/time holdout calibration have been run.
+- `plasbench analysis flow-posterior` is a reference sampler: closed walks with integer copy numbers on the graph (flow conserved by construction), a negative-binomial depth term, an optional link term and an optional biology term, a complexity penalty, and merge and split moves that stay on the decompositions the depth cannot tell apart. It reports switch entropy under a likelihood-equivalence ensemble as well as under the posterior, because the parsimony prior can hide an ambiguity the data cannot resolve. Experimental; no tool is recommended by it.
+- The README section "Posterior-graph track" and `docs/POSTERIOR_GRAPH.md` give the formulas as proposed, the version built, every difference and every part not built (sequence encoders, methylation and Hi-C channels, GC correction, parallel tempering, a chromosome walk). It builds on the reference-free checks of the previous entry, which are unchanged.
+- Wired end to end: an opt-in stage-6 job (`RUN_POSTERIOR_GRAPH=1`, default off; settings `POSTERIOR_GRAPH_STEPS`, `_CHAINS`, `_MAX_BP`, `_TAU`, `_MAX_SEGMENTS`; `plasbench analysis posterior-graph-run`) reads `<data-dir>/<sample>/assembly_graph.gfa`, runs the reference sampler, validates and scores any `posterior_graph/*.json` files a tool left there (against `truth_walks.tsv` when present) and writes five tables (`benchmark.posterior_graph_status.tsv`, `.posterior_switches.tsv`, `.posterior_graph.tsv`, `.posterior_junctions.tsv`, `.posterior_plasmids.tsv`, registered as table contracts) and a switch block in the report. A bundle given to `plasbench submission` may carry a posterior file (`role: posterior_graph`, error code `SUB_POSTERIOR_GRAPH`). Six descriptive metrics are registered (`posterior_*`, not rankable, evidence unvalidated) and three claims in the claims ledger (software only or untested).
+- Hardening: the sampler's `converged` flag now also requires the copy-number estimates of the chains to agree (a scale check had shown `converged: true` with two wrong copy numbers); a regression test fails under the old rule on 7 of 12 seeds. Degraded inputs (missing, empty or malformed GFA, no depth, bad options, truncated enumeration) end with a clear message and a defined exit code; a SPAdes 3 graph with `KC:i:` read counts and no `DP:f:` is read; a duplicate segment name is an error.
+- No scoring number, rank or `scores.tsv` column changes, and no existing output changes; the pipeline stage is off by default. No result has been checked on a real isolate; `test/test_posterior_graph.py` uses a graph whose answer is known by construction.
 
 ### Added -- four more reference-free checks (descriptive; approved exception to the feature freeze, 28 December 2026)
 

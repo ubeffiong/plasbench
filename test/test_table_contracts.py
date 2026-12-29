@@ -53,6 +53,8 @@ def produced():
     import reference_free_evidence as rfe
     import hidden_reference_validation as hrv
     import mge_handcheck as mh
+    import posterior_graph_run as pgr
+    import posterior_graph_score as pgs
     described = {
         "reference_repeat_groups": ra.GROUP_FIELDS, "is_copy_recovery": ra.COPY_FIELDS, "is_copy_recovery_summary": ra.SUMMARY_FIELDS,
         "is_region_fragmentation": ra.FRAGMENT_FIELDS, "is_region_fragmentation_summary": ra.FRAGMENT_SUMMARY_FIELDS,
@@ -63,7 +65,28 @@ def produced():
         "mge_recovery": ir.COPY_FIELDS, "is_linkage": ir.LINK_FIELDS, "is_retention_summary": ir.SUMMARY_FIELDS, "is_retention_pairs": ir.PAIR_FIELDS,
         "is_retention_sensitivity": ir.SENSITIVITY_FIELDS, "arg_mge_preservation": ir.ASSOCIATION_FIELDS, "mge_placement": ir.PLACEMENT_FIELDS,
         "mge_stratification": ir.STRATUM_FIELDS, "mge_boundaries": ir.BOUNDARY_FIELDS, "arg_mge_pairs": ir.PAIR_FIELDS, "mge_map_blocks": ir.BLOCK_FIELDS,
-        "reference_free_evidence": rfe.FIELDS, "hidden_reference_validation": hrv.FIELDS, "mge_handcheck": mh.FIELDS}
+        "reference_free_evidence": rfe.FIELDS, "hidden_reference_validation": hrv.FIELDS, "mge_handcheck": mh.FIELDS,
+        "posterior_graph_status": pgr.STATUS_FIELDS, "posterior_switches": pgr.SWITCH_FIELDS, "posterior_graph": pgs.SUMMARY_FIELDS,
+        "posterior_junctions": pgs.JUNCTION_FIELDS, "posterior_plasmids": pgs.PLASMID_FIELDS}
+    # The descriptive analyses added with the gold-standard plan (docs/GOLD_STANDARD_PLAN.md). Header = the module's own field list.
+    import metamorphic_audit, truth_region, irt_rank, rank_equivalence, truth_ledger, defect_injection, metric_axioms, selective_prediction
+    import generalisation_curve, arm_gap, boundary_classes, failure_causes, cost_estimate, epi_fidelity, tool_cards, graph_eval, reconstruction_ladder
+    import truth_uncertainty, plasmid_lineage, difficulty_model
+    import baseline_skill, boundary_stratum, class_agreement, deposition_split, irt_calibration, adaptive_design, ledger_readings
+    described.update({
+        "metamorphic": metamorphic_audit.FIELDS, "truth_region": truth_region.REGION_FIELDS, "rank_stability_truth": truth_region.PAIR_FIELDS,
+        "irt_rank": irt_rank.RANK_FIELDS, "irt_pairs": irt_rank.PAIR_FIELDS, "irt_isolates": irt_rank.ISOLATE_FIELDS,
+        "rank_equivalence": rank_equivalence.FIELDS, "truth_ledger": truth_ledger.OUT_FIELDS, "truth_ledger_variants": truth_ledger.VARIANT_FIELDS,
+        "truth_ledger_agreement": truth_ledger.AGREEMENT_FIELDS, "defect_injection": defect_injection.FIELDS, "metric_axioms": metric_axioms.FIELDS,
+        "selective_prediction": selective_prediction.FIELDS, "generalisation": generalisation_curve.FIELDS, "generalisation_slope": generalisation_curve.SLOPE_FIELDS,
+        "arm_gap": arm_gap.FIELDS, "boundary_classes": boundary_classes.OUT_FIELDS, "boundary_summary": boundary_classes.SUMMARY_FIELDS,
+        "failure_causes": failure_causes.OUT_FIELDS, "failure_causes_summary": failure_causes.SUMMARY_FIELDS, "cost_estimate": cost_estimate.FIELDS,
+        "epi_fidelity": epi_fidelity.FIELDS, "tool_cards": tool_cards.FIELDS, "graph_eval": graph_eval.NODE_FIELDS, "graph_paths": graph_eval.PATH_FIELDS,
+        "ladder": reconstruction_ladder.FIELDS, "ladder_summary": reconstruction_ladder.SUMMARY_FIELDS,
+        "truth_uncertainty": truth_uncertainty.FIELDS, "truth_uncertainty_pairs": truth_uncertainty.PAIR_FIELDS, "plasmid_lineage": plasmid_lineage.FIELDS,
+        "difficulty_model": difficulty_model.OUT_FIELDS, "difficulty_plasmids": difficulty_model.PLASMID_FIELDS,
+        "baseline_skill": baseline_skill.FIELDS, "boundary_stratum": boundary_stratum.FIELDS, "class_agreement": class_agreement.FIELDS, "deposition_split": deposition_split.FIELDS,
+        "irt_calibration": irt_calibration.FIELDS, "adaptive_design": adaptive_design.FIELDS, "ledger_variants": ledger_readings.VARIANT_FIELDS, "ledger_readings": ledger_readings.READING_FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:

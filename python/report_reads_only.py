@@ -92,6 +92,23 @@ def consensus_block(rows):
     return rc.Raw("<h4>Consensus between tools</h4>" + note + "<p>Marked uncertain: placed by one tool only, and carrying an AMR gene or an insertion sequence.</p>" + str(table))
 
 
+def switch_block(rows):
+    """Switches whose pairings the data alone cannot settle, from the posterior-graph track's reference sampler (RUN_POSTERIOR_GRAPH=1)."""
+    rows = [r for r in rows if r.get("producer") == "plasbench-flow-reference"]
+    if not rows:
+        return ""
+    open_ones = [r for r in rows if r.get("abstain") == "yes"]
+    unreliable = any(r.get("quality") == "unreliable" for r in rows)
+    note = (f"<p>The assembly graph has {len(rows)} switch(es), segments with more than one way in or out; {len(open_ones)} abstain. A switch abstains when the depth and link evidence "
+            "fit more than one way of pairing its flanks, so <strong>no tool can say which flanks belong together there</strong>. This is a property of the graph and the reads, not of a tool, "
+            "and it is not a score. Experimental.</p>"
+            + ("<p class='muted'>The sampler did not settle (candidate walks cut short or chains disagreeing), so every switch abstains.</p>" if unreliable else ""))
+    table = (rc.panel(["Segment", "Entropy from the data", "Entropy with the parsimony prior", "Pairings seen"],
+                      [[r["unitig_id"], r.get("switch_entropy", ""), r.get("posterior_entropy", "") or "—", r.get("configurations_seen", "")] for r in open_ones], sortable=True)
+             if open_ones else "<p class='muted'>No switch abstains.</p>")
+    return rc.Raw("<h4>Switches the graph leaves open</h4>" + note + str(table))
+
+
 def evidence_block(rows):
     rest = [r for r in rows if r.get("category") != "agreement"]
     if not rest:
@@ -141,13 +158,16 @@ def render(prefix, esc, link):
     by_cover, by_evidence, by_consensus = defaultdict(list), defaultdict(list), defaultdict(list)
     for r in rc.read_tsv(f"{prefix}.reference_free_consensus.tsv") or []:
         by_consensus[r["sample"]].append(r)
+    by_switch = defaultdict(list)
+    for r in rc.read_tsv(f"{prefix}.posterior_switches.tsv") or []:
+        by_switch[r["sample"]].append(r)
     for r in coverage:
         by_cover[r["sample"]].append(r)
     for r in evidence:
         by_evidence[r["sample"]].append(r)
     samples = sorted(set(by_cover) | set(by_evidence))
     downloads = "".join(f" <a href='{esc(link(f'{prefix}.{name}.tsv'))}' download>{esc(name.replace('_', ' '))} table</a>"
-                        for name in ("evidence_coverage", "reference_free_evidence", "reference_free_consensus") if os.path.isfile(f"{prefix}.{name}.tsv"))
+                        for name in ("evidence_coverage", "reference_free_evidence", "reference_free_consensus", "posterior_switches") if os.path.isfile(f"{prefix}.{name}.tsv"))
     lead = ("Isolates with no reference sequence are reconstructed but cannot be scored. " + esc(NOT_SCORE) + (" Download:" + downloads + "." if downloads else ""))
     if not samples:
         body = rc.note("No isolate without a reference was found in this run, or its tables were not written (REFERENCE_FREE_EVIDENCE_SCOPE=off). Every isolate here was scored.", "good")
@@ -159,7 +179,7 @@ def render(prefix, esc, link):
             facts = ", ".join(f"{m.replace('input_', '').replace('_', ' ')} {descriptors[m]['value']}" for m in
                               ("input_assembly_size_bp", "input_contig_count", "input_n50", "input_gc_percent", "read_depth_x") if descriptors.get(m, {}).get("value"))
             parts.append(f"<div class='rpt-isolate'><h3>{esc(sample)}</h3>" + (f"<p class='muted'>{esc(facts)}</p>" if facts else "")
-                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(evidence_block(rows)) + "</div>")
+                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(switch_block(by_switch.get(sample, []))) + str(evidence_block(rows)) + "</div>")
         body = "".join(parts)
     sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + validation_block(prefix, esc, link)))
     return f"<a href='#{SECTION}'>Isolates without a reference</a>", sections

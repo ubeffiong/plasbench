@@ -69,6 +69,9 @@ publication of identities or outcomes. Exposure is reported as `independent`, `p
 is the answer whenever a required list was not supplied. A confirmed leak retires the release. Today `holdout_operational` is `no`: no blind claim
 may be made.
 
+The procedure that meets these requirements, and the commands that support it (an access log, a canary leak check, a blind audit packet and an aggregate-only release),
+are in [HOLDOUT_OPERATION.md](HOLDOUT_OPERATION.md). The tooling does not satisfy the requirements by itself: the steward is still unassigned and no hold-out exists.
+
 ## 7. Submissions
 
 Contract 1.0 ([guide](BENCHMARK_PANELS_AND_SUBMISSIONS.md)). Intake is local or curator-mediated. States and who may change them are in the guide.

@@ -1,0 +1,8 @@
+# Thresholds the posterior-graph scorer reports against (python/posterior_graph_score.py). They are PROPOSALS by the maintainer, not calibrated and not registered.
+# status `experimental`: the scorer prints which tools pass or fail them but nothing is gated on them (no exit status, no rank, no scoring change) unless --enforce-gates is given.
+# They stay experimental until a synthetic insertion-sequence-swap panel and a holdout calibration have been run and the values are chosen from those runs, not from the one hand-built graph in test/test_posterior_graph.py.
+gate	value	status	meaning
+tau_low	0.5	experimental	a switch with uncertainty at or above this is abstained (the same value the reference sampler uses for its mask)
+min_coverage	0.5	experimental	share of resolvable (unique) switches a tool must not abstain from
+min_recall	0.5	experimental	share of truth plasmid junctions at resolvable switches a tool must recall without abstaining
+max_false_certainty	0.2	experimental	largest share of not-abstained answers at repeat-ambiguous switches that may be wrong

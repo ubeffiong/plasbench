@@ -112,7 +112,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (220 files)
+## Per run (results folder top level) (251 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -265,6 +265,11 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.reference_free_evidence.tsv` | reference_free_evidence.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `reads-only` |
 | `benchmark.reference_free_consensus.tsv` | reference_free_evidence.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `reads-only` |
 | `benchmark.reference_free_evidence.provenance.json` | reference_free_evidence.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `reads-only` |
+| `benchmark.posterior_graph_status.tsv` | posterior_graph_run.py | 6 aggregation | assembly_graph.gfa per sample (and truth_walks.tsv where it exists) | re-run stage 6 with RUN_POSTERIOR_GRAPH=1 (scripts/06_aggregate.sh) | none | enriches | `reads-only` |
+| `benchmark.posterior_switches.tsv` | posterior_graph_run.py | 6 aggregation | assembly_graph.gfa per sample (and truth_walks.tsv where it exists) | re-run stage 6 with RUN_POSTERIOR_GRAPH=1 (scripts/06_aggregate.sh) | none | enriches | `reads-only` |
+| `benchmark.posterior_graph.tsv` | posterior_graph_run.py | 6 aggregation | assembly_graph.gfa per sample (and truth_walks.tsv where it exists) | re-run stage 6 with RUN_POSTERIOR_GRAPH=1 (scripts/06_aggregate.sh) | none | enriches | `reads-only` |
+| `benchmark.posterior_junctions.tsv` | posterior_graph_run.py | 6 aggregation | assembly_graph.gfa per sample (and truth_walks.tsv where it exists) | re-run stage 6 with RUN_POSTERIOR_GRAPH=1 (scripts/06_aggregate.sh) | none | enriches | `reads-only` |
+| `benchmark.posterior_plasmids.tsv` | posterior_graph_run.py | 6 aggregation | assembly_graph.gfa per sample (and truth_walks.tsv where it exists) | re-run stage 6 with RUN_POSTERIOR_GRAPH=1 (scripts/06_aggregate.sh) | none | enriches | `reads-only` |
 | `benchmark.hidden_reference_validation.tsv` | hidden_reference_validation.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `reads-only` |
 | `benchmark.hidden_reference_validation.provenance.json` | hidden_reference_validation.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `reads-only` |
 | `benchmark.repeat_content.tsv` | repeat_content.py | 6 aggregation | scores.tsv, tool_status.tsv and the per-sample tables | re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder | none | enriches | `learn-truthqc` |
@@ -336,6 +341,32 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.defect_injection.tsv` | defect_injection.py | 6 aggregation | one assembly and a tool command | plasbench analysis defect-injection (not run by stage 6) | none | enriches | `defect-injection` |
 | `benchmark.boundary_classes.tsv` | boundary_classes.py | 6 aggregation | a truth evidence ledger file | plasbench analysis boundary-classes (not run by stage 6) | none | enriches | `boundary-classes` |
 | `benchmark.boundary_summary.tsv` | boundary_classes.py | 6 aggregation | a truth evidence ledger file | plasbench analysis boundary-classes (not run by stage 6) | none | enriches | `boundary-classes` |
+| `benchmark.selective_prediction.tsv` | selective_prediction.py | 6 aggregation | the <tool>.records.tsv files stage 5 writes for tools that emit scores | plasbench analysis selective-prediction (not run by stage 6) | none | enriches | `selective-prediction` |
+| `benchmark.generalisation.tsv` | generalisation_curve.py | 6 aggregation | the benchmark.plsdb_novelty.tsv and the per-plasmid tables | plasbench analysis generalisation-curve (not run by stage 6) | none | enriches | `generalisation-curve` |
+| `benchmark.generalisation_slope.tsv` | generalisation_curve.py | 6 aggregation | the benchmark.plsdb_novelty.tsv and the per-plasmid tables | plasbench analysis generalisation-curve (not run by stage 6) | none | enriches | `generalisation-curve` |
+| `benchmark.arm_gap.tsv` | arm_gap.py | 6 aggregation | two scores.tsv files | plasbench analysis arm-gap (not run by stage 6) | none | enriches | `arm-gap` |
+| `benchmark.failure_causes.tsv` | failure_causes.py | 6 aggregation | the benchmark.candidate_multiplicity.tsv written by stage 6 | plasbench analysis failure-causes (not run by stage 6) | none | enriches | `failure-causes` |
+| `benchmark.failure_causes_summary.tsv` | failure_causes.py | 6 aggregation | the benchmark.candidate_multiplicity.tsv written by stage 6 | plasbench analysis failure-causes (not run by stage 6) | none | enriches | `failure-causes` |
+| `benchmark.cost_estimate.tsv` | cost_estimate.py | 6 aggregation | the benchmark.cost_accuracy.tsv written by stage 6 | plasbench analysis cost-estimate (not run by stage 6) | none | enriches | `cost-estimate` |
+| `benchmark.epi_fidelity.tsv` | epi_fidelity.py | 6 aggregation | truth plasmid FASTA and each tool's plasmid FASTA | plasbench analysis epi-fidelity (not run by stage 6) | none | enriches | `epi-fidelity` |
+| `benchmark.tool_cards.tsv` | tool_cards.py | 6 aggregation | the tool registries in config/ | plasbench analysis tool-cards (not run by stage 6) | none | enriches | `tool-cards` |
+| `benchmark.graph_eval.tsv` | graph_eval.py | 6 aggregation | an assembly graph, segment truth and predicted bins | plasbench analysis graph-eval (not run by stage 6) | none | enriches | `graph-eval` |
+| `benchmark.graph_paths.tsv` | graph_eval.py | 6 aggregation | an assembly graph, segment truth and predicted bins | plasbench analysis graph-eval (not run by stage 6) | none | enriches | `graph-eval` |
+| `benchmark.ladder.tsv` | reconstruction_ladder.py | 6 aggregation | truth plasmid FASTA and each tool's plasmid FASTA | plasbench analysis ladder (not run by stage 6) | none | enriches | `ladder` |
+| `benchmark.ladder_summary.tsv` | reconstruction_ladder.py | 6 aggregation | truth plasmid FASTA and each tool's plasmid FASTA | plasbench analysis ladder (not run by stage 6) | none | enriches | `ladder` |
+| `benchmark.truth_uncertainty.tsv` | truth_uncertainty.py | 6 aggregation | each tool's per-plasmid scores and the truth ledger | plasbench analysis truth-uncertainty (not run by stage 6) | none | enriches | `truth_uncertainty` |
+| `benchmark.truth_uncertainty_pairs.tsv` | truth_uncertainty.py | 6 aggregation | each tool's per-plasmid scores and the truth ledger | plasbench analysis truth-uncertainty (not run by stage 6) | none | enriches | `truth_uncertainty` |
+| `benchmark.plasmid_lineage.tsv` | plasmid_lineage.py | 6 aggregation | truth plasmid FASTA | plasbench analysis plasmid-lineage (not run by stage 6) | none | enriches | `plasmid_lineage` |
+| `benchmark.difficulty_model.tsv` | difficulty_model.py | 6 aggregation | truth plasmid FASTA and each tool's per-plasmid scores | plasbench analysis difficulty-model (not run by stage 6) | none | enriches | `difficulty_model` |
+| `benchmark.difficulty_plasmids.tsv` | difficulty_model.py | 6 aggregation | truth plasmid FASTA and each tool's per-plasmid scores | plasbench analysis difficulty-model (not run by stage 6) | none | enriches | `difficulty_model` |
+| `benchmark.baseline_skill.tsv` | baseline_skill.py | 6 aggregation | scores.tsv with the baseline_* rows | plasbench analysis baseline-skill (not run by stage 6) | none | enriches | `baseline_skill` |
+| `benchmark.boundary_stratum.tsv` | boundary_stratum.py | 6 aggregation | the boundary-class table and each tool's per-plasmid results | plasbench analysis boundary-stratum (not run by stage 6) | none | enriches | `boundary_stratum` |
+| `benchmark.class_agreement.tsv` | class_agreement.py | 6 aggregation | truth plasmid FASTA, truth_features.tsv and each tool's plasmid FASTA | plasbench analysis class-agreement (not run by stage 6) | none | enriches | `class_agreement` |
+| `benchmark.deposition_split.tsv` | deposition_split.py | 6 aggregation | sample sheet, tool database release dates and each tool's per-plasmid results | plasbench analysis deposition-split (not run by stage 6) | none | enriches | `deposition_split` |
+| `benchmark.irt_calibration.tsv` | irt_calibration.py | 6 aggregation | none (a simulation) | plasbench analysis irt-calibration (not run by stage 6) | none | enriches | `irt_calibration` |
+| `benchmark.adaptive_design.tsv` | adaptive_design.py | 6 aggregation | benchmark.irt_isolates.tsv and isolate feature tables | plasbench analysis adaptive-design (not run by stage 6) | none | enriches | `adaptive_design` |
+| `benchmark.ledger_variants.tsv` | ledger_readings.py | 6 aggregation | scores.tsv, the alignments and the truth ledger | plasbench analysis ledger-readings (not run by stage 6) | none | enriches | `ledger_readings` |
+| `benchmark.ledger_readings.tsv` | ledger_readings.py | 6 aggregation | the truth ledger | plasbench analysis ledger-readings (not run by stage 6) | none | enriches | `ledger_readings` |
 
 ## Figure sections from branches that are not merged yet
 

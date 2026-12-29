@@ -56,6 +56,41 @@ def main():
     check("the stretch really is chromosome sequence", any(big[i:i + 1500] in chrom for i in range(0, 6001, 1)) or any(chrom[j:j + 1500] in big for j in range(0, 18501, 500)))
     check("and the chromosome is unchanged", chrom == records[0][2])
 
+    # mixed_strain: a second strain with its own chromosome, diverged copies of the shared plasmids, and plasmids that stay in one strain
+    c = ss.build(records, "mixed_strain", 0.02, 1)
+    got = dict((r[0], r[2]) for r in c["records"])
+    orig = dict((r[0], r[2]) for r in records)
+    check("mixed_strain adds a second chromosome and diverged copies of the largest plasmid only (rank 0, 2, ...)",
+          "chr1_strainB" in got and "pBig_strainB" in got and "pSmall_strainB" not in got and c["chromosomes"] == ["chr1", "chr1_strainB"], [r[0] for r in c["records"]])
+    differ = sum(1 for a, b in zip(got["chr1_strainB"], orig["chr1"]) if a != b)
+    check("the realised chromosome divergence is measured and is what was counted", abs(c["measured"] - differ / len(orig["chr1"])) < 1e-12 and 0.01 < c["measured"] < 0.03, c["measured"])
+    check("the first strain is untouched and the note counts shared, first-only and second-only plasmids",
+          got["chr1"] == orig["chr1"] and got["pBig"] == orig["pBig"] and "shared (diverged copies) 1" in c["note"] and "first strain only 1" in c["note"] and "second strain only 0" in c["note"], c["note"])
+    c = ss.build(records, "mixed_strain", 0.02, 1, donors=[("dX", "", "ACGT" * 500)])
+    check("a donor plasmid belongs to the second strain only", any(r[0] == "donor1_dX_strainB" for r in c["records"]) and "donor1_dX_strainB" in c["plasmids"] and "second strain only 1" in c["note"])
+    for bad in (0, 0.7, -1):
+        try:
+            ss.build(records, "mixed_strain", bad, 1)
+            check(f"mixed_strain {bad} is refused", False)
+        except ValueError:
+            check(f"mixed_strain {bad} is refused", True)
+    check("the same seed gives the same second strain", ss.build(records, "mixed_strain", 0.02, 1)["records"] == ss.build(records, "mixed_strain", 0.02, 1)["records"])
+    check("mixed_strain is harder as the strains get closer", "mixed_strain" in st.LOWER_IS_HARDER)
+
+    # copy_number above 100x, and the depth plan that keeps the read simulator within a cap
+    c = ss.build(records, "copy_number", 250, 1)
+    check("copy_number above 100 is accepted and exact", c["multipliers"] == {"pBig": 250.0, "pSmall": 250.0} and c["measured"] == 250.0 and c["records"] == records)
+    for bad in (0, -3, float("inf"), float("nan")):
+        try:
+            ss.build(records, "copy_number", bad, 1)
+            check(f"copy_number {bad} is refused", False)
+        except ValueError:
+            check(f"copy_number {bad} is refused", True)
+    plan, used, lowered = ss.depth_plan(60.0, {"pBig": 250.0, "pSmall": 250.0}, ["chr1", "pBig", "pSmall"], cap=3000)
+    check("a depth over the cap is scaled down by one factor, so the ratio asked for is kept", lowered and max(plan.values()) == 3000.0 and abs(plan["pBig"] / plan["chr1"] - 250.0) < 1e-9 and abs(used - 12.0) < 1e-9, (plan, used))
+    plan, used, lowered = ss.depth_plan(60.0, {"pBig": 4.0}, ["chr1", "pBig"], cap=3000)
+    check("a depth under the cap is left alone", not lowered and plan == {"chr1": 60.0, "pBig": 240.0} and used == 60.0, plan)
+
     c = ss.build(records, "plasmid_count", 1, 1)
     check("fewer plasmids keeps the largest", [r[0] for r in c["records"]] == ["chr1", "pBig"] and c["measured"] == 1.0)
     donors = [("dX", "", "ACGT" * 500), ("dY", "", "TTGA" * 300)]
