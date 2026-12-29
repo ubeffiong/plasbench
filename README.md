@@ -361,6 +361,112 @@ Read these limits with any result:
 - The per-tool outcomes were checked by a script on two real isolates (one *E. coli*, one *Klebsiella*): 86 % to 97 % of the sampled outcomes agree. A person has not yet reviewed the table, so treat the recovery, linkage and structure figures as provisional ([the check](docs/MGE_HANDCHECK.md)). The element callers have been run on real isolates only for the census and these checks, not as a benchmark.
 - ISFinder is not shipped. Download it yourself under its terms. MobileElementFinder (GPL-3) is also yours to install.
 
+## Posterior-graph track: calibrated junctions, identifiability and abstention
+
+*Experimental. Not part of `scores.tsv`, the headline or any rank; no scoring number in a run changes.* Full file contract, commands and
+column list: [docs/POSTERIOR_GRAPH.md](docs/POSTERIOR_GRAPH.md). Worked example: `demo/posterior_graph/`.
+
+**The problem.** A FASTA or a bin table asserts one answer. Where an identical repeat (an IS26, a transposon) sits on two molecules, short reads
+cannot say which flank belongs with which, so any single answer there is a guess, and a benchmark that scores only the guess rewards luck. The
+track lets a tool submit a probability for every junction it considers and a mask of the switches it will not resolve, and scores whether that
+uncertainty is calibrated and whether it abstained where abstaining was right.
+
+### The formulation (as proposed, in the maintainer's notation)
+
+An assembly graph $G=(V,E)$: unitigs $u\in V$ of length $\ell_u$, junctions $e=(u,v)\in E$. Replicons $k=0$ (chromosome) and $k=1\dots K-1$ (plasmids).
+Latent variables: copy numbers $c_{u,k}\in\mathbb{Z}_{\ge0}$ with $c_u=\sum_k c_{u,k}$; edge traversals $f_{e,k}\in\mathbb{Z}_{\ge0}$ (or walk weights $w_{p,k}$
+over candidate closed cycles $p\in\mathcal{P}$); plasmid presence $z_k\in\{0,1\}$; junction-support indicators $y_e\in\{0,1\}$.
+
+Hard constraints. Flow conservation at every unitig, circular closure for plasmids, and read-bridge consistency (a bridged junction cannot have $f=0$ in every replicon):
+
+$$\sum_{e\in\delta^-(u)} f_{e,k}=c_{u,k}=\sum_{e\in\delta^+(u)} f_{e,k}\qquad\forall u\in V,\ \forall k$$
+
+Energy (negative log posterior):
+
+$$\mathcal{E}=\sum_{u\in V}\psi_{\text{depth}}\!\left(d_u\mid\hat\mu_k,\phi_k,\textstyle\sum_k c_{u,k}\right)+\sum_{e\in E}\psi_{\text{link}}(r_e,\mathbf{f}_{e,\cdot})+\sum_{k=1}^{K-1}\psi_{\text{bio}}(\mathcal{G}_k,z_k)+\lambda_{\text{pars}}\sum_{k=1}^{K-1}z_k$$
+
+Inference: MAP plus annealed Gibbs or parallel tempering (or GFlowNet over cycle bases) to draw $M$ decompositions $\{(\mathbf f^{(m)},\mathbf c^{(m)})\}$.
+Marginal edge posterior $\hat p_e=\frac1M\sum_m\mathbb{I}[\sum_k f^{(m)}_{e,k}>0]$; switch entropy $H_u\in[0,1]$ over the in- and out-flow distribution at a branching node.
+Regimes: *locked core* ($H_u<\tau_{\text{low}}$, emitted), *ambiguous switchboard* ($H_u\ge\tau_{\text{low}}$, junction alternatives, switch masked), *abstain*
+(equivalence class larger than $\kappa$ or conflicting links, `abstain: true`, outside the hard-penalty denominator).
+
+### What is implemented, and where it differs
+
+`python/flow_posterior.py` is a reference sampler; `python/posterior_graph_score.py` scores; `python/posterior_graph.py` holds the contract and validator.
+
+**Variables.** A closed walk $p$ (a circular molecule, a list of oriented segments) holds $w_p\in\{0,\dots,W\}$ copies. The plasmid copy number of segment $u$ is
+$a_u=\sum_p n_{p,u}\,w_p$, with $n_{p,u}$ the times $p$ passes $u$ on either strand. Flow conservation holds by construction because every candidate is a closed walk.
+Candidates are the simple closed walks of each strongly connected component plus joins of two simple walks that meet at an oriented node (bounded by length and effort; when the bound
+is hit the file says `enumeration_truncated` and every switch abstains).
+
+**Energy.** $E(\mathbf w)=E_{\text{data}}+E_{\text{prior}}$, in nats.
+
+$$E_{\text{data}}=\sum_{u}\psi_{\text{depth}}(u,a_u)+\sum_{t\in\mathcal{L}}\psi_{\text{link}}(t,F_t)\qquad E_{\text{prior}}=\sum_{p:\,w_p>0}\bigl(\lambda+\psi_{\text{bio}}(p)\bigr)$$
+
+* **Depth.** The observed read count is $n_u=d_u\ell_u/L$ ($L$ = read length). Inside the chromosome component the chromosome adds $c\in\{0,1,2\}$ copies with prior $\pi_c$ (default 0.02, 0.96, 0.02), summed out:
+  $\psi_{\text{depth}}(u,a)=-\log\sum_{c}\pi_c\,\mathrm{NB}\!\left(n_u;\ \mu_u(c+a),\ \alpha\right)$; outside it $c=0$. $\mu_u(c)=(\rho c+\varepsilon\rho)\,\ell_u/L$,
+  $\mathrm{NB}$ has variance $\mu+\alpha\mu^2$ (default $\alpha=0.03$, about 17 % depth spread) and is extended to non-integer $n$ (a quasi-likelihood). $\rho$, the single-copy depth, is the length-weighted median depth of the chromosome component;
+  that component is the largest connected component by bases unless `--chromosome-nodes` names it. **Depth is taken as given: there is no GC correction.**
+* **Links.** For a listed junction $t=(\text{prev},u,\text{next})$ with $s_t$ bridging reads (long reads, mate spans, Hi-C contacts expressed as junction support):
+  $s_t\sim\mathrm{Poisson}(\kappa F_t+\varepsilon_\ell)$, $F_t=\sum_p m_{p,t}w_p$. Without a link table this term is absent; a junction not in the table is not penalised.
+* **Complexity.** $\lambda=\max(2,\tfrac12\ln N)$ nats per plasmid in use ($N$ = segments modelled): an MDL/BIC penalty.
+* **Biology.** Optional table of replicon, relaxase and core-gene counts per segment: $\psi_{\text{bio}}(p)=-\beta_{\text{rep}}\,\mathbb{I}[\text{replicon or relaxase locus on }p]+\beta_{\text{core}}\min(\text{core markers on }p,5)$ (defaults 2.0 and 3.0, untuned). Tools that already use these loci to decide are not independent evidence; see [reference-free evidence](docs/METHODS.md).
+
+**Sampler.** Metropolis, four chains per ensemble, with symmetric moves (the walk to change is drawn with fixed weights that favour walks the chromosome cannot explain and walks deeper than one copy; the weights do not depend on the state, so the moves stay symmetric): change one walk's copies by $\pm k$; move $k$ copies between two walks; **merge** two walks $p,q$ into their join $r$ ($w_p{-}1,w_q{-}1,w_r{+}1$) or split it back. The merge and split moves
+leave every segment's copy number unchanged, so they travel along the set of decompositions the data cannot separate; single-walk moves would cross it only through states the likelihood forbids. Chains are compared: if they disagree by more than 0.2 in how often a reported junction is used, the file
+is `converged: false` and every switch abstains. The check covers the junctions the file reports and each reported replicon's median copy number (the largest relative difference between chains).
+
+**Identifiability, and the deviation that matters most.** The proposal measures ambiguity as entropy over *flow* at a node. For the textbook case (plasmids $xR$ and $yR$ sharing $R$) that is uninformative: two plasmids and one concatemer $xRyR$ use exactly the same edges with the same flow.
+They differ in how a way in is **paired** with a way out. So:
+
+* A *junction* is $(\text{prev},u,\text{next})$, and a configuration at a switch $u$ is the set of junctions at $u$ that some plasmid walk uses in a sample.
+* $H_u=-\sum_s q_s\ln q_s\ /\ \ln S_u$, where $q_s$ is the share of samples with configuration $s$ and $S_u$ the number of configurations seen ($H_u=0$ when only one is seen).
+* Two ensembles are sampled. **Posterior**: target $e^{-E_{\text{data}}-E_{\text{prior}}}$, which includes parsimony. **Equivalence**: target $e^{-E_{\text{data}}}$, flat over complexity: every decomposition the data fit equally well. With $x{=}y$ the equivalence entropy at $R$ is high, while the posterior concentrates on the
+  one-walk concatemer because $\lambda$ prefers fewer plasmids and reports it with confidence the data never gave. **The mask and the abstained switches' probabilities come from the equivalence ensemble**; the posterior's entropy is reported beside it so the difference is visible.
+* $\tau_{\text{low}}=0.5$ by default. A switch with $H_u\ge\tau_{\text{low}}$ is `abstain: true`, its `candidate_junctions` list the pairings seen, and its reported $p$ is the equivalence marginal. Elsewhere $p$ is the posterior marginal. $p$ is always the probability that *some plasmid walk uses the junction*.
+
+**Scoring** (`posterior_graph_score.py`). Truth is a table of closed walks on the same graph (from a closed hybrid or long-read assembly mapped to the unitigs); rows named `chromosome` only mark segments the chromosome also passes. A segment the truth passes two or more times is
+`repeat_ambiguous` (coverage cannot pair its flanks); otherwise `unique`.
+
+| Quantity | Definition |
+|---|---|
+| Brier | mean of $(p_t-y_t)^2$ over the junctions at the truth-traversed switches ($y_t=1$ if a truth plasmid uses $t$; $p_t=0$ if unlisted) |
+| ECE | ten equal-width bins of $p$: $\sum_b \frac{n_b}{N}\lvert \bar y_b-\bar p_b\rvert$ |
+| Item decision | at a switch $u$, $D_u=\{t:p_t\ge0.5\}$; correct iff $D_u$ equals the truth set at $u$ |
+| Uncertainty $U_u$ | the file's `switch_entropy`, else $\max_t 4p_t(1-p_t)$; abstained iff $U_u\ge\tau_{\text{low}}$ |
+| Risk-coverage | items taken from least to most uncertain, equal $U$ taken together; risk = share wrong. `auc_rc` = mean risk (lower is better); `accuracy_at_80` = 1 − risk at the first point with coverage ≥ 0.8 |
+| False certainty | wrong share among items not abstained; on `repeat_ambiguous` this is the chimera and merge penalty |
+| Locked recall | truth plasmid junctions at switches with $p\ge0.5$ **and** not abstained, over all of them |
+| Gates (`all` row) | on `unique` items: declared coverage ≥ 0.5 and locked recall ≥ 0.5 (a tool must resolve what can be resolved); on `repeat_ambiguous` items: false certainty ≤ 0.2 (it must not be sure where nothing can be). The values are proposals, not registered |
+
+The summary is read per stratum (`unique`, `repeat_ambiguous`, `all`). **It has no rank column and PlasBench does not rank tools on it**: the project's rule is that nothing is ranked until the registered protocol says so.
+
+### What the proposal asked for that is not built
+
+* Sequence and protein encoders, masked mobilome language models, graph neural networks, leave-cluster-out training: **not built.** The biology term uses counts you supply.
+* Methylation (6mA/5mC) and Hi-C modelling: **not built** as channels. Any physical linkage can enter only as junction support in the link table.
+* GC-corrected depth: **not built**; supply corrected depth.
+* Annealed Gibbs, parallel tempering, GFlowNet: **not built**. Plain Metropolis with four chains and a disagreement check.
+* A chromosome as a walk with its own conservation constraint: **not built**; the chromosome contributes 0, 1 or 2 copies to a segment inside its component. Candidates join at most two simple closed walks.
+* Temporal and clade holdouts, swap-and-spike chimeras with real cassettes, wet-lab spike-ins, optical or proximity maps, methylation-concordance audits: **not run.** Only the in-silico identifiability oracle exists.
+* Submission through `plasbench submission ...` (package, submit, intake) does not yet accept a posterior file; the track runs as `plasbench analysis`. No result from it has been checked against real isolates.
+
+### Checked so far
+
+`test/test_posterior_graph.py` builds a graph whose answer is known: two plasmids sharing a repeat $R$ (truth: two plasmids), a second repeat $R_2$ (truth: one concatemer) and a switch with a dead-end spur. It checks that the sampler's equivalence entropy is high at both repeats and zero at the spur, that the posterior entropy is lower than the equivalence entropy
+(the prior hides the ambiguity), that long-read link support at $R$ collapses the entropy there and not at $R_2$, that an abstaining tool passes every gate, and that a tool that is sure and wrong, a tool that always guesses the same pairing (right at $R$, wrong at $R_2$) and a tool that abstains everywhere are each caught by the gate meant for them.
+The test takes its random seed from `PB_TEST_SEED` (default 1); it passed for seeds 1 to 8 when it was written, so the results do not rest on one random draw. On this graph a confident lucky guess scores worse on Brier than honest uncertainty, which is the point of scoring calibration. None of this shows the sampler is accurate on real graphs.
+
+One scale check was run by hand and is not a test: a synthetic graph of 1,500 chromosome segments with 30 insertion-sequence nodes, each on three chromosome positions, plus four planted plasmids at 2, 8, 8 and 4 copies. The sampler returned those four plasmids at 2, 8, 8 and 4 copies in 12 seconds. The chromosome's insertion sequences create many
+short closed walks (the circles that excision between two copies would make), so the candidate limit was reached, the file said `enumeration_truncated`, and all 191 switches abstained. That is the intended outcome for a repeat-rich chromosome: the sampler does not claim to resolve it. Raise `--max-cycles` and `--max-walks`, or lower `--max-bp`, to widen or narrow the search.
+
+```bash
+plasbench analysis flow-posterior --gfa demo/posterior_graph/oracle.gfa --sample oracle --out oracle.posterior.json
+plasbench analysis posterior-graph-validate oracle.posterior.json --gfa demo/posterior_graph/oracle.gfa
+plasbench analysis posterior-graph-score --gfa demo/posterior_graph/oracle.gfa --truth-walks demo/posterior_graph/oracle_truth_walks.tsv \
+  --pred sampler=oracle.posterior.json --out benchmark.posterior_graph.tsv
+```
+
 ## Scientific guide for domain experts
 
 > **Start here if you need to decide whether to trust, use, or independently check PlasBench.**

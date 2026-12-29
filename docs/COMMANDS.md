@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, detect-dimers, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, freeze-prereg, generalisation-curve, graph-eval, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
+| `name` | Analysis to run. Choices: alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, call-structural-variants, characterise-dataset, claims-ledger, compare-runs, compare-scoring, composite-score, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, detect-dimers, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, import-conjscan, import-integronfinder, import-mefinder, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, leave-taxon-out, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, panel-cards, performance-drivers, performance-summary, plaseval-replication, plsdb-novelty, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, reproduce-check, reproduce-teixeira, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis alignment-accuracy` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3660,6 +3660,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis feature-preservation`](#plasbench-analysis-feature-preservation) | Gene, replicon, mobility and AMR preservation and NGOC for one sample and tool |
 | [`plasbench analysis flag-cohort-outliers`](#plasbench-analysis-flag-cohort-outliers) | Advisory outlier flags for cohort assembly statistics |
 | [`plasbench analysis flag-database-overlap`](#plasbench-analysis-flag-database-overlap) | Screen truth genomes that may already be in a tool's database |
+| [`plasbench analysis flow-posterior`](#plasbench-analysis-flow-posterior) | Reference sampler: copy numbers of closed walks on a GFA, written as a posterior_graph file with switch entropy and abstention masks (experimental) |
 | [`plasbench analysis freeze-prereg`](#plasbench-analysis-freeze-prereg) | Freeze (--write) or verify (--verify) the pre-registered scoring parameters |
 | [`plasbench analysis generalisation-curve`](#plasbench-analysis-generalisation-curve) | Recovery by distance to the best PLSDB record, per tool, with the slope of recovery on distance |
 | [`plasbench analysis graph-eval`](#plasbench-analysis-graph-eval) | Node-level and path-level scoring on a GFA, with a tool-free ceiling (represented fraction, connected components) |
@@ -3687,6 +3688,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis performance-summary`](#plasbench-analysis-performance-summary) | Runtime, memory, reliability, cost per plasmid and scaling per tool |
 | [`plasbench analysis plaseval-replication`](#plasbench-analysis-plaseval-replication) | Score the PlasEval paper's published bins (53 E. coli isolates) with PlasBench and draw the error profile; optionally compare with the original program |
 | [`plasbench analysis plsdb-novelty`](#plasbench-analysis-plsdb-novelty) | Classify each truth plasmid as known, related or novel against PLSDB and compare recovery across the classes |
+| [`plasbench analysis posterior-graph-score`](#plasbench-analysis-posterior-graph-score) | Score posterior_graph files: junction calibration, selective accuracy and an identifiability-stratified table with abstention gates (experimental) |
+| [`plasbench analysis posterior-graph-validate`](#plasbench-analysis-posterior-graph-validate) | Check a posterior_graph JSON against the contract and, with --gfa, against the assembly graph |
 | [`plasbench analysis power-analysis`](#plasbench-analysis-power-analysis) | Minimum detectable difference and clusters needed per tool pair |
 | [`plasbench analysis prereg`](#plasbench-analysis-prereg) | List, confirm and change the pre-registered scoring decisions, with a record of who decided what and when |
 | [`plasbench analysis propose-independent-cohort`](#plasbench-analysis-propose-independent-cohort) | Propose a cohort of isolates whose truth was assembled from long reads alone and not polished with reads, with enough studies per species |
@@ -3759,6 +3762,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis evidence-status any`](#plasbench-analysis-evidence-status-any) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis flag-database-overlap per_tool`](#plasbench-analysis-flag-database-overlap-per_tool) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
 | [`plasbench analysis flag-database-overlap fixed_date`](#plasbench-analysis-flag-database-overlap-fixed_date) | flag_database_overlap.py -- flag sample x tool pairs where the truth genome |
+| [`plasbench analysis flow-posterior p`](#plasbench-analysis-flow-posterior-p) | Reference sampler for the posterior_graph track: copy numbers of closed walks on an assembly graph. |
+| [`plasbench analysis flow-posterior u`](#plasbench-analysis-flow-posterior-u) | Reference sampler for the posterior_graph track: copy numbers of closed walks on an assembly graph. |
 | [`plasbench analysis holdout log-add`](#plasbench-analysis-holdout-log-add) | The log-add step of analysis holdout. |
 | [`plasbench analysis holdout log-verify`](#plasbench-analysis-holdout-log-verify) | The log-verify step of analysis holdout. |
 | [`plasbench analysis holdout leak-check`](#plasbench-analysis-holdout-leak-check) | The leak-check step of analysis holdout. |
@@ -4558,6 +4563,44 @@ plasbench analysis flag-database-overlap --help
 
 - **Script:** `python/flag_database_overlap.py`
 
+## plasbench analysis flow-posterior
+
+Reference sampler: copy numbers of closed walks on a GFA, written as a posterior_graph file with switch entropy and abstention masks (experimental)
+
+```bash
+plasbench analysis flow-posterior --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--gfa GFA` |  |
+| `--sample SAMPLE` | sample_id written into the file |
+| `--out OUT` | posterior_graph JSON to write |
+| `--depth DEPTH` | TSV node, depth: replaces or adds depths (otherwise dp:f:/DP:f: tags or SPAdes _cov_ names) |
+| `--bio BIO` | TSV node, replicon_loci, relaxase_loci, core_genes (the biology term; off without it) |
+| `--links LINKS` | TSV prev, node, next, support: reads bridging a junction (the link term; off without it) |
+| `--chromosome-nodes CHROMOSOME_NODES` | file with one segment name per line; default: the largest connected component |
+| `--seed SEED` |  |
+| `--rho RHO` |  |
+| `--dispersion DISPERSION` |  |
+| `--lambda-pars LAMBDA_PARS` |  |
+| `--read-length READ_LENGTH` |  |
+| `--link-rate LINK_RATE` |  |
+| `--tau-low TAU_LOW` |  |
+| `--beta-replicon BETA_REPLICON` |  |
+| `--beta-core BETA_CORE` |  |
+| `--chains CHAINS` |  |
+| `--steps STEPS` |  |
+| `--burn BURN` |  |
+| `--thin THIN` |  |
+| `--w-max W_MAX` |  |
+| `--max-cycles MAX_CYCLES` |  |
+| `--max-walks MAX_WALKS` |  |
+| `--min-bp MIN_BP` |  |
+| `--max-bp MAX_BP` |  |
+
+- **Script:** `python/flow_posterior.py`
+
 ## plasbench analysis freeze-prereg
 
 Freeze (--write) or verify (--verify) the pre-registered scoring parameters
@@ -5042,6 +5085,43 @@ plasbench analysis plsdb-novelty --help
 | `--seed SEED` |  |
 
 - **Script:** `python/plsdb_novelty.py`
+
+## plasbench analysis posterior-graph-score
+
+Score posterior_graph files: junction calibration, selective accuracy and an identifiability-stratified table with abstention gates (experimental)
+
+```bash
+plasbench analysis posterior-graph-score --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--gfa GFA` |  |
+| `--truth-walks TRUTH_WALKS` | TSV: plasmid, order, node (oriented). plasmid 'chromosome' = context only |
+| `--pred PRED` | tool=posterior_graph JSON; repeatable |
+| `--out OUT` | summary table: one row per tool and stratum |
+| `--junctions-out JUNCTIONS_OUT` | audit table: one row per tool and junction |
+| `--plasmids-out PLASMIDS_OUT` | one row per tool and truth plasmid |
+| `--tau-low TAU_LOW` | a switch with uncertainty >= this is abstained (default 0.5) |
+| `--min-coverage MIN_COVERAGE` |  |
+| `--min-recall MIN_RECALL` |  |
+| `--max-false-certainty MAX_FALSE_CERTAINTY` |  |
+
+- **Script:** `python/posterior_graph_score.py`
+
+## plasbench analysis posterior-graph-validate
+
+Check a posterior_graph JSON against the contract and, with --gfa, against the assembly graph
+
+```bash
+plasbench analysis posterior-graph-validate --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--gfa GFA` | the assembly graph the file refers to (checks ids, links and the digest) |
+
+- **Script:** `python/posterior_graph.py`
 
 ## plasbench analysis power-analysis
 
@@ -6452,6 +6532,82 @@ plasbench analysis flag-database-overlap fixed_date --help
 | `--date-basis {earliest_public,assembly,read}` | which date counts as public: assembly, read, or earliest_public (default) |
 
 - **Script:** `python/flag_database_overlap.py fixed_date`
+
+## plasbench analysis flow-posterior p
+
+Reference sampler for the posterior_graph track: copy numbers of closed walks on an assembly graph.
+
+```bash
+plasbench analysis flow-posterior p --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--gfa GFA` |  |
+| `--sample SAMPLE` | sample_id written into the file |
+| `--out OUT` | posterior_graph JSON to write |
+| `--depth DEPTH` | TSV node, depth: replaces or adds depths (otherwise dp:f:/DP:f: tags or SPAdes _cov_ names) |
+| `--bio BIO` | TSV node, replicon_loci, relaxase_loci, core_genes (the biology term; off without it) |
+| `--links LINKS` | TSV prev, node, next, support: reads bridging a junction (the link term; off without it) |
+| `--chromosome-nodes CHROMOSOME_NODES` | file with one segment name per line; default: the largest connected component |
+| `--seed SEED` |  |
+| `--rho RHO` |  |
+| `--dispersion DISPERSION` |  |
+| `--lambda-pars LAMBDA_PARS` |  |
+| `--read-length READ_LENGTH` |  |
+| `--link-rate LINK_RATE` |  |
+| `--tau-low TAU_LOW` |  |
+| `--beta-replicon BETA_REPLICON` |  |
+| `--beta-core BETA_CORE` |  |
+| `--chains CHAINS` |  |
+| `--steps STEPS` |  |
+| `--burn BURN` |  |
+| `--thin THIN` |  |
+| `--w-max W_MAX` |  |
+| `--max-cycles MAX_CYCLES` |  |
+| `--max-walks MAX_WALKS` |  |
+| `--min-bp MIN_BP` |  |
+| `--max-bp MAX_BP` |  |
+
+- **Script:** `python/flow_posterior.py p`
+
+## plasbench analysis flow-posterior u
+
+Reference sampler for the posterior_graph track: copy numbers of closed walks on an assembly graph.
+
+```bash
+plasbench analysis flow-posterior u --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--gfa GFA` |  |
+| `--sample SAMPLE` | sample_id written into the file |
+| `--out OUT` | posterior_graph JSON to write |
+| `--depth DEPTH` | TSV node, depth: replaces or adds depths (otherwise dp:f:/DP:f: tags or SPAdes _cov_ names) |
+| `--bio BIO` | TSV node, replicon_loci, relaxase_loci, core_genes (the biology term; off without it) |
+| `--links LINKS` | TSV prev, node, next, support: reads bridging a junction (the link term; off without it) |
+| `--chromosome-nodes CHROMOSOME_NODES` | file with one segment name per line; default: the largest connected component |
+| `--seed SEED` |  |
+| `--rho RHO` |  |
+| `--dispersion DISPERSION` |  |
+| `--lambda-pars LAMBDA_PARS` |  |
+| `--read-length READ_LENGTH` |  |
+| `--link-rate LINK_RATE` |  |
+| `--tau-low TAU_LOW` |  |
+| `--beta-replicon BETA_REPLICON` |  |
+| `--beta-core BETA_CORE` |  |
+| `--chains CHAINS` |  |
+| `--steps STEPS` |  |
+| `--burn BURN` |  |
+| `--thin THIN` |  |
+| `--w-max W_MAX` |  |
+| `--max-cycles MAX_CYCLES` |  |
+| `--max-walks MAX_WALKS` |  |
+| `--min-bp MIN_BP` |  |
+| `--max-bp MAX_BP` |  |
+
+- **Script:** `python/flow_posterior.py u`
 
 ## plasbench analysis holdout log-add
 
