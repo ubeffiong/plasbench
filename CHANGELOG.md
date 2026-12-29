@@ -15,6 +15,25 @@ history is lost, only the numbering is cleaner. See
 
 ### Fixed -- the two boundary-class tables are registered
 - `benchmark.boundary_classes.tsv` and `benchmark.boundary_summary.tsv` (written by `boundary-classes`) were missing from `python/report_surfaces.py` and `config/report_inputs.tsv`, so `test_registration_complete` failed on main. Registered as `partly` (Artifact explorer; written by their own analysis, not stage 6).
+### Added -- claim tiers
+
+- `plasbench analysis claim-tiers` writes `docs/CLAIM_TIERS.md` from `config/claim_tiers.tsv` (the claim tier and evidence of each analysis the plan added) and, with `--check`, refuses structural support on k-mer or alignment evidence and an analysis without a tier.
+
+### Added -- difficulty model
+
+- `plasbench analysis difficulty-model` fits, per tool, how plasmid length, GC offset, repeat density and sharing predict recovery, checks it leave-one-sample-out, and marks it `advisory` only above an AUC of 0.65 with enough plasmids; otherwise `withheld`. Descriptive; no registered score changes.
+
+### Added -- plasmid lineages
+
+- `plasbench analysis plasmid-lineage` groups truth plasmids by shared k-mers and writes a weight per plasmid and a sample cluster file in the form the existing resampling reads, so near-copies of one backbone can be resampled as one unit. No registered score changes.
+
+### Added -- truth uncertainty
+
+- `plasbench analysis truth-uncertainty` scores each tool's recovery under every plausible reading of the contested truth replicons (from the truth ledger) and reports the point, confident-core, inside and outside scores, the lowest and highest, and for each pair the share of readings in which one tool scores above the other. A bound, not a probability. No registered score changes.
+
+### Added -- correctness ladder
+
+- `plasbench analysis ladder` gives each truth plasmid a level from L0 (detected) to L4 (exact circle, up to rotation and strand), a chimera or split class, and a payload-weighted recovery range. Rotating or reverse-complementing a perfect circle does not change anything. Descriptive; no registered score changes.
 
 ### Added -- real-binary records for geNomad and gplas2_mob (awaiting review)
 - `test/real_tools/check_real_tool.py` can run geNomad (on a plasmid FASTA, with its database folder checked first) and gplas2_mob (the five steps of stage 4, from a SPAdes assembly graph, measured against the isolate's known plasmid with `--truth`). A local run of each passed and is committed as `test/real_tools/records/genomad.json` and `gplas2_mob.json`. The tools stay `adapter_tested` until a person reviews the records; the floors in `expected.tsv` are not set. See `docs/TOOL_COVERAGE.md`.

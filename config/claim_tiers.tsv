@@ -1,0 +1,27 @@
+# The claim tier of each analysis added under docs/GOLD_STANDARD_PLAN.md: what its numbers may be said to show, and what evidence stands behind them.
+# tier: sequence_recovered (bases of the truth are present), molecule_assigned (a record or bin is assigned to the right plasmid), structure_supported
+# (order, orientation or linkage backed by READ or GRAPH evidence, not by alignment or k-mer sharing alone), context_preserved (a biological relationship
+# survives), not_a_claim (a statistic, a cost or a bookkeeping table: it says nothing about the plasmid itself).
+# evidence: kmer, alignment, registry, graph, read, none. A row may not claim structure_supported on kmer or alignment evidence (python/claim_tiers.py checks it).
+command	tier	evidence	note
+ladder	molecule_assigned	kmer	L0 to L2 are presence and one clean record; L3 and L4 compare order and sequence with the truth by k-mers, which is not read- or graph-backed, so no structure claim
+graph-eval	structure_supported	graph	path level asks whether segments are linked in the assembly graph; the segment truth is supplied by the user
+epi-fidelity	context_preserved	kmer	pairwise k-mer distances and nearest neighbour; not replicon-class or outbreak agreement
+selective-prediction	molecule_assigned	alignment	contig probabilities against the truth-aligned plasmid share
+generalisation-curve	sequence_recovered	alignment	recovery by distance to the best PLSDB record
+failure-causes	molecule_assigned	registry	causes are inferred from the multiplicity table, never shown
+boundary-classes	not_a_claim	registry	which truth replicons are held out of the headline
+arm-gap	sequence_recovered	alignment	score gap between two arms
+cost-estimate	not_a_claim	none	assumed rates
+defect-injection	molecule_assigned	kmer	whether damage stays on the damaged contigs
+metamorphic-audit	molecule_assigned	kmer	whether a tool's answer changes under a change that should not matter
+tool-complementarity	molecule_assigned	alignment	which tools recover which plasmids
+truth-ledger	not_a_claim	registry	reviewer decisions about the truth
+truth-region	not_a_claim	registry	how much a score depends on contested truth
+truth-uncertainty	not_a_claim	registry	how much a score depends on contested truth, from the ledger
+rank-equivalence	not_a_claim	none	verdicts against a margin
+irt-rank	not_a_claim	none	rank posteriors
+plasmid-lineage	not_a_claim	kmer	grouping of near-copies for resampling
+difficulty-model	not_a_claim	kmer	predicted difficulty; advisory only when cross-validated
+amr-placement	context_preserved	alignment	resistance-gene copies placed on the right plasmid, by gene class; placement is judged by alignment of the gene to the truth, not by read or graph linkage, so no structure claim
+claim-tiers	not_a_claim	none	bookkeeping: the tier of each analysis, not a statement about any plasmid

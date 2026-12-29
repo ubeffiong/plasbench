@@ -24,3 +24,12 @@ plasbench validate-orthogonal-evidence \
 The summary becomes downloadable in the normal report's Results explorer. It
 does not alter F1, operational recommendations, host assignment, circularity,
 or transmissibility claims. Those claims require their own suitable evidence.
+
+## Further evidence types (proposed, not implemented)
+
+Two kinds of evidence would add to what the validator reads today. Neither is read by any script yet.
+
+* **Methylation-motif association.** A plasmid and its host share methylation motifs when the same methyltransferases act on both; the association can
+  support linkage in a metagenome and can validate a junction. Needs modification calls from long reads.
+* **CRISPR-spacer host linkage.** A spacer in a host genome matching a plasmid is evidence that the two met; it supports host assignment, not molecule
+  structure.

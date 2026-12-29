@@ -92,3 +92,18 @@ unless `--out-prefix` says otherwise; give another prefix to leave an evaluator'
 
 Resistance transmission, outbreak linkage, clinical validity, closure of a plasmid, or performance on isolates unlike those
 benchmarked.
+
+Also outside the scope until a real sequence set exists: archaeal plasmids, giant-virus episomes, and synthetic or engineered vectors. No sanity case is
+shipped for them.
+
+## Exploratory research questions (from the gold-standard plan, not registered)
+
+These are the questions the plan in [GOLD_STANDARD_PLAN.md](GOLD_STANDARD_PLAN.md) is meant to answer once independent truth and a blind round exist. They are
+exploratory: none is in `config/research_hypotheses.tsv` or the registration bundle, and no result answers any of them yet.
+
+1. How much do rankings change under high-confidence, independent truth?
+2. How often does exact-plasmid recovery disagree with base-level F1, and what does that mean for resistance-gene attribution?
+3. Does database novelty matter more than species, depth and contiguity, and how do they interact?
+4. What is the smallest number of independent studies that gives a stable ranking?
+5. How much do reviewers disagree, field by field, and does that change a ranking?
+6. Which rankings are artifacts of averaging or thresholds?
