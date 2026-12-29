@@ -13,6 +13,8 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- real-binary records for six short-read tools (awaiting review)
+- `check_real_tool.py` has run recipes for PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC, plASgraph2 and gplas2_external. Local runs on one real isolate: the first five pass and recover the whole known plasmid (and over-call, as `plasmid_share` shows); **gplas2_external fails**, because stage 4 runs `gplas predict` on the raw SPAdes graph, which gplas rejects for a table it accepts on the graph copy without depth tags. PLASMe, Plasmer and plsMD were not run (not installed or no database). No tool changes its level until a person reviews its record.
 ### Added -- mixed strains and high copy numbers in the stress simulator
 
 - `plasbench analysis simulate-stress` has a `mixed_strain` knob (a second strain whose chromosome and diverged copies of every other plasmid differ by the rate asked for; the other plasmids stay in the first strain only, a `--donors` plasmid in the second only; the manifest measures the realised divergence and counts the shared, first-only and second-only plasmids). `copy_number` is validated (positive and finite) and any value above 100 is allowed; the chromosome depth is lowered so no plasmid passes `--max-plasmid-depth` (default 3000x), keeping the ratio asked for, and the manifest says so. `mixed_strain` is harder as the value falls, as `similarity` is.

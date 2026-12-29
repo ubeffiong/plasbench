@@ -1,0 +1,61 @@
+{
+  "adapter_exit": 0,
+  "adapter_outputs": {
+    "pred_plascope.bins.tsv": {
+      "bytes": 19,
+      "sha256": "ed443824ecf1b1183598269adec55033204fe813174d6e08c23ed89344aedbba"
+    },
+    "pred_plascope.plasmid.fasta": {
+      "bytes": 14090,
+      "sha256": "8ccd91e960357382700f74f4051557d2c1cd12edd33dadd34efab9866b89e0eb"
+    }
+  },
+  "database": {
+    "declared": "/home/effiong/.plasbench/databases/plascope/ecoli/chromosome_plasmid_db",
+    "genomad": null,
+    "mob_suite": null,
+    "platon": null,
+    "source_archive_evidence": {
+      "reason": "source archive digest evidence was not captured",
+      "verified": false
+    }
+  },
+  "duration_seconds": "9",
+  "evidence_type": "real_tool_run",
+  "fixture": {
+    "assembly_path": "contigs.fasta",
+    "assembly_sha256": "90d18f0175a186f9fbed88a97d9c05d2876781ec452058e8e044483eb7a3bb26",
+    "graph_sha256": null,
+    "reads_sha256": [],
+    "truth_plasmid_sha256": "ef0a3b789df03ccfb7dd16380634fb38b820e8a38c305b6206e4f86f504b0e03"
+  },
+  "measured": {
+    "expected_min_recovered": 0.0,
+    "expected_min_share": 0.0,
+    "plasmid_recovered": 1.0,
+    "plasmid_share": 1.9178,
+    "standard": "accuracy"
+  },
+  "observed_at": "2026-12-29T06:25:30.920867+00:00",
+  "plasbench_revision": "898da0e89dc965685bb36c14593e9b5d41353570",
+  "plasbench_revision_source": "PLASBENCH_REVISION, given by the caller",
+  "problems": "",
+  "runtime": {
+    "container_digest": null,
+    "container_image": null,
+    "platform": "linux",
+    "python": "3.11.9"
+  },
+  "schema_version": "1.0",
+  "status": "pass",
+  "tool_exit": 0,
+  "tool_id": "plascope",
+  "tool_version": "1.3.1",
+  "validation_checks": [
+    "real process exit",
+    "adapter output presence",
+    "output naming and bins structure",
+    "fixture recovery guard"
+  ],
+  "validation_tier": "real_tool_run_passed"
+}

@@ -1,0 +1,69 @@
+{
+  "adapter_exit": 0,
+  "adapter_outputs": {
+    "pred_plasgraph2.bins.tsv": {
+      "bytes": 19,
+      "sha256": "ed443824ecf1b1183598269adec55033204fe813174d6e08c23ed89344aedbba"
+    },
+    "pred_plasgraph2.candidates.fasta": {
+      "bytes": 5057872,
+      "sha256": "f4dc8c702ead0c4b20b4a23f00fa31d4e0e743786d5ecb3d39c64babe2d7016e"
+    },
+    "pred_plasgraph2.plasmid.fasta": {
+      "bytes": 18844,
+      "sha256": "92ffbf935c429f7fd58b523e9483ceac179d57da09c446a8b1815272b05b2d53"
+    },
+    "pred_plasgraph2.scores.tsv": {
+      "bytes": 6394,
+      "sha256": "41137825fee0bad956e42f10fb5b887c6faaf2ab59c22497ef1a48e5a66a8f7b"
+    }
+  },
+  "database": {
+    "declared": "/home/effiong/miniforge3/envs/plasbench-plasgraph2/plasbench-src/model/ESKAPEE_model",
+    "genomad": null,
+    "mob_suite": null,
+    "platon": null,
+    "source_archive_evidence": {
+      "reason": "source archive digest evidence was not captured",
+      "verified": false
+    }
+  },
+  "duration_seconds": "24",
+  "evidence_type": "real_tool_run",
+  "fixture": {
+    "assembly_path": "contigs.fasta",
+    "assembly_sha256": "90d18f0175a186f9fbed88a97d9c05d2876781ec452058e8e044483eb7a3bb26",
+    "graph_sha256": "4e72bad2baf8e4f450705c7ebba66a6b61e927318fdff23abcb1bd89e4c92bde",
+    "reads_sha256": [],
+    "truth_plasmid_sha256": "ef0a3b789df03ccfb7dd16380634fb38b820e8a38c305b6206e4f86f504b0e03"
+  },
+  "measured": {
+    "expected_min_recovered": 0.0,
+    "expected_min_share": 0.0,
+    "plasmid_recovered": 1.0,
+    "plasmid_share": 2.6318,
+    "standard": "accuracy"
+  },
+  "observed_at": "2026-12-29T06:25:55.923804+00:00",
+  "plasbench_revision": "898da0e89dc965685bb36c14593e9b5d41353570",
+  "plasbench_revision_source": "PLASBENCH_REVISION, given by the caller",
+  "problems": "",
+  "runtime": {
+    "container_digest": null,
+    "container_image": null,
+    "platform": "linux",
+    "python": "3.11.9"
+  },
+  "schema_version": "1.0",
+  "status": "pass",
+  "tool_exit": 0,
+  "tool_id": "plasgraph2",
+  "tool_version": "plasgraph2 v1.0.0 (commit 7bc4e92df857)",
+  "validation_checks": [
+    "real process exit",
+    "adapter output presence",
+    "output naming and bins structure",
+    "fixture recovery guard"
+  ],
+  "validation_tier": "real_tool_run_passed"
+}

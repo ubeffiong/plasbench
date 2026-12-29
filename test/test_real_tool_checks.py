@@ -96,6 +96,37 @@ def main():
         check("with a known plasmid, share is bases called over the plasmid's bases", abs(crt.plasmid_share(t / "pred.fasta", t / "truth.fasta") - 2.0) < 1e-9)
         check("with a known plasmid, recovery is the plasmid's own k-mers found", crt.plasmid_recovered(t / "pred.fasta", t / "truth.fasta") == 1.0)
 
+    print("the run recipes of the short-read tools")
+    with tempfile.TemporaryDirectory() as t:
+        asm = Path(t) / "asm.fasta"
+        asm.write_text(">c1\nACGTACGTAC\n")
+        os.environ["PLASCOPE_ECOLI_DB"] = str(Path(t) / "db" / "chromosome_plasmid_db")
+        expected = {"plasmidhunter": ("plasmidhunter", "adapt_plasmidhunter.sh"), "rfplasmid": ("rfplasmid", "adapt_rfplasmid.sh"), "plascope": ("plaScope.sh", "adapt_plascope.sh"),
+                    "plasmidec": ("plasmidEC.sh", "adapt_plasmidec.sh")}
+        for tool, (program, adapter_name) in expected.items():
+            command, version, adapter, out, pred, bins = crt.run_tool(tool, str(asm), Path(t) / tool)
+            check(f"{tool} runs {program} with its adapter {adapter_name}", command[0] == program and adapter == adapter_name and pred.name == f"pred_{tool}.plasmid.fasta", command[:2])
+            check(f"{tool}'s predictions are checked against the input's contig names", tool in crt.SUBSET_OF_INPUT)
+        check("rfplasmid takes a folder holding the assembly and asks for the Enterobacteriaceae model of E. coli", (Path(t) / "rfplasmid" / "rfplasmid_input" / "fixture.fasta").is_file() and "Enterobacteriaceae" in crt.run_tool("rfplasmid", str(asm), Path(t) / "rf2")[0])
+        pe = crt.run_tool("plasmidec", str(asm), Path(t) / "pe2")[0]
+        check("plasmidEC is given the species, the length floor and a forced rerun", "Escherichia coli" in pe and pe[pe.index("-l") + 1] == "1000" and "-f" in pe, pe)
+        check("plascope needs its Centrifuge index and names a missing one", "chromosome_plasmid_db.1.cf" in (crt.database_problem("plascope", {"PLASCOPE_ECOLI_DB": str(Path(t) / "db" / "chromosome_plasmid_db")}) or ""))
+        (Path(t) / "db").mkdir()
+        (Path(t) / "db" / "chromosome_plasmid_db.1.cf").write_text("x")
+        check("plascope's index is accepted when its first file is there", crt.database_problem("plascope", {"PLASCOPE_ECOLI_DB": str(Path(t) / "db" / "chromosome_plasmid_db")}) is None)
+        for tool in ("plasgraph2", "gplas2_external"):
+            try:
+                crt.run_tool(tool, str(asm), Path(t) / tool)
+                refused = False
+            except SystemExit:
+                refused = True
+            check(f"{tool} refuses to run without a graph", refused)
+        steps, version, adapter, out, pred, bins = crt.run_tool("plasgraph2", str(asm), Path(t) / "pg", graph="g.gfa")
+        check("plasgraph2 gzips the graph, classifies it and hands the adapter the csv and the graph", len(steps) == 2 and steps[1][0][0] == "plASgraph2_classify.py" and steps[1][0][1] == "gfa" and adapter[0] == "adapt_plasgraph2.sh" and adapter[2] == "g.gfa", adapter)
+        steps, version, adapter, out, pred, bins = crt.run_tool("gplas2_external", str(asm), Path(t) / "ge", graph="g.gfa", classifier="c.tsv")
+        check("gplas2_external validates the classifier, then runs gplas predict on the graph as stage 4 does", steps[0][0][1].endswith("validate_gplas_classifier.py") and steps[1][0][:6] == ["gplas", "-i", "g.gfa", "-c", "predict", "-P"] and adapter == "adapt_gplas.sh", steps)
+        del os.environ["PLASCOPE_ECOLI_DB"]
+
     print("the verdict")
     check("clean run passes", crt.judge([], 0, 0, 0.5, 0.0)[0] == "pass")
     check("a share of 0 fails even against a floor of 0: calling nothing as plasmid on a plasmid is a failure", crt.judge([], 0, 0, 0.0, 0.0)[0] == "fail")

@@ -4,3 +4,9 @@ platon	platon 1.8	/home/runner/work/plasbench/plasbench/platon_db/db	0	0	25	1.00
 plasmidspades	SPAdes genome assembler v4.3.0 [plasmidSPAdes mode]	none required	0	0	433	4.2743	1.0000		pass	1.0000	0.0500
 genomad	geNomad, version 1.12.0	/home/effiong/.plasbench/databases/genomad	0	0	675	1.0000	0.0000		pass	1.0000	0.0000
 gplas2_mob	gplas version 1.1.0	MOB-suite database, used by MOB-recon on the graph segments (the tool's own, as in stage 4)	0	0	179	1.0108	0.0000		pass	1.0000	0.0000
+plasmidhunter	plasmidhunter 1.4	none required	0	0	204	11.1321	0.0000		pass	1.0000	0.0000
+rfplasmid	RFPlasmid version 0.0.18	none required	0	0	129	8.1197	0.0000		pass	1.0000	0.0000
+plascope	1.3.1	/home/effiong/.plasbench/databases/plascope/ecoli/chromosome_plasmid_db	0	0	9	1.9178	0.0000		pass	1.0000	0.0000
+plasgraph2	plasgraph2 v1.0.0 (commit 7bc4e92df857)	/home/effiong/miniforge3/envs/plasbench-plasgraph2/plasbench-src/model/ESKAPEE_model	0	0	24	2.6318	0.0000		pass	1.0000	0.0000
+gplas2_external	gplas version 1.1.0	none required	1	-1	10	0.0000	0.0000	the tool exited 1; the adapter exited -1; the tool called nothing as plasmid on an input that is a plasmid; log tail: Execution halted |  | Please modify format on input files and re-run gplas	fail	0.0000	0.0000
+plasmidec	plasmidec 1.3.1 (commit 26abc74a7f79)	none required	0	0	576	1.6817	0.0000		pass	1.0000	0.0000

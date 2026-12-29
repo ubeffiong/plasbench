@@ -35,10 +35,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "python"))
 EXPECTED = Path(__file__).with_name("expected.tsv")
 SUMMARY_FIELDS = ["tool", "version", "database", "tool_exit", "adapter_exit", "seconds", "plasmid_share", "expected_min_share", "problems", "status", "plasmid_recovered", "expected_min_recovered"]
-SUBSET_OF_INPUT = {"mob_recon", "platon", "genomad"}   # their predictions are contigs of the input assembly; a re-assembler's are not
-NEEDS_DATABASE = {"platon": "PLATON_DB", "genomad": "GENOMAD_DB"}
+SUBSET_OF_INPUT = {"mob_recon", "platon", "genomad", "rfplasmid", "plasmidhunter", "plascope", "plasmidec"}   # their predictions are contigs of the input assembly; a re-assembler's are not
+NEEDS_DATABASE = {"platon": "PLATON_DB", "genomad": "GENOMAD_DB", "plascope": "PLASCOPE_ECOLI_DB", "plasgraph2": "PLASGRAPH2_MODEL_DIR"}
+FIXTURE_ORGANISM = "Escherichia coli"   # the isolate behind the gplas2_mob fixture; chooses the species model of RFPlasmid, PlasmidEC and PlaScope
+SAMPLE_NAME = "fixture"
 DATABASE_SUBDIRECTORY = {"genomad": "genomad_db"}   # GENOMAD_DB is the folder that holds genomad_db, as in scripts/04_run_tools.sh
 GPLAS_SAMPLE = "fixture"
 GPLAS_MIN_CONTIG = "1000"   # GPLAS2_MIN_CONTIG_LENGTH
@@ -75,6 +78,10 @@ def database_problem(tool, environ=None):
     path = environ.get(variable, "")
     if not path:
         return f"{tool} needs a database: {variable} is not set"
+    if tool == "plascope":   # a Centrifuge index prefix: the folder must hold <prefix>.1.cf
+        if not Path(str(path) + ".1.cf").is_file():
+            return f"{tool} needs a database: {variable}={path} has no {Path(path).name}.1.cf index file"
+        return None
     if not Path(path).is_dir():
         return f"{tool} needs a database: {variable}={path} is not a directory"
     inner = DATABASE_SUBDIRECTORY.get(tool)
@@ -294,6 +301,29 @@ def judge(problems, tool_exit, adapter_exit, share, floor, recovered=None, min_r
     return ("fail" if reasons else "pass"), reasons
 
 
+def installed_version(tool, command=None):
+    """The installed version of a tool that has no usable --version, from how PlasBench installed it, or None. A tool installed from a pinned source commit has
+    `plasbench-install.json` (ref and commit) in its own environment; PlasmidHunter is a pip package in its own environment. `command` is the program in the main environment."""
+    try:
+        program = shutil.which(command or tool)
+        if not program:
+            return None
+        envs = Path(program).resolve().parent.parent.parent    # <envs>/<main environment>/bin/<program>, resolved through any wrapper link
+        for prefix in (envs / f"plasbench-{tool}", envs / tool):
+            record = prefix / "plasbench-install.json"
+            if record.is_file():
+                data = json.loads(record.read_text(encoding="utf-8"))
+                return f"{tool} {data.get('ref', 'unknown')} (commit {str(data.get('commit', ''))[:12]})"
+        if tool == "plasmidhunter":
+            done = subprocess.run([str(envs / "plasbench-plasmidhunter" / "bin" / "python"), "-m", "pip", "show", "plasmidhunter"], capture_output=True, text=True, timeout=60)
+            for line in done.stdout.splitlines():
+                if line.startswith("Version:"):
+                    return "plasmidhunter " + line.split(":", 1)[1].strip()
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
 def version_of(command):
     try:
         done = subprocess.run(command, capture_output=True, text=True, timeout=120)
@@ -302,7 +332,7 @@ def version_of(command):
         return "unavailable"
 
 
-def run_tool(tool, assembly, workdir, reads=None, threads=2, graph=None):
+def run_tool(tool, assembly, workdir, reads=None, threads=2, graph=None, classifier=None):
     """(command, version command, adapter script, output folder, predicted fasta, bins path) for `tool`; the commands are those of scripts/04_run_tools.sh.
     `command` is one argv, or for a tool of several steps (gplas2_mob) a list of (argv, working folder or None) run in order, stopping at the first failure."""
     out = Path(workdir) / tool
@@ -342,16 +372,56 @@ def run_tool(tool, assembly, workdir, reads=None, threads=2, graph=None):
                    "--min-contig-length", GPLAS_MIN_CONTIG], None),
                  (["gplas", "-i", str(gplas_graph), "-c", "predict", "-P", str(classifier), "-n", GPLAS_SAMPLE], work)]
         return (steps, ["gplas", "--version"], "adapt_gplas.sh", work / "results", pred, Path(str(pred).replace(".plasmid.fasta", ".bins.tsv")))
+    work = Path(workdir)
+    bins = Path(str(pred).replace(".plasmid.fasta", ".bins.tsv"))
+    if tool == "rfplasmid":
+        # a directory of *.fasta as input, and an output folder that must not exist yet (scripts/04_run_tools.sh)
+        import rfplasmid_species
+        stage = work / "rfplasmid_input"
+        stage.mkdir(parents=True, exist_ok=True)
+        shutil.copy(assembly, stage / f"{SAMPLE_NAME}.fasta")
+        model = rfplasmid_species.choose(FIXTURE_ORGANISM, "skip")
+        return (["rfplasmid", "--species", model, "--input", str(stage), "--out", str(out), "--threads", str(threads), "--jelly"], ["rfplasmid", "--version"],
+                "adapt_rfplasmid.sh", out, pred, bins)
+    if tool == "plasmidhunter":
+        return (["plasmidhunter", "-i", str(assembly), "-o", str(out), "-c", str(threads)], ["plasmidhunter", "--version"], "adapt_plasmidhunter.sh", out, pred, bins)
+    if tool == "plascope":
+        db = os.environ.get("PLASCOPE_ECOLI_DB", "")
+        return (["plaScope.sh", "--fasta", str(assembly), "-o", str(out), "--sample", SAMPLE_NAME, "--db_dir", str(Path(db).parent), "--db_name", Path(db).name, "-t", str(threads)],
+                ["plaScope.sh", "--version"], "adapt_plascope.sh", out / f"{SAMPLE_NAME}_PlaScope", pred, bins)
+    if tool == "plasmidec":
+        stage = work / "plasmidec_in"
+        stage.mkdir(parents=True, exist_ok=True)
+        shutil.copy(assembly, stage / f"{SAMPLE_NAME}.fasta")
+        return (["plasmidEC.sh", "-i", str(stage / f"{SAMPLE_NAME}.fasta"), "-o", str(out), "-s", FIXTURE_ORGANISM, "-l", "1000", "-f"], ["plasmidEC.sh", "-h"],
+                "adapt_plasmidec.sh", out, pred, bins)
+    if tool == "plasgraph2":
+        if not graph:
+            raise SystemExit("ERROR: plasgraph2 needs --graph (an assembly graph)")
+        out.mkdir(parents=True, exist_ok=True)
+        gz, csv_out = out / "assembly_graph.gfa.gz", out / f"{SAMPLE_NAME}_output.csv"
+        steps = [(["bash", "-c", f'gzip -c "{graph}" > "{gz}"'], None),
+                 (["plASgraph2_classify.py", "gfa", str(gz), os.environ.get("PLASGRAPH2_MODEL_DIR", ""), str(csv_out)], None)]
+        return steps, ["plASgraph2_classify.py", "--help"], ("adapt_plasgraph2.sh", str(csv_out), str(graph)), out, pred, bins
+    if tool == "gplas2_external":
+        if not graph or not classifier:
+            raise SystemExit("ERROR: gplas2_external needs --graph and --classifier (the table of another classifier)")
+        out.mkdir(parents=True, exist_ok=True)
+        steps = [([sys.executable or "python3", str(ROOT / "python" / "validate_gplas_classifier.py"), "--graph", str(graph), "--classifier", str(classifier),
+                   "--min-contig-length", GPLAS_MIN_CONTIG], None),
+                 (["gplas", "-i", str(graph), "-c", "predict", "-P", str(classifier), "-n", SAMPLE_NAME], out)]
+        return steps, ["gplas", "--version"], "adapt_gplas.sh", out / "results", pred, bins
     raise SystemExit(f"ERROR: no real-run recipe for {tool}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--tool", required=True, choices=("mob_recon", "platon", "plasmidspades", "genomad", "gplas2_mob"))
+    parser.add_argument("--tool", required=True, choices=("mob_recon", "platon", "plasmidspades", "genomad", "gplas2_mob", "rfplasmid", "plasmidhunter", "plascope", "plasmidec", "plasgraph2", "gplas2_external"))
     parser.add_argument("--assembly", required=True, help="the input assembly FASTA (the known plasmid)")
     parser.add_argument("--workdir", required=True)
     parser.add_argument("--summary", required=True)
     parser.add_argument("--graph", help="gplas2_mob: the SPAdes assembly graph (GFA) of the assembly")
+    parser.add_argument("--classifier", help="gplas2_external: the classifier table of another tool, in gplas's format")
     parser.add_argument("--truth", help="gplas2_mob: the plasmid the isolate is known to carry; share and recovery are measured against it, not against the whole assembly")
     parser.add_argument("--reads-1")
     parser.add_argument("--reads-2")
@@ -360,7 +430,7 @@ def main():
     parser.add_argument("--environment-lock", help="Optional explicit conda package list to hash into the record.")
     args = parser.parse_args()
     # absolute paths: a step that runs in its own folder (gplas) must not read them relative to that folder
-    for name in ("assembly", "workdir", "graph", "truth", "reads_1", "reads_2"):
+    for name in ("assembly", "workdir", "graph", "truth", "classifier", "reads_1", "reads_2"):
         if getattr(args, name):
             setattr(args, name, str(Path(getattr(args, name)).resolve()))
     workdir = Path(args.workdir)
@@ -376,8 +446,8 @@ def main():
     if problem:
         row.update(problems=problem, status="fail")
     else:
-        command, version, adapter, out, pred, bins = run_tool(args.tool, args.assembly, workdir, reads, graph=args.graph)
-        row["version"] = version_of(version)
+        command, version, adapter, out, pred, bins = run_tool(args.tool, args.assembly, workdir, reads, graph=args.graph, classifier=args.classifier)
+        row["version"] = (installed_version(args.tool, version[0]) if args.tool in ("plasmidhunter", "plasmidec", "plasgraph2") else None) or version_of(version)
         started = time.time()
         log = workdir / f"{args.tool}.log"
         with open(log, "w", encoding="utf-8") as handle:
@@ -392,7 +462,8 @@ def main():
                     tool_exit = 124       # the exit code of timeout(1): a summary row is still written, with the reason
                 if tool_exit != 0:
                     break
-        adapter_exit = subprocess.run(["bash", str(ROOT / "adapters" / adapter), str(out), str(args.assembly), str(pred)], capture_output=True, text=True).returncode if tool_exit == 0 else -1
+        adapter_script, adapter_input, adapter_base = adapter if isinstance(adapter, tuple) else (adapter, str(out), str(args.assembly))
+        adapter_exit = subprocess.run(["bash", str(ROOT / "adapters" / adapter_script), adapter_input, adapter_base, str(pred)], capture_output=True, text=True).returncode if tool_exit == 0 else -1
         row.update(tool_exit=tool_exit, adapter_exit=adapter_exit, seconds=f"{time.time() - started:.0f}")
         input_ids = [name for name, _length in fasta_records(args.assembly)]
         problems = validate_output(args.tool, pred, bins, input_ids) if tool_exit == 0 and adapter_exit == 0 else []
