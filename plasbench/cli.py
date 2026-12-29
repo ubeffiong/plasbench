@@ -722,6 +722,7 @@ ANALYSES = {
     "tool-cards": ("tool_cards.py", "One row (and one markdown section) per tool, joined from the capability, installer and database registries"),
     "graph-eval": ("graph_eval.py", "Node-level and path-level scoring on a GFA, with a tool-free ceiling (represented fraction, connected components)"),
     "flow-posterior": ("flow_posterior.py", "Reference sampler: copy numbers of closed walks on a GFA, written as a posterior_graph file with switch entropy and abstention masks (experimental)"),
+    "consensus-evidence": ("consensus_evidence.py", "Do the tools repeat each other's evidence and do they make different mistakes: the shared assembly's identity by hash, how each tool's bins overlap the others', and the tool-by-tool diversity of right and wrong calls, counting independent evidence families (descriptive; no score or rank changes)"),
     "pefr-audit": ("pefr_audit.py", "Evidence-fusion audit of each prediction for an isolate with no reference: six claims as states (supported, contradicted, prior only, shared only), identifiability, open alternatives, next steps, an ablation and a threshold sensitivity table (experimental, uncalibrated)"),
     "posterior-graph-run": ("posterior_graph_run.py", "Stage 6 of a run, by hand: the posterior-graph track for every sample with an assembly graph (what RUN_POSTERIOR_GRAPH=1 does)"),
     "posterior-graph-validate": ("posterior_graph.py", "Check a posterior_graph JSON against the contract and, with --gfa, against the assembly graph"),

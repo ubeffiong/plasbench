@@ -1,0 +1,9 @@
+# Fixed before any result is looked at (python/consensus_evidence.py). Change a value only with a CHANGELOG entry saying why.
+setting	value	meaning
+min_contig_length	1000	Contigs shorter than this are filtered_out of the contig comparison (the labelling scheme calls them SHORT and leaves them out of scoring too).
+bootstrap_iterations	1000	Cluster-bootstrap resamples for the diversity intervals (resampled over isolates).
+min_diversity_isolates	5	Fewest isolates with both tools eligible before a diversity interval is given (the project's usual floor for an interval).
+graph_index_kmer	32	Length of the k-mer used to find where each graph segment sits inside the contigs (a segment shorter than this cannot be placed).
+graph_identity_min_mapped	0.9	Share of the graph's segment bases (segments of at least that length) found inside the contigs for the graph to count as the graph of this assembly.
+graph_identity_partial_mapped	0.1	Below this share the graph is not this assembly's graph; between the two it is partly mapped.
+graph_call_min_fraction	0.5	A contig is called plasmid by a tool that labels graph segments when at least this share of the contig's bases lie in segments the tool called plasmid.

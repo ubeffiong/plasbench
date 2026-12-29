@@ -1,0 +1,33 @@
+# Evidence families for the consensus module (python/consensus_evidence.py). A consensus counts INDEPENDENT FAMILIES, not tools.
+# vote: independent = adds one family; dependent = repeats evidence of the tools in depends_on (adds none); reference = a baseline, shown but never a vote; excluded = cannot vote on the shared contigs (reason in note).
+# output_level: contig_class (plasmid or not, per contig), contig_bins (also groups contigs into molecules), sequence (new sequences), other_assembly (another assembly), none.
+# Every tool of config/tool_capabilities.tsv must have a row (test_consensus_evidence.py).
+tool	evidence_family	output_level	vote	depends_on	note
+mob_recon	mob_database	contig_bins	independent		MOB-suite: replicon and relaxase typing plus a plasmid reference database; clusters contigs by database homology.
+gplas2_mob	graph_walk	contig_bins	dependent	mob_recon	gplas2 seeded by MOB-recon's own hard labels, so its plasmid call repeats MOB-recon's evidence; it adds graph grouping, not an independent vote.
+gplas2_external	graph_walk	contig_bins	dependent		gplas2 seeded by a classifier table you supply; the seed tool is not recorded yet, so until it is the call is treated as dependent (a later change resolves the seed per run).
+platon	database_homology	contig_class	independent		Platon: replicon, marker and plasmid-database homology on contigs, with a random-forest filter for ambiguous ones.
+plascope	database_homology	contig_class	independent		PlaScope: Centrifuge classification against chromosome and plasmid databases of one species.
+plsmd	database_homology	sequence	independent		plsMD: alignment to PLSDB and a new assembly; writes sequences, not contig labels.
+genomad	marker_hmm	contig_class	independent		geNomad: marker genes with a neural network over gene content.
+rfplasmid	kmer_ml	contig_class	independent		RFPlasmid: random forest over pentamer frequencies and marker genes.
+plasmidhunter	kmer_ml	contig_class	independent		PlasmidHunter: machine-learning classifier of k-mer composition.
+plasmer	kmer_ml	contig_class	independent		Plasmer: k-mer classifier plus alignment to a database.
+plasme	plasme_mixed	contig_class	independent		PLASMe: alignment to known plasmids combined with a language-model classifier.
+plasgraph2	graph_ml	contig_class	independent		plASgraph2: graph neural network over the assembly graph.
+plasbin_flow	graph_flow	contig_bins	independent		PlasBin-Flow: mixed-integer flow over the assembly graph with plasmid gene density and depth.
+plasmidec	ensemble_vote	contig_class	dependent	rfplasmid;plascope;platon	PlasmidEC: majority vote of RFPlasmid, PlaScope and Platon (and optionally others); it is not independent of them.
+plasmidspades	reassembly	sequence	excluded		Writes new plasmid sequences, not labels on the shared contigs.
+plassembler	reassembly	sequence	excluded		Reassembles plasmids from reads; writes sequences, not labels on the shared contigs.
+hybracter_long	reassembly	sequence	excluded		Long-read assembler; its contigs are not the short-read assembly's.
+hybracter_hybrid	reassembly	sequence	excluded		Hybrid assembler; its contigs are not the short-read assembly's.
+flye_mob_recon	mob_database	other_assembly	excluded		MOB-recon on a long-read assembly: different contigs from the shared short-read assembly.
+trycycler_mob_recon	mob_database	other_assembly	excluded		MOB-recon on a Trycycler assembly: different contigs from the shared short-read assembly.
+baseline_coverage	depth_baseline	contig_class	reference		Trivial baseline (depth); shown as a reference arm, never counted as a vote.
+baseline_reference	reference_baseline	contig_class	reference		Trivial baseline (alignment to a local plasmid reference set); a reference arm, never a vote.
+baseline_replicon	replicon_baseline	contig_class	reference		Trivial baseline (replicon markers); a reference arm, never a vote.
+mob_like	mob_database	contig_bins	independent		Demo stand-in imitating MOB-recon (test data only, not a real tool); in the family of the tool it imitates so the demo exercises the agreement tables.
+platon_like	database_homology	contig_class	independent		Demo stand-in imitating Platon (test data only, not a real tool).
+spades_like	reassembly	sequence	excluded		Demo stand-in imitating a reassembly tool (test data only): writes sequences, not labels on the shared contigs.
+gplas_like	graph_walk	contig_bins	dependent	mob_like	Demo stand-in imitating gplas2 seeded by MOB-recon (test data only, not a real tool).
+weak_like	kmer_ml	contig_class	independent		Demo stand-in for a weak classifier (test data only, not a real tool).

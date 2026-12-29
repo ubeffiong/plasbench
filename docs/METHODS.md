@@ -1612,3 +1612,5 @@ recommender reads the section. Each cell carries an evidence word and a shape: *
 hidden), **simulated only** (a controlled condition, not accuracy on real isolates) or **not assessed** (the table or cell was not written, so nothing is claimed). A blank value was not
 measured; it is not zero. Many strata are examined, so one stratum is a lead to check, not a finding.
 
+
+The tool-agreement tables (`consensus_evidence.py`, README section "Tool agreement", docs/CONSENSUS.md) say whether the tools that agree repeat each other's evidence and whether their mistakes differ. Support is counted in independent evidence families (`config/tool_families.tsv`), the assembly every tool ran on is checked against its graph by sequence hash, bins are matched across tools by overlap and not by name, and the diversity of right and wrong calls is Yule's Q and Cohen's kappa over contig bases with an interval resampled over isolates. Descriptive; no score or rank reads it.

@@ -292,6 +292,12 @@ job_pefr_audit() {
     python3 "$HERE/../python/pefr_audit.py" --results-dir "$RESULTS_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "the evidence-fusion audit was not written; the other results are unaffected"
 }
+job_consensus_evidence() {
+    # Do the tools repeat each other's evidence, and do they make different mistakes? (RUN_CONSENSUS_EVIDENCE=1, default.) The shared assembly's identity by hash, how each
+    # tool's bins overlap the others', and the tool-by-tool diversity of right and wrong calls. Descriptive; read by no scorer or recommender.
+    python3 "$HERE/../python/consensus_evidence.py" --tool-status "$RESULTS_DIR/tool_status.tsv" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
+        || warn "the tool-agreement tables were not written; the other results are unaffected"
+}
 job_posterior_graph() {
     # The experimental posterior-graph track (RUN_POSTERIOR_GRAPH=1): the reference sampler on each sample's assembly graph, any tool-supplied files validated, scored where truth walks exist. Descriptive; read by nothing.
     python3 "$HERE/../python/posterior_graph_run.py" --sample-sheet "$SAMPLE_SHEET" --data-dir "$DATA_DIR" --results-dir "$RESULTS_DIR" \
@@ -420,6 +426,7 @@ advisory_job job_reference_free_evidence
 advisory_job job_hidden_reference_validation
 [[ "${RUN_POSTERIOR_GRAPH:-0}" == "1" ]] && advisory_job job_posterior_graph
 [[ "${RUN_PEFR_AUDIT:-1}" == "1" ]] && advisory_job job_pefr_audit
+[[ "${RUN_CONSENSUS_EVIDENCE:-1}" == "1" ]] && advisory_job job_consensus_evidence
 advisory_job job_cost_accuracy
 advisory_job job_database_provenance
 advisory_job job_truth_depth_anomalies
