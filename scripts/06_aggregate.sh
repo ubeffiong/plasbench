@@ -613,6 +613,14 @@ if [[ "${RUN_EVIDENCE_ANALYSES:-1}" == "1" ]]; then
     python3 "$HERE/../python/decision_summary.py" "${EVIDENCE_ARGS[@]}" --out-prefix "$RESULTS_DIR/benchmark" || warn "the decision summary was not written; the other results are unaffected"
 fi
 
+# The descriptive analyses of docs/GOLD_STANDARD_PLAN.md that this run holds the inputs for (python/plan_analyses.py): each runs, is skipped with its reason, or fails
+# without stopping another; benchmark.plan_analyses.tsv says which. They sit beside the registered scores and never change one. RUN_PLAN_ANALYSES=0 skips them.
+if [[ "${RUN_PLAN_ANALYSES:-1}" == "1" ]]; then
+    PLAN_ARGS=(--results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --scores "$SCORES" --sample-sheet "$SAMPLE_SHEET")
+    [[ -n "${TRUTH_LEDGER:-}" ]] && PLAN_ARGS+=(--ledger "$TRUTH_LEDGER")
+    python3 "$HERE/../python/plan_analyses.py" "${PLAN_ARGS[@]}" || warn "the plan analyses did not run; the other results are unaffected"
+fi
+
 # Optional MultiQC companion over the fastp (and QUAST) outputs (MULTIQC_REPORT: auto runs it only when multiqc is installed). It never fails the run: a problem is a
 # warning event and a note in the report's QC panel, which links to results/multiqc/multiqc_report.html when it exists.
 python3 "$HERE/../python/run_multiqc.py" --data-dir "$DATA_DIR" --results-dir "$RESULTS_DIR" || warn "the optional MultiQC step stopped unexpectedly; the report is unaffected"
@@ -684,6 +692,7 @@ log "  Recovery by replicon/MOB: $RESULTS_DIR/benchmark.recovery_by_replicon.tsv
 log "  Truth-label audit : $RESULTS_DIR/benchmark.truth_label_audit.tsv (advisory only)"
 log "  Slowest scripts of this stage (seconds, from $STAGE6_TIMING_FILE): $(tail -n +2 "$STAGE6_TIMING_FILE" | sort -t"$(printf '	')" -k2,2nr | head -n 5 | awk -F'	' '{printf "%s%s %s", (NR > 1 ? ", " : ""), $1, $2}')"
 log "  Further dimensions: $RESULTS_DIR/benchmark.{accuracy,missing_regions,feature_preservation,ngoc,bin_quality,performance,power,scenarios,scenario_performance,composite,composite_sensitivity}.tsv (advisory only)"
+log "  Plan analyses     : $RESULTS_DIR/benchmark.plan_analyses.tsv (which of the plan's descriptive analyses ran, were skipped, or failed)"
 log "  Study holdout test : $RESULTS_DIR/benchmark.recommendation_validation.tsv"
 log "  Cohort QC flags   : $RESULTS_DIR/benchmark.cohort_qc_flags.tsv (advisory only)"
 log "  Scoring spec      : $RESULTS_DIR/benchmark.{label_schemes,label_scheme_summary,outcome_states,recommender_eval,recommender_regret,warning_eval,leave_taxon_out,amr_placement,assembly_qc}.tsv and benchmark.scoring_spec.md"

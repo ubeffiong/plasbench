@@ -74,6 +74,7 @@ def produced():
     import metamorphic_audit, truth_region, irt_rank, rank_equivalence, truth_ledger, defect_injection, metric_axioms, selective_prediction
     import generalisation_curve, arm_gap, boundary_classes, failure_causes, cost_estimate, epi_fidelity, tool_cards, graph_eval, reconstruction_ladder
     import truth_uncertainty, plasmid_lineage, difficulty_model
+    import plan_analyses
     import baseline_skill, boundary_stratum, class_agreement, deposition_split, irt_calibration, adaptive_design, ledger_readings
     described.update({
         "metamorphic": metamorphic_audit.FIELDS, "truth_region": truth_region.REGION_FIELDS, "rank_stability_truth": truth_region.PAIR_FIELDS,
@@ -91,7 +92,9 @@ def produced():
         "irt_calibration": irt_calibration.FIELDS, "adaptive_design": adaptive_design.FIELDS, "ledger_variants": ledger_readings.VARIANT_FIELDS, "ledger_readings": ledger_readings.READING_FIELDS,
         "pefr_claims": pefr.CLAIM_FIELDS, "pefr_identifiability": pefr.IDENTIFIABILITY_FIELDS, "pefr_alternatives": pefr.ALTERNATIVE_FIELDS, "pefr_next_steps": pefr.STEP_FIELDS,
         "pefr_ablation": pefr.ABLATION_FIELDS, "pefr_sensitivity": pefr.SENSITIVITY_FIELDS,
-        "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS})
+        "contig_manifest": consensus_ev.MANIFEST_FIELDS, "bin_overlap_edges": consensus_ev.OVERLAP_FIELDS, "tool_diversity": consensus_ev.DIVERSITY_FIELDS,
+        "plan_analyses": plan_analyses.FIELDS, "plasmid_lineage_samples": plasmid_lineage.SAMPLE_FIELDS,
+        "truth_region_ledger": truth_region.REGION_FIELDS, "rank_stability_ledger": truth_region.PAIR_FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:

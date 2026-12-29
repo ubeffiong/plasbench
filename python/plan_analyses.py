@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""Run the descriptive analyses of docs/GOLD_STANDARD_PLAN.md that a finished run has the inputs for.
+
+Stage 6 calls this once, after the scores and the earlier analyses exist. Each analysis is run only
+when its inputs are there; one that cannot run is written down with the reason, one that fails is
+written down with the last lines of its error, and neither stops the others or changes a score:
+
+    benchmark.plan_analyses.tsv   analysis, command, status (ran | skipped | failed), reason, seconds, outputs
+
+The table is the answer to "was this analysis part of my run, and if not, why". Analyses that need
+something no run holds by itself (a second arm, candidate isolates, a GFA with truth nodes, tool
+re-runs, a simulator) stay commands, listed by `--list` with the reason; `WIRING` below is the one
+registry, and `test_plan_analyses.py` checks that every analysis of `config/claim_tiers.tsv` is in it.
+
+Inputs found by name: `scores.tsv`, the sample sheet, `<results>/<sample>/<tool>.per_plasmid.tsv`,
+`<data>/<sample>/{reference.fna,truth.tsv,truth_features.tsv}`, the truth ledger (`--ledger`, else
+`TRUTH_LEDGER`, else `<data>/truth_ledger.tsv`), and the tables earlier stage-6 jobs wrote
+(`benchmark.plsdb_novelty.tsv`, `benchmark.candidate_multiplicity.tsv`, `benchmark.cost_accuracy.tsv`,
+`benchmark.rank_robustness.tsv`). Pairwise analyses that pool every isolate (ladder, epi-fidelity,
+class-agreement) are skipped above --max-plasmids truth plasmids (default 400): they compare every
+truth plasmid with every record, so run them per isolate instead. Standard library only.
+"""
+import argparse
+import csv
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+FIELDS = ("analysis", "command", "status", "reason", "seconds", "outputs")
+
+# analysis -> (how it runs, why a run does not start it by itself). "stage6" = this driver; "manual" = a command with the named input.
+WIRING = {
+    "metric-axioms": ("stage6", ""), "tool-cards": ("stage6", ""), "irt-rank": ("stage6", ""), "rank-equivalence": ("stage6", ""),
+    "baseline-skill": ("stage6", ""), "deposition-split": ("stage6", ""), "selective-prediction": ("stage6", ""), "plasmid-lineage": ("stage6", ""),
+    "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""),
+    "truth-ledger": ("stage6", ""), "boundary-classes": ("stage6", ""), "boundary-stratum": ("stage6", ""), "truth-uncertainty": ("stage6", ""),
+    "ledger-readings": ("stage6", ""), "truth-region": ("stage6", ""), "generalisation-curve": ("stage6", ""), "failure-causes": ("stage6", ""),
+    "cost-estimate": ("stage6", ""), "plan-analyses": ("stage6", "the driver itself"),
+    "amr-placement": ("stage6", "its own stage-6 job"), "tool-complementarity": ("stage6", "its own stage-6 job"), "leave-taxon-out": ("stage6", "its own stage-6 job"),
+    "arm-gap": ("manual", "needs a second run (real against twin, or one database against another)"),
+    "digital-twin": ("manual", "builds new data from real isolates and needs InSilicoSeq; run the pipeline on its output, then arm-gap"),
+    "adaptive-design": ("manual", "needs a table of candidate isolates the run does not hold"),
+    "graph-eval": ("manual", "needs an assembly graph (GFA) and truth nodes the run does not hold"),
+    "metamorphic-audit": ("manual", "re-runs every tool on transformed inputs"),
+    "defect-injection": ("manual", "re-runs every tool on damaged assemblies"),
+    "simulate-stress": ("manual", "builds simulated isolates from a reference"),
+    "irt-calibration": ("manual", "a simulation that does not depend on the run's data (set PLAN_IRT_CALIBRATION=1 to run it here)"),
+    "cite": ("manual", "printed on request for a run manifest and a cohort lock"),
+    "claim-tiers": ("manual", "documentation, checked in the test suite"),
+}
+
+
+def read_tsv(path):
+    with open(path, newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader((l for l in handle if l.strip() and not l.lstrip().startswith("#")), delimiter="\t"))
+
+
+def read_fasta(path):
+    out, name, parts = [], None, []
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if line.startswith(">"):
+                if name is not None:
+                    out.append((name, "".join(parts)))
+                name, parts = (line[1:].split() or [""])[0], []
+            elif name is not None:
+                parts.append(line.strip())
+    if name is not None:
+        out.append((name, "".join(parts)))
+    return out
+
+
+class Skip(Exception):
+    pass
+
+
+class Context:
+    def __init__(self, args):
+        self.R, self.D = Path(args.results_dir), Path(args.data_dir) if args.data_dir else None
+        self.scores, self.sheet, self.args = Path(args.scores), args.sample_sheet, args
+        self.work = self.R / ".plan_analyses"
+        rows = read_tsv(self.scores) if self.scores.is_file() else []
+        self.tools = sorted({r["tool"] for r in rows if r.get("tool") and not r["tool"].startswith("baseline_")})
+        self.has_baseline = any((r.get("tool") or "").startswith("baseline_") for r in rows)
+        self.samples = sorted({r["sample"] for r in rows if r.get("sample")})
+        self._truth = None
+
+    def out(self, name):
+        return str(self.R / f"benchmark.{name}.tsv")
+
+    def exists(self, path):
+        return Path(path).is_file() and Path(path).stat().st_size > 0
+
+    def truth_plasmids(self):
+        """{<sample>/<replicon>: sequence} of the truth plasmids of the scored samples, from <data>/<sample>/reference.fna and truth.tsv."""
+        if self._truth is None:
+            found = {}
+            for sample in self.samples:
+                if not self.D:
+                    break
+                ref, truth = self.D / sample / "reference.fna", self.D / sample / "truth.tsv"
+                if ref.is_file() and truth.is_file():
+                    kinds = {r["sequence_id"]: r["molecule_type"] for r in read_tsv(truth) if r.get("sequence_id")}
+                    for name, seq in read_fasta(ref):
+                        if kinds.get(name) == "PLASMID":
+                            found[f"{sample}/{name}"] = seq
+            self._truth = found
+        return self._truth
+
+    def truth_fasta(self):
+        plasmids = self.truth_plasmids()
+        if not plasmids:
+            raise Skip("no truth plasmids found (needs <data>/<sample>/reference.fna and truth.tsv)")
+        self.work.mkdir(exist_ok=True)
+        path = self.work / "truth_plasmids.fasta"
+        path.write_text("".join(f">{n}\n{s}\n" for n, s in plasmids.items()), encoding="utf-8")
+        return str(path)
+
+    def pooled_pred(self, tool):
+        samples = {n.split("/")[0] for n in self.truth_plasmids()}
+        path = self.work / f"pred_{tool}.fasta"
+        self.work.mkdir(exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            for sample in sorted(samples):
+                fasta = self.R / sample / f"pred_{tool}.plasmid.fasta"
+                if fasta.is_file():
+                    for name, seq in read_fasta(fasta):
+                        handle.write(f">{sample}/{name}\n{seq}\n")
+        return str(path)
+
+    def pairwise_guard(self):
+        n = len(self.truth_plasmids())
+        if n > self.args.max_plasmids:
+            raise Skip(f"{n} truth plasmids is over the pooled limit of {self.args.max_plasmids}: run it per isolate")
+        if not self.tools:
+            raise Skip("no tool in scores.tsv")
+
+    def ledger(self):
+        for candidate in (self.args.ledger, os.environ.get("TRUTH_LEDGER", ""), str(self.D / "truth_ledger.tsv") if self.D else ""):
+            if candidate and Path(candidate).is_file():
+                return candidate
+        raise Skip("no truth ledger (--ledger, TRUTH_LEDGER or <data>/truth_ledger.tsv)")
+
+    def has_per_plasmid(self):
+        return any(self.R.glob("*/*.per_plasmid.tsv"))
+
+
+def py(name, *args):
+    return [sys.executable, str(HERE / name), *map(str, args)]
+
+
+def need_scores(c, minimum_tools=1):
+    if not c.scores.is_file():
+        raise Skip("no scores.tsv")
+    if len(c.tools) < minimum_tools:
+        raise Skip(f"needs at least {minimum_tools} tools in scores.tsv, found {len(c.tools)}")
+
+
+def recipes(c):
+    """[(analysis, plan)] where a plan is a function returning ([argv, ...], [outputs]) or raising Skip."""
+    sheet = ["--sample-sheet", c.sheet] if c.sheet and Path(c.sheet).is_file() else []
+
+    def metric_axioms():
+        return [py("metric_axioms.py", "--trials", c.args.axiom_trials, "--out", c.out("metric_axioms"))], [c.out("metric_axioms")]
+
+    def tool_cards():
+        return [py("tool_cards.py", "--out", c.out("tool_cards"))], [c.out("tool_cards")]
+
+    def irt_rank():
+        need_scores(c, 2)
+        outs = [c.out("irt_rank"), c.out("irt_pairs"), c.out("irt_isolates")]
+        return [py("irt_rank.py", "--scores", c.scores, *sheet, "--rank-out", outs[0], "--pairs-out", outs[1], "--isolates-out", outs[2])], outs
+
+    def rank_equivalence():
+        need_scores(c, 2)
+        return [py("rank_equivalence.py", "--scores", c.scores, *sheet, "--out", c.out("rank_equivalence"))], [c.out("rank_equivalence")]
+
+    def baseline_skill():
+        need_scores(c)
+        if not c.has_baseline:
+            raise Skip("no baseline_* rows in scores.tsv (run the baseline tools)")
+        return [py("baseline_skill.py", "--scores", c.scores, *sheet, "--out", c.out("baseline_skill"))], [c.out("baseline_skill")]
+
+    def deposition_split():
+        if not c.sheet or not Path(c.sheet).is_file():
+            raise Skip("no sample sheet")
+        if "truth_release_date" not in (read_tsv(c.sheet)[0] if read_tsv(c.sheet) else {}):
+            raise Skip("the sample sheet has no truth_release_date column")
+        if not c.has_per_plasmid():
+            raise Skip("no per_plasmid tables")
+        return [py("deposition_split.py", "--sample-sheet", c.sheet, "--results-dir", c.R, "--out", c.out("deposition_split"))], [c.out("deposition_split")]
+
+    def selective_prediction():
+        if not any(c.R.glob("*/*.records.tsv")):
+            raise Skip("no <sample>/<tool>.records.tsv (stage 5 writes them for tools that give a probability)")
+        return [py("selective_prediction.py", "--results", c.R, "--out", c.out("selective_prediction"))], [c.out("selective_prediction")]
+
+    def plasmid_lineage():
+        fasta = c.truth_fasta()
+        outs = [c.out("plasmid_lineage"), str(c.R / "benchmark.plasmid_lineage_samples.tsv")]
+        return [py("plasmid_lineage.py", "--plasmids", fasta, "--out", outs[0], "--sample-out", outs[1])], outs
+
+    def difficulty_model():
+        fasta = c.truth_fasta()
+        if not c.has_per_plasmid():
+            raise Skip("no per_plasmid tables")
+        outs = [c.out("difficulty_model"), c.out("difficulty_plasmids")]
+        return [py("difficulty_model.py", "--plasmids", fasta, "--results-dir", c.R, "--out", outs[0], "--plasmids-out", outs[1])], outs
+
+    def pooled(script, name, extra=()):
+        c.pairwise_guard()
+        fasta = c.truth_fasta()
+        preds = [x for t in c.tools for x in ("--pred", f"{t}={c.pooled_pred(t)}")]
+        return fasta, preds
+
+    def ladder():
+        fasta, preds = pooled("reconstruction_ladder.py", "ladder")
+        outs = [c.out("ladder"), c.out("ladder_summary")]
+        return [py("reconstruction_ladder.py", "--truth-plasmids", fasta, *preds, "--out", outs[0], "--summary", outs[1])], outs
+
+    def epi_fidelity():
+        fasta, preds = pooled("epi_fidelity.py", "epi_fidelity")
+        return [py("epi_fidelity.py", "--truth", fasta, *preds, "--out", c.out("epi_fidelity"))], [c.out("epi_fidelity")]
+
+    def class_agreement():
+        fasta, preds = pooled("class_agreement.py", "class_agreement")
+        rows = []
+        for sample in sorted({n.split("/")[0] for n in c.truth_plasmids()}):
+            path = c.D / sample / "truth_features.tsv"
+            if path.is_file():
+                rows += [{**r, "sequence_id": f"{sample}/{r['sequence_id']}"} for r in read_tsv(path) if r.get("feature_type") in ("replicon", "mobility")]
+        if not rows:
+            raise Skip("no replicon or mobility features in any truth_features.tsv")
+        features = c.work / "truth_features.tsv"
+        with open(features, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=["sequence_id", "start", "end", "feature_type", "label"], delimiter="\t", lineterminator="\n", extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
+        return [py("class_agreement.py", "--truth", fasta, "--features", features, *preds, "--out", c.out("class_agreement"))], [c.out("class_agreement")]
+
+    def ledger_chain():
+        ledger = c.ledger()
+        table, variants, agreement = c.out("truth_ledger"), c.out("truth_ledger_variants"), c.out("truth_ledger_agreement")
+        steps = [py("truth_ledger.py", "--ledger", ledger, "--out", table, "--variants-out", variants, "--agreement-out", agreement),
+                 py("boundary_classes.py", "--ledger-table", table, "--out", c.out("boundary_classes"), "--summary", c.out("boundary_summary"))]
+        outs = [table, variants, agreement, c.out("boundary_classes"), c.out("boundary_summary")]
+        if c.has_per_plasmid():
+            steps += [py("boundary_stratum.py", "--classes", c.out("boundary_classes"), "--results-dir", c.R, "--out", c.out("boundary_stratum")),
+                      py("truth_uncertainty.py", "--results-dir", c.R, "--ledger-table", table, "--variants", variants, "--out", c.out("truth_uncertainty"), "--pairs-out", c.out("truth_uncertainty_pairs"))]
+            outs += [c.out("boundary_stratum"), c.out("truth_uncertainty"), c.out("truth_uncertainty_pairs")]
+        if c.scores.is_file():
+            steps += [py("ledger_readings.py", "--scores", c.scores, "--results-dir", c.R, *(["--data-dir", str(c.D)] if c.D else []), "--ledger-table", table, "--variants", variants,
+                         "--variants-out", c.out("ledger_variants"), "--readings-out", c.out("ledger_readings")),
+                      py("truth_region.py", "--variants", c.out("ledger_variants"), "--include", "^(baseline|ledger:.*)$", "--region-out", c.out("truth_region_ledger"), "--stability-out", c.out("rank_stability_ledger"))]
+            outs += [c.out("ledger_variants"), c.out("ledger_readings"), c.out("truth_region_ledger"), c.out("rank_stability_ledger")]
+        return steps, outs
+
+    def truth_region():
+        if not c.exists(c.out("rank_robustness")):
+            raise Skip("no benchmark.rank_robustness.tsv (rank-sensitivity did not run)")
+        return [py("truth_region.py", "--variants", c.out("rank_robustness"), "--region-out", c.out("truth_region"), "--stability-out", c.out("rank_stability_truth"))], [c.out("truth_region"), c.out("rank_stability_truth")]
+
+    def generalisation():
+        if not c.exists(c.out("plsdb_novelty")):
+            raise Skip("no benchmark.plsdb_novelty.tsv (needs PLSDB_FASTA)")
+        return [py("generalisation_curve.py", "--novelty", c.out("plsdb_novelty"), "--results-dir", c.R, "--out", c.out("generalisation"))], [c.out("generalisation"), c.out("generalisation_slope")]
+
+    def failure_causes():
+        if not c.exists(c.out("candidate_multiplicity")):
+            raise Skip("no benchmark.candidate_multiplicity.tsv")
+        return [py("failure_causes.py", "--multiplicity", c.out("candidate_multiplicity"), "--out", c.out("failure_causes"), "--summary", c.out("failure_causes_summary"))], [c.out("failure_causes"), c.out("failure_causes_summary")]
+
+    def cost_estimate():
+        if not c.exists(c.out("cost_accuracy")):
+            raise Skip("no benchmark.cost_accuracy.tsv")
+        return [py("cost_estimate.py", "--cost-accuracy", c.out("cost_accuracy"), "--out", c.out("cost_estimate"))], [c.out("cost_estimate")]
+
+    def irt_calibration():
+        if os.environ.get("PLAN_IRT_CALIBRATION", "0") != "1":
+            raise Skip("off by default: a simulation that does not depend on the run (PLAN_IRT_CALIBRATION=1)")
+        return [py("irt_calibration.py", "--out", c.out("irt_calibration"))], [c.out("irt_calibration")]
+
+    return [("metric-axioms", metric_axioms), ("tool-cards", tool_cards), ("irt-rank", irt_rank), ("rank-equivalence", rank_equivalence), ("baseline-skill", baseline_skill),
+            ("deposition-split", deposition_split), ("selective-prediction", selective_prediction), ("plasmid-lineage", plasmid_lineage), ("difficulty-model", difficulty_model),
+            ("ladder", ladder), ("epi-fidelity", epi_fidelity), ("class-agreement", class_agreement), ("truth-ledger", ledger_chain), ("truth-region", truth_region),
+            ("generalisation-curve", generalisation), ("failure-causes", failure_causes), ("cost-estimate", cost_estimate), ("irt-calibration", irt_calibration)]
+
+
+def run_one(name, plan, timeout):
+    row = {"analysis": name, "command": "", "status": "", "reason": "", "seconds": "", "outputs": ""}
+    started = time.time()
+    try:
+        steps, outputs = plan()
+    except Skip as exc:
+        row.update(status="skipped", reason=str(exc))
+        return row
+    except Exception as exc:  # an input that cannot be read is a failure of this analysis, not of the run
+        row.update(status="failed", reason=f"{type(exc).__name__}: {exc}")
+        return row
+    row["command"] = " && ".join(os.path.basename(s[1]) for s in steps)
+    for step in steps:
+        try:
+            r = subprocess.run(step, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            row.update(status="failed", reason=f"{os.path.basename(step[1])} timed out after {timeout}s")
+            break
+        if r.returncode != 0:
+            tail = " | ".join((r.stderr or r.stdout).strip().splitlines()[-2:])
+            row.update(status="failed", reason=f"{os.path.basename(step[1])} exit {r.returncode}: {tail[:300]}")
+            break
+    else:
+        made = [os.path.basename(o) for o in outputs if Path(o).is_file()]
+        row.update(status="ran", outputs=";".join(made))
+    row["seconds"] = f"{time.time() - started:.1f}"
+    return row
+
+
+def render_wiring():
+    """docs/PLAN_WIRING.md: how each analysis of the plan runs."""
+    lines = ["# How each analysis of the gold-standard plan runs", "",
+             "Generated by `python python/plan_analyses.py --write-doc`; `test_plan_analyses.py` fails when it is stale.", "",
+             "Stage 6 (and the offline demo) run `plasbench analysis plan-analyses` once; it starts every analysis marked `stage6` whose inputs the run holds and writes",
+             "`benchmark.plan_analyses.tsv`: which ran, which were skipped and why, which failed. `RUN_PLAN_ANALYSES=0` skips it. An analysis marked `manual` needs something",
+             "no run holds by itself, so it stays a command.", "", "| Analysis | Runs | Why a run does not start it |", "|---|---|---|"]
+    for name, (how, why) in sorted(WIRING.items()):
+        lines.append(f"| `{name}` | {'in stage 6' if how == 'stage6' else 'on request'} | {why or ''} |")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--results-dir")
+    ap.add_argument("--data-dir")
+    ap.add_argument("--scores")
+    ap.add_argument("--sample-sheet")
+    ap.add_argument("--ledger")
+    ap.add_argument("--only", help="comma-separated analyses to run")
+    ap.add_argument("--skip", default="", help="comma-separated analyses to leave out")
+    ap.add_argument("--max-plasmids", type=int, default=400)
+    ap.add_argument("--axiom-trials", type=int, default=500)
+    ap.add_argument("--timeout", type=int, default=1800, help="seconds one step may take")
+    ap.add_argument("--out", help="status table (default <results>/benchmark.plan_analyses.tsv)")
+    ap.add_argument("--write-doc", action="store_true", help="write docs/PLAN_WIRING.md")
+    ap.add_argument("--list", action="store_true", help="print how each plan analysis runs, and why the manual ones do not")
+    args = ap.parse_args(argv)
+    if args.write_doc:
+        (HERE.parent / "docs" / "PLAN_WIRING.md").write_text(render_wiring(), encoding="utf-8", newline="\n")
+        print("wrote docs/PLAN_WIRING.md")
+        return 0
+    if args.list:
+        for name, (how, why) in sorted(WIRING.items()):
+            print(f"{name}\t{how}\t{why}")
+        return 0
+    if not args.results_dir or not args.scores:
+        print("--results-dir and --scores are required", file=sys.stderr)
+        return 2
+    c = Context(args)
+    wanted = {x.strip() for x in args.only.split(",")} if args.only else None
+    skipped = {x.strip() for x in args.skip.split(",") if x.strip()}
+    rows = []
+    for name, plan in recipes(c):
+        if (wanted and name not in wanted) or name in skipped:
+            continue
+        rows.append(run_one(name, plan, args.timeout))
+        print(f"[plan_analyses] {name}: {rows[-1]['status']}" + (f" ({rows[-1]['reason']})" if rows[-1]["reason"] else ""))
+    if c.work.is_dir():
+        import shutil
+        shutil.rmtree(c.work, ignore_errors=True)
+    out = args.out or str(c.R / "benchmark.plan_analyses.tsv")
+    with open(out, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"[plan_analyses] {sum(r['status'] == 'ran' for r in rows)} ran, {sum(r['status'] == 'skipped' for r in rows)} skipped, {sum(r['status'] == 'failed' for r in rows)} failed -> {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
