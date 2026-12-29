@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- gplas2_external now predicts on the graph copy without depth tags
+- `run_gplas2_external` in `scripts/04_run_tools.sh` gave gplas the raw SPAdes graph, and gplas 1.1 stopped with "Error in contig names" for a table it accepts on the graph copy without the DP tags (found by the real-binary check). It now makes that copy, as `gplas2_mob` does, and uses the shared `gplas_predict_or_none` step, so a run with no usable plasmid seed is an empty prediction, not a failure. The record before the fix is kept; the record after it passes. `test_mob_to_gplas_classifier` follows the shared helper.
+
 ### Added -- real-binary records for six short-read tools (awaiting review)
 - `check_real_tool.py` has run recipes for PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC, plASgraph2 and gplas2_external. Local runs on one real isolate: the first five pass and recover the whole known plasmid (and over-call, as `plasmid_share` shows); **gplas2_external fails**, because stage 4 runs `gplas predict` on the raw SPAdes graph, which gplas rejects for a table it accepts on the graph copy without depth tags. PLASMe, Plasmer and plsMD were not run (not installed or no database). No tool changes its level until a person reviews its record.
 ### Added -- mixed strains and high copy numbers in the stress simulator

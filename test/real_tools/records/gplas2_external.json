@@ -1,0 +1,61 @@
+{
+  "adapter_exit": 0,
+  "adapter_outputs": {
+    "pred_gplas2_external.bins.tsv": {
+      "bytes": 53,
+      "sha256": "2f611a5e2f5681885e828f16bc1c0926f4f4c449a7befb9bc22145e07b66030c"
+    },
+    "pred_gplas2_external.plasmid.fasta": {
+      "bytes": 7253,
+      "sha256": "446b96964ffdbc2c0f07ed555283e5227f2259b966c892e918718e372c7f6c2c"
+    }
+  },
+  "database": {
+    "declared": "none required",
+    "genomad": null,
+    "mob_suite": null,
+    "platon": null,
+    "source_archive_evidence": {
+      "reason": "source archive digest evidence was not captured",
+      "verified": false
+    }
+  },
+  "duration_seconds": "116",
+  "evidence_type": "real_tool_run",
+  "fixture": {
+    "assembly_path": "contigs.fasta",
+    "assembly_sha256": "90d18f0175a186f9fbed88a97d9c05d2876781ec452058e8e044483eb7a3bb26",
+    "graph_sha256": "4e72bad2baf8e4f450705c7ebba66a6b61e927318fdff23abcb1bd89e4c92bde",
+    "reads_sha256": [],
+    "truth_plasmid_sha256": "ef0a3b789df03ccfb7dd16380634fb38b820e8a38c305b6206e4f86f504b0e03"
+  },
+  "measured": {
+    "expected_min_recovered": 0.0,
+    "expected_min_share": 0.0,
+    "plasmid_recovered": 1.0,
+    "plasmid_share": 1.0108,
+    "standard": "accuracy"
+  },
+  "observed_at": "2026-12-29T07:11:29.380247+00:00",
+  "plasbench_revision": "7195908f02b336c4cc6097b80c927e02d6c87bec",
+  "plasbench_revision_source": "PLASBENCH_REVISION, given by the caller",
+  "problems": "",
+  "runtime": {
+    "container_digest": null,
+    "container_image": null,
+    "platform": "linux",
+    "python": "3.11.9"
+  },
+  "schema_version": "1.0",
+  "status": "pass",
+  "tool_exit": 0,
+  "tool_id": "gplas2_external",
+  "tool_version": "gplas version 1.1.0",
+  "validation_checks": [
+    "real process exit",
+    "adapter output presence",
+    "output naming and bins structure",
+    "fixture recovery guard"
+  ],
+  "validation_tier": "real_tool_run_passed"
+}
