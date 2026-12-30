@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Changed -- documentation and AI index for the structural-evidence work; the settings page no longer shows another setting's comment
+
+`docs/SEQUENCING_FOR_TRUTH.md` gains a step-by-step commands section and the result of the real-isolate run, including the three faults it found; `docs/METHODS.md` describes the linkage ladder and the locus slices; the sequencing guide is now in the AI help index. The generator of `docs/SETTINGS.md` carried a comment block over to every setting that followed it, so many settings (the ones added after the plsMD section among them) showed the wrong description; each setting now shows its own.
+
 ### Fixed -- the Flye route refuses a missing Medaka model or binary before it assembles (found by the real-isolate run)
 
 `python/long_first_truth.py` checked the Medaka model and binary only at the polish step, so an Oxford Nanopore run without `--medaka-model` spent about 30 minutes in Flye and then refused. The check now runs first, and the test asserts that Flye was never started. The real-isolate refusal now takes seconds.
