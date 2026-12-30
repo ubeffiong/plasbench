@@ -109,6 +109,28 @@ def switch_block(rows):
     return rc.Raw("<h4>Switches the graph leaves open</h4>" + note + str(table))
 
 
+BIN_COLUMNS = [("replicon_status", "Replicon"), ("mobility_status", "Mobility"), ("maintenance_status", "Maintenance"), ("contamination_status", "Chromosomal markers"),
+               ("depth_status", "Copy number"), ("structure_status", "Structure")]
+
+
+def bin_block(rows):
+    """The per-bin biological check (bin_scorecard.py): one row per predicted bin, a status per category and the reason of anything that is not ok. Not a score, not calibrated."""
+    if not rows:
+        return ""
+    marks = {"ok": "ok", "flag": "flag", "fail": "FAIL", "not_measured": "not measured"}
+    table = []
+    for r in sorted(rows, key=lambda r: (r["tool"], r["bin_id"])):
+        cells = [marks.get(r.get(column, ""), r.get(column, "")) for column, _ in BIN_COLUMNS]
+        table.append([r["tool"], r["bin_id"], f"{int(r['length_bp'] or 0):,} bp", r.get("rep_names", "") or "—"] + cells + [r["summary"].replace("_", " ")])
+    lead = ("<p>For every bin a tool predicted, does its content make sense for a self-replicating plasmid and do its contigs belong together? Each cell is <strong>ok</strong>, a "
+            "<strong>flag</strong> (look at it: no replicon found, a large bin with no mobility genes, one chromosomal marker), a <strong>FAIL</strong> (a chimera or contamination "
+            "candidate: two alleles of one replicon, several chromosomal markers, two groups of copy number) or <strong>not measured</strong> (a caller or the reads were not available; "
+            "never read as ok). These are checks with uncalibrated thresholds, not a score, and nothing ranks by them. Copy number is relative to an estimate of the chromosome from "
+            "long contigs in no bin. The reasons are in the <code>bin_checks</code> table.</p>")
+    return rc.Raw("<h4>Does each predicted bin make biological sense?</h4>" + lead
+                  + str(rc.panel(["Tool", "Bin", "Length", "Replicons"] + [label for _, label in BIN_COLUMNS] + ["Summary"], table, sortable=True)))
+
+
 CLAIM_LABELS = [("sequence_supported", "Bases in the reads"), ("plasmid_derived", "Plasmid, not chromosome"), ("molecule_membership", "One molecule"), ("structure_order", "Order of the pieces"),
                 ("circular_closure", "Ends join"), ("cargo_context", "AMR / IS placement")]
 
@@ -202,7 +224,9 @@ def render(prefix, esc, link):
     for r in rc.read_tsv(f"{prefix}.posterior_switches.tsv") or []:
         by_switch[r["sample"]].append(r)
     by_claim, by_ident, by_step, by_alt, by_post = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list)
-    by_depth, by_junction = defaultdict(list), defaultdict(list)
+    by_depth, by_junction, by_bin = defaultdict(list), defaultdict(list), defaultdict(list)
+    for r in rc.read_tsv(f"{prefix}.bin_scorecard.tsv") or []:
+        by_bin[r["sample"]].append(r)
     for name, target in (("pefr_claims", by_claim), ("pefr_identifiability", by_ident), ("pefr_next_steps", by_step), ("pefr_alternatives", by_alt), ("pefr_posterior_summary", by_post),
                          ("pefr_depth", by_depth), ("pefr_junctions", by_junction)):
         for r in rc.read_tsv(f"{prefix}.{name}.tsv") or []:
@@ -213,7 +237,7 @@ def render(prefix, esc, link):
         by_evidence[r["sample"]].append(r)
     samples = sorted(set(by_cover) | set(by_evidence))
     downloads = "".join(f" <a href='{esc(link(f'{prefix}.{name}.tsv'))}' download>{esc(name.replace('_', ' '))} table</a>"
-                        for name in ("evidence_coverage", "reference_free_evidence", "reference_free_consensus", "posterior_switches", "pefr_claims", "pefr_alternatives", "pefr_ablation", "pefr_sensitivity", "pefr_posterior_summary", "pefr_posterior", "pefr_depth", "pefr_junctions", "pefr_masks", "pefr_cross_isolate", "pefr_calibration") if os.path.isfile(f"{prefix}.{name}.tsv"))
+                        for name in ("evidence_coverage", "reference_free_evidence", "reference_free_consensus", "posterior_switches", "pefr_claims", "pefr_alternatives", "pefr_ablation", "pefr_sensitivity", "pefr_posterior_summary", "pefr_posterior", "pefr_depth", "pefr_junctions", "pefr_masks", "pefr_cross_isolate", "pefr_calibration", "bin_scorecard", "bin_checks") if os.path.isfile(f"{prefix}.{name}.tsv"))
     lead = ("Isolates with no reference sequence are reconstructed but cannot be scored. " + esc(NOT_SCORE) + (" Download:" + downloads + "." if downloads else ""))
     if not samples:
         body = rc.note("No isolate without a reference was found in this run, or its tables were not written (REFERENCE_FREE_EVIDENCE_SCOPE=off). Every isolate here was scored.", "good")
@@ -225,7 +249,7 @@ def render(prefix, esc, link):
             facts = ", ".join(f"{m.replace('input_', '').replace('_', ' ')} {descriptors[m]['value']}" for m in
                               ("input_assembly_size_bp", "input_contig_count", "input_n50", "input_gc_percent", "read_depth_x") if descriptors.get(m, {}).get("value"))
             parts.append(f"<div class='rpt-isolate'><h3>{esc(sample)}</h3>" + (f"<p class='muted'>{esc(facts)}</p>" if facts else "")
-                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(switch_block(by_switch.get(sample, []))) + str(audit_block(by_claim.get(sample, []), by_ident.get(sample, []), by_step.get(sample, []), by_alt.get(sample, []))) + str(posterior_block(by_post.get(sample, []), by_depth.get(sample, []), by_junction.get(sample, []))) + str(evidence_block(rows)) + "</div>")
+                         + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(switch_block(by_switch.get(sample, []))) + str(audit_block(by_claim.get(sample, []), by_ident.get(sample, []), by_step.get(sample, []), by_alt.get(sample, []))) + str(posterior_block(by_post.get(sample, []), by_depth.get(sample, []), by_junction.get(sample, []))) + str(bin_block(by_bin.get(sample, []))) + str(evidence_block(rows)) + "</div>")
         body = "".join(parts)
     sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + validation_block(prefix, esc, link)))
     return f"<a href='#{SECTION}'>Isolates without a reference</a>", sections

@@ -217,6 +217,13 @@ def annotate(fasta, workdir):
     return features, json.loads(provenance.read_text(encoding="utf-8"))
 
 
+def callers_of(provenance):
+    """{caller: its record} from annotate_reference.py's provenance. The file nests them under "callers" (next to amr_calls, insertion_sequence_loci ...); a flat dict of callers, which
+    older callers of this function passed, is accepted too. Reading the top level of the real file found no caller, so every content metric came out blank (not_evaluated)."""
+    nested = provenance.get("callers")
+    return nested if isinstance(nested, dict) else provenance
+
+
 def content_rows(sample, tool, track, fasta, enabled=True):
     source = "annotate_reference.py"
     if not enabled:
@@ -227,7 +234,7 @@ def content_rows(sample, tool, track, fasta, enabled=True):
         return status_only(sample, tool, track, "content", tuple(CONTENT_TYPES), source, "failed")
     rows = []
     for metric, kinds in CONTENT_TYPES.items():
-        callers = {name: info for name, info in provenance.items() if isinstance(info, dict) and _handles(name, kinds)}
+        callers = {name: info for name, info in callers_of(provenance).items() if isinstance(info, dict) and _handles(name, kinds)}
         ran = [i for i in callers.values() if i.get("status") == "ok"]
         if not ran:
             reasons = sorted({str(i.get("status", "not_evaluated")) for i in callers.values()}) or ["not_evaluated"]
@@ -304,7 +311,7 @@ def single_tool_loci(sample_dir, bins_by_tool, annotate_content):
         features, provenance = annotate(fasta, workdir)
     if "error" in provenance:
         return None
-    ran = lambda kinds: any(i.get("status") == "ok" for n, i in provenance.items() if isinstance(i, dict) and _handles(n, kinds))
+    ran = lambda kinds: any(i.get("status") == "ok" for n, i in callers_of(provenance).items() if isinstance(i, dict) and _handles(n, kinds))
     have_amr, have_is = ran(("amr",)), ran(("insertion_sequence",))
     if not (have_amr or have_is):
         return None

@@ -10,6 +10,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -59,6 +60,17 @@ def attributes(text):
     return values
 
 
+# Partition and toxin-antitoxin genes by exact symbol (lower case, allele number removed) or by whole words in the product. The old test looked for "para" and "parb"
+# anywhere in the text, so any product that merely contains those letters was called maintenance. parC, parD and parE are left out: they are also chromosomal genes.
+MAINTENANCE_SYMBOLS = frozenset("para parb parm stba stbb stbd stbe ccda ccdb hok sok rele relb vapb vapc maze mazf higa higb pemi pemk".split())
+MAINTENANCE_WORDS = re.compile(r"\b(partition(ing)?|toxin|antitoxin|plasmid maintenance|plasmid stabili[sz]ation|addiction)\b")
+
+
+def _maintenance(gene, product):
+    symbol = re.sub(r"[_-]?\d+$", "", (gene or "").strip().lower())
+    return symbol in MAINTENANCE_SYMBOLS or bool(MAINTENANCE_WORDS.search((product or "").lower()))
+
+
 def category(gene, product):
     text = f"{gene} {product}".lower()
     if any(word in text for word in ("beta-lactam", "antibiotic", "resistance", "bla", "mcr", "qnr")):
@@ -69,7 +81,7 @@ def category(gene, product):
         return "mobility"
     if any(word in text for word in ("transpos", "integrase", "insertion sequence")):
         return "mobile_element"
-    if any(word in text for word in ("partition", "toxin", "antitoxin", "maintenance", "para", "parb")):
+    if _maintenance(gene, product):
         return "maintenance"
     if "hypothetical" in text:
         return "hypothetical"

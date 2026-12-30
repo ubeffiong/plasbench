@@ -80,10 +80,12 @@ with tempfile.TemporaryDirectory() as tmp:
     check("no result file at all is a failed run, never an empty prediction", done.returncode == 3, done.stderr)
 
 print("manifest")
-env = dict(os.environ, PLASBENCH_TOOLS_PATH=str(ROOT / "tools.d" / "available"))
+# An empty home folder: a person who has installed the add-on has its manifest in ~/.plasbench/tools, which would otherwise be found as a second definition of the same tool.
+EMPTY_HOME = tempfile.mkdtemp()
+env = dict(os.environ, PLASBENCH_TOOLS_PATH=str(ROOT / "tools.d" / "available"), HOME=EMPTY_HOME, USERPROFILE=EMPTY_HOME)
 done = subprocess.run([sys.executable, str(ROOT / "python" / "user_tools.py"), "validate", "gplascc"], capture_output=True, text=True, env=env)
 check("the manifest validates", done.returncode == 0, done.stdout + done.stderr)
-listed = subprocess.run([sys.executable, str(ROOT / "python" / "user_tools.py"), "list"], capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "PLASBENCH_TOOLS_PATH"})
+listed = subprocess.run([sys.executable, str(ROOT / "python" / "user_tools.py"), "list"], capture_output=True, text=True, env=dict({k: v for k, v in os.environ.items() if k != "PLASBENCH_TOOLS_PATH"}, HOME=EMPTY_HOME, USERPROFILE=EMPTY_HOME))
 check("it is not discovered until a person adds it", "gplascc" not in listed.stdout, listed.stdout)
 manifest = (FOLDER / "plasbench-tool.ini").read_text(encoding="utf-8")
 check("it is labelled a pipeline and a short-read binning tool", "method_class = pipeline" in manifest and "task = binning_reconstruction" in manifest and "analysis_track = short_read" in manifest)

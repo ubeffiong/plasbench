@@ -34,7 +34,21 @@ def ev(tool, category, metric, value, status="ok", same="unknown"):
             "tool_uses_same_evidence": same, "status": status}
 
 
+BIN = ["sample", "tool", "bin_id", "length_bp", "rep_names", "replicon_status", "mobility_status", "maintenance_status", "contamination_status", "depth_status", "structure_status", "summary"]
+
+
+def bin_panel():
+    print("per-bin biological check")
+    row = {"sample": "iso<1>", "tool": "t<1>", "bin_id": "b1", "length_bp": "80000", "rep_names": "IncFII", "replicon_status": "ok", "mobility_status": "flag", "maintenance_status": "not_measured",
+           "contamination_status": "fail", "depth_status": "ok", "structure_status": "ok", "summary": "suspect"}
+    html = str(rro.bin_block([row]))
+    check("a table row per bin with the status of each category", "80,000 bp" in html and "IncFII" in html and "FAIL" in html and "not measured" in html and "flag" in html, html[:500])
+    check("it says what it is not, and escapes the names", "not a score" in html and "t&lt;1&gt;" in html and "t<1>" not in html, html[:300])
+    check("no rows: nothing is drawn", str(rro.bin_block([])) == "")
+
+
 def main():
+    bin_panel()
     esc = lambda text: str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "&#x27;")
     link = lambda path: Path(path).name
     with tempfile.TemporaryDirectory() as tmp:

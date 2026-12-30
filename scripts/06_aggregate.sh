@@ -320,6 +320,17 @@ job_pefr_audit() {
     python3 "$HERE/../python/pefr_audit.py" --results-dir "$RESULTS_DIR" --out-prefix "$RESULTS_DIR/benchmark" \
         || warn "the evidence-fusion audit was not written; the other results are unaffected"
 }
+job_bin_scorecard() {
+    # Does each predicted bin make biological sense? (RUN_BIN_SCORECARD=1, default; BIN_SCORECARD_SCOPE.) Replicon, mobility, chromosomal markers, copy-number spread per bin, then,
+    # for isolates with a reference, how each rule behaves against the truth. Descriptive and uncalibrated; read by no scorer, ranking or recommender.
+    [[ "${BIN_SCORECARD_SCOPE:-all}" == "off" ]] && return 0
+    python3 "$HERE/../python/bin_scorecard.py" --scores "$SCORES" --tool-status "$RESULTS_DIR/tool_status.tsv" --sample-sheet "$SAMPLE_SHEET" \
+        --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" --out-prefix "$RESULTS_DIR/benchmark" --scope "${BIN_SCORECARD_SCOPE:-all}" \
+        || { warn "the per-bin check was not written; the other results are unaffected"; return 0; }
+    [[ -f "$RESULTS_DIR/benchmark.bin_scorecard.tsv" ]] || return 0
+    python3 "$HERE/../python/bin_scorecard_validation.py" --scorecard "$RESULTS_DIR/benchmark.bin_scorecard.tsv" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" \
+        --out-prefix "$RESULTS_DIR/benchmark" || warn "the per-bin rules were not validated against the truth; the scorecard itself is unaffected"
+}
 job_consensus_evidence() {
     # Do the tools repeat each other's evidence, and do they make different mistakes? (RUN_CONSENSUS_EVIDENCE=1, default.) The shared assembly's identity by hash, how each
     # tool's bins overlap the others', and the tool-by-tool diversity of right and wrong calls. Descriptive; read by no scorer or recommender.
@@ -464,6 +475,7 @@ advisory_job job_hidden_reference_validation
 [[ "${RUN_PEFR_AUDIT:-1}" == "1" ]] && advisory_job job_pefr_audit
 [[ "${RUN_PEFR_POSTERIOR:-1}" == "1" ]] && advisory_job job_pefr_posterior
 [[ "${RUN_PEFR_EXPORT:-1}" == "1" ]] && advisory_job job_pefr_export
+[[ "${RUN_BIN_SCORECARD:-1}" == "1" ]] && advisory_job job_bin_scorecard
 [[ "${RUN_CONSENSUS_EVIDENCE:-1}" == "1" ]] && advisory_job job_consensus_evidence
 advisory_job job_derived_arm
 advisory_job job_cost_accuracy

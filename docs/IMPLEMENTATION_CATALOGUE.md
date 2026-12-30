@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 437 analysis modules, 26 registered tools and baselines (20 real tools), 418 registered
-outputs, 73 run switches, 784 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 439 analysis modules, 26 registered tools and baselines (20 real tools), 430 registered
+outputs, 74 run switches, 786 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-437 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+439 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -646,6 +646,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark_panels.py` | Validate and inventory versioned benchmark-panel releases. |
 | `benchmark_policy.py` | Read and check config/external_benchmark_policy.tsv: the decisions of docs/EXTERNAL_BENCHMARK_PROTOCOL.md that code depends on. |
 | `benchmark_submission.py` | Validate a versioned PlasBench benchmark submission bundle. |
+| `bin_scorecard.py` | does each predicted plasmid BIN make biological sense? (descriptive; never a score) |
+| `bin_scorecard_validation.py` | does each rule of the per-bin check (bin_scorecard.py) separate bad bins from good ones, on isolates that have a reference? |
 | `biosample_source_lookup.py` | read the isolation source and host of a cohort's isolates from their NCBI BioSample records, so "Unclassified" can be classified. |
 | `blind_release.py` | Release aggregate scores from a hidden-truth run, enforcing the rules of a blind round. |
 | `boundary_classes.py` | Which truth replicons sit on the plasmid/chromosome boundary, and what stays out of the headline? |
@@ -869,7 +871,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-418 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+430 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -891,8 +893,15 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.assembly_adequacy.tsv` | assembly_adequacy.py | learn-adequacy | shown | Assembly adequacy: Table. |
 | `benchmark.assembly_qc.tsv` | assembly_qc_gate.py | assembly-quality | shown | Assembly quality gate, all samples: The gate result of every sample is tabulated. |
 | `benchmark.baseline_skill.tsv` | baseline_skill.py | baseline_skill | partly | Skill over the best trivial baseline: Written by running plasbench analysis baseline-skill, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
+| `benchmark.bin_checks.tsv` | bin_scorecard.py | reads-only | partly | Per-bin biological check: every check as a row: The same checks in long form, with the reason, the evidence source and whether the tool uses that evidence; linked from the per-bin panel and listed in the Artifact explorer. |
 | `benchmark.bin_overlap_edges.tsv` | consensus_evidence.py | all | partly | How each tool's bins overlap the other tools' bins: For every pair of tools that group contigs into bins, the length-weighted overlap of each bin of one with each bin of the other, so bins are matched by content and not by name; listed in the Artifact explorer. |
 | `benchmark.bin_quality.tsv` | bin_quality.py | bin-quality | shown | Bin quality tiers: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
+| `benchmark.bin_scorecard.provenance.json` | bin_scorecard.py | all | partly | Per-bin biological check: provenance: The SHA-256 of the rules and replicon-compatibility tables and the statement that nothing is calibrated; listed in the Artifact explorer. |
+| `benchmark.bin_scorecard.tsv` | bin_scorecard.py | reads-only | shown | Per-bin biological check: One row per predicted plasmid bin of an isolate without a reference: replicons, mobility, partition genes, chromosomal markers, copy-number spread against the chromosome estimate, each with a status (ok, flag, fail, not measured) and a summary (Isolates without a reference). Descriptive and uncalibrated, never a score; scored isolates' bins are in the table only. |
+| `benchmark.bin_scorecard_contigs.tsv` | bin_scorecard.py | all | partly | Per-bin biological check: per contig: Depth, copy number, multi-mapped read share, repeat masking and marker hits of each contig of each bin, so a flag can be traced to its contig; listed in the Artifact explorer. |
+| `benchmark.bin_scorecard_validation.tsv` | bin_scorecard_validation.py | all | partly | Per-bin biological check: how each rule behaves against the truth: Sensitivity, specificity and positive predictive value of each rule for merged plasmids and chromosomal content, by size band, with isolate-resampled intervals; listed in the Artifact explorer. |
+| `benchmark.bin_scorecard_whatif.tsv` | bin_scorecard_validation.py | all | partly | Per-bin biological check: what if the flagged bins were left out: Approximate precision and recall of each tool's bins with and without the bins the check flagged (review or suspect, and suspect only), per isolate and pooled; not the scorer's figure and no headline score changes; listed in the Artifact explorer. |
+| `benchmark.bin_truth_outcomes.tsv` | bin_scorecard_validation.py | all | partly | Per-bin biological check: the truth outcome of each bin: Whether each bin is clean, merged or contaminated according to the alignments to the reference; listed in the Artifact explorer. |
 | `benchmark.boundary_classes.tsv` | boundary_classes.py | boundary-classes | partly | Boundary classes: what stays out of the headline: Written by running plasbench analysis boundary-classes, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.boundary_stratum.tsv` | boundary_stratum.py | boundary_stratum | partly | Boundary stratum: recovery of the replicons the headline leaves out: Written by running plasbench analysis boundary-stratum, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
 | `benchmark.boundary_summary.tsv` | boundary_classes.py | boundary-classes | partly | Boundary classes: counts: Written by running plasbench analysis boundary-classes, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |
@@ -1032,9 +1041,14 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.pefr_hic.tsv` | pefr_structure.py | reads-only | partly | PEFR stage 3: hic: Hi-C contacts between contigs (empty without Hi-C reads). Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_identifiability.tsv` | pefr_audit.py | reads-only | shown | Evidence-fusion audit: can short reads settle the structure: Resolved, supported but not unique, not identifiable or not assessed, from the posterior-graph track's switches (Isolates without a reference). |
 | `benchmark.pefr_junctions.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: junctions between record ends: Each candidate junction with its spanning read pairs, the pairs expected if joined and if not, and the probability that it is joined; the count is shown in Isolates without a reference. |
+| `benchmark.pefr_labels.tsv` | pefr_panel.py | reads-only | partly | PEFR panel: labels: The known-target and decoy labels of the panel's predictions. Written by `plasbench analysis pefr-panel` into its own output folder, not by stage 6. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_masks.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: where the reads cannot vouch for a prediction: Uncovered, low-depth, excess-depth and ambiguous stretches of each predicted sequence; listed in the Artifact explorer. |
 | `benchmark.pefr_next_steps.tsv` | pefr_audit.py | reads-only | shown | Evidence-fusion audit: what would settle what is left open: The evidence that would settle each open or contradicted claim, such as deeper reads, long reads, Hi-C or junction PCR (Isolates without a reference). |
 | `benchmark.pefr_orthogonal_evidence.tsv` | pefr_structure.py | reads-only | partly | PEFR stage 3: orthogonal evidence: Evidence rows from locked walks, long-read closed walks and Hi-C cohesion, in the audit's format. Descriptive; listed in the Artifact explorer. |
+| `benchmark.pefr_panel.tsv` | pefr_panel.py | reads-only | partly | PEFR panel: audit on the synthetic panel: The audit's states on a panel of known plasmids and decoys. Written by `plasbench analysis pefr-panel` into its own output folder, not by stage 6. Descriptive; listed in the Artifact explorer. |
+| `benchmark.pefr_panel_graph.tsv` | pefr_panel.py | reads-only | partly | PEFR panel: graph rows: The graph model's reading on the panel. Written by `plasbench analysis pefr-panel` into its own output folder, not by stage 6. Descriptive; listed in the Artifact explorer. |
+| `benchmark.pefr_panel_orthogonal.tsv` | pefr_panel.py | reads-only | partly | PEFR panel: orthogonal evidence: Long-read and Hi-C evidence rows on the panel. Written by `plasbench analysis pefr-panel` into its own output folder, not by stage 6. Descriptive; listed in the Artifact explorer. |
+| `benchmark.pefr_panel_perturbation.tsv` | pefr_panel.py | reads-only | partly | PEFR panel: perturbation arm: The same predictions judged on 50, 20 and 10 percent of the reads. Written by `plasbench analysis pefr-panel` into its own output folder, not by stage 6. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_posterior.provenance.json` | pefr_posterior.py | reads-only | partly | PEFR stage 2: posterior provenance: The SHA-256 of the hypotheses and rules files and the statement that nothing is calibrated; listed in the Artifact explorer. |
 | `benchmark.pefr_posterior.tsv` | pefr_posterior.py | reads-only | partly | PEFR stage 2: probability of each explanation: The five probabilities for each prediction; the leading one is shown in Isolates without a reference. Not calibrated. |
 | `benchmark.pefr_posterior_summary.tsv` | pefr_posterior.py | reads-only | shown | PEFR stage 2: leading explanation and abstention: The leading explanation of each prediction, its margin over the next, its entropy and whether the evidence separates them (Isolates without a reference). Not calibrated. |
@@ -1351,6 +1365,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_PEFR_POSTERIOR` | `1` | 0: skip the joint posterior in stage 6 (benchmark.pefr_posterior*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote and changes no score |
 | `RUN_PEFR_STRUCTURE` | `1` | 0: skip PEFR stage 3 in stage 6 (graph-level cycle model, long-read and Hi-C evidence when those reads exist, conditional reconstruction; benchmark.pefr_switches/walks/bridges/hic/reconstruction/graph_identifiability/orthogonal_evidence.tsv). Reads the contigs and reads already on disk, skips an isolate with no graph, and changes no score |
 | `RUN_PEFR_EXPORT` | `1` | 0: skip the equivalence-class JSON and Bandage CSV written for each isolate with a graph (results/<sample>/pefr_inference/, benchmark.pefr_exports.tsv). Reads tables stage 6 already wrote and changes no score |
+| `RUN_BIN_SCORECARD` | `1` | 0: skip the per-bin biological check in stage 6 (benchmark.bin_scorecard.tsv, bin_checks.tsv, bin_scorecard_contigs.tsv, and bin_scorecard_validation.tsv for isolates with a reference; docs/BIN_SCORECARD.md). Annotates the contigs of the predicted bins only, descriptive, changes no score or rank |
 | `RUN_CONSENSUS_EVIDENCE` | `1` | 0: skip the tool-agreement tables in stage 6 (benchmark.contig_manifest.tsv, bin_overlap_edges.tsv, tool_diversity.tsv; docs/CONSENSUS.md). Reads files stage 4 and 5 wrote, runs no tool and changes no score or rank |
 | `RUN_POSTERIOR_GRAPH` | `0` | 1: run the experimental posterior-graph track in stage 6 for every sample with an assembly graph (benchmark.posterior_*.tsv; docs/POSTERIOR_GRAPH.md). Off by default: it costs minutes per isolate and changes no score |
 | `RUN_PLASEVAL_GATE` | `auto` | see the comment block above it in config/config.sh |

@@ -25,4 +25,3 @@ plasmidec	plasmidec	isolated_source	yes	plasmidec	automated	plasmidEC.sh -h	Inst
 consensus_k	consensus	builtin	yes	plasbench	none	python3 python/consensus_fuse.py --help	Built-in derived arm; no install or database.
 consensus_k_rules	consensus	builtin	yes	plasbench	none	python3 python/consensus_fuse.py --help	Built-in derived arm; no install or database.
 consensus_mob_gplas2	consensus	builtin	yes	plasbench	none	python3 python/consensus_fuse.py --help	Built-in derived arm; no install or database.
-truth_route	truth-route	conda_isolated	yes	plasbench-truthroute	automated	polypolish --version	Own environment (Flye, bwa, Polypolish 0.6 or later, pypolca); wrappers for bwa, polypolish, pypolca. Flye comes from the long-read profile and Medaka (ONT only) from the trycycler profile. Not a benchmarked tool: it builds a truth reference when HYBRID_TRUTH_ROUTE=flye-polish.

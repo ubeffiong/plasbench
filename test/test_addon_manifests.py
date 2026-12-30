@@ -3,6 +3,7 @@
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,7 +19,10 @@ def check(label, condition, detail=""):
 
 tools = sorted(p.name for p in AVAILABLE.iterdir() if (p / "plasbench-tool.ini").is_file())
 check("the known add-ons are there", {"gplascc", "hyasp", "scapp", "plasclass", "plasmidfinder", "recycler"} <= set(tools), tools)
-env = dict(os.environ, PLASBENCH_TOOLS_PATH=str(AVAILABLE))
+# An empty home, so an add-on a developer really installed under ~/.plasbench/tools
+# cannot be read as a second definition of the same tool.
+EMPTY_HOME = tempfile.mkdtemp()
+env = dict(os.environ, PLASBENCH_TOOLS_PATH=str(AVAILABLE), HOME=EMPTY_HOME, USERPROFILE=EMPTY_HOME)
 for name in tools:
     text = (AVAILABLE / name / "plasbench-tool.ini").read_text(encoding="utf-8")
     check(f"{name}: says how far it has been checked", "STATUS" in text.upper(), "no STATUS line")

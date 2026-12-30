@@ -66,7 +66,28 @@ def fake_annotation(fasta, workdir):
     return features, provenance
 
 
+def real_shape():
+    """annotate_reference.py nests its callers under "callers"; the content metrics must read them there (they came out blank on every real run before)."""
+    print("provenance as the real annotation writes it")
+    features, flat = fake_annotation("x", "y")
+    nested = {"amr_calls": [], "callers": flat, "feature_classes_not_evaluated": [], "features_written": 4, "insertion_sequence_loci": {}, "meaning": "m", "reference": "r", "schema_version": 1}
+    saved = rfe.annotate
+    try:
+        rfe.annotate = lambda fasta, work: (features, nested)
+        with tempfile.TemporaryDirectory() as tmp:
+            fasta = Path(tmp) / "p.fasta"
+            fasta.write_text(">p\nACGT\n", encoding="utf-8")
+            rows = {r["metric"]: r for r in rfe.content_rows("s", "t", "short_read", fasta)}
+    finally:
+        rfe.annotate = saved
+    check("replicon loci are counted from the nested provenance (2)", rows["replicon_loci"]["value"] == "2" and rows["replicon_loci"]["status"] == "ok", rows["replicon_loci"])
+    check("relaxase and AMR loci too", rows["relaxase_loci"]["value"] == "1" and rows["amr_loci"]["value"] == "1", rows)
+    check("a caller that did not run stays blank with its reason", rows["rrna_loci"]["value"] == "" and rows["rrna_loci"]["status"] == "not_evaluated", rows["rrna_loci"])
+    check("a flat dict of callers is still accepted", rfe.callers_of(flat) is flat and rfe.callers_of(nested) is flat)
+
+
 def main():
+    real_shape()
     rfe.annotate = fake_annotation
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)

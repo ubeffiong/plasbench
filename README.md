@@ -626,6 +626,41 @@ Limits: synthetic reads, a panel the maintainer built and also calibrated on (cr
 
 
 `test/test_pefr_stage2.py` checks stage 2 on inputs whose answer is known: depth built with a GC bias of 2.0 comes back as copy ratios of 1 and 4 (and no slope is fitted from contigs of one GC), read pairs placed across a join give it a probability near 1 while none leave the ends open, a stretch with no reads is masked, recurrence ignores the isolate's own cluster, the posterior sums to one and adds nothing for a family that was not measured, fitted weights stay between 0 and 3, fewer than 10 clusters give `too_few_clusters`, and a seeded synthetic isolate runs through the whole chain (minimap2 present) with the same bytes on a second run.
+
+## Per-bin biological check: does each predicted plasmid make sense?
+
+**What it is.** `plasbench analysis bin-scorecard` (stage 6, `RUN_BIN_SCORECARD`, on by default; also for any plasmid FASTA you give it) asks, for every predicted bin and without a reference, whether its content is what a self-replicating plasmid would hold and whether its contigs belong together. It is a third question beside reconstruction ("can the tool recover plasmids?") and benchmarking ("how accurately?"): *do the recovered plasmids make biological sense?* It is descriptive, changes no score, rank or recommendation, and its thresholds are uncalibrated. Details and commands: [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).
+
+### The formulation (as proposed, in the maintainer's checklist)
+
+* **Replicon.** At least one intact replication gene (MOB-typer, PlasmidFinder). None: an incomplete bin or a chromosomal element. Two incompatible replicons of the same group: two plasmids falsely merged.
+* **Mobility.** Relaxase, mate-pair formation and conjugation genes against size: under 15 kb usually mobilizable or not, over 30 kb often conjugative, a 100 kb bin with none to be inspected.
+* **Maintenance.** `parA`/`parB` partition genes and toxin-antitoxin modules (`ccdAB`, `hok/sok`) on large low-copy plasmids.
+* **Contamination.** No 16S/23S rRNA and no universal single-copy markers (CheckM2 or BUSCO).
+* **Copy number.** $\mathrm{CN}_i = D_i / D_{\mathrm{chromosome}}$ for each contig; contigs of one plasmid share one copy number. A short contig carrying an insertion sequence may sit at 2 to 3 times the depth and is flagged but not a reason to reject the bin; a bin half at 1.2x and half at 8.5x merged a low-copy and a high-copy plasmid.
+* A scorecard of healthy bin versus likely chimera on replicon, mobility, core genes and depth.
+
+### What is implemented, and where it differs
+
+* **Per bin, six categories, no number.** Replicon, mobility, maintenance, contamination, depth and structure each get `ok`, `flag`, `fail` or `not_measured` with a reason, and the bin a summary of `no_flags`, `review`, `suspect` or `not_assessed`. The checklist's "pass" is not used because it reads as "correct". A bin that is both chimeric and contaminated keeps both flags.
+* **No replicon is a flag, not a failure** (the maintainer's choice, matching PEFR): novel or incomplete plasmids can lack one. Two alleles of one replicon type in one bin are a `fail`; two different types are accepted only when `config/replicon_compatibility.tsv` lists them as co-resident (the F-type combinations), otherwise flagged `unreviewed`.
+* **Mobility is size-conditional and uses what MOB-typer reports** (relaxase, mate-pair type, oriT, its own mobility call, newly kept by `--mob-extended`). A bin at or above 50 kb with no relaxase and no mate-pair gene is flagged; a small bin is never flagged for lacking them. The checklist's 30 kb and 50 kb are one threshold here, the stricter, in `config/bin_scorecard_rules.tsv`.
+* **Maintenance genes by exact symbol, no weighting.** `parA`, `parB`, `parM`, `ccdAB`, `hok/sok`, `relBE`, `vapBC`, `mazEF`, `higBA`, `pemIK`, `stbDE`; `parC`, `parD` and `parE` are excluded because they are also chromosomal. The expectation depends on size (a large bin with none is flagged) but nothing is weighted or added up. The old test in `annotate_proteins.py` looked for "para" and "parb" anywhere in the text and is now exact; this changes the protein-category column, not any score.
+* **Contamination uses rRNA and universal markers, not tRNA, and not CheckM2 or BUSCO.** Plasmids carry tRNA genes, and CheckM2 and BUSCO completeness is not defined for a plasmid, so the existing CheckM marker HMMs (prodigal and hmmsearch) are used on the bin's own contigs. One 16S or 23S gene or one marker is a flag; two or more distinct are a fail. Under 20 kb the marker check is not measured (short bins give noise).
+* **Depth is relative to an estimate and masks repeats by evidence.** Per-contig depth is the median of window means from the minimap2 alignment (reads below the mapping-quality cutoff add nothing; the assembler's header depth is the labelled fallback). The chromosome estimate is the length-weighted median of long contigs in no bin (the way `copy_number.py` does it), because nothing is verified without a reference. The bin's copy number is the length-weighted median with a MAD. A contig under 2 kb that carries an insertion sequence or is mostly multi-mapped is masked and listed (found by feature, not by the name "IS26"). A bin whose long contigs split into two groups at least 2x apart, each holding at least 3 kb, is a `fail`.
+* **Structure** reuses what PEFR reads: graph closure per bin, discordant pairs and low-depth windows per contig. GC difference from the chromosome is shown without a threshold.
+* **It is validated against the truth, not assumed.** `benchmark.bin_scorecard_validation.tsv` gives, per rule and size band, sensitivity, specificity and positive predictive value for "merged" and "contaminated" bins on isolates with a reference, with intervals resampled over isolates. Rules that read replicon or mobility markers use only isolates whose truth was not labelled by the same markers (they would agree with themselves).
+* **What if the flagged bins were left out?** `benchmark.bin_scorecard_whatif.tsv` gives approximate precision and recall with and without the bins the check flagged, per isolate and pooled. It credits each bin to the truth plasmid it overlaps most (no one-to-one match), so it is not the scorer's `lw_bin_f1` and says so; no headline score changes.
+* **Standalone and in a run.** One module for both; `--components` runs a subset. The rules file's SHA-256 goes into `benchmark.bin_scorecard.provenance.json`.
+
+### Not built, and what each needs
+
+A report panel for scored isolates and for the validation tables (the panel in "Isolates without a reference" is drawn); calibrated thresholds (a large cohort with an independent truth); a complete replicon compatibility table (the citations in it are from memory and not yet re-checked); a partition and toxin-antitoxin search without Bakta or Prokka; depth from long reads; per-bin k-mer collapse; CONJScan on the bins.
+
+### Checked so far
+
+`test/test_bin_scorecard.py` builds bins whose answer is known: a healthy single-replicon bin, two alleles of one type, an unreviewed pair of types, a large bin with no mobility genes against a small one, parA found by exact name and "paraquat" not, a 16S and a 23S gene, a short bin with markers, a 1.2x and 8.5x split, an insertion-sequence contig at 3x that does not fail the bin, a multi-mapped repeat, a run with nothing installed (everything `not_assessed`), and that no scorer reads the tables. `test/test_bin_scorecard_validation.py` builds six isolates with a clean, a merged and a contaminated bin each and checks the counts, the interval, "too few isolates" and the marker-labelled-truth guard. **No real-data run has been made yet**: the thresholds have never been examined on a real cohort.
+
 ## Tool agreement: do the tools repeat each other, and do they make different mistakes?
 
 **What it is.** `plasbench analysis consensus-evidence` (stage 6, `RUN_CONSENSUS_EVIDENCE`, on by default) reads the files stages 4 and 5 wrote and asks what has to be known before a consensus of plasmid tools is worth building: whether the tools that agree repeat each other's evidence, and whether their mistakes differ. It runs no tool and changes no score or rank. Details, columns and limits: [docs/CONSENSUS.md](docs/CONSENSUS.md).
