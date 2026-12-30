@@ -62,7 +62,11 @@ def parse_paf(lines):
             continue
         if any(t == "tp:A:S" or t == "tp:A:I" for t in f[12:]):         # secondary or inferior alignment
             continue
-        out.setdefault(f[0], []).append((int(f[2]), int(f[3]), f[4], f[5], int(f[7]), int(f[8]), int(f[6]), int(f[11])))
+        try:
+            hit = (int(f[2]), int(f[3]), f[4], f[5], int(f[7]), int(f[8]), int(f[6]), int(f[11]))
+        except ValueError:
+            continue                                             # a garbled or truncated line
+        out.setdefault(f[0], []).append(hit)
     return out
 
 
@@ -124,7 +128,13 @@ def contacts(sam_mates):
             if not line or line[0] == "@":
                 continue
             f = line.split("\t", 6)
-            if len(f) < 5 or int(f[1]) & 0x904 or int(f[4]) < MIN_MAPQ:
+            if len(f) < 5:
+                continue
+            try:
+                flag, mapq = int(f[1]), int(f[4])
+            except ValueError:
+                continue
+            if flag & 0x904 or mapq < MIN_MAPQ:
                 continue
             where[i][re.sub(r"/[12]$", "", f[0])] = f[2]
     out = {}

@@ -25,6 +25,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pefr_guard import guarded, positive_int, safe_name  # noqa: E402
 import copy_number  # noqa: E402
 import pefr_composition  # noqa: E402
 import pefr_cross  # noqa: E402
@@ -134,6 +135,8 @@ def collect(evidence_rows, results_dir, data_dir, sheet, read_pairs, use_reads=T
     threads = int(threads) if str(threads).isdigit() else 4
     extra, depth_out, junc_out, mask_out, sketches = [], [], [], [], {}
     for sample in sorted(by_sample):
+        if not safe_name(sample):
+            continue                              # a name such as ../x would be read from outside the data folder
         sample_dir = Path(data_dir) / sample
         tr = track.get(sample, "short_read")
         try:
@@ -154,7 +157,7 @@ def collect(evidence_rows, results_dir, data_dir, sheet, read_pairs, use_reads=T
                 mate1, mate2, pairs = checks.sample_pairs(reads[0], reads[1], read_pairs, work.name)
                 extra += [_row(sample, "", tr, "isolate", "junction_pairs_used", pairs, "reads", "ok", "not_applicable"),
                           _row(sample, "", tr, "isolate", "junction_pairs_capped", int(pairs >= read_pairs), "reads", "ok", "not_applicable")]
-            for tool in sorted(by_sample[sample]):
+            for tool in sorted(t for t in by_sample[sample] if safe_name(t)):
                 fasta = Path(results_dir) / sample / f"pred_{tool}.plasmid.fasta"
                 bins_path = Path(results_dir) / sample / f"pred_{tool}.bins.tsv"
                 bins = rfe.resolved_bins(str(bins_path), contigs, index) if contigs and bins_path.is_file() else None
@@ -196,6 +199,7 @@ def write_all(prefix, extra, depth_rows, junc_rows, mask_rows, cross_rows):
     write_tsv(prefix + ".pefr_cross_isolate.tsv", CROSS_FIELDS, cross_rows)
 
 
+@guarded
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results-dir", default="results")
@@ -213,7 +217,7 @@ def main(argv=None):
         return 2
     evidence = read_tsv_rows(evidence_path, missing=list, empty_is_missing=True)
     sheet = read_tsv_rows(args.sample_sheet, missing=list) if args.sample_sheet else []
-    pairs = args.map_pairs or int(os.environ.get("REFERENCE_FREE_MAP_MAX_PAIRS", checks.DEFAULT_MAP_PAIRS))
+    pairs = positive_int(args.map_pairs, None) or positive_int(os.environ.get("REFERENCE_FREE_MAP_MAX_PAIRS"), checks.DEFAULT_MAP_PAIRS)
     out = collect(evidence, args.results_dir, args.data_dir, sheet, pairs, not args.no_reads)
     write_all(prefix, *out)
     print(f"pefr_evidence: {len(out[0])} evidence row(s), {len(out[1])} contig(s) corrected, {len(out[2])} junction(s), {len(out[3])} mask interval(s), "

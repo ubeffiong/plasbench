@@ -50,7 +50,7 @@ truth_sample() {
     # for the long-read run (python/long_read_platform.py). A platform is never guessed: ENA's PACBIO_SMRT covers HiFi and CLR, so it needs declaring.
     LR_RUN="$(sample_column "$SAMPLE_SHEET" "$SAMPLE" long_read_sra_run)"
     LR_PLATFORM_JSON="$SDIR/long_read_platform.json"
-    LR_DECLARED="${LONG_READ_PLATFORM:-${HYBRID_TRUTH_PLATFORM:-$(sample_column "$SAMPLE_SHEET" "$SAMPLE" long_read_platform)}}"
+    LR_DECLARED="$(sample_column "$SAMPLE_SHEET" "$SAMPLE" long_read_platform)"; LR_DECLARED="${LR_DECLARED:-${LONG_READ_PLATFORM:-${HYBRID_TRUTH_PLATFORM:-}}}"
     if [[ "${LONG_READ_PLATFORM_LOOKUP:-1}" -eq 1 && -n "$LR_RUN" && "$LR_RUN" != "NA" && ! -s "$LR_PLATFORM_JSON" && "${LOCAL_INPUTS_ONLY:-0}" != "1" ]]; then
         python3 "$HERE/../python/long_read_platform.py" lookup --run "$LR_RUN" --out "$LR_PLATFORM_JSON" 2>> "$LOG_DIR/${SAMPLE}.truth.log" \
             || warn "platform lookup failed for $LR_RUN; declare it with long_read_platform in the sample sheet or LONG_READ_PLATFORM"
@@ -72,7 +72,7 @@ truth_sample() {
                     --out-reference "$REF" --out-truth "$TRUTH" \
                     --out-provenance "$SDIR/truth_provenance.json" \
                     --min-chromosome-length "$HYBRID_TRUTH_MIN_CHROMOSOME_LENGTH" \
-                    --route "${HYBRID_TRUTH_ROUTE:-unicycler}" --platform "$LR_PLATFORM_ROUTE" --platform-source "$LR_PLATFORM_SOURCE" --medaka-model "${HYBRID_TRUTH_MEDAKA_MODEL:-}" \
+                    --route "${HYBRID_TRUTH_ROUTE:-unicycler}" ${LR_PLATFORM_ROUTE:+--platform "$LR_PLATFORM_ROUTE" --platform-source "$LR_PLATFORM_SOURCE"} --medaka-model "${HYBRID_TRUTH_MEDAKA_MODEL:-}" \
                     --threads "$HYBRID_TRUTH_THREADS" 2> >(tee -a "$LOG_DIR/${SAMPLE}.truth.log" >&2); then
                 warn "self-assembled hybrid truth build failed for $SAMPLE; see $LOG_DIR/${SAMPLE}.truth.log"
                 return 0
@@ -207,6 +207,11 @@ truth_sample() {
             if [[ "${RUN_TRUTH_READ_SUPPORT:-1}" -eq 1 && -s "$LR_PAF" ]]; then
                 TRS_ARGS=()
                 [[ -s "$FEATURES" ]] && TRS_ARGS=(--features "$FEATURES")
+                # The sheet's own declaration that the long reads are NOT the ones the truth was built from (the same declaration the long-read tools rely on) makes
+                # this evidence independent. A truth this stage built from these reads can never be: that declaration is refused for it by validate-cohort.
+                case "$(sample_column "$SAMPLE_SHEET" "$SAMPLE" truth_independent_of_long_reads | tr '[:upper:]' '[:lower:]')" in
+                    yes|true|1) [[ "$TRUTH_SOURCE" == "self_assembled_hybrid" ]] || TRS_ARGS+=(--independent-reads) ;;
+                esac
                 python3 "$HERE/../python/truth_read_support.py" --paf "$LR_PAF" --truth "$TRUTH" --reference "$REF" \
                     "${TRS_ARGS[@]+"${TRS_ARGS[@]}"}" --out "$SDIR/truth_read_support.tsv" --loci-out "$SDIR/truth_read_support_loci.tsv" \
                     2>> "$LOG_DIR/${SAMPLE}.truth.log" \

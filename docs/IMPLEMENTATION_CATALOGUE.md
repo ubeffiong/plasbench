@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 436 analysis modules, 26 registered tools and baselines (20 real tools), 418 registered
-outputs, 73 run switches, 781 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 437 analysis modules, 26 registered tools and baselines (20 real tools), 418 registered
+outputs, 73 run switches, 784 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-436 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+437 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -781,6 +781,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `pefr_evidence.py` | the extra evidence of PEFR stage 2: corrected depth, per-junction likelihoods with sequence masks, and cross-isolate recurrence (docs/PEFR.md). |
 | `pefr_export.py` | PEFR stage 4: the results a person can open (docs/PEFR.md). For each isolate that has an assembly graph it writes, under results/<sample>/pefr_inference/: |
 | `pefr_graph.py` | the graph-level cycle model of PEFR stage 3: which closed walks the assembly graph and the bridging evidence settle, and a conditional reconstruction (docs/PEFR |
+| `pefr_guard.py` | the one wrapper every PEFR command's main() runs inside. |
 | `pefr_inference.py` | the whole reference-free inference chain on one results folder, in order (docs/PEFR.md, README "Phase four"). It runs, as the scripts they are: |
 | `pefr_junctions.py` | per-junction likelihoods and sequence masks from the reads mapped onto a predicted plasmid (a library of PEFR stage 2, run by pefr_evidence.py). |
 | `pefr_orthogonal.py` | orthogonal evidence for PEFR stage 3: long reads that span a repeat, and Hi-C contacts (docs/PEFR.md). |

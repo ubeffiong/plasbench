@@ -42,6 +42,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pefr_guard import guarded  # noqa: E402
 import pefr_audit  # noqa: E402
 import pefr_evidence  # noqa: E402
 import pefr_posterior  # noqa: E402
@@ -372,6 +373,7 @@ def run_panel(out, isolates, seed, threads=4, graph=True, perturb=0):
     return {"panel": panel, "calibration": cal, "graph": graph_rows, "labels": labels, "orthogonal": orth, "perturbation": perturbation}
 
 
+@guarded
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", default="pefr_panel_out", help="folder to build the panel in (data/, results/, benchmark.pefr_*.tsv)")

@@ -42,10 +42,13 @@ def read_lengths(path):
         if not first:
             return lengths
         if first.startswith("@"):
+            record = 0
             while first:
-                seq = handle.readline()
-                handle.readline()
-                handle.readline()
+                record += 1
+                seq, plus, qual = handle.readline(), handle.readline(), handle.readline()
+                if not first.startswith("@") or not plus.startswith("+") or not qual.strip() and seq.strip() or len(qual.strip()) != len(seq.strip()):
+                    raise ValueError(f"{path}: record {record} is not a FASTQ record (a header, the sequence, a '+' line and a quality line of the same length; "
+                                     f"the file may be truncated or damaged)")
                 lengths.append(len(seq.strip()))
                 first = handle.readline()
         elif first.startswith(">"):
@@ -88,6 +91,8 @@ def ena_platform_family(ena_platform):
 def resolve_platform(declared, ena_family):
     """(platform, source). A disagreement is reported as conflict, not resolved by choosing one."""
     declared = (declared or "").strip().lower()
+    if declared and declared not in ("ont", "hifi", "clr"):
+        return "invalid", f"declared platform {declared!r} is not ont, hifi or clr"
     if declared and ena_family and ena_family not in ("pacbio_unspecified",) and declared != ena_family:
         return "conflict", f"declared {declared} but ENA gives {ena_family}"
     if declared:
@@ -145,7 +150,7 @@ def main():
         if kept.get("note"):
             notes.append(kept["note"])
     platform, source = resolve_platform(args.platform, ena_family)
-    if platform == "conflict":
+    if platform in ("conflict", "invalid"):
         notes.append(source)
     row = summarise(lengths, args.reference_length, platform, FLOORS, args.short_bases)
     row.update(sample=args.sample, file=os.path.basename(args.reads), platform=platform, platform_source=source, note="; ".join(notes))

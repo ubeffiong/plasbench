@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import truth_read_support as trs  # noqa: E402
-from plasbench_common import read_tsv_rows  # noqa: E402
+from plasbench_common import read_guarded, read_tsv_rows, read_truth_rows, require_columns, valid_intervals  # noqa: E402
 
 READ_FIELDS = ["read", "read_length", "target_start", "target_end", "strand", "mapq", "aligned_elsewhere_bp", "class"]
 MANIFEST_FIELDS = ["slice", "sequence_id", "start", "end", "feature_type", "label", "status", "region", "reads_touching", "reads_written", "reads_not_written",
@@ -67,12 +67,12 @@ def main():
     ap.add_argument("--bam", default="", help="a BAM of the same alignments, only to print the samtools command that cuts each region")
     args = ap.parse_args()
     cfg = trs.load_thresholds(args.config)
-    truth = read_tsv_rows(args.truth)
-    replicons = {r["sequence_id"]: (r.get("molecule_type", ""), int(r["length"])) for r in truth}
+    replicons = {r["sequence_id"]: (r["molecule_type"], r["length"]) for r in read_truth_rows(args.truth)}
     loci = read_tsv_rows(args.loci, missing=None)
     if loci is None:
         sys.exit(f"ERROR: loci table not found: {args.loci}")
-    by_replicon, read_total_aligned, _ = trs.load_alignments(args.paf, replicons, cfg)
+    loci, _dropped = valid_intervals(require_columns(loci, ("sequence_id", "start", "end"), "the loci table"), "the loci table")
+    by_replicon, read_total_aligned, _ = read_guarded("the long-read PAF", trs.load_alignments, args.paf, replicons, cfg)
     os.makedirs(args.out_dir, exist_ok=True)
     paf_lines = defaultdict(list)
     wanted = {r["sequence_id"] for r in loci}

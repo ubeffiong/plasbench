@@ -565,6 +565,52 @@ Review of the fourth plan (a factor-graph framework with scores for topology, de
 
 Bounds, so nothing blows up on a repeat-dense graph: cycles are enumerated up to 2000 walks of at most 16 segments and the table says when that was cut short; sampling stays in the posterior-graph track (`RUN_POSTERIOR_GRAPH`, off by default). The posterior is a number between 0 and 1 for ranking explanations; it is called calibrated only where the held-out gate reads `passed` on enough independent clusters (today: the maintainer's synthetic panel only), otherwise it is a standardized evidence score.
 
+### Hardening of the evidence-fusion work: what was found by testing it against bad input, and what the tests guard
+
+The commands were fed what real runs produce on a bad day: tables that are not UTF-8 or are missing columns, numbers no measurement can be, sample names that are paths, graphs with dangling links, alignments cut in half, corrupt models, degenerate labels. `test/test_pefr_adversarial.py` keeps each fault below fixed; `python/pefr_guard.py` holds the shared guards. None of this changes a score, a rank or a threshold; it removes ways for a fault in an input to become a finding.
+
+| Fault found | What it did | The rule now |
+|---|---|---|
+| A value no measurement can be (NaN, infinity, a negative depth, a completeness of 5) | an infinity on a "high is good" metric cleared its support threshold and counted as support | `in_domain(metric, v)`: `v` finite and `v >= 0`; a share, fraction, completeness or dissimilarity also `v <= 1`; otherwise the rule's status is `invalid_value` and the family is not measured. `bins_closed > bins_assessed` is invalid too |
+| Bytes that are not UTF-8, a malformed CSV row, an unreadable file | a traceback from every command | `pefr_guard.guarded`: one line on stderr and exit 2 (the code already used for a missing folder); only those input errors are caught, a real bug still shows its traceback |
+| A sample or tool name from a table used as a path (`../x`) | the structure and export commands would write outside the results folder | `safe_name`: not empty, not `.` or `..`, no `/`, `\`, `:` or control character; an unsafe name is skipped and recorded (`unsafe_sample_name`) |
+| A cap (`REFERENCE_FREE_MAP_MAX_PAIRS` and the like) set to text, 0 or a negative number | a traceback, or no reads used | `positive_int`: the default stands |
+| A link overlap (`77M` in a SPAdes or Bandage graph) ignored when joining segments | a written plasmid sequence repeated the overlapping bases and was too long | a circular walk of segments `s_0 .. s_(n-1)` with link overlaps `o_i` (the overlap of the link into segment `i`, `o_0` that of the closing link) is `s_0 + s_1[o_1:] + ... + s_(n-1)[o_(n-1):]` with the last `o_0` bases removed; its length is `sum(len) - sum(o)`. A link that is not plain matches (`5M2I3M`), a `*` sequence or a missing segment gives no sequence (`not_written`), never a guessed one. Segments written as `*` take their length from `LN:i:` |
+| Links to segments that are not in the file, a bad orientation, an overlap longer than a segment, a second segment of one name, a depth tag of `nan`, `inf`, a negative or text | `KeyError`, `ValueError`, or a NaN depth | dropped and counted in the graph's `dropped` record; a depth must be finite and not negative |
+| A dense graph | the cycle search was cut by the number of cycles found, not by the work done, so a graph with astronomically many paths and few cycles could run for hours | the search also stops after `MAX_STEPS = 300 000` node expansions and says it was cut |
+| A few chimeric long reads at high depth | with `MIN_SUPPORT = 2` fixed, 3 chimeric reads among 300 would "bridge" a false pairing and lock a walk | a pairing `(p, r, s)` is bridged only when `n(p,r,s) >= 2` **and** `n(p,r,s) >= 0.10 * sum over s of n(p,r,s)`: a share of the reads that enter the repeat from the same entrance |
+| A switch with bridged pairings in the switches table | export did `int("p+>x+;q+>y+")` and crashed the first time long reads bridged anything | the bridged count is the number of pairings in the cell; every count is read by `_count` (blank, text, NaN or negative is 0) |
+| A segment name with a comma or a quote | a broken Bandage CSV | written with the `csv` module |
+| An empty or tiny prediction record | the encoder divided by zero | no windows, no score |
+| A corrupt or hand-edited encoder model | a traceback, or a column of NaN | `load_model` checks the shape and finiteness; exit 2 |
+| The encoder scoring isolates it was trained on | it would hand the audit its own training labels back as evidence | the model records `trained_on`; a prediction for such an isolate is `trained_on_this_isolate`, blank |
+| Weights from a file | a negative or infinite weight turned evidence upside down or poisoned every probability | `read_weights`: finite, `0 <= w <= 3` (temperature `0.3 .. 3.0`); the file carries the calibration gate it was fitted under and a gate other than `passed` is warned about |
+| Labels with a missing column, an unknown hypothesis, or two labels for one prediction | `KeyError`, or the last label won silently | `read_labels` refuses all three; labels that match no prediction are counted and said |
+| A calibration whose labels are all one hypothesis | accuracy 1.0 and a small ECE: the gate said `passed` having learned nothing | the gate passes only with fused log loss below the strongest single family **and** ECE at most 0.10 **and** at least 2 hypotheses with at least 5 labels each |
+| `--min-precision` of 0, 5 or NaN | every outcome 0 or 1: a degenerate calibration, silently | refused: `0 < p <= 1` |
+| A garbled SAM or PAF line, a position of 0, a record of length 0 | `ValueError`, or a division by zero | skipped; a bin of empty records links a share of 0 |
+
+**The mapped-read k-mer completeness is circular, and now says what it cannot see.** A prediction whose tail was replaced by foreign sequence scores near 1 (the reads for the missing part do not map, so they are not in the denominator); a prediction with a changed base every 30 positions scores well below 1. The test states both.
+
+**What this does not show.** The tests prove the listed faults are fixed and the invariants hold (probabilities sum to 1 and lie in [0, 1], a Bayes factor is positive exactly when the evidence moved plasmid above its prior, every rate in the target-decoy table is between 0 and 1). They do not show that the evidence, the thresholds or the posterior are right on real isolates: no real isolate has been run. A fault that only appears with a tool, a graph format or a read library the tests did not build is not covered.
+
+#### What the stage-4 panel run measured (24 synthetic isolates, seed 7, `--perturb 6`)
+
+The maintainer's synthetic panel, finished code, WSL with minimap2; one run, not repeated. Nothing here is a real isolate or a real-cohort result.
+
+| Quantity | Value | Reading |
+|---|---|---|
+| Held-out accuracy / log loss | 0.787 / 0.457 on 216 labelled predictions | strongest single family 1.111, prior only 1.582 |
+| Calibration error before / after the temperature step | 0.172 / 0.066 (median temperature 0.40) | gate needs at most 0.10; gate passed |
+| Calibration slope | 1.69 | above 1: the model is under-confident |
+| Accuracy at 80 % coverage | 0.850 | |
+| Isolates called resolved with the repeat shared | 0 of 24 | no false certainty on this panel |
+| Target-decoy at threshold 0.5 and 0.6 | 24 of 48 targets pass, 0 of 168 decoys | nothing passes from 0.7: the uncalibrated score is under-confident |
+| Mean p(plasmid) of true plasmids, all / 50 % / 20 % / 10 % of reads | 0.552 / 0.322 / 0.122 / 0.122 | confidence falls with less data, as it should |
+| Same, decoys | 0.263 / 0.213 / 0.130 / 0.125 | |
+
+Limits: synthetic reads, a panel the maintainer built and also calibrated on (cross-fitted), six isolates in the perturbation arm.
+
 ### Not built, and what each needs
 
 * **Calibration on real isolates.** The probabilities start from the maintainer's values; on the synthetic panel the held-out gate was not passed. A real calibration needs multi-clade closed-genome holdouts with hidden truth and at least 10 independence clusters; the real cohorts held locally have 11, 4 and 1 isolates and their labels are not hypotheses. No state or probability is calibrated. The sensitivity table shows how brittle the thresholds are: on the one real isolate, four states flip when thresholds move by 10 %.
