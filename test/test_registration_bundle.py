@@ -34,9 +34,9 @@ print("this repository")
 blockers, notes = rb.readiness()
 text = "\n".join(blockers)
 unconfirmed = [line for line in blockers if line.startswith("hypotheses not confirmed")]
-# H1 to H7 are confirmed; H8 to H10 are proposed and are named as waiting for the owner, so the bundle cannot be registered by accident with them in it.
-check("confirmed hypotheses no longer block, the proposed H8 to H10 do, and declared relationships no longer block",
-      "developer relationship not declared" not in text and len(unconfirmed) == 1 and "H8, H9, H10" in unconfirmed[0] and "H1," not in unconfirmed[0] and "H7" not in unconfirmed[0], blockers)
+# H1 to H7 were confirmed on 2026-12-02 and H8 to H10 on 2026-12-29, so no hypothesis blocks the bundle; the revert test below proves a proposed one would.
+check("all ten hypotheses are confirmed and no longer block, and declared relationships no longer block",
+      "developer relationship not declared" not in text and unconfirmed == [], blockers)
 check("missing author review is a note, not a blocker", any("authors have not reviewed" in n for n in notes) and not any("reviewed" in b for b in blockers))
 
 print("a clean copy of the registered files")
