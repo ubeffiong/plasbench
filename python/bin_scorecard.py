@@ -31,6 +31,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -51,12 +52,13 @@ from plasbench_common import read_tsv_rows, reference_free_samples, sha256  # no
 ROOT = Path(__file__).resolve().parent.parent
 RULES_PATH = ROOT / "config" / "bin_scorecard_rules.tsv"
 COMPAT_PATH = ROOT / "config" / "replicon_compatibility.tsv"
+OBSERVED_PATH = ROOT / "config" / "replicon_cooccurrence.tsv"      # data-derived pairs from python/replicon_cooccurrence.py
 ANNOTATE = Path(__file__).resolve().parent / "annotate_reference.py"
 
 CHECK_FIELDS = ["sample", "tool", "bin_id", "category", "check", "status", "value", "reason", "evidence_source", "tool_uses_evidence"]
 WIDE_FIELDS = ["sample", "tool", "bin_id", "n_contigs", "length_bp", "rep_count", "rep_names", "rep_conflict", "mobility_class", "relaxase", "mpf", "orit",
                "size_mobility_mismatch", "maintenance_genes", "rrna_hits", "core_marker_hits", "contamination_flag", "median_cn", "cn_mad", "repeat_masked_contigs",
-               "depth_source", "graph_closed", "discordant_share", "low_window_share", "gc_difference", "replicon_status", "mobility_status", "maintenance_status",
+               "depth_source", "graph_closed", "discordant_share", "low_window_share", "kmer_collapsed_fraction", "kmer_excess_fraction", "gc_difference", "depth_split_ratio", "replicon_status", "mobility_status", "maintenance_status",
                "contamination_status", "depth_status", "structure_status", "checks_measured", "summary", "tool_uses_evidence"]
 CONTIG_FIELDS = ["sample", "tool", "bin_id", "contig", "length_bp", "depth", "copy_number", "depth_source", "low_mapq_share", "discordant_share", "low_window_share",
                  "is_loci", "rrna_hits", "core_marker_hits", "repeat_masked"]
@@ -78,14 +80,33 @@ def load_rules(path=RULES_PATH):
     return rules
 
 
-def load_compatibility(path=COMPAT_PATH):
-    """({frozenset({type_a, type_b})} that may co-reside, {types with several alleles allowed})."""
+OBSERVED_MIN_PLASMIDS = 20      # a data-derived pair is accepted only when seen on at least this many plasmids ...
+OBSERVED_MIN_SHARE = 0.10       # ... and on at least this share of the rarer type's plasmids; listed pairs below this stay "unreviewed". The maintainer chose this rule instead of a pair-by-pair reading.
+
+
+def load_compatibility(path=COMPAT_PATH, observed=None, min_plasmids=OBSERVED_MIN_PLASMIDS, min_share=OBSERVED_MIN_SHARE):
+    """({frozenset({type_a, type_b})} that may co-reside, {types with several alleles allowed}). The curated table is read from `path`; the data-derived pairs of
+    python/replicon_cooccurrence.py (kind co_resident_observed) from `observed` (default: config/replicon_cooccurrence.tsv beside the repository, when it exists and `path`
+    is the default table, so a test or a user table is never mixed with it unasked)."""
     pairs, multi = set(), set()
-    for r in read_tsv_rows(path, missing=list):
-        if r.get("kind") == "co_resident_ok":
-            pairs.add(frozenset((r["type_a"], r["type_b"])))
-        elif r.get("kind") == "multi_allele_ok":
-            multi.add(r["type_a"])
+    sources = [path]
+    if observed is None and Path(path) == COMPAT_PATH:
+        observed = OBSERVED_PATH
+    if observed and Path(observed).is_file():
+        sources.append(observed)
+    for source in sources:
+        for r in read_tsv_rows(source, missing=list):
+            if r.get("kind") == "co_resident_observed":
+                try:
+                    strong = int(r.get("n_both") or 0) >= min_plasmids and float(r.get("share_of_rarer") or 0) >= min_share
+                except ValueError:
+                    strong = False
+                if strong:
+                    pairs.add(frozenset((r["type_a"], r["type_b"])))
+            elif r.get("kind") == "co_resident_ok":
+                pairs.add(frozenset((r["type_a"], r["type_b"])))
+            elif r.get("kind") == "multi_allele_ok":
+                multi.add(r["type_a"])
     return pairs, multi
 
 
@@ -213,12 +234,12 @@ def check_depth(contigs, chromosome_depth, depth_source, rules):
     mad = weighted_median([(abs(v - median), w) for v, w in points])
     ratio = split_groups(points, rules) if len(points) >= 2 else None
     if ratio is not None and ratio >= rules["bimodal_ratio"]:
-        return result("depth", "copy_number_spread", "fail", round(ratio, 3), "bimodal_depth"), median, mad, masked
-    return result("depth", "copy_number_spread", "ok", round(median, 3), "single_contig" if len(points) == 1 else ""), median, mad, masked
+        return {**result("depth", "copy_number_spread", "fail", round(ratio, 3), "bimodal_depth"), "_ratio": ratio}, median, mad, masked
+    return {**result("depth", "copy_number_spread", "ok", round(median, 3), "single_contig" if len(points) == 1 else ""), "_ratio": ratio}, median, mad, masked
 
 
-def check_structure(contigs, closed, rules):
-    """-> (result, discordant share, low-window share). closed: True, False or None (no graph)."""
+def check_structure(contigs, closed, rules, kmer=None):
+    """-> (result, discordant share, low-window share). closed: True, False or None (no graph). kmer: {metric: (value, status)} of reference_free_checks.kmer_metrics for this bin, or None."""
     pairs = sum(c.get("pairs", 0) for c in contigs)
     windows = sum(c.get("windows", 0) for c in contigs)
     discordant = sum(c.get("discordant", 0) for c in contigs) / pairs if pairs else ""
@@ -228,9 +249,14 @@ def check_structure(contigs, closed, rules):
         notes.append("discordant_pairs")
     if low != "" and low >= rules["low_window_flag"]:
         notes.append("low_depth_windows")
+    values = {m: v for m, (v, status) in (kmer or {}).items() if status == "ok" and v != ""}
+    if values.get("kmer_collapsed_fraction", 0) >= rules["kmer_collapsed_flag"]:
+        notes.append("kmer_collapsed")
+    if values.get("kmer_excess_fraction", 0) >= rules["kmer_excess_flag"]:
+        notes.append("kmer_excess")
     if notes:
         return result("structure", "reads_and_graph", "flag", "", "+".join(notes)), discordant, low
-    if discordant == "" and low == "" and closed is None:
+    if discordant == "" and low == "" and closed is None and not values:
         return result("structure", "reads_and_graph", "not_measured", "", "no_reads_and_no_graph"), "", ""
     return result("structure", "reads_and_graph", "ok", "", "" if closed is not False else "open_graph_ends"), discordant, low
 
@@ -267,7 +293,9 @@ def score_bin(unit, ev, rules, compat):
     dep, median, mad, masked = check_depth([{"id": c["contig"], "length": c["length_bp"], "depth": c["depth"], "low_mapq_share": c["low_mapq_share"], "is_loci": c["is_loci"]}
                                             for c in contigs if c["depth"] is not None], ev.chromosome_depth, ev.depth_source, rules)
     closed = ev.closed(members)
-    stru, discordant, low = check_structure([ev.depth.get(m, {}) for m in members] if ev.depth else [], closed, rules)
+    ratio = dep.pop("_ratio", None)
+    kmer = ev.kmer.get((unit["tool"], unit["bin_id"]))
+    stru, discordant, low = check_structure([ev.depth.get(m, {}) for m in members] if ev.depth else [], closed, rules, kmer)
     gc = ev.gc_difference(members)
     results = [rep, mob, maint, cont, dep, stru]
     use = lambda cat: tool_evidence_use.circular(unit["tool"], EVIDENCE_KIND[cat], ev.declarations) if unit["tool"] and cat in EVIDENCE_KIND else "unknown"
@@ -281,7 +309,9 @@ def score_bin(unit, ev, rules, compat):
             "size_mobility_mismatch": mismatch, "maintenance_genes": ";".join(found), "rrna_hits": n_rrna, "core_marker_hits": n_markers,
             "contamination_flag": cont["reason"] if cont["status"] in ("flag", "fail") else "", "median_cn": _num(median), "cn_mad": _num(mad),
             "repeat_masked_contigs": ";".join(masked), "depth_source": ev.depth_source, "graph_closed": "" if closed is None else ("yes" if closed else "no"),
-            "discordant_share": _num(discordant), "low_window_share": _num(low), "gc_difference": _num(gc),
+            "discordant_share": _num(discordant), "low_window_share": _num(low),
+            "kmer_collapsed_fraction": _num((kmer or {}).get("kmer_collapsed_fraction", ("", ""))[0]), "kmer_excess_fraction": _num((kmer or {}).get("kmer_excess_fraction", ("", ""))[0]),
+            "gc_difference": _num(gc), "depth_split_ratio": _num(ratio),
             "replicon_status": rep["status"], "mobility_status": mob["status"], "maintenance_status": maint["status"], "contamination_status": cont["status"],
             "depth_status": dep["status"], "structure_status": stru["status"], "checks_measured": sum(1 for r in results if r["status"] != "not_measured"), "summary": summary,
             "tool_uses_evidence": "|".join(f"{c}={use(c)}" for c in EVIDENCE_KIND)}
@@ -298,7 +328,7 @@ class Evidence:
     """What was observed for the sequences of the bins of one isolate. Everything is optional: None or empty means "not measured"."""
 
     def __init__(self, sequences, features=None, callers=None, core=None, proteins=None, depth=None, header_depth=None, depth_source="", chromosome_depth=None,
-                 chromosome_gc=None, graph=None, compat=None, declarations=None):
+                 chromosome_gc=None, graph=None, compat=None, declarations=None, maintenance_source="", kmer=None):
         self.sequences = sequences
         self.features = features          # {key: [feature rows]} or None when no annotation ran
         self.callers = callers or {}      # {caller: status}
@@ -312,6 +342,8 @@ class Evidence:
         self.graph = graph
         self.compat = compat
         self.declarations = declarations if declarations is not None else tool_evidence_use.load()
+        self.maintenance_source = maintenance_source or "protein annotation (exact gene names)"
+        self.kmer = kmer or {}            # {(tool, bin_id): {metric: (value, status)}} from bin_kmer_metrics
 
     def replicon_measured(self):
         return any(i == "ok" for n, i in self.callers.items() if n == "mob_typer" or n.startswith("abricate_replicon"))
@@ -323,8 +355,8 @@ class Evidence:
         return self.callers.get("barrnap") == "ok"
 
     def source_of(self, category):
-        return {"replicon": "mob_typer and abricate (PlasmidFinder)", "mobility": "mob_typer", "maintenance": "protein annotation (exact gene names)",
-                "contamination": "barrnap and prodigal + hmmsearch (CheckM markers)", "depth": self.depth_source or "none", "structure": "read mapping and assembly graph"}[category]
+        return {"replicon": "mob_typer and abricate (PlasmidFinder)", "mobility": "mob_typer", "maintenance": self.maintenance_source,
+                "contamination": "barrnap and prodigal + hmmsearch (CheckM markers)", "depth": self.depth_source or "none", "structure": "read mapping, k-mer support and assembly graph"}[category]
 
     def contig_row(self, key, rules):
         info = (self.depth or {}).get(key, {})
@@ -408,6 +440,49 @@ def sam_contig_stats(lines, lengths):
     return out
 
 
+LONG_PRESETS = ("map-ont", "map-hifi", "map-pb", "lr:hq")
+DEFAULT_LONG_READS = 200_000
+
+
+def sample_long_reads(path, max_reads, out_dir):
+    """The first max_reads reads of a FASTQ (plain or gzip) written as plain FASTQ in out_dir; (path, reads written)."""
+    out, written = Path(out_dir) / "long_reads.fastq", 0
+    with checks._open_text(path) as source, open(out, "w", encoding="utf-8") as sink:
+        while written < max_reads:
+            record = [source.readline() for _ in range(4)]
+            if not record[0] or not record[1].strip():
+                break
+            sink.writelines(record)
+            written += 1
+    return out, written
+
+
+def run_minimap2_long(fasta, reads, preset, threads):
+    """The SAM lines of long reads mapped onto the FASTA with the given minimap2 preset. Raises OSError when minimap2 is missing and RuntimeError when it fails. Replaced by the tests."""
+    process = subprocess.Popen(["minimap2", "-ax", preset, "--secondary=no", "-t", str(max(1, int(threads))), str(fasta), str(reads)],
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace")
+    for line in process.stdout:
+        yield line
+    if process.wait():
+        raise RuntimeError(f"minimap2 exited {process.returncode}")
+
+
+def bin_kmer_metrics(tool_units, sequences, mate1, max_reads):
+    """{(tool, bin_id): {metric: (value, status)}}: the k-mer collapse and excess of reference_free_checks.kmer_metrics, per bin instead of per prediction. Only the k-mers of the bins
+    are counted in the reads, so memory follows the bins and not the reads; a bin larger than MAX_PREDICTED_BASES is left out with the reason."""
+    wanted, universe = {}, {}
+    for tool, bins in tool_units.items():
+        for bin_id, members in bins.items():
+            records = {m: sequences[m] for m in members if m in sequences}
+            if sum(len(s) for s in records.values()) > checks.MAX_PREDICTED_BASES:
+                wanted[(tool, bin_id)] = None
+                continue
+            wanted[(tool, bin_id)] = checks.prediction_kmers(records)
+            universe.update(dict.fromkeys(wanted[(tool, bin_id)], 0))
+    counts = checks.count_reads(checks.read_sequences(mate1, max_reads), universe) if universe else {}
+    return {key: ({m: ("", "prediction_too_large") for m in checks.KMER_SUPPORT} if kmers is None else checks.kmer_metrics(kmers, counts)) for key, kmers in wanted.items()}
+
+
 def chromosome_estimate(depths, lengths, binned, minimum):
     """Length-weighted median depth of the contigs of at least `minimum` bp that are in no bin (python/copy_number.py does the same on assembly headers), or None."""
     pairs = [(depths[c], lengths[c]) for c in depths if c not in binned and lengths.get(c, 0) >= minimum and depths[c] is not None]
@@ -416,13 +491,24 @@ def chromosome_estimate(depths, lengths, binned, minimum):
 
 # ---- annotation ---------------------------------------------------------------------------------------------------------------------------------------
 
+def conjscan_available():
+    """True when MacSyFinder is installed (MACSYFINDER=/full/path or on PATH)."""
+    given = os.environ.get("MACSYFINDER", "").strip()
+    return bool(given and Path(given).is_file()) or shutil.which("macsyfinder") is not None
+
+
 def annotate(fasta, workdir, threads=4):
     """(feature rows, provenance dict) from annotate_reference.py with the extended MOB-typer columns, or ([], {"error": ...}). Replaced by the tests."""
     out, provenance = Path(workdir) / "features.tsv", Path(workdir) / "provenance.json"
     command = [sys.executable, str(ANNOTATE), "--reference", str(fasta), "--out", str(out), "--provenance", str(provenance), "--isescan-scope", "all", "--cache-dir", "",
                "--mob-extended", "--threads", str(threads)]
+    env = dict(os.environ)
+    if conjscan_available() and env.get("ANNOTATE_WITH_CONJSCAN") != "0":
+        # CONJScan's plasmid models give conjugation systems by system, not by gene-name text; opt-in in the annotator, so it is switched on here only when MacSyFinder is installed.
+        command.append("--conjscan-plasmids")
+        env["ANNOTATE_WITH_CONJSCAN"] = "1"
     try:
-        done = subprocess.run(command, capture_output=True, text=True, timeout=int(os.environ.get("REFERENCE_FREE_ANNOTATION_TIMEOUT", "3600")))
+        done = subprocess.run(command, capture_output=True, text=True, env=env, timeout=int(os.environ.get("REFERENCE_FREE_ANNOTATION_TIMEOUT", "3600")))
     except (OSError, subprocess.TimeoutExpired) as error:
         return [], {"error": str(error)}
     if done.returncode or not provenance.is_file():
@@ -446,6 +532,17 @@ def core_markers(fasta, work, threads=4):
     for protein, marker in hits:
         found[protein.rsplit("_", 1)[0]].add(marker)
     return found, "ok"
+
+
+def maintenance_markers(sequences, threads=4):
+    """({record: set(symbols)}, status) from the Pfam family search of python/maintenance_hmm.py, or (None, why). Replaced by the tests."""
+    import maintenance_hmm
+    if maintenance_hmm.default_hmm() is None:
+        return None, "maintenance_hmm_not_found"
+    with tempfile.TemporaryDirectory(prefix="binqc_maint_") as work:
+        fasta = Path(work) / "bins.fasta"
+        fasta.write_text("".join(f">{k}\n{s}\n" for k, s in sequences.items()), encoding="utf-8")
+        return maintenance_hmm.search(fasta, workdir=work, threads=threads)
 
 
 def observe(sequences, with_annotation=True, with_core=True, workdir=None, threads=4):
@@ -475,6 +572,19 @@ def read_fasta_dict(path):
     return checks.read_fasta(path)
 
 
+def duplicate_ids(path):
+    """Record ids that appear more than once in a FASTA (the dictionary reader would keep only the last)."""
+    seen, repeated = set(), []
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if line.startswith(">"):
+                name = line[1:].split()[0] if line[1:].split() else ""
+                if name in seen and name not in repeated:
+                    repeated.append(name)
+                seen.add(name)
+    return repeated
+
+
 def read_proteins(path):
     """{record: set of gene symbols} from an annotate_proteins.py table (sequence_id, gene), or None."""
     if not path or not Path(path).is_file():
@@ -489,16 +599,38 @@ def read_proteins(path):
 
 
 def build_isolate(sample, tool_units, sequences_of, assembly, graph, reads, rules, compat, proteins=None, with_annotation=True, with_core=True, threads=4, track="short_read",
-                  header_depths=None):
+                  header_depths=None, long_reads=None, long_preset="map-ont"):
     """Score the bins of one isolate. tool_units: {tool: {bin_id: [record keys]}}; sequences_of: {key: sequence} for every key; assembly: {contig: sequence} or None;
-    reads: (mate1, mate2) or None. -> (wide rows, long rows, contig rows)."""
+    reads: (mate1, mate2) or None. long_reads: a long-read FASTQ path or None; it replaces the short reads for depth (the pair and k-mer checks need short reads and stay blank).
+    -> (wide rows, long rows, contig rows)."""
     keys = sorted({k for bins in tool_units.values() for ks in bins.values() for k in ks if k in sequences_of})
     sequences = {k: sequences_of[k] for k in keys}
     features, callers, core = observe(sequences, with_annotation, with_core, threads=threads) if sequences else (None, {}, None)
+    maintenance_source = ""
+    if with_annotation and sequences:
+        # No Bakta or Prokka table for a record: fall back to the Pfam family search (python/maintenance_hmm.py) when its HMMs are installed.
+        found, _ = maintenance_markers({k: s for k, s in sequences.items() if not (proteins and k in proteins)}, threads)
+        if found is not None:
+            proteins = dict(proteins or {})
+            for k in sequences:
+                if k not in proteins:
+                    proteins[k] = set(found.get(k, ()))
+            maintenance_source = "protein annotation (exact gene names), else Pfam family search (domain-level, see config/maintenance_families.tsv)"
     lengths = {c: len(s) for c, s in (assembly or {}).items()}
-    depth, source, chromosome = None, "", None
+    depth, source, chromosome, kmer = None, "", None, {}
     header = dict(header_depths or {})
-    if assembly and reads and track == "short_read":
+    if assembly and long_reads:
+        try:
+            with tempfile.TemporaryDirectory(prefix="binqc_long_") as tmp:
+                fasta = Path(tmp) / "assembly.fasta"
+                fasta.write_text("".join(f">{c}\n{s}\n" for c, s in assembly.items()), encoding="utf-8")
+                sample_file, count = sample_long_reads(long_reads, int(os.environ.get("BIN_SCORECARD_LONG_READS", DEFAULT_LONG_READS)), tmp)
+                if count:
+                    depth = sam_contig_stats(run_minimap2_long(fasta, sample_file, long_preset, threads), lengths)
+                    source = f"long reads mapped with minimap2 -x {long_preset} (median of window means, mapping quality filtered)"
+        except (OSError, RuntimeError):
+            depth, source = None, ""
+    elif assembly and reads and track == "short_read":
         try:
             with tempfile.TemporaryDirectory(prefix="binqc_reads_") as tmp:
                 fasta = Path(tmp) / "assembly.fasta"
@@ -507,6 +639,7 @@ def build_isolate(sample, tool_units, sequences_of, assembly, graph, reads, rule
                 if pairs:
                     depth = sam_contig_stats(checks.run_minimap2(fasta, mate1, mate2, threads), lengths)
                     source = "reads mapped with minimap2 (median of window means, mapping quality filtered)"
+                    kmer = bin_kmer_metrics(tool_units, sequences_of, mate1, int(os.environ.get("REFERENCE_FREE_KMER_MAX_PAIRS", checks.DEFAULT_KMER_PAIRS)))
         except (OSError, RuntimeError):
             depth, source = None, ""
     binned = {k for bins in tool_units.values() for ks in bins.values() for k in ks}
@@ -516,7 +649,7 @@ def build_isolate(sample, tool_units, sequences_of, assembly, graph, reads, rule
         source = "assembly header (the assembler's own estimate; not read mapping)"
         chromosome = chromosome_estimate(header, lengths, binned, rules["chromosome_min_bp"])
     gc = gc_content([s for c, s in (assembly or {}).items() if c not in binned and len(s) >= rules["chromosome_min_bp"]])
-    ev = Evidence(sequences, features, callers, core, proteins, depth, header, source, chromosome, gc, graph, compat)
+    ev = Evidence(sequences, features, callers, core, proteins, depth, header, source, chromosome, gc, graph, compat, maintenance_source=maintenance_source, kmer=kmer)
     wide, longs, per_contig = [], [], []
     for tool, bins in sorted(tool_units.items()):
         for bin_id, members in sorted(bins.items()):
@@ -531,7 +664,7 @@ def write_outputs(prefix, wide, longs, contigs, rules_path=RULES_PATH, compat_pa
     write_tsv(prefix + ".bin_scorecard.tsv", WIDE_FIELDS, wide)
     write_tsv(prefix + ".bin_checks.tsv", CHECK_FIELDS, longs)
     write_tsv(prefix + ".bin_scorecard_contigs.tsv", CONTIG_FIELDS, contigs)
-    record = {"generated_at": datetime.now(timezone.utc).isoformat(), "bins": len(wide), "rules_sha256": sha256(str(rules_path)), "replicon_compatibility_sha256": sha256(str(compat_path)),
+    record = {"generated_at": datetime.now(timezone.utc).isoformat(), "bins": len(wide), "rules_sha256": sha256(str(rules_path)), "replicon_compatibility_sha256": sha256(str(compat_path)), "replicon_cooccurrence_sha256": sha256(str(OBSERVED_PATH)) if OBSERVED_PATH.is_file() else "", "observed_pair_min_plasmids": OBSERVED_MIN_PLASMIDS, "observed_pair_min_share": OBSERVED_MIN_SHARE,
               "meaning": "Descriptive checks of whether each predicted bin makes biological sense. Not a score, not accuracy, and read by no scorer, ranking or recommender. "
                          "The thresholds are uncalibrated; a flag asks for a look and is never a verdict. A blank is not measured, never zero.",
               "categories": list(CATEGORIES), "summary_values": list(SUMMARY)}
@@ -583,13 +716,16 @@ def stage_six(args, rules, compat):
                 sequences.update({f"{tool}::{r}": s for r, s in records.items()})
         graph = rfe.read_graph(sample_dir / "assembly_graph.gfa") if (sample_dir / "assembly_graph.gfa").is_file() else None
         reads = checks.find_reads(sample_dir, (meta.get(sample, {}).get("sra_run") or "").strip()) if track == "short_read" else None
+        long_file = sample_dir / os.environ.get("LONG_READS_FILE", "long_reads.fastq.gz")
+        long_reads = str(long_file) if long_file.is_file() and long_file.stat().st_size and track != "short_read" else None
         proteins = None
         for tool in units:
             table = read_proteins(Path(args.results_dir) / sample / f"{tool}.proteins.tsv")
             if table:
                 proteins = {**(proteins or {}), **table}
         header = {c: v["depth"] for c, v in meta_contigs.items() if v.get("depth") is not None}
-        w, l, c = build_isolate(sample, units, sequences, assembly, graph, reads[:2] if reads else None, rules, compat, proteins, args.annotate, args.core, args.threads, track, header)
+        w, l, c = build_isolate(sample, units, sequences, assembly, graph, reads[:2] if reads else None, rules, compat, proteins, args.annotate, args.core, args.threads, track, header,
+                                long_reads=long_reads, long_preset=os.environ.get("TRUTH_LONG_READ_PRESET", "map-ont"))
         wide += w
         longs += l
         contigs += c
@@ -599,16 +735,26 @@ def stage_six(args, rules, compat):
 def standalone(args, rules, compat):
     """Any predicted plasmid FASTA: a directory (one bin per file) or one file (one bin per record), with an optional assembly, bins table, reads and graph."""
     import reference_free_evidence as rfe
+    if args.plasmids and not Path(args.plasmids).exists():
+        raise ValueError(f"--plasmids {args.plasmids} does not exist")
+    for given in (args.assembly, args.bins, args.graph):
+        if given and not Path(given).is_file():
+            raise ValueError(f"{given} does not exist")
     assembly = read_fasta_dict(args.assembly) if args.assembly else {}
-    source = Path(args.plasmids)
+    source = Path(args.plasmids or ".")
     files = sorted(p for p in source.iterdir() if p.suffix.lower() in (".fa", ".fasta", ".fna", ".fas")) if source.is_dir() else [source]
     bins, sequences = {}, dict(assembly)
     if args.bins:
         table = copy_number.read_bins(args.bins)
         for b, ids in table.items():
             bins[b] = [i for i in ids if i in assembly]
+            if len(bins[b]) < len(ids):
+                print(f"warning: bin {b} names {len(ids) - len(bins[b])} sequence(s) that are not in --assembly; they are left out of the bin", file=sys.stderr)
     else:
         for path in files:
+            repeated = duplicate_ids(path)
+            if repeated:
+                raise ValueError(f"{path} repeats the record id {repeated[0]!r} ({len(repeated)} repeated id(s)); a repeated id would silently replace the earlier sequence, so give every record its own id")
             records = read_fasta_dict(path)
             if source.is_dir():
                 name = path.stem
@@ -625,7 +771,8 @@ def standalone(args, rules, compat):
     graph = rfe.read_graph(args.graph) if args.graph else None
     reads = tuple(args.reads) if args.reads and len(args.reads) == 2 else None
     proteins = read_proteins(args.proteins)
-    return build_isolate(args.sample or "", {"": bins}, sequences, assembly or None, graph, reads, rules, compat, proteins, args.annotate, args.core, args.threads)
+    return build_isolate(args.sample or "", {"": bins}, sequences, assembly or None, graph, reads, rules, compat, proteins, args.annotate, args.core, args.threads,
+                         long_reads=args.long_reads, long_preset=args.long_preset)
 
 
 def main(argv=None):
@@ -648,6 +795,8 @@ def main(argv=None):
     own.add_argument("--assembly", help="the assembly the bins came from; gives depth, the chromosome estimate and GC")
     own.add_argument("--bins", help="a bins table (bin_id, sequence_id) naming the assembly contigs of each bin, instead of --plasmids")
     own.add_argument("--reads", nargs=2, metavar=("R1", "R2"), help="paired short reads mapped onto the assembly for depth")
+    own.add_argument("--long-reads", help="ONT or PacBio reads (FASTQ, plain or gzip) mapped onto the assembly for depth instead of short reads; the pair and k-mer checks stay blank")
+    own.add_argument("--long-preset", default=os.environ.get("TRUTH_LONG_READ_PRESET", "map-ont"), choices=LONG_PRESETS, help="minimap2 preset for --long-reads (default: TRUTH_LONG_READ_PRESET, else map-ont)")
     own.add_argument("--graph", help="assembly_graph.gfa, for graph closure")
     own.add_argument("--proteins", help="an annotate_proteins.py table, for partition and toxin-antitoxin genes")
     own.add_argument("--sample", default="")
@@ -656,7 +805,13 @@ def main(argv=None):
     args.annotate, args.core = "markers" in parts, "contamination" in parts
     rules, compat = load_rules(args.rules), load_compatibility(args.compatibility)
     if args.plasmids or args.bins:
-        wide, longs, contigs = standalone(args, rules, compat)
+        try:
+            wide, longs, contigs = standalone(args, rules, compat)
+        except ValueError as problem:
+            parser.error(str(problem))
+        if not wide:
+            print("error: no plasmid sequences were found in the input (is it empty, or a folder without .fa/.fasta/.fna/.fas files?)", file=sys.stderr)
+            return 1
     elif args.scores and args.tool_status and args.sample_sheet and args.results_dir and args.data_dir:
         if args.scope == "off":
             return 0

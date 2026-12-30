@@ -221,6 +221,12 @@ python3 "$PY/evidence_status.py" --results-dir "$DEMO" --scores "$SCORES" --samp
 python3 "$PY/safeguard_ablation.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
 python3 "$PY/tool_complementarity.py" --results-dir "$DEMO" --out-prefix "$DEMO/benchmark"
 python3 "$PY/decision_summary.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
+# The per-bin biological check and its test against the truth, as stage 6 runs them (RUN_BIN_SCORECARD). The demo has no reads and no annotation callers, so most checks say not_measured, and that is
+# the point: the tables, the contracts and the report panel are exercised, and nothing is read as ok that was not measured.
+python3 "$PY/bin_scorecard.py" --scores "$SCORES" --tool-status "$DEMO/tool_status.tsv" --sample-sheet "$SAMPLES" --results-dir "$DEMO" --data-dir "$DEMO" \
+    --out-prefix "$DEMO/benchmark" --scope all
+python3 "$PY/bin_scorecard_validation.py" --scorecard "$DEMO/benchmark.bin_scorecard.tsv" --results-dir "$DEMO" --data-dir "$DEMO" --out-prefix "$DEMO/benchmark"
+python3 "$PY/bin_scorecard_calibrate.py" --scorecard "$DEMO/benchmark.bin_scorecard.tsv" --results-dir "$DEMO" --data-dir "$DEMO" --out-prefix "$DEMO/benchmark"
 # Scoring specification layers, same scripts as stage 6.
 python3 "$PY/label_schemes.py" collect --data-dir "$DEMO" --out "$DEMO/benchmark.label_schemes.tsv" \
     --summary-out "$DEMO/benchmark.label_scheme_summary.tsv"

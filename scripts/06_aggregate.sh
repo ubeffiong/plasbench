@@ -330,6 +330,8 @@ job_bin_scorecard() {
     [[ -f "$RESULTS_DIR/benchmark.bin_scorecard.tsv" ]] || return 0
     python3 "$HERE/../python/bin_scorecard_validation.py" --scorecard "$RESULTS_DIR/benchmark.bin_scorecard.tsv" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" \
         --out-prefix "$RESULTS_DIR/benchmark" || warn "the per-bin rules were not validated against the truth; the scorecard itself is unaffected"
+    python3 "$HERE/../python/bin_scorecard_calibrate.py" --scorecard "$RESULTS_DIR/benchmark.bin_scorecard.tsv" --results-dir "$RESULTS_DIR" --data-dir "$DATA_DIR" \
+        --out-prefix "$RESULTS_DIR/benchmark" || warn "the per-bin thresholds were not swept; the scorecard itself is unaffected"
 }
 job_consensus_evidence() {
     # Do the tools repeat each other's evidence, and do they make different mistakes? (RUN_CONSENSUS_EVIDENCE=1, default.) The shared assembly's identity by hash, how each

@@ -1492,6 +1492,20 @@ tool_uses_same_evidence, status`.
   is `reads_only` (default), `all` or `off`. A sheet made only of reads-only
   isolates still writes the table.
 
+### Checking each predicted plasmid on its own
+
+For any isolate, with or without a reference, `plasbench analysis bin-scorecard` (stage 6 runs it for you; `RUN_BIN_SCORECARD=0` turns it off) looks at every
+predicted bin and reports, per check, `ok`, `flag`, `fail` or `not_measured`, each with its reason: one clear replicon or none or two of the same group,
+mobility against size, partition and toxin-antitoxin genes, ribosomal or single-copy marker genes from the chromosome, copy number against the chromosome
+estimate and how even it is across the bin, and structure. The summary is `no_flags`, `review` or `suspect`; it never says "pass" or "correct", because a flag is a
+reason to look and no flag is not proof. The thresholds are a starting checklist and are **not calibrated**. To check bins from a tool outside a run:
+
+```
+plasbench analysis bin-scorecard --plasmids predicted_plasmids.fasta --out-prefix my_check
+```
+
+Read `docs/BIN_SCORECARD.md` for every column and for what is not built.
+
 ## Insertion sequences and mobile elements
 
 Short reads break at repeats, so PlasBench can also ask what happens to the insertion sequences (IS) of each reference plasmid and to the genes beside

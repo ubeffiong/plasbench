@@ -631,6 +631,10 @@ Limits: synthetic reads, a panel the maintainer built and also calibrated on (cr
 
 **What it is.** `plasbench analysis bin-scorecard` (stage 6, `RUN_BIN_SCORECARD`, on by default; also for any plasmid FASTA you give it) asks, for every predicted bin and without a reference, whether its content is what a self-replicating plasmid would hold and whether its contigs belong together. It is a third question beside reconstruction ("can the tool recover plasmids?") and benchmarking ("how accurately?"): *do the recovered plasmids make biological sense?* It is descriptive, changes no score, rank or recommendation, and its thresholds are uncalibrated. Details and commands: [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).
 
+**Where it sits.** PlasBench now has three questions, answered by three separate pieces that do not feed each other. *Reconstruction*: can a tool recover plasmids
+(stages 1 to 4). *Biological check*: does each recovered bin make sense as a plasmid, which is this section and needs no reference. *Benchmarking*: how accurately
+was it done against a reference (stage 5 scores). The second never changes the third: it adds no number to a score, a rank or a recommendation.
+
 ### The formulation (as proposed, in the maintainer's checklist)
 
 * **Replicon.** At least one intact replication gene (MOB-typer, PlasmidFinder). None: an incomplete bin or a chromosomal element. Two incompatible replicons of the same group: two plasmids falsely merged.
@@ -653,9 +657,18 @@ Limits: synthetic reads, a panel the maintainer built and also calibrated on (cr
 * **What if the flagged bins were left out?** `benchmark.bin_scorecard_whatif.tsv` gives approximate precision and recall with and without the bins the check flagged, per isolate and pooled. It credits each bin to the truth plasmid it overlaps most (no one-to-one match), so it is not the scorer's `lw_bin_f1` and says so; no headline score changes.
 * **Standalone and in a run.** One module for both; `--components` runs a subset. The rules file's SHA-256 goes into `benchmark.bin_scorecard.provenance.json`.
 
+### Added on 29 December, and what each is not
+
+* **A threshold sweep that proposes and never applies** (`bin-scorecard-calibrate`). For `discordant_flag`, `low_window_flag`, `bimodal_ratio`, `kmer_collapsed_flag`, `kmer_excess_flag` and `fail_distinct_hits` it reports sensitivity and specificity at every candidate value the cohort produced, with isolate-resampled intervals and Youden's J = sensitivity + specificity - 1, and one proposal row per threshold. A value is suggested only with at least 5 isolates and 10 problem and 10 clean bins; the rules table is never edited. J treats a missed chimera and a false alarm as equally bad, which is a cost judgment, and the cohort that suggests a value also judges it, so a proposal needs checking on isolates it was not fitted on. No cohort has been run through it, so nothing is calibrated.
+* **Replicon pairs seen on sequenced plasmids** (`replicon-cooccurrence`). `config/replicon_cooccurrence.tsv` lists each pair of named replicon types on at least 5 of MOB-suite's 23,240 complete plasmids and on at least 5 % of the rarer type's plasmids. It is observation, not a ruling: a chimeric entry in the database would be counted. The table lists pairs at 5 plasmids and 5 %, but the scorecard accepts a listed pair only at **20 plasmids and 10 % of the rarer type** (`OBSERVED_MIN_PLASMIDS`, `OBSERVED_MIN_SHARE`, written to the provenance file; 22 of the 36 listed pairs pass); the rest stay `unreviewed` and are flagged. The maintainer chose this bar over a pair-by-pair reading, so no person has read the accepted pairs. The curated table's citations were checked against Crossref (Carattoli et al. 2005; Villa et al. 2010) for existence and bibliographic details, not re-read in full.
+* **Partition and toxin-antitoxin genes by Pfam family when Bakta and Prokka are absent** (`maintenance-hmm`). Twelve families, each accession and name verified against the downloaded HMM, scored with their own gathering thresholds. It is a domain search: broad families (MinD/ParA-like, PIN) also occur on chromosomes, and the table says which are broad. Setup does not download the HMMs.
+* **Depth from long reads**, minimap2 with a long-read preset, the same window-median depth; read pairs do not exist, so the pair check stays blank, and so do the k-mer checks.
+* **k-mer collapse and excess per bin**, the per-prediction figures of `reference_free_checks.py` computed on each bin's own k-mers against the short reads, flagged at 0.10 (uncalibrated).
+* **CONJScan's plasmid models on bins**, switched on when MacSyFinder is installed. An earlier version of this section said the models were chromosome-only; that was wrong, CONJScan ships `CONJScan/Plasmids`. It has not been run against a real MacSyFinder here.
+
 ### Not built, and what each needs
 
-A report panel for scored isolates and for the validation tables (the panel in "Isolates without a reference" is drawn); calibrated thresholds (a large cohort with an independent truth); a complete replicon compatibility table (the citations in it are from memory and not yet re-checked); a partition and toxin-antitoxin search without Bakta or Prokka; depth from long reads; per-bin k-mer collapse; CONJScan on the bins.
+A report panel for scored isolates and for the validation and calibration tables (the panel in "Isolates without a reference" is drawn); calibrated thresholds (the command exists; it needs a large cohort with an independent truth and a second set of isolates to check a proposal on); a reviewed replicon compatibility table (the observed one is data, and a person should read it); gene-level partition and toxin-antitoxin calls without Bakta or Prokka; real runs of the long-read depth, per-bin k-mer, Pfam and CONJScan additions on real isolates with reads.
 
 ### Checked so far
 
