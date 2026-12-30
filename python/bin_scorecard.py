@@ -80,7 +80,11 @@ def load_rules(path=RULES_PATH):
     return rules
 
 
-def load_compatibility(path=COMPAT_PATH, observed=None):
+OBSERVED_MIN_PLASMIDS = 20      # a data-derived pair is accepted only when seen on at least this many plasmids ...
+OBSERVED_MIN_SHARE = 0.10       # ... and on at least this share of the rarer type's plasmids; listed pairs below this stay "unreviewed". The maintainer chose this rule instead of a pair-by-pair reading.
+
+
+def load_compatibility(path=COMPAT_PATH, observed=None, min_plasmids=OBSERVED_MIN_PLASMIDS, min_share=OBSERVED_MIN_SHARE):
     """({frozenset({type_a, type_b})} that may co-reside, {types with several alleles allowed}). The curated table is read from `path`; the data-derived pairs of
     python/replicon_cooccurrence.py (kind co_resident_observed) from `observed` (default: config/replicon_cooccurrence.tsv beside the repository, when it exists and `path`
     is the default table, so a test or a user table is never mixed with it unasked)."""
@@ -92,7 +96,14 @@ def load_compatibility(path=COMPAT_PATH, observed=None):
         sources.append(observed)
     for source in sources:
         for r in read_tsv_rows(source, missing=list):
-            if r.get("kind") in ("co_resident_ok", "co_resident_observed"):
+            if r.get("kind") == "co_resident_observed":
+                try:
+                    strong = int(r.get("n_both") or 0) >= min_plasmids and float(r.get("share_of_rarer") or 0) >= min_share
+                except ValueError:
+                    strong = False
+                if strong:
+                    pairs.add(frozenset((r["type_a"], r["type_b"])))
+            elif r.get("kind") == "co_resident_ok":
                 pairs.add(frozenset((r["type_a"], r["type_b"])))
             elif r.get("kind") == "multi_allele_ok":
                 multi.add(r["type_a"])
@@ -640,7 +651,7 @@ def write_outputs(prefix, wide, longs, contigs, rules_path=RULES_PATH, compat_pa
     write_tsv(prefix + ".bin_scorecard.tsv", WIDE_FIELDS, wide)
     write_tsv(prefix + ".bin_checks.tsv", CHECK_FIELDS, longs)
     write_tsv(prefix + ".bin_scorecard_contigs.tsv", CONTIG_FIELDS, contigs)
-    record = {"generated_at": datetime.now(timezone.utc).isoformat(), "bins": len(wide), "rules_sha256": sha256(str(rules_path)), "replicon_compatibility_sha256": sha256(str(compat_path)), "replicon_cooccurrence_sha256": sha256(str(OBSERVED_PATH)) if OBSERVED_PATH.is_file() else "",
+    record = {"generated_at": datetime.now(timezone.utc).isoformat(), "bins": len(wide), "rules_sha256": sha256(str(rules_path)), "replicon_compatibility_sha256": sha256(str(compat_path)), "replicon_cooccurrence_sha256": sha256(str(OBSERVED_PATH)) if OBSERVED_PATH.is_file() else "", "observed_pair_min_plasmids": OBSERVED_MIN_PLASMIDS, "observed_pair_min_share": OBSERVED_MIN_SHARE,
               "meaning": "Descriptive checks of whether each predicted bin makes biological sense. Not a score, not accuracy, and read by no scorer, ranking or recommender. "
                          "The thresholds are uncalibrated; a flag asks for a look and is never a verdict. A blank is not measured, never zero.",
               "categories": list(CATEGORIES), "summary_values": list(SUMMARY)}

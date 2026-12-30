@@ -132,6 +132,31 @@ def bin_block(rows):
                   + str(rc.panel(["Tool", "Bin", "Length", "Replicons"] + [label for _, label in BIN_COLUMNS] + ["Summary"], table, sortable=True)))
 
 
+OUTCOME_WORDS = {"clean": "clean", "merged": "two plasmids in one bin", "contaminated": "chromosome in the bin"}
+SUMMARY_ORDER = ("no_flags", "review", "suspect", "not_assessed")
+
+
+def bin_truth_block(outcomes, bins, validation):
+    """The per-bin check set against the truth, for isolates that have a reference (bin_scorecard_validation.py): how many bins of each truth outcome got each summary, and how each rule
+    behaved. Descriptive and uncalibrated; the reference is read after the check and nothing here changes a score."""
+    if not outcomes:
+        return ""
+    summary = {(r["sample"], r["tool"], r["bin_id"]): r.get("summary", "") for r in bins}
+    counts = defaultdict(int)
+    for r in outcomes:
+        counts[(r["outcome"], summary.get((r["sample"], r["tool"], r["bin_id"]), "not_assessed") or "not_assessed")] += 1
+    table = [[OUTCOME_WORDS.get(o, o)] + [str(counts[(o, s)]) for s in SUMMARY_ORDER] + [str(sum(counts[(o, s)] for s in SUMMARY_ORDER))] for o in OUTCOME_WORDS if any(counts[(o, s)] for s in SUMMARY_ORDER)]
+    rules = [r for r in validation if r.get("size_band") in ("all", "") and r.get("bins")]
+    rule_table = [[r["rule"].replace("_", " "), r["predicts"].replace("_", " "), r["isolates"], r["bins"], r.get("sensitivity") or "too few", r.get("specificity") or "too few",
+                   r.get("ppv") or "too few"] for r in rules]
+    lead = ("<p>For isolates with a reference: each predicted bin was compared with the truth after the check was made. A useful check would put the merged and chromosome-containing bins in "
+            "<strong>review</strong> or <strong>suspect</strong> and the clean ones in <strong>no flags</strong>. With few isolates the counts say little, and a blank is not a zero. "
+            "The thresholds are uncalibrated, and bins whose truth was itself marker-labelled are left out of the replicon and mobility rules, which would otherwise be circular.</p>")
+    return rc.Raw("<h4>Does the per-bin check agree with the truth?</h4>" + lead
+                  + str(rc.panel(["Truth outcome of the bin", "no flags", "review", "suspect", "not assessed", "All"], table, sortable=False))
+                  + (str(rc.panel(["Rule", "Predicts", "Isolates", "Bins", "Sensitivity", "Specificity", "Positive predictive value"], rule_table, sortable=True)) if rule_table else ""))
+
+
 CLAIM_LABELS = [("sequence_supported", "Bases in the reads"), ("plasmid_derived", "Plasmid, not chromosome"), ("molecule_membership", "One molecule"), ("structure_order", "Order of the pieces"),
                 ("circular_closure", "Ends join"), ("cargo_context", "AMR / IS placement")]
 
@@ -275,4 +300,7 @@ def render(prefix, esc, link):
                          + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(switch_block(by_switch.get(sample, []))) + str(audit_block(by_claim.get(sample, []), by_ident.get(sample, []), by_step.get(sample, []), by_alt.get(sample, []))) + str(posterior_block(by_post.get(sample, []), by_depth.get(sample, []), by_junction.get(sample, []))) + str(bin_block(by_bin.get(sample, []))) + str(evidence_block(rows)) + "</div>")
         body = "".join(parts)
     sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + audit_charts(prefix) + validation_block(prefix, esc, link)))
+    truth = str(bin_truth_block(rc.read_tsv(f"{prefix}.bin_truth_outcomes.tsv") or [], rc.read_tsv(f"{prefix}.bin_scorecard.tsv") or [],
+                                rc.read_tsv(f"{prefix}.bin_scorecard_validation.tsv") or []))
+    sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + validation_block(prefix, esc, link) + (("<h3>Per-bin check against the truth (isolates with a reference)</h3>" + truth) if truth else "")))
     return f"<a href='#{SECTION}'>Isolates without a reference</a>", sections

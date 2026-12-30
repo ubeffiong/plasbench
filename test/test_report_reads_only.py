@@ -47,8 +47,22 @@ def bin_panel():
     check("no rows: nothing is drawn", str(rro.bin_block([])) == "")
 
 
+def truth_panel():
+    print("per-bin check against the truth")
+    outcomes = [{"sample": "i1", "tool": "t<1>", "bin_id": "b1", "outcome": "merged"}, {"sample": "i1", "tool": "t<1>", "bin_id": "b2", "outcome": "clean"},
+                {"sample": "i1", "tool": "t<1>", "bin_id": "b3", "outcome": "clean"}]
+    bins = [{"sample": "i1", "tool": "t<1>", "bin_id": "b1", "summary": "suspect"}, {"sample": "i1", "tool": "t<1>", "bin_id": "b2", "summary": "no_flags"}]
+    rules = [{"rule": "replicon_conflict", "predicts": "merged", "size_band": "all", "isolates": "1", "bins": "3", "sensitivity": "", "specificity": "", "ppv": ""}]
+    html = str(rro.bin_truth_block(outcomes, bins, rules))
+    check("outcome rows count the summaries; a bin the check did not see counts as not assessed", "two plasmids in one bin" in html and ">1<" in html, html[:700])
+    check("a rule with no estimate says too few, not zero", "too few" in html and ">0.00<" not in html, html[:700])
+    check("it names its limits", "uncalibrated" in html and "circular" in html, html[:300])
+    check("no outcomes: nothing is drawn", str(rro.bin_truth_block([], bins, rules)) == "")
+
+
 def main():
     bin_panel()
+    truth_panel()
     esc = lambda text: str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "&#x27;")
     link = lambda path: Path(path).name
     with tempfile.TemporaryDirectory() as tmp:

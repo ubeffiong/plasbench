@@ -72,11 +72,15 @@ def cooccurrence():
     with tempfile.TemporaryDirectory() as tmp:
         clusters, out = Path(tmp) / "clusters.txt", Path(tmp) / "co.tsv"
         clusters.write_text("sample_id\trep_type(s)\nA\tIncFIA(x),IncFIB(y)\nB\trep_cluster_1\n", encoding="utf-8")
-        rc.write(out, [("IncFIA", "IncFIB", 8, 28, 28, 0.286)], clusters, 2, 5, 0.05)
+        rc.write(out, [("IncFIA", "IncFIB", 30, 100, 100, 0.30), ("IncX3", "IncN", 8, 60, 60, 0.133), ("IncQ1", "IncR", 40, 800, 500, 0.08)], clusters, 2, 5, 0.05)
         text = out.read_text(encoding="utf-8")
         check("the table records its source checksum and thresholds", "sha256" in text and "at least 5 plasmids" in text and "co_resident_observed" in text, text[:300])
         pairs, _ = bs.load_compatibility(bs.COMPAT_PATH, observed=out)
-        check("the scorecard reads it: the pair is accepted", frozenset(("IncFIA", "IncFIB")) in pairs)
+        check("the scorecard reads it: a pair seen on enough plasmids and a high enough share is accepted", frozenset(("IncFIA", "IncFIB")) in pairs)
+        check("a listed pair seen on fewer than 20 plasmids stays unreviewed", frozenset(("IncX3", "IncN")) not in pairs)
+        check("a listed pair under 10 percent of the rarer type stays unreviewed", frozenset(("IncQ1", "IncR")) not in pairs)
+        loose, _ = bs.load_compatibility(bs.COMPAT_PATH, observed=out, min_plasmids=5, min_share=0.05)
+        check("the bar is a parameter", frozenset(("IncX3", "IncN")) in loose and frozenset(("IncQ1", "IncR")) in loose)
         pairs2, _ = bs.load_compatibility(bs.COMPAT_PATH, observed=Path(tmp) / "none.tsv")
         check("without it only the curated pairs are accepted", frozenset(("IncFIA", "IncN")) not in pairs2)
     shipped, _ = bs.load_compatibility()
