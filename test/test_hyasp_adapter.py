@@ -38,11 +38,13 @@ with tempfile.TemporaryDirectory() as tmp:
     done, _, _ = adapt(">contig_1\nACGT\n", tmp)
     check("an unrecognised header fails instead of guessing", done.returncode != 0)
 
-env = dict(os.environ, PLASBENCH_TOOLS_PATH=str(ROOT / "tools.d" / "available"))
+# An empty home folder: a person who has installed the add-on has its manifest in ~/.plasbench/tools, which would otherwise be found as a second definition of the same tool.
+EMPTY_HOME = tempfile.mkdtemp()
+env = dict(os.environ, PLASBENCH_TOOLS_PATH=str(ROOT / "tools.d" / "available"), HOME=EMPTY_HOME, USERPROFILE=EMPTY_HOME)
 done = subprocess.run([sys.executable, str(ROOT / "python" / "user_tools.py"), "validate", "hyasp"], capture_output=True, text=True, env=env)
 check("the manifest validates", done.returncode == 0, done.stdout + done.stderr)
 listed = subprocess.run([sys.executable, str(ROOT / "python" / "user_tools.py"), "list"], capture_output=True, text=True,
-                        env={k: v for k, v in os.environ.items() if k != "PLASBENCH_TOOLS_PATH"})
+                        env=dict({k: v for k, v in os.environ.items() if k != "PLASBENCH_TOOLS_PATH"}, HOME=EMPTY_HOME, USERPROFILE=EMPTY_HOME))
 check("it is not discovered until a person adds it", str(FOLDER) not in listed.stdout, listed.stdout)
 
 if FAILURES:
