@@ -67,14 +67,14 @@ def build(truth, features, support, loci):
     sup = {r["sequence_id"]: r for r in support} if support is not None else None
     lmap = {}
     for r in loci or []:
-        lmap[(r["sequence_id"], r["start"], r["end"])] = r
+        lmap[(r["sequence_id"], int(r["start"]), int(r["end"]))] = r
     rows = []
     for f in features:
         if f.get("feature_type") != "amr":
             continue
         rep = replicons.get(f["sequence_id"])
         rung, stop, why, basis, spans = ladder(f, rep, None if sup is None else sup.get(f["sequence_id"]),
-                                               lmap.get((f["sequence_id"], str(f["start"]), str(f["end"]))))
+                                               lmap.get((f["sequence_id"], int(f["start"]), int(f["end"]))))
         rows.append({"sequence_id": f["sequence_id"], "start": f["start"], "end": f["end"], "label": f.get("label", ""),
                      "molecule_type": (rep or {}).get("molecule_type", ""), "rung": rung, "rung_name": RUNGS[rung - 1] if rung else "none",
                      "stopped_at": stop, "stopped_because": why, "evidence_basis": basis, "spanning_reads": spans})
