@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- PEFR real data: a fitted composition model that did not validate, and a long-read bridge check on real isolates
+- Experimental and descriptive; changes no score. `pefr-training-data` fetches complete RefSeq genomes (never a cohort's assembly or BioSample) and writes the labels and a SHA-256 manifest the encoder trains on; `pefr-encoder train` now also holds out whole genera (a `group` column) and marks a model `validated` only if both held-out AUROCs reach 0.85, and fits faster (column dot products, same maths) with `--max-windows`. On 55 real genomes in 10 genera the model **did not validate** (AUROC 0.717 leaving isolates out, 0.630 or 0.610 leaving genera out), so none ships; `pefr_encoder_validated` is now `not_supported` in the claims ledger.
+- `pefr-orthogonal-check` judges each long-read bridge against a closed assembly (repeat-aware contig placement). On two real trial isolates: 207 of 207 bridges join one molecule on a one-plasmid *Salmonella*; 447 of 526 judged bridges do on an eight-plasmid *E. coli* (first 300,000 reads) and 79 cross molecules. Real-isolate calibration and Hi-C are still not built on real data (no isolate has both reads and scored predictions; no suitable Hi-C isolate found). Tests: `test/test_pefr_real_data.py`.
 ### Fixed -- PLASMe's database and run fixes restored (they were undone by a merge)
 - The four PLASMe fixes of #377 (no `-d` option to `PLASMe.py`, no `--database` option to `PLASMe_db.py`, `PLASMe_db.py` as an installed command, the Zenodo redirect), with the PLASMe recipe of the real-binary check and `test/test_plasme_wiring.py`, were removed again by the merge of #381, whose branch had been merged with an older main. They are restored from the merged #377; `test_plasme_wiring.py` is the guard that would have caught it, and it is registered in `test/run_tests.sh` and `test/shard_weights.tsv` again.
 

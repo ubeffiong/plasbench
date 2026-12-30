@@ -569,6 +569,8 @@ def _file_entries():
           "A prior-only evidence row per prediction from a composition model; blank unless a validated model is given. Descriptive; listed in the Artifact explorer.", expected=False),
         S("benchmark.pefr_encoder_cv.tsv", ag, "PEFR stage 3: encoder cv", "pefr_encoder.py", "reads-only", "partly",
           "Held-out AUROC and window accuracy of the encoder by isolate; written only by the train command. Descriptive; listed in the Artifact explorer.", expected=False),
+        S("benchmark.pefr_orthogonal_check.tsv", ag, "PEFR real data: long-read bridges against a closed assembly", "pefr_orthogonal_check.py", "reads-only", "partly",
+          "How many long-read bridges join contigs of one molecule of the closed assembly, and how many cross molecules. Written by `plasbench analysis pefr-orthogonal-check` for one isolate with a closed truth assembly; not by stage 6. Descriptive; listed in the Artifact explorer.", expected=False),
         S("benchmark.pefr_panel.tsv", ag, "PEFR panel: audit on the synthetic panel", "pefr_panel.py", "reads-only", "partly",
           "The audit's states on a panel of known plasmids and decoys. Written by `plasbench analysis pefr-panel` into its own output folder, not by stage 6. Descriptive; listed in the Artifact explorer.", expected=False),
         S("benchmark.pefr_panel_graph.tsv", ag, "PEFR panel: graph rows", "pefr_panel.py", "reads-only", "partly",

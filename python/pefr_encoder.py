@@ -24,6 +24,7 @@ import json
 import math
 import os
 import sys
+from operator import mul
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,6 +41,7 @@ RATE = 0.5
 FOLDS = 5
 MIN_AUROC = 0.85
 MIN_ISOLATES = 10
+MIN_GROUPS = 3
 CV_FIELDS = ["scope", "metric", "value", "n", "note"]
 _COMP = str.maketrans("ACGT", "TGCA")
 KMERS = sorted({min("".join(p), "".join(p).translate(_COMP)[::-1]) for p in itertools.product("ACGT", repeat=K)})
@@ -94,17 +96,16 @@ def fit(rows, labels, ridge=RIDGE, iterations=ITERATIONS, rate=RATE):
     n0 = len(labels) - n1
     w1, w0 = 0.5 / max(1, n1), 0.5 / max(1, n0)
     weights, bias = [0.0] * len(mean), 0.0
+    columns = list(zip(*x))                       # one tuple per feature: the gradient of a feature is a C-speed dot product of the errors with its column
     for _ in range(iterations):
-        grad, gb = [ridge * w for w in weights], 0.0
+        errors = []
         for xi, y in zip(x, labels):
-            z = bias + sum(w * v for w, v in zip(weights, xi))
+            z = bias + sum(map(mul, weights, xi))
             p = 1 / (1 + math.exp(-max(-30, min(30, z))))
-            e = (p - y) * (w1 if y else w0)
-            gb += e
-            for j, v in enumerate(xi):
-                grad[j] += e * v
+            errors.append((p - y) * (w1 if y else w0))
+        grad = [ridge * w + sum(map(mul, errors, col)) for w, col in zip(weights, columns)]
         weights = [w - rate * g for w, g in zip(weights, grad)]
-        bias -= rate * gb
+        bias -= rate * sum(errors)
     return {"mean": mean, "sd": sd, "weights": weights, "bias": bias}
 
 
@@ -144,36 +145,41 @@ def auroc(scores, labels):
     return sum((1.0 if a > b else 0.5 if a == b else 0.0) for a in pos for b in neg) / (len(pos) * len(neg))
 
 
-def cross_validate(by_isolate, folds=FOLDS):
-    """by_isolate: {isolate: [(vector, label)]}. Returns (held-out AUROC, held-out accuracy, windows scored, isolates) with isolates held out together."""
-    isolates = sorted(by_isolate, key=lambda i: hashlib.sha256(i.encode()).hexdigest())
-    k = min(folds, len(isolates))
+def cross_validate(by_isolate, folds=FOLDS, group_of=None):
+    """by_isolate: {isolate: [(vector, label)]}. Returns (held-out AUROC, held-out accuracy, windows scored, units held out). With group_of ({isolate: group}, a genus) whole groups are
+    held out together, so a relative of a training isolate is never in the held-out fold; without it, whole isolates are."""
+    unit_of = (lambda i: group_of.get(i, i)) if group_of else (lambda i: i)
+    units = sorted({unit_of(i) for i in by_isolate}, key=lambda u: hashlib.sha256(str(u).encode()).hexdigest())
+    k = min(folds, len(units))
     scores, labels = [], []
     for f in range(k):
-        held = {i for j, i in enumerate(isolates) if j % k == f}
-        train = [(v, y) for i in isolates if i not in held for v, y in by_isolate[i]]
+        held = {u for j, u in enumerate(units) if j % k == f}
+        train = [(v, y) for i in by_isolate if unit_of(i) not in held for v, y in by_isolate[i]]
         if not train or len({y for _, y in train}) < 2:
             continue
         model = fit([v for v, _ in train], [y for _, y in train])
-        for i in held:
-            for v, y in by_isolate[i]:
-                scores.append(predict(model, v))
-                labels.append(y)
+        for i in by_isolate:
+            if unit_of(i) in held:
+                for v, y in by_isolate[i]:
+                    scores.append(predict(model, v))
+                    labels.append(y)
     if not scores:
-        return None, None, 0, len(isolates)
-    return auroc(scores, labels), sum(1 for s, y in zip(scores, labels) if (s >= 0.5) == bool(y)) / len(scores), len(scores), len(isolates)
+        return None, None, 0, len(units)
+    return auroc(scores, labels), sum(1 for s, y in zip(scores, labels) if (s >= 0.5) == bool(y)) / len(scores), len(scores), len(units)
 
 
-def train(label_rows):
+def train(label_rows, per_class=MAX_WINDOWS_PER_CLASS):
     """(model dict, cv rows). label_rows: dicts with isolate, class, fasta."""
-    by_isolate, windows_by = {}, 0
+    by_isolate, windows_by, group_of = {}, 0, {}
     for r in label_rows:
         cls = (r.get("class") or "").strip().lower()
         isolate, fasta = (r.get("isolate") or "").strip(), (r.get("fasta") or "").strip()
         if cls not in ("plasmid", "chromosome") or not isolate or not fasta or not Path(fasta).is_file():
             continue
-        vecs = windows(checks.read_fasta(fasta))
+        vecs = windows(checks.read_fasta(fasta), per_class)
         by_isolate.setdefault(isolate, []).extend((v, 1 if cls == "plasmid" else 0) for v in vecs)
+        if (r.get("group") or "").strip():
+            group_of.setdefault(isolate, r["group"].strip().lower())
         windows_by += len(vecs)
     both = {i: v for i, v in by_isolate.items() if len({y for _, y in v}) == 2}
     rows = []
@@ -181,12 +187,21 @@ def train(label_rows):
         rows.append({"scope": "run", "metric": "status", "value": "too_few_isolates", "n": len(both), "note": "fewer than two isolates have both plasmid and chromosome sequence; no model was fitted"})
         return None, rows
     auc, acc, n, isolates = cross_validate(both)
-    validated = auc is not None and auc >= MIN_AUROC and len(both) >= MIN_ISOLATES
+    groups = {group_of[i] for i in both if i in group_of}
+    grouped = len(groups) >= MIN_GROUPS and all(i in group_of for i in both)
+    g_auc = g_acc = g_n = None
+    if grouped:                                    # the stricter check: whole genera held out, so near-relatives never sit on both sides
+        g_auc, g_acc, g_n, _ = cross_validate(both, group_of=group_of)
+    validated = auc is not None and auc >= MIN_AUROC and len(both) >= MIN_ISOLATES and (not grouped or (g_auc is not None and g_auc >= MIN_AUROC))
     flat = [(v, y) for vs in both.values() for v, y in vs]
     model = fit([v for v, _ in flat], [y for _, y in flat])
-    model.update({"k": K, "window": WINDOW, "validated": bool(validated), "isolates": len(both), "trained_on": sorted(both), "heldout_auroc": auc, "min_auroc": MIN_AUROC, "min_isolates": MIN_ISOLATES})
+    model.update({"k": K, "window": WINDOW, "validated": bool(validated), "isolates": len(both), "trained_on": sorted(both), "heldout_auroc": auc, "min_auroc": MIN_AUROC, "min_isolates": MIN_ISOLATES,
+                  "windows_per_class": per_class, "groups": sorted(groups) if grouped else [], "heldout_group_auroc": g_auc, "min_groups": MIN_GROUPS})
     rows += [{"scope": "heldout", "metric": "auroc", "value": "" if auc is None else f"{auc:.4f}", "n": n, "note": "isolates held out together"},
              {"scope": "heldout", "metric": "window_accuracy", "value": "" if acc is None else f"{acc:.4f}", "n": n, "note": "p >= 0.5 against the label"},
+             {"scope": "heldout_group", "metric": "group_auroc", "value": "" if g_auc is None else f"{g_auc:.4f}", "n": 0 if g_n is None else g_n,
+              "note": "whole genera held out together" if grouped else f"not run: needs a group column naming at least {MIN_GROUPS} genera for every isolate"},
+             {"scope": "heldout_group", "metric": "group_window_accuracy", "value": "" if g_acc is None else f"{g_acc:.4f}", "n": 0 if g_n is None else g_n, "note": "p >= 0.5 against the label"},
              {"scope": "run", "metric": "isolates", "value": str(len(both)), "n": windows_by, "note": f"isolates with both classes; {MIN_ISOLATES} are needed to validate"},
              {"scope": "run", "metric": "status", "value": "validated" if validated else "not_validated", "n": n,
               "note": f"held-out AUROC must reach {MIN_AUROC} on at least {MIN_ISOLATES} isolates; an unvalidated model is not used for scoring"}]
@@ -233,19 +248,23 @@ def evidence_rows(evidence_rows_in, results_dir, model):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("train", "score"))
-    parser.add_argument("--labels", help="train: TSV of isolate, class (plasmid or chromosome), fasta")
+    parser.add_argument("--labels", help="train: TSV of isolate, class (plasmid or chromosome), fasta, and optionally group (a genus: whole groups are then held out too)")
     parser.add_argument("--model", help="train: where to write the model; score: the model to read (default: PEFR_ENCODER_MODEL)")
     parser.add_argument("--results-dir", default="results")
     parser.add_argument("--evidence", help="score: benchmark.reference_free_evidence.tsv (default: <results-dir>/...)")
     parser.add_argument("--out-prefix")
+    parser.add_argument("--max-windows", type=int, default=MAX_WINDOWS_PER_CLASS, help="train: windows kept per isolate and class (default %(default)s); fewer is faster, and is recorded in the model")
     args = parser.parse_args(argv)
+    if args.max_windows < 1:
+        print("pefr_encoder: --max-windows must be at least 1", file=sys.stderr)
+        return 2
     prefix = args.out_prefix or str(Path(args.results_dir) / "benchmark")
     from evidence_coverage import write_tsv
     if args.command == "train":
         if not args.labels or not args.model:
             print("pefr_encoder: train needs --labels and --model", file=sys.stderr)
             return 2
-        model, rows = train(read_tsv_rows(args.labels))
+        model, rows = train(read_tsv_rows(args.labels), args.max_windows)
         write_tsv(prefix + ".pefr_encoder_cv.tsv", CV_FIELDS, rows)
         if model is None:
             print(f"pefr_encoder: {rows[0]['value']}: no model written", file=sys.stderr)

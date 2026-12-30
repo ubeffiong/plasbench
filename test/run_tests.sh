@@ -313,6 +313,7 @@ pb_run python3 test_pefr_stage2.py
 pb_run python3 test_pefr_stage3.py
 pb_run python3 test_pefr_stage4.py
 pb_run python3 test_pefr_adversarial.py
+pb_run python3 test_pefr_real_data.py
 pb_run python3 test_bin_scorecard.py
 pb_run python3 test_bin_scorecard_validation.py
 pb_run python3 test_bin_scorecard_extras.py
