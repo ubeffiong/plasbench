@@ -20,6 +20,12 @@ history is lost, only the numbering is cleaner. See
 - `python/real_record_review.py` (`status`, `record`) writes the review row and refuses when the newest record did not pass; `test_tool_validation_tiers.py` now requires a passing newest record AND a review row for every `real_binary_checked` tool.
 - Not a validation of accuracy: one isolate, one run, local machine. The manual-only workflow jobs have not been run on a runner yet.
 
+### Added -- exact dissimilarity beside the registered value, a reference arm, a cohort run kit and a reproduction kit
+
+- **`dissim_exact.py`** (`plasbench analysis dissim-exact`): the repeat-aware dissimilarity with the search split over independent components, written beside `bin_dissimilarity`, never replacing it. On the 53-isolate PlasEval cohort the registered search was capped on 2 of 212 pairs; the exact method finished one (difference 0.003) and reached its larger budget on the other. `docs/validation/dissim_exact_ecoli53.tsv`.
+- **`tools.d/available/reference_arm`**: exact cycle packing in the assembly graph with a connected-components fallback; optional, off by default, never in scoring; unit-tested on planted graphs, not yet run on a real cohort.
+- **`cohort_run_kit.py`** prepares (never runs) the independent-truth cohort; **`reproduction_kit.py`** is the one command an outside group runs to rebuild the analyses and compare them with `docs/reproduction_hashes.tsv`.
+
 ### Added -- evaluation-side models: shared toolkit and gates, tier calibration, latent-class error rates, repeat multiplicity, conformal reliability, feature-model comparison (M0 to M5)
 - `plasbench analysis consensus-calibration` (M1): tier precision with cluster-bootstrap intervals, an evidence-score calibrator validated leaving one genus out with clusters shared with the held-out genus purged, and out-of-fold probabilities with `ambiguous` and `out_of_domain_uncalibrated` abstentions. Withheld (`too_few_clusters`) below the gates, which is where the shipped data sits.
 - `plasbench analysis latent-class-tools` (M2): Dawid-Skene error rates of the independent evidence families from the votes alone, stated as conditional on contigs somebody flagged, with a pairwise dependence test, length-band shrinkage, a cluster-bootstrap interval and a check against truth where truth exists. Withheld below the cluster gate and below three families.

@@ -33,8 +33,6 @@ simulated world: the simulation is the maintainer's own, so a good result here s
   pefr_panel.py --out panel_out --isolates 24 --seed 7
 """
 import argparse
-import gzip
-import json
 import math
 import os
 import random

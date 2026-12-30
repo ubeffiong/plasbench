@@ -37,7 +37,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from plasbench_common import percentile, read_tsv_rows, wilson_interval  # noqa: E402
-from hidden_reference_validation import held_out  # noqa: E402,F401  (re-exported: the registered discovery / held-out split)
+from hidden_reference_validation import held_out  # noqa: E402  (re-exported: the registered discovery / held-out split)
+
+__all__ = ["held_out"]   # the re-export above; also tells the lint gate it is meant to be imported from here
 
 #: The words every model table uses in its `status` column. A number is only ever shown beside `ok`, `in_domain` or `low_support_backoff`; every other word says why there is none.
 STATUSES = (
