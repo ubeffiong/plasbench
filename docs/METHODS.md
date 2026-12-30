@@ -1210,6 +1210,8 @@ Stage 6 runs this once, after the scores and the earlier jobs exist (`RUN_PLAN_A
 
 **Assembly graph view** (`python/report_evidence_graph.py`). For each truth plasmid of an isolate with an `assembly_graph.gfa`, the segments that carry it and their neighbours within two links (at most 60, at most 30 plasmids). A segment is labelled only when a contig with the same sequence, on either strand, aligns over at least half its length to a truth molecule; a tool is named on a segment when one of its plasmid records has that sequence. Nothing is scored.
 
+**Consensus and repeat panels.** Calibration also draws the consensus tier precision, the calibration of the evidence score by genus and the latent-class error rates of the evidence families; the last are rates among contigs that at least one tool called plasmid, not population error rates. Reconstruction lists the repeat copy assignments that read depth supports. Each is withheld exactly where its own table says so.
+
 **Disk per run** (`scripts/04_run_tools.sh`). `tool_run_resources.tsv` records, for each tool run, the MB read from and written to disk by every attempt (GNU time; reads served from memory are not counted) and the size of the run's folder afterwards. The peak of temporary files is not sampled. Blank means not measured.
 
 **Remaining panels** (`python/report_evidence_rest.py`). Difficulty, calibration, robustness, cost and design panels draw the rows of their tables; nothing is scored in the report. A difficulty model that

@@ -44,6 +44,8 @@ SECTION_IDS = (BOARD_ID, "ev-ranking", "ev-truth", "ev-reconstruction", "ev-amr"
 
 # the tables each analysis writes (benchmark.<name>.tsv), first one first
 ANALYSIS_TABLES = {
+    "consensus-calibration": ("tier_calibration", "score_calibration", "tier_calibration_contigs"),
+    "latent-class-tools": ("latent_class_tools", "latent_class_contigs", "latent_class_pairs"), "repeat-depth": ("repeat_multiplicity", "repeat_alternatives"),
     "metric-axioms": ("metric_axioms",), "tool-cards": ("tool_cards",), "irt-rank": ("irt_rank", "irt_pairs", "irt_isolates", "irt_rank_distribution"),
     "rank-equivalence": ("rank_equivalence",), "baseline-skill": ("baseline_skill",), "deposition-split": ("deposition_split",),
     "selective-prediction": ("selective_prediction", "selective_prediction_curve"), "plasmid-lineage": ("plasmid_lineage", "plasmid_lineage_samples"),

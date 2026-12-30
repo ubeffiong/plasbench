@@ -52,3 +52,6 @@ A reported number is never said to show more than its tier. `structure_supported
 | `leave-taxon-out` | `not_a_claim` | none | regret of a method selector on a held-out genus or phylum, not a statement about a plasmid |
 | `simulate-stress` | `not_a_claim` | none | a construction step: derived isolates with one condition changed, simulated, never in the headline |
 | `plan-analyses` | `not_a_claim` | none | orchestration: runs the others and records what ran, was skipped or failed |
+| `consensus-calibration` | `not_a_claim` | alignment | a share and a calibration checked against truth labels; it says how often a tier was right in these isolates |
+| `latent-class-tools` | `not_a_claim` | none | error rates estimated from the votes alone, among contigs that at least one tool called plasmid |
+| `repeat-depth` | `not_a_claim` | read | copy assignments that the depth allows; often several, so none is a claim about structure |
