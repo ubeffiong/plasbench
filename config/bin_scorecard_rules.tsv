@@ -17,3 +17,5 @@ discordant_flag	0.05	share	structure	A bin whose read pairs are discordant at le
 low_window_flag	0.10	share	structure	A bin with at least this share of low-depth windows is flagged (the contradict value of PEFR's str_low_windows rule).
 truth_contaminated_share	0.10	share	validation	bin_scorecard_validation.py: a bin with at least this share of its aligned bases on chromosome is 'contaminated' (the contamination test of bin_quality.py uses 0.05 to 0.10).
 truth_merged_share	0.20	share	validation	bin_scorecard_validation.py: a bin whose second-largest truth plasmid holds at least this share of its aligned bases is 'merged' (two plasmids in one bin).
+kmer_collapsed_flag	0.10	share	structure	A bin whose single-copy k-mers have at least this share at 1.5x or more of the bin's usual read multiplicity is flagged kmer_collapsed (a repeat or a second plasmid folded into it); the k-mer test of reference_free_checks.py, applied per bin.
+kmer_excess_flag	0.10	share	structure	A bin whose repeated k-mers have at least this share supported by reads at under 1.5x the usual multiplicity is flagged kmer_excess (a duplicated stretch that the reads do not support).

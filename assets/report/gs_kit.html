@@ -1,0 +1,68 @@
+<script>
+/* Evidence atlas kit: behaviour on top of static SVG. Nothing here recomputes a registered score. No network, no library. */
+(function(){
+'use strict';
+var root=document.getElementById('atlas');if(!root)return;
+var bar=document.getElementById('gs-bar');if(bar)bar.hidden=false;
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+var state={tools:null,sel:null};
+function hashRead(){try{var m=/atlas=([^&]*)/.exec(location.hash.replace(/^#/,'').split('?')[1]||'');if(m){var o=JSON.parse(decodeURIComponent(m[1]));state.tools=o.t||null;state.sel=o.s||null;}}catch(e){}}
+function hashWrite(){try{var o={t:state.tools,s:state.sel};if(!o.t&&!o.s)return;var base=location.hash.replace(/^#/,'').split('?')[0];history.replaceState(null,'','#'+base+'?atlas='+encodeURIComponent(JSON.stringify(o)));}catch(e){}}
+function apply(){
+  var on=state.tools?new Set(state.tools):null;
+  $$('#atlas [data-tool]').forEach(function(el){
+    var t=el.getAttribute('data-tool');
+    el.classList.toggle('gs-dim',!!(on&&t&&!on.has(t)));
+    el.classList.toggle('gs-hot',!!(state.sel&&t===state.sel));
+  });
+  $$('#gs-bar .gs-tool').forEach(function(b){b.checked=!on||on.has(b.value);});
+  hashWrite();
+}
+root.addEventListener('click',function(e){
+  var m=e.target.closest&&e.target.closest('[data-tool]');
+  if(m&&root.contains(m)&&m.getAttribute('data-tool')){state.sel=state.sel===m.getAttribute('data-tool')?null:m.getAttribute('data-tool');apply();
+    document.dispatchEvent(new CustomEvent('pb:select',{detail:{tool:state.sel}}));}
+  var b=e.target.closest&&e.target.closest('[data-gs-export]');
+  if(b){exportCard(b.closest('.gs-card'),b.getAttribute('data-gs-export'));}
+});
+var barEl=document.getElementById('gs-bar');
+if(barEl){barEl.addEventListener('change',function(e){
+  if(e.target.classList.contains('gs-tool')){var on=$$('#gs-bar .gs-tool').filter(function(b){return b.checked;}).map(function(b){return b.value;});
+    state.tools=on.length===$$('#gs-bar .gs-tool').length?null:on;apply();}
+  if(e.target.id==='gs-dense'){root.classList.toggle('gs-compact',e.target.checked);}
+});
+var clr=document.getElementById('gs-clear');if(clr)clr.addEventListener('click',function(){state.tools=null;state.sel=null;apply();});}
+function stamp(card){
+  var m=document.querySelector('meta[name="plasbench-stamp"]');var s=m?m.content:'PlasBench report';
+  var fig=card.getAttribute('data-figure'),src=card.getAttribute('data-sources');
+  return s+' | figure '+fig+' | source benchmark.'+(src||'').split(',').join('.tsv, benchmark.')+'.tsv';
+}
+function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function csvOf(card){
+  var d=card.querySelector('script.gs-data');if(!d)return '';
+  var rows=[];try{rows=JSON.parse(d.textContent);}catch(e){}
+  if(!rows.length)return '';
+  var cols=Object.keys(rows[0]);
+  function q(v){v=v==null?'':String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+  return '# '+stamp(card)+'\n'+cols.join(',')+'\n'+rows.map(function(r){return cols.map(function(c){return q(r[c]);}).join(',');}).join('\n')+'\n';
+}
+function svgOf(card){
+  var s=card.querySelector('svg.gs-chart');if(!s)return null;
+  var c=s.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  var t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x','6');t.setAttribute('y',String(s.viewBox.baseVal.height-2));t.setAttribute('font-size','8');t.setAttribute('fill','#666');t.textContent=stamp(card);c.appendChild(t);
+  return new XMLSerializer().serializeToString(c);
+}
+function exportCard(card,kind){
+  var id=card.getAttribute('data-figure')||'figure';
+  if(kind==='csv'){download(id+'.csv',new Blob([csvOf(card)],{type:'text/csv'}));return;}
+  var svg=svgOf(card);if(!svg)return;
+  if(kind==='svg'){download(id+'.svg',new Blob([svg],{type:'image/svg+xml'}));return;}
+  var vb=card.querySelector('svg.gs-chart').viewBox.baseVal,img=new Image();
+  img.onload=function(){var c=document.createElement('canvas');c.width=vb.width*2;c.height=vb.height*2;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);c.toBlob(function(b){download(id+'.png',b);});};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+document.addEventListener('pb:select',function(){});
+hashRead();apply();
+window.pbAtlas={csvOf:csvOf,state:state};
+})();
+</script>

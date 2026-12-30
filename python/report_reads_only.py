@@ -16,10 +16,11 @@ other evidence row, with whether the tool itself uses that evidence (python/tool
 import json
 import os
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import report_common as rc  # noqa: E402
+import report_evidence_charts as ch  # noqa: E402
 from plasbench_common import display_tool_name, number  # noqa: E402
 
 SECTION = "reads-only"
@@ -131,6 +132,31 @@ def bin_block(rows):
                   + str(rc.panel(["Tool", "Bin", "Length", "Replicons"] + [label for _, label in BIN_COLUMNS] + ["Summary"], table, sortable=True)))
 
 
+OUTCOME_WORDS = {"clean": "clean", "merged": "two plasmids in one bin", "contaminated": "chromosome in the bin"}
+SUMMARY_ORDER = ("no_flags", "review", "suspect", "not_assessed")
+
+
+def bin_truth_block(outcomes, bins, validation):
+    """The per-bin check set against the truth, for isolates that have a reference (bin_scorecard_validation.py): how many bins of each truth outcome got each summary, and how each rule
+    behaved. Descriptive and uncalibrated; the reference is read after the check and nothing here changes a score."""
+    if not outcomes:
+        return ""
+    summary = {(r["sample"], r["tool"], r["bin_id"]): r.get("summary", "") for r in bins}
+    counts = defaultdict(int)
+    for r in outcomes:
+        counts[(r["outcome"], summary.get((r["sample"], r["tool"], r["bin_id"]), "not_assessed") or "not_assessed")] += 1
+    table = [[OUTCOME_WORDS.get(o, o)] + [str(counts[(o, s)]) for s in SUMMARY_ORDER] + [str(sum(counts[(o, s)] for s in SUMMARY_ORDER))] for o in OUTCOME_WORDS if any(counts[(o, s)] for s in SUMMARY_ORDER)]
+    rules = [r for r in validation if r.get("size_band") in ("all", "") and r.get("bins")]
+    rule_table = [[r["rule"].replace("_", " "), r["predicts"].replace("_", " "), r["isolates"], r["bins"], r.get("sensitivity") or "too few", r.get("specificity") or "too few",
+                   r.get("ppv") or "too few"] for r in rules]
+    lead = ("<p>For isolates with a reference: each predicted bin was compared with the truth after the check was made. A useful check would put the merged and chromosome-containing bins in "
+            "<strong>review</strong> or <strong>suspect</strong> and the clean ones in <strong>no flags</strong>. With few isolates the counts say little, and a blank is not a zero. "
+            "The thresholds are uncalibrated, and bins whose truth was itself marker-labelled are left out of the replicon and mobility rules, which would otherwise be circular.</p>")
+    return rc.Raw("<h4>Does the per-bin check agree with the truth?</h4>" + lead
+                  + str(rc.panel(["Truth outcome of the bin", "no flags", "review", "suspect", "not assessed", "All"], table, sortable=False))
+                  + (str(rc.panel(["Rule", "Predicts", "Isolates", "Bins", "Sensitivity", "Specificity", "Positive predictive value"], rule_table, sortable=True)) if rule_table else ""))
+
+
 CLAIM_LABELS = [("sequence_supported", "Bases in the reads"), ("plasmid_derived", "Plasmid, not chromosome"), ("molecule_membership", "One molecule"), ("structure_order", "Order of the pieces"),
                 ("circular_closure", "Ends join"), ("cargo_context", "AMR / IS placement")]
 
@@ -213,6 +239,28 @@ def validation_block(prefix, esc, link):
     return "<h3>Hidden-reference validation</h3>" + lead
 
 
+def audit_charts(prefix):
+    """Charts of the fusion audit and the posterior-graph scoring, drawn from their tables when the run wrote them. Counts and listed values only."""
+    out = []
+    ablation = rc.read_tsv(f"{prefix}.pefr_ablation.tsv") or []
+    if ablation:
+        total = Counter(r.get("dropped_family") or "?" for r in ablation)
+        changed = Counter(r.get("dropped_family") or "?" for r in ablation if (r.get("changed") or "").lower() in ("yes", "true", "1"))
+        out.append(ch.bar_chart("How many claims change when one evidence family is removed",
+                                [{"label": f.replace("_", " "), "value": float(changed[f]), "note": f"of {total[f]}"} for f in sorted(total)], "claims that change state"))
+    sensitivity = rc.read_tsv(f"{prefix}.pefr_sensitivity.tsv") or []
+    if sensitivity:
+        out.append(ch.bar_chart("How many claims change when a rule's thresholds move",
+                                [{"label": f"{r.get('rule_id', '')}: {(r.get('claim') or '').replace('_', ' ')} ×{r.get('factor', '')}", "value": ch.number(r.get("predictions_changed")),
+                                  "note": f"of {r.get('predictions_assessed', '')}"} for r in sensitivity[:40]], "predictions that change state"))
+    graph = rc.read_tsv(f"{prefix}.posterior_graph.tsv") or []
+    if graph:
+        out.append(ch.bar_chart("Calibration error of the graph posterior, per tool and stratum",
+                                [{"label": f"{r.get('sample', '')} {r.get('tool', '')}: {r.get('stratum', '')}", "tool": r.get("tool", ""), "value": ch.number(r.get("ece")),
+                                  "note": ""} for r in graph[:40]], "expected calibration error (0 is best)", hi=1.0))
+    return "<h3>Audit of the evidence fusion</h3>" + "".join(f"<div class='ev-figure'>{c}</div>" for c in out) if out else ""
+
+
 def render(prefix, esc, link):
     """(nav_html, sections_html): always one section, so a reader of any report learns whether the run had isolates without a reference."""
     coverage = rc.read_tsv(f"{prefix}.evidence_coverage.tsv") or []
@@ -251,5 +299,8 @@ def render(prefix, esc, link):
             parts.append(f"<div class='rpt-isolate'><h3>{esc(sample)}</h3>" + (f"<p class='muted'>{esc(facts)}</p>" if facts else "")
                          + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(switch_block(by_switch.get(sample, []))) + str(audit_block(by_claim.get(sample, []), by_ident.get(sample, []), by_step.get(sample, []), by_alt.get(sample, []))) + str(posterior_block(by_post.get(sample, []), by_depth.get(sample, []), by_junction.get(sample, []))) + str(bin_block(by_bin.get(sample, []))) + str(evidence_block(rows)) + "</div>")
         body = "".join(parts)
-    sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + validation_block(prefix, esc, link)))
+    sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + audit_charts(prefix) + validation_block(prefix, esc, link)))
+    truth = str(bin_truth_block(rc.read_tsv(f"{prefix}.bin_truth_outcomes.tsv") or [], rc.read_tsv(f"{prefix}.bin_scorecard.tsv") or [],
+                                rc.read_tsv(f"{prefix}.bin_scorecard_validation.tsv") or []))
+    sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + validation_block(prefix, esc, link) + (("<h3>Per-bin check against the truth (isolates with a reference)</h3>" + truth) if truth else "")))
     return f"<a href='#{SECTION}'>Isolates without a reference</a>", sections

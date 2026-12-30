@@ -26,7 +26,6 @@ Descriptive: nothing here changes a threshold, a score or a rank. Output: benchm
   bin_scorecard_validation.py --scorecard results/benchmark.bin_scorecard.tsv --results-dir results --data-dir data --out-prefix results/benchmark
 """
 import argparse
-import csv
 import os
 import random
 import sys

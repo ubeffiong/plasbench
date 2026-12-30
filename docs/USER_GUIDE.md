@@ -1330,7 +1330,7 @@ Besides the scores, stage 6 runs a set of descriptive analyses beside, never ins
 
 **Optional inputs that switch more on.** An outbreak truth table (`OUTBREAK_TRUTH`, or `outbreak_truth.tsv` in the data folder; see [OUTBREAK_LINKAGE.md](OUTBREAK_LINKAGE.md)) turns on `outbreak-linkage`. `CLUSTER_FILE` (or `aggregate_results.py --cluster-file`) makes the resampling use the plasmid-lineage clusters instead of the studies; `cluster-sensitivity` shows both intervals side by side. Without either, nothing changes.
 
-**Proposed, not adopted.** The right-of-reply round for tool developers (`plasbench analysis right-of-reply`) and the hypotheses H8 to H10 (`plasbench analysis hypothesis-tests`) are proposals: nothing in a release waits for the round, and H8 to H10 need the owner's confirmation before registration. The optimal-transport distance (`plasmid-transport`) is experimental and is never used for a ranking.
+**Proposed, not adopted.** The right-of-reply round for tool developers (`plasbench analysis right-of-reply`) is a proposal: nothing in a release waits for it. **Confirmed, not registered.** The hypotheses H8 to H10 (`plasbench analysis hypothesis-tests`) were confirmed by the owner on 29 December 2026 and are not yet registered, so their outcomes stay exploratory. The optimal-transport distance (`plasmid-transport`) is experimental and is never used for a ranking.
 
 How each analysis runs is in [PLAN_WIRING.md](PLAN_WIRING.md), the claim level each may carry is in [CLAIM_TIERS.md](CLAIM_TIERS.md), and the plan itself is [GOLD_STANDARD_PLAN.md](GOLD_STANDARD_PLAN.md).
 
@@ -1491,6 +1491,20 @@ tool_uses_same_evidence, status`.
 - Annotation follows the existing caller switches. `REFERENCE_FREE_EVIDENCE_SCOPE`
   is `reads_only` (default), `all` or `off`. A sheet made only of reads-only
   isolates still writes the table.
+
+### Checking each predicted plasmid on its own
+
+For any isolate, with or without a reference, `plasbench analysis bin-scorecard` (stage 6 runs it for you; `RUN_BIN_SCORECARD=0` turns it off) looks at every
+predicted bin and reports, per check, `ok`, `flag`, `fail` or `not_measured`, each with its reason: one clear replicon or none or two of the same group,
+mobility against size, partition and toxin-antitoxin genes, ribosomal or single-copy marker genes from the chromosome, copy number against the chromosome
+estimate and how even it is across the bin, and structure. The summary is `no_flags`, `review` or `suspect`; it never says "pass" or "correct", because a flag is a
+reason to look and no flag is not proof. The thresholds are a starting checklist and are **not calibrated**. To check bins from a tool outside a run:
+
+```
+plasbench analysis bin-scorecard --plasmids predicted_plasmids.fasta --out-prefix my_check
+```
+
+Read `docs/BIN_SCORECARD.md` for every column and for what is not built.
 
 ## Insertion sequences and mobile elements
 

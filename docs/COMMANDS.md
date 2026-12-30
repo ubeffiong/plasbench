@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, bin-scorecard, bin-scorecard-validate, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, classifier-for-gplas, cluster-sensitivity, cohort-run-kit, compare-runs, compare-scoring, composite-score, conformal-confidence, consensus-calibration, consensus-evaluate, consensus-evidence, consensus-fuse, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, derived-arm, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, dissim-exact, epi-fidelity, evidence-status, export-definition, failure-causes, feature-models, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, model-ablation, model-validation, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-panel, pefr-posterior, pefr-structure, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, real-record-review, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, repeat-depth, reproduce-check, reproduce-teixeira, reproduction-kit, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
+| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, bin-scorecard, bin-scorecard-calibrate, bin-scorecard-validate, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, classifier-for-gplas, cluster-sensitivity, cohort-run-kit, compare-runs, compare-scoring, composite-score, conformal-confidence, consensus-calibration, consensus-evaluate, consensus-evidence, consensus-fuse, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, derived-arm, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, dissim-exact, epi-fidelity, evidence-status, export-definition, failure-causes, feature-models, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, maintenance-hmm, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, model-ablation, model-validation, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-panel, pefr-posterior, pefr-structure, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, real-record-review, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, repeat-depth, replicon-cooccurrence, reproduce-check, reproduce-teixeira, reproduction-kit, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3634,6 +3634,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis bin-agreement`](#plasbench-analysis-bin-agreement) | PlasEval-style best-match scores and split/join dissimilarity between bin sets |
 | [`plasbench analysis bin-quality`](#plasbench-analysis-bin-quality) | High and medium quality bin yield, homogeneity and completeness for one sample and tool |
 | [`plasbench analysis bin-scorecard`](#plasbench-analysis-bin-scorecard) | Does each predicted plasmid bin make biological sense? Replicon, mobility, partition and toxin-antitoxin genes, chromosomal markers and copy-number spread per bin, for benchmark predictions or any FASTA you give it (descriptive, uncalibrated; never a score) |
+| [`plasbench analysis bin-scorecard-calibrate`](#plasbench-analysis-bin-scorecard-calibrate) | Sweep each numeric threshold of the per-bin check over the values the cohort produced and report sensitivity, specificity and Youden's J against the truth, with a PROPOSAL row per threshold (never applied; too_few when the cohort is small) |
 | [`plasbench analysis bin-scorecard-validate`](#plasbench-analysis-bin-scorecard-validate) | How each rule of the per-bin check behaves against the truth on isolates with a reference: sensitivity, specificity and positive predictive value by size band, with isolate-resampled intervals and a guard against marker-labelled truth |
 | [`plasbench analysis biosample-source-lookup`](#plasbench-analysis-biosample-source-lookup) | Read the isolation source and host of a cohort's unclassified isolates from their NCBI BioSample records and propose categories |
 | [`plasbench analysis blind-release`](#plasbench-analysis-blind-release) | Release aggregate scores from a hidden-truth run after checking the log, the frozen version, the cap, the isolate minimum and a canary |
@@ -3704,6 +3705,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis latent-class-tools`](#plasbench-analysis-latent-class-tools) | Estimate how often each independent evidence family is wrong from the votes alone (Dawid-Skene), with a dependence test; withheld below the cluster gate |
 | [`plasbench analysis leave-taxon-out`](#plasbench-analysis-leave-taxon-out) | Leave-one-genus/phylum-out regret; --confirm-holdout evaluates the holdout once |
 | [`plasbench analysis ledger-readings`](#plasbench-analysis-ledger-readings) | Re-score every tool through the unchanged scorer with each contested replicon labelled plasmid or not; write a variants table truth-region reads |
+| [`plasbench analysis maintenance-hmm`](#plasbench-analysis-maintenance-hmm) | Partition and toxin-antitoxin genes without Bakta or Prokka: `fetch` downloads and verifies the Pfam family HMMs, `search` runs prodigal and hmmsearch on a FASTA |
 | [`plasbench analysis make-sbom`](#plasbench-analysis-make-sbom) | Write the CycloneDX software bill of materials of the pinned environment and base image (--check validates only) |
 | [`plasbench analysis mask-accuracy`](#plasbench-analysis-mask-accuracy) | Blank accuracy rates where truth was polished with the benchmark's reads |
 | [`plasbench analysis merge-tables`](#plasbench-analysis-merge-tables) | Merge per-run shard tables into one |
@@ -3745,6 +3747,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis repeat-aware`](#plasbench-analysis-repeat-aware) | Repeat-aware evaluation: identical insertion sequence copies kept apart, collapse told from ambiguity (stages copies, fragmentation, arg, complexity) |
 | [`plasbench analysis repeat-content`](#plasbench-analysis-repeat-content) | K-mer repeat content of the truth replicons |
 | [`plasbench analysis repeat-depth`](#plasbench-analysis-repeat-depth) | Every integer copy assignment of a repeat that its read depth supports, with ranges, relative likelihoods and an underdetermined flag; checks a tool's own placement against depth |
+| [`plasbench analysis replicon-cooccurrence`](#plasbench-analysis-replicon-cooccurrence) | Count which replicon types sit together on one complete plasmid in the MOB-suite database and write config/replicon_cooccurrence.tsv (data-derived, with the database checksum and the thresholds) |
 | [`plasbench analysis reproduce-check`](#plasbench-analysis-reproduce-check) | Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any) |
 | [`plasbench analysis reproduce-teixeira`](#plasbench-analysis-reproduce-teixeira) | Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run) |
 | [`plasbench analysis reproduction-kit`](#plasbench-analysis-reproduction-kit) | One command an outside group runs to rebuild the evaluation-side analyses and compare them with recorded hashes; writes a pass/fail sheet |
@@ -3844,6 +3847,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis leave-taxon-out sequence_reassembly`](#plasbench-analysis-leave-taxon-out-sequence_reassembly) | leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never |
 | [`plasbench analysis leave-taxon-out classification`](#plasbench-analysis-leave-taxon-out-classification) | leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never |
 | [`plasbench analysis leave-taxon-out all`](#plasbench-analysis-leave-taxon-out-all) | leave_taxon_out.py -- does the recommender transfer to a genus or phylum it never |
+| [`plasbench analysis maintenance-hmm fetch`](#plasbench-analysis-maintenance-hmm-fetch) | The fetch step of analysis maintenance-hmm. |
+| [`plasbench analysis maintenance-hmm search`](#plasbench-analysis-maintenance-hmm-search) | The search step of analysis maintenance-hmm. |
 | [`plasbench analysis metamorphic-audit variants`](#plasbench-analysis-metamorphic-audit-variants) | The variants step of analysis metamorphic-audit. |
 | [`plasbench analysis metamorphic-audit compare`](#plasbench-analysis-metamorphic-audit-compare) | The compare step of analysis metamorphic-audit. |
 | [`plasbench analysis metamorphic-audit audit`](#plasbench-analysis-metamorphic-audit-audit) | The audit step of analysis metamorphic-audit. |
@@ -4148,11 +4153,31 @@ plasbench analysis bin-scorecard --help
 | `--assembly ASSEMBLY` | the assembly the bins came from; gives depth, the chromosome estimate and GC |
 | `--bins BINS` | a bins table (bin_id, sequence_id) naming the assembly contigs of each bin, instead of --plasmids |
 | `--reads R1 R2` | paired short reads mapped onto the assembly for depth |
+| `--long-reads LONG_READS` | ONT or PacBio reads (FASTQ, plain or gzip) mapped onto the assembly for depth instead of short reads; the pair and k-mer checks stay blank |
+| `--long-preset {map-ont,map-hifi,map-pb,lr:hq}` | minimap2 preset for --long-reads (default: TRUTH_LONG_READ_PRESET, else map-ont) |
 | `--graph GRAPH` | assembly_graph.gfa, for graph closure |
 | `--proteins PROTEINS` | an annotate_proteins.py table, for partition and toxin-antitoxin genes |
 | `--sample SAMPLE` |  |
 
 - **Script:** `python/bin_scorecard.py`
+
+## plasbench analysis bin-scorecard-calibrate
+
+Sweep each numeric threshold of the per-bin check over the values the cohort produced and report sensitivity, specificity and Youden's J against the truth, with a PROPOSAL row per threshold (never applied; too_few when the cohort is small)
+
+```bash
+plasbench analysis bin-scorecard-calibrate --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scorecard SCORECARD` | benchmark.bin_scorecard.tsv |
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--rules RULES` |  |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/bin_scorecard_calibrate.py`
 
 ## plasbench analysis bin-scorecard-validate
 
@@ -4916,6 +4941,7 @@ plasbench analysis epi-fidelity --help
 | `--k K` |  |
 | `--min-containment MIN_CONTAINMENT` |  |
 | `--out OUT` |  |
+| `--pairs-out PAIRS_OUT` | also write the two distances of every compared pair |
 
 - **Script:** `python/epi_fidelity.py`
 
@@ -4975,6 +5001,11 @@ plasbench analysis failure-causes --help
 | `--multiplicity MULTIPLICITY` | benchmark.candidate_multiplicity.tsv |
 | `--min-length MIN_LENGTH` | tool=bp, the tool's own minimum contig length; repeatable |
 | `--default-min-length DEFAULT_MIN_LENGTH` | minimum length for tools not listed (0 = none known) |
+| `--results-dir RESULTS_DIR` | folder of <sample>/ outputs (contig alignments, assembly graph) |
+| `--data-dir DATA_DIR` | folder of <sample>/ inputs (truth_depth_windows.tsv) |
+| `--candidates CANDIDATES` | benchmark.candidates.tsv |
+| `--novelty NOVELTY` | benchmark.plsdb_novelty.tsv |
+| `--depth-low DEPTH_LOW` | read depth below this counts as a dropout (default 5) |
 | `--out OUT` |  |
 | `--summary SUMMARY` |  |
 
@@ -5287,6 +5318,7 @@ plasbench analysis irt-rank --help
 | `--rank-out RANK_OUT` |  |
 | `--pairs-out PAIRS_OUT` |  |
 | `--isolates-out ISOLATES_OUT` |  |
+| `--distribution-out DISTRIBUTION_OUT` |  |
 
 - **Script:** `python/irt_rank.py`
 
@@ -5488,6 +5520,16 @@ plasbench analysis ledger-readings --help
 | `--readings-out READINGS_OUT` |  |
 
 - **Script:** `python/ledger_readings.py`
+
+## plasbench analysis maintenance-hmm
+
+Partition and toxin-antitoxin genes without Bakta or Prokka: `fetch` downloads and verifies the Pfam family HMMs, `search` runs prodigal and hmmsearch on a FASTA
+
+```bash
+plasbench analysis maintenance-hmm --help
+```
+
+- **Script:** `python/maintenance_hmm.py`
 
 ## plasbench analysis make-sbom
 
@@ -6267,6 +6309,23 @@ plasbench analysis repeat-depth --help
 
 - **Script:** `python/repeat_depth_decomposition.py`
 
+## plasbench analysis replicon-cooccurrence
+
+Count which replicon types sit together on one complete plasmid in the MOB-suite database and write config/replicon_cooccurrence.tsv (data-derived, with the database checksum and the thresholds)
+
+```bash
+plasbench analysis replicon-cooccurrence --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--clusters CLUSTERS` | the MOB-suite clusters.txt (mob_suite/databases/clusters.txt) |
+| `--out OUT` |  |
+| `--min-plasmids MIN_PLASMIDS` |  |
+| `--min-share MIN_SHARE` |  |
+
+- **Script:** `python/replicon_cooccurrence.py`
+
 ## plasbench analysis reproduce-check
 
 Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any)
@@ -6410,6 +6469,7 @@ plasbench analysis selective-prediction --help
 |---|---|
 | `--results RESULTS` | Folder holding <sample>/<tool>.records.tsv files. |
 | `--out OUT` | Output TSV (benchmark.selective_prediction.tsv). |
+| `--curve-out CURVE_OUT` | Also write the risk-coverage points (benchmark.selective_prediction_curve.tsv). |
 | `--min-records MIN_RECORDS` | Pooled records needed before numbers are given (default 20). |
 
 - **Script:** `python/selective_prediction.py`
@@ -6694,6 +6754,9 @@ plasbench analysis truth-uncertainty --help
 | `--max-enumerate MAX_ENUMERATE` |  |
 | `--samples SAMPLES` |  |
 | `--seed SEED` |  |
+| `--repeat-groups REPEAT_GROUPS` | benchmark.reference_repeat_groups.tsv |
+| `--orthogonal ORTHOGONAL` | orthogonal-evidence table; a sequence_id column names the reference sequence each row is about |
+| `--recovery-threshold RECOVERY_THRESHOLD` |  |
 | `--out OUT` |  |
 | `--pairs-out PAIRS_OUT` |  |
 
@@ -7128,6 +7191,8 @@ plasbench analysis bin-scorecard all --help
 | `--assembly ASSEMBLY` | the assembly the bins came from; gives depth, the chromosome estimate and GC |
 | `--bins BINS` | a bins table (bin_id, sequence_id) naming the assembly contigs of each bin, instead of --plasmids |
 | `--reads R1 R2` | paired short reads mapped onto the assembly for depth |
+| `--long-reads LONG_READS` | ONT or PacBio reads (FASTQ, plain or gzip) mapped onto the assembly for depth instead of short reads; the pair and k-mer checks stay blank |
+| `--long-preset {map-ont,map-hifi,map-pb,lr:hq}` | minimap2 preset for --long-reads (default: TRUTH_LONG_READ_PRESET, else map-ont) |
 | `--graph GRAPH` | assembly_graph.gfa, for graph closure |
 | `--proteins PROTEINS` | an annotate_proteins.py table, for partition and toxin-antitoxin genes |
 | `--sample SAMPLE` |  |
@@ -7160,6 +7225,8 @@ plasbench analysis bin-scorecard reads_only --help
 | `--assembly ASSEMBLY` | the assembly the bins came from; gives depth, the chromosome estimate and GC |
 | `--bins BINS` | a bins table (bin_id, sequence_id) naming the assembly contigs of each bin, instead of --plasmids |
 | `--reads R1 R2` | paired short reads mapped onto the assembly for depth |
+| `--long-reads LONG_READS` | ONT or PacBio reads (FASTQ, plain or gzip) mapped onto the assembly for depth instead of short reads; the pair and k-mer checks stay blank |
+| `--long-preset {map-ont,map-hifi,map-pb,lr:hq}` | minimap2 preset for --long-reads (default: TRUTH_LONG_READ_PRESET, else map-ont) |
 | `--graph GRAPH` | assembly_graph.gfa, for graph closure |
 | `--proteins PROTEINS` | an annotate_proteins.py table, for partition and toxin-antitoxin genes |
 | `--sample SAMPLE` |  |
@@ -7192,6 +7259,8 @@ plasbench analysis bin-scorecard off --help
 | `--assembly ASSEMBLY` | the assembly the bins came from; gives depth, the chromosome estimate and GC |
 | `--bins BINS` | a bins table (bin_id, sequence_id) naming the assembly contigs of each bin, instead of --plasmids |
 | `--reads R1 R2` | paired short reads mapped onto the assembly for depth |
+| `--long-reads LONG_READS` | ONT or PacBio reads (FASTQ, plain or gzip) mapped onto the assembly for depth instead of short reads; the pair and k-mer checks stay blank |
+| `--long-preset {map-ont,map-hifi,map-pb,lr:hq}` | minimap2 preset for --long-reads (default: TRUTH_LONG_READ_PRESET, else map-ont) |
 | `--graph GRAPH` | assembly_graph.gfa, for graph closure |
 | `--proteins PROTEINS` | an annotate_proteins.py table, for partition and toxin-antitoxin genes |
 | `--sample SAMPLE` |  |
@@ -8264,6 +8333,36 @@ plasbench analysis leave-taxon-out all --help
 | `--confirm-holdout` | evaluate the split=holdout isolates once; refuses if already done |
 
 - **Script:** `python/leave_taxon_out.py all`
+
+## plasbench analysis maintenance-hmm fetch
+
+The fetch step of analysis maintenance-hmm.
+
+```bash
+plasbench analysis maintenance-hmm fetch --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--dir DIR` |  |
+
+- **Script:** `python/maintenance_hmm.py fetch`
+
+## plasbench analysis maintenance-hmm search
+
+The search step of analysis maintenance-hmm.
+
+```bash
+plasbench analysis maintenance-hmm search --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--fasta FASTA` |  |
+| `--hmm HMM` |  |
+| `--threads THREADS` |  |
+
+- **Script:** `python/maintenance_hmm.py search`
 
 ## plasbench analysis metamorphic-audit variants
 

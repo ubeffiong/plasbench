@@ -85,7 +85,7 @@ echo "the retry cleans the first attempt's leftovers and completes -> PASS"
 
 # ---- 3. resources side table -----------------------------------------------------------------------------------------------
 RES="$TMP/res_retry/tool_run_resources.tsv"
-[[ "$(head -1 "$RES")" == $'sample\ttool\tthreads\tattempt_seconds\tpeak_rss_kb\trss_note' ]] || { echo "FAIL: resources header" >&2; head -1 "$RES" >&2; exit 1; }
+[[ "$(head -1 "$RES")" == $'sample\ttool\tthreads\tattempt_seconds\tpeak_rss_kb\trss_note\tdisk_read_mb\tdisk_written_mb\trun_folder_kb' ]] || { echo "FAIL: resources header" >&2; head -1 "$RES" >&2; exit 1; }
 [[ "$(awk -F'\t' '$2 == "mob_recon" {print $3}' "$RES")" == "3" ]] || { echo "FAIL: the run's own thread count (3) must be recorded" >&2; cat "$RES" >&2; exit 1; }
 [[ "$(awk -F'\t' '$2 == "mob_recon" {print $4}' "$RES")" =~ ^1:[0-9]+,2:[0-9]+$ ]] || { echo "FAIL: the seconds of both attempts must be recorded" >&2; cat "$RES" >&2; exit 1; }
 if [[ -x /usr/bin/time ]]; then

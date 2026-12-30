@@ -330,6 +330,38 @@ def predictions(sample, tool, chrom_len, plasmids):
     return rows
 
 
+def record_sequences(sample, rows, references):
+    """{record: sequence} for one method, taken from the reference slices its alignment rows describe.
+
+    Each block is the target slice, with as many evenly spaced substitutions as its identity says (the CIGAR-bearing block uses the
+    same edits as its CIGAR), reverse complemented on the minus strand. Query bases no block covers are pseudo-random: they align to
+    nothing, as the PAF says.
+    """
+    complement = str.maketrans("ACGT", "TGCA")
+    out = {}
+    for row in rows:
+        record, qlen, qs, qe, strand, target, _, ts, te, matches = row[:10]
+        if record not in out:
+            rng = random.Random(f"{sample}/{record}/unaligned")
+            out[record] = [rng.choice("ACGT") for _ in range(qlen)]
+        segment = references[target][ts:te]
+        if len(row) > 12:
+            segment = edited(segment, TOOLS.index(next(t for t in TOOLS if t.startswith(record.split("_")[0]))))[0]
+        else:
+            wrong = len(segment) - matches
+            if wrong:
+                bases = list(segment)
+                for i in range(wrong):
+                    at = (2 * i + 1) * len(bases) // (2 * wrong)
+                    bases[at] = "ACGT"[("ACGT".index(bases[at]) + 1) % 4]
+                segment = "".join(bases)
+            if strand == "-":
+                segment = segment.translate(complement)[::-1]
+        assert len(segment) == qe - qs, (sample, record, len(segment), qe - qs)
+        out[record][qs:qe] = segment
+    return {record: "".join(bases) for record, bases in out.items()}
+
+
 def write_assembly(sdir, sample, chrom_len, plasmids):
     """A synthetic short-read assembly for the contig layer.
 
@@ -360,6 +392,7 @@ def write_assembly(sdir, sample, chrom_len, plasmids):
             fasta.write(f">{name}\n{seq}\n")
             n = end - start
             paf.write(f"{name}\t{n}\t0\t{n}\t+\t{target}\t{tlen}\t{start}\t{end}\t{n}\t{n}\t60\n")
+    return chromosome
 
 
 def write_tsv(path, header, rows):
@@ -380,6 +413,22 @@ METHOD_VERSIONS = {
     "gplas_like": "0.0-synthetic",
     "weak_like": "0.0-synthetic",
 }
+
+
+def write_ledger(root):
+    """A synthetic truth review ledger: two reviewers per plasmid, who disagree on pG, and one plasmid (pK) seen by one reviewer only."""
+    rows = []
+    for sample, (_, plasmids) in TRUTH.items():
+        for name, _, is_circular in plasmids:
+            for reviewer, day in (("demo_reviewer_1", "2026-01-05"), ("demo_reviewer_2", "2026-01-06")):
+                if name == "pK" and reviewer == "demo_reviewer_2":
+                    continue
+                contested = name == "pG"
+                status = "chromosome" if contested and reviewer == "demo_reviewer_2" else "plasmid"
+                rows.append([sample, name, reviewer, day, "confirmed", status, "closed_circular" if is_circular else "unknown",
+                             "review" if contested else "", "nanopore;illumina", 2, "synthetic demo review"])
+    write_tsv(root / "truth_ledger.tsv", ["sample_id", "replicon_id", "reviewer", "decided_utc", "sequence_present", "plasmid_status", "topology",
+                                          "ambiguity_flags", "technologies", "independent_technologies", "notes"], rows)
 
 
 def write_manifest(root):
@@ -425,12 +474,13 @@ def main():
 
     # Demo evidence record: some references declare their circularity, read support and structure, the rest leave them unrecorded (an unknown never demotes).
     declared = {"ecoli_a": ("reported", "supported", "resolved"), "kpneu_a": ("independent", "supported", "resolved"), "abauma_a": ("uncertain", "partial", "unresolved_repeats")}
+    released = {"Demo study A": "2018-05-01", "Demo study B": "2025-09-01", "Demo study C": "2023-02-01"}   # synthetic, either side of the tools' database releases
     write_tsv(root / "samples.tsv",
               ["sample_id", "organism", "truth_technology", "sample_origin",
                "read_depth_x", "source_study", "gram_group", "collection_country",
-               "truth_circularity_evidence", "truth_read_support", "truth_structural_integrity"],
+               "truth_circularity_evidence", "truth_read_support", "truth_structural_integrity", "truth_release_date"],
               [[s, organism, tech, "synthetic", depth, study,
-                "Gram-negative", country, *declared.get(s, ("", "", ""))]
+                "Gram-negative", country, *declared.get(s, ("", "", "")), released[study]]
                for s, organism, study, depth, tech, country in SAMPLES])
 
     status = [["sample", "tool", "status", "prediction_fasta", "reason",
@@ -449,7 +499,8 @@ def main():
                 for start in range(0, plen, 60):
                     handle.write(sequence[start:start + 60] + "\n")
 
-        write_assembly(sdir, sample, chrom_len, plasmids)
+        references = {f"chr_{sample}": write_assembly(sdir, sample, chrom_len, plasmids)}
+        references.update({pname: reference_sequence(sample, pname, plen) for pname, plen, _ in plasmids})
 
         write_tsv(sdir / "truth.tsv", ["sequence_id", "molecule_type", "length"],
                   [[f"chr_{sample}", "CHROMOSOME", chrom_len]]
@@ -500,25 +551,26 @@ def main():
                       ["sequence_id", "start", "end", "strand", "feature_id", "gene", "product",
                        "category", "source", "version", "confidence"],
                       project_proteins(sample, tool, rows, plasmids))
-            # Prediction FASTA: one record per aligned query, padded to length.
+            # Prediction FASTA: one record per aligned query, at its declared length (the scorer checks the PAF query length
+            # against the FASTA), holding the sequence its alignments claim so that sequence-based analyses agree with them.
             lengths = {}
             for row in rows:
                 lengths.setdefault(row[0], row[1])
-            # Records are written at their declared length: the scorer checks the
-            # PAF query length against the FASTA and rejects any disagreement.
-            zoom_record = f"{tool.split('_')[0]}_zoom"
-            zoom_target, zoom_tlen, _ = plasmids[-1]
+            sequences = record_sequences(sample, rows, references)
             with (sdir / f"pred_{tool}.plasmid.fasta").open("w", encoding="utf-8") as handle:
-                for record, qlen in lengths.items():
-                    # The short record carries real edited sequence so its CIGAR
-                    # reconstructs against the reference; the rest is padding.
-                    if record == zoom_record:
-                        sequence = edited(zoom_segment(sample, plasmids), TOOLS.index(tool))[0]
-                    else:
-                        sequence = "A" * qlen
+                for record in lengths:
+                    sequence = sequences[record]
                     handle.write(f">{record}\n")
                     for start in range(0, len(sequence), 60):
                         handle.write(sequence[start:start + 60] + "\n")
+            if tool == "platon_like":   # the one demo method that emits a probability, so the calibration panels have records
+                records = []
+                for record, qlen in lengths.items():
+                    on_plasmid = sum(r[3] - r[2] for r in rows if r[0] == record and not r[5].startswith("chr_"))
+                    fraction = min(1.0, on_plasmid / qlen)
+                    jitter = random.Random(f"{sample}/{record}/probability").random()
+                    records.append([record, f"{0.15 + 0.7 * fraction + 0.14 * jitter:.4f}", f"{fraction:.4f}", qlen])
+                write_tsv(sdir / f"{tool}.records.tsv", ["record_id", "probability", "plasmid_fraction", "weight_bp"], records)
             if tool in BINNERS or tool == "spades_like":   # a reassembler's records are its own bins (as adapt_plasmidspades.sh writes them), so it is bin-scored for CPRR
                 # One bin per contig for the strong binner; the splitter puts two
                 # contigs in one bin so a merge edge appears in the flow.
@@ -530,6 +582,7 @@ def main():
             status.append([sample, tool, "completed", str(sdir / f"pred_{tool}.plasmid.fasta"), "",
                            str(40 + index * 25 + depth // 10), str(1_200_000 + index * 480_000)])
 
+    write_ledger(root)
     write_tsv(root / "tool_status.tsv", status[0], status[1:])
     write_manifest(root)
     print(f"Wrote synthetic cohort: {len(SAMPLES)} samples x {len(TOOLS)} methods "

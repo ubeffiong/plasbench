@@ -280,7 +280,8 @@ def the_wall():
         if any(word in text for word in forbidden):
             readers.append(path.name)
     allowed = {"06_aggregate.sh", "report_reads_only.py", "report_surfaces.py", "build_html_report.py", "table_contracts.py", "validate_outputs.py", "build_capabilities.py",
-               "build_implementation_catalogue.py", "build_reference_docs.py", "build_report_inputs.py", "annotate_reference.py"}
+               "build_implementation_catalogue.py", "build_reference_docs.py", "build_report_inputs.py", "annotate_reference.py",
+               "maintenance_hmm.py", "replicon_cooccurrence.py", "bin_scorecard_calibrate.py"}      # these only name the script in their docstrings; none reads the tables
     check("only the stage 6 runner and the report/doc builders mention the tables", not (set(readers) - allowed), sorted(set(readers) - allowed))
     for scorer in ("score_plasmids.py", "score_bins.py", "aggregate_scores.py", "recommend.py", "report_recommend_evidence.py"):
         path = ROOT / "python" / scorer

@@ -457,14 +457,16 @@ def chromosome_ids(truth_path):
         return set()
 
 
-def call_conjscan(reference, timeout, sequences, workdir, threads=1, chromosomes=frozenset()):
+def call_conjscan(reference, timeout, sequences, workdir, threads=1, chromosomes=frozenset(), plasmid_models=False):
     """ICE and IME conjugation modules on the CHROMOSOME (MacSyFinder with the CONJScan/Chromosome models, GPL-3, your own install: MACSYFINDER=/full/path; the models are
     installed with `macsydata install --user CONJScan`; Prodigal and HMMER are taken from the same environment). Rows go to truth_mobile_elements.tsv. Without a truth table that
-    names the chromosome there is nothing to apply the chromosome models to, and the caller says so."""
+    names the chromosome there is nothing to apply the chromosome models to, and the caller says so.
+    plasmid_models=True runs the CONJScan/Plasmids models on EVERY sequence instead and returns the systems as features (mpf, mob, dconj; python/import_conjscan.py plasmid_features):
+    that is for predicted plasmid bins (python/bin_scorecard.py), which are not in a truth table."""
     executable = _find_executable("MACSYFINDER", "macsyfinder")
     if not executable:
         return [], {"status": "not_evaluated", "reason": "macsyfinder is not installed (MACSYFINDER=/full/path names it)"}
-    if not chromosomes:
+    if not chromosomes and not plasmid_models:
         return [], {"status": "not_evaluated", "reason": "the truth table does not name a chromosome (CONJScan's Chromosome models need one)"}
     import import_conjscan
     version = tool_version(executable, ("--version",))
@@ -479,13 +481,16 @@ def call_conjscan(reference, timeout, sequences, workdir, threads=1, chromosomes
     _, error = run(_with_tool_path(executable, [prodigal, "-q", "-i", str(reference), "-a", str(proteins), "-o", os.devnull]), timeout)
     if error:
         return [], _failed(error, version)
-    _, error = run(_with_tool_path(executable, [executable, "--sequence-db", str(proteins), "--db-type", "gembase", "--models", "CONJScan/Chromosome", "all",
+    _, error = run(_with_tool_path(executable, [executable, "--sequence-db", str(proteins), "--db-type", "gembase", "--models", "CONJScan/Plasmids" if plasmid_models else "CONJScan/Chromosome", "all",
                                                 "-w", str(max(1, threads)), "-o", str(outdir / "out")]), timeout)
     if error:
         return [], _failed(error, version)
     solution = outdir / "out" / "best_solution.tsv"
     if not solution.is_file():
         return [], _failed("MacSyFinder wrote no best_solution.tsv", version)
+    if plasmid_models:
+        found = [r for r in import_conjscan.plasmid_features(solution, proteins, version=version) if not sequences or r["sequence_id"] in sequences]
+        return found, {"status": "ok", "version": version, "features": len(found), "applies_to": "every sequence (CONJScan/Plasmids models)"}
     rows, _ = import_conjscan.convert(solution, proteins, version=version)
     try:
         from plasbench_common import iter_fasta
@@ -762,8 +767,10 @@ def main():
                              "(default: ANNOTATION_CACHE_DIR; empty turns the cache off)")
     parser.add_argument("--mob-extended", action="store_true",
                         help="also keep MOB-typer's mpf, oriT and predicted-mobility columns (features of type mpf, orit and mobility); turns the cache off, because a cached annotation lacks them")
+    parser.add_argument("--conjscan-plasmids", action="store_true",
+                        help="run the conjscan caller with the CONJScan/Plasmids models on every sequence and keep its systems as features (for predicted plasmid bins); turns the cache off")
     args = parser.parse_args()
-    if args.mob_extended:
+    if args.mob_extended or args.conjscan_plasmids:
         args.cache_dir = ""
     if args.newly_switched_on:
         names = newly_switched_on(args.provenance) if args.provenance else []
@@ -798,7 +805,7 @@ def main():
             ("integron_finder", lambda: call_integron_finder(args.reference, timeout_for(timeouts, "integron_finder"), sequences, workdir, small)),
             ("mefinder", lambda: call_mefinder(args.reference, timeout_for(timeouts, "mefinder"), sequences, workdir, small)),
             ("conjscan", lambda: call_conjscan(args.reference, timeout_for(timeouts, "conjscan"), sequences, workdir, small,
-                                               chromosome_ids(args.truth or (args.out.parent / "truth.tsv")))),
+                                               chromosome_ids(args.truth or (args.out.parent / "truth.tsv")), plasmid_models=args.conjscan_plasmids)),
             ("barrnap", lambda: call_barrnap(args.reference, timeout_for(timeouts, "barrnap"), sequences, small)),
         )
 

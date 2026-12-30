@@ -62,8 +62,8 @@ def main():
     order_in = rl.layout_plan(["leaderboard", "summary", "robustness", "chart", "metadata"])[0][1]
     check("the order inside a view is the defined order, not the document order",
           order_in == ["summary", "leaderboard", "robustness", "metadata"], order_in)
-    check("story order: headline -> recommendation -> figures -> maps -> detailed results -> quality -> methods and limits -> scorecard (exploratory) -> appendix",
-          [v[0] for v in rl.VIEWS] == ["overview", "recommendation", "figures", "maps", "diagnostics", "quality", "methods", "scorecard", "appendix"])
+    check("story order: headline -> recommendation -> figures -> evidence atlas -> maps -> detailed results -> evidence -> quality -> methods and limits -> scorecard (exploratory) -> appendix",
+          [v[0] for v in rl.VIEWS] == ["overview", "recommendation", "figures", "atlas", "maps", "diagnostics", "evidence", "quality", "methods", "scorecard", "appendix"])
     check("a rail label is the view's title (one name for one thing)", all(v[1] == v[2] for v in rl.VIEWS))
     check("section labels in the menu are short (a known override, else the text before a colon)",
           rl.short_label("per-plasmid-detail", "x") == "Per-plasmid detail" and rl.short_label("zz", "Assembly quality: size, contiguity and the gate") == "Assembly quality"
@@ -192,11 +192,11 @@ def main():
         check("no demo section falls into More", not [i for i in raw_before if i not in known], [i for i in raw_before if i not in known])
         check("laying the demo page out twice changes nothing", rl.transform(laid) == laid)
         rail = laid[laid.index("<nav class='rpt-rail'"):laid.index("</nav>", laid.index("<nav class='rpt-rail'"))]
-        check("the demo rail has nine views and every section once",
-              len(re.findall(r"data-view='", rail)) == 9 and len([i for i in re.findall(r"href='#([a-z-]+)'", rail) if not i.startswith("view-")]) == len(raw_before))
-        check("the demo's views: Overview, Recommendation, Figures, Plasmid maps, Detailed results, Data and reference quality, Methods and limits, Scorecard (exploratory), Appendix",
+        check("the demo rail has eleven views and every section once",
+              len(re.findall(r"data-view='", rail)) == 11 and len([i for i in re.findall(r"href='#([a-z-]+)'", rail) if not i.startswith("view-")]) == len(raw_before))
+        check("the demo's views: Overview, Recommendation, Figures, Evidence atlas, Plasmid maps, Detailed results, Evidence and robustness, Data and reference quality, Methods and limits, Scorecard (exploratory), Appendix",
               re.findall(r"class='rpt-view-title' role='heading' aria-level='2'>([^<]+)<", laid) ==
-              ["Overview", "Recommendation", "Figures", "Plasmid maps", "Detailed results", "Data and reference quality", "Methods and limits", "Scorecard (exploratory)", "Appendix"])
+              ["Overview", "Recommendation", "Figures", "Evidence atlas", "Plasmid maps", "Detailed results", "Evidence and robustness", "Data and reference quality", "Methods and limits", "Scorecard (exploratory)", "Appendix"])
 
     print()
     if not ok:

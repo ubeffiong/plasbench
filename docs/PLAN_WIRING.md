@@ -18,6 +18,7 @@ no run holds by itself, so it stays a command: [MANUAL_ANALYSES.md](MANUAL_ANALY
 | `claim-tiers` | on request | documentation, checked in the test suite |
 | `class-agreement` | in stage 6 |  |
 | `cluster-sensitivity` | in stage 6 | needs the lineage clusters that plasmid-lineage writes first |
+| `consensus-calibration` | in stage 6 | runs when the consensus tables exist, else is skipped with the reason |
 | `cost-estimate` | in stage 6 |  |
 | `defect-injection` | on request | re-runs every tool on damaged assemblies |
 | `deposition-split` | in stage 6 |  |
@@ -31,6 +32,7 @@ no run holds by itself, so it stays a command: [MANUAL_ANALYSES.md](MANUAL_ANALY
 | `irt-calibration` | on request | a simulation that does not depend on the run's data (set PLAN_IRT_CALIBRATION=1 to run it here) |
 | `irt-rank` | in stage 6 |  |
 | `ladder` | in stage 6 |  |
+| `latent-class-tools` | in stage 6 | runs when the consensus tables exist, else is skipped with the reason |
 | `leave-taxon-out` | in stage 6 | its own stage-6 job |
 | `ledger-readings` | in stage 6 |  |
 | `metamorphic-audit` | on request | re-runs every tool on transformed inputs |
@@ -40,6 +42,7 @@ no run holds by itself, so it stays a command: [MANUAL_ANALYSES.md](MANUAL_ANALY
 | `plasmid-lineage` | in stage 6 |  |
 | `plasmid-transport` | in stage 6 | experimental |
 | `rank-equivalence` | in stage 6 |  |
+| `repeat-depth` | in stage 6 | runs when the consensus tables exist, else is skipped with the reason |
 | `right-of-reply` | on request | a process with a steward and developers, not a computation on one run |
 | `selective-prediction` | in stage 6 |  |
 | `simulate-stress` | on request | builds simulated isolates from a reference |

@@ -221,6 +221,12 @@ python3 "$PY/evidence_status.py" --results-dir "$DEMO" --scores "$SCORES" --samp
 python3 "$PY/safeguard_ablation.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
 python3 "$PY/tool_complementarity.py" --results-dir "$DEMO" --out-prefix "$DEMO/benchmark"
 python3 "$PY/decision_summary.py" --results-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES" --out-prefix "$DEMO/benchmark"
+# The per-bin biological check and its test against the truth, as stage 6 runs them (RUN_BIN_SCORECARD). The demo has no reads and no annotation callers, so most checks say not_measured, and that is
+# the point: the tables, the contracts and the report panel are exercised, and nothing is read as ok that was not measured.
+python3 "$PY/bin_scorecard.py" --scores "$SCORES" --tool-status "$DEMO/tool_status.tsv" --sample-sheet "$SAMPLES" --results-dir "$DEMO" --data-dir "$DEMO" \
+    --out-prefix "$DEMO/benchmark" --scope all
+python3 "$PY/bin_scorecard_validation.py" --scorecard "$DEMO/benchmark.bin_scorecard.tsv" --results-dir "$DEMO" --data-dir "$DEMO" --out-prefix "$DEMO/benchmark"
+python3 "$PY/bin_scorecard_calibrate.py" --scorecard "$DEMO/benchmark.bin_scorecard.tsv" --results-dir "$DEMO" --data-dir "$DEMO" --out-prefix "$DEMO/benchmark"
 # Scoring specification layers, same scripts as stage 6.
 python3 "$PY/label_schemes.py" collect --data-dir "$DEMO" --out "$DEMO/benchmark.label_schemes.tsv" \
     --summary-out "$DEMO/benchmark.label_scheme_summary.tsv"
@@ -255,6 +261,11 @@ python3 "$PY/is_context.py" --results-dir "$DEMO" --data-dir "$DEMO" --samples "
 
 # The descriptive analyses of the gold-standard plan that the demo's inputs allow, as stage 6 runs them (each runs, or says why it was skipped).
 python3 "$PY/plan_analyses.py" --results-dir "$DEMO" --data-dir "$DEMO" --scores "$SCORES" --sample-sheet "$SAMPLES"
+# The demo's inputs are our own, so an analysis that fails on them is a defect, not a missing input.
+if awk -F'\t' '$3 == "failed"' "$DEMO/benchmark.plan_analyses.tsv" | grep .; then
+    echo "ERROR: a plan analysis failed on the demo data (rows above)" >&2
+    exit 1
+fi
 
 python3 "$PY/build_html_report.py" \
     --project-root "$ROOT" \

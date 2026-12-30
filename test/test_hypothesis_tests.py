@@ -91,8 +91,8 @@ with tempfile.TemporaryDirectory() as d:
     # Without evidence every hypothesis is not assessable, never silently dropped.
     t = run(d)
     assert [t[h]["outcome"] for h in ("H8", "H9", "H10")] == ["not_assessable"] * 3
-# The real file carries the three hypotheses as proposed, never as confirmed.
+# The real file carries the three hypotheses as confirmed by the owner (2026-12-29), never as registered before a deposit exists.
 rows = list(csv.DictReader((l for l in open(os.path.join(ROOT, "config", "research_hypotheses.tsv")) if not l.startswith("#")), delimiter="\t"))
 real = {r["id"]: r for r in rows}
-assert all(real[h]["variant"] == "hypothesis_tests" and real[h]["registration_status"] == "proposed" for h in ("H8", "H9", "H10")), real
+assert all(real[h]["variant"] == "hypothesis_tests" and real[h]["registration_status"] == "confirmed" for h in ("H8", "H9", "H10")), real
 print("ALL HYPOTHESIS TESTS PASSED")

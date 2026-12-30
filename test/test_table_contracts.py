@@ -112,7 +112,24 @@ def produced():
         "plan_analyses": plan_analyses.FIELDS, "plasmid_lineage_samples": plasmid_lineage.SAMPLE_FIELDS,
         "truth_region_ledger": truth_region.REGION_FIELDS, "rank_stability_ledger": truth_region.PAIR_FIELDS,
         "consensus_contigs": consensus_tiers.CONTIG_FIELDS, "consensus_bins": consensus_tiers.BIN_FIELDS,
-        "derived_arm": derived_arm.FIELDS})
+        "derived_arm": derived_arm.FIELDS,
+        "irt_rank_distribution": irt_rank.DISTRIBUTION_FIELDS, "epi_fidelity_pairs": epi_fidelity.PAIR_FIELDS,
+        "selective_prediction_curve": selective_prediction.CURVE_FIELDS})
+    # The evaluation-side models (descriptive; never read by a scorer). Each writes its own tables beside a model card.
+    import consensus_calibration as mcal
+    import latent_class_tools as mlat
+    import repeat_depth_decomposition as mrep
+    import conformal_confidence as mcon
+    import feature_model_comparison as mfea
+    import model_ablation as mabl
+    import dissim_exact as mdis
+    described.update({
+        "tier_calibration": mcal.TIER_FIELDS, "score_calibration": mcal.SCORE_FIELDS, "tier_calibration_contigs": mcal.CONTIG_FIELDS,
+        "latent_class_tools": mlat.TOOL_FIELDS, "latent_class_contigs": mlat.CONTIG_FIELDS, "latent_class_pairs": mlat.PAIR_FIELDS,
+        "repeat_multiplicity": mrep.MULT_FIELDS, "repeat_alternatives": mrep.ALT_FIELDS,
+        "conformal_risk": mcon.RISK_FIELDS, "conformal_coverage": mcon.COVERAGE_FIELDS,
+        "feature_model_comparison": mfea.MODEL_FIELDS, "feature_model_units": mfea.UNIT_FIELDS,
+        "model_ablation": mabl.ARM_FIELDS, "model_ablation_strata": mabl.STRATUM_FIELDS, "dissim_exact": mdis.FIELDS})
     described.update({name: fields for name, fields in it.TABLES})
     tables.update({"benchmark.%s.tsv" % name: list(fields) for name, fields in described.items()})
     with tempfile.TemporaryDirectory() as tmp:

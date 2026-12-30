@@ -72,4 +72,29 @@ with tempfile.TemporaryDirectory() as tmp:
     assert r.returncode == 0, r.stderr
     assert {x["tool"] for x in csv.DictReader(open(out), delimiter="\t")} == {"strong", "weak"}
     assert subprocess.run([sys.executable, SCRIPT, "--results-dir", os.path.join(tmp, "none"), "--ledger-table", out, "--variants", out, "--out", out, "--pairs-out", pout], capture_output=True).returncode == 2
+
+# repeat placement and truth incompleteness: blank without evidence, computed from alignments with it
+with tempfile.TemporaryDirectory() as tmp:
+    sdir = os.path.join(tmp, "s1")
+    os.makedirs(sdir)
+
+    def put(name, text):
+        with open(os.path.join(sdir, name), "w") as handle:
+            handle.write(text)
+    put("truth.tsv", "sequence_id\tmolecule_type\tlength\nchr\tCHROMOSOME\t9000\np\tPLASMID\t1000\n")
+    put("t.per_plasmid.tsv", "sample\ttool\tsequence_id\tlength\tcovered_bp\trecovered\ns1\tt\tp\t1000\t800\t0\n")
+    paf = "a\t800\t0\t800\t+\tp\t1000\t0\t800\t800\t800\t60\nb\t200\t0\t200\t+\tchr\t9000\t0\t200\t200\t200\t60\n"
+    put("t.pred_vs_ref.paf", paf)
+    primary = {("s1", "p")}
+    bare = tu.extra_readings(tmp, [], [], primary, 0.9)["t"]
+    assert bare["repeat_share"] == "" and bare["extra_bp"] == 200 and bare["extra_supported_share"] == "", bare
+    groups = [{"isolate_id": "s1", "group_id": "g", "reference_replicon_id": "chr", "start": "0", "end": "200"},
+              {"isolate_id": "s1", "group_id": "g", "reference_replicon_id": "p", "start": "800", "end": "1000"}]
+    evidence = [{"sample_id": "s1", "sequence_id": "chr", "evidence_status": "confirmed"}]
+    full = tu.extra_readings(tmp, groups, evidence, primary, 0.9)["t"]
+    assert full["repeat_share"] == "1.0000" and full["repeat_credited"] == 1, full      # the copy placed on the chromosome is credited
+    assert full["extra_supported_share"] == "1.0000", full
+    put("u.pred_vs_ref.paf", "a\t800\t0\t800\t+\tp\t1000\t0\t800\t800\t800\t60\n")
+    clean = tu.extra_readings(tmp, [], [], primary, 0.9)["u"]
+    assert clean["extra_bp"] == 0, clean                                              # measured as none, not blank
 print("test_truth_uncertainty: ok")

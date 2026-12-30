@@ -119,6 +119,13 @@ Caveats: `internal_consistency` (the evidence is the reads, graph or depth of th
 
 From the posterior-graph track's own tables: `resolved` (no switch the data leave open, or no switch at all), `supported_not_unique` (some switches the data cannot settle), `not_identifiable` (every switch is one), `not_assessed` (the track did not run, there is no graph or depth, or the sampler did not settle: truncated enumeration or chains that disagree, in which case the abstentions are not evidence about the data). Short reads cannot say which molecule owns a repeat longer than the fragment; where that is so the next step is long reads, Hi-C or junction PCR, not a more confident guess.
 
+## The per-bin check beside it
+
+PEFR judges a tool's prediction as a whole. [`docs/BIN_SCORECARD.md`](BIN_SCORECARD.md) judges each predicted bin on its own: replicons, mobility, partition and
+toxin-antitoxin genes, chromosomal markers, copy-number spread and structure, with a flag, a reason and "not measured" where the evidence is absent. It reads the
+same annotation and read evidence, writes only descriptive tables, and feeds no score, rank or recommendation. A bin it marks `suspect` does not change any
+PEFR claim, and the reverse also holds.
+
 ## Next steps
 
 `deeper_short_reads_or_an_independent_library` (sequence contradicted), `inspect_the_junctions_then_span_them_with_long_reads` (structure contradicted), `check_for_chromosomal_sequence_in_the_prediction` (plasmid-ness contradicted), `check_whether_the_bin_merges_molecules_of_different_depth` (molecule membership contradicted), `add_read_level_evidence_of_membership` (plasmid-ness and molecule membership rest on priors, on agreement or on nothing), `long_reads_or_hi_c_or_junction_pcr_to_bridge_the_repeats` (identifiability not resolved), `independent_spanning_evidence_before_calling_the_circle_closed` (closure rests on the graph alone), `do_not_assign_AMR_or_insertion_sequences_to_this_plasmid_without_linkage` (cargo contradicted), `none_needed_for_the_claims_assessed`.
