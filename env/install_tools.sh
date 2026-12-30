@@ -590,7 +590,7 @@ EOF
     # `metagenomics` is deliberately absent: its two baseline dependencies are
     # already covered by `assembly` and `genomad` below. Keeping it out avoids
     # a redundant second solver transaction during install-tools all.
-    ALL_PROFILES="core assembly mobsuite reconstruction simulate long-read plassembler hybracter trycycler truth-route genomad rfplasmid plasmidhunter plasmer plascope quast utilities reference-annotation annotation annotation-prokka gplas2 plasme plasgraph2 plasmidec plasbin_flow mobilome-map"
+    ALL_PROFILES="core assembly mobsuite reconstruction simulate long-read plassembler hybracter trycycler truth-route genomad rfplasmid plasmidhunter plasmer plascope quast utilities reference-annotation annotation annotation-prokka gplas2 plasme plasgraph2 plasmidec plasbin_flow mobilome-map plsmd"
     # shellcheck disable=SC2086
     new_stop_file
     for installed_profile in ${PLASBENCH_ALL_PROFILES:-$ALL_PROFILES}; do

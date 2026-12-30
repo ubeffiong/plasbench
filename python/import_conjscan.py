@@ -147,6 +147,27 @@ def convert(solution, proteins, max_gap=MAX_GAP_BP, version="unreported"):
     return sorted(rows, key=lambda r: (r["sequence_id"], r["start"])), skipped
 
 
+def plasmid_features(solution, proteins, version="unreported"):
+    """One feature row per CONJScan system that MacSyFinder found with the CONJScan/Plasmids models: a T4SS_* system is an mpf feature, a MOB system a mob feature and a decayed
+    dCONJ_* system a dconj feature. The label is `CONJScan:<model>`; the row spans the proteins of the system. Unlike convert(), nothing is joined into an ICE or IME: this is
+    evidence for one plasmid bin, where the chromosome models' pairing of a relaxase with a T4SS is not asked for."""
+    positions = read_positions(proteins)
+    systems = {}
+    for hit in read_solution(solution):
+        model = hit["model_fqn"].rsplit("/", 1)[-1]
+        if hit["hit_id"] not in positions:
+            raise SystemExit("ERROR: protein %s is in the solution but not in %s: the protein FASTA is not the one MacSyFinder searched" % (hit["hit_id"], proteins))
+        start, end = positions[hit["hit_id"]]
+        system = systems.setdefault(hit["sys_id"], {"replicon": hit["replicon"], "model": model, "start": start, "end": end})
+        system["start"], system["end"] = min(system["start"], start), max(system["end"], end)
+    rows = []
+    for sys_id, s in sorted(systems.items()):
+        kind = "dconj" if s["model"].startswith("dCONJ") else "mob" if s["model"] == "MOB" else "mpf" if s["model"].startswith("T4SS") else "conjscan"
+        rows.append({"sequence_id": s["replicon"], "start": s["start"] - 1, "end": s["end"], "feature_type": kind, "label": "CONJScan:" + s["model"],
+                     "source": "conjscan", "version": version})
+    return sorted(rows, key=lambda r: (r["sequence_id"], r["start"]))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--solution", required=True, help="MacSyFinder's best_solution.tsv")
