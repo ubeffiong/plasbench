@@ -10,7 +10,7 @@ Only the project owner (with any panel) can make these. Record each with `plasbe
 | Decision | Options | Note |
 |---|---|---|
 | Headline treatment of repeats and filtered sequence | Keep the registered endpoint with resolved values beside it; or make `*_resolved_lower` or `*_resolved_strict` the headline | The registered endpoint ignores this sequence (shown by `test/test_simulated_truth.py`). Changing it after seeing results is exploratory |
-| Hypotheses H1 to H7 and their thresholds (H8 to H10 are `proposed` and need your confirmation first) | Confirm, change or drop | `config/research_hypotheses.tsv`; draft text in [HYPOTHESES_REGISTRATION_DRAFT.md](HYPOTHESES_REGISTRATION_DRAFT.md) |
+| Hypotheses H1 to H10 and their thresholds (all confirmed; H8 to H10 on 29 December 2026) | Confirm, change or drop | `config/research_hypotheses.tsv`; draft text in [HYPOTHESES_REGISTRATION_DRAFT.md](HYPOTHESES_REGISTRATION_DRAFT.md) |
 | Tool set and each tool's configuration | Confirm `config/tool_config_provenance.tsv`; declare developer relationships; invite author review | |
 | Cohort and exclusion rules | Independent-truth subset, species targets, negative controls | `plasbench run --independent-truth-only` |
 | Time and memory budget | One declared budget per hardware profile | Decided on 2 December 2026: 172800 s (two days) per tool per isolate by default (`config/prereg_decisions.tsv`); memory is not limited |
