@@ -32,6 +32,11 @@ def read_rows(path):
     return read_tsv_rows(path, missing=None)
 
 
+def checked(rows, label, columns):
+    from plasbench_common import require_columns
+    return require_columns(rows, columns, label) if rows is not None else rows
+
+
 def ladder(feature, replicon, rep_support, locus_row):
     """(rung, stopped_at, because, basis, spanning_reads) for one resistance-gene call."""
     mtype = (replicon or {}).get("molecule_type", "").upper()
@@ -84,10 +89,16 @@ def main():
     ap.add_argument("--read-support-loci", default="", help="truth_read_support_loci.tsv")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
-    truth, features = read_rows(args.truth), read_rows(args.features)
-    if truth is None or features is None:
-        sys.exit("ERROR: --truth and --features must exist")
-    rows = build(truth, features, read_rows(args.read_support), read_rows(args.read_support_loci))
+    from plasbench_common import read_truth_rows, valid_intervals
+    truth = read_truth_rows(args.truth, extra_types=("AMBIGUOUS",))
+    features = read_rows(args.features)
+    if features is None:
+        sys.exit("ERROR: --features must exist")
+    features, _dropped = valid_intervals(checked(features, "the features table", ("sequence_id", "start", "end", "feature_type")), "the features table")
+    support = checked(read_rows(args.read_support), "the read-support table", ("sequence_id", "junction_status"))
+    loci = checked(read_rows(args.read_support_loci), "the read-support loci table", ("sequence_id", "start", "end", "status"))
+    loci = valid_intervals(loci, "the read-support loci table")[0] if loci else loci
+    rows = build(truth, features, support, loci)
     with open(args.out, "w", newline="", encoding="utf-8") as handle:
         handle.write("# truth_amr_linkage: ladder of evidence per resistance gene; advisory, consistency evidence unless the reads are independent\n")
         writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")

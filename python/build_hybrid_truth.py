@@ -47,6 +47,7 @@ Usage:
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import shutil
@@ -154,6 +155,10 @@ def main():
     ap.add_argument("--min-chromosome-length", type=int, default=1_500_000)
     ap.add_argument("--threads", type=int, default=4)
     args = ap.parse_args()
+    for flag, path in (("--long-reads", args.long_reads), ("--r1", args.r1), ("--r2", args.r2)):
+        if path and not (os.path.isfile(path) and os.path.getsize(path) > 0):
+            sys.stderr.write(f"[build_hybrid_truth] REJECTED: {flag} {path} is missing or empty\n")
+            sys.exit(1)
 
     if args.route == "flye-polish":
         import long_first_truth as lft
