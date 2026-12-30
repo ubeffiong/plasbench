@@ -76,6 +76,29 @@ with tempfile.TemporaryDirectory() as tmp:
 
 NODE = shutil.which("node")
 
+
+def panel_checks():
+    """The ranking and truth panels: a thin row shows no rank, interval or verdict, tracks are never mixed, and a blank is not drawn as zero."""
+    import report_evidence_charts as ch
+    import report_evidence_panels as panels
+    with tempfile.TemporaryDirectory() as raw:
+        tmp = Path(raw)
+        tsv(tmp / "benchmark.irt_rank.tsv", ["analysis_track", "task", "metric", "tool", "isolates", "clusters", "ability_mean", "ability_lo", "ability_hi",
+                                             "p_best", "expected_rank", "rank_lo", "rank_hi", "draws", "status"],
+            [["short_read", "", "f1", "A", "6", "3", "0.1", "0", "0.2", "0.9876", "1.234", "1", "2", "10", "too_few_clusters"],
+             ["long_read", "", "f1", "B", "9", "9", "0.1", "0", "0.2", "0.5555", "1.500", "1", "2", "10", "exploratory"]])
+        out = dict((i, h) for i, _l, h in panels.sections(str(tmp), {}, ev.claim_tiers()))
+        ranking = out["ev-ranking"]
+        check("a thin group shows no rank or probability", "0.9876" not in ranking and "1.234" not in ranking and "withheld: too few clusters" in ranking)
+        check("an adequately sized group does", "0.5555" in ranking and "1.500" in ranking)
+        check("each analysis track has its own card", "data-ev-track='short_read'" in ranking and "data-ev-track='long_read'" in ranking)
+        check("a panel with no table says why and draws nothing", "was not written" in out["ev-truth"] and "<svg" not in out["ev-truth"])
+    check("a blank value is written as not available, never drawn as an empty bar",
+          "not available" in ch.bar_chart("t", [{"label": "a", "value": ch.number(""), "tool": ""}], "x") and "<rect" not in
+          ch.bar_chart("t", [{"label": "a", "value": None}], "x").split("</pattern></defs>")[1])
+    check("the status of a boundary group with too few replicons counts as thin", "too_few" in ev.THIN_STATUSES)
+
+
 GUARD_PROBE = r"""
 const vm = require('vm'), fs = require('fs');
 const code = fs.readFileSync(process.argv[1], 'utf8').replace(/^\s*<script>/, '').replace(/<\/script>\s*$/, '');
@@ -121,6 +144,8 @@ console.log(JSON.stringify({
           got == ["#plasmid-maps?a=4", "#plasmid-maps?a=5"], got if got is not None else r.stderr[-400:])
 else:
     print("  SKIP the script functions: node is not installed")
+
+panel_checks()
 
 if FAILURES:
     print(f"\n{len(FAILURES)} FAILED")

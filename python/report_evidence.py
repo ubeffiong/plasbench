@@ -37,13 +37,13 @@ STATES = ("available", "exploratory", "underpowered", "not_applicable", "unavail
 DRAWS_VALUES = ("available", "exploratory", "underpowered")
 STATE_LABEL = {"available": "● Available", "exploratory": "◐ Exploratory", "underpowered": "▲ Underpowered", "not_applicable": "○ Not applicable",
                "unavailable": "○ Unavailable", "failed": "■ Failed", "withheld": "■ Withheld", "invalid": "■ Invalid table"}
-THIN_STATUSES = {"too_few_clusters", "too_few_pairs", "too_few_records", "too_few_plasmids", "too_few_samples", "withheld", "not_assessable", "inconclusive"}
+THIN_STATUSES = {"too_few_clusters", "too_few_pairs", "too_few_records", "too_few_plasmids", "too_few_samples", "too_few", "withheld", "not_assessable", "inconclusive"}
 BOARD_ID = "evidence-board"
-SECTION_IDS = (BOARD_ID,)
+SECTION_IDS = (BOARD_ID, "ev-ranking", "ev-truth")
 
 # the tables each analysis writes (benchmark.<name>.tsv), first one first
 ANALYSIS_TABLES = {
-    "metric-axioms": ("metric_axioms",), "tool-cards": ("tool_cards",), "irt-rank": ("irt_rank", "irt_pairs", "irt_isolates"),
+    "metric-axioms": ("metric_axioms",), "tool-cards": ("tool_cards",), "irt-rank": ("irt_rank", "irt_pairs", "irt_isolates", "irt_rank_distribution"),
     "rank-equivalence": ("rank_equivalence",), "baseline-skill": ("baseline_skill",), "deposition-split": ("deposition_split",),
     "selective-prediction": ("selective_prediction",), "plasmid-lineage": ("plasmid_lineage", "plasmid_lineage_samples"),
     "cluster-sensitivity": ("cluster_sensitivity",), "plasmid-transport": ("plasmid_transport",), "hypothesis-tests": ("hypothesis_tests",),
@@ -156,21 +156,25 @@ def filter_select(key, label, values):
     return f"<label>{rc.esc(label)} <select data-ev-filter='{key}'><option value=''>All</option>{options}</select></label>"
 
 
-def card(figure_id, title, headers, rows, attrs=None, sources=(), note="", tier=""):
-    """One table card: `rows` are lists of cells, `attrs` a matching list of {data-name: value} used by the filters and the drawer."""
+def card(figure_id, title, headers, rows, attrs=None, sources=(), note="", tier="", figure="", lead="", track=""):
+    """One card: `rows` are lists of cells, `attrs` a matching list of {data-name: value} used by the filters and the drawer. With a `figure` (an SVG
+    string) the table is its twin, folded under it; `lead` is HTML above both; `track` lets the track filter hide the whole card."""
     attrs = attrs or [{} for _ in rows]
     head = "".join(f"<th>{rc.esc(h)}</th>" for h in headers)
     body = []
     for cells, extra in zip(rows, attrs):
         data = "".join(f" data-{rc.esc(k)}='{rc.esc(v)}'" for k, v in extra.items())
         body.append(f"<tr tabindex='0'{data}>" + "".join(f"<td>{rc.cell(c)}</td>" for c in cells) + "</tr>")
-    meta = f" data-ev-sources='{rc.esc(';'.join(sources))}'" + (f" data-ev-tier='{rc.esc(tier)}'" if tier else "")
+    meta = (f" data-ev-sources='{rc.esc(';'.join(sources))}'" + (f" data-ev-tier='{rc.esc(tier)}'" if tier else "")
+            + (f" data-ev-track='{rc.esc(track)}'" if track else ""))
+    table = f"<div class='panel'><table class='sortable ev-table'><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table></div>"
+    if figure:
+        table = f"<div class='ev-figure'>{figure}</div><details class='ev-twin'><summary>View as table ({len(body)} rows)</summary>{table}</details>"
     return rc.Raw(f"<div class='ev-card' id='{rc.esc(figure_id)}'{meta}><div class='ev-card-head'><h3>{rc.esc(title)}</h3>"
                   "<span class='ev-actions' data-needs-js hidden><button type='button' data-ev-export='csv'>CSV</button>"
                   "<button type='button' data-ev-export='meta'>Figure record</button></span></div>"
-                  + (f"<p class='ev-note'>{rc.esc(note)}</p>" if note else "")
-                  + "<p class='ev-count' aria-live='polite'></p>"
-                  f"<div class='panel'><table class='sortable ev-table'><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table></div></div>")
+                  + lead + (f"<p class='ev-note'>{rc.esc(note)}</p>" if note else "")
+                  + "<p class='ev-count' aria-live='polite'></p>" + table + "</div>")
 
 
 def tiles(items):
@@ -244,6 +248,8 @@ def board_section(results_dir, scores_path):
 
 def inject(page, results_dir, data_dir, scores_path):
     page = rc.add_style(page)
-    sections = str(board_section(results_dir, scores_path))
-    out = rc.inject_sections(page, sections + asset("evidence_style.html") + asset("evidence_script.html"), [(BOARD_ID, "Evidence board")])
-    return out
+    import report_evidence_panels                      # it imports this module, so it is imported here
+    built = [(BOARD_ID, "Evidence board", str(board_section(results_dir, scores_path)))]
+    built += report_evidence_panels.sections(results_dir, load_status(results_dir), claim_tiers())
+    html = "".join(section for _i, _l, section in built)
+    return rc.inject_sections(page, html + asset("evidence_style.html") + asset("evidence_script.html"), [(i, label) for i, label, _s in built])

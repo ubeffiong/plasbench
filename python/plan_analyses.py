@@ -213,8 +213,9 @@ def recipes(c):
 
     def irt_rank():
         need_scores(c, 2)
-        outs = [c.out("irt_rank"), c.out("irt_pairs"), c.out("irt_isolates")]
-        return [py("irt_rank.py", "--scores", c.scores, *sheet, "--rank-out", outs[0], "--pairs-out", outs[1], "--isolates-out", outs[2])], outs
+        outs = [c.out("irt_rank"), c.out("irt_pairs"), c.out("irt_isolates"), c.out("irt_rank_distribution")]
+        return [py("irt_rank.py", "--scores", c.scores, *sheet, "--rank-out", outs[0], "--pairs-out", outs[1], "--isolates-out", outs[2],
+                   "--distribution-out", outs[3])], outs
 
     def rank_equivalence():
         need_scores(c, 2)

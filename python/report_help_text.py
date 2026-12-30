@@ -31,6 +31,20 @@ def H(plain, data, how, read, why, careful):
 
 
 HELP = {
+    "ev-ranking": H(
+        "How sure this run can be about the order of the tools.",
+        "The rank posteriors (irt_rank), the paired equivalence table and the isolate difficulty table that stage 6 writes, one card per analysis track.",
+        "Python draws the numbers in those tables; nothing is scored in the browser. A group with too few independent study clusters is hatched and shows no rank, interval or verdict.",
+        "Read a dot's area as the share of posterior draws at that rank. Filter by track, or highlight a tool. Each chart has its table under it.",
+        "A leader that is only ahead on average may not be ahead once isolate difficulty and shared studies are counted.",
+        "Exploratory and not registered. A tie inside the margin is not proof that two tools are equal."),
+    "ev-truth": H(
+        "How much of each result rests on truth that is in doubt.",
+        "The truth ledger, the truth-uncertainty tables, the robustness variants and the boundary classes, when the run has them.",
+        "Each score is recomputed by stage 6 under other readings of the truth; this view only draws the resulting ranges and shares.",
+        "A wide range means the score depends on contested replicons. A share of readings says how often one tool stays above another across them.",
+        "A conclusion that changes with a defensible change of truth is not a conclusion about the tools.",
+        "A range over truth readings is a sensitivity range, not a confidence interval, and a share of readings is not a probability."),
     "evidence-board": H(
         "What this run can and cannot support, in one place, before any ranking.",
         "The run's scores, the reference tier of each isolate, the record of which gold-standard analyses ran (benchmark.plan_analyses.tsv), the claim tiers and the claims ledger.",
