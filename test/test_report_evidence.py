@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""report_evidence.py: every panel says which state it is in and why, only tables the run wrote are shown, hostile text is escaped, a hold-out run gets no per-isolate report, and the script's pure functions (run in node when it is installed) filter, export and keep state without computing anything."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "python"))
+import plan_analyses as pa  # noqa: E402
+import report_evidence as ev  # noqa: E402
+import report_layout  # noqa: E402
+
+FAILURES = []
+
+
+def check(label, condition, detail=""):
+    print(f"  {'PASS' if condition else 'FAIL'} {label}" + (f" ({str(detail)[:400]})" if detail and not condition else ""))
+    if not condition:
+        FAILURES.append(label)
+
+
+def tsv(path, header, rows):
+    Path(path).write_text("\t".join(header) + "\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in rows), encoding="utf-8")
+
+
+PAGE = "<html><head><style></style></head><body><main><section id='recommendations'><h2>R</h2></section></main></body></html>"
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    tsv(tmp / "benchmark.plan_analyses.tsv", ["analysis", "command", "status", "reason", "seconds", "outputs"],
+        [["irt-rank", "irt_rank.py", "ran", "", "1", "benchmark.irt_rank.tsv"], ["generalisation-curve", "", "skipped", "no <script>alert(1)</script> here", "", ""],
+         ["ladder", "x", "failed", "boom", "1", ""]])
+    header = list(__import__("irt_rank").RANK_FIELDS)
+    tsv(tmp / "benchmark.irt_rank.tsv", header, [["short_read", "", "f1", "mob"] + ["1"] * (len(header) - 5) + ["too_few_clusters"]])
+    tsv(tmp / "benchmark.epi_fidelity.tsv", ["renamed", "columns"], [["a", "b"]])
+    tsv(tmp / "scores.tsv", ["sample", "tool", "analysis_track", "f1"], [["s1", "mob", "short_read", "0.9"], ["s2", "mob", "short_read", "0.8"], ["s1", "baseline_all", "short_read", "0.1"]])
+    tsv(tmp / "benchmark.truth_provenance.tsv", ["sample", "reference_tier"], [["s1", "1"], ["s2", "3"]])
+
+    status = ev.load_status(tmp)
+    state = lambda table, analysis: ev.panel_state(tmp, table, status, analysis)
+    check("a table whose every row lacks evidence is underpowered", state("irt_rank", "irt-rank")[0] == "underpowered", state("irt_rank", "irt-rank"))
+    check("a skipped analysis is unavailable and keeps its reason", state("generalisation", "generalisation-curve")[0] == "unavailable" and "alert" in state("generalisation", "generalisation-curve")[2])
+    check("a failed analysis is failed with its own message", state("ladder", "ladder") == ("failed", [], "boom"))
+    check("a table that breaks its column contract is invalid and draws nothing", state("epi_fidelity", "epi-fidelity")[:2] == ("invalid", []), state("epi_fidelity", "epi-fidelity"))
+    check("a manual analysis that was not run names its command", "plasbench analysis metamorphic-audit" in state("metamorphic", "metamorphic-audit")[2])
+    check("coverage counts isolates by track and tier, without the baselines", ev.coverage(tmp, tmp / "scores.tsv") == {("short_read", "1"): 1, ("short_read", "3"): 1}, ev.coverage(tmp, tmp / "scores.tsv"))
+
+    html = ev.inject(PAGE, str(tmp), None, str(tmp / "scores.tsv"))
+    check("the board is added before the recommendations", 0 < html.index("id='evidence-board'") < html.index("id='recommendations'"))
+    check("text from a run table is escaped", "<script>alert(1)</script>" not in html and "&lt;script&gt;alert(1)" in html)
+    check("no page address is fetched from elsewhere", "http://" not in html.split("<main>")[1] and "https://" not in html.split("<main>")[1])
+    check("every analysis of the plan has a row", all(f">{n}</td>" in html for n in pa.WIRING if n != "plan-analyses"), [n for n in pa.WIRING if f">{n}</td>" not in html and n != "plan-analyses"])
+    check("every analysis names its tables", not [n for n in pa.WIRING if n not in ev.ANALYSIS_TABLES and pa.WIRING[n][0] == "stage6" and n != "plan-analyses"],
+          [n for n in pa.WIRING if n not in ev.ANALYSIS_TABLES and pa.WIRING[n][0] == "stage6" and n != "plan-analyses"])
+    check("the same inputs give the same page", html == ev.inject(PAGE, str(tmp), None, str(tmp / "scores.tsv")))
+    view = next(v for v in report_layout.VIEWS if v[0] == "evidence")
+    check("every evidence section belongs to the evidence view", set(ev.SECTION_IDS) <= set(report_layout._ids(view[6])), view[6])
+
+    # hold-out: the builder writes a notice and nothing about any isolate
+    canary = "CANARYSEQUENCEID"
+    (tmp / "HOLDOUT").write_text("")
+    tsv(tmp / "scores.tsv", ["sample", "tool", "analysis_track", "f1"], [[canary, "mob", "short_read", "0.9"]])
+    tsv(tmp / "status.tsv", ["sample", "tool", "status"], [[canary, "mob", "completed"]])
+    tsv(tmp / "lb.tsv", ["tool"], [["mob"]])
+    out = tmp / "report.html"
+    r = subprocess.run([sys.executable, str(ROOT / "python" / "build_html_report.py"), "--project-root", str(ROOT), "--scores", str(tmp / "scores.tsv"), "--tool-status", str(tmp / "status.tsv"),
+                        "--leaderboard", str(tmp / "lb.tsv"), "--out", str(out)], capture_output=True, text=True)
+    text = out.read_text(encoding="utf-8") if out.is_file() else ""
+    check("a hold-out run gets a withheld notice, with no isolate in it", r.returncode == 0 and "Report withheld" in text and canary not in text, r.stderr[-400:])
+    (tmp / "HOLDOUT").unlink()
+    check("an ordinary run is not withheld", ev.holdout_reason(tmp) == "")
+
+NODE = shutil.which("node")
+
+GUARD_PROBE = r"""
+const vm = require('vm'), fs = require('fs');
+const code = fs.readFileSync(process.argv[1], 'utf8').replace(/^\s*<script>/, '').replace(/<\/script>\s*$/, '');
+const written = [], listeners = {};
+const maps = { contains: t => t === 'in-maps' };
+const location = { hash: '#view-evidence' };
+const history = { replaceState: (s, t, u) => { written.push(u); location.hash = u; } };
+const document = { addEventListener: (t, f) => { listeners[t] = f; }, getElementById: id => id === 'plasmid-maps' ? maps : null };
+vm.runInNewContext(code, { window: { history }, history, location, document });
+const write = u => history.replaceState(null, '', u);
+write('#plasmid-maps?a=1');                                   // drawn on load: must not move the reader
+listeners.pointerdown({ isTrusted: false, target: 'in-maps' }); write('#plasmid-maps?a=2');   // a scripted click is not the reader
+listeners.pointerdown({ isTrusted: true, target: 'rail' }); write('#plasmid-maps?a=3');       // the reader is elsewhere
+listeners.pointerdown({ isTrusted: true, target: 'in-maps' }); write('#plasmid-maps?a=4');    // the reader is in the figure
+listeners.pointerdown({ isTrusted: true, target: 'rail' }); write('#plasmid-maps?a=5');       // the address already names the figure
+console.log(JSON.stringify(written));
+"""
+if NODE:
+    script = (ROOT / "assets" / "report" / "evidence_script.html").read_text(encoding="utf-8")
+    script = script[script.index(">") + 1:script.rindex("</script>")]
+    probe = """
+const e = globalThis.pbEvidence;
+console.log(JSON.stringify({
+  match: [e.matches({state: 'failed'}, {state: 'failed'}), e.matches({state: 'failed'}, {state: 'exploratory'}), e.matches({}, {state: ''})],
+  csv: e.toCSV(['a'], [['=1+1'], ['-0.5'], ['x,"y"']]),
+  state: e.parseState('#evidence-board?msample=s1&ev-state=failed'),
+  hash: e.formatState('#evidence-board?msample=s1&ev-state=old', {state: 'failed', tier: ''}),
+  record: e.figureRecord('ev-x', 'T', 'a.tsv;b.tsv', '', {}, 1, 2)}));
+"""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "probe.js"
+        path.write_text(script + probe, encoding="utf-8")
+        r = subprocess.run([NODE, str(path)], capture_output=True, text=True, encoding="utf-8")
+    got = json.loads(r.stdout) if r.returncode == 0 else {}
+    check("the script runs without a document", r.returncode == 0, r.stderr[-400:])
+    check("filters match exactly and an empty filter keeps everything", got.get("match") == [True, False, True], got.get("match"))
+    check("CSV export quotes, and a formula-like cell cannot run in a spreadsheet, while a negative number stays a number", got.get("csv") == "a\n'=1+1\n-0.5\n\"x,\"\"y\"\"\"\n", got.get("csv"))
+    check("filter state is read from and written to the address without losing the viewer's own", got.get("state") == {"state": "failed"} and got.get("hash") == "#evidence-board?msample=s1&ev-state=failed", got)
+    check("a figure record names its source tables and row counts", got.get("record", {}).get("source_tables") == ["a.tsv", "b.tsv"] and got["record"]["rows_shown"] == 1)
+    r = subprocess.run([NODE, "-e", GUARD_PROBE, str(ROOT / "assets" / "report" / "hash_guard.html")], capture_output=True, text=True, encoding="utf-8")
+    got = json.loads(r.stdout) if r.returncode == 0 else None
+    check("a figure cannot move the reader by rewriting the address, but keeps its own link current once used",
+          got == ["#plasmid-maps?a=4", "#plasmid-maps?a=5"], got if got is not None else r.stderr[-400:])
+else:
+    print("  SKIP the script functions: node is not installed")
+
+if FAILURES:
+    print(f"\n{len(FAILURES)} FAILED")
+    sys.exit(1)
+print("ALL REPORT EVIDENCE TESTS PASSED")

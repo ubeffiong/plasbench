@@ -1,0 +1,19 @@
+<script>
+// Several figures write their state into the address when they are first drawn. Left alone, that overwrites the link the reader arrived on, so every shared link
+// opened on whichever figure drew last. A figure may rewrite the address only while the address already names its section, or after the reader has used that section.
+(function () {
+  if (!window.history || !history.replaceState) return;
+  var real = history.replaceState.bind(history), last = null;
+  function note(e) { if (e.isTrusted) last = e.target; }
+  ['pointerdown', 'keydown', 'input', 'change'].forEach(function (t) { document.addEventListener(t, note, true); });
+  function sectionOf(hash) { return String(hash).replace(/^#/, '').split('?')[0]; }
+  history.replaceState = function (state, title, url) {
+    var next = String(url == null ? '' : url);
+    if (next.charAt(0) === '#' && sectionOf(next) !== sectionOf(location.hash)) {
+      var section = document.getElementById(sectionOf(next));
+      if (!last || (section && !section.contains(last))) return;
+    }
+    return real(state, title, url);
+  };
+})();
+</script>

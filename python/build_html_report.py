@@ -2723,6 +2723,13 @@ def main():
                     help="build even when the leaderboard was not ranked from the scores given (a different tool set or score table). Default off. ALLOW_INPUT_MISMATCH=1 sets it.")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
+    import report_evidence   # the evidence view, and the rule that a hold-out run gets no per-isolate report
+    held = report_evidence.holdout_reason(args.scores and str(Path(args.scores).parent), args.data_dir)
+    if held:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(report_evidence.withheld_page(held), encoding="utf-8")
+        print(f"Report withheld (hold-out run: {held}): wrote a notice to {args.out}")
+        return
 
     project = Path(args.project_root).resolve()
     out = Path(args.out).resolve()
@@ -3929,6 +3936,7 @@ document.querySelectorAll('table.sortable th').forEach(head=>{{head.tabIndex=0;c
     # Outputs the report did not show before (per-plasmid detail, assembly quality, clonal groups, regret, truth depth, column
     # groups, Run files) and the grouped navigation (python/report_wiring.py). Before the inventory so it lists them as shown.
     page = report_wiring.inject(page, str(results_dir), args.data_dir, args.scores)
+    page = report_evidence.inject(page, str(results_dir), args.data_dir, args.scores)
     page = report_surfaces.inject(page, str(results_dir), args.data_dir)
     page = report_wiring.finish(page)
     import report_merge    # fold related analyses into tabbed containers, keeping every old id as a panel id (python/report_merge.py)

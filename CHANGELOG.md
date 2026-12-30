@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added: evidence view in the HTML report (no registered score or rank changes)
+
+- The report has a new view, "Evidence and robustness", with an evidence board: what each plan analysis did in this run and why any was skipped, benchmark coverage by track and truth evidence tier, the claims ledger, and links from each row to its source table. Rows can be filtered and saved as CSV, with a record of what was shown.
+- A run marked as a blind holdout (`PLASBENCH_HOLDOUT=1`, or a `HOLDOUT` file in the results) gets a report that holds no isolate-level truth.
+- Fixed: every link into the report opened on the plasmid maps, because figures rewrote the address while being drawn. A figure now rewrites it only for its own section or once the reader has used it.
+
 ### Fixed: inputs of the plan analyses (no registered score or rank changes)
 
 - Stage 6 passed no length filter to the failure-cause analysis, so `length_filter_dropout` could never be tagged; each tool's own minimum contig length is now passed where its setting is known.
