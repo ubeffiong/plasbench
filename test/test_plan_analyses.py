@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as tmp:
         (D / s).mkdir(parents=True)
         (D / s / "reference.fna").write_text(f">chr\n{chrom}\n>p1\n{plasmid}\n")
         tsv(D / s / "truth.tsv", ["sequence_id", "molecule_type", "length"], [("chr", "CHROMOSOME", 6000), ("p1", "PLASMID", 3000)])
-        tsv(D / s / "truth_features.tsv", ["sequence_id", "start", "end", "feature_type", "label"], [("p1", 100, 400, "replicon", "IncF")])
+        tsv(D / s / "truth_features.tsv", ["sequence_id", "start", "end", "feature_type", "label"], [("p1", 100, 400, "replicon", "IncF"), ("p1", 600, 900, "mob", "MOBF")])
         for tool, good in (("toolA", True), ("toolB", i % 2 == 0)):
             (R / s).mkdir(parents=True, exist_ok=True)
             (R / s / f"pred_{tool}.plasmid.fasta").write_text(f">c1\n{plasmid if good else dna(1500)}\n")
@@ -71,21 +71,31 @@ with tempfile.TemporaryDirectory() as tmp:
           and "cost_accuracy" in skipped.get("cost-estimate", "") and "records.tsv" in skipped.get("selective-prediction", ""), skipped)
     check("no failure on a healthy run", not [n for n, x in rows.items() if x["status"] == "failed"], {n: x["reason"] for n, x in rows.items() if x["status"] == "failed"})
     check("the scratch folder is removed", not (R / ".plan_analyses").exists())
+    check("the ladder weights the payload the truth files name", any(line.split("\t")[10] for line in (R / "benchmark.ladder.tsv").read_text().splitlines()[1:]))
+    check("every analysis a run starts has a status row", set(rows) >= {n for n, (how, why) in pa.WIRING.items() if how == "stage6" and "own stage-6 job" not in why and n != "plan-analyses"},
+          {n for n, (how, why) in pa.WIRING.items() if how == "stage6" and "own stage-6 job" not in why and n != "plan-analyses"} - set(rows))
+    os.environ["PLASMIDEC_MIN_LENGTH"] = "1000"
+    check("a tool's own length filter is passed on, and an unknown one is not guessed", pa.min_length_args(["plasmidec", "mob_recon"]) == ["--min-length", "plasmidec=1000"])
+    check("relaxase features written as mob by annotate_reference.py are compared as mobility",
+          any(x["kind"] == "mobility" and x["labelled_plasmids"] == "6" for x in csv.DictReader(open(R / "benchmark.class_agreement.tsv"), delimiter="\t")))
     check("baseline_ rows are not run as tools", "baseline_all" not in (R / "benchmark.ladder.tsv").read_text())
 
     # the ledger chain: one contested replicon, re-scored through the real scorer
     tsv(D / "truth_ledger.tsv", ["sample_id", "replicon_id", "reviewer", "decided_utc", "sequence_present", "plasmid_status", "topology", "ambiguity_flags", "technologies", "independent_technologies", "notes"],
         [("s0", "p1", "r1", "2026-12-01", "confirmed", "plasmid", "unknown", "review", "nanopore", 1, ""), ("s0", "p1", "r2", "2026-12-02", "confirmed", "chromosome", "unknown", "review", "nanopore", 1, "")])
-    r, rows = run("--only", "truth-ledger")
-    check("with a ledger the chain runs: ledger, boundary classes, stratum, uncertainty, readings and the region",
-          rows["truth-ledger"]["status"] == "ran" and all((R / f"benchmark.{t}.tsv").is_file() for t in ("truth_ledger", "boundary_classes", "boundary_stratum", "truth_uncertainty", "ledger_variants", "truth_region_ledger", "rank_stability_ledger")),
-          (rows["truth-ledger"], [p.name for p in R.glob("benchmark.*")]))
+    ledger_chain = ("truth-ledger", "boundary-classes", "boundary-stratum", "truth-uncertainty", "ledger-readings")
+    r, rows = run("--only", ",".join(ledger_chain))
+    check("with a ledger each step runs and has its own status row: ledger, boundary classes, stratum, uncertainty, readings and the region",
+          [rows.get(n, {}).get("status") for n in ledger_chain] == ["ran"] * 5 and all((R / f"benchmark.{t}.tsv").is_file() for t in ("truth_ledger", "boundary_classes", "boundary_stratum", "truth_uncertainty", "ledger_variants", "truth_region_ledger", "rank_stability_ledger")),
+          (rows, [p.name for p in R.glob("benchmark.*")]))
+    check("tables that name a tool carry its analysis track", all("analysis_track" in (R / f"benchmark.{t}.tsv").read_text().splitlines()[0] for t in ("ladder", "ladder_summary", "epi_fidelity", "class_agreement", "difficulty_model", "boundary_stratum")))
 
     # a failing analysis is written down and stops nothing
     (D / "truth_ledger.tsv").write_text("not\ta ledger\n")
-    r, rows = run("--only", "truth-ledger,tool-cards")
+    r, rows = run("--only", "truth-ledger,truth-uncertainty,tool-cards")
     check("a broken input fails that analysis with its reason, and the next analysis still runs",
           rows["truth-ledger"]["status"] == "failed" and rows["truth-ledger"]["reason"] and rows["tool-cards"]["status"] == "ran" and r.returncode == 0, rows)
+    check("a step that needs the failed ledger is skipped, not run on the earlier table", rows["truth-uncertainty"]["status"] == "skipped" and "truth-ledger failed" in rows["truth-uncertainty"]["reason"], rows["truth-uncertainty"])
     r, rows = run("--only", "ladder", "--max-plasmids", "3")
     check("a pooled pairwise analysis over the limit is skipped, saying to run it per isolate", rows["ladder"]["status"] == "skipped" and "per isolate" in rows["ladder"]["reason"], rows["ladder"])
     r, rows = run("--skip", "ladder,epi-fidelity,class-agreement,truth-ledger")
