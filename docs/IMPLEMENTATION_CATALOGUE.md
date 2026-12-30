@@ -8,7 +8,7 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 454 analysis modules, 26 registered tools and baselines (20 real tools), 446 registered
+**Size at the time of writing:** 454 analysis modules, 26 registered tools and baselines (20 real tools), 449 registered
 outputs, 74 run switches, 792 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
@@ -886,7 +886,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-446 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+449 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -1004,6 +1004,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.label_schemes.tsv` | label_schemes.py | label-schemes | shown | Labelling schemes, merged: Table. |
 | `benchmark.ladder.tsv` | reconstruction_ladder.py | ev-reconstruction | shown | Correctness ladder per plasmid: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis ladder. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.ladder_summary.tsv` | reconstruction_ladder.py | ev-reconstruction | shown | Correctness ladder: counts per tool: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis ladder. Exploratory and descriptive; drawn in the Evidence and robustness view. |
+| `benchmark.latent_class.card.json` | latent_class_tools.py | None | not_surfaced | Latent-class model card: The algorithm, parameters, seeds, convergence, strata, gate status and input hashes behind the matching tables; machine-readable, not drawn in the report. |
 | `benchmark.latent_class_contigs.tsv` | latent_class_tools.py | ev-calibration | shown | Latent-class probability of each contested contig: Written by stage 6 (plan analyses) when the consensus tables exist, or by plasbench analysis. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.latent_class_pairs.tsv` | latent_class_tools.py | ev-calibration | shown | Evidence families that err together: Written by stage 6 (plan analyses) when the consensus tables exist, or by plasbench analysis. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.latent_class_tools.tsv` | latent_class_tools.py | ev-calibration | shown | Latent-class error rates of the evidence families: Written by stage 6 (plan analyses) when the consensus tables exist, or by plasbench analysis. Exploratory and descriptive; drawn in the Evidence and robustness view. |
@@ -1136,6 +1137,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.repeat_complexity_performance.tsv` | repeat_aware.py | atlas-mge | shown | Performance by repeat complexity stratum, with denominators: Card repeat_complexity of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls. |
 | `benchmark.repeat_complexity_sensitivity.tsv` | repeat_aware.py | repeat-aware | partly | Repeated groups at alternative similarity thresholds: Offered as a download. Written only when there are IS calls. |
 | `benchmark.repeat_content.tsv` | repeat_content.py | learn-truthqc | shown | Repeat content of the truth: Table. |
+| `benchmark.repeat_multiplicity.card.json` | repeat_depth_decomposition.py | None | not_surfaced | Repeat multiplicity model card: The algorithm, parameters, seeds, convergence, strata, gate status and input hashes behind the matching tables; machine-readable, not drawn in the report. |
 | `benchmark.repeat_multiplicity.tsv` | repeat_depth_decomposition.py | ev-reconstruction | shown | Repeat copy numbers the depth supports: Written by stage 6 (plan analyses) when the consensus tables exist, or by plasbench analysis. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.repeat_resolution_ambiguity.tsv` | repeat_aware.py | repeat-aware | partly | Repeat resolution per copy group: resolved, ambiguous or not evaluable: Offered as a download. Written only when there are IS calls. |
 | `benchmark.repeat_resolution_ambiguity_summary.tsv` | repeat_aware.py | atlas-mge | shown | Repeat resolution by tool: Card repeat_resolution of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls. |
@@ -1165,6 +1167,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.stratified.tsv` | select_operational_method.py | stratified | shown | Performance by stratum: Table. |
 | `benchmark.stress_thresholds.tsv` | stress_thresholds.py | which-tool | shown | Where a tool breaks under a simulated condition: Simulated truth only; written by plasbench analysis stress-thresholds (after the stress run), not by stage 6. |
 | `benchmark.study_sensitivity.tsv` | ranking_stability.py | learn-stability | shown | Leave-one-study-out rankings: Table. |
+| `benchmark.tier_calibration.card.json` | consensus_calibration.py | None | not_surfaced | Consensus calibration model card: The algorithm, parameters, seeds, convergence, strata, gate status and input hashes behind the matching tables; machine-readable, not drawn in the report. |
 | `benchmark.tier_calibration.tsv` | consensus_calibration.py | ev-calibration | shown | Consensus tier precision: Written by stage 6 (plan analyses) when the consensus tables exist, or by plasbench analysis. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.tier_calibration_contigs.tsv` | consensus_calibration.py | ev-calibration | shown | Calibrated probability of each tiered contig: Written by stage 6 (plan analyses) when the consensus tables exist, or by plasbench analysis. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.tool_agreement.tsv` | bin_agreement.py | learn-agreement | shown | Tool-versus-tool dissimilarity: Matrix. |

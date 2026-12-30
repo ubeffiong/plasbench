@@ -22,7 +22,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import report_common as rc  # noqa: E402
 import report_gs as gs  # noqa: E402
-import report_fig_mge_arcs, report_fig_consensus_graph  # noqa: E402  (they register their cards on import)
+import report_fig_mge_arcs  # noqa: E402  (registers its cards on import)
+import report_fig_consensus_graph  # noqa: E402  (registers its cards on import)
 CARD_MODULES = (report_fig_mge_arcs, report_fig_consensus_graph)      # named so the import is used
 
 SECTION_ID = "atlas"
