@@ -185,18 +185,38 @@ def cross_fitted_calibration(rows, preds):
     return out
 
 
-def load(table):
-    rows = []
+def load_counted(table):
+    """(rows, report): `report` counts every row that was set aside and why, so nothing is dropped without a trace. A row needs outcome 0 or 1 and only finite numeric features;
+    a duplicate unit id raises ValueError (it would be fitted and scored twice)."""
+    rows, seen = [], set()
+    report = {"read": 0, "bad_outcome": 0, "bad_feature": 0, "ragged": 0, "ungrouped": 0}
     for r in read_tsv_rows(table, missing=list):
+        report["read"] += 1
         y = number(r.get("outcome"))
         feats = [number(v) for k, v in r.items() if k not in ("unit", "group", "outcome") and v != ""]
-        if y not in (0.0, 1.0) or not feats or any(f is None for f in feats):
+        if y not in (0.0, 1.0):
+            report["bad_outcome"] += 1
             continue
-        rows.append({"unit": r.get("unit", ""), "group": r.get("group") or f"unit:{r.get('unit', '')}", "y": int(y), "x": feats})
+        if not feats or any(f is None or f != f or f in (float("inf"), float("-inf")) for f in feats):
+            report["bad_feature"] += 1
+            continue
+        unit = (r.get("unit") or "").strip()
+        if unit in seen:
+            raise ValueError(f"{table}: unit {unit!r} appears twice; a repeated unit would be fitted and scored twice")
+        seen.add(unit)
+        group = (r.get("group") or "").strip()
+        if not group:
+            report["ungrouped"] += 1
+        rows.append({"unit": unit, "group": group or f"unit:{unit}", "y": int(y), "x": feats, "grouped": bool(group)})
     width = max((len(r["x"]) for r in rows), default=0)
-    rows = [r for r in rows if len(r["x"]) == width]
-    rows.sort(key=lambda r: (r["group"], r["unit"]))
-    return rows
+    kept = [r for r in rows if len(r["x"]) == width]
+    report["ragged"] = len(rows) - len(kept)
+    kept.sort(key=lambda r: (r["group"], r["unit"]))
+    return kept, report
+
+
+def load(table):
+    return load_counted(table)[0]
 
 
 def _fmt(rows, fields):
@@ -204,13 +224,19 @@ def _fmt(rows, fields):
 
 
 def run(table, out_prefix, gates=None, resamples=None):
+    ct.require_files(table=table)
     gates = gates if gates is not None else ct.load_gates()
     resamples = int(resamples if resamples is not None else gates["feature_adopt_resamples"])
-    rows = load(table)
+    rows, report = load_counted(table)
     groups = sorted({r["group"] for r in rows})
     out_models, state = [], "ok"
     unit_rows = []
-    if len(groups) < gates["min_clusters"] or len({r["y"] for r in rows}) < 2:
+    if any(not r["grouped"] for r in rows):
+        # without a group column every unit is its own group, so leave-one-group-out would be leave-one-unit-out and units of one lineage would train on each other
+        state = "withheld"
+        reason = f"{sum(1 for r in rows if not r['grouped'])} unit(s) without a group: units of one lineage must be held out together"
+        out_models = [{"model": m, "units": len(rows), "groups": len(groups), "status": state, "reason": reason} for m in MODELS]
+    elif len(groups) < gates["min_clusters"] or len({r["y"] for r in rows}) < 2:
         state = "too_few_clusters"
         reason = f"{len(groups)} group(s); the gate is {int(gates['min_clusters'])} (and both outcomes are needed)"
         out_models = [{"model": m, "units": len(rows), "groups": len(groups), "status": state, "reason": reason} for m in MODELS]
@@ -261,7 +287,7 @@ def run(table, out_prefix, gates=None, resamples=None):
         params={"models": list(MODELS), "cv": "leave one group out", "boost_rounds": int(gates["feature_boost_rounds"]), "learning_rate": LEARNING_RATE, "ridge_iterations": RIDGE_ITERATIONS, "thresholds_per_feature": N_THRESHOLDS,
                 "adopt_rule": "the 95% interval of the out-of-fold AUC difference against the ridge baseline excludes zero", "calibration": "Platt, cross-fitted over groups",
                 "not_built": "order-k Markov composition feature"},
-        seeds=["feature-model"], work={"units": len(rows), "groups": len(groups), "resamples": resamples},
+        seeds=["feature-model"], work={"units": len(rows), "groups": len(groups), "resamples": resamples, "rows_set_aside": report},
         strata={"groups": len(groups)}, gates={k: gates[k] for k in ("min_clusters", "feature_boost_rounds", "feature_adopt_resamples")},
         inputs={"table": table}, contract_version=VERSION, status=state, notes="Advisory. Describes this table; reads no scorer.")
     return {"models": out_models, "units": unit_rows, "status": state}
@@ -278,4 +304,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(ct.run_main(main, "feature_model_comparison"))

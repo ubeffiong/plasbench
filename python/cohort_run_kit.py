@@ -18,6 +18,7 @@ runs. Nothing here is a result. Standard library only; the same sheet gives the 
 import argparse
 import csv
 import os
+import re
 import sys
 from collections import Counter
 
@@ -30,6 +31,7 @@ BYTES_PER_BASE = 0.3
 
 
 def read_sheet(path):
+    ct.require_files(cohort=path)
     return read_tsv_rows(path)
 
 
@@ -85,8 +87,16 @@ The consolidated results folder, or at least `benchmark.*.tsv`, the `*.card.json
 """
 
 
-def run_sh(cohort, batch_size, threads):
+def shell_name(cohort):
+    """The cohort's name as one safe shell word: a file name with a space, a quote or a `;` must not change what the script runs."""
     name = os.path.splitext(os.path.basename(cohort))[0]
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", name):
+        raise ValueError(f"cohort name {name!r} may only hold letters, digits, '.', '_' and '-'; rename the file")
+    return name
+
+
+def run_sh(cohort, batch_size, threads):
+    name = shell_name(cohort)
     return f"""#!/usr/bin/env bash
 # Resumable run of the cohort {name}. Written by python/cohort_run_kit.py; edit the two variables, not the commands.
 set -u
@@ -107,13 +117,13 @@ exit "$status"
 
 
 def after_sh(cohort):
-    name = os.path.splitext(os.path.basename(cohort))[0]
+    name = shell_name(cohort)
     return f"""#!/usr/bin/env bash
 # After the batches finish: consolidate, then the gate and every evaluation-side model. Written by python/cohort_run_kit.py.
 set -u
 STUDY_DIR="${{PLASBENCH_STUDY_DIR:-./study}}"
 R="$STUDY_DIR/results"
-SHEET="cohorts/{name}.tsv"
+SHEET="cohorts/{name}.tsv"      # run this script from the repository root
 
 plasbench batches consolidate -o "$R" || exit 1
 
@@ -131,6 +141,9 @@ echo "Done. Look at $R/benchmark.*.card.json first: each says whether its model 
 
 
 def write(cohort, out_dir, batch_size, threads, gates_path):
+    if batch_size < 1 or threads < 1:
+        raise ValueError("batch size and threads must be at least 1")
+    shell_name(cohort)                                   # refuse an unsafe name before anything is written
     gates = ct.load_gates(gates_path)
     rows = read_sheet(cohort)
     f = facts(rows, gates)
@@ -164,4 +177,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(ct.run_main(main, "cohort_run_kit"))

@@ -31,7 +31,6 @@ import pefr_audit  # noqa: E402
 import pefr_depth  # noqa: E402
 import pefr_graph as pg  # noqa: E402
 import pefr_orthogonal as orth  # noqa: E402
-import reference_free_checks as checks  # noqa: E402
 import reference_free_evidence as rfe  # noqa: E402
 from plasbench_common import read_tsv_rows  # noqa: E402
 

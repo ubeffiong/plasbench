@@ -336,6 +336,7 @@ pb_run python3 test_consensus_calibration.py
 pb_run python3 test_latent_class_tools.py
 pb_run python3 test_repeat_depth_decomposition.py
 pb_run python3 test_conformal_confidence.py
+pb_run python3 test_models_adversarial.py
 pb_run python3 test_feature_model_comparison.py
 pb_run python3 test_model_ablation.py
 pb_run python3 test_models_neutrality.py

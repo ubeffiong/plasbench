@@ -140,4 +140,33 @@ with tempfile.TemporaryDirectory() as tmp:
     assert open(os.path.join(big, "rev.tier_calibration.tsv"), "rb").read() == outs[0][0], "row order must not change the tier table"
     assert open(os.path.join(big, "rev.tier_calibration_contigs.tsv"), "rb").read() == outs[0][2]
 
+
+# --- bad input: nothing is double counted, no spelling splits a genus, an unnamed genus is not an organism ---
+assert cc.genus_of("Escherichia coli K-12") == "escherichia" and cc.genus_of("") == "unknown" and cc.genus_of(None) == "unknown"
+assert cc.genus_of("E. coli") == "unknown" and cc.genus_of("K pneumoniae") == "unknown" and cc.genus_of("E.coli") == "unknown"      # abbreviations name a genus that may be spelled out elsewhere
+assert cc.smoothed_share(5, 3) == cc.smoothed_share(3, 3)                      # more calling families than eligible ones is clamped, not >1
+assert cc.smoothed_share(-2, 4) == cc.smoothed_share(0, 4)
+for bad in (float("nan"), float("inf"), "x", None):
+    assert cc.smoothed_share(bad, 3) == 0.5 and cc.smoothed_share(1, bad) == 0.5
+with tempfile.TemporaryDirectory() as tmpd:
+    contigs_d, sheet_d = build(tmpd, 30)
+    lines = open(contigs_d).read().splitlines()
+    dup = os.path.join(tmpd, "dup.tsv")
+    open(dup, "w").write("\n".join(lines + [lines[1]]) + "\n")
+    try:
+        cc.load_items(dup, sheet_d)
+    except ValueError as e:
+        assert "appears twice" in str(e)
+    else:
+        raise AssertionError("a repeated contig row must be refused")
+    # a sheet whose samples all have no usable genus cannot pass the organism gate however many clusters it has
+    sheet_text = open(sheet_d).read().splitlines()
+    head = sheet_text[0].split("\t")
+    oi = head.index("organism")
+    anon = os.path.join(tmpd, "anon.tsv")
+    rows = [sheet_text[0]] + ["\t".join(("" if i == oi else c) for i, c in enumerate(r.split("\t"))) for r in sheet_text[1:]]
+    open(anon, "w").write("\n".join(rows) + "\n")
+    res_anon = cc.run(contigs_d, anon, os.path.join(tmpd, "anon_out"))
+    assert res_anon["passes_gate"] is False, "unknown genus must not count as an organism"
+
 print("consensus_calibration: all checks passed")

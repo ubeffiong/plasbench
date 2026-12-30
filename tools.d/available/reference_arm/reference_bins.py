@@ -29,25 +29,43 @@ import os
 import re
 import sys
 
+MAX_PACKED_CYCLES = 400
+
+
+def _number(text):
+    """float(text), or None when it is not a finite non-negative number (a bad depth tag must not stop the run or invent a depth)."""
+    try:
+        value = float(text)
+    except ValueError:
+        return None
+    return value if value == value and value not in (float("inf"), float("-inf")) and value >= 0 else None
+
 
 def read_gfa(path):
-    """(segments {name: (length, depth)}, links [(a, b)]) from a GFA file; depth is None when no tag or name carries one."""
+    """(segments {name: (length, depth)}, links [(a, b)]) from a GFA file; depth is None when no valid tag or name carries one.
+
+    A segment name that appears twice raises ValueError: the second line would silently replace the first and change the graph."""
     segments, links = {}, []
     with open(path, encoding="utf-8") as handle:
         for line in handle:
-            f = line.rstrip("\n").split("\t")
+            f = line.rstrip("\r\n").split("\t")
             if f[0] == "S" and len(f) >= 3:
                 name, seq, length, depth = f[1], f[2], None, None
                 for tag in f[3:]:
                     if tag.startswith("LN:i:"):
-                        length = int(tag[5:])
+                        try:
+                            length = max(0, int(tag[5:]))
+                        except ValueError:
+                            length = None
                     elif tag[:5] in ("dp:f:", "DP:f:"):
-                        depth = float(tag[5:])
+                        depth = _number(tag[5:])
                 if length is None:
                     length = len(seq) if seq != "*" else 0
                 if depth is None:
                     m = re.search(r"cov_([0-9.]+)", name)
-                    depth = float(m.group(1)) if m else None
+                    depth = _number(m.group(1)) if m else None
+                if name in segments:
+                    raise ValueError(f"{path}: segment {name!r} appears twice")
                 segments[name] = (length, depth)
             elif f[0] == "L" and len(f) >= 5:
                 links.append((f[1], f[3]))
@@ -111,8 +129,8 @@ def simple_cycles(comp, adjacency, budget):
     members = set(comp)
     cycles, work, capped = set(), 0, False
     for start in comp:
-        if len(comp) == 1 and start in adjacency.get(start, ()):
-            cycles.add((start,))
+        if start in adjacency.get(start, ()):
+            cycles.add((start,))                  # a segment linked to itself is a circular molecule on its own, also when other candidates touch it
         stack = [(start, [start], {start})]
         while stack:
             u, path, onpath = stack.pop()
@@ -146,6 +164,8 @@ def cycle_score(cycle, segments, min_cycle_bp, cv_max):
 def pack(cycles, scores, budget):
     """Node-disjoint set of cycles with the highest total score by branch and bound: (chosen, work, capped)."""
     order = sorted((c for c in cycles if scores[c] > 0), key=lambda c: (-scores[c], c))
+    truncated = len(order) > MAX_PACKED_CYCLES          # the search recurses once per cycle: keep the best-scoring ones and say so
+    order = order[:MAX_PACKED_CYCLES]
     suffix = [0.0] * (len(order) + 1)
     for i in range(len(order) - 1, -1, -1):
         suffix[i] = suffix[i + 1] + scores[order[i]]
@@ -171,7 +191,7 @@ def pack(cycles, scores, budget):
         go(i + 1, used, total, chosen)
 
     go(0, frozenset(), 0.0, [])
-    return best_set, work, capped
+    return best_set, work, capped or truncated
 
 
 def build(segments, links, allowed, depth_ratio, min_cycle_bp, cv_max, node_limit):
@@ -214,6 +234,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     segments, links = read_gfa(args.graph)
     allowed = read_ids(args.contigs) if args.contigs else None
+    if allowed and segments and not (allowed & set(segments)):
+        print(f"[reference_arm] none of the {len(allowed)} contig id(s) in {args.contigs} matches a segment name of {args.graph}; the graph and the contigs are not from the same assembly", file=sys.stderr)
+        return 2
     bins, card = build(segments, links, allowed, args.depth_ratio, args.min_cycle_bp, args.cv_max, args.node_limit)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8", newline="") as handle:

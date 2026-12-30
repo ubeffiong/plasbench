@@ -146,4 +146,46 @@ with tempfile.TemporaryDirectory() as tmp:
     lc.run(rev, sheet, os.path.join(big, "r"), boot=4)
     assert open(os.path.join(big, "r.latent_class_contigs.tsv"), "rb").read() == outs[0][1], "row order must not change the posteriors"
 
+
+# --- contigs with fewer than three voters cannot identify anyone's error: they must not inflate the estimates ---
+rng2 = random.Random("lone-voters")
+base_votes, _ = draw(3000, rng2, missing=0.0)
+lone = [{rng2.choice(FAMS): 1} for _ in range(6000)] + [{rng2.choice(FAMS): 0} for _ in range(6000)]      # one voter each, half of them "plasmid"
+clean = lc.fit(base_votes, FAMS)
+mixed = lc.fit(base_votes + lone, FAMS)
+for f in FAMS:
+    assert abs(mixed["sens"][f] - clean["sens"][f]) < 1e-9 and abs(mixed["spec"][f] - clean["spec"][f]) < 1e-9, (f, clean["sens"][f], mixed["sens"][f])
+assert mixed["identifying"] == len(base_votes) and len(mixed["q"]) == len(base_votes) + len(lone)      # but every contig still gets a posterior
+two = lc.fit(base_votes + [{FAMS[0]: 1, FAMS[1]: 1}] * 500, FAMS)
+assert abs(two["sens"][FAMS[0]] - clean["sens"][FAMS[0]]) < 1e-9, "two voters do not identify either"
+
+# --- families that never disagree cannot be told apart from the truth: withheld, not rated 0.97 ---
+with tempfile.TemporaryDirectory() as tmp2:
+    sheet2 = os.path.join(tmp2, "sheet.tsv")
+    with open(sheet2, "w") as f:
+        f.write("sample\tbioproject\torganism\n")
+        for i in range(30):
+            f.write(f"S{i}\tP{i}\tEscherichia coli\n")
+    table2 = os.path.join(tmp2, "contigs.tsv")
+    with open(table2, "w") as f:
+        f.write("\t".join(COLS) + "\n")
+        for i in range(30):
+            for j in range(10):
+                call = "plasmid" if j % 2 else "chromosome"
+                fam_p, fam_n = (";".join(FAMS[:3]), "") if j % 2 else ("", ";".join(FAMS[:3]))
+                f.write(f"S{i}\tc{j}\t{1000 + j}\t{fam_p}\t{fam_n}\t\n")
+    res_agree = lc.run(table2, sheet2, os.path.join(tmp2, "o"), boot=2)
+    assert res_agree["status"] == "underdetermined" and "never disagree" in res_agree["reason"], res_agree["status"] + res_agree["reason"]
+    assert all(t["status"] == "underdetermined" for t in res_agree["tools"])
+    # and too few contigs with 3+ voters
+    with open(table2, "w") as f:
+        f.write("\t".join(COLS) + "\n")
+        for i in range(30):
+            if i < 10:
+                f.write(f"S{i}\tc0\t1000\t{FAMS[0]}\t{FAMS[1]};{FAMS[2]}\t\n")       # 10 contigs with three voters
+            else:
+                f.write(f"S{i}\tc0\t1000\t{FAMS[i % 3]}\t\t\n")                      # 20 with one: they do not count
+    few3 = lc.run(table2, sheet2, os.path.join(tmp2, "p"), boot=2)
+    assert few3["status"] == "underdetermined", few3["status"]      # (here the families also fall under the vote gate; either reason withholds the model)
+
 print("latent_class_tools: all checks passed")

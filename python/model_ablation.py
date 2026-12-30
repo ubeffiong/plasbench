@@ -15,7 +15,7 @@ contigs (benchmark.consensus_contigs.tsv, with a truth label of PLASMID or CHROM
 
 Per arm: precision, recall and F1 over the labelled contigs in the table (a contig someone flagged, so recall here is among flagged contigs, not among all plasmid contigs), the F1 in each
 genus, and the WORST genus (among genera with at least stratum_min_points contigs), because a mean can hide a failing stratum. The simplest baseline is the better, by F1, of all_plasmid and
-replicon_rule. An arm `adds_value` only when the cluster-bootstrap interval of its F1 difference from that baseline is above zero; otherwise `does_not_add_value` and it is reported that way
+replicon_rule. An arm `adds_value` only when the cluster-bootstrap interval of its F1 difference from that baseline is above zero, the interval being Bonferroni-adjusted for the number of arms compared (each arm is a test; six of them at 95% each would flag a useless arm about one time in four); otherwise `does_not_add_value` and it is reported that way
 and not tuned until it passes. Under min_clusters independence clusters every row is `too_few_clusters` with counts only. A layer that is itself withheld is `withheld`.
 
     model_ablation.py --contigs results/benchmark.consensus_contigs.tsv --sample-sheet samples.tsv --out-prefix results/benchmark
@@ -41,7 +41,7 @@ STRATUM_FIELDS = ["arm", "genus", "contigs", "tp", "fp", "fn", "f1", "status"]
 ARMS = ("all_plasmid", "replicon_rule", "best_single_family", "family_majority", "tier1", "tier1_or_2", "latent_class", "calibrated_score")
 BASELINES = ("all_plasmid", "replicon_rule")
 FOLDS = 5
-BOOTSTRAP = 400
+BOOTSTRAP = 2000          # the interval below is Bonferroni-adjusted (its tails are 0.025 / comparisons), so its ends need enough draws to be more than the two extreme ones
 
 
 def f1_of(tp, fp, fn):
@@ -141,6 +141,7 @@ def total(by):
 
 
 def run(contigs_path, sample_sheet, out_prefix, gates=None, resamples=BOOTSTRAP):
+    ct.require_files(contigs=contigs_path, sample_sheet=sample_sheet)
     gates = gates if gates is not None else ct.load_gates()
     units = build_units(contigs_path, sample_sheet)
     clusters = sorted({u["cluster"] for u in units})
@@ -158,6 +159,8 @@ def run(contigs_path, sample_sheet, out_prefix, gates=None, resamples=BOOTSTRAP)
         base_name = max(BASELINES, key=lambda a: (f1_of(*total(per[a][0])) or 0.0, a))
         rng = random.Random("ablation")
         draws = [[clusters[rng.randrange(len(clusters))] for _ in clusters] for _ in range(int(resamples))]
+        n_compared = max(1, sum(1 for a in ARMS if a not in BASELINES and preds[a] is not None))      # arms compared with the baseline; each is one test
+        tail = 0.025 / n_compared                                                                    # Bonferroni: the family of comparisons keeps a 5% false-"adds_value" rate, not each arm
 
         def f1_resampled(arm, picks):
             t = [0, 0, 0]
@@ -199,12 +202,12 @@ def run(contigs_path, sample_sheet, out_prefix, gates=None, resamples=BOOTSTRAP)
                     x, b = f1_resampled(a, picks), f1_resampled(base_name, picks)
                     if x is not None and b is not None:
                         diffs.append(x - b)
-                low, high = ct.percentile(diffs, 0.025), ct.percentile(diffs, 0.975)
+                low, high = ct.percentile(diffs, tail), ct.percentile(diffs, 1.0 - tail)
                 row.update(f1_diff_vs_baseline=(f1 - f1_of(*total(per[base_name][0]))) if f1 is not None else None, low=low, high=high)
                 if low is not None and low > 0:
-                    row.update(verdict="adds_value", reason=f"the interval of the F1 difference from {base_name} is above zero")
+                    row.update(verdict="adds_value", reason=f"the Bonferroni-adjusted interval ({n_compared} comparisons) of the F1 difference from {base_name} is above zero")
                 else:
-                    row.update(verdict="does_not_add_value", reason=f"the interval of the F1 difference from {base_name} includes zero or is negative; reported, not tuned")
+                    row.update(verdict="does_not_add_value", reason=f"the Bonferroni-adjusted interval ({n_compared} comparisons) of the F1 difference from {base_name} includes zero or is negative; reported, not tuned")
             rows.append(row)
     fmt = lambda rs, fs: [{k: (ct.fmt(v) if isinstance(v, float) else ("" if v is None else v)) for k, v in ((f, r.get(f)) for f in fs)} for r in rs]  # noqa: E731
     write_tsv(out_prefix + ".model_ablation.tsv", ARM_FIELDS, fmt(rows, ARM_FIELDS))
@@ -230,4 +233,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(ct.run_main(main, "model_ablation"))

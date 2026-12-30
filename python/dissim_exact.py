@@ -120,6 +120,10 @@ def dissimilarity_exact(pred_bins, truth, lengths, alpha=0.5, max_calls=DEFAULT_
 
     Returns the dict of bin_agreement.dissimilarity_aware plus `components`, `largest_component_families` and `search` in
     ('none', 'exact', 'capped'). `calls` is the total over components; `max_calls` is the budget of each component."""
+    if not 0.0 <= alpha <= 1.0:
+        raise ValueError(f"alpha must lie in [0, 1], got {alpha!r}")
+    if max_calls < 1:
+        raise ValueError(f"max_calls must be at least 1, got {max_calls!r}")
     copies = {}
     for side, bins in enumerate((pred_bins, truth)):
         for b in sorted(bins):
@@ -172,7 +176,7 @@ def compare_row(sample, tool, pred, truth, lengths, alpha, registered_calls, exa
     exact = dissimilarity_exact(ba._filter_pred(pred, labels, 0), ba.truth_bins(labels, 0), ba.lengths_of(labels), alpha, exact_calls)
     row.update(registered_dissimilarity=ba._fmt(reg["dissim"]), registered_search=reg["search"],
                exact_dissimilarity=ba._fmt(exact["dissim"]), exact_search=exact["search"],
-               difference=ba._fmt(reg["dissim"] - exact["dissim"]), repeat_families=exact["repeat_families"],
+               difference="" if exact["search"] == "capped" else ba._fmt(reg["dissim"] - exact["dissim"]), repeat_families=exact["repeat_families"],
                components=exact["components"], largest_component_families=exact["largest_component_families"], calls=exact["calls"])
     if exact["search"] == "capped":
         row["status"] = "work_limit_reached"
@@ -180,6 +184,8 @@ def compare_row(sample, tool, pred, truth, lengths, alpha, registered_calls, exa
 
 
 def scan(bins_dir, alpha, registered_calls, exact_calls, limit=0):
+    if not os.path.isdir(bins_dir):
+        raise FileNotFoundError(f"input folder not found - bins_dir: {bins_dir}")
     rows = []
     for sample in pr.samples_in(bins_dir)[:limit or None]:
         truth, tl = pr.read_bins(os.path.join(bins_dir, sample, "ground_truth_bins.tsv"))
@@ -197,7 +203,7 @@ def scan(bins_dir, alpha, registered_calls, exact_calls, limit=0):
 def summarise(rows):
     """Counts the owner needs for the M3a decision: how many rows the registered search capped, and how far exact differs."""
     done = [r for r in rows if r["exact_dissimilarity"] != ""]
-    diffs = [float(r["difference"]) for r in done]
+    diffs = [float(r["difference"]) for r in done if r["difference"] != ""]       # a capped exact value is only an upper bound: it says nothing about how far the registered value is
     return {"rows": len(rows), "compared": len(done),
             "registered_capped": sum(1 for r in done if r["registered_search"] == "capped"),
             "registered_exact": sum(1 for r in done if r["registered_search"] in ("exact", "none")),
@@ -235,6 +241,8 @@ def main(argv=None):
     scan_p.add_argument("--registered-max-calls", type=int, default=200000, help="the registered search's budget (its default)")
     scan_p.add_argument("--limit", type=int, default=0, help="only the first N isolates in sorted order (0 = all); for quick reproduction checks")
     args = parser.parse_args(argv)
+    if not 0.0 <= args.alpha <= 1.0 or args.max_calls < 1 or args.registered_max_calls < 1 or args.limit < 0:
+        parser.error("--alpha must lie in [0, 1]; --max-calls, --registered-max-calls must be at least 1; --limit must not be negative")
     rows = scan(args.bins_dir, args.alpha, args.registered_max_calls, args.max_calls, args.limit)
     path, s = write(rows, args.out_prefix, args.alpha, args.registered_max_calls, args.max_calls, args.bins_dir)
     print(f"[dissim_exact] {s['compared']}/{s['rows']} compared; registered capped {s['registered_capped']}; exact capped "
@@ -243,4 +251,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(ct.run_main(main, "dissim_exact"))

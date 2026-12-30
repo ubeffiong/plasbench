@@ -67,6 +67,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert by[by["tier1"]["baseline"]]["verdict"] == "baseline"
     assert sorted(r["verdict"] for r in res["rows"] if r["arm"] in ma.BASELINES) == ["baseline", "baseline"]
     assert by["family_majority"]["verdict"] == "adds_value" and by["family_majority"]["low"] > 0, by["family_majority"]
+    # every verdict against the baseline is family-wise: the reason says so and how many comparisons it was adjusted for
+    for arm_name, arm_row in by.items():
+        if arm_row.get("verdict") in ("adds_value", "does_not_add_value"):
+            assert "Bonferroni-adjusted interval" in arm_row["reason"] and "comparisons" in arm_row["reason"], arm_row
     for arm in ("family_majority", "tier1", "best_single_family", "latent_class"):
         assert by[arm]["f1"] is not None and 0 <= by[arm]["precision"] <= 1 and 0 <= by[arm]["recall"] <= 1
     # the worst genus is the minimum over the genera that passed the size gate, in the strata table

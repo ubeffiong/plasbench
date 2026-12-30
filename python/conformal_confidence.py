@@ -13,7 +13,7 @@ quantile, the stratum cannot make the claim, and nothing is reported for it (it 
 
 Mondrian strata (taxon_group, sequencing_mode, size_class) give a separate quantile to each kind of unit. A stratum supplies a quantile only with at least
 conformal_stratum_min_units units AND conformal_stratum_min_clusters independence clusters (units of one cluster are not independent) AND a finite quantile. A unit whose
-stratum fails falls back, in order, to (taxon_group, sequencing_mode), then taxon_group, then all units, and takes the FIRST that itself passes: status low_support_backoff.
+stratum fails falls back, in order, to (taxon_group, sequencing_mode), then taxon_group, then all units, and takes the FIRST that itself passes: status low_support_backoff. A taxon group with no calibration unit at all gets no fallback to the pooled strata (out_of_domain_uncalibrated): the pooled bound would describe other taxa.
 When none passes the status is out_of_domain_uncalibrated and there is no number. In domain means the unit's own stratum passed.
 
 What the statement is and is not: marginal over units drawn like the calibration set, not conditional on this unit, and only as exchangeable as the calibration units are
@@ -84,9 +84,19 @@ def stratum_quantile(items, gates, alpha):
     return q, n, clusters, passes
 
 
+def taxon_known(strata, taxon):
+    """True when the calibration set holds at least one unit of this taxon group. A taxon the calibration set never saw gets no bound from the pooled strata: a statement
+    about 'units like these' would be about a population nobody calibrated on."""
+    return bool(strata.get((taxon, ALL, ALL)))
+
+
 def reliability(unit, strata, gates, alpha):
     """The reliability row of one unit: its own stratum if it passes, else the first ancestor that does, else nothing."""
     own = chain(unit["taxon"], unit["mode"], unit["size"])
+    if not taxon_known(strata, unit["taxon"]):
+        return {"unit": unit["unit"], "stratum": name(own[0]), "predicted_loss": unit["predicted"], "used_stratum": "", "status": "out_of_domain_uncalibrated",
+                "calibration_units": 0, "calibration_clusters": 0,
+                "statement": f"taxon group {unit['taxon']!r} has no calibration units; no reliability is claimed from other taxa"}
     row = {"unit": unit["unit"], "stratum": name(own[0]), "predicted_loss": unit["predicted"]}
     for level, s in enumerate(own):
         q, n, k, ok = stratum_quantile(strata.get(s, []), gates, alpha)
@@ -115,7 +125,7 @@ def coverage_rows(heldout, strata, gates, alpha):
     for s in sorted(groups):
         members = groups[s]
         served = None
-        for t in chain(*s):
+        for t in (chain(*s) if taxon_known(strata, s[0]) else []):
             q, _, _, ok = stratum_quantile(strata.get(t, []), gates, alpha)
             if ok:
                 served = q
@@ -128,27 +138,51 @@ def coverage_rows(heldout, strata, gates, alpha):
             cov = sum(1 for r in members if r["observed"] <= r["predicted"] + served) / n
             se = math.sqrt(max(cov * (1.0 - cov), (1.0 - alpha) * alpha / 4.0) / n)   # never zero: a perfect observed rate still has sampling error
             z = (cov - (1.0 - alpha)) / se
-            allowed = n >= gates["conformal_min_units"]
+            clusters = row["heldout_clusters"]
+            allowed = n >= gates["conformal_min_units"] and clusters >= gates["conformal_stratum_min_clusters"]
             under = z < -gates["conformal_coverage_se"]
             row.update(observed_coverage=cov, se=se, z=z, claim_allowed="yes" if allowed else "no",
                        status="stale" if under else ("ok" if allowed else "too_few_units"),
                        reason=("coverage is below nominal by more than the allowed standard errors" if under else
-                               ("" if allowed else f"under {int(gates['conformal_min_units'])} held-out units: no coverage claim")))
+                               ("" if allowed else f"under {int(gates['conformal_min_units'])} held-out units or {int(gates['conformal_stratum_min_clusters'])} clusters: no coverage claim")))
         rows.append(row)
     return rows
 
 
-def read_units(path, with_observed):
-    rows = []
+def read_units_counted(path, with_observed):
+    """(rows, skipped): a row with a missing or non-numeric `predicted` (or `observed`) is counted in `skipped`, never silently dropped; a number outside [0, 1] (a loss is a
+    fraction) or a duplicate unit id raises ValueError, because either would bend the quantile without a trace."""
+    rows, skipped, seen = [], 0, set()
     for r in read_tsv_rows(path, missing=list):
         pred = number(r.get("predicted"))
         obs = number(r.get("observed")) if with_observed else None
-        if pred is None or (with_observed and obs is None):
+        if pred is None or (with_observed and obs is None) or pred != pred or (obs is not None and obs != obs):
+            skipped += 1
             continue
-        rows.append({"unit": r.get("unit", ""), "cluster": r.get("cluster") or f"unit:{r.get('unit', '')}", "taxon": (r.get("taxon_group") or "unknown").lower(),
-                     "mode": (r.get("sequencing_mode") or "unknown").lower(), "size": (r.get("size_class") or "unknown").lower(), "predicted": pred, "observed": obs})
+        for label, v in (("predicted", pred), ("observed", obs)):
+            if v is not None and not 0.0 <= v <= 1.0:
+                raise ValueError(f"{path}: unit {r.get('unit', '')!r} has {label} = {v} outside [0, 1]")
+        unit = (r.get("unit") or "").strip()
+        if unit in seen:
+            raise ValueError(f"{path}: unit {unit!r} appears twice; a repeated unit would count as two independent calibration points")
+        seen.add(unit)
+        rows.append({"unit": unit, "cluster": (r.get("cluster") or "").strip() or f"unit:{unit}", "taxon": (r.get("taxon_group") or "unknown").strip().lower() or "unknown",
+                     "mode": (r.get("sequencing_mode") or "unknown").strip().lower() or "unknown", "size": (r.get("size_class") or "unknown").strip().lower() or "unknown",
+                     "predicted": pred, "observed": obs})
     rows.sort(key=lambda r: r["unit"])
-    return rows
+    return rows, skipped
+
+
+def read_units(path, with_observed):
+    return read_units_counted(path, with_observed)[0]
+
+
+def check_disjoint(cal, heldout):
+    """The held-out audit is only an audit when the held-out units share no unit and no cluster with the calibration set; otherwise coverage is inflated by leakage."""
+    shared_units = {r["unit"] for r in cal} & {r["unit"] for r in heldout}
+    shared_clusters = {r["cluster"] for r in cal} & {r["cluster"] for r in heldout}
+    if shared_units or shared_clusters:
+        raise ValueError(f"held-out set overlaps the calibration set (units {sorted(shared_units)[:3]}, clusters {sorted(shared_clusters)[:3]}): the coverage audit would be inflated")
 
 
 def _fmt(rows, fields):
@@ -156,13 +190,16 @@ def _fmt(rows, fields):
 
 
 def run(cal_path, targets_path, out_prefix, heldout_path=None, gates=None):
+    ct.require_files(calibration=cal_path, targets=targets_path, heldout=heldout_path)
     gates = gates if gates is not None else ct.load_gates()
     alpha = gates["conformal_alpha"]
-    cal = read_units(cal_path, True)
-    targets = read_units(targets_path, False)
+    cal, skipped_cal = read_units_counted(cal_path, True)
+    targets, skipped_targets = read_units_counted(targets_path, False)
+    heldout, skipped_heldout = read_units_counted(heldout_path, True) if heldout_path else ([], 0)
+    check_disjoint(cal, heldout)
     strata = build_strata(cal)
     risk = [reliability(u, strata, gates, alpha) for u in targets]
-    cover = coverage_rows(read_units(heldout_path, True), strata, gates, alpha) if heldout_path else []
+    cover = coverage_rows(heldout, strata, gates, alpha) if heldout_path else []
     write_tsv(out_prefix + ".conformal_risk.tsv", RISK_FIELDS, _fmt(risk, RISK_FIELDS))
     write_tsv(out_prefix + ".conformal_coverage.tsv", COVERAGE_FIELDS, _fmt(cover, COVERAGE_FIELDS))
     counts = {}
@@ -172,7 +209,7 @@ def run(cal_path, targets_path, out_prefix, heldout_path=None, gates=None):
         out_prefix + ".conformal.card.json", "conformal_confidence", VERSION,
         params={"method": "split conformal, signed residual observed - predicted, exact k-th order statistic, Mondrian strata with ancestor backoff", "alpha": alpha,
                 "strata": "taxon_group/sequencing_mode/size_class", "not_built": "cross-conformal"},
-        seeds=[], work={"calibration_units": len(cal), "targets": len(targets), "strata": len(strata)},
+        seeds=[], work={"calibration_units": len(cal), "targets": len(targets), "strata": len(strata), "rows_skipped_unreadable": skipped_cal + skipped_targets + skipped_heldout},
         strata={"status_counts": counts, "calibration_clusters": len({r["cluster"] for r in cal})},
         gates={k: gates[k] for k in ("conformal_alpha", "conformal_min_units", "conformal_stratum_min_units", "conformal_stratum_min_clusters", "conformal_coverage_se")},
         inputs={"calibration": cal_path, "targets": targets_path, **({"heldout": heldout_path} if heldout_path else {})}, contract_version=VERSION,
@@ -194,4 +231,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(ct.run_main(main, "conformal_confidence"))

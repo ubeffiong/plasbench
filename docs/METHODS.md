@@ -1712,6 +1712,10 @@ An optional add-on, off by default and never on the search path, that bins an as
 
 `cohort_run_kit.py` prepares, and never runs, the cohort: a run plan with the cluster-gate arithmetic and a rough read-volume estimate, a resumable run script, and an after-run script that consolidates and calls every model. `reproduction_kit.py run` rebuilds the unit tests, the validation report and an exact-dissimilarity table for the first isolates of the PlasEval cohort on any machine, compares SHA-256 hashes (line endings normalised) with `docs/reproduction_hashes.tsv`, and writes a pass/fail sheet an outside group can send back. A recorded hash is rewritten only by `reproduction_kit.py record`, after a deliberate change.
 
+### Models under bad input
+
+Every model analysis checks its input files first and exits 2 with a message when one is missing, so a wrong path is never mistaken for "too few clusters". The shared toolkit refuses what it cannot fit honestly: NaN or infinite values, probabilities or labels outside [0, 1], negative weights and lists of different lengths; a fit that saw nothing, one class only, or reached the end of its search range reports `converged = false`. A held-out audit (conformal coverage) must share no unit and no cluster with the calibration set. A taxon group the calibration set never saw is `out_of_domain_uncalibrated`: the pooled strata describe other taxa. The latent-class model fits on contigs voted on by three or more families only, and is withheld when the families never disagree. A repeat is decomposed only when every molecule of its tool has a usable depth. `python/reproduction_kit.py run --quick` skips the two slowest tests and its sheet says it is not a reproduction. The tests are in `test/test_models_adversarial.py` and at the end of each model's own test file.
+
 ## Which tool, for what (`report_which_tool.py`)
 
 A report section that reads four tables the run already wrote, side by side, so a reader can ask which tool does well for which plasmids, how it fails, and at what cost:

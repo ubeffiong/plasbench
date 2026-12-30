@@ -143,10 +143,23 @@ def run_rows(repeats, molecules_by_key, gates):
     mult, alts = [], []
     for r in repeats:
         key = (r["sample"], r["tool"])
-        mols = [(m, d) for m, d in molecules_by_key.get(key, []) if d is not None and d > 0]
+        listed = molecules_by_key.get(key, [])
+        mols = [(m, d) for m, d in listed if d is not None and math.isfinite(d) and d > 0]
         row = {"sample": r["sample"], "tool": r["tool"], "repeat": r["repeat"], "depth": r["depth"], "molecules": len(mols)}
-        if r["depth"] is None or r["depth"] <= 0 or not mols:
+        depth = r["depth"]
+        unusable = [m or "?" for m, d in listed if d is None or not math.isfinite(d) or d <= 0]
+        names_seen = [m for m, _ in listed]
+        if depth is None or not math.isfinite(depth) or depth <= 0 or not mols:
             row.update(status="withheld", reason="no depth for the repeat or no molecule with a depth")
+            mult.append(row)
+            continue
+        if unusable:
+            # dropping a molecule would let the depth be explained by the others alone: a confident answer that ignores a possible owner of the repeat
+            row.update(status="withheld", reason=f"{len(unusable)} molecule(s) without a usable depth ({', '.join(sorted(unusable)[:3])}); an answer that ignored them could be wrong")
+            mult.append(row)
+            continue
+        if len(set(names_seen)) != len(names_seen):
+            row.update(status="withheld", reason="two molecules share a name; their copy numbers could not be told apart")
             mult.append(row)
             continue
         res = solve(r["depth"], mols, gates)
@@ -189,6 +202,7 @@ def run_rows(repeats, molecules_by_key, gates):
 
 
 def read_generic(repeats_path, molecules_path):
+    ct.require_files(repeats=repeats_path, molecules=molecules_path)
     repeats = [{"sample": r.get("sample", ""), "tool": r.get("tool", ""), "repeat": r.get("repeat", ""), "depth": number(r.get("depth")), "assigned": r.get("assigned", "")}
                for r in read_tsv_rows(repeats_path, missing=list)]
     mols = defaultdict(list)
@@ -199,6 +213,7 @@ def read_generic(repeats_path, molecules_path):
 
 def read_consensus(contigs_path, bins_path):
     """Repeats are contigs that a tool put in two or more of its bins; molecules are that tool's bins plus the chromosome (depth / depth ratio of any contig of the isolate)."""
+    ct.require_files(contigs=contigs_path, bins=bins_path)
     chrom, depth_of = {}, {}
     for r in read_tsv_rows(contigs_path, missing=list):
         d, ratio = number(r.get("depth")), number(r.get("depth_ratio_to_chromosome"))
@@ -209,8 +224,7 @@ def read_consensus(contigs_path, bins_path):
     for r in read_tsv_rows(bins_path, missing=list):
         mols[(r.get("sample"), r.get("tool"))].append((f"bin{r.get('bin')}", number(r.get("mean_depth"))))
     for (sample, tool), lst in list(mols.items()):
-        if sample in chrom:
-            lst.append(("chromosome", chrom[sample]))
+        lst.append(("chromosome", chrom.get(sample)))          # no chromosome depth (None) withholds the repeat: the chromosome is the usual owner of most copies
     repeats = []
     for (sample, contig), (d, bins) in sorted(depth_of.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))):
         per_tool = defaultdict(list)
@@ -273,4 +287,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(ct.run_main(main, "repeat_depth_decomposition"))
