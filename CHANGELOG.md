@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- PLASMe's database and run fixes restored (they were undone by a merge)
+- The four PLASMe fixes of #377 (no `-d` option to `PLASMe.py`, no `--database` option to `PLASMe_db.py`, `PLASMe_db.py` as an installed command, the Zenodo redirect), with the PLASMe recipe of the real-binary check and `test/test_plasme_wiring.py`, were removed again by the merge of #381, whose branch had been merged with an older main. They are restored from the merged #377; `test_plasme_wiring.py` is the guard that would have caught it, and it is registered in `test/run_tests.sh` and `test/shard_weights.tsv` again.
+
 ### Added -- the Evidence atlas: mobile-element and consensus tables drawn as linked, exportable cards (no registered score or rank changes)
 
 A new report view, **Evidence atlas** (`#atlas`), draws 24 cards in two themes -- mobile elements and repeats, and consensus, bins and PEFR -- for tables the report had only listed in the file explorer: IS copy recovery and retention, resistance genes kept with their element, repeat complexity and resolution, the consensus contig tiers and evidence-family matrix, the decision rule that fixed each contig's tier, contig depth, the bin overlap between two tools, a fused method beside its parents (with a Bland-Altman view), the bin checks and scorecard validation, the PEFR decoy FDR, posterior margin, perturbation and walks, and the provenance of a consensus call. The truth, ranking, difficulty, utility, cost and assembly-graph tables are drawn by the separate *Evidence and robustness* view; the atlas does not repeat them, and `config/report_figures_explorer_only.tsv` records, for every other plan output, whether it is drawn there or left to the Artifact explorer.
