@@ -899,8 +899,9 @@ run_plasme() {
             rm -rf "$OUT" "$PRED" "$DONE"; mkdir -p "$OUT"
             log "  plasme ($SAMPLE) ..."
             local START; START=$(profile_start)
-            if profile_exec PLASMe.py "$CONTIGS" "$OUT/plasme_output.fasta" -d "$PLASME_DB" \
-                    -p "$PLASME_PROBABILITY" -t "$PLASME_THREADS" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
+            # PLASMe.py has no database option: it reads "DB" in its WORKING folder (checked against v1.1), so it runs in $OUT with DB linked to PLASME_DB.
+            if ln -sfn "$(cd "$PLASME_DB" && pwd)" "$OUT/DB" && ( cd "$OUT" && profile_exec PLASMe.py "$(cd "$(dirname "$CONTIGS")" && pwd)/$(basename "$CONTIGS")" "$OUT/plasme_output.fasta" \
+                    -p "$PLASME_PROBABILITY" -t "$PLASME_THREADS" ) > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 run_adapter adapt_plasme.sh "$OUT" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log" && tool_local_finish; then
                 mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "" "$(profile_elapsed "$START")"
             else

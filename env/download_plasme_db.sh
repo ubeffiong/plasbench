@@ -52,15 +52,26 @@ fi
 mkdir -p "$OUTPUT_DIR"
 require_internet --action "Downloading the PLASMe database" --hint "Download it on a computer with internet and point PLASME_DB at it." zenodo
 log "Running PLASMe_db.py (this can take a while for a ~12.4 GB database)..."
-# PLASMe_db.py's exact flag for a custom destination is not independently
-# confirmed (its README documents the script's existence and default
-# in-place download, not every flag) -- verify against the installed
-# version's --help at first real use and adjust if it differs.
-# Into OUTPUT_DIR.partial first, moved into place (and marked) only when the download finished.
+# PLASMe_db.py takes only --threads and --keep_zip: it has NO destination option. It downloads DB.zip from Zenodo (md5 checked), unpacks it into a DB folder
+# NEXT TO ITS OWN SCRIPT and builds the DIAMOND and BLAST indexes there (checked against v1.1, 30 Dec 2026). So the database is built in place and then moved
+# to OUTPUT_DIR (PLASME_DB), and run_plasme() points PLASMe at it with a DB link (PLASMe.py reads "DB" in its working folder, not next to the script).
+PLASME_SCRIPT="$(command -v PLASMe_db.py)" || die "PLASMe_db.py not found; install PLASMe first (plasbench install-tools plasme --yes)"
+# the command is a wrapper (python/source_install.py); the script it runs is the last quoted path of its exec line
+PLASME_SRC="$(sed -n 's/^exec .* "\([^"]*PLASMe_db\.py\)".*/\1/p' "$PLASME_SCRIPT" | tail -1)"
+[[ -f "$PLASME_SRC" ]] || PLASME_SRC="$PLASME_SCRIPT"
+PLASME_SRC_DIR="$(cd "$(dirname "$PLASME_SRC")" && pwd)"
+[[ ! -e "$PLASME_SRC_DIR/DB" ]] || die "$PLASME_SRC_DIR/DB already exists (a half-finished earlier download?); move it to $OUTPUT_DIR if it is complete, or remove it, then run this again"
+# Zenodo now answers PLASMe_db.py's address (/record/8046934/files/DB.zip) with a 301 to /records/..., and PLASMe_db.py fetches it with `curl` WITHOUT -L, so it
+# saves the 245-byte redirect page as DB.zip and stops ("not a zip file", checked 30 Dec 2026). So the archive is fetched here, following redirects and resuming a
+# partial file; PLASMe_db.py then checks its md5 (its own, b32263ad...) and builds the indexes.
+PLASME_ZIP_URL="${PLASME_ZIP_URL:-https://zenodo.org/records/8046934/files/DB.zip?download=1}"
+if [[ ! -s "$PLASME_SRC_DIR/DB.zip" ]] || [[ "$(wc -c < "$PLASME_SRC_DIR/DB.zip")" -lt 1000000 ]]; then rm -f "$PLASME_SRC_DIR/DB.zip"; fi
+curl -fL --retry 5 --retry-all-errors --connect-timeout 30 -C - "$PLASME_ZIP_URL" --output "$PLASME_SRC_DIR/DB.zip" || die "the PLASMe database download failed (rerun to resume)"
+PLASMe_db.py --threads "${PLASME_THREADS:-4}" || { rm -rf "$PLASME_SRC_DIR/DB"; die "PLASMe_db.py failed"; }
+[[ -f "$PLASME_SRC_DIR/DB/plsdb_Mar30.dmnd" ]] || { rm -rf "$PLASME_SRC_DIR/DB"; die "PLASMe_db.py did not build its indexes (no DB/plsdb_Mar30.dmnd)"; }
 PARTIAL="${OUTPUT_DIR%/}.partial"
-rm -rf "$PARTIAL"; mkdir -p "$PARTIAL"
-PLASMe_db.py --database "$PARTIAL" || { rm -rf "$PARTIAL"; die "PLASMe_db.py failed"; }
-[[ -n "$(ls -A "$PARTIAL" 2>/dev/null)" ]] || { rm -rf "$PARTIAL"; die "PLASMe_db.py wrote nothing"; }
+rm -rf "$PARTIAL"
+mv "$PLASME_SRC_DIR/DB" "$PARTIAL"
 rm -rf "$OUTPUT_DIR"      # an empty leftover (a populated folder returned above)
 mv "$PARTIAL" "$OUTPUT_DIR"
 db_mark_complete "$OUTPUT_DIR"

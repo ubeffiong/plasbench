@@ -13,6 +13,13 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- three faults in PLASMe's database and run steps, found by trying to make its real-binary record
+- `scripts/04_run_tools.sh` passed `-d "$PLASME_DB"` to `PLASMe.py`, which has no such option (it is commented out upstream, v1.1): every real PLASMe run would have stopped with an argument error. PLASMe reads `DB` in its working folder, so stage 4 now runs it in the tool's output folder with `DB` linked to `PLASME_DB`, and gives it an absolute input path.
+- `env/download_plasme_db.sh` passed `--database` to `PLASMe_db.py`, which only has `--threads` and `--keep_zip` and builds its database next to its own script. The script now runs it there and moves the result to `PLASME_DB`, and it refuses to overwrite a leftover `DB` folder.
+- `PLASMe_db.py` was not an installed command (only `PLASMe.py` was), so the download step could not start on a clean install; it is now one (`config/source_tools.json`).
+- Zenodo now answers PLASMe's database address with a 301, and `PLASMe_db.py` fetches it with `curl` without `-L`, saving the 245-byte redirect page as `DB.zip`; the download script now fetches the archive itself, following redirects and resuming.
+- `test/real_tools/check_real_tool.py` has a PLASMe recipe, and `test/test_plasme_wiring.py` keeps the four faults fixed. Not yet done: a real PLASMe run on the fixture (the 13.6 GB database was still downloading), so PLASMe is not `real_binary_checked`.
+
 ### Added -- PEFR stage 4: soft sequence evidence, Bayes factor, target-decoy table, perturbation arm, equivalence-class exports
 - Experimental and descriptive; changes no score. K-mer completeness of the reads that map onto a prediction (circular by construction, said so; the solid-k-mer cutoff follows the k-mer depth because errors repeat by chance at high depth: a fixed cutoff of 2 read 0.23 against a true plasmid at about 160x) and GC consistency inside a bin (a guard row that can only contradict); the log10 Bayes factor for plasmid against the other four explanations in the posterior summary; `plasbench analysis pefr-posterior decoy-fdr` (target-decoy table on labelled predictions); `pefr-panel --perturb N` (the same predictions on thinner reads); `plasbench analysis pefr-export` (equivalence_classes.json and a Bandage CSV per isolate with a graph, stage 6 `RUN_PEFR_EXPORT`); `plasbench analysis pefr-inference` (the whole chain in one command). Not adopted from the fourth plan, on purpose: a required rep or partition gene, a heavy chromosome-marker penalty, completeness against the bin's own reads, and independent k-mer and depth factors. See README "Phase four" and docs/PEFR.md.
 ### Changed -- eight tools raised to real_binary_checked (smoke only)
