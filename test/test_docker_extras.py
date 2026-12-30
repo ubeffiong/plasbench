@@ -50,9 +50,12 @@ check("stream() defaults to one notice a minute", inspect.signature(dr.stream).p
 src = inspect.getsource(dr.ensure_image)
 check("pull and build pass the minute interval, not 30 s", "30.0" not in src and src.count("60.0") >= 2, re.findall(r".*(?:30|60)\.0.*", src))
 lines = []
+import time  # noqa: E402
+_t0 = time.time()
 code, _tail = dr.stream([sys.executable, "-c", "import time; time.sleep(2.6)"], out=lines.append, heartbeat=1.0, what="pulling x")
+_elapsed = time.time() - _t0   # a loaded machine runs the child longer than 2.6 s; the rule is one notice per interval of real time
 beats = [l for l in lines if "still working" in l]
-check("a quiet command gets at most one notice per interval", code == 0 and 1 <= len(beats) <= 2, (code, beats))
+check("a quiet command gets at most one notice per interval", code == 0 and 1 <= len(beats) <= max(2, int(_elapsed / 1.0)), (code, beats, round(_elapsed, 1)))
 
 print("the read-only environment classifier")
 d = idg.diagnose("error    libmamba Could not open lockfile '/opt/conda/envs/plasbench/conda-meta/conda-meta.lock'", "/h/extras", container=True)
