@@ -721,6 +721,7 @@ test_pefr_stage2.py	6
 test_pefr_stage3.py	8
 test_pefr_stage4.py	6
 test_pefr_adversarial.py	8
+test_pefr_real_data.py	3
 test_bin_scorecard.py	3
 test_bin_scorecard_validation.py	3
 test_consensus_evidence.py	2

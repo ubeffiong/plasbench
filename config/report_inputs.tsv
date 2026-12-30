@@ -398,6 +398,7 @@ benchmark.pefr_graph_identifiability.tsv	aggregate	pefr_structure.py	6	the isola
 benchmark.pefr_orthogonal_evidence.tsv	aggregate	pefr_structure.py	6	the isolate's graph, long reads and Hi-C reads	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure		enriches	reads-only
 benchmark.pefr_encoder_evidence.tsv	aggregate	pefr_encoder.py	6	a validated encoder model (PEFR_ENCODER_MODEL) and the predictions	plasbench analysis pefr-encoder score		enriches	reads-only
 benchmark.pefr_encoder_cv.tsv	aggregate	pefr_encoder.py	6	labelled plasmid and chromosome sequence	plasbench analysis pefr-encoder train		enriches	reads-only
+benchmark.pefr_orthogonal_check.tsv	aggregate	pefr_orthogonal_check.py	6	a closed assembly of the isolate, its contigs and its long reads	plasbench analysis pefr-orthogonal-check		enriches	reads-only
 benchmark.pefr_calibration_real.tsv	aggregate	pefr_posterior.py	6	benchmark.pefr_claims inputs and scored predictions	plasbench analysis pefr-posterior calibrate-real		enriches	reads-only
 benchmark.pefr_exports.tsv	aggregate	pefr_export.py	6	the isolate's assembly graph and the PEFR tables	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-export		enriches	reads-only
 benchmark.pefr_decoy_fdr.tsv	aggregate	pefr_posterior.py	6	benchmark.pefr_claims inputs and labelled predictions	plasbench analysis pefr-posterior decoy-fdr --labels labels.tsv		enriches	reads-only
