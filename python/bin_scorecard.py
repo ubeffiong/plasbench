@@ -572,6 +572,19 @@ def read_fasta_dict(path):
     return checks.read_fasta(path)
 
 
+def duplicate_ids(path):
+    """Record ids that appear more than once in a FASTA (the dictionary reader would keep only the last)."""
+    seen, repeated = set(), []
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if line.startswith(">"):
+                name = line[1:].split()[0] if line[1:].split() else ""
+                if name in seen and name not in repeated:
+                    repeated.append(name)
+                seen.add(name)
+    return repeated
+
+
 def read_proteins(path):
     """{record: set of gene symbols} from an annotate_proteins.py table (sequence_id, gene), or None."""
     if not path or not Path(path).is_file():
@@ -722,16 +735,26 @@ def stage_six(args, rules, compat):
 def standalone(args, rules, compat):
     """Any predicted plasmid FASTA: a directory (one bin per file) or one file (one bin per record), with an optional assembly, bins table, reads and graph."""
     import reference_free_evidence as rfe
+    if args.plasmids and not Path(args.plasmids).exists():
+        raise ValueError(f"--plasmids {args.plasmids} does not exist")
+    for given in (args.assembly, args.bins, args.graph):
+        if given and not Path(given).is_file():
+            raise ValueError(f"{given} does not exist")
     assembly = read_fasta_dict(args.assembly) if args.assembly else {}
-    source = Path(args.plasmids)
+    source = Path(args.plasmids or ".")
     files = sorted(p for p in source.iterdir() if p.suffix.lower() in (".fa", ".fasta", ".fna", ".fas")) if source.is_dir() else [source]
     bins, sequences = {}, dict(assembly)
     if args.bins:
         table = copy_number.read_bins(args.bins)
         for b, ids in table.items():
             bins[b] = [i for i in ids if i in assembly]
+            if len(bins[b]) < len(ids):
+                print(f"warning: bin {b} names {len(ids) - len(bins[b])} sequence(s) that are not in --assembly; they are left out of the bin", file=sys.stderr)
     else:
         for path in files:
+            repeated = duplicate_ids(path)
+            if repeated:
+                raise ValueError(f"{path} repeats the record id {repeated[0]!r} ({len(repeated)} repeated id(s)); a repeated id would silently replace the earlier sequence, so give every record its own id")
             records = read_fasta_dict(path)
             if source.is_dir():
                 name = path.stem
@@ -782,7 +805,13 @@ def main(argv=None):
     args.annotate, args.core = "markers" in parts, "contamination" in parts
     rules, compat = load_rules(args.rules), load_compatibility(args.compatibility)
     if args.plasmids or args.bins:
-        wide, longs, contigs = standalone(args, rules, compat)
+        try:
+            wide, longs, contigs = standalone(args, rules, compat)
+        except ValueError as problem:
+            parser.error(str(problem))
+        if not wide:
+            print("error: no plasmid sequences were found in the input (is it empty, or a folder without .fa/.fasta/.fna/.fas files?)", file=sys.stderr)
+            return 1
     elif args.scores and args.tool_status and args.sample_sheet and args.results_dir and args.data_dir:
         if args.scope == "off":
             return 0

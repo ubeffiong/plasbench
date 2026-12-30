@@ -281,7 +281,31 @@ def conjscan_plasmids():
     check("MacSyFinder is asked for only when it is installed", absent is False and present is True, (absent, present))
 
 
-for step in (calibration, cooccurrence, maintenance, long_reads, kmers, conjscan_plasmids):
+def bad_input():
+    """Input a person could plausibly give wrongly must stop with a message, never a traceback, a silent empty result or a quietly lost record."""
+    import subprocess
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "empty.fa").write_text("")
+        (tmp / "noheader.fa").write_text("ACGT\nACGT\n")
+        (tmp / "dup.fa").write_text(">a\nACGTACGTAC\n>a\nGGGGGGGGGG\n")
+        (tmp / "ok.fa").write_text(">a\n" + "ACGT" * 500 + "\n")
+        def run(*extra):
+            return subprocess.run([sys.executable, "-m", "plasbench", "analysis", "bin-scorecard", *extra, "--out-prefix", str(tmp / "o")], cwd=ROOT, capture_output=True, text=True)
+        for name in ("empty", "noheader"):
+            done = run("--plasmids", str(tmp / f"{name}.fa"))
+            check(f"{name} input: exits non-zero and says no sequences were found", done.returncode != 0 and "no plasmid sequences" in done.stderr, done.stderr[-200:])
+        done = run("--plasmids", str(tmp / "dup.fa"))
+        check("a repeated record id is refused, not silently merged", done.returncode == 2 and "repeats the record id" in done.stderr and "Traceback" not in done.stderr, done.stderr[-200:])
+        done = run("--plasmids", str(tmp / "missing.fa"))
+        check("a missing path gives a message, not a traceback", done.returncode == 2 and "does not exist" in done.stderr and "Traceback" not in done.stderr, done.stderr[-200:])
+        done = run("--plasmids", str(tmp / "ok.fa"), "--assembly", str(tmp / "nope.fa"))
+        check("a missing --assembly gives a message, not a traceback", done.returncode == 2 and "does not exist" in done.stderr and "Traceback" not in done.stderr, done.stderr[-200:])
+        done = run("--plasmids", str(tmp / "ok.fa"), "--components", "markers")
+        check("a good file still works", done.returncode == 0, done.stderr[-200:])
+
+
+for step in (calibration, cooccurrence, maintenance, long_reads, kmers, conjscan_plasmids, bad_input):
     step()
 
 print()

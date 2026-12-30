@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from plasbench_common import read_tsv_rows  # noqa: E402
+from plasbench_common import net_require, read_tsv_rows  # noqa: E402
 
 FAMILIES_PATH = Path(__file__).resolve().parent.parent / "config" / "maintenance_families.tsv"
 API = "https://www.ebi.ac.uk/interpro/api/entry/pfam/{accession}?annotation=hmm"
@@ -68,6 +68,8 @@ def fetch(directory=None, families=None, fetcher=download):
     directory = Path(directory or default_dir())
     directory.mkdir(parents=True, exist_ok=True)
     families = families or load_families()
+    if fetcher is download:
+        net_require(["interpro"], action="Downloading the Pfam families for the maintenance search", hint="Place a maintenance.hmm you downloaded elsewhere in the database folder.")
     parts, sources = [], []
     for accession, info in sorted(families.items()):
         text = fetcher(accession)

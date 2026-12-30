@@ -47,6 +47,17 @@ history is lost, only the numbering is cleaner. See
 ### Fixed -- the Flye route refuses a missing Medaka model or binary before it assembles (found by the real-isolate run)
 
 `python/long_first_truth.py` checked the Medaka model and binary only at the polish step, so an Oxford Nanopore run without `--medaka-model` spent about 30 minutes in Flye and then refused. The check now runs first, and the test asserts that Flye was never started. The real-isolate refusal now takes seconds.
+### Changed -- documentation and AI index for the structural-evidence work; the settings page no longer shows another setting's comment
+
+`docs/SEQUENCING_FOR_TRUTH.md` gains a step-by-step commands section and the result of the real-isolate run, including the three faults it found; `docs/METHODS.md` describes the linkage ladder and the locus slices; the sequencing guide is now in the AI help index. The generator of `docs/SETTINGS.md` carried a comment block over to every setting that followed it, so many settings (the ones added after the plsMD section among them) showed the wrong description; each setting now shows its own.
+
+### Fixed -- the Flye route refuses a missing Medaka model or binary before it assembles (found by the real-isolate run)
+
+`python/long_first_truth.py` checked the Medaka model and binary only at the polish step, so an Oxford Nanopore run without `--medaka-model` spent about 30 minutes in Flye and then refused. The check now runs first, and the test asserts that Flye was never started. The real-isolate refusal now takes seconds.
+
+### Fixed -- the per-bin check on bad input, and an undeclared download
+
+- The per-bin check now stops on input that could silently give a wrong answer: an empty or headerless FASTA exits 1 with "no plasmid sequences were found", a repeated record id (which would have replaced the earlier sequence) and a missing `--plasmids`, `--assembly`, `--bins` or `--graph` path exit 2 with a message, and a bins table naming sequences that are not in the assembly warns with the count. `python/maintenance_hmm.py` declared its InterPro download as the `interpro` service in `config/network_services.tsv` and guards it with `net_require`. `test_bin_scorecard_extras.py` covers each.
 
 ### Fixed -- consensus configuration readers, and four tests that never ran
 - The rules file, the families file and the locus-count file of the tool-agreement module are validated when read: out-of-range, non-finite or missing settings, duplicate tools, empty families, dependence rings and garbled counts are refused or read as not assessed, naming the cause (the command exits 2 with `error:`), instead of silently changing every tier or crashing. Audit notes in `docs/CONSENSUS.md`; tests added to `test/test_consensus_adversarial.py`.
