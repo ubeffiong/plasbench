@@ -13,6 +13,41 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added: evidence view in the HTML report (no registered score or rank changes)
+
+- New section of the view: the assembly graph around one truth plasmid, drawn when a run holds assembly graphs.
+- `tool_run_resources.tsv` gains `disk_read_mb`, `disk_written_mb` and `run_folder_kb` for each tool run.
+- The evidence view draws the consensus calibration, latent-class and repeat-depth tables, and they are registered as report inputs.
+- Failure causes now also tag `depth_dropout`, `graph_tip_truncation` and `database_bias_merge`, each only when its evidence files exist.
+- Truth uncertainty gains two readings beside the registered score: repeat copies credited wherever placed, and the share of bases outside the truth plasmids that independent evidence supports.
+- Two more sections of the view draw the ranking tables (probability of each rank, pairwise probabilities, paired differences against the equivalence margin, isolate difficulty) and the truth tables (ledger tiers, reviewer agreement, score ranges across truth readings, pair stability, boundary cases), one card per analysis track, each chart with its table. A group with too few independent study clusters is hatched and shows no rank, interval or verdict.
+- Three more sections draw how far each plasmid was reconstructed and why not further, where resistance genes ended up, and whether distances and labels between plasmids survive; each plasmid links to the map viewer.
+- Five more sections draw difficulty and generalisation, whether a tool's confidence can be used, the robustness experiments, cost, and the metric and tool records; the reads-only section charts the fusion audit and the posterior-graph calibration. Every table of the plan now has a panel.
+- New table `benchmark.selective_prediction_curve.tsv`: the points of each tool's risk-coverage curve.
+- The view's drawer traces a row to the truth file, prediction, alignment and run manifest; figures export as SVG, PNG or grey SVG and can be zoomed; the equivalence margin and the readings of contested replicons can be previewed without changing any verdict.
+- New table `benchmark.epi_fidelity_pairs.tsv`.
+- New table `benchmark.irt_rank_distribution.tsv`: the share of posterior draws in which each tool took each rank.
+- The report has a new view, "Evidence and robustness", with an evidence board: what each plan analysis did in this run and why any was skipped, benchmark coverage by track and truth evidence tier, the claims ledger, and links from each row to its source table. Rows can be filtered and saved as CSV, with a record of what was shown.
+- A run marked as a blind holdout (`PLASBENCH_HOLDOUT=1`, or a `HOLDOUT` file in the results) gets a report that holds no isolate-level truth.
+- Fixed: every link into the report opened on the plasmid maps, because figures rewrote the address while being drawn. A figure now rewrites it only for its own section or once the reader has used it.
+
+### Fixed: inputs of the plan analyses (no registered score or rank changes)
+
+- Stage 6 passed no length filter to the failure-cause analysis, so `length_filter_dropout` could never be tagged; each tool's own minimum contig length is now passed where its setting is known.
+- Stage 6 passed no payload to the correctness ladder, so the payload-weighted columns were always blank; replicon, mobility and resistance regions of the truth are now used.
+- Mobility class agreement could never be computed: the pipeline writes relaxase features as `mob` and the analysis asked for `mobility`.
+- `boundary-classes`, `boundary-stratum`, `truth-uncertainty` and `ledger-readings` now have their own rows in `benchmark.plan_analyses.tsv`, and are skipped, not run on an earlier table, when this run's truth ledger fails.
+- Plan tables that name a tool gain a last column, `analysis_track`.
+- The offline demo's predicted sequences were mostly padding that did not match its own alignments, so sequence-based analyses reported every plasmid missing. They now hold the sequence the alignments describe; demo scores are unchanged (they come from the alignments). The demo also gains a synthetic truth ledger, probability records and truth release dates.
+
+### Changed -- documentation and AI index for the structural-evidence work; the settings page no longer shows another setting's comment
+
+`docs/SEQUENCING_FOR_TRUTH.md` gains a step-by-step commands section and the result of the real-isolate run, including the three faults it found; `docs/METHODS.md` describes the linkage ladder and the locus slices; the sequencing guide is now in the AI help index. The generator of `docs/SETTINGS.md` carried a comment block over to every setting that followed it, so many settings (the ones added after the plsMD section among them) showed the wrong description; each setting now shows its own.
+
+### Fixed -- the Flye route refuses a missing Medaka model or binary before it assembles (found by the real-isolate run)
+
+`python/long_first_truth.py` checked the Medaka model and binary only at the polish step, so an Oxford Nanopore run without `--medaka-model` spent about 30 minutes in Flye and then refused. The check now runs first, and the test asserts that Flye was never started. The real-isolate refusal now takes seconds.
+
 ### Fixed -- consensus configuration readers, and four tests that never ran
 - The rules file, the families file and the locus-count file of the tool-agreement module are validated when read: out-of-range, non-finite or missing settings, duplicate tools, empty families, dependence rings and garbled counts are refused or read as not assessed, naming the cause (the command exits 2 with `error:`), instead of silently changing every tier or crashing. Audit notes in `docs/CONSENSUS.md`; tests added to `test/test_consensus_adversarial.py`.
 - `test/run_tests.sh` passed four tests (`test_reader_migration`, `test_input_robustness`, `test_mutation_guard`, `test_plan_silos`) as arguments to `test_manual_analyses_docs.py`, so the suite never ran them and `test_shard_selection` failed on the mismatch; each now has its own `pb_run` line.
@@ -30,12 +65,22 @@ history is lost, only the numbering is cleaner. See
 ### Fixed -- PEFR hardening: faults found by testing the evidence-fusion commands against bad input
 - Experimental and descriptive; changes no score. A value no measurement can be (NaN, infinity, a negative depth, a completeness above 1) is now `invalid_value` and counts as not measured (an infinity used to clear a "high is good" threshold); every PEFR command ends with one line and exit 2 on an unreadable input; a sample name from a table is never joined onto a path as `../x`; link overlaps (`77M`) are taken off when a walk is written (the sequence used to repeat them) and a walk that cannot be built correctly is not written; the cycle search has a work budget; a pairing is bridged only with at least 10 % of the reads entering a repeat from its entrance (a few chimeric long reads no longer lock a walk); the export no longer crashes on a switch with bridged pairings and writes a quoted Bandage CSV; the calibration gate cannot pass on one class and labels, weights and `--min-precision` are validated; the weights table gains a `gate` column; the encoder refuses a corrupt model and does not score its own training isolates; a garbled SAM or PAF line is skipped. `test/test_pefr_adversarial.py` (about 150 checks, plus mapping checks with minimap2) keeps each fixed; the k-mer solid cutoff follows the depth. Nothing here has been run on a real isolate.
 - Measured on the synthetic 24-isolate panel (seed 7, `--perturb 6`, one run): held-out accuracy 0.787, calibration error 0.172 before and 0.066 after the temperature step, 0 isolates resolved with a shared repeat, 24 of 48 targets and 0 of 168 decoys pass at 0.5; mean p(plasmid) of true plasmids 0.552 falling to 0.122 at 10 % of the reads. Synthetic only; see the README.
+### Changed -- hypotheses H8 to H10 confirmed by the owner
+
+- The owner confirmed the wording and both 0.1 thresholds of H8, H9 and H10 on 2026-12-29. Their rows in `config/research_hypotheses.tsv` are now `confirmed` (they become `registered` only when a date and a registry link are recorded), the registration bundle no longer lists them as a blocker, and `docs/HYPOTHESES_REGISTRATION_DRAFT.md` now carries their statements, comparisons and decision rules. They are still not registered, so any outcome on data seen before registration stays exploratory. No score and no registered file (`config/prereg.tsv`) changes.
+
 ### Added -- PEFR stage 4: soft sequence evidence, Bayes factor, target-decoy table, perturbation arm, equivalence-class exports
 - Experimental and descriptive; changes no score. K-mer completeness of the reads that map onto a prediction (circular by construction, said so; the solid-k-mer cutoff follows the k-mer depth because errors repeat by chance at high depth: a fixed cutoff of 2 read 0.23 against a true plasmid at about 160x) and GC consistency inside a bin (a guard row that can only contradict); the log10 Bayes factor for plasmid against the other four explanations in the posterior summary; `plasbench analysis pefr-posterior decoy-fdr` (target-decoy table on labelled predictions); `pefr-panel --perturb N` (the same predictions on thinner reads); `plasbench analysis pefr-export` (equivalence_classes.json and a Bandage CSV per isolate with a graph, stage 6 `RUN_PEFR_EXPORT`); `plasbench analysis pefr-inference` (the whole chain in one command). Not adopted from the fourth plan, on purpose: a required rep or partition gene, a heavy chromosome-marker penalty, completeness against the bin's own reads, and independent k-mer and depth factors. See README "Phase four" and docs/PEFR.md.
 ### Changed -- eight tools raised to real_binary_checked (smoke only)
 - geNomad, gplas2_mob, gplas2_external, PlasmidHunter, RFPlasmid, PlaScope, PlasmidEC and plASgraph2 are now `real_binary_checked`: each has a committed passing record of a local run on one real isolate (E. coli EcPF14) and a row in `test/real_tools/records/REVIEWS.tsv` naming the reviewer and approver (29 Dec 2026, from the committed records, not from the workflow). Floors in `test/real_tools/expected.tsv` are smoke only.
 - `python/real_record_review.py` (`status`, `record`) writes the review row and refuses when the newest record did not pass; `test_tool_validation_tiers.py` now requires a passing newest record AND a review row for every `real_binary_checked` tool.
 - Not a validation of accuracy: one isolate, one run, local machine. The manual-only workflow jobs have not been run on a runner yet.
+
+### Added -- the evaluation-side models in stage 6, and their table contracts
+
+- `python/plan_analyses.py` now starts `consensus-calibration`, `latent-class-tools` and `repeat-depth` in stage 6 when `benchmark.consensus_contigs.tsv` (and, for the third, `benchmark.consensus_bins.tsv`) exist, and writes a skipped row with the reason when they do not. They never fail the run or change a score; on the 10 shipped isolates each one is written as withheld. `docs/PLAN_WIRING.md` is regenerated.
+- Column contracts (`config/table_contracts.tsv`, append only) for the 15 tables the evaluation-side models write, and a test that fails if their columns change.
+- Removed two unused `csv` imports from the per-bin scorecard files so the lint ratchet holds.
 
 ### Fixed -- hardening of the evaluation-side models after an adversarial review
 

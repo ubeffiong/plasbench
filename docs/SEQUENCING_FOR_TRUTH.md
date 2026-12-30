@@ -49,3 +49,28 @@ A long-read-first route is built: `python/build_hybrid_truth.py --route flye-pol
 * **The platform is declared or looked up, never guessed.** Put `long_read_platform` (`ont`, `hifi` or `clr`) in the sample sheet, or set `LONG_READ_PLATFORM`. If you give neither and the sheet has a `long_read_sra_run`, stage 2 asks ENA once for that run and keeps the answer in `data/<sample>/long_read_platform.json` (`LONG_READ_PLATFORM_LOOKUP=0` turns this off). ENA's `OXFORD_NANOPORE` is read as `ont`. Its `PACBIO_SMRT` covers both HiFi and CLR, so it is never read as HiFi: declare it. A declared value that disagrees with ENA is recorded as a conflict. ENA does not record the basecaller or the flow cell, so the Medaka model is never taken from it (`HYBRID_TRUTH_MEDAKA_MODEL`).
 * **Installing the Flye route.** `plasbench install-tools truth-route` installs bwa, Polypolish (0.6 or later) and pypolca in their own environment; Flye comes from `plasbench install-tools long-read` and Medaka (ONT only) from `plasbench install-tools trycycler`.
 * **Looking at a call by hand.** For each insertion sequence or resistance gene, `data/<sample>/locus_slices/` holds a table of the reads that touch it and the matching PAF lines, capped at 100 reads and 300 kb per locus and 40 loci, with the loci that are not spanned first. `manifest.tsv` gives the region to type into a genome viewer, and the `samtools` command that cuts the same region from a BAM if you pass `--bam`. Nothing reads these files for a score.
+
+## Running each step by hand
+
+Stage 2 runs all of these for you when long reads are staged. To run one alone (paths are examples):
+
+```bash
+python python/long_read_platform.py lookup --run SRR35156808 --out data/<sample>/long_read_platform.json   # ENA instrument model; never the Medaka model
+python python/long_read_facts.py --sample <sample> --reads long.fastq.gz --reference-length 5055482 --platform ont --out long_read_facts.tsv
+minimap2 --secondary=no -x map-ont -t 4 ref.fna long.fastq.gz > truth_long_reads.paf
+python python/truth_read_support.py --paf truth_long_reads.paf --truth truth.tsv --reference ref.fna --features truth_features.tsv --out truth_read_support.tsv --loci-out truth_read_support_loci.tsv
+python python/truth_amr_linkage.py --truth truth.tsv --features truth_features.tsv --read-support truth_read_support.tsv --read-support-loci truth_read_support_loci.tsv --out truth_amr_linkage.tsv
+python python/truth_locus_slices.py --paf truth_long_reads.paf --truth truth.tsv --loci truth_read_support_loci.tsv --out-dir locus_slices
+python python/build_hybrid_truth.py --route flye-polish --platform ont --medaka-model <model> --long-reads long.fastq.gz --r1 R1.fastq.gz --r2 R2.fastq.gz --out-reference ref.fna --out-truth truth.tsv --out-provenance prov.json
+```
+
+`--help` on any of them lists every option. The route refuses at once, before assembling, when an Oxford Nanopore run has no `--medaka-model`.
+
+## A real run, and what it found
+
+The checks were run on one public isolate that is in no registered set, *Escherichia coli* SAMN50713113 (Oxford Nanopore run SRR35156808, Illumina run SRR35156819, reference GCF_056157895.1). The long reads are the ones the reference may have been built from, so everything below is consistency, not validation.
+
+* **Closure and depth.** Reads cross the origin of the chromosome and of both plasmids (95, 216 and 96 reads). Long-read depth against the chromosome is 2.46 for the 63,589 bp plasmid (multi-copy) and 1.15 for the 142,852 bp plasmid (low-copy).
+* **Resistance genes on the larger plasmid.** dfrA17, aadA5, sul1, aph(4)-Ia and tet(A) are spanned by clean reads (rung 4, 21 to 40 reads each); mph(A), floR, sul2, aac(3)-IVa and blaCTX-M-65 stop at rung 3 because their flank repeats inside the plasmid. blaOXA-48 on the smaller plasmid also stops at rung 3 for a repeated flank. The four chromosomal genes stop at rung 1.
+* **Faults the run found, now fixed.** (1) The linkage ladder joined the loci table with the wrong key type and reported every plasmid gene as not checked (#380). (2) The route did not refuse a missing Medaka model until after about 30 minutes of Flye (#384). (3) Stage 2 passed an empty `--platform` to the default route (#378).
+* **Not yet done:** the full Flye, Medaka and short-read polishing route and its comparison with the NCBI reference; a hand check of one resistance-gene region against the slices; a PacBio HiFi isolate (HiFi is untested). The Medaka model for the run was declared by the project lead (`r1041_e82_400bps_sup_v5.0.0`), not read from the run's records.

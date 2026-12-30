@@ -40,6 +40,8 @@ WIRING = {
     "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""), "plasmid-transport": ("stage6", "experimental"), "hypothesis-tests": ("stage6", "proposed hypotheses; each is not_assessable without its evidence"), "right-of-reply": ("manual", "a process with a steward and developers, not a computation on one run"), "cluster-sensitivity": ("stage6", "needs the lineage clusters that plasmid-lineage writes first"), "outbreak-linkage": ("stage6", "needs an outbreak truth table; skipped without one"),
     "truth-ledger": ("stage6", ""), "boundary-classes": ("stage6", ""), "boundary-stratum": ("stage6", ""), "truth-uncertainty": ("stage6", ""),
     "ledger-readings": ("stage6", ""), "truth-region": ("stage6", ""), "generalisation-curve": ("stage6", ""), "failure-causes": ("stage6", ""),
+    "consensus-calibration": ("stage6", "runs when the consensus tables exist, else is skipped with the reason"), "latent-class-tools": ("stage6", "runs when the consensus tables exist, else is skipped with the reason"),
+    "repeat-depth": ("stage6", "runs when the consensus tables exist, else is skipped with the reason"),
     "cost-estimate": ("stage6", ""), "plan-analyses": ("stage6", "the driver itself"),
     "amr-placement": ("stage6", "its own stage-6 job"), "tool-complementarity": ("stage6", "its own stage-6 job"), "leave-taxon-out": ("stage6", "its own stage-6 job"),
     "arm-gap": ("manual", "needs a second run (real against twin, or one database against another)"),
@@ -87,6 +89,12 @@ class Context:
         self.tools = sorted({r["tool"] for r in rows if r.get("tool") and not r["tool"].startswith("baseline_")})
         self.has_baseline = any((r.get("tool") or "").startswith("baseline_") for r in rows)
         self.samples = sorted({r["sample"] for r in rows if r.get("sample")})
+        found = {}
+        for r in rows:
+            if r.get("tool") and r.get("analysis_track"):
+                found.setdefault(r["tool"], set()).add(r["analysis_track"])
+        self.tracks = {t: next(iter(v)) for t, v in found.items() if len(v) == 1}   # a tool scored in two tracks gets no track here
+        self.status = {}
         self._truth = None
 
     def out(self, name):
@@ -153,6 +161,39 @@ def py(name, *args):
     return [sys.executable, str(HERE / name), *map(str, args)]
 
 
+# tool -> the setting that is its own minimum contig length (config/config.sh, exported to stage 6). A tool not listed has no filter known here.
+LENGTH_FILTERS = (("plasmidec", "PLASMIDEC_MIN_LENGTH"), ("plasmer", "PLASMER_MIN_LENGTH"), ("gplas2", "GPLAS2_MIN_CONTIG_LENGTH"), ("baseline_", "BASELINE_MIN_CONTIG_LENGTH"))
+PAYLOAD_FEATURES = ("replicon", "mob", "mobility", "relaxase", "orit", "amr")
+
+
+def min_length_args(tools):
+    """--min-length tool=bp for each tool whose filter setting is in the environment; nothing is guessed."""
+    out = []
+    for tool in tools:
+        for prefix, setting in LENGTH_FILTERS:
+            value = os.environ.get(setting, "")
+            if tool.startswith(prefix) and value.isdigit():
+                out += ["--min-length", f"{tool}={value}"]
+                break
+    return out
+
+
+def add_track(path, tracks):
+    """Append analysis_track to a table that names a tool, so a reader cannot compare tools of different tracks by accident."""
+    path = Path(path)
+    if path.suffix != ".tsv" or not path.is_file():
+        return
+    with open(path, newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle, delimiter="\t")
+        fields, rows = list(reader.fieldnames or []), list(reader)
+    if "tool" not in fields or "analysis_track" in fields:
+        return
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields + ["analysis_track"], delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows({**r, "analysis_track": tracks.get(r["tool"], "")} for r in rows)
+
+
 def need_scores(c, minimum_tools=1):
     if not c.scores.is_file():
         raise Skip("no scores.tsv")
@@ -172,8 +213,9 @@ def recipes(c):
 
     def irt_rank():
         need_scores(c, 2)
-        outs = [c.out("irt_rank"), c.out("irt_pairs"), c.out("irt_isolates")]
-        return [py("irt_rank.py", "--scores", c.scores, *sheet, "--rank-out", outs[0], "--pairs-out", outs[1], "--isolates-out", outs[2])], outs
+        outs = [c.out("irt_rank"), c.out("irt_pairs"), c.out("irt_isolates"), c.out("irt_rank_distribution")]
+        return [py("irt_rank.py", "--scores", c.scores, *sheet, "--rank-out", outs[0], "--pairs-out", outs[1], "--isolates-out", outs[2],
+                   "--distribution-out", outs[3])], outs
 
     def rank_equivalence():
         need_scores(c, 2)
@@ -197,7 +239,8 @@ def recipes(c):
     def selective_prediction():
         if not any(c.R.glob("*/*.records.tsv")):
             raise Skip("no <sample>/<tool>.records.tsv (stage 5 writes them for tools that give a probability)")
-        return [py("selective_prediction.py", "--results", c.R, "--out", c.out("selective_prediction"))], [c.out("selective_prediction")]
+        outs = [c.out("selective_prediction"), c.out("selective_prediction_curve")]
+        return [py("selective_prediction.py", "--results", c.R, "--out", outs[0], "--curve-out", outs[1])], outs
 
     def plasmid_lineage():
         fasta = c.truth_fasta()
@@ -255,14 +298,34 @@ def recipes(c):
         preds = [x for t in c.tools for x in ("--pred", f"{t}={c.pooled_pred(t)}")]
         return fasta, preds
 
+    def payload():
+        """Payload regions (replicon, mobility and resistance) of the truth plasmids, or None when no truth file names one."""
+        rows = []
+        for sample in sorted({n.split("/")[0] for n in c.truth_plasmids()}):
+            for name, keep in (("truth_features.tsv", lambda r: (r.get("feature_type") or "").lower() in PAYLOAD_FEATURES), ("truth_amr.tsv", lambda r: True)):
+                path = c.D / sample / name
+                if path.is_file():
+                    rows += [{"plasmid": f"{sample}/{r['sequence_id']}", "start": r["start"], "end": r["end"], "kind": r.get("feature_type") or "amr"}
+                             for r in read_tsv(path) if keep(r) and str(r.get("start", "")).isdigit() and str(r.get("end", "")).isdigit()]
+        if not rows:
+            return None
+        path = c.work / "payload.tsv"
+        with open(path, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=["plasmid", "start", "end", "kind"], delimiter="\t", lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        return str(path)
+
     def ladder():
         fasta, preds = pooled("reconstruction_ladder.py", "ladder")
+        regions = payload()
         outs = [c.out("ladder"), c.out("ladder_summary")]
-        return [py("reconstruction_ladder.py", "--truth-plasmids", fasta, *preds, "--out", outs[0], "--summary", outs[1])], outs
+        return [py("reconstruction_ladder.py", "--truth-plasmids", fasta, *preds, *(["--payload", regions] if regions else []), "--out", outs[0], "--summary", outs[1])], outs
 
     def epi_fidelity():
         fasta, preds = pooled("epi_fidelity.py", "epi_fidelity")
-        return [py("epi_fidelity.py", "--truth", fasta, *preds, "--out", c.out("epi_fidelity"))], [c.out("epi_fidelity")]
+        outs = [c.out("epi_fidelity"), c.out("epi_fidelity_pairs")]
+        return [py("epi_fidelity.py", "--truth", fasta, *preds, "--out", outs[0], "--pairs-out", outs[1])], outs
 
     def class_agreement():
         fasta, preds = pooled("class_agreement.py", "class_agreement")
@@ -270,7 +333,9 @@ def recipes(c):
         for sample in sorted({n.split("/")[0] for n in c.truth_plasmids()}):
             path = c.D / sample / "truth_features.tsv"
             if path.is_file():
-                rows += [{**r, "sequence_id": f"{sample}/{r['sequence_id']}"} for r in read_tsv(path) if r.get("feature_type") in ("replicon", "mobility")]
+                # annotate_reference.py writes relaxase features as "mob"; class agreement reports that kind as "mobility"
+                rows += [{**r, "sequence_id": f"{sample}/{r['sequence_id']}", "feature_type": "mobility" if r.get("feature_type") == "mob" else r["feature_type"]}
+                         for r in read_tsv(path) if r.get("feature_type") in ("replicon", "mob", "mobility")]
         if not rows:
             raise Skip("no replicon or mobility features in any truth_features.tsv")
         features = c.work / "truth_features.tsv"
@@ -287,22 +352,50 @@ def recipes(c):
         fasta, preds = pooled("outbreak_linkage.py", "outbreak_linkage")
         return [py("outbreak_linkage.py", "--truth", fasta, "--outbreaks", table, *preds, "--out", c.out("outbreak_linkage"))], [c.out("outbreak_linkage")]
 
-    def ledger_chain():
-        ledger = c.ledger()
-        table, variants, agreement = c.out("truth_ledger"), c.out("truth_ledger_variants"), c.out("truth_ledger_agreement")
-        steps = [py("truth_ledger.py", "--ledger", ledger, "--out", table, "--variants-out", variants, "--agreement-out", agreement),
-                 py("boundary_classes.py", "--ledger-table", table, "--out", c.out("boundary_classes"), "--summary", c.out("boundary_summary"))]
-        outs = [table, variants, agreement, c.out("boundary_classes"), c.out("boundary_summary")]
-        if c.has_per_plasmid():
-            steps += [py("boundary_stratum.py", "--classes", c.out("boundary_classes"), "--results-dir", c.R, "--out", c.out("boundary_stratum")),
-                      py("truth_uncertainty.py", "--results-dir", c.R, "--ledger-table", table, "--variants", variants, "--out", c.out("truth_uncertainty"), "--pairs-out", c.out("truth_uncertainty_pairs"))]
-            outs += [c.out("boundary_stratum"), c.out("truth_uncertainty"), c.out("truth_uncertainty_pairs")]
-        if c.scores.is_file():
-            steps += [py("ledger_readings.py", "--scores", c.scores, "--results-dir", c.R, *(["--data-dir", str(c.D)] if c.D else []), "--ledger-table", table, "--variants", variants,
-                         "--variants-out", c.out("ledger_variants"), "--readings-out", c.out("ledger_readings")),
-                      py("truth_region.py", "--variants", c.out("ledger_variants"), "--include", "^(baseline|ledger:.*)$", "--region-out", c.out("truth_region_ledger"), "--stability-out", c.out("rank_stability_ledger"))]
-            outs += [c.out("ledger_variants"), c.out("ledger_readings"), c.out("truth_region_ledger"), c.out("rank_stability_ledger")]
-        return steps, outs
+    def ledger_table(name):
+        """The ledger table the other ledger analyses read; skip when this run could not write it, so a stale one is never read."""
+        c.ledger()
+        if c.status.get("truth-ledger") in ("failed", "skipped"):
+            raise Skip(f"truth-ledger {c.status['truth-ledger']} in this run")
+        if not c.exists(c.out(name)):
+            raise Skip(f"no benchmark.{name}.tsv (run truth-ledger first)")
+        return c.out(name)
+
+    def truth_ledger():
+        outs = [c.out("truth_ledger"), c.out("truth_ledger_variants"), c.out("truth_ledger_agreement")]
+        return [py("truth_ledger.py", "--ledger", c.ledger(), "--out", outs[0], "--variants-out", outs[1], "--agreement-out", outs[2])], outs
+
+    def boundary_classes():
+        outs = [c.out("boundary_classes"), c.out("boundary_summary")]
+        return [py("boundary_classes.py", "--ledger-table", ledger_table("truth_ledger"), "--out", outs[0], "--summary", outs[1])], outs
+
+    def boundary_stratum():
+        if not c.has_per_plasmid():
+            raise Skip("no per_plasmid tables")
+        ledger_table("truth_ledger")
+        if c.status.get("boundary-classes") in ("failed", "skipped") or not c.exists(c.out("boundary_classes")):
+            raise Skip("no boundary classes")
+        return [py("boundary_stratum.py", "--classes", c.out("boundary_classes"), "--results-dir", c.R, "--out", c.out("boundary_stratum"))], [c.out("boundary_stratum")]
+
+    def truth_uncertainty():
+        if not c.has_per_plasmid():
+            raise Skip("no per_plasmid tables")
+        outs = [c.out("truth_uncertainty"), c.out("truth_uncertainty_pairs")]
+        more = ["--repeat-groups", c.out("reference_repeat_groups")] if c.exists(c.out("reference_repeat_groups")) else []
+        evidence = os.environ.get("ORTHOGONAL_EVIDENCE") or (str(c.D / "orthogonal_evidence.tsv") if c.D else "")
+        if evidence and Path(evidence).is_file():
+            more += ["--orthogonal", evidence]
+        return [py("truth_uncertainty.py", "--results-dir", c.R, "--ledger-table", ledger_table("truth_ledger"), "--variants", ledger_table("truth_ledger_variants"),
+                   *more, "--out", outs[0], "--pairs-out", outs[1])], outs
+
+    def ledger_readings():
+        if not c.scores.is_file():
+            raise Skip("no scores.tsv")
+        table, variants = ledger_table("truth_ledger"), ledger_table("truth_ledger_variants")
+        outs = [c.out("ledger_variants"), c.out("ledger_readings"), c.out("truth_region_ledger"), c.out("rank_stability_ledger")]
+        return [py("ledger_readings.py", "--scores", c.scores, "--results-dir", c.R, *(["--data-dir", str(c.D)] if c.D else []), "--ledger-table", table, "--variants", variants,
+                   "--variants-out", outs[0], "--readings-out", outs[1]),
+                py("truth_region.py", "--variants", outs[0], "--include", "^(baseline|ledger:.*)$", "--region-out", outs[2], "--stability-out", outs[3])], outs
 
     def truth_region():
         if not c.exists(c.out("rank_robustness")):
@@ -317,7 +410,11 @@ def recipes(c):
     def failure_causes():
         if not c.exists(c.out("candidate_multiplicity")):
             raise Skip("no benchmark.candidate_multiplicity.tsv")
-        return [py("failure_causes.py", "--multiplicity", c.out("candidate_multiplicity"), "--out", c.out("failure_causes"), "--summary", c.out("failure_causes_summary"))], [c.out("failure_causes"), c.out("failure_causes_summary")]
+        evidence = ["--results-dir", c.R, *(["--data-dir", str(c.D)] if c.D else [])]
+        for flag, name in (("--candidates", "candidates"), ("--novelty", "plsdb_novelty")):
+            if c.exists(c.out(name)):
+                evidence += [flag, c.out(name)]
+        return [py("failure_causes.py", "--multiplicity", c.out("candidate_multiplicity"), *min_length_args(c.tools), *evidence, "--out", c.out("failure_causes"), "--summary", c.out("failure_causes_summary"))], [c.out("failure_causes"), c.out("failure_causes_summary")]
 
     def cost_estimate():
         if not c.exists(c.out("cost_accuracy")):
@@ -329,10 +426,37 @@ def recipes(c):
             raise Skip("off by default: a simulation that does not depend on the run (PLAN_IRT_CALIBRATION=1)")
         return [py("irt_calibration.py", "--out", c.out("irt_calibration"))], [c.out("irt_calibration")]
 
+    def consensus_tables():
+        contigs = c.R / "benchmark.consensus_contigs.tsv"
+        if not c.exists(contigs):
+            raise Skip("no benchmark.consensus_contigs.tsv (run the consensus tiers first)")
+        if not c.sheet or not Path(c.sheet).is_file():
+            raise Skip("no sample sheet")
+        return contigs
+
+    def consensus_calibration():
+        contigs = consensus_tables()
+        outs = [c.out(n) for n in ("tier_calibration", "score_calibration", "tier_calibration_contigs")] + [str(c.R / "benchmark.tier_calibration.card.json")]
+        return [py("consensus_calibration.py", "--contigs", contigs, "--sample-sheet", c.sheet, "--out-prefix", c.R / "benchmark")], outs
+
+    def latent_class_tools():
+        contigs = consensus_tables()
+        outs = [c.out(n) for n in ("latent_class_tools", "latent_class_contigs", "latent_class_pairs")] + [str(c.R / "benchmark.latent_class.card.json")]
+        return [py("latent_class_tools.py", "--contigs", contigs, "--sample-sheet", c.sheet, "--out-prefix", c.R / "benchmark")], outs
+
+    def repeat_depth_decomposition():
+        contigs, bins = c.R / "benchmark.consensus_contigs.tsv", c.R / "benchmark.consensus_bins.tsv"
+        if not (c.exists(contigs) and c.exists(bins)):
+            raise Skip("no benchmark.consensus_contigs.tsv and benchmark.consensus_bins.tsv (run the consensus tiers first)")
+        outs = [c.out(n) for n in ("repeat_multiplicity", "repeat_alternatives")] + [str(c.R / "benchmark.repeat_multiplicity.card.json")]
+        return [py("repeat_depth_decomposition.py", "--from-consensus", "--contigs", contigs, "--bins", bins, "--out-prefix", c.R / "benchmark")], outs
+
     return [("metric-axioms", metric_axioms), ("tool-cards", tool_cards), ("irt-rank", irt_rank), ("rank-equivalence", rank_equivalence), ("baseline-skill", baseline_skill),
             ("deposition-split", deposition_split), ("selective-prediction", selective_prediction), ("plasmid-lineage", plasmid_lineage), ("cluster-sensitivity", cluster_sensitivity), ("plasmid-transport", plasmid_transport), ("hypothesis-tests", hypothesis_tests), ("difficulty-model", difficulty_model),
-            ("ladder", ladder), ("epi-fidelity", epi_fidelity), ("class-agreement", class_agreement), ("outbreak-linkage", outbreak_linkage), ("truth-ledger", ledger_chain), ("truth-region", truth_region),
-            ("generalisation-curve", generalisation), ("failure-causes", failure_causes), ("cost-estimate", cost_estimate), ("irt-calibration", irt_calibration)]
+            ("ladder", ladder), ("epi-fidelity", epi_fidelity), ("class-agreement", class_agreement), ("outbreak-linkage", outbreak_linkage), ("truth-ledger", truth_ledger), ("boundary-classes", boundary_classes), ("boundary-stratum", boundary_stratum),
+            ("truth-uncertainty", truth_uncertainty), ("ledger-readings", ledger_readings), ("truth-region", truth_region),
+            ("generalisation-curve", generalisation), ("failure-causes", failure_causes), ("cost-estimate", cost_estimate), ("irt-calibration", irt_calibration),
+            ("consensus-calibration", consensus_calibration), ("latent-class-tools", latent_class_tools), ("repeat-depth", repeat_depth_decomposition)]
 
 
 def run_one(name, plan, timeout):
@@ -411,6 +535,10 @@ def main(argv=None):
         if (wanted and name not in wanted) or name in skipped:
             continue
         rows.append(run_one(name, plan, args.timeout))
+        c.status[name] = rows[-1]["status"]
+        if rows[-1]["status"] == "ran":
+            for output in rows[-1]["outputs"].split(";"):
+                add_track(c.R / output, c.tracks)
         print(f"[plan_analyses] {name}: {rows[-1]['status']}" + (f" ({rows[-1]['reason']})" if rows[-1]["reason"] else ""))
     if c.work.is_dir():
         import shutil

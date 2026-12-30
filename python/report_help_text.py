@@ -31,6 +31,90 @@ def H(plain, data, how, read, why, careful):
 
 
 HELP = {
+    "ev-reconstruction": H(
+        "How far each plasmid was reconstructed and what went wrong when it was not.",
+        "The correctness ladder and the failure-cause tables of stage 6.",
+        "Levels run from L0 (lowest) to L4; counts of causes are counts of rows. A cause is tagged only when its evidence is there.",
+        "Select a coloured cell or a plasmid name to open it on the plasmid map. Highlight a tool with the filter.",
+        "Two tools with the same average can fail in different ways, and the way matters for what can be trusted.",
+        "Causes are inferred, not proven, and can overlap."),
+    "ev-amr": H(
+        "Where the resistance genes of the true plasmids ended up in each tool's output.",
+        "The resistance placement table (benchmark.amr_placement.tsv).",
+        "Each true gene copy is correct, on a wrong plasmid, on a shared contig, unassigned or not recovered, as the table counts it.",
+        "Read each bar as the split of all true copies. The gene-class chart and table show co-location and flanking context.",
+        "Finding a gene is not the same as knowing which plasmid carries it.",
+        "A bar describes how sequence was classified, not a movement of DNA."),
+    "ev-difficulty": H(
+        "Which plasmids are hard, how independent the truth is, and whether performance carries over to what a tool has not met.",
+        "The difficulty model, lineage, generalisation, deposition-date, baseline-skill, held-out and hypothesis tables stage 6 writes.",
+        "Each chart draws the table under it. A model, band or group with too little evidence is withheld rather than drawn.",
+        "A coefficient above zero goes with recovery, below zero with failure. Highlight a tool with the filter.",
+        "A score from a few closely related plasmids says little about the next one.",
+        "Associations in this run's plasmids; none of it is a registered result."),
+    "ev-calibration": H(
+        "Whether the probability a tool gives can be used to decide what to act on.",
+        "The selective prediction table and its risk-coverage points (benchmark.selective_prediction*.tsv).",
+        "Records are taken from the most to the least confident; precision is the share of what has been accepted that is plasmid.",
+        "A line that stays high further to the right lets more sequence be used. The slider only moves the reference line.",
+        "A confident wrong call is worse than an admitted doubt.",
+        "Only tools that give a probability appear; a missing tool is not a tool that failed."),
+    "ev-robustness": H(
+        "What happens to a tool's answer when its input is rearranged, damaged or swapped.",
+        "The metamorphic, defect-injection, arm-comparison, graph and interval-coverage tables, when those experiments were run.",
+        "These are deliberate experiments on changed inputs, kept apart from the measured results on the real run.",
+        "Read the grids cell by cell; the table under each gives the numbers behind a cell.",
+        "A result that changes when nothing biological changed is not a result to build on.",
+        "Most of these need their own command; a panel with no table says which."),
+    "ev-cost": H(
+        "What each tool needs to run, beside what it achieved.",
+        "The cost-accuracy and cost-estimate tables.",
+        "Thread-hours and memory are recorded from the run; money and carbon come from the stated profile's prices and factors.",
+        "On the scatter, up and to the left is better. The memory slider only moves a reference line.",
+        "A method that does not fit the computer in front of you is not an option there.",
+        "Runtime depends on the hardware; the peak of temporary files is not sampled."),
+    "ev-design": H(
+        "What the metrics guarantee, what each tool is, and which isolate would add most.",
+        "The metric axiom checks, tool cards and adaptive-design table.",
+        "An axiom is checked on random trials; one counterexample is enough to mark it violated.",
+        "Open the table under the grid for the counterexample of a violated cell.",
+        "A ranking is only as trustworthy as the measure behind it.",
+        "A property satisfied in the trials run is not a proof."),
+    "ev-graph": H(
+        "What the assembly graph looks like around one truth plasmid.",
+        "Each isolate's assembly_graph.gfa, its contigs and their alignment to the reference, the annotated features and the tools' plasmid records.",
+        "A segment is labelled only when a contig with the same sequence aligns to a truth molecule; the layout follows link distance and segment name.",
+        "Choose a plasmid. Blue segments carry it, orange another plasmid, grey the chromosome, white are unlabelled. A dashed ring is a dead end.",
+        "A plasmid tangled with repeats or the chromosome is hard for every tool.",
+        "Only nearby segments are drawn, and an unlabelled segment is not evidence of anything."),
+    "ev-epidemiology": H(
+        "Whether plasmids that are close in truth are still close after reconstruction, and keep their labels.",
+        "The epidemiological fidelity, distance-pair, class agreement and outbreak linkage tables.",
+        "Distances are k-mer distances; a plasmid with no matching reconstruction is counted as unmatched and left out of the pairs.",
+        "On the scatter, a point on the dashed line kept its distance. Highlight a tool with the filter.",
+        "A surveillance conclusion rests on these relationships, not on base-level scores.",
+        "Descriptive; with few matched plasmids no correlation is shown."),
+    "ev-ranking": H(
+        "How sure this run can be about the order of the tools.",
+        "The rank posteriors (irt_rank), the paired equivalence table and the isolate difficulty table that stage 6 writes, one card per analysis track.",
+        "Python draws the numbers in those tables; nothing is scored in the browser. A group with too few independent study clusters is hatched and shows no rank, interval or verdict.",
+        "Read a dot's area as the share of posterior draws at that rank. Filter by track, or highlight a tool. Each chart has its table under it.",
+        "A leader that is only ahead on average may not be ahead once isolate difficulty and shared studies are counted.",
+        "Exploratory and not registered. A tie inside the margin is not proof that two tools are equal."),
+    "ev-truth": H(
+        "How much of each result rests on truth that is in doubt.",
+        "The truth ledger, the truth-uncertainty tables, the robustness variants and the boundary classes, when the run has them.",
+        "Each score is recomputed by stage 6 under other readings of the truth; this view only draws the resulting ranges and shares.",
+        "A wide range means the score depends on contested replicons. A share of readings says how often one tool stays above another across them.",
+        "A conclusion that changes with a defensible change of truth is not a conclusion about the tools.",
+        "A range over truth readings is a sensitivity range, not a confidence interval, and a share of readings is not a probability."),
+    "evidence-board": H(
+        "What this run can and cannot support, in one place, before any ranking.",
+        "The run's scores, the reference tier of each isolate, the record of which gold-standard analyses ran (benchmark.plan_analyses.tsv), the claim tiers and the claims ledger.",
+        "Nothing is computed: rows are read from those tables. Each analysis gets one state: available, exploratory, underpowered, not applicable, unavailable, failed, withheld or invalid.",
+        "Filter by state or claim tier. Select a row to see its sources. A missing result shows why, and the command that would produce it.",
+        "A reader can tell an analysis that found nothing from one that never ran, and can see how far each number may be trusted.",
+        "A claim tier is the most an analysis could show, not proof that it does. Exploratory results are not registered."),
     # ------------------------------------------------------------------ Overview
     "summary": H(
         "The one-screen answer: how many methods and isolates were compared, which method leads, and what to look at first.",

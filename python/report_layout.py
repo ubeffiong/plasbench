@@ -54,6 +54,9 @@ VIEWS = [
     ('diagnostics', 'Detailed results', 'Detailed results', 'pulse',
      'The full score tables and the diagnostics behind the headline: additional ranking metrics, sensitivity and power, scores by tool and sample, recovery by stratum and replicon, bins, accuracy, features and runtime.', True,
      'more-metrics ranking-sensitivity statistics rank-robustness stratified which-tool scenarios replicon-recovery is-content is-census is-truth is-retention is-context mge-maps repeat-aware consensus graded-tiers accuracy-dimension feature-preservation bin-diagnostics bin-quality learn-agreement learn-multiplicity learn-stability learn-amrregions learn-synteny learn-copynumber learn-plsmd learn-published learn-drivers learn-novelty performance baselines-calibration scores'),
+    ('evidence', 'Evidence and robustness', 'Evidence and robustness', 'check',
+     'What the run can support: the evidence it covers, the state and claim tier of every analysis, and how far a result survives other truths and conditions.', False,
+     'evidence-board ev-ranking ev-truth ev-reconstruction ev-amr ev-epidemiology ev-difficulty ev-calibration ev-robustness ev-cost ev-design ev-graph'),
     ('quality', 'Data and reference quality', 'Data and reference quality', 'shield',
      'The reference standard the scores rest on (design, tiers, labels, repeats) and checks on the assemblies, the cohort and the runs. Each card carries a status; open it for the detail.', True,
      'headline-design assembly-quality cohort-qc quast-diagnostics database-membership health isolate-difficulty reads-only orthogonal-evidence excluded-replicons label-schemes truth-label-audit learn-truthqc learn-readqc learn-assembly learn-refaudit metadata-completeness samples tools'),
@@ -85,10 +88,13 @@ ICONS = {
     "folder": "<path d='M3 7h6l2 2h10v10H3z'/>",
     "dots": "<circle cx='5' cy='12' r='1.5'/><circle cx='12' cy='12' r='1.5'/><circle cx='19' cy='12' r='1.5'/>",
     "chev": "<path d='M15 6l-6 6 6 6'/>",
+    "check": "<path d='M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3'/><path d='M7.5 15h9'/>",
 }
 
 
 SHORT_LABELS = {
+    "evidence-board": "Evidence board", "ev-ranking": "Ranking certainty", "ev-truth": "Truth uncertainty", "ev-reconstruction": "Reconstruction levels", "ev-amr": "Resistance placement", "ev-epidemiology": "Epidemiological fidelity",
+    "ev-difficulty": "Difficulty and generalisation", "ev-calibration": "Confidence calibration", "ev-robustness": "Robustness", "ev-cost": "Cost", "ev-design": "Metrics and tools", "ev-graph": "Assembly graph",
     "reads-only": "No reference",
     "which-tool": "Which tool, for what",
     "fig-landscape": "3D landscape", "fig-ladder": "Reconstruction ladder", "fig-forest": "CPRR differences", "fig-distributions": "CPRR distributions",
@@ -535,7 +541,7 @@ def transform(page):
     insert_at -= removed_before
     pb = ("<script>(function(){var r=document.documentElement;r.classList.add('pb-js');if(/[?&]print(=|&|$)/.test(location.search))r.classList.add('pb-printmode');"
           "try{var s=localStorage.getItem('pb-rail');if(s==='min')r.classList.add('pb-rail-min')}catch(e){}})();</script>")
-    chrome = (pb + build_topbar(run_name or "", views[0][1]) + build_rail(plan, labels)
+    chrome = (pb + asset("hash_guard.html") + build_topbar(run_name or "", views[0][1]) + build_rail(plan, labels)
               + f"<div {MARKER}>" + build_band(title, eyebrow, run_html, kpis) + build_cover(plan, labels))
     kept = kept[:insert_at] + chrome + kept[insert_at:]
     if "<main" not in kept:

@@ -14,6 +14,7 @@ abilities gives a ranking, so the output is a rank posterior, not a point rank:
   benchmark.irt_rank.tsv      per tool: posterior mean ability and its 90% credible interval, the probability of being the best,
                               the expected rank and a 90% rank interval
   benchmark.irt_pairs.tsv     per pair: the probability that A has the higher ability than B
+  benchmark.irt_rank_distribution.tsv   per tool and rank: the share of posterior draws in which the tool took that rank
   benchmark.irt_isolates.tsv  per isolate: its difficulty (minus its easiness effect, so a higher number is a harder isolate), and its informativeness, the spread of the tools' scores on it (an isolate
                               every tool scores the same on cannot separate them), plus the mean absolute score gap on the tool pairs
                               whose order is still uncertain (probability between 0.1 and 0.9)
@@ -42,6 +43,7 @@ ABILITY_VAR = 1.0
 RANK_FIELDS = ("analysis_track", "task", "metric", "tool", "isolates", "clusters", "ability_mean", "ability_lo", "ability_hi",
                "p_best", "expected_rank", "rank_lo", "rank_hi", "draws", "status")
 PAIR_FIELDS = ("analysis_track", "task", "metric", "tool_a", "tool_b", "p_a_above_b", "status")
+DISTRIBUTION_FIELDS = ("analysis_track", "task", "metric", "tool", "rank", "probability", "status")
 ISOLATE_FIELDS = ("analysis_track", "task", "metric", "sample", "cluster", "difficulty_mean", "informativeness", "gap_on_uncertain_pairs")
 
 
@@ -136,6 +138,9 @@ def summarise(group, draws, ability, difficulty, clusters_n, min_clusters, tools
                           "p_best": f"{sum(1 for x in ranks[t] if x == 1) / n_draws:.4f}",
                           "expected_rank": f"{sum(r) / n_draws:.3f}", "rank_lo": quantile(r, 0.05), "rank_hi": quantile(r, 0.95),
                           "draws": n_draws, "status": status})
+    distribution = [{"analysis_track": track, "task": task, "metric": metric, "tool": t, "rank": position,
+                     "probability": f"{ranks[t].count(position) / n_draws:.4f}", "status": status}
+                    for t in tools for position in range(1, len(tools) + 1)]
     pair_rows, uncertain = [], []
     for i, a_tool in enumerate(tools):
         for b_tool in tools[i + 1:]:
@@ -154,14 +159,14 @@ def summarise(group, draws, ability, difficulty, clusters_n, min_clusters, tools
         isolate_rows.append({"analysis_track": track, "task": task, "metric": metric, "sample": s, "cluster": cluster_of[s],
                              "difficulty_mean": f"{-sum(d) / len(d):.4f}", "informativeness": f"{spread:.4f}",
                              "gap_on_uncertain_pairs": "" if not gaps else f"{sum(gaps) / len(gaps):.4f}"})
-    return rank_rows, pair_rows, isolate_rows
+    return rank_rows, pair_rows, isolate_rows, distribution
 
 
 def run(values, clusters, draws, burn, seed, min_clusters):
     by_group = defaultdict(dict)
     for (track, task, metric, tool), per_sample in values.items():
         by_group[(track, task, metric)][tool] = per_sample
-    ranks, pairs, isolates = [], [], []
+    ranks, pairs, isolates, distribution = [], [], [], []
     for group in sorted(by_group):
         tool_values = by_group[group]
         tools = sorted(tool_values)
@@ -171,11 +176,12 @@ def run(values, clusters, draws, burn, seed, min_clusters):
         samples = sorted({s for _t, s in cells})
         cluster_of = {s: clusters.get(s, f"sample:{s}") for s in samples}
         ability, difficulty = fit(cells, tools, samples, cluster_of, draws, burn, seed)
-        r, p, i = summarise(group, draws, ability, difficulty, len(set(cluster_of.values())), min_clusters, tools, samples, cluster_of, cells)
+        r, p, i, d = summarise(group, draws, ability, difficulty, len(set(cluster_of.values())), min_clusters, tools, samples, cluster_of, cells)
         ranks += r
         pairs += p
         isolates += i
-    return ranks, pairs, isolates
+        distribution += d
+    return ranks, pairs, isolates, distribution
 
 
 def write(path, fields, rows):
@@ -195,16 +201,18 @@ def main(argv=None):
     ap.add_argument("--rank-out", default="benchmark.irt_rank.tsv")
     ap.add_argument("--pairs-out", default="benchmark.irt_pairs.tsv")
     ap.add_argument("--isolates-out", default="benchmark.irt_isolates.tsv")
+    ap.add_argument("--distribution-out", default="benchmark.irt_rank_distribution.tsv")
     args = ap.parse_args(argv)
     values = pa.read_scores(args.scores, args.metric)
     clusters = pa.read_clusters(args.sample_sheet)
-    ranks, pairs, isolates = run(values, clusters, args.draws, args.burn, args.seed, args.min_clusters)
+    ranks, pairs, isolates, distribution = run(values, clusters, args.draws, args.burn, args.seed, args.min_clusters)
     if not ranks:
         print("no analysis track has two tools with scores; nothing written", file=sys.stderr)
         return 1
     write(args.rank_out, RANK_FIELDS, ranks)
     write(args.pairs_out, PAIR_FIELDS, pairs)
     write(args.isolates_out, ISOLATE_FIELDS, isolates)
+    write(args.distribution_out, DISTRIBUTION_FIELDS, distribution)
     thin = sum(r["status"] == "too_few_clusters" for r in ranks)
     print(f"{len(ranks)} tool rows ({thin} in groups with too few clusters), {len(pairs)} pairs, {len(isolates)} isolates")
     return 0

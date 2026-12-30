@@ -42,6 +42,7 @@ def run(tmp, cells, cluster_of=None, *extra):
     scores, sheet = write_inputs(tmp, cells, cluster_of)
     outs = [os.path.join(tmp, n) for n in ("rank.tsv", "pairs.tsv", "iso.tsv")]
     args = [sys.executable, SCRIPT, "--scores", scores, "--rank-out", outs[0], "--pairs-out", outs[1], "--isolates-out", outs[2],
+            "--distribution-out", os.path.join(tmp, "dist.tsv"),
             "--draws", "600", "--burn", "300", *extra]
     if sheet:
         args += ["--sample-sheet", sheet]
@@ -74,6 +75,10 @@ def main():
         p = {(r["tool_a"], r["tool_b"]): float(r["p_a_above_b"]) for r in pairs}
         check("A above D with probability near 1", p[("A", "D")] > 0.99)
         check("every pair is listed once", len(pairs) == 6)
+        dist = list(csv.DictReader(open(os.path.join(tmp, "dist.tsv"), newline=""), delimiter="\t"))
+        check("the rank distribution has every tool at every rank", len(dist) == 16)
+        check("each tool's rank probabilities add to 1", all(abs(sum(float(d["probability"]) for d in dist if d["tool"] == t) - 1) < 0.001 for t in "ABCD"))
+        check("its rank-1 share is the probability of being best", all(d["probability"] == by[d["tool"]]["p_best"] for d in dist if d["rank"] == "1"))
 
         # --- tools with the same ability: nobody should look clearly best
         same = simulate(random.Random(5), {"A": 0.0, "B": 0.0, "C": 0.0}, 8)

@@ -331,6 +331,7 @@ test_report_robustness_audit.py	1.0
 test_report_scorecard.py	0.3
 test_report_scoring_spec.py	0.3
 test_report_surfaces.py	0.3
+test_report_evidence.py	2
 test_report_svg.py	0.3
 test_report_synteny.py	0.3
 test_report_tracks.py	1.7

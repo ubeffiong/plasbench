@@ -30,6 +30,8 @@ import sys
 from collections import defaultdict
 
 FIELDS = ("tool", "samples", "records", "weight_bp", "log_score", "aurc", "coverage_at_p95", "coverage_at_p99", "status")
+CURVE_FIELDS = ("tool", "coverage", "precision")
+CURVE_POINTS = 200
 EPS = 1e-6
 
 
@@ -93,6 +95,22 @@ def coverage_at(points, target):
     return best
 
 
+def curve_rows(by_tool, min_records):
+    """The points of each tool's risk-coverage curve, thinned to CURVE_POINTS (the last one kept), for tools with enough records."""
+    out = []
+    for tool in sorted(by_tool):
+        records = [r for _, rows in by_tool[tool] for r in rows]
+        if len(records) < min_records:
+            continue
+        points = risk_coverage(records)
+        step = max(1, math.ceil(len(points) / CURVE_POINTS))
+        kept = points[::step]
+        if points and kept[-1] != points[-1]:
+            kept.append(points[-1])
+        out += [{"tool": tool, "coverage": f"{c:.6f}", "precision": f"{p:.6f}"} for c, p in kept]
+    return out
+
+
 def analyse(by_tool, min_records):
     out = []
     for tool in sorted(by_tool):
@@ -118,6 +136,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", required=True, help="Folder holding <sample>/<tool>.records.tsv files.")
     ap.add_argument("--out", required=True, help="Output TSV (benchmark.selective_prediction.tsv).")
+    ap.add_argument("--curve-out", help="Also write the risk-coverage points (benchmark.selective_prediction_curve.tsv).")
     ap.add_argument("--min-records", type=int, default=20, help="Pooled records needed before numbers are given (default 20).")
     args = ap.parse_args(argv)
     by_tool = defaultdict(list)
@@ -133,6 +152,11 @@ def main(argv=None):
         writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+    if args.curve_out:
+        with open(args.curve_out, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=CURVE_FIELDS, delimiter="\t", lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(curve_rows(by_tool, args.min_records))
     print(f"wrote {args.out}: {len(rows)} tools")
     return 0
 
