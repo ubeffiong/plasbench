@@ -15,11 +15,12 @@ SHA-256 and the thresholds, so a different database or threshold gives a visibly
 """
 import argparse
 import csv
-import hashlib
 import itertools
 import sys
 from collections import Counter
 from pathlib import Path
+
+from plasbench_common import sha256_file
 
 
 def base_type(label):
@@ -54,14 +55,6 @@ def cooccurrence(plasmids, min_plasmids=5, min_share=0.05):
         if n >= min_plasmids and share >= min_share:
             rows.append((a, b, n, single[a], single[b], share))
     return sorted(rows)
-
-
-def sha256_file(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def write(path, rows, source, n_plasmids, min_plasmids, min_share):
