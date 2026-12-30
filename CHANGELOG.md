@@ -13,18 +13,16 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
-<<<<<<< HEAD
 ### Added -- the Bins view: every per-bin check output drawn in the report (no registered score or rank changes)
 - A **Bins** page beside the Evidence atlas: a sortable, filterable table of all bins, an UpSet-style chart of flag combinations, flags by tool, mobility mix, GC-against-depth, and a detail drawer per bin (contig ring in length order labelled "not a genome map", length-weighted copy-number strip, every check with value, reason, evidence source and circularity, remaining scorecard columns, contig table). Rules-against-truth, threshold-sweep (with a slider that re-reads the stored sweep) and provenance sections. Hand-written SVG, no library, no network; a blank is "not measured", never zero. Deep links `#bins?bnbin=<sample>/<tool>/<bin>`.
 - `benchmark.bin_scorecard.provenance.json` now records the versions of the programs the scorecard called (`tool_versions`; "not installed" when absent) and a `schema_version`.
 - `config/bin_report_wiring.tsv` maps every column of the eight bin tables and every provenance key to the element that shows it; `test/test_bin_report_wiring.py` fails when one has none. New tests: `test_bin_charts.py`, `test_bins_view.py`, `test_bins_view_browser.py` (headless Chrome, skipped when no browser is found).
 - The `bin_checks`, flag and validation cards of the Evidence atlas link to the view. Not drawn yet: the assembly subgraph and reference synteny of a bin, graph-walk order for the ring, a forest plot of flag rates, and an anonymise-ids option.
 
-=======
 ### Added -- PEFR real data: a fitted composition model that did not validate, and a long-read bridge check on real isolates
 - Experimental and descriptive; changes no score. `pefr-training-data` fetches complete RefSeq genomes (never a cohort's assembly or BioSample) and writes the labels and a SHA-256 manifest the encoder trains on; `pefr-encoder train` now also holds out whole genera (a `group` column) and marks a model `validated` only if both held-out AUROCs reach 0.85, and fits faster (column dot products, same maths) with `--max-windows`. On 55 real genomes in 10 genera the model **did not validate** (AUROC 0.717 leaving isolates out, 0.630 or 0.610 leaving genera out), so none ships; `pefr_encoder_validated` is now `not_supported` in the claims ledger.
 - `pefr-orthogonal-check` judges each long-read bridge against a closed assembly (repeat-aware contig placement). On two real trial isolates: 207 of 207 bridges join one molecule on a one-plasmid *Salmonella*; 447 of 526 judged bridges do on an eight-plasmid *E. coli* (first 300,000 reads) and 79 cross molecules. Real-isolate calibration and Hi-C are still not built on real data (no isolate has both reads and scored predictions; no suitable Hi-C isolate found). Tests: `test/test_pefr_real_data.py`.
->>>>>>> origin/main
+
 ### Fixed -- PLASMe's database and run fixes restored (they were undone by a merge)
 - The four PLASMe fixes of #377 (no `-d` option to `PLASMe.py`, no `--database` option to `PLASMe_db.py`, `PLASMe_db.py` as an installed command, the Zenodo redirect), with the PLASMe recipe of the real-binary check and `test/test_plasme_wiring.py`, were removed again by the merge of #381, whose branch had been merged with an older main. They are restored from the merged #377; `test_plasme_wiring.py` is the guard that would have caught it, and it is registered in `test/run_tests.sh` and `test/shard_weights.tsv` again.
 
