@@ -1,0 +1,151 @@
+# Where the Bins view (python/report_bins_view.py) shows every column of the per-bin tables and every key of their provenance file. test/test_bin_report_wiring.py fails when a contract column or a
+# provenance key has no row here, or when a row's element is not in the rendered page. element = a token that must appear in the page or in the embedded bin detail; not_drawn rows give the reason.
+source	column	element	note
+bin_scorecard	sample	bn-matrix	matrix row
+bin_scorecard	tool	bn-matrix	matrix row
+bin_scorecard	bin_id	bn-matrix	matrix row
+bin_scorecard	n_contigs	bn-sum	header of the detail panel
+bin_scorecard	length_bp	bn-matrix	matrix row
+bin_scorecard	rep_count	bn-facts	detail panel facts
+bin_scorecard	rep_names	bn-matrix	matrix row
+bin_scorecard	rep_conflict	bn-facts	detail panel facts
+bin_scorecard	mobility_class	bins_mobility_mix	also in the detail panel facts
+bin_scorecard	relaxase	bn-facts	detail panel facts
+bin_scorecard	mpf	bn-facts	detail panel facts
+bin_scorecard	orit	bn-facts	detail panel facts
+bin_scorecard	size_mobility_mismatch	bn-facts	detail panel facts
+bin_scorecard	maintenance_genes	bn-facts	detail panel facts
+bin_scorecard	rrna_hits	bn-facts	detail panel facts
+bin_scorecard	core_marker_hits	bn-facts	detail panel facts
+bin_scorecard	contamination_flag	bn-facts	detail panel facts
+bin_scorecard	median_cn	bins_gc_depth	also in the detail panel facts
+bin_scorecard	cn_mad	bn-facts	detail panel facts
+bin_scorecard	repeat_masked_contigs	bn-facts	detail panel facts
+bin_scorecard	depth_source	bn-facts	detail panel facts
+bin_scorecard	graph_closed	bn-facts	detail panel facts
+bin_scorecard	discordant_share	bn-facts	detail panel facts
+bin_scorecard	low_window_share	bn-facts	detail panel facts
+bin_scorecard	kmer_collapsed_fraction	bn-facts	detail panel facts
+bin_scorecard	kmer_excess_fraction	bn-facts	detail panel facts
+bin_scorecard	gc_difference	bins_gc_depth	also in the detail panel facts
+bin_scorecard	depth_split_ratio	bn-facts	detail panel facts
+bin_scorecard	replicon_status	bn-matrix	matrix row
+bin_scorecard	mobility_status	bn-matrix	matrix row
+bin_scorecard	maintenance_status	bn-matrix	matrix row
+bin_scorecard	contamination_status	bn-matrix	matrix row
+bin_scorecard	depth_status	bn-matrix	matrix row
+bin_scorecard	structure_status	bn-matrix	matrix row
+bin_scorecard	checks_measured	bn-facts	detail panel facts
+bin_scorecard	summary	bn-matrix	matrix row
+bin_scorecard	tool_uses_evidence	bn-circ	the circular-evidence mark on a cell
+bin_checks	sample	bn-checks	detail panel: every check with its reason
+bin_checks	tool	bn-checks	detail panel: every check with its reason
+bin_checks	bin_id	bn-checks	detail panel: every check with its reason
+bin_checks	category	bn-checks	detail panel: every check with its reason
+bin_checks	check	bn-checks	detail panel: every check with its reason
+bin_checks	status	bn-checks	detail panel: every check with its reason
+bin_checks	value	bn-checks	detail panel: every check with its reason
+bin_checks	reason	bn-checks	detail panel: every check with its reason
+bin_checks	evidence_source	bn-checks	detail panel: every check with its reason
+bin_checks	tool_uses_evidence	bn-checks	detail panel: every check with its reason
+bin_scorecard_contigs	sample	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	tool	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	bin_id	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	contig	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	length_bp	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	depth	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	copy_number	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	depth_source	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	low_mapq_share	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	discordant_share	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	low_window_share	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	is_loci	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	rrna_hits	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	core_marker_hits	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_contigs	repeat_masked	bn-contigs	detail panel contig table (the ring and the strip draw length, copy number, multi-mapped share, markers and masking)
+bin_scorecard_validation	rule	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	predicts	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	size_band	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	isolates	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	bins	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	tp	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	fp	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	fn	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	tn	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	sensitivity	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	sensitivity_low	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	sensitivity_high	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	specificity	bins_rule_specificity	the table behind the chart lists every column
+bin_scorecard_validation	specificity_low	bins_rule_specificity	the table behind the chart lists every column
+bin_scorecard_validation	specificity_high	bins_rule_specificity	the table behind the chart lists every column
+bin_scorecard_validation	ppv	bins_rule_ppv	the table behind the chart lists every column
+bin_scorecard_validation	ppv_low	bins_rule_ppv	the table behind the chart lists every column
+bin_scorecard_validation	ppv_high	bins_rule_ppv	the table behind the chart lists every column
+bin_scorecard_validation	truth	bins_rule_sensitivity	the table behind the chart lists every column
+bin_scorecard_validation	note	bins_rule_sensitivity	the table behind the chart lists every column
+bin_truth_outcomes	sample	bins_summary_to_truth	the flow chart (bases) and the table behind it
+bin_truth_outcomes	tool	bins_summary_to_truth	the flow chart (bases) and the table behind it
+bin_truth_outcomes	bin_id	bins_summary_to_truth	the flow chart (bases) and the table behind it
+bin_truth_outcomes	length_bp	bins_summary_to_truth	the flow chart (bases) and the table behind it
+bin_truth_outcomes	size_band	bins_summary_to_truth	the flow chart (bases) and the table behind it
+bin_truth_outcomes	aligned_bp	bins_summary_to_truth	the flow chart (bases) and the table behind it
+bin_truth_outcomes	chromosome_share	bins_summary_to_truth	the flow chart (bases) and the table behind it
+bin_truth_outcomes	second_plasmid_share	bins_summary_to_truth	the flow chart (bases) and the table behind it
+bin_truth_outcomes	outcome	bins_summary_to_truth	the flow chart (bases) and the table behind it
+bin_truth_outcomes	marker_labelled_truth	bins_summary_to_truth	the flow chart (bases) and the table behind it
+bin_scorecard_whatif	sample	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	tool	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	filter	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	bins	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	bins_removed	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	aligned_bp_removed	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	precision_before	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	recall_before	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	f1_before	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	precision_after	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	recall_after	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	f1_after	bins_whatif_	slope chart and the table behind it
+bin_scorecard_whatif	note	bins_whatif_	slope chart and the table behind it
+bin_scorecard_calibration	parameter	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	column	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	predicts	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	candidate	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	is_current	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	isolates	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	bins	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	tp	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	fp	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	fn	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	tn	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	sensitivity	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	sensitivity_low	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	sensitivity_high	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	specificity	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	specificity_low	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	specificity_high	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration	youden_j	bins_sweep_	sweep curve, slider and the table behind it
+bin_scorecard_calibration_proposal	parameter	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	column	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	predicts	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	current	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	current_j	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	suggested	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	suggested_j	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	isolates	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	problem_bins	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	clean_bins	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	status	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+bin_scorecard_calibration_proposal	note	A proposal for each threshold	the proposal table; the sweep marks the suggested value
+provenance.json	generated_at	bins-provenance	provenance section text
+provenance.json	bins	bins-provenance	provenance section text
+provenance.json	meaning	bins-provenance	provenance section text
+provenance.json	components	bins-provenance	provenance section text
+provenance.json	tool_versions	Tools and databases	provenance section
+provenance.json	rules_sha256	The rules in force	hash beside the rules
+provenance.json	replicon_compatibility_sha256	The rules in force	hash beside the rules
+provenance.json	replicon_cooccurrence_sha256	The rules in force	hash beside the rules
+provenance.json	observed_pair_min_plasmids	Other settings recorded	provenance section
+provenance.json	observed_pair_min_share	Other settings recorded	provenance section
+provenance.json	categories	Other settings recorded	provenance section
+provenance.json	summary_values	Other settings recorded	provenance section
+provenance.json	schema_version	Other settings recorded	provenance section

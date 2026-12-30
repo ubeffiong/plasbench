@@ -13,6 +13,12 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- the Bins view: every per-bin check output drawn in the report (no registered score or rank changes)
+- A **Bins** page beside the Evidence atlas: a sortable, filterable table of all bins, an UpSet-style chart of flag combinations, flags by tool, mobility mix, GC-against-depth, and a detail drawer per bin (contig ring in length order labelled "not a genome map", length-weighted copy-number strip, every check with value, reason, evidence source and circularity, remaining scorecard columns, contig table). Rules-against-truth, threshold-sweep (with a slider that re-reads the stored sweep) and provenance sections. Hand-written SVG, no library, no network; a blank is "not measured", never zero. Deep links `#bins?bnbin=<sample>/<tool>/<bin>`.
+- `benchmark.bin_scorecard.provenance.json` now records the versions of the programs the scorecard called (`tool_versions`; "not installed" when absent) and a `schema_version`.
+- `config/bin_report_wiring.tsv` maps every column of the eight bin tables and every provenance key to the element that shows it; `test/test_bin_report_wiring.py` fails when one has none. New tests: `test_bin_charts.py`, `test_bins_view.py`, `test_bins_view_browser.py` (headless Chrome, skipped when no browser is found).
+- The `bin_checks`, flag and validation cards of the Evidence atlas link to the view. Not drawn yet: the assembly subgraph and reference synteny of a bin, graph-walk order for the ring, a forest plot of flag rates, and an anonymise-ids option.
+
 ### Fixed -- PLASMe's database and run fixes restored (they were undone by a merge)
 - The four PLASMe fixes of #377 (no `-d` option to `PLASMe.py`, no `--database` option to `PLASMe_db.py`, `PLASMe_db.py` as an installed command, the Zenodo redirect), with the PLASMe recipe of the real-binary check and `test/test_plasme_wiring.py`, were removed again by the merge of #381, whose branch had been merged with an older main. They are restored from the merged #377; `test_plasme_wiring.py` is the guard that would have caught it, and it is registered in `test/run_tests.sh` and `test/shard_weights.tsv` again.
 

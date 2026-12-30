@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 452 analysis modules, 26 registered tools and baselines (20 real tools), 445 registered
-outputs, 74 run switches, 791 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 454 analysis modules, 26 registered tools and baselines (20 real tools), 445 registered
+outputs, 74 run switches, 795 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-452 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+454 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -572,6 +572,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `report_aliases.py` | Legacy report section ids and where they live now. |
 | `report_amr_regions.py` | resistance-region comparison: does each tool keep the AMR genes AND the mobile context around them, on the right plasmid? |
 | `report_atlas.py` | the Evidence atlas: one view that draws the tables the analyses wrote, in two themes of linked, exportable cards. |
+| `report_bin_charts.py` | the chart primitives of the Bins view: hand-written SVG, no library, the same honesty rules as report_gs.py. |
+| `report_bins_view.py` | the Bins view of the HTML report (#bins): the per-bin biological check drawn from its tables, with a filterable matrix, a detail panel for |
 | `report_collapse.py` | fold the tables that a figure now draws into closed <details>, in one place. |
 | `report_common.py` | shared building blocks for the report modules added in the HTML overhaul. |
 | `report_compare_apply.py` | turn the report's metric-by-tool tables into comparison tables (python/report_compare_table.py), keeping each original table. |
@@ -906,17 +908,17 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.assembly_adequacy.tsv` | assembly_adequacy.py | learn-adequacy | shown | Assembly adequacy: Table. |
 | `benchmark.assembly_qc.tsv` | assembly_qc_gate.py | assembly-quality | shown | Assembly quality gate, all samples: The gate result of every sample is tabulated. |
 | `benchmark.baseline_skill.tsv` | baseline_skill.py | ev-difficulty | shown | Skill over the best trivial baseline: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis baseline-skill. Exploratory and descriptive; drawn in the Evidence and robustness view. |
-| `benchmark.bin_checks.tsv` | bin_scorecard.py | reads-only | partly | Per-bin biological check: every check as a row: The same checks in long form, with the reason, the evidence source and whether the tool uses that evidence; linked from the per-bin panel and listed in the Artifact explorer. |
+| `benchmark.bin_checks.tsv` | bin_scorecard.py | reads-only | shown | Per-bin biological check: every check as a row: The same checks in long form, with the reason, the evidence source and whether the tool uses that evidence; linked from the per-bin panel and drawn in the Bins view and listed in the Artifact explorer. |
 | `benchmark.bin_overlap_edges.tsv` | consensus_evidence.py | all | partly | How each tool's bins overlap the other tools' bins: For every pair of tools that group contigs into bins, the length-weighted overlap of each bin of one with each bin of the other, so bins are matched by content and not by name; listed in the Artifact explorer. |
 | `benchmark.bin_quality.tsv` | bin_quality.py | bin-quality | shown | Bin quality tiers: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
-| `benchmark.bin_scorecard.provenance.json` | bin_scorecard.py | all | partly | Per-bin biological check: provenance: The SHA-256 of the rules and replicon-compatibility tables and the statement that nothing is calibrated; listed in the Artifact explorer. |
+| `benchmark.bin_scorecard.provenance.json` | bin_scorecard.py | all | shown | Per-bin biological check: provenance: The SHA-256 of the rules and replicon-compatibility tables and the statement that nothing is calibrated; drawn in the Bins view and listed in the Artifact explorer. |
 | `benchmark.bin_scorecard.tsv` | bin_scorecard.py | reads-only | shown | Per-bin biological check: One row per predicted plasmid bin of an isolate without a reference: replicons, mobility, partition genes, chromosomal markers, copy-number spread against the chromosome estimate, each with a status (ok, flag, fail, not measured) and a summary (Isolates without a reference). Descriptive and uncalibrated, never a score; scored isolates' bins are in the table only. |
-| `benchmark.bin_scorecard_calibration.tsv` | bin_scorecard_calibrate.py | all | partly | Per-bin biological check: each threshold swept over the cohort's values: Sensitivity and specificity of each numeric threshold at every candidate value, with isolate-resampled intervals and Youden's J; a curve to read, not a setting; listed in the Artifact explorer. |
-| `benchmark.bin_scorecard_calibration_proposal.tsv` | bin_scorecard_calibrate.py | all | partly | Per-bin biological check: a proposal for each threshold: The current value and the value with the best J for each threshold, or why none is suggested (too few isolates or bins); a proposal only, the rules table is never changed; listed in the Artifact explorer. |
-| `benchmark.bin_scorecard_contigs.tsv` | bin_scorecard.py | all | partly | Per-bin biological check: per contig: Depth, copy number, multi-mapped read share, repeat masking and marker hits of each contig of each bin, so a flag can be traced to its contig; listed in the Artifact explorer. |
-| `benchmark.bin_scorecard_validation.tsv` | bin_scorecard_validation.py | all | partly | Per-bin biological check: how each rule behaves against the truth: Sensitivity, specificity and positive predictive value of each rule for merged plasmids and chromosomal content, by size band, with isolate-resampled intervals; listed in the Artifact explorer. |
-| `benchmark.bin_scorecard_whatif.tsv` | bin_scorecard_validation.py | all | partly | Per-bin biological check: what if the flagged bins were left out: Approximate precision and recall of each tool's bins with and without the bins the check flagged (review or suspect, and suspect only), per isolate and pooled; not the scorer's figure and no headline score changes; listed in the Artifact explorer. |
-| `benchmark.bin_truth_outcomes.tsv` | bin_scorecard_validation.py | all | partly | Per-bin biological check: the truth outcome of each bin: Whether each bin is clean, merged or contaminated according to the alignments to the reference; listed in the Artifact explorer. |
+| `benchmark.bin_scorecard_calibration.tsv` | bin_scorecard_calibrate.py | all | shown | Per-bin biological check: each threshold swept over the cohort's values: Sensitivity and specificity of each numeric threshold at every candidate value, with isolate-resampled intervals and Youden's J; a curve to read, not a setting; drawn in the Bins view and listed in the Artifact explorer. |
+| `benchmark.bin_scorecard_calibration_proposal.tsv` | bin_scorecard_calibrate.py | all | shown | Per-bin biological check: a proposal for each threshold: The current value and the value with the best J for each threshold, or why none is suggested (too few isolates or bins); a proposal only, the rules table is never changed; drawn in the Bins view and listed in the Artifact explorer. |
+| `benchmark.bin_scorecard_contigs.tsv` | bin_scorecard.py | all | shown | Per-bin biological check: per contig: Depth, copy number, multi-mapped read share, repeat masking and marker hits of each contig of each bin, so a flag can be traced to its contig; drawn in the Bins view and listed in the Artifact explorer. |
+| `benchmark.bin_scorecard_validation.tsv` | bin_scorecard_validation.py | all | shown | Per-bin biological check: how each rule behaves against the truth: Sensitivity, specificity and positive predictive value of each rule for merged plasmids and chromosomal content, by size band, with isolate-resampled intervals; drawn in the Bins view and listed in the Artifact explorer. |
+| `benchmark.bin_scorecard_whatif.tsv` | bin_scorecard_validation.py | all | shown | Per-bin biological check: what if the flagged bins were left out: Approximate precision and recall of each tool's bins with and without the bins the check flagged (review or suspect, and suspect only), per isolate and pooled; not the scorer's figure and no headline score changes; drawn in the Bins view and listed in the Artifact explorer. |
+| `benchmark.bin_truth_outcomes.tsv` | bin_scorecard_validation.py | all | shown | Per-bin biological check: the truth outcome of each bin: Whether each bin is clean, merged or contaminated according to the alignments to the reference; drawn in the Bins view and listed in the Artifact explorer. |
 | `benchmark.boundary_classes.tsv` | boundary_classes.py | ev-truth | shown | Boundary classes: what stays out of the headline: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis boundary-classes. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.boundary_stratum.tsv` | boundary_stratum.py | ev-truth | shown | Boundary stratum: recovery of the replicons the headline leaves out: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis boundary-stratum. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.boundary_summary.tsv` | boundary_classes.py | ev-truth | shown | Boundary classes: counts: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis boundary-classes. Exploratory and descriptive; drawn in the Evidence and robustness view. |

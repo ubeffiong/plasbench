@@ -545,6 +545,28 @@ def maintenance_markers(sequences, threads=4):
         return maintenance_hmm.search(fasta, workdir=work, threads=threads)
 
 
+TOOL_VERSIONS = {}      # caller name -> {status, version, database}, collected from the annotation runs of this process and written to the provenance file
+
+
+def remember_versions(provenance):
+    """Keep what each caller reported about itself (status, version, database) for the provenance file. The first record of a caller with a version wins; a blank is never invented."""
+    for name, info in callers_of(provenance).items():
+        if not isinstance(info, dict):
+            continue
+        keep = {k: str(info[k]) for k in ("status", "version", "database") if str(info.get(k, "")).strip() != ""}
+        if keep and (name not in TOOL_VERSIONS or ("version" in keep and "version" not in TOOL_VERSIONS[name])):
+            TOOL_VERSIONS[name] = keep
+
+
+def observed_versions(extra_tools=("minimap2", "prodigal", "hmmsearch")):
+    """{caller: {...}} for the provenance file: the annotation callers that ran plus the three programs of the evidence steps, 'unreported' when a program is not installed."""
+    import annotate_reference as ar
+    out = {k: dict(v) for k, v in sorted(TOOL_VERSIONS.items())}
+    for name in extra_tools:
+        out.setdefault(name, {"version": ar.tool_version(name) if shutil.which(name) else "not installed"})
+    return out
+
+
 def observe(sequences, with_annotation=True, with_core=True, workdir=None, threads=4):
     """(features by record, callers, core by record) for the given {record: sequence}. A record without a hit is an empty list or set; a step that did not run is None."""
     with tempfile.TemporaryDirectory(prefix="binqc_") as tmp:
@@ -555,6 +577,7 @@ def observe(sequences, with_annotation=True, with_core=True, workdir=None, threa
         if with_annotation:
             rows, provenance = annotate(fasta, str(work), threads)
             if "error" not in provenance:
+                remember_versions(provenance)
                 callers = {n: i.get("status", "") for n, i in callers_of(provenance).items() if isinstance(i, dict)}
                 features = defaultdict(list)
                 for r in rows:
@@ -819,7 +842,8 @@ def main(argv=None):
     else:
         parser.error("give --plasmids (or --bins), or the benchmark inputs --scores --tool-status --sample-sheet --results-dir --data-dir")
     Path(args.out_prefix).parent.mkdir(parents=True, exist_ok=True)
-    write_outputs(args.out_prefix, wide, longs, contigs, args.rules, args.compatibility, {"components": sorted(parts)})
+    write_outputs(args.out_prefix, wide, longs, contigs, args.rules, args.compatibility, {"components": sorted(parts), "tool_versions": observed_versions(),
+                                                                                         "schema_version": 1})
     if args.json_dir:
         write_json_reports(args.json_dir, wide, longs)
     counts = defaultdict(int)
