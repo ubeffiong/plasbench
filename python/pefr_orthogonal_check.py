@@ -6,12 +6,13 @@ The long-read arm turns each read that crosses a middle contig, with aligned con
 three contigs sit on the same replicon of the closed assembly? It is a check of the evidence on real data, not a score and not a calibration: it reads the contigs, the long reads and the
 closed assembly, and writes one table.
 
-  1. Each contig is placed on the closed assembly (minimap2 -x asm5): the replicon that holds the most of its aligned bases, if those bases are at least PLACE_SHARE of the contig's length;
-     otherwise the contig is `unplaced` (a repeat that sits on several replicons is `multi` when no replicon holds PLACE_SHARE of it alone).
+  1. Each contig is placed on the closed assembly (minimap2 -x asm5, secondary alignments kept): its set of replicons is every replicon whose alignments cover at least PLACE_SHARE of the
+     contig on their own, so a repeat (an insertion sequence) found whole on the chromosome and on a plasmid has both. `mosaic` is a contig no single replicon covers but several do together;
+     `unplaced` is one not found in the closed assembly.
   2. The long reads are mapped to the contigs and chained into bridges exactly as the audit reads them (pefr_orthogonal.bridges), and each bridge is judged:
-       same_molecule   all three contigs are placed on one replicon
-       crosses         two placed contigs lie on different replicons: the read joins molecules the truth keeps apart (a chimeric read, or a repeat the contig stands for)
-       not_judged      a contig of the bridge is unplaced or multi, so the truth cannot say
+       same_molecule   one replicon is in the sets of all three contigs
+       crosses         every contig is placed and no replicon holds all three: the read joins molecules the truth keeps apart (a chimeric read, or a mis-mapped repeat)
+       not_judged      a contig of the bridge is unplaced or mosaic, so the truth cannot say
   3. Rows: bridges and the reads behind them by verdict, the share of judged bridges that are right, the same for bridges with at least MIN_READS reads, and how many plasmid contigs have a bridge
      to another contig of the same plasmid.
 
@@ -37,44 +38,66 @@ MIN_READS = 2
 FIELDS = ["scope", "metric", "value", "n", "note"]
 
 
+def _union(intervals):
+    total, end = 0, -1
+    for start, stop in sorted(intervals):
+        if stop <= end:
+            continue
+        total += stop - max(start, end)
+        end = stop
+    return total
+
+
 def place_contigs(contigs, truth, threads=4):
-    """{contig: replicon | 'unplaced' | 'multi'} from a minimap2 -x asm5 alignment of the contigs onto the closed assembly."""
+    """{contig: frozenset of replicons | 'mosaic' | 'unplaced'} from a minimap2 -x asm5 alignment (secondary alignments kept) of the contigs onto the closed assembly. A replicon is in a
+    contig's set when its alignments cover at least PLACE_SHARE of the contig on their own, so a repeat that sits on several replicons has several. `mosaic`: no replicon covers
+    PLACE_SHARE alone but together they do (a contig that joins pieces of different replicons). `unplaced`: the contig is not found in the closed assembly."""
     lengths = {name: len(seq) for name, seq in read_fasta(contigs).items()}
-    process = subprocess.run(["minimap2", "-x", "asm5", "--secondary=no", "-t", str(threads), str(truth), str(contigs)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    process = subprocess.run(["minimap2", "-x", "asm5", "-N", "50", "-p", "0.5", "-t", str(threads), str(truth), str(contigs)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if process.returncode != 0:
         raise RuntimeError("minimap2 failed placing the contigs on the closed assembly")
-    covered = defaultdict(lambda: defaultdict(int))
+    spans = defaultdict(lambda: defaultdict(list))
     for line in process.stdout.splitlines():
         f = line.split("\t")
         if len(f) < 12:
             continue
         try:
-            covered[f[0]][f[5]] += int(f[3]) - int(f[2])
+            spans[f[0]][f[5]].append((int(f[2]), int(f[3])))
         except ValueError:
             continue
     placed = {}
     for contig, length in lengths.items():
-        by = covered.get(contig, {})
-        total = sum(by.values())
+        by = spans.get(contig, {})
         if not length or not by:
             placed[contig] = "unplaced"
             continue
-        replicon, bases = max(by.items(), key=lambda kv: kv[1])
-        if bases >= PLACE_SHARE * length:
-            placed[contig] = replicon
-        elif total >= PLACE_SHARE * length:
-            placed[contig] = "multi"
+        sets = frozenset(r for r, iv in by.items() if _union(iv) >= PLACE_SHARE * length)
+        if sets:
+            placed[contig] = sets
+        elif _union([iv for ivs in by.values() for iv in ivs]) >= PLACE_SHARE * length:
+            placed[contig] = "mosaic"
         else:
             placed[contig] = "unplaced"
     return placed
 
 
+def _sets(bridge, placed):
+    out = []
+    for part in bridge:
+        where = placed.get(part[:-1], "unplaced")
+        if isinstance(where, str):
+            where = frozenset() if where in ("unplaced", "mosaic") else frozenset((where,))
+        out.append(frozenset(where))
+    return out
+
+
 def judge(bridge, placed):
-    names = [part[:-1] for part in bridge]
-    where = [placed.get(n, "unplaced") for n in names]
-    if any(w in ("unplaced", "multi") for w in where):
+    """same_molecule: one replicon holds all three contigs (a repeat contig on several replicons counts for each, so a read through a repeat joins the flanks that share a replicon);
+    crosses: every contig is found in the closed assembly and no replicon holds all three; not_judged: a contig is unplaced or mosaic, so the truth cannot say."""
+    sets = _sets(bridge, placed)
+    if any(not s for s in sets):
         return "not_judged"
-    return "same_molecule" if len(set(where)) == 1 else "crosses"
+    return "same_molecule" if sets[0] & sets[1] & sets[2] else "crosses"
 
 
 def check(contigs, long_reads, truth, threads=4, paf_lines=None, placed=None):
@@ -87,10 +110,27 @@ def check(contigs, long_reads, truth, threads=4, paf_lines=None, placed=None):
     for _, (n, verdict) in judged.items():
         verdicts[verdict][0] += 1
         verdicts[verdict][1] += n
-    rows = [{"scope": "contigs", "metric": "placed_on_one_replicon", "value": str(sum(1 for v in placed.values() if v not in ("unplaced", "multi"))), "n": len(placed), "note": "of the contigs"},
-            {"scope": "contigs", "metric": "unplaced_or_multi", "value": str(sum(1 for v in placed.values() if v in ("unplaced", "multi"))), "n": len(placed), "note": "no replicon holds the contig alone"}]
+    found = [v for v in placed.values() if not isinstance(v, str)]
+    rows = [{"scope": "contigs", "metric": "on_one_replicon", "value": str(sum(1 for v in found if len(v) == 1)), "n": len(placed), "note": "of the contigs"},
+            {"scope": "contigs", "metric": "repeat_on_several_replicons", "value": str(sum(1 for v in found if len(v) > 1)), "n": len(placed), "note": "a contig found whole on two or more replicons"},
+            {"scope": "contigs", "metric": "unplaced_or_mosaic", "value": str(sum(1 for v in placed.values() if isinstance(v, str))), "n": len(placed), "note": "not found whole on any replicon"}]
     for verdict in ("same_molecule", "crosses", "not_judged"):
         rows.append({"scope": "bridges", "metric": verdict, "value": str(verdicts[verdict][0]), "n": verdicts[verdict][1], "note": "distinct bridges; n is the reads behind them"})
+    bridged = defaultdict(set)                                   # replicon -> contigs that sit in a same-molecule bridge on it
+    inside = defaultdict(int)
+    for bridge, (n, verdict) in judged.items():
+        if verdict == "same_molecule":
+            sets = _sets(bridge, placed)
+            for replicon in sets[0] & sets[1] & sets[2]:
+                inside[replicon] += 1
+                bridged[replicon].update(part[:-1] for part in bridge)
+    held = defaultdict(int)
+    for contig, where in placed.items():
+        if not isinstance(where, str) and len(where) == 1:
+            held[next(iter(where))] += 1
+    for replicon in sorted(held):
+        rows.append({"scope": "replicon:" + replicon, "metric": "contigs_in_a_bridge", "value": str(len(bridged[replicon] & {c for c, w in placed.items() if not isinstance(w, str) and w == frozenset((replicon,))})), "n": held[replicon],
+                     "note": f"of the contigs found only here; {inside[replicon]} same-molecule bridge(s) on it"})
     right, wrong = verdicts["same_molecule"][0], verdicts["crosses"][0]
     rows.append({"scope": "bridges", "metric": "share_same_molecule", "value": "" if right + wrong == 0 else f"{right / (right + wrong):.4f}", "n": right + wrong, "note": "of the judged bridges"})
     strong = [(b, v) for b, (n, v) in judged.items() if n >= MIN_READS and v in ("same_molecule", "crosses")]

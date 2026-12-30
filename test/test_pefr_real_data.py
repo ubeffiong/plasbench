@@ -152,10 +152,13 @@ def encoder_tests():
 
 def orthogonal_tests():
     print("the long-read bridge check against a closed assembly")
-    placed = {"c1": "chr", "c2": "chr", "p1": "pl", "p2": "pl", "rep": "multi", "lost": "unplaced"}
+    F = frozenset
+    placed = {"c1": F({"chr"}), "c2": F({"chr"}), "p1": F({"pl"}), "p2": F({"pl"}), "rep": "mosaic", "lost": "unplaced", "is": F({"chr", "pl"})}
     check("a bridge inside one replicon is the same molecule", chk.judge(("c1+", "c2+", "c1-"), placed) == "same_molecule")
     check("a bridge across replicons crosses", chk.judge(("c1+", "p1+", "p2+"), placed) == "crosses")
-    check("a repeat contig on several replicons is not judged", chk.judge(("c1+", "rep+", "p1+"), placed) == "not_judged")
+    check("a mosaic contig is not judged", chk.judge(("c1+", "rep+", "p1+"), placed) == "not_judged")
+    check("a read through a repeat found on both replicons joins flanks on the same one", chk.judge(("p1+", "is+", "p2+"), placed) == "same_molecule" and chk.judge(("c1+", "is+", "c2+"), placed) == "same_molecule")
+    check("a repeat does not hide a join between the replicons it sits on", chk.judge(("c1+", "is+", "p1+"), placed) == "crosses")
     check("an unplaced contig is not judged", chk.judge(("lost+", "c1+", "c2+"), placed) == "not_judged")
     check("a contig the placement does not know is not judged", chk.judge(("zzz+", "c1+", "c2+"), placed) == "not_judged")
 
@@ -173,6 +176,9 @@ def orthogonal_tests():
     check("the same-molecule bridge is counted with its two reads", any(v == "same_molecule" and n == 2 for n, v in judged.values()), judged)
     check("a bridge ending on a repeat contig is not judged", any(v == "not_judged" for _, v in judged.values()), judged)
     check("the share on one molecule counts only judged bridges", values[("bridges", "share_same_molecule")]["value"] == "0.5000" and values[("bridges", "share_same_molecule")]["n"] == 2, values[("bridges", "share_same_molecule")])
+    by_replicon = {r["scope"]: r for r in rows if r["metric"] == "contigs_in_a_bridge"}
+    check("each replicon gets a row of how many of its contigs sit in a same-molecule bridge", set(by_replicon) == {"replicon:chr", "replicon:pl"} and by_replicon["replicon:pl"]["value"] == "2", by_replicon)
+    check("the chromosome contigs of the example are not in a same-molecule bridge", by_replicon["replicon:chr"]["value"] == "0", by_replicon)
     check("the table has the contract's columns", set(rows[0]) == set(chk.FIELDS))
     none, empty, _ = chk.check("unused", "unused", "unused", paf_lines=[], placed=placed)
     check("with no bridges the share is blank, not 0 or 1", {(r["scope"], r["metric"]): r for r in none}[("bridges", "share_same_molecule")]["value"] == "")

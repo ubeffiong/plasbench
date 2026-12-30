@@ -120,7 +120,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (321 files)
+## Per run (results folder top level) (322 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -442,6 +442,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.pefr_orthogonal_evidence.tsv` | pefr_structure.py | 6 aggregation | the isolate's graph, long reads and Hi-C reads | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure | none | enriches | `reads-only` |
 | `benchmark.pefr_encoder_evidence.tsv` | pefr_encoder.py | 6 aggregation | a validated encoder model (PEFR_ENCODER_MODEL) and the predictions | plasbench analysis pefr-encoder score | none | enriches | `reads-only` |
 | `benchmark.pefr_encoder_cv.tsv` | pefr_encoder.py | 6 aggregation | labelled plasmid and chromosome sequence | plasbench analysis pefr-encoder train | none | enriches | `reads-only` |
+| `benchmark.pefr_orthogonal_check.tsv` | pefr_orthogonal_check.py | 6 aggregation | a closed assembly of the isolate, its contigs and its long reads | plasbench analysis pefr-orthogonal-check | none | enriches | `reads-only` |
 | `benchmark.pefr_calibration_real.tsv` | pefr_posterior.py | 6 aggregation | benchmark.pefr_claims inputs and scored predictions | plasbench analysis pefr-posterior calibrate-real | none | enriches | `reads-only` |
 | `benchmark.pefr_exports.tsv` | pefr_export.py | 6 aggregation | the isolate's assembly graph and the PEFR tables | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-export | none | enriches | `reads-only` |
 | `benchmark.pefr_decoy_fdr.tsv` | pefr_posterior.py | 6 aggregation | benchmark.pefr_claims inputs and labelled predictions | plasbench analysis pefr-posterior decoy-fdr --labels labels.tsv | none | enriches | `reads-only` |
