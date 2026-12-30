@@ -786,3 +786,4 @@ test_long_read_platform.py	0.3
 test_truth_locus_slices.py	0.3
 test_structural_adversarial.py	3.0
 test_long_first_truth_adversarial.py	2.0
+test_plasme_wiring.py	0.3

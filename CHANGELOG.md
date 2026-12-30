@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- PLASMe's database and run fixes restored (they were undone by a merge)
+- The four PLASMe fixes of #377 (no `-d` option to `PLASMe.py`, no `--database` option to `PLASMe_db.py`, `PLASMe_db.py` as an installed command, the Zenodo redirect), with the PLASMe recipe of the real-binary check and `test/test_plasme_wiring.py`, were removed again by the merge of #381, whose branch had been merged with an older main. They are restored from the merged #377; `test_plasme_wiring.py` is the guard that would have caught it, and it is registered in `test/run_tests.sh` and `test/shard_weights.tsv` again.
+
 ### Fixed -- consensus configuration readers, and four tests that never ran
 - The rules file, the families file and the locus-count file of the tool-agreement module are validated when read: out-of-range, non-finite or missing settings, duplicate tools, empty families, dependence rings and garbled counts are refused or read as not assessed, naming the cause (the command exits 2 with `error:`), instead of silently changing every tier or crashing. Audit notes in `docs/CONSENSUS.md`; tests added to `test/test_consensus_adversarial.py`.
 - `test/run_tests.sh` passed four tests (`test_reader_migration`, `test_input_robustness`, `test_mutation_guard`, `test_plan_silos`) as arguments to `test_manual_analyses_docs.py`, so the suite never ran them and `test_shard_selection` failed on the mismatch; each now has its own `pb_run` line.
