@@ -37,6 +37,13 @@ history is lost, only the numbering is cleaner. See
 
 ### Fixed -- PLASMe's database and run fixes restored (they were undone by a merge)
 - The four PLASMe fixes of #377 (no `-d` option to `PLASMe.py`, no `--database` option to `PLASMe_db.py`, `PLASMe_db.py` as an installed command, the Zenodo redirect), with the PLASMe recipe of the real-binary check and `test/test_plasme_wiring.py`, were removed again by the merge of #381, whose branch had been merged with an older main. They are restored from the merged #377; `test_plasme_wiring.py` is the guard that would have caught it, and it is registered in `test/run_tests.sh` and `test/shard_weights.tsv` again.
+### Fixed -- the Evidence atlas filter, the CSV cap and three tests on main; added browser and 1,800-isolate tests (no registered score or rank changes)
+
+A real-browser test of the atlas found that the tool highlight and the tool filter never reached the cards (the cards sit outside the `#atlas` wrapper the kit listened on), that Compact had no style, that the card grid forced a sideways scroll on a phone, and that marks labelled with a gene, sample or rule id were dimmed as if they were tools. All four are fixed; only names the filter bar lists are treated as tools. A card whose table is longer than its CSV cap now says so (`rows N of M` in the CSV, a note on the card) instead of saying the CSV holds every row.
+
+New: `test/test_report_atlas_browser.py` (`PLASBENCH_BROWSER_TESTS=1`; Node 22+ and Chrome or Edge) and `test/test_report_atlas_stress.py` (1,800 isolates: build time, section and page size, isolate count, the cap notice). `test/atlas_fixture.py` holds the shared fixture builders.
+
+Fixed on main: `test_registration_complete` (the three model cards `plan_analyses.py` writes are now classified, and each atlas card module has its own import line) and `test_shared_definitions` (`number` and the file hash now come from `plasbench_common`).
 
 ### Added -- the Evidence atlas: mobile-element and consensus tables drawn as linked, exportable cards (no registered score or rank changes)
 

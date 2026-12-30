@@ -622,7 +622,7 @@ def table_html(rows, columns, cap=None):
     shown = rows[:cap]
     head = "".join("<th>%s</th>" % esc(c) for c in columns)
     body = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % (esc(r.get(c, "")) if str(r.get(c, "")).strip() != "" else "<span class='rpt-missing' title='not available'>—</span>") for c in columns) for r in shown)
-    more = "<p class='note'>Showing %d of %d rows; the CSV button saves all of them.</p>" % (len(shown), len(rows)) if len(rows) > cap else ""
+    more = "<p class='note'>Showing %d of %d rows. The whole table is in the results folder; the CSV button saves the first %d.</p>" % (len(shown), len(rows), min(len(rows), CARD_ROW_CAP * 3)) if len(rows) > cap else ""
     return "<div class='panel'><table class='sortable'><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>%s" % (head, body, more)
 
 
@@ -635,12 +635,13 @@ def card(figure_id, title, chart, sources, columns, producer="", command="", how
     else:
         omitted = ("<p class='note'>%d of %d row(s) had no value for this chart and are not drawn (a blank is not a zero).</p>" % (chart.omitted, chart.drawn + chart.omitted)) if chart.omitted else ""
         if chart.truncated:
-            omitted += "<p class='note'>The chart draws the first %d; %d more are in the table and in the CSV.</p>" % (chart.drawn, chart.truncated)
+            omitted += "<p class='note'>The chart draws the first %d; %d more are in the table (and in the CSV, up to %d rows).</p>" % (chart.drawn, chart.truncated, CARD_ROW_CAP * 3)
         dnote = "<p class='note'>Dashed, hollow marks are a derived arm: built from tools already ranked, drawn for comparison only, in no ranking.</p>" if derived_note else ""
         payload = json.dumps(rows[:CARD_ROW_CAP * 3], separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+        cut_note = ("<p class='note'>The CSV holds the first %d of %d rows; the whole table is in the results folder.</p>" % (min(len(rows), CARD_ROW_CAP * 3), len(rows))) if len(rows) > CARD_ROW_CAP * 3 else ""
         body = ("<div class='gs-plot'>%s</div>%s%s%s<details><summary>Table behind this chart (%d rows)</summary>%s</details>"
-                "<script type='application/json' class='gs-data' data-figure='%s'>%s</script>" % (
-                    chart.svg, omitted, dnote, ("<p class='note'>%s</p>" % how) if how else "", len(rows), table_html(rows, columns), esc(figure_id), payload))
+                "<script type='application/json' class='gs-data' data-figure='%s' data-total='%d'>%s</script>" % (
+                    chart.svg, omitted + cut_note, dnote, ("<p class='note'>%s</p>" % how) if how else "", len(rows), table_html(rows, columns), esc(figure_id), len(rows), payload))
         exports = ("<div class='gs-exports' role='group' aria-label='Export %s'><button type='button' data-gs-export='svg'>SVG</button>"
                    "<button type='button' data-gs-export='png'>PNG</button><button type='button' data-gs-export='csv'>CSV</button></div>" % esc(title))
     return ("<article class='gs-card' id='gs-%s' data-figure='%s' data-sources='%s'><header><h3>%s</h3>%s</header>%s%s</article>" % (
@@ -655,7 +656,10 @@ def kpi_strip(items):
 
 
 STYLE = """
-.gs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:16px;margin:12px 0}
+.gs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:16px;margin:12px 0}
+.gs-compact .gs-grid{grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:8px}
+.gs-compact .gs-card{padding:8px 10px}
+.gs-compact .gs-card svg{max-height:230px}
 .gs-card{border:1px solid #cfd8d1;border-radius:8px;padding:12px 14px;background:#fff;min-width:0}
 .gs-card h3{margin:0 0 6px;font:bold 15px Arial,sans-serif}
 .gs-chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}

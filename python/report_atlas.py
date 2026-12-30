@@ -60,6 +60,9 @@ def _isolates(ctx):
     if rows:
         n_iso = len({r.get("sample") for r in rows if r.get("sample")})
         n_cl = len({r.get("cluster") for r in rows if r.get("cluster")}) or None
+    if n_iso is None:                                              # without the item-response table, count the isolates of the consensus contigs
+        rows = ctx.t("consensus_contigs")
+        n_iso = len({r.get("sample") for r in rows if r.get("sample")}) or None
     return n_iso, n_cl
 
 
@@ -113,7 +116,7 @@ def sections(results_dir):
     sub = "<nav class='gs-sub' aria-label='Evidence atlas themes'>%s</nav>" % "".join("<a href='#atlas-%s'>%s</a>" % (t, rc.esc(title)) for t, title, _ in THEMES)
     head = ("<div id='atlas'>%s%s<p class='lead'>Every analysis table the run wrote, drawn as one card each. <strong>Descriptive: nothing here scores or ranks a tool.</strong> "
             "Click a mark to highlight that tool in every card; the bar hides tools; each card exports its chart (SVG, PNG) and exactly the rows plotted (CSV). A card with no data says why.</p>%s%s</div>" % (
-                gs.kpi_strip([("cards drawn", "%d of %d" % (drawn, total), "the rest say 'Not run'"), ("themes", str(len(THEMES)), ""), ("isolates", str(_isolates(ctx)[0] or ""), "from the item-response table"),
+                gs.kpi_strip([("cards drawn", "%d of %d" % (drawn, total), "the rest say 'Not run'"), ("themes", str(len(THEMES)), ""), ("isolates", str(_isolates(ctx)[0] or ""), "from the run's isolate tables"),
                               ("independent clusters", str(_isolates(ctx)[1] or ""), "")]), sub, gs.filter_bar(_tools(ctx)), ""))
     out = [rc.section(SECTION_ID, "Evidence atlas", head, "", group="Evidence atlas")]
     for t, title, blurb in THEMES:

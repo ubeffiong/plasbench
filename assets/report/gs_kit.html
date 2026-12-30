@@ -8,28 +8,29 @@ function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAl
 var state={tools:null,sel:null};
 function hashRead(){try{var m=/atlas=([^&]*)/.exec(location.hash.replace(/^#/,'').split('?')[1]||'');if(m){var o=JSON.parse(decodeURIComponent(m[1]));state.tools=o.t||null;state.sel=o.s||null;}}catch(e){}}
 function hashWrite(){try{var o={t:state.tools,s:state.sel};if(!o.t&&!o.s)return;var base=location.hash.replace(/^#/,'').split('?')[0];history.replaceState(null,'','#'+base+'?atlas='+encodeURIComponent(JSON.stringify(o)));}catch(e){}}
+function known(){return new Set($$('#gs-bar .gs-tool').map(function(b){return b.value;}));}   /* only these names are tools; other data-tool values are row labels and are never dimmed or linked */
 function apply(){
-  var on=state.tools?new Set(state.tools):null;
-  $$('#atlas [data-tool]').forEach(function(el){
-    var t=el.getAttribute('data-tool');
-    el.classList.toggle('gs-dim',!!(on&&t&&!on.has(t)));
-    el.classList.toggle('gs-hot',!!(state.sel&&t===state.sel));
+  var on=state.tools?new Set(state.tools):null,kn=known();
+  $$('.gs-card [data-tool]').forEach(function(el){
+    var t=el.getAttribute('data-tool'),isTool=!!t&&kn.has(t);
+    el.classList.toggle('gs-dim',!!(on&&isTool&&!on.has(t)));
+    el.classList.toggle('gs-hot',!!(state.sel&&isTool&&t===state.sel));
   });
   $$('#gs-bar .gs-tool').forEach(function(b){b.checked=!on||on.has(b.value);});
   hashWrite();
 }
-root.addEventListener('click',function(e){
+document.addEventListener('click',function(e){          /* the cards sit in the theme sections, outside #atlas, so listen on the document */
   var m=e.target.closest&&e.target.closest('[data-tool]');
-  if(m&&root.contains(m)&&m.getAttribute('data-tool')){state.sel=state.sel===m.getAttribute('data-tool')?null:m.getAttribute('data-tool');apply();
+  if(m&&m.closest('.gs-card')&&m.getAttribute('data-tool')&&known().has(m.getAttribute('data-tool'))){state.sel=state.sel===m.getAttribute('data-tool')?null:m.getAttribute('data-tool');apply();
     document.dispatchEvent(new CustomEvent('pb:select',{detail:{tool:state.sel}}));}
   var b=e.target.closest&&e.target.closest('[data-gs-export]');
-  if(b){exportCard(b.closest('.gs-card'),b.getAttribute('data-gs-export'));}
+  if(b&&b.closest('.gs-card')){exportCard(b.closest('.gs-card'),b.getAttribute('data-gs-export'));}
 });
 var barEl=document.getElementById('gs-bar');
 if(barEl){barEl.addEventListener('change',function(e){
   if(e.target.classList.contains('gs-tool')){var on=$$('#gs-bar .gs-tool').filter(function(b){return b.checked;}).map(function(b){return b.value;});
     state.tools=on.length===$$('#gs-bar .gs-tool').length?null:on;apply();}
-  if(e.target.id==='gs-dense'){root.classList.toggle('gs-compact',e.target.checked);}
+  if(e.target.id==='gs-dense'){document.documentElement.classList.toggle('gs-compact',e.target.checked);}
 });
 var clr=document.getElementById('gs-clear');if(clr)clr.addEventListener('click',function(){state.tools=null;state.sel=null;apply();});}
 function stamp(card){
@@ -44,7 +45,8 @@ function csvOf(card){
   if(!rows.length)return '';
   var cols=Object.keys(rows[0]);
   function q(v){v=v==null?'':String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
-  return '# '+stamp(card)+'\n'+cols.join(',')+'\n'+rows.map(function(r){return cols.map(function(c){return q(r[c]);}).join(',');}).join('\n')+'\n';
+  var tot=Number(d.getAttribute('data-total'))||rows.length;
+  return '# '+stamp(card)+(tot>rows.length?' | rows '+rows.length+' of '+tot:'')+'\n'+cols.join(',')+'\n'+rows.map(function(r){return cols.map(function(c){return q(r[c]);}).join(',');}).join('\n')+'\n';
 }
 function svgOf(card){
   var s=card.querySelector('svg.gs-chart');if(!s)return null;

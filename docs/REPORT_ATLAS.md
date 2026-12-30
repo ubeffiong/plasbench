@@ -8,8 +8,8 @@ Written by `python/report_atlas.py`; the charts are hand-drawn SVG (`python/repo
 
 * **Title, then the evidence chip.** The chip names the source table(s) and the script that wrote them, the *claim tier* from `config/claim_tiers.tsv` (what the numbers may be said to show), whether the card is *exploratory* or *registered*, the number of isolates and independent clusters when the run states them, and the scoring version.
 * **The chart.** A blank is not drawn as zero: a row with no value is left out and the card says "n of N rows had no value". A matrix cell with no value is hatched "not available". A *derived arm* (a fused or consensus method, a baseline) is drawn hollow with a dashed outline and is in no ranking.
-* **The table behind it** (collapsed) shows the rows that were drawn. The CSV button saves every row, with a first line naming the PlasBench version, scoring version, figure and source table.
-* **Click a mark** to highlight that tool in every card; the bar at the top hides tools; the URL hash remembers the choice. Buttons export SVG, PNG (the SVG rasterised in the browser) and CSV.
+* **The table behind it** (collapsed) shows the rows that were drawn. The CSV button saves the rows the card holds (up to three times the table cap), with a first line naming the PlasBench version, scoring version, figure and source table; when the table is longer, that line says `rows N of M` and the card says the whole table is in the results folder.
+* **Click a mark** to highlight that tool in every card; the bar at the top dims the tools you untick (only names the bar lists are tools; row labels such as a gene or a sample are never linked or dimmed); the URL hash remembers the choice. Buttons export SVG, PNG (the SVG rasterised in the browser) and CSV.
 
 ## What the page never does
 
@@ -34,7 +34,11 @@ Write a builder in one of the `python/report_fig_*.py` modules and register it w
 
 ## Size
 
-Each section stays under `report_gs.SECTION_BUDGET` bytes; a larger run shrinks what is drawn (rows, points, table rows) rather than the data: the CSV carries what the chart does not. `test/test_report_atlas.py` checks this with 900 rows per table.
+Each section stays under `report_gs.SECTION_BUDGET` bytes; a larger run shrinks what is drawn (rows, points, table rows) rather than the data: the CSV carries what the chart does not, up to a stated number of rows. `test/test_report_atlas.py` checks this with 900 rows per table and `test/test_report_atlas_stress.py` with 1,800 isolates (build time, section and page size, the isolate count, and that a capped card says so).
+
+## Tests that need a browser
+
+`test/test_report_atlas_browser.py` opens the atlas in a real Chrome or Edge (`PLASBENCH_BROWSER_TESTS=1`, Node 22+) and checks linked highlighting, the tool filter and Clear, Compact, the URL hash, the SVG and CSV exports with their version stamp, no script error, no network request, and no sideways scroll at phone width.
 
 ## Join keys
 
