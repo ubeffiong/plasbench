@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 448 analysis modules, 26 registered tools and baselines (20 real tools), 445 registered
-outputs, 74 run switches, 788 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 452 analysis modules, 26 registered tools and baselines (20 real tools), 445 registered
+outputs, 74 run switches, 790 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-448 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+452 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -571,6 +571,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `report_3d.py` | the server side of the three interactive 3D views in the report. |
 | `report_aliases.py` | Legacy report section ids and where they live now. |
 | `report_amr_regions.py` | resistance-region comparison: does each tool keep the AMR genes AND the mobile context around them, on the right plasmid? |
+| `report_atlas.py` | the Evidence atlas: one view that draws the tables the analyses wrote, in two themes of linked, exportable cards. |
 | `report_collapse.py` | fold the tables that a figure now draws into closed <details>, in one place. |
 | `report_common.py` | shared building blocks for the report modules added in the HTML overhaul. |
 | `report_compare_apply.py` | turn the report's metric-by-tool tables into comparison tables (python/report_compare_table.py), keeping each original table. |
@@ -586,12 +587,14 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `report_evidence_rest.py` | the remaining panels of the evidence view: what makes a plasmid hard, whether a probability can be trusted, how the tools behave |
 | `report_fig_binerrors.py` | Binning error profile: why a binner scores as it does, not only how much. |
 | `report_fig_complexity.py` | FIGURE 'Does isolate complexity explain performance?' (section fig-complexity). |
+| `report_fig_consensus_graph.py` | Evidence atlas, theme 5: consensus, bins, assembly graph and PEFR. Where tools agree, how their bins overlap, what the graph allows, how the posterior behaves. |
 | `report_fig_decision.py` | FIGURES 'Choosing a tool' (section fig-decision): six drawings that answer the questions a reader brings to a finished run. |
 | `report_fig_facets.py` | stratified small-multiples heatmaps: tools across, strata down, one panel per metric, one shared 0-1 colour bar. |
 | `report_fig_fingerprint.py` | FIGURE 'Fingerprint of each tool' (section fig-radar), compact small-multiples version. |
 | `report_fig_heatmap.py` | FIGURE 'Performance of every tool across every metric' (section fig-heatmap). |
 | `report_fig_ladder.py` | the reconstruction ladder: from contigs to a verified plasmid, and which score judges each step. |
 | `report_fig_landscape.py` | the 3D landscape figure: accuracy, completeness and structural fidelity (section id fig-landscape). |
+| `report_fig_mge_arcs.py` | Evidence atlas, theme 4: mobile elements and repeats. Copy recovery, ARG-MGE linkage, repeat complexity, retention, resistance-gene placement. |
 | `report_fig_pr.py` | the interactive precision-recall figure (section `fig-pr`). |
 | `report_fig_presence.py` | a clustered presence/absence matrix of the truth plasmids and their features, with prevalence bars and a tool overlay. |
 | `report_fig_profile.py` | the PERFORMANCE PROFILE drawing of the report section 'Choosing a tool' (report_fig_decision.py). |
@@ -599,6 +602,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `report_fig_stats.py` | two statistical figures of the report: CPRR distributions and a forest plot of CPRR differences. |
 | `report_fig_synteny.py` | the redesigned synteny view (section learn-synteny): one comparison at a time, truth plasmid on top, one tool's records below. |
 | `report_figures.py` | the figure modules of the report, injected in one place. |
+| `report_gs.py` | the chart engine and card scaffolding of the Evidence atlas (view `atlas`). |
 | `report_help.py` | a "?" help button on every section and every tab of the report, opening one shared help dialog. |
 | `report_help_text.py` | the words behind the "?" help button on every section and tab of the HTML report. |
 | `report_info.py` | move the report's explanatory notes into hover/focus "info" popovers. |
@@ -892,10 +896,10 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.amr_placement.tsv` | score_amr_placement.py | amr-placement | shown | AMR placement: Per-tool correct-plasmid rate bars beside the 3D ring tower; table collapsed under the view. |
 | `benchmark.arg_mge_linkage.tsv` | repeat_aware.py | repeat-aware | partly | Resistance gene and mobile element linkage per pair, by proximity tier: Offered as a download. Written only when there are IS calls and resistance genes. |
 | `benchmark.arg_mge_links.tsv` | is_truth.py | is-truth | partly | Reference resistance gene and insertion sequence links: Offered as a download. Written only when there are IS calls or curated elements. |
-| `benchmark.arg_mge_pairs.tsv` | is_retention.py | is-retention | partly | Paired tests of resistance gene linkage: Written only when there are IS calls or curated elements. |
+| `benchmark.arg_mge_pairs.tsv` | is_retention.py | atlas-mge | shown | Paired tests of resistance gene linkage: Card is_retention_pairs of the Evidence atlas draws it. Written only when there are IS calls or curated elements. |
 | `benchmark.arg_mge_preservation.tsv` | is_retention.py | is-retention | shown | Resistance gene links kept by each tool: Written only when there are IS calls or curated elements. |
-| `benchmark.arg_mge_summary.tsv` | repeat_aware.py | repeat-aware | partly | Resistance gene recovery and linkage preserved, by tool and tier: Offered as a download. Written only when there are IS calls and resistance genes. |
-| `benchmark.arg_recovery.tsv` | repeat_aware.py | repeat-aware | partly | Resistance gene recovery by sequence, per gene and tool: Offered as a download. Written only when there are IS calls and resistance genes. |
+| `benchmark.arg_mge_summary.tsv` | repeat_aware.py | atlas-mge | shown | Resistance gene recovery and linkage preserved, by tool and tier: Card arg_mge_linkage of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls and resistance genes. |
+| `benchmark.arg_recovery.tsv` | repeat_aware.py | atlas-mge | shown | Resistance gene recovery by sequence, per gene and tool: Card arg_placement of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls and resistance genes. |
 | `benchmark.arm_gap.tsv` | arm_gap.py | ev-robustness | shown | Score gap between two arms (twin or database): Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis arm-gap. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.assembler_sensitivity.html` | assembler_sensitivity.py | learn-stability | partly | Assembler sensitivity, standalone page: The same analysis as a stand-alone page beside the report; written only when ASSEMBLER_SENSITIVITY_RUNS is set. |
 | `benchmark.assembler_sensitivity.tsv` | assembler_sensitivity.py | learn-stability | partly | Assembler sensitivity: Per task: does the leader change with the assembly? Written only when ASSEMBLER_SENSITIVITY_RUNS is set. |
@@ -983,15 +987,15 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.is_content.tsv` | is_content.py | is-content | shown | Insertion sequences on the reference plasmids: Written only when an IS caller ran. |
 | `benchmark.is_context_summary.tsv` | is_context.py | is-context | shown | Mobile element context by tool: Written only when there are IS calls or curated elements. |
 | `benchmark.is_copy_recovery.tsv` | repeat_aware.py | repeat-aware | partly | Insertion sequence copies kept, collapsed or ambiguous, per copy: Offered as a download. Written only when there are IS calls. |
-| `benchmark.is_copy_recovery_summary.tsv` | repeat_aware.py | repeat-aware | partly | Insertion sequence copy recovery by tool: Offered as a download. Written only when there are IS calls. |
+| `benchmark.is_copy_recovery_summary.tsv` | repeat_aware.py | atlas-mge | shown | Insertion sequence copy recovery by tool: Card is_copy_recovery of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls. |
 | `benchmark.is_diversity.tsv` | is_content.py | is-content | shown | Insertion sequence family diversity: Written only when an IS caller ran. |
 | `benchmark.is_linkage.tsv` | is_retention.py | is-retention | shown | Resistance gene and insertion sequence linkage: Written only when there are IS calls or curated elements. |
 | `benchmark.is_neighbours.tsv` | is_context.py | is-context | partly | Genes beside insertion sequences: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_plasmids.tsv` | is_context.py | is-context | partly | Insertion sequences by replicon and mobility: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_region_fragmentation.tsv` | repeat_aware.py | repeat-aware | partly | Reference windows around insertion sequence copies: how each tool covers them, with control windows: Offered as a download. Written only when there are IS calls. |
-| `benchmark.is_region_fragmentation_summary.tsv` | repeat_aware.py | repeat-aware | partly | Window continuity by tool and window size, insertion sequence versus control windows: Offered as a download. Written only when there are IS calls. |
-| `benchmark.is_retention_pairs.tsv` | is_retention.py | is-retention | partly | Paired tests of joined insertion sequences: Offered as a download. Written only when there are IS calls or curated elements. |
-| `benchmark.is_retention_sensitivity.tsv` | is_retention.py | is-retention | partly | Insertion sequence recovery at other thresholds: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.is_region_fragmentation_summary.tsv` | repeat_aware.py | atlas-mge | shown | Window continuity by tool and window size, insertion sequence versus control windows: Card repeat_resolution of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls. |
+| `benchmark.is_retention_pairs.tsv` | is_retention.py | atlas-mge | shown | Paired tests of joined insertion sequences: Card is_retention_pairs of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.is_retention_sensitivity.tsv` | is_retention.py | atlas-mge | shown | Insertion sequence recovery at other thresholds: Card is_retention_flank of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.is_retention_summary.tsv` | is_retention.py | is-retention | shown | Insertion sequence recovery by tool and family: Written only when there are IS calls or curated elements. |
 | `benchmark.is_shared.tsv` | is_context.py | is-context | partly | Elements shared between plasmids and the chromosome: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.label_scheme_summary.tsv` | label_schemes.py | label-schemes | shown | Labelling scheme summary: Table. |
@@ -1027,7 +1031,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.mge_map_blocks.tsv` | is_retention.py | is-retention | partly | Where each tool's records lie on the reference plasmids (drawn as the maps): The maps are drawn from it. Written only when there are IS calls or curated elements. |
 | `benchmark.mge_placement.tsv` | is_retention.py | is-retention | shown | Where recovered insertion sequences were put: Written only when there are IS calls or curated elements. |
 | `benchmark.mge_provenance.tsv` | is_truth.py | is-truth | shown | Which insertion sequence callers ran: Written only when there are IS calls or curated elements. |
-| `benchmark.mge_recovery.tsv` | is_retention.py | is-retention | partly | Insertion sequence recovery in place, per copy: Offered as a download. Written only when there are IS calls or curated elements. |
+| `benchmark.mge_recovery.tsv` | is_retention.py | atlas-mge | shown | Insertion sequence recovery in place, per copy: Card mge_outcomes of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.mge_run.tsv` | is_truth.py | is-truth | partly | Mobile element run metadata: Written only when there are IS calls or curated elements. |
 | `benchmark.mge_stratification.tsv` | is_retention.py | is-retention | shown | Insertion sequence recovery by reference plasmid type: Written only when there are IS calls or curated elements. |
 | `benchmark.mge_structural_preservation.tsv` | is_context.py | is-context | partly | Curated mobile elements kept by each tool: Offered as a download. Written only when there are IS calls or curated elements. |
@@ -1126,12 +1130,12 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.repeat_complexity.tsv` | repeat_aware.py | repeat-aware | partly | Repeat profile of each reference plasmid: IS count, density, families, identical copies: Offered as a download. Written only when there are IS calls. |
 | `benchmark.repeat_complexity_models.tsv` | repeat_aware.py | repeat-aware | partly | Association of repeat burden with performance (exploratory): Offered as a download. Written only when there are IS calls. |
 | `benchmark.repeat_complexity_pairs.tsv` | repeat_aware.py | repeat-aware | partly | Paired tool comparisons by repeat stratum: Offered as a download. Written only when there are IS calls. |
-| `benchmark.repeat_complexity_performance.tsv` | repeat_aware.py | repeat-aware | partly | Performance by repeat complexity stratum, with denominators: Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_complexity_performance.tsv` | repeat_aware.py | atlas-mge | shown | Performance by repeat complexity stratum, with denominators: Card repeat_complexity of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls. |
 | `benchmark.repeat_complexity_sensitivity.tsv` | repeat_aware.py | repeat-aware | partly | Repeated groups at alternative similarity thresholds: Offered as a download. Written only when there are IS calls. |
 | `benchmark.repeat_content.tsv` | repeat_content.py | learn-truthqc | shown | Repeat content of the truth: Table. |
 | `benchmark.repeat_multiplicity.tsv` | repeat_depth_decomposition.py | ev-reconstruction | shown | Repeat copy numbers the depth supports: Written by stage 6 (plan analyses) when the consensus tables exist, or by plasbench analysis. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.repeat_resolution_ambiguity.tsv` | repeat_aware.py | repeat-aware | partly | Repeat resolution per copy group: resolved, ambiguous or not evaluable: Offered as a download. Written only when there are IS calls. |
-| `benchmark.repeat_resolution_ambiguity_summary.tsv` | repeat_aware.py | repeat-aware | partly | Repeat resolution by tool: Offered as a download. Written only when there are IS calls. |
+| `benchmark.repeat_resolution_ambiguity_summary.tsv` | repeat_aware.py | atlas-mge | shown | Repeat resolution by tool: Card repeat_resolution of the Evidence atlas draws it. Offered as a download. Written only when there are IS calls. |
 | `benchmark.report.html` | build_html_report.py | None | shown | This report: The report itself. |
 | `benchmark.reproducibility_tools.tsv` | compare_runs.py | reproducibility | shown | Reproducibility across runs: Table. |
 | `benchmark.safeguard_ablation.tsv` | safeguard_ablation.py | files | partly | Safeguard ablation: Ranking with each safeguard removed or added. Listed in the Run files panel. |
