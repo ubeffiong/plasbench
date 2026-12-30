@@ -219,6 +219,78 @@ def main():
         check("the agreement matrix runs on a folder holding a fused prediction", False, repr(error))
     tmp.cleanup()
 
+    # ---- configuration files: a value that would silently change every tier is refused (audit) -----------------------------------------------------------------------------
+    cfg = tempfile.TemporaryDirectory()
+    base = Path(ce.RULES_PATH).read_text(encoding="utf-8").splitlines()
+
+    def rules_with(setting, value):
+        lines = []
+        for line in base:
+            parts = line.split("\t")
+            lines.append("\t".join([parts[0], value] + parts[2:]) if parts[0] == setting else line)
+        path = Path(cfg.name) / "rules.tsv"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        return str(path)
+
+    def refused(call):
+        try:
+            call()
+        except ValueError as error:
+            return str(error)
+        return None
+    for setting, value in [("chromosomal_depth_low", "nan"), ("chromosomal_depth_low", "2.0"), ("chromosomal_depth_high", "inf"), ("bin_incompatible_jaccard", "5"),
+                           ("graph_identity_min_mapped", "-1"), ("graph_identity_partial_mapped", "0.95"), ("min_contig_length", "-5"), ("bootstrap_iterations", "0"),
+                           ("graph_index_kmer", "0"), ("fragment_min_share", "inf"), ("split_depth_ratio", "0"), ("min_diversity_isolates", "abc")]:
+        said = refused(lambda s=setting, v=value: ce.read_rules(rules_with(s, v)))
+        check(f"the rules file refuses {setting} = {value}, naming it", said is not None and (setting in said or "must be below" in said), said)
+    check("the shipped rules file still loads", refused(ce.read_rules) is None)
+    (Path(cfg.name) / "short.tsv").write_text("setting\tvalue\tmeaning\nmin_contig_length\t1000\tx\n", encoding="utf-8", newline="\n")
+    said = refused(lambda: ce.read_rules(str(Path(cfg.name) / "short.tsv")))
+    check("a rules file with a missing setting names it instead of a KeyError", said is not None and "missing" in said, said)
+    families_text = Path(ce.FAMILIES_PATH).read_text(encoding="utf-8").splitlines()
+    data_lines = [l for l in families_text if l.strip() and not l.startswith("#")]      # the header, then one row per tool
+    first_tool_row = data_lines[1]
+    (Path(cfg.name) / "dup.tsv").write_text("\n".join(families_text + [first_tool_row]) + "\n", encoding="utf-8", newline="\n")
+    said = refused(lambda: ce.read_families(str(Path(cfg.name) / "dup.tsv")))
+    check("a tool with two rows in the families file is refused, not overwritten", said is not None and "two rows" in said, said)
+    header = data_lines[0].split("\t")
+    row = dict(zip(header, ["tool_a", "fam_a", "contigs", "dependent", "tool_b", "note"] if len(header) == 6 else [""] * len(header)))
+    if len(header) == 6:
+        def families_file(rows):
+            path = Path(cfg.name) / "cycle.tsv"
+            path.write_text("\n".join(["\t".join(header)] + ["\t".join(r) for r in rows]) + "\n", encoding="utf-8", newline="\n")
+            return str(path)
+        cols = dict((name, i) for i, name in enumerate(header))
+
+        def mk(tool, family, vote, parent):
+            values = [""] * len(header)
+            values[cols["tool"]], values[cols["evidence_family"]], values[cols["output_level"]], values[cols["vote"]], values[cols["depends_on"]] = tool, family, "contig_class", vote, parent
+            return values
+        said = refused(lambda: ce.read_families(families_file([mk("a", "fa", "dependent", "b"), mk("b", "fb", "dependent", "a")])))
+        check("two tools that depend on each other are refused", said is not None and "depends on itself" in said, said)
+        said = refused(lambda: ce.read_families(families_file([mk("a", "", "independent", "")])))
+        check("an empty evidence family is refused", said is not None and "evidence_family" in said, said)
+    cfg.cleanup()
+
+    # ---- the AMR and IS count file: a garbled cell is "not assessed", never a crash or a negative count ----------------------------------------------------------------------
+    cfg = tempfile.TemporaryDirectory()
+    loci_path = Path(cfg.name) / "loci.tsv"
+    loci_path.write_text("sample\tcontig\tamr_loci\tis_loci\ns\ta\tnan\t1\ns\tb\tinf\t\ns\tc\t-3\t2\ns\td\tabc\t1e400\ns\te\t2\t3\ns\tf\t\t\n", encoding="utf-8", newline="\n")
+    try:
+        found = ce.read_loci(str(loci_path))
+        check("a nan, infinite, negative or text locus count does not crash the reader", True)
+        check("the garbled cells read as not assessed and the good row is kept", found.get(("s", "a")) == (None, 1) and found.get(("s", "b")) is None and found.get(("s", "c")) == (None, 2)
+              and found.get(("s", "d")) is None and found.get(("s", "e")) == (2, 3) and ("s", "f") not in found, found)
+    except Exception as error:
+        check("a garbled locus count does not crash the reader", False, repr(error))
+    cfg.cleanup()
+    cfg = tempfile.TemporaryDirectory()
+    bad_rules = Path(cfg.name) / "rules.tsv"
+    bad_rules.write_text("\n".join(base).replace("chromosomal_depth_low\t0.75", "chromosomal_depth_low\tnan") + "\n", encoding="utf-8", newline="\n")
+    code = subprocess.run([sys.executable, str(ROOT / "python" / "consensus_evidence.py"), "--help"], capture_output=True, text=True).returncode
+    check("the evidence command still answers --help", code == 0)
+    cfg.cleanup()
+
     if FAILURES:
         print(f"\nCONSENSUS ADVERSARIAL TESTS FAILED: {FAILURES}")
         return 1

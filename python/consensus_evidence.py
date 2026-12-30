@@ -73,24 +73,66 @@ def read_families(path=None):
             raise ValueError(f"{tool}: vote {row['vote']!r} is not one of {', '.join(VOTES)}")
         if row["output_level"] not in LEVELS:
             raise ValueError(f"{tool}: output_level {row['output_level']!r} is not one of {', '.join(LEVELS)}")
+        if not tool:
+            raise ValueError("a row of the families file has no tool name")
+        if tool in families:
+            raise ValueError(f"{tool}: has two rows in the families file")
+        if not row["evidence_family"].strip():
+            raise ValueError(f"{tool}: evidence_family is empty")
         families[tool] = {"family": row["evidence_family"].strip(), "level": row["output_level"], "vote": row["vote"],
                           "depends_on": [t for t in row["depends_on"].split(";") if t.strip()], "note": row["note"]}
     for tool, info in families.items():
         for parent in info["depends_on"]:
             if parent not in families:
                 raise ValueError(f"{tool} depends on {parent}, which has no row")
+    for tool in families:                       # a dependence that leads back to the tool itself would make every vote vanish or loop
+        seen, stack = set(), list(families[tool]["depends_on"])
+        while stack:
+            parent = stack.pop()
+            if parent == tool:
+                raise ValueError(f"{tool} depends on itself through its parents")
+            if parent not in seen:
+                seen.add(parent)
+                stack.extend(families[parent]["depends_on"])
     return families
 
 
+# setting -> (type, lowest, highest). A value outside its range is an error: a negative k-mer length, a depth band written backwards or a Jaccard above 1 would change every
+# tier silently, so the file is checked when it is read, the way the PEFR rules are.
+RULE_RANGES = {"min_contig_length": (int, 1, None), "bootstrap_iterations": (int, 1, None), "min_diversity_isolates": (int, 2, None), "graph_index_kmer": (int, 8, None),
+               "graph_identity_min_mapped": (float, 0.0, 1.0), "graph_identity_partial_mapped": (float, 0.0, 1.0), "graph_call_min_fraction": (float, 0.0, 1.0),
+               "short_repeat_max_length": (int, 1, None), "repeat_depth_ratio": (float, 1.0, None), "chromosomal_depth_low": (float, 0.0, None),
+               "chromosomal_depth_high": (float, 0.0, None), "bin_incompatible_jaccard": (float, 0.0, 1.0), "fragment_min_share": (float, 0.0, 1.0),
+               "split_depth_ratio": (float, 1.0, None)}
+
+
 def read_rules(path=None):
-    rules = {row["setting"]: row["value"] for row in _rows(path or RULES_PATH)}
-    return {"min_contig_length": int(rules["min_contig_length"]), "bootstrap_iterations": int(rules["bootstrap_iterations"]),
-            "min_diversity_isolates": int(rules["min_diversity_isolates"]), "graph_index_kmer": int(rules["graph_index_kmer"]),
-            "graph_identity_min_mapped": float(rules["graph_identity_min_mapped"]), "graph_identity_partial_mapped": float(rules["graph_identity_partial_mapped"]),
-            "graph_call_min_fraction": float(rules["graph_call_min_fraction"]), "short_repeat_max_length": int(rules["short_repeat_max_length"]),
-            "repeat_depth_ratio": float(rules["repeat_depth_ratio"]), "chromosomal_depth_low": float(rules["chromosomal_depth_low"]),
-            "chromosomal_depth_high": float(rules["chromosomal_depth_high"]), "bin_incompatible_jaccard": float(rules["bin_incompatible_jaccard"]),
-            "fragment_min_share": float(rules["fragment_min_share"]), "split_depth_ratio": float(rules["split_depth_ratio"])}
+    """The thresholds of config/consensus_rules.tsv. A missing, non-numeric, non-finite or out-of-range setting, a depth band written backwards, or a partial-mapping share
+    above the full-mapping one is a ValueError that names the setting."""
+    import math
+    raw = {}
+    for row in _rows(path or RULES_PATH):
+        if row["setting"] in raw:
+            raise ValueError(f"{row['setting']}: set twice in the rules file")
+        raw[row["setting"]] = row["value"]
+    out = {}
+    for name, (kind, low, high) in RULE_RANGES.items():
+        if name not in raw:
+            raise ValueError(f"{name}: missing from the rules file")
+        try:
+            value = kind(raw[name])
+        except (TypeError, ValueError):
+            raise ValueError(f"{name}: {raw[name]!r} is not a number")
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError(f"{name}: {raw[name]!r} is not finite")
+        if value < low or (high is not None and value > high):
+            raise ValueError(f"{name}: {value} is outside {low} to {high if high is not None else 'any'}")
+        out[name] = value
+    if out["chromosomal_depth_low"] >= out["chromosomal_depth_high"]:
+        raise ValueError("chromosomal_depth_low must be below chromosomal_depth_high")
+    if out["graph_identity_partial_mapped"] >= out["graph_identity_min_mapped"]:
+        raise ValueError("graph_identity_partial_mapped must be below graph_identity_min_mapped")
+    return out
 
 
 def independent_families(callers, families, eligible=None):
@@ -591,6 +633,15 @@ def one_isolate(sample, tools, families, rules, results_dir, data_dir):
     return manifest, summary, overlaps, calls_by_tool, labels, left_out, namespaces, context
 
 
+def _locus_count(text):
+    """A whole, non-negative count, or None (not assessed) for a blank, garbled, negative or non-finite cell."""
+    try:
+        value = float(text)
+    except (TypeError, ValueError):
+        return None
+    return int(value) if value == value and 0 <= value < 1e9 and value == int(value) else None
+
+
 def read_loci(path):
     """(sample, contig) -> (amr_loci, is_loci) from benchmark.reference_free_consensus.tsv when it exists. It annotates only contigs one tool placed, so the rest are absent
     (a rule that needs them then says 'not assessed' rather than 'none')."""
@@ -599,9 +650,9 @@ def read_loci(path):
         return found
     with open(path, newline="", encoding="utf-8-sig") as handle:
         for row in csv.DictReader(handle, delimiter="\t"):
-            amr, ins = row.get("amr_loci", ""), row.get("is_loci", "")
-            if amr != "" or ins != "":
-                found[(row["sample"], row["contig"])] = (int(float(amr)) if amr != "" else None, int(float(ins)) if ins != "" else None)
+            amr, ins = _locus_count(row.get("amr_loci", "")), _locus_count(row.get("is_loci", ""))
+            if amr is not None or ins is not None:
+                found[(row.get("sample", ""), row.get("contig", ""))] = (amr, ins)
     return found
 
 
@@ -661,7 +712,11 @@ def main(argv=None):
     parser.add_argument("--scores", default="", help="accepted for symmetry with the other stage 6 jobs; not read")
     parser.add_argument("--sample-sheet", default="", help="accepted for symmetry with the other stage 6 jobs; not read")
     args = parser.parse_args(argv)
-    counts = build(args.tool_status, args.results_dir, args.data_dir, args.out_prefix, samples=[s for s in args.samples.split(",") if s] or None)
+    try:
+        counts = build(args.tool_status, args.results_dir, args.data_dir, args.out_prefix, samples=[s for s in args.samples.split(",") if s] or None)
+    except (ValueError, OSError, UnicodeDecodeError) as error:          # a bad rules or families file, or an unreadable input: say which, do not print a traceback
+        print(f"error: {error}", file=sys.stderr)
+        return 2
     print(f"[consensus_evidence] {counts['isolates']} isolate(s): {counts['manifest_rows']} contig(s), {counts['overlap_rows']} bin overlap row(s), "
           f"{counts['diversity_rows']} tool pair(s), {counts['contig_rows']} tiered contig(s), {counts['bin_rows']} bin(s) -> {args.out_prefix}.contig_manifest.tsv, .bin_overlap_edges.tsv, "
           f".tool_diversity.tsv, .consensus_contigs.tsv, .consensus_bins.tsv, .conflict_summary.json (descriptive; not a score)")

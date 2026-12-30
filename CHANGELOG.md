@@ -13,6 +13,9 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- consensus configuration readers, and four tests that never ran
+- The rules file, the families file and the locus-count file of the tool-agreement module are validated when read: out-of-range, non-finite or missing settings, duplicate tools, empty families, dependence rings and garbled counts are refused or read as not assessed, naming the cause (the command exits 2 with `error:`), instead of silently changing every tier or crashing. Audit notes in `docs/CONSENSUS.md`; tests added to `test/test_consensus_adversarial.py`.
+- `test/run_tests.sh` passed four tests (`test_reader_migration`, `test_input_robustness`, `test_mutation_guard`, `test_plan_silos`) as arguments to `test_manual_analyses_docs.py`, so the suite never ran them and `test_shard_selection` failed on the mismatch; each now has its own `pb_run` line.
 ### Fixed -- the AMR linkage ladder never joined the read-support loci table (found by the real-isolate run)
 
 `python/truth_amr_linkage.py` looked up each gene in the loci table with text coordinates after the loci had been turned into integers by the strict reader added in the hardening change, so every plasmid gene was reported as "not checked for spanning" and stopped at rung 3, even when clean reads spanned it. The key is now integer on both sides, and the command-line test checks the rung and reason of every gene against the direct call. On the real isolate SAMN50713113 the ladder now reaches rung 4 for dfrA17, aadA5, sul1, aph(4)-Ia and tet(A), and stops at rung 3 with `ambiguous_flank` for the genes whose flank repeats in the plasmid (consistency evidence only; nothing registered changes).

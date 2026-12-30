@@ -70,6 +70,24 @@ For two tools A and B, over contigs whose truth label is PLASMID or CHROMOSOME (
 
 High Q and low "found by only one" mean the two tools make the same mistakes and combining them cannot help much. Low Q and a large "found by only one" are the condition under which a consensus can.
 
+## Audit of the consensus work (30 Dec 2026)
+
+The module was read end to end, its tests were run (adversarial, evidence, tiers, fuse, evaluate, calibration, report: all passed before any change) and its configuration readers were attacked with bad files. Found and fixed:
+
+| Fault | Effect | Rule now |
+|---|---|---|
+| `config/consensus_rules.tsv` was read with bare `float()` / `int()` | a depth band written backwards, `nan`, a Jaccard above 1, a negative minimum length or a k-mer length of 0 was accepted and changed every tier silently; a missing setting was a `KeyError` | each setting has a type and range (`RULE_RANGES` in `python/consensus_evidence.py`); the low depth must be below the high depth and the partial-mapping share below the full one; the error names the setting; the command prints `error: ...` and exits 2 |
+| a tool listed twice in `config/tool_families.tsv` | the second row silently replaced the first, so a typo could move a tool to another family | refused, naming the tool |
+| an empty `evidence_family`, or tools that depend on each other in a ring | a vote with no family; a dependence that never resolves | refused |
+| `benchmark.reference_free_consensus.tsv` counts read as `int(float(x))` | `nan`, `inf`, `1e400` or text crashed the whole command; a negative count was kept | a cell that is not a whole non-negative number reads as "not assessed" (the rule then says so instead of "none") |
+
+Two design choices were found that are **not** changed, because they are the documented rules and only a cohort result could say they are wrong. Both are checked by `test/test_consensus_tiers.py` as they stand:
+
+- A contig that **one** family called, with the other families saying "not plasmid", is not tier 3 unless it also sits at chromosomal depth with no replicon hit. With IS or AMR cargo it is tier 2 (`R2_single_family_cargo`) even when three of four families disagree and its depth is chromosomal, because the cargo rule comes first. Insertion sequences also sit on chromosomes, so this may over-rate such contigs.
+- Only two or more plasmid votes can make `R3_conflict`; one vote against several is a single-family tier 2 or 3, never a conflict.
+
+Neither is a measured defect. They are listed so the thresholds are reviewed when the first cohort has been run.
+
 ## Limits
 
 - **Descriptive.** Nothing reads these tables to score or rank. They are not a finding until a cohort has been run and the result read.
