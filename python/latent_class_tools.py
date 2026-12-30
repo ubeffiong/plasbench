@@ -76,11 +76,16 @@ def _objective(pi, sens, spec, votes):
     return total
 
 
-def fit(votes, families, shrink=None, shrink_m=20.0, max_iter=MAX_ITER, tol=TOL, trace_objective=False):
+def fit(votes, families, shrink=None, shrink_m=20.0, max_iter=MAX_ITER, tol=TOL, trace_objective=False, min_voters=3):
     """Dawid-Skene EM for two classes. votes: list of {family: 0 or 1} (a missing family did not vote). Returns pi, sens, spec, q (P(plasmid) per contig), iterations, converged, objective trace.
 
-    shrink = (pi0, sens0, spec0) pulls the estimates toward those values with `shrink_m` pseudo-observations (the length bands borrow from the pooled fit)."""
-    n = len(votes)
+    shrink = (pi0, sens0, spec0) pulls the estimates toward those values with `shrink_m` pseudo-observations (the length bands borrow from the pooled fit).
+
+    Only contigs voted on by at least `min_voters` families (3: the least that can tell a wrong family from a right one) enter the M step. A contig with one or two voters
+    cannot identify anyone's error, and counting it would confirm a family against its own vote and push every sensitivity and specificity up; such a contig still gets a
+    posterior from the fitted parameters."""
+    fit_votes = [v for v in votes if len(v) >= min_voters]
+    n = len(fit_votes)
     q = []
     for v in votes:
         k = sum(v.values())
@@ -89,10 +94,12 @@ def fit(votes, families, shrink=None, shrink_m=20.0, max_iter=MAX_ITER, tol=TOL,
     iterations, converged = 0, False
     for iterations in range(1, max_iter + 1):
         pi_prev, sens_prev, spec_prev = pi, dict(sens), dict(spec)
-        s1 = sum(q)
+        s1 = sum(qi for v, qi in zip(votes, q) if len(v) >= min_voters)
         pi = ((s1 + 1.0 + (shrink_m * shrink[0] if shrink else 0.0)) / (n + 2.0 + (shrink_m if shrink else 0.0)))
         num_s, den_s, num_p, den_p = ({f: 0.0 for f in families} for _ in range(4))
         for v, qi in zip(votes, q):
+            if len(v) < min_voters:
+                continue
             for f, x in v.items():
                 den_s[f] += qi
                 num_s[f] += qi * x
@@ -103,7 +110,7 @@ def fit(votes, families, shrink=None, shrink_m=20.0, max_iter=MAX_ITER, tol=TOL,
             sens[f] = (num_s[f] + 1.0 + a0) / (den_s[f] + 2.0 + (shrink_m if shrink else 0.0))
             spec[f] = (num_p[f] + 1.0 + b0) / (den_p[f] + 2.0 + (shrink_m if shrink else 0.0))
         if trace_objective:
-            trace.append(_objective(pi, sens, spec, votes))
+            trace.append(_objective(pi, sens, spec, fit_votes))
         base = math.log(pi / (1.0 - pi))
         ratios = {f: _vote_log_ratios(sens[f], spec[f]) for f in families}
         q = []
@@ -118,7 +125,7 @@ def fit(votes, families, shrink=None, shrink_m=20.0, max_iter=MAX_ITER, tol=TOL,
     if sum(sens[f] + spec[f] - 1.0 for f in families) < 0:     # the classes came out reversed: class 1 must be the one the families call plasmid
         pi, sens, spec, q = 1.0 - pi, {f: 1.0 - spec[f] for f in families}, {f: 1.0 - sens[f] for f in families}, [1.0 - x for x in q]
         swapped = True
-    return {"pi": pi, "sens": sens, "spec": spec, "q": q, "iterations": iterations, "converged": converged, "trace": trace, "swapped": swapped}
+    return {"pi": pi, "sens": sens, "spec": spec, "q": q, "iterations": iterations, "converged": converged, "trace": trace, "swapped": swapped, "identifying": n}
 
 
 def residual_dependence(votes, model, families, z_limit):
@@ -210,6 +217,7 @@ def cluster_interval(items, families, gates, seed, boot):
 
 
 def run(contigs_path, sample_sheet, out_prefix, gates=None, boot=BOOTSTRAP):
+    ct.require_files(contigs=contigs_path, sample_sheet=sample_sheet)
     gates = gates if gates is not None else ct.load_gates()
     items = load_votes(contigs_path, sample_sheet)
     counts = {}
@@ -224,6 +232,13 @@ def run(contigs_path, sample_sheet, out_prefix, gates=None, boot=BOOTSTRAP):
         state, reason = "too_few_clusters", f"{len(clusters)} independence cluster(s); the gate is {int(gates['min_clusters'])}"
     elif len(families) < gates["latent_min_families"]:
         state, reason = "underdetermined", f"{len(families)} family/families with at least {int(gates['latent_min_votes'])} votes; the model needs {int(gates['latent_min_families'])}"
+    else:
+        identifying = [it for it in items if sum(1 for f in it["votes"] if f in families) >= 3]
+        split = sum(1 for it in identifying if len({x for f, x in it["votes"].items() if f in families}) > 1)
+        if len(identifying) < gates["latent_min_votes"]:
+            state, reason = "underdetermined", f"only {len(identifying)} contig(s) voted on by 3 or more families; at least {int(gates['latent_min_votes'])} are needed to tell a wrong family from a right one"
+        elif split == 0:
+            state, reason = "underdetermined", "the families never disagree, so their errors cannot be told apart from the truth; agreement is not accuracy"
     info = {"iterations": None, "converged": None, "swapped": None, "trace_monotone": None}
     validation = {}
     if state != "ok":
@@ -318,4 +333,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(ct.run_main(main, "latent_class_tools"))

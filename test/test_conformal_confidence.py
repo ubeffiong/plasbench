@@ -42,7 +42,7 @@ def cal_rows(rng, taxon, mode, size, n, clusters, bias=0.02, sd=0.05, prefix="")
     out = []
     for i in range(n):
         pred = rng.uniform(0.0, 0.6)
-        out.append(f"{prefix}{taxon}{mode}{size}{i}\tC{taxon}{mode}{size}{i % clusters}\t{taxon}\t{mode}\t{size}\t{pred:.4f}\t{min(1.0, max(0.0, pred + rng.gauss(bias, sd))):.4f}\n")
+        out.append(f"{prefix}{taxon}{mode}{size}{i}\t{prefix}C{taxon}{mode}{size}{i % clusters}\t{taxon}\t{mode}\t{size}\t{pred:.4f}\t{min(1.0, max(0.0, pred + rng.gauss(bias, sd))):.4f}\n")
     return out
 
 
@@ -72,7 +72,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert by["clusters"]["status"] == "low_support_backoff" and by["clusters"]["used_stratum"] == "enterobacterales/all/all", by["clusters"]
     # 18 units: k = 19 > 18 at every firmicutes level, so only the all-units stratum can serve it
     assert by["firm"]["status"] == "low_support_backoff" and by["firm"]["used_stratum"] == "all/all/all", by["firm"]
-    assert by["novel"]["status"] == "low_support_backoff" and by["novel"]["used_stratum"] == "all/all/all", by["novel"]
+    # a taxon group the calibration set never saw is NOT served by the pooled strata: that would be a statement about other taxa
+    assert by["novel"]["status"] == "out_of_domain_uncalibrated" and by["novel"].get("q_hat") is None and "no calibration units" in by["novel"]["statement"], by["novel"]
     for r in res["risk"]:
         if r["status"] == "out_of_domain_uncalibrated":
             assert r.get("reliability_lower_bound") is None and r.get("q_hat") is None
@@ -123,5 +124,41 @@ with tempfile.TemporaryDirectory() as tmp:
     open(rev, "w").write("\n".join([lines[0]] + lines[1:][::-1]) + "\n")
     cf.run(rev, targets, os.path.join(tmp, "r"))
     assert open(os.path.join(tmp, "r.conformal_risk.tsv"), "rb").read() == outs[0][0], "calibration row order must not change the bounds"
+
+
+    # --- bad input: nothing is dropped, bent or leaked silently ---
+    def write(path, lines, head=HEAD):
+        with open(path, "w") as f:
+            f.write(head)
+            f.writelines(lines)
+    def raises(fn, text):
+        try:
+            fn()
+        except ValueError as e:
+            assert text in str(e), (text, str(e))
+            return
+        raise AssertionError(f"expected ValueError containing {text!r}")
+    good = cal_rows(random.Random("bad"), "enterobacterales", "hybrid", "large", 40, 15, prefix="g")
+    p_dup = os.path.join(tmp, "dup.tsv")
+    write(p_dup, good + [good[0]])
+    raises(lambda: cf.run(p_dup, targets, os.path.join(tmp, "d")), "appears twice")
+    p_big = os.path.join(tmp, "big.tsv")
+    write(p_big, good + ["z1\tCz\tenterobacterales\thybrid\tlarge\t1.4\t0.5\n"])
+    raises(lambda: cf.run(p_big, targets, os.path.join(tmp, "d")), "outside [0, 1]")
+    p_nan = os.path.join(tmp, "nan.tsv")
+    write(p_nan, good + ["z2\tCz2\tenterobacterales\thybrid\tlarge\tnan\t0.5\n", "z3\tCz3\tenterobacterales\thybrid\tlarge\t\t0.5\n", "z4\tCz4\tenterobacterales\thybrid\tlarge\tabc\t0.5\n"])
+    res_nan = cf.run(p_nan, targets, os.path.join(tmp, "n"))
+    assert json.load(open(os.path.join(tmp, "n.conformal.card.json")))["work"]["rows_skipped_unreadable"] == 3
+    # a held-out set that shares a unit or a cluster with the calibration set is leakage, not an audit
+    raises(lambda: cf.run(cal, targets, os.path.join(tmp, "l"), cal), "overlaps the calibration set")
+    # whitespace and case in a stratum label do not split a stratum
+    p_ws = os.path.join(tmp, "ws.tsv")
+    write(p_ws, [" w1\tCw1\t Enterobacterales \tHybrid\tLarge\t0.2\t0.2\n"])
+    assert cf.read_units(p_ws, True)[0]["taxon"] == "enterobacterales" and cf.read_units(p_ws, True)[0]["unit"] == "w1"
+    # many held-out units from too few clusters may not claim coverage
+    p_few = os.path.join(tmp, "few.tsv")
+    write(p_few, cal_rows(random.Random("few"), "enterobacterales", "hybrid", "large", 300, 2, prefix="f"))
+    few = cf.run(cal, targets, os.path.join(tmp, "f"), p_few)
+    assert all(r["claim_allowed"] == "no" for r in few["coverage"] if r["stratum"] == "enterobacterales/hybrid/large"), few["coverage"]
 
 print("conformal_confidence: all checks passed")

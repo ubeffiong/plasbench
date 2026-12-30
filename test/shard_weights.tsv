@@ -761,6 +761,7 @@ test_consensus_calibration.py	32
 test_latent_class_tools.py	80
 test_repeat_depth_decomposition.py	4
 test_conformal_confidence.py	5
+test_models_adversarial.py	3
 test_feature_model_comparison.py	120
 test_structural_evidence_report.py	0.3
 test_amr_chromosomal_leak.py	0.3

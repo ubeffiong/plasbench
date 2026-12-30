@@ -78,6 +78,58 @@ src = open(ARM, encoding="utf-8").read()
 check("scores.tsv" not in src, "the reference arm must not name scores.tsv")
 check("pred_" not in src and "consensus" not in src.replace("never feeds a score, a rank or a consensus", ""), "the arm must not read benchmarked tool outputs")
 
+
+# --- hostile input: nothing crashes, nothing is invented, mismatches fail loudly ---
+sys.path.insert(0, os.path.dirname(ARM))
+import reference_bins as rb  # noqa: E402
+
+chrom = [("chr", (3000000, 30.0))]
+# a self-linked plasmid segment that also touches a neighbouring candidate is still found as its own one-segment cycle
+rows, card = run(gfa(chrom + [("loop", (8000, 120.0)), ("nbr", (4000, 110.0))], [("loop", "loop"), ("loop", "nbr")]))
+by = {r[0]: r[1] for r in rows}
+check("loop" in by, f"a self-linked segment is a plasmid candidate: {rows}")
+# malformed tags: a bad depth is treated as no depth, not a crash; a negative or infinite depth is not a depth
+bad = "H\tVN:Z:1.0\nS\ta\t*\tLN:i:abc\tdp:f:nan\nS\tb\tACGT\tLN:i:5000\tdp:f:-3\nS\tc\t*\tLN:i:7000\tDP:f:inf\nS\td\t*\tLN:i:9000\tdp:f:xyz\nL\ta\t+\tb\t+\t0M\n"
+rows, card = run(bad)
+check(card["status"] in ("ok", "work_limit_reached"), f"malformed tags must not break the run: {card}")
+with tempfile.TemporaryDirectory() as tmp:
+    g = os.path.join(tmp, "bad.gfa")
+    open(g, "w", newline="").write(bad)
+    segs, _ = rb.read_gfa(g)
+    check(segs["a"][1] is None, f"nan depth is no depth: {segs['a']}")
+    check(segs["b"][1] is None and segs["c"][1] is None and segs["d"][1] is None, f"negative, infinite and non-numeric depths are no depth: {segs}")
+    # CRLF line endings do not change the graph
+    crlf_path = os.path.join(tmp, "crlf.gfa")
+    open(crlf_path, "w", newline="").write(gfa(chrom + [("p1", (9000, 120.0)), ("p2", (9000, 118.0)), ("p3", (9000, 122.0))], [("p1", "p2"), ("p2", "p3"), ("p3", "p1")]).replace("\n", "\r\n"))
+    lf_path = os.path.join(tmp, "lf.gfa")
+    open(lf_path, "w", newline="").write(gfa(chrom + [("p1", (9000, 120.0)), ("p2", (9000, 118.0)), ("p3", (9000, 122.0))], [("p1", "p2"), ("p2", "p3"), ("p3", "p1")]))
+    check(rb.read_gfa(crlf_path) == rb.read_gfa(lf_path), "CRLF must read the same graph")
+    # a segment name twice would silently replace the first: refuse
+    dup_path = os.path.join(tmp, "dup.gfa")
+    open(dup_path, "w").write("S\tx\t*\tLN:i:1000\tdp:f:5\nS\tx\t*\tLN:i:2000\tdp:f:9\n")
+    try:
+        rb.read_gfa(dup_path)
+    except ValueError as e:
+        check("appears twice" in str(e), str(e))
+    else:
+        check(False, "a repeated segment name must be refused")
+    # contigs of another assembly: the id sets do not meet, so the run fails loudly (exit 2) instead of writing an empty answer
+    fasta = os.path.join(tmp, "other.fasta")
+    open(fasta, "w").write(">zzz1\nACGT\n>zzz2\nACGT\n")
+    done = subprocess.run([sys.executable, ARM, "--graph", lf_path, "--contigs", fasta, "--out", os.path.join(tmp, "o2", "bins.tsv")], capture_output=True, text=True)
+    check(done.returncode == 2 and "not from the same assembly" in done.stderr, f"id mismatch must exit 2: {done.returncode} {done.stderr[-120:]}")
+# a graph with no segments, and one with segments but no links, give no crash
+rows, card = run("H\tVN:Z:1.0\n")
+check(rows == [] and card["bins"] == 0, (rows, card))
+rows, card = run(gfa(chrom + [("solo", (50000, 100.0))], []))
+check(rows == [] or all(r[2] == "component_fallback" for r in rows), rows)
+# many disjoint cycles in one component: the packing keeps the best-scoring ones and says so rather than recursing without limit
+rb.MAX_PACKED_CYCLES = 5
+many = {(i,): 1000.0 + i for i in range(40)}
+chosen, work, capped = rb.pack(list(many), many, 100000)
+check(capped and len(chosen) <= 5, (len(chosen), capped))
+rb.MAX_PACKED_CYCLES = 400
+
 if FAILS:
     print(f"{len(FAILS)} check(s) failed")
     sys.exit(1)

@@ -69,7 +69,8 @@ def fmt(value, digits=6):
         return ""
     if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
         return ""
-    return format(float(value), f".{digits}g")
+    text = format(float(value), f".{digits}g")
+    return "0" if text in ("-0", "0", "-0.0") else text
 
 
 def clip(p):
@@ -88,15 +89,53 @@ def sigmoid(z):
     return e / (1.0 + e)
 
 
+def require_files(**paths):
+    """Raise FileNotFoundError naming each input that is not a file. A missing input must stop a run: read as an empty table it would come out as 'withheld: too few clusters',
+    and a typo in a path would look like a data-size problem. Empty values (an optional input not given) are skipped."""
+    missing = [f"{name}: {path}" for name, path in paths.items() if path and not os.path.isfile(path)]
+    if missing:
+        raise FileNotFoundError("input file(s) not found - " + "; ".join(missing))
+
+
+def run_main(main, tag):
+    """Run a command-line main(); a missing input or a refused value prints one clear line on stderr and exits 2 instead of a traceback."""
+    try:
+        return main()
+    except (FileNotFoundError, ValueError) as error:
+        print(f"[{tag}] error: {error}", file=sys.stderr)
+        return 2
+
+
+def check_inputs(scores, labels, weights=None, probabilities=True, what="scores"):
+    """Refuse bad input loudly instead of fitting through it: the lists must be the same length (zip would silently drop the tail), every number finite,
+    probabilities and labels inside [0, 1], weights non-negative. Returns the weights as a list (all 1.0 when none were given)."""
+    if len(scores) != len(labels):
+        raise ValueError(f"{what} and labels differ in length ({len(scores)} against {len(labels)})")
+    if weights is not None and len(weights) != len(scores):
+        raise ValueError(f"weights and {what} differ in length ({len(weights)} against {len(scores)})")
+    for x in scores:
+        if not isinstance(x, (int, float)) or math.isnan(x) or math.isinf(x):
+            raise ValueError(f"{what} must be finite numbers, got {x!r}")
+        if probabilities and not 0.0 <= x <= 1.0:
+            raise ValueError(f"{what} must lie in [0, 1], got {x!r}")
+    for y in labels:
+        if math.isnan(y) or not 0.0 <= y <= 1.0:
+            raise ValueError(f"labels must lie in [0, 1], got {y!r}")
+    if weights is None:
+        return [1.0] * len(scores)
+    for w in weights:
+        if math.isnan(w) or math.isinf(w) or w < 0:
+            raise ValueError(f"weights must be finite and not negative, got {w!r}")
+    return list(weights)
+
+
 # --- isotonic regression (pool adjacent violators) ---------------------------------------------------------------------------------------
 def isotonic_fit(scores, labels, weights=None):
     """A non-decreasing step function from score to the mean label.
 
     Tied scores are pooled first; blocks are then merged while a block's mean exceeds the next one's. Returns {"kind": "isotonic", "x_lo": [...], "value": [...]}
     (the first score of each block and its fitted value), which is monotone and unchanged when fitted again to its own output."""
-    if len(scores) != len(labels):
-        raise ValueError("scores and labels differ in length")
-    weights = weights or [1.0] * len(scores)
+    weights = check_inputs(scores, labels, weights, probabilities=False)
     by_score = {}
     for s, y, w in zip(scores, labels, weights):
         if w <= 0:
@@ -116,7 +155,7 @@ def isotonic_fit(scores, labels, weights=None):
 
 def isotonic_predict(model, score):
     xs = model["x_lo"]
-    if not xs:
+    if not xs or score != score:                  # an empty model, or a NaN score, has no answer (bisect would call NaN "above everything")
         return None
     i = bisect.bisect_right(xs, score) - 1
     return model["value"][max(0, i)]
@@ -132,6 +171,7 @@ def platt_fit(scores, labels, weights=None, max_iter=100, tol=1e-9):
     """p = sigmoid(a * logit(score) + b), by Newton's method from (a, b) = (1, 0) with step halving and Platt's smoothed targets.
 
     Returns {"kind": "platt", "a", "b", "iterations", "converged"}. The iteration cap is counted, never a clock."""
+    check_inputs(scores, labels, weights)
     data = _weighted(scores, labels, weights)
     pos = sum(w for _, y, w in data if y >= 0.5)
     neg = sum(w for _, y, w in data if y < 0.5)
@@ -180,11 +220,14 @@ def platt_fit(scores, labels, weights=None, max_iter=100, tol=1e-9):
         if abs(gain) < tol and abs(step * d_a) < 1e-7 and abs(step * d_b) < 1e-7:
             converged = True
             break
-    return {"kind": "platt", "a": a, "b": b, "iterations": iterations, "converged": converged}
+    if not data or pos <= 0 or neg <= 0:
+        converged = False                        # nothing, or one class only, was fitted: the identity map or a constant, not an estimate
+    return {"kind": "platt", "a": a, "b": b, "iterations": iterations, "converged": converged, "n": len(data)}
 
 
 def temperature_fit(scores, labels, weights=None, steps=60):
     """p = sigmoid(logit(score) / T), T > 0, by golden-section search on log T in [-3, 3] for a fixed number of steps."""
+    check_inputs(scores, labels, weights)
     data = _weighted(scores, labels, weights)
 
     def nll(log_t):
@@ -208,7 +251,9 @@ def temperature_fit(scores, labels, weights=None, steps=60):
             lo, c, fc = c, d, fd
             d = lo + phi * (hi - lo)
             fd = nll(d)
-    return {"kind": "temperature", "T": math.exp((lo + hi) / 2.0), "iterations": steps, "converged": True}
+    log_t = (lo + hi) / 2.0
+    on_boundary = not data or log_t < -3.0 + 0.05 or log_t > 3.0 - 0.05          # the search ran into the end of its range: a separable or empty sample has no finite T
+    return {"kind": "temperature", "T": math.exp(log_t), "iterations": steps, "converged": not on_boundary, "n": len(data)}
 
 
 def apply_calibrator(model, score):
@@ -225,7 +270,7 @@ def apply_calibrator(model, score):
 
 # --- how well a probability matches what happened ----------------------------------------------------------------------------------------
 def brier(probs, labels, weights=None):
-    weights = weights or [1.0] * len(probs)
+    weights = check_inputs(probs, labels, weights, what="probabilities")
     total = sum(weights)
     if total <= 0:
         return None
@@ -234,9 +279,13 @@ def brier(probs, labels, weights=None):
 
 def reliability_bins(probs, labels, n_bins=10, weights=None):
     """Equal-width bins of the predicted probability: n, mean prediction, observed rate and, for unweighted data, the Wilson interval of the rate. Empty bins are left out."""
-    weights = weights or [1.0] * len(probs)
+    if n_bins < 1:
+        raise ValueError("n_bins must be at least 1")
+    weights = check_inputs(probs, labels, weights, what="probabilities")
     cells = {}
     for p, y, w in zip(probs, labels, weights):
+        if w <= 0:
+            continue                                   # a zero-weight point carries no evidence (and would divide by zero below)
         k = min(n_bins - 1, max(0, int(p * n_bins)))
         cell = cells.setdefault(k, [0.0, 0.0, 0.0, 0])
         cell[0] += w
@@ -264,6 +313,8 @@ def ece(probs, labels, n_bins=10, weights=None):
 
 def ece_by_stratum(probs, labels, strata, min_points, n_bins=10):
     """One row per stratum: n, ECE, Brier and a status (`ok`, or `withheld` when the stratum has fewer than `min_points`); sorted by stratum."""
+    if not (len(probs) == len(labels) == len(strata)):
+        raise ValueError("probabilities, labels and strata differ in length")
     groups = {}
     for p, y, s in zip(probs, labels, strata):
         groups.setdefault(s, ([], []))
@@ -288,12 +339,16 @@ def worst_stratum(rows):
 # --- splits by cluster -------------------------------------------------------------------------------------------------------------------
 def group_fold(label, k, salt=""):
     """The fold (0 .. k-1) a group belongs to: the first eight bytes of sha256(salt + label), as a number, modulo k. The same on every machine, no random state."""
-    digest = hashlib.sha256((salt + label).encode("utf-8")).digest()
+    if not isinstance(k, int) or k < 1:
+        raise ValueError(f"k must be a positive integer, got {k!r}")
+    digest = hashlib.sha256((str(salt) + str(label)).encode("utf-8", "surrogatepass")).digest()
     return int.from_bytes(digest[:8], "big") % k
 
 
 def assert_no_group_split(groups, folds):
     """Raise ValueError when one group appears in more than one fold; the leakage test every model layer runs on its own splits."""
+    if len(groups) != len(folds):
+        raise ValueError(f"groups and folds differ in length ({len(groups)} against {len(folds)}): a shorter list would hide a leak")
     seen = {}
     for g, f in zip(groups, folds):
         if seen.setdefault(g, f) != f:
