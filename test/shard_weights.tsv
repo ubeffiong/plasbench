@@ -775,5 +775,8 @@ test_real_record_review.py	0.3
 test_model_ablation.py	60
 test_models_neutrality.py	60
 test_model_validation_report.py	2
+test_dissim_exact.py	10
+test_reference_arm.py	5
+test_run_kits.py	5
 test_long_read_platform.py	0.3
 test_truth_locus_slices.py	0.3

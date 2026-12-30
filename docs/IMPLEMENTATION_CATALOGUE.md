@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 433 analysis modules, 26 registered tools and baselines (20 real tools), 418 registered
-outputs, 73 run switches, 777 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 436 analysis modules, 26 registered tools and baselines (20 real tools), 418 registered
+outputs, 73 run switches, 780 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-433 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+436 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -671,6 +671,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `classifier_table_for_gplas.py` | turn a contig classifier's calls (PlasmidEC, Platon, geNomad ...) into the table gplas2_external is seeded with. |
 | `cleanup_state.py` | What `plasbench clean` left behind, readable from the pipeline's bash scripts (standard library only; Python 3.9 compatible). |
 | `cluster_sensitivity.py` | Does counting independence by plasmid lineage, not by study, change how wide the intervals are? |
+| `cohort_run_kit.py` | Prepare (never execute) the run of an independent-truth cohort, so the fitted evaluation-side models can leave `too_few_clusters`. |
 | `cohort_schema.py` | the one definition of a PlasBench cohort sheet's columns, and the shared TSV writer and run-list parser. |
 | `conformal_confidence.py` | a reference-free reliability bound for a reconstruction, calibrated on isolates that DO have a reference (descriptive; never a score, never a vote) |
 | `consensus_calibration.py` | how often is a tier right, and is the probability behind it calibrated? (descriptive; never a score, never a vote) |
@@ -690,6 +691,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `difficulty_model.py` | Predict how hard a plasmid is from features a tool never sees, and say when the prediction is not good enough to use. |
 | `digital_twin.py` | Build a simulated twin of each real isolate, so the gap between real and simulated reads can be measured. |
 | `disk_usage_record.py` | how much disk a run holds, recorded at the start and end of every stage (results/disk_usage.tsv). |
+| `dissim_exact.py` | Exact repeat-aware dissimilarity, written beside the registered value (M3a). |
 | `docker_diagnosis.py` | Say WHY a docker pull, build or start failed, from the words docker printed, and what to do about it. Never guess. |
 | `docker_setup.py` | Docker in PlasBench's tools setup: detect the situation, diagnose it precisely, and install where a user-level process may, handing off where it may not. |
 | `download_diagnosis.py` | Say, in plain words, why the SRA Toolkit's `prefetch` failed, from what it printed. Never guesses; promises no cure. |
@@ -815,6 +817,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `repeat_resolution.py` | score the predicted sequence that the primary alignment filters leave out. |
 | `reproduce_check.py` | Does a rebuilt set of result tables match the published ones? |
 | `reproduce_teixeira_reconstruction.py` | run PlasBench's contig-clustering code on a published benchmark's own predictions. |
+| `reproduction_kit.py` | Reproduction kit for the evaluation-side models: rebuild the new analyses from a clean clone and compare them with recorded hashes. |
 | `require_pinned_real_tool_inputs.py` | Fail a release real-tool check when a required database lacks a SHA-256 pin. |
 | `resolve_contributed_cohort.py` | verify importer candidates against NCBI, run the |
 | `resource_adapt.py` | Resource adaptation: classify why a tool failed for lack of a resource, choose ONE safe response, remember what an isolate needs. |

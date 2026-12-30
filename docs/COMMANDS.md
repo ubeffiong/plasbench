@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, classifier-for-gplas, cluster-sensitivity, compare-runs, compare-scoring, composite-score, conformal-confidence, consensus-calibration, consensus-evaluate, consensus-evidence, consensus-fuse, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, derived-arm, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, epi-fidelity, evidence-status, export-definition, failure-causes, feature-models, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, model-ablation, model-validation, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-panel, pefr-posterior, pefr-structure, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, repeat-depth, reproduce-check, reproduce-teixeira, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
+| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, classifier-for-gplas, cluster-sensitivity, cohort-run-kit, compare-runs, compare-scoring, composite-score, conformal-confidence, consensus-calibration, consensus-evaluate, consensus-evidence, consensus-fuse, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, derived-arm, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, dissim-exact, epi-fidelity, evidence-status, export-definition, failure-causes, feature-models, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, model-ablation, model-validation, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-panel, pefr-posterior, pefr-structure, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, real-record-review, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, repeat-depth, reproduce-check, reproduce-teixeira, reproduction-kit, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3650,6 +3650,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis class-agreement`](#plasbench-analysis-class-agreement) | Per tool and feature kind: exact label agreement, label recall and precision, and the share typed with another plasmid's label |
 | [`plasbench analysis classifier-for-gplas`](#plasbench-analysis-classifier-for-gplas) | Turn a contig classifier's calls (PlasmidEC, Platon, geNomad ...) into the table gplas2_external is seeded with, through the assembly graph, and record which tool seeded it so the consensus module counts gplas2_external as repeating that tool |
 | [`plasbench analysis cluster-sensitivity`](#plasbench-analysis-cluster-sensitivity) | Per tool: the interval under the study clusters beside the interval under the plasmid-lineage clusters, and the ratio of their widths |
+| [`plasbench analysis cohort-run-kit`](#plasbench-analysis-cohort-run-kit) | Prepare, never run, an independent-truth cohort: run plan, resumable run script, after-run script and the cluster-gate arithmetic |
 | [`plasbench analysis compare-runs`](#plasbench-analysis-compare-runs) | Compare repeated runs for reproducibility |
 | [`plasbench analysis compare-scoring`](#plasbench-analysis-compare-scoring) | One-off BLASTN versus minimap2 scoring cross-check |
 | [`plasbench analysis composite-score`](#plasbench-analysis-composite-score) | Optional five-dimension composite with gates and weight sensitivity |
@@ -3671,6 +3672,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis difficulty-model`](#plasbench-analysis-difficulty-model) | Per-tool logistic model of recovery on plasmid features with leave-one-sample-out AUC; advisory only above the AUC floor |
 | [`plasbench analysis digital-twin`](#plasbench-analysis-digital-twin) | Build a simulated twin of each real isolate with its own reference, truth, measured depth, read length and plasmid copy numbers |
 | [`plasbench analysis discover-plasmid-free`](#plasbench-analysis-discover-plasmid-free) | Find plasmid-free negative controls (single-replicon complete genomes with long-read truth and a paired Illumina run) at NCBI |
+| [`plasbench analysis dissim-exact`](#plasbench-analysis-dissim-exact) | Exact repeat-aware dissimilarity beside the registered bin_dissimilarity: the search is split over independent components; the registered value is never replaced |
 | [`plasbench analysis epi-fidelity`](#plasbench-analysis-epi-fidelity) | K-mer distance preservation (Spearman) and nearest-neighbour agreement between truth and reconstructed plasmids |
 | [`plasbench analysis evidence-status`](#plasbench-analysis-evidence-status) | Which conclusions a finished run supports, claim by claim, and what is missing for the others |
 | [`plasbench analysis export-definition`](#plasbench-analysis-export-definition) | Write a run as a plain JSON benchmark definition (datasets, methods, metrics, results, data id) |
@@ -3734,6 +3736,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis propose-independent-cohort`](#plasbench-analysis-propose-independent-cohort) | Propose a cohort of isolates whose truth was assembled from long reads alone and not polished with reads, with enough studies per species |
 | [`plasbench analysis rank-equivalence`](#plasbench-analysis-rank-equivalence) | Pairwise verdicts against a practical margin: equivalent, better, ahead or undecided (exploratory) |
 | [`plasbench analysis rank-sensitivity`](#plasbench-analysis-rank-sensitivity) | How much the ranking depends on scoring choices |
+| [`plasbench analysis real-record-review`](#plasbench-analysis-real-record-review) | Who reviewed each committed real-run record, and may a tool be called real_binary_checked |
 | [`plasbench analysis recommender-eval`](#plasbench-analysis-recommender-eval) | Leave-one-study-out regret, gap closed and oracle-gap verdict |
 | [`plasbench analysis record-disk-usage`](#plasbench-analysis-record-disk-usage) | Append one row to results/disk_usage.tsv: the disk the results, data and temporary folders hold (stages call it at their start and end) |
 | [`plasbench analysis registration-bundle`](#plasbench-analysis-registration-bundle) | Collect the files a public protocol registration needs into one reproducible zip, and list what still blocks it (submits nothing) |
@@ -3742,6 +3745,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis repeat-depth`](#plasbench-analysis-repeat-depth) | Every integer copy assignment of a repeat that its read depth supports, with ranges, relative likelihoods and an underdetermined flag; checks a tool's own placement against depth |
 | [`plasbench analysis reproduce-check`](#plasbench-analysis-reproduce-check) | Compare rebuilt result tables with the published ones, naming every difference (exit 1 on any) |
 | [`plasbench analysis reproduce-teixeira`](#plasbench-analysis-reproduce-teixeira) | Run PlasBench's contig-clustering code on the published Teixeira 2025 predictions (no tool is run) |
+| [`plasbench analysis reproduction-kit`](#plasbench-analysis-reproduction-kit) | One command an outside group runs to rebuild the evaluation-side analyses and compare them with recorded hashes; writes a pass/fail sheet |
 | [`plasbench analysis right-of-reply`](#plasbench-analysis-right-of-reply) | Open a reply round with a fixed results hash and per-tool packets, record replies in a hash-chained log, show status and check whether publication is allowed (proposed policy) |
 | [`plasbench analysis run-quast-diagnostics`](#plasbench-analysis-run-quast-diagnostics) | Optional QUAST structural diagnostics |
 | [`plasbench analysis safeguard-ablation`](#plasbench-analysis-safeguard-ablation) | Whether each safeguard (failure accounting, reference filter, clustering, strict scoring) changes the ranking |
@@ -3791,6 +3795,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis cite text`](#plasbench-analysis-cite-text) | Print the block a tool paper should use to cite a PlasBench result. |
 | [`plasbench analysis cite bibtex`](#plasbench-analysis-cite-bibtex) | Print the block a tool paper should use to cite a PlasBench result. |
 | [`plasbench analysis cite json`](#plasbench-analysis-cite-json) | Print the block a tool paper should use to cite a PlasBench result. |
+| [`plasbench analysis cohort-run-kit write`](#plasbench-analysis-cohort-run-kit-write) | The write step of analysis cohort-run-kit. |
 | [`plasbench analysis consensus-fuse consensus_k`](#plasbench-analysis-consensus-fuse-consensus_k) | consensus_fuse.py -- the fused (consensus) methods: one prediction per isolate built from the recorded outputs of the tools that already ran. Opt-in; never a default. |
 | [`plasbench analysis consensus-fuse consensus_k_rules`](#plasbench-analysis-consensus-fuse-consensus_k_rules) | consensus_fuse.py -- the fused (consensus) methods: one prediction per isolate built from the recorded outputs of the tools that already ran. Opt-in; never a default. |
 | [`plasbench analysis consensus-fuse consensus_mob_gplas2`](#plasbench-analysis-consensus-fuse-consensus_mob_gplas2) | consensus_fuse.py -- the fused (consensus) methods: one prediction per isolate built from the recorded outputs of the tools that already ran. Opt-in; never a default. |
@@ -3809,6 +3814,7 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis deposition-split all`](#plasbench-analysis-deposition-split-all) | Do tools recover genomes deposited after their database was frozen as well as older ones? |
 | [`plasbench analysis derived-arm split`](#plasbench-analysis-derived-arm-split) | The split step of analysis derived-arm. |
 | [`plasbench analysis derived-arm summarise`](#plasbench-analysis-derived-arm-summarise) | The summarise step of analysis derived-arm. |
+| [`plasbench analysis dissim-exact scan`](#plasbench-analysis-dissim-exact-scan) | The scan step of analysis dissim-exact. |
 | [`plasbench analysis evidence-status `](#plasbench-analysis-evidence-status-) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis evidence-status independent`](#plasbench-analysis-evidence-status-independent) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
 | [`plasbench analysis evidence-status any`](#plasbench-analysis-evidence-status-any) | evidence_status.py -- which conclusions does THIS run support, and what is missing for the rest? |
@@ -3856,6 +3862,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis rank-sensitivity ncbi`](#plasbench-analysis-rank-sensitivity-ncbi) | rank_sensitivity.py -- how much does the leaderboard depend on scoring choices? |
 | [`plasbench analysis rank-sensitivity nonchromosomal`](#plasbench-analysis-rank-sensitivity-nonchromosomal) | rank_sensitivity.py -- how much does the leaderboard depend on scoring choices? |
 | [`plasbench analysis rank-sensitivity evidence`](#plasbench-analysis-rank-sensitivity-evidence) | rank_sensitivity.py -- how much does the leaderboard depend on scoring choices? |
+| [`plasbench analysis real-record-review status`](#plasbench-analysis-real-record-review-status) | The status step of analysis real-record-review. |
+| [`plasbench analysis real-record-review record`](#plasbench-analysis-real-record-review-record) | The record step of analysis real-record-review. |
 | [`plasbench analysis recommender-eval binning_reconstruction`](#plasbench-analysis-recommender-eval-binning_reconstruction) | evaluate_recommender.py -- does recommending a tool per isolate beat simply using |
 | [`plasbench analysis recommender-eval sequence_reassembly`](#plasbench-analysis-recommender-eval-sequence_reassembly) | evaluate_recommender.py -- does recommending a tool per isolate beat simply using |
 | [`plasbench analysis recommender-eval classification`](#plasbench-analysis-recommender-eval-classification) | evaluate_recommender.py -- does recommending a tool per isolate beat simply using |
@@ -3867,6 +3875,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis repeat-aware arg`](#plasbench-analysis-repeat-aware-arg) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | [`plasbench analysis repeat-aware complexity`](#plasbench-analysis-repeat-aware-complexity) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | [`plasbench analysis repeat-aware all`](#plasbench-analysis-repeat-aware-all) | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
+| [`plasbench analysis reproduction-kit run`](#plasbench-analysis-reproduction-kit-run) | The run step of analysis reproduction-kit. |
+| [`plasbench analysis reproduction-kit record`](#plasbench-analysis-reproduction-kit-record) | The record step of analysis reproduction-kit. |
 | [`plasbench analysis right-of-reply open`](#plasbench-analysis-right-of-reply-open) | The open step of analysis right-of-reply. |
 | [`plasbench analysis right-of-reply record`](#plasbench-analysis-right-of-reply-record) | The record step of analysis right-of-reply. |
 | [`plasbench analysis right-of-reply status`](#plasbench-analysis-right-of-reply-status) | The status step of analysis right-of-reply. |
@@ -4403,6 +4413,16 @@ plasbench analysis cluster-sensitivity --help
 
 - **Script:** `python/cluster_sensitivity.py`
 
+## plasbench analysis cohort-run-kit
+
+Prepare, never run, an independent-truth cohort: run plan, resumable run script, after-run script and the cluster-gate arithmetic
+
+```bash
+plasbench analysis cohort-run-kit --help
+```
+
+- **Script:** `python/cohort_run_kit.py`
+
 ## plasbench analysis compare-runs
 
 Compare repeated runs for reproducibility
@@ -4815,6 +4835,16 @@ plasbench analysis discover-plasmid-free --help
 | `--taxon NAME=TAXID` | replace the default taxa (repeatable) |
 
 - **Script:** `python/discover_plasmid_free.py`
+
+## plasbench analysis dissim-exact
+
+Exact repeat-aware dissimilarity beside the registered bin_dissimilarity: the search is split over independent components; the registered value is never replaced
+
+```bash
+plasbench analysis dissim-exact --help
+```
+
+- **Script:** `python/dissim_exact.py`
 
 ## plasbench analysis epi-fidelity
 
@@ -6053,6 +6083,16 @@ plasbench analysis rank-sensitivity --help
 
 - **Script:** `python/rank_sensitivity.py`
 
+## plasbench analysis real-record-review
+
+Who reviewed each committed real-run record, and may a tool be called real_binary_checked
+
+```bash
+plasbench analysis real-record-review --help
+```
+
+- **Script:** `python/real_record_review.py`
+
 ## plasbench analysis recommender-eval
 
 Leave-one-study-out regret, gap closed and oracle-gap verdict
@@ -6208,6 +6248,16 @@ plasbench analysis reproduce-teixeira --help
 | `--allow-other-file` | analyse a workbook whose checksum differs from the recorded one |
 
 - **Script:** `python/reproduce_teixeira_reconstruction.py`
+
+## plasbench analysis reproduction-kit
+
+One command an outside group runs to rebuild the evaluation-side analyses and compare them with recorded hashes; writes a pass/fail sheet
+
+```bash
+plasbench analysis reproduction-kit --help
+```
+
+- **Script:** `python/reproduction_kit.py`
 
 ## plasbench analysis right-of-reply
 
@@ -7080,6 +7130,24 @@ plasbench analysis cite json --help
 
 - **Script:** `python/cite.py json`
 
+## plasbench analysis cohort-run-kit write
+
+The write step of analysis cohort-run-kit.
+
+```bash
+plasbench analysis cohort-run-kit write --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--cohort COHORT` |  |
+| `--out-dir OUT_DIR` |  |
+| `--batch-size BATCH_SIZE` |  |
+| `--threads THREADS` |  |
+| `--gates GATES` |  |
+
+- **Script:** `python/cohort_run_kit.py write`
+
 ## plasbench analysis consensus-fuse consensus_k
 
 consensus_fuse.py -- the fused (consensus) methods: one prediction per isolate built from the recorded outputs of the tools that already ran. Opt-in; never a default.
@@ -7474,6 +7542,25 @@ plasbench analysis derived-arm summarise --help
 | `--out-prefix OUT_PREFIX` |  |
 
 - **Script:** `python/derived_arm.py summarise`
+
+## plasbench analysis dissim-exact scan
+
+The scan step of analysis dissim-exact.
+
+```bash
+plasbench analysis dissim-exact scan --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--bins-dir BINS_DIR` |  |
+| `--out-prefix OUT_PREFIX` |  |
+| `--alpha ALPHA` |  |
+| `--max-calls MAX_CALLS` | exact search budget per component |
+| `--registered-max-calls REGISTERED_MAX_CALLS` | the registered search's budget (its default) |
+| `--limit LIMIT` | only the first N isolates in sorted order (0 = all); for quick reproduction checks |
+
+- **Script:** `python/dissim_exact.py scan`
 
 ## plasbench analysis evidence-status 
 
@@ -8456,6 +8543,35 @@ plasbench analysis rank-sensitivity evidence --help
 
 - **Script:** `python/rank_sensitivity.py evidence`
 
+## plasbench analysis real-record-review status
+
+The status step of analysis real-record-review.
+
+```bash
+plasbench analysis real-record-review status --help
+```
+
+- **Script:** `python/real_record_review.py status`
+
+## plasbench analysis real-record-review record
+
+The record step of analysis real-record-review.
+
+```bash
+plasbench analysis real-record-review record --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--tool TOOL` |  |
+| `--reviewer REVIEWER` |  |
+| `--approver APPROVER` |  |
+| `--note NOTE` |  |
+| `--workflow-run WORKFLOW_RUN` |  |
+| `--date DATE` | approval date, YYYY-MM-DD (default: today) |
+
+- **Script:** `python/real_record_review.py record`
+
 ## plasbench analysis recommender-eval binning_reconstruction
 
 evaluate_recommender.py -- does recommending a tool per isolate beat simply using
@@ -8692,6 +8808,31 @@ plasbench analysis repeat-aware all --help
 | `--out-prefix OUT_PREFIX` |  |
 
 - **Script:** `python/repeat_aware.py all`
+
+## plasbench analysis reproduction-kit run
+
+The run step of analysis reproduction-kit.
+
+```bash
+plasbench analysis reproduction-kit run --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--out OUT` |  |
+| `--quick` |  |
+
+- **Script:** `python/reproduction_kit.py run`
+
+## plasbench analysis reproduction-kit record
+
+The record step of analysis reproduction-kit.
+
+```bash
+plasbench analysis reproduction-kit record --help
+```
+
+- **Script:** `python/reproduction_kit.py record`
 
 ## plasbench analysis right-of-reply open
 
