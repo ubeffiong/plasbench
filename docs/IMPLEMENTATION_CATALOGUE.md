@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 454 analysis modules, 26 registered tools and baselines (20 real tools), 445 registered
-outputs, 74 run switches, 795 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 456 analysis modules, 26 registered tools and baselines (20 real tools), 446 registered
+outputs, 74 run switches, 796 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-454 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+456 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -801,9 +801,11 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `pefr_inference.py` | the whole reference-free inference chain on one results folder, in order (docs/PEFR.md, README "Phase four"). It runs, as the scripts they are: |
 | `pefr_junctions.py` | per-junction likelihoods and sequence masks from the reads mapped onto a predicted plasmid (a library of PEFR stage 2, run by pefr_evidence.py). |
 | `pefr_orthogonal.py` | orthogonal evidence for PEFR stage 3: long reads that span a repeat, and Hi-C contacts (docs/PEFR.md). |
+| `pefr_orthogonal_check.py` | do the long-read bridges (pefr_orthogonal.py) join contigs of one molecule? A check on a REAL isolate that has a closed truth assembly (docs/PEFR.md). |
 | `pefr_panel.py` | the synthetic repeat panel and the calibration run of PEFR stage 2 (docs/PEFR.md). |
 | `pefr_posterior.py` | the joint posterior of PEFR stage 2: five explanations of a prediction scored against each other, with weights that can be learned (docs/PEFR.md). |
 | `pefr_structure.py` | stage 3 of PEFR for an isolate with no reference: the repeat switches of the assembly graph, the bridges that long reads give them, Hi-C cohesion of each bin, t |
+| `pefr_training_data.py` | fetch labelled plasmid and chromosome sequence for the PEFR sequence encoder (docs/PEFR.md, "A fitted composition model"). |
 | `performance_drivers.py` | What drives per-plasmid reconstruction accuracy? A multivariable, study-clustered regression per tool. |
 | `pipeline_overlap.py` | PIPELINE_OVERLAP=1 (default 0): start stage 2 (truth and reference annotation) for an isolate as soon as stage 1 has finished it, while stage 1 goes on download |
 | `plan_analyses.py` | Run the descriptive analyses of docs/GOLD_STANDARD_PLAN.md that a finished run has the inputs for. |
@@ -886,7 +888,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-445 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+446 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -1066,6 +1068,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.pefr_labels.tsv` | pefr_panel.py | reads-only | partly | PEFR panel: labels: The known-target and decoy labels of the panel's predictions. Written by `plasbench analysis pefr-panel` into its own output folder, not by stage 6. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_masks.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: where the reads cannot vouch for a prediction: Uncovered, low-depth, excess-depth and ambiguous stretches of each predicted sequence; listed in the Artifact explorer. |
 | `benchmark.pefr_next_steps.tsv` | pefr_audit.py | reads-only | shown | Evidence-fusion audit: what would settle what is left open: The evidence that would settle each open or contradicted claim, such as deeper reads, long reads, Hi-C or junction PCR (Isolates without a reference). |
+| `benchmark.pefr_orthogonal_check.tsv` | pefr_orthogonal_check.py | reads-only | partly | PEFR real data: long-read bridges against a closed assembly: How many long-read bridges join contigs of one molecule of the closed assembly, and how many cross molecules. Written by `plasbench analysis pefr-orthogonal-check` for one isolate with a closed truth assembly; not by stage 6. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_orthogonal_evidence.tsv` | pefr_structure.py | reads-only | partly | PEFR stage 3: orthogonal evidence: Evidence rows from locked walks, long-read closed walks and Hi-C cohesion, in the audit's format. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_panel.tsv` | pefr_panel.py | reads-only | partly | PEFR panel: audit on the synthetic panel: The audit's states on a panel of known plasmids and decoys. Written by `plasbench analysis pefr-panel` into its own output folder, not by stage 6. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_panel_graph.tsv` | pefr_panel.py | reads-only | partly | PEFR panel: graph rows: The graph model's reading on the panel. Written by `plasbench analysis pefr-panel` into its own output folder, not by stage 6. Descriptive; listed in the Artifact explorer. |
