@@ -90,6 +90,13 @@ with tempfile.TemporaryDirectory() as td:
     lines = out.read_text().splitlines()
     got = list(csv.DictReader(lines[1:], delimiter="\t"))
     check("output has a comment line, a header and 8 gene rows", lines[0].startswith("# truth_amr_linkage") and len(got) == 8, str(len(got)))
+    cli = {g["label"]: g for g in got}
+    check("command line joins the loci table: same rung and reason as build() for every gene (an int/str key mismatch once left every gene 'not checked')",
+          all(cli[k]["rung"] == str(rows[k]["rung"]) and cli[k]["stopped_because"] == rows[k]["stopped_because"] for k in rows),
+          str({k: (cli[k]["rung"], cli[k]["stopped_because"][:40]) for k in cli}))
+    check("command line: a spanned gene is not reported as 'not checked'", "not checked" not in cli["g1"]["stopped_because"] and cli["g1"]["rung"] == "4")
+    check("build() accepts loci with integer coordinates as the command line passes them",
+          {r["label"]: r["rung"] for r in tal.build(truth, features, support, [dict(l, start=int(l["start"]), end=int(l["end"])) for l in loci])}["g1"] == 4)
     r = subprocess.run([sys.executable, str(ROOT / "python" / "truth_amr_linkage.py"), "--truth", str(td / "nope.tsv"), "--features", str(td / "feat.tsv"), "--out", str(out)],
                        capture_output=True, text=True)
     check("a missing truth table is an error", r.returncode != 0)

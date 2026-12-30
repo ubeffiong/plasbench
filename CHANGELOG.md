@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- the AMR linkage ladder never joined the read-support loci table (found by the real-isolate run)
+
+`python/truth_amr_linkage.py` looked up each gene in the loci table with text coordinates after the loci had been turned into integers by the strict reader added in the hardening change, so every plasmid gene was reported as "not checked for spanning" and stopped at rung 3, even when clean reads spanned it. The key is now integer on both sides, and the command-line test checks the rung and reason of every gene against the direct call. On the real isolate SAMN50713113 the ladder now reaches rung 4 for dfrA17, aadA5, sul1, aph(4)-Ia and tet(A), and stops at rung 3 with `ambiguous_flank` for the genes whose flank repeats in the plasmid (consistency evidence only; nothing registered changes).
+
 ### Fixed -- three faults in PLASMe's database and run steps, found by trying to make its real-binary record
 - `scripts/04_run_tools.sh` passed `-d "$PLASME_DB"` to `PLASMe.py`, which has no such option (it is commented out upstream, v1.1): every real PLASMe run would have stopped with an argument error. PLASMe reads `DB` in its working folder, so stage 4 now runs it in the tool's output folder with `DB` linked to `PLASME_DB`, and gives it an absolute input path.
 - `env/download_plasme_db.sh` passed `--database` to `PLASMe_db.py`, which only has `--threads` and `--keep_zip` and builds its database next to its own script. The script now runs it there and moves the result to `PLASME_DB`, and it refuses to overwrite a leftover `DB` folder.
