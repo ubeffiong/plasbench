@@ -1,0 +1,122 @@
+# Plan outputs the Evidence atlas does not draw as a card, each with the reason (test/test_report_atlas_coverage.py). A table not drawn and not listed here fails the test.
+table	producer	reason
+adaptive_design	adaptive_design.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+arg_mge_linkage	repeat_aware.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+arg_mge_links	is_truth.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+arg_mge_preservation	is_retention.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+arm_gap	arm_gap.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+baseline_skill	baseline_skill.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+bin_scorecard.provenance.json	bin_scorecard.py	provenance record: opened from the Data in this report appendix and the Artifact explorer; not a table to draw
+bin_scorecard_contigs	bin_scorecard.py	per-contig or per-bin rows; the bin cards summarise them and the Data in this report appendix lists every file
+bin_scorecard_whatif	bin_scorecard_validation.py	per-contig or per-bin rows; the bin cards summarise them and the Data in this report appendix lists every file
+boundary_classes	boundary_classes.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+boundary_stratum	boundary_stratum.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+boundary_summary	boundary_classes.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+class_agreement	class_agreement.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+cluster_sensitivity	cluster_sensitivity.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+conflict_summary.json	consensus_evidence.py	provenance record: opened from the Data in this report appendix and the Artifact explorer; not a table to draw
+cost_estimate	cost_estimate.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+defect_injection	defect_injection.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+deposition_split	deposition_split.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+difficulty_model	difficulty_model.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+difficulty_plasmids	difficulty_model.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+epi_fidelity	epi_fidelity.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+epi_fidelity_pairs	epi_fidelity.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+failure_causes	failure_causes.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+failure_causes_summary	failure_causes.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+generalisation	generalisation_curve.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+generalisation_slope	generalisation_curve.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+graph_eval	graph_eval.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+graph_paths	graph_eval.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+hypothesis_tests	hypothesis_tests.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+irt_calibration	irt_calibration.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+irt_isolates	irt_rank.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+irt_pairs	irt_rank.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+irt_rank	irt_rank.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+irt_rank_distribution	irt_rank.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+is_census.groups	is_census.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+is_census.handcheck	is_census.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+is_census.isolates	is_census.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+is_census.plasmids	is_census.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+is_context_summary	is_context.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+is_copy_recovery	repeat_aware.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+is_linkage	is_retention.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+is_neighbours	is_context.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+is_plasmids	is_context.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+is_region_fragmentation	repeat_aware.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+is_shared	is_context.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+ladder	reconstruction_ladder.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+ladder_summary	reconstruction_ladder.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+ledger_readings	ledger_readings.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+ledger_variants	ledger_readings.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+metamorphic	metamorphic_audit.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+metric_axioms	metric_axioms.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+mge_boundaries	is_retention.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+mge_context	is_truth.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+mge_handcheck	mge_handcheck.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+mge_map_blocks	is_retention.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+mge_placement	is_retention.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+mge_provenance	is_truth.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+mge_run	is_truth.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+mge_stratification	is_retention.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+mge_structural_preservation	is_context.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+outbreak_linkage	outbreak_linkage.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+pefr.provenance.json	pefr_audit.py	provenance record: opened from the Data in this report appendix and the Artifact explorer; not a table to draw
+pefr_ablation	pefr_audit.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_alternatives	pefr_audit.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_bridges	pefr_structure.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_calibration	pefr_posterior.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_calibration_real	pefr_posterior.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_claims	pefr_audit.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_cross_isolate	pefr_evidence.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_depth	pefr_evidence.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_encoder_cv	pefr_encoder.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_encoder_evidence	pefr_encoder.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_extra_evidence	pefr_evidence.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_graph_identifiability	pefr_structure.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_hic	pefr_structure.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_identifiability	pefr_audit.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_junctions	pefr_evidence.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_labels	pefr_panel.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_masks	pefr_evidence.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_next_steps	pefr_audit.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_orthogonal_evidence	pefr_structure.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_panel	pefr_panel.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_panel_graph	pefr_panel.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_panel_orthogonal	pefr_panel.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_posterior	pefr_posterior.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_posterior.provenance.json	pefr_posterior.py	provenance record: opened from the Data in this report appendix and the Artifact explorer; not a table to draw
+pefr_reconstruction	pefr_structure.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_sensitivity	pefr_audit.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_switches	pefr_structure.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+pefr_weights	pefr_posterior.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+plan_analyses	plan_analyses.py	detail or summary table of a drawn analysis; the card for that analysis summarises it and the Artifact explorer lists the file
+plasmid_lineage	plasmid_lineage.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+plasmid_lineage_samples	plasmid_lineage.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+plasmid_transport	plasmid_transport.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+posterior_graph	posterior_graph_run.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+posterior_graph_status	posterior_graph_run.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+posterior_junctions	posterior_graph_run.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+posterior_plasmids	posterior_graph_run.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+posterior_switches	posterior_graph_run.py	per-record PEFR evidence rows (thousands per isolate); the PEFR cards summarise them and every row is in the explorer
+rank_equivalence	rank_equivalence.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+rank_stability_ledger	truth_region.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+rank_stability_truth	truth_region.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+reference_repeat_groups	repeat_aware.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+repeat_complexity	repeat_aware.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+repeat_complexity_models	repeat_aware.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+repeat_complexity_pairs	repeat_aware.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+repeat_complexity_sensitivity	repeat_aware.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+repeat_resolution_ambiguity	repeat_aware.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
+selective_prediction	selective_prediction.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+selective_prediction_curve	selective_prediction.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+tool_cards	tool_cards.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+tool_diversity	consensus_evidence.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+truth_ledger	truth_ledger.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+truth_ledger_agreement	truth_ledger.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+truth_ledger_variants	truth_ledger.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+truth_mge_features	is_truth.py	detail or summary table of a drawn analysis; the card for that analysis summarises it and the Artifact explorer lists the file
+truth_region	truth_region.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+truth_region_ledger	truth_region.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+truth_uncertainty	truth_uncertainty.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+truth_uncertainty_pairs	truth_uncertainty.py	drawn in the Evidence and robustness view (python/report_evidence*.py)

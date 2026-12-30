@@ -1,0 +1,26 @@
+# The Evidence atlas cards (python/report_atlas.py). Generated from the @gs.figure registrations; test/test_report_atlas_coverage.py fails if this file drifts from the code.
+figure_id	theme	title	tables	producer	command	requires	join_keys
+is_copy_recovery	mge	Recovery of repeated IS copies	is_copy_recovery_summary	repeat_aware.py	repeat-aware	is_copy_recovery_summary:tool_id+copy_recovery_rate+ci_low+ci_high+n_copies+underpowered	tool_id
+arg_mge_linkage	mge	Resistance genes kept with their mobile element	arg_mge_summary	repeat_aware.py	repeat-aware	arg_mge_summary:tool_id+measure+group+rate+ci_low+ci_high+underpowered	tool_id
+repeat_complexity	mge	Performance by repeat complexity	repeat_complexity_performance	repeat_aware.py	repeat-aware	repeat_complexity_performance:tool_id+stratum+value+outcome+underpowered	tool_id
+is_retention_flank	mge	IS retention as the flank widens	is_retention_sensitivity	is_retention.py	is-retention	is_retention_sensitivity:tool+flank_bp+joined_fraction+full_coverage	tool
+mge_outcomes	mge	What happened to each mobile-element copy	mge_recovery	is_retention.py	is-retention	mge_recovery:tool+outcome+feature_type	feature_id+tool
+arg_placement	mge	Where each resistance gene ended up	arg_recovery	repeat_aware.py	repeat-aware	arg_recovery:isolate_id+gene+tool_id+recovery_class+replicon_assignment	isolate_id+gene
+is_retention_summary	mge	IS copy outcomes by family	is_retention_summary	is_retention.py	is-retention	is_retention_summary:tool+family+joined+truncated+unplaceable+missed+recovered_fraction	tool+family
+is_retention_pairs	mge	Paired differences in IS retention between tools	is_retention_pairs,arg_mge_pairs	is_retention.py	is-retention	is_retention_pairs:family+tool_a+tool_b+mean_joined_difference+p_value_holm+underpowered;arg_mge_pairs:family+tool_a+tool_b+mean_joined_difference	tool_a+tool_b
+repeat_resolution	mge	Can the repeats be resolved at all?	repeat_resolution_ambiguity_summary,is_region_fragmentation_summary	repeat_aware.py	repeat-aware	repeat_resolution_ambiguity_summary:tool_id+uniquely_resolved+partially_resolved+repeat_ambiguous+replicon_ambiguous+insufficient_evidence;is_region_fragmentation_summary:	tool_id
+consensus_tiers	consensus	Contig tiers per isolate	consensus_contigs	consensus_evidence.py	consensus	consensus_contigs:sample+contig+tier+rule_id+reason	sample+contig
+consensus_matrix	consensus	Contig by evidence family	consensus_contigs	consensus_evidence.py	consensus	consensus_contigs:sample+contig+families_plasmid+families_not_plasmid+tier+rule_id	sample+contig
+bin_overlap_flow	consensus	How two tools' bins overlap	bin_overlap_edges,consensus_bins	consensus_evidence.py	consensus	bin_overlap_edges:sample+tool_a+bin_a+tool_b+bin_b+shared_bp+jaccard_bp+best_match;consensus_bins:sample+tool+bin+bp+diagnostic	sample+tool+bin
+derived_vs_parents	consensus	A fused method beside its parents (derived arm)	derived_arm	consensus_fuse.py	consensus	derived_arm:derived_tool+comparison+comparator+mean_difference+n_paired+exploratory	derived_tool+comparator
+bin_checks	consensus	Biological checks on each predicted bin	bin_checks	bin_scorecard.py	bin-scorecard	bin_checks:sample+tool+bin_id+category+check+status+value	sample+tool+bin_id
+pefr_decoy_fdr	consensus	Target-decoy false discovery on the PEFR posterior	pefr_decoy_fdr	pefr_posterior.py	pefr-posterior	pefr_decoy_fdr:threshold+targets_passing+decoys_passing+observed_fdr+false_positive_rate	threshold
+pefr_perturbation	consensus	PEFR posterior as the reads are thinned	pefr_panel_perturbation	pefr_panel.py	pefr-panel	pefr_panel_perturbation:read_fraction+mean_p_plasmid_targets+mean_p_plasmid_decoys+unresolved_share	read_fraction
+bin_scorecard_validation	consensus	Do the bin checks predict wrong bins?	bin_scorecard_validation,bin_truth_outcomes	bin_scorecard_validation.py	bin-scorecard-validation	bin_scorecard_validation:rule+sensitivity+sensitivity_low+sensitivity_high+ppv+specificity;bin_truth_outcomes:sample+tool+bin_id+outcome	rule
+bin_scorecard_flags	consensus	Flags raised on predicted bins	bin_scorecard	bin_scorecard.py	bin-scorecard	bin_scorecard:sample+tool+bin_id+rep_conflict+contamination_flag+size_mobility_mismatch+length_bp	sample+tool+bin_id
+pefr_posterior_margin	consensus	How decisive the PEFR posterior is	pefr_posterior_summary	pefr_posterior.py	pefr-posterior	pefr_posterior_summary:sample+tool+top_probability+margin+p_plasmid_single+resolved+calibration	sample+tool
+pefr_walks	consensus	Closed walks the PEFR structure stage found	pefr_walks	pefr_structure.py	pefr-structure	pefr_walks:sample+walk+length+copy_ratio+state+reason	sample+walk
+consensus_rules	consensus	Which rule decided each contig's tier	consensus_contigs	consensus_tiers.py	consensus	consensus_contigs:sample+contig+tier+rule_id+reason	sample+contig
+consensus_depth	consensus	Depth of each contig against the chromosome	consensus_contigs	consensus_evidence.py	consensus	consensus_contigs:sample+contig+length+depth_ratio_to_chromosome+tier	sample+contig
+derived_bland_altman	consensus	Fused method against the best single tool (Bland-Altman)	derived_arm	derived_arm.py	consensus	derived_arm:derived_tool+comparison+comparator	sample+tool
+consensus_provenance	consensus	Where each consensus call came from	contig_manifest	consensus_evidence.py	consensus	contig_manifest:	sample

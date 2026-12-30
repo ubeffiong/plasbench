@@ -13,6 +13,14 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- the Evidence atlas: mobile-element and consensus tables drawn as linked, exportable cards (no registered score or rank changes)
+
+A new report view, **Evidence atlas** (`#atlas`), draws 24 cards in two themes -- mobile elements and repeats, and consensus, bins and PEFR -- for tables the report had only listed in the file explorer: IS copy recovery and retention, resistance genes kept with their element, repeat complexity and resolution, the consensus contig tiers and evidence-family matrix, the decision rule that fixed each contig's tier, contig depth, the bin overlap between two tools, a fused method beside its parents (with a Bland-Altman view), the bin checks and scorecard validation, the PEFR decoy FDR, posterior margin, perturbation and walks, and the provenance of a consensus call. The truth, ranking, difficulty, utility, cost and assembly-graph tables are drawn by the separate *Evidence and robustness* view; the atlas does not repeat them, and `config/report_figures_explorer_only.tsv` records, for every other plan output, whether it is drawn there or left to the Artifact explorer.
+
+The charts are hand-written SVG (matrices, bars, scatter, lines, alluvial, a layered provenance graph); no chart library and no network request, so the page opens from `file://`, prints and reads without JavaScript. The kit adds linked highlighting of a tool across every card, a filter bar, SVG / PNG / CSV export (the files carry the PlasBench and scoring version and the source table) and URL-hash state. Every card has an evidence chip (source table, producer, claim tier, exploratory or registered, and the isolate and cluster counts); a blank is never drawn as zero; a fused or consensus method is drawn as a derived arm; a table that was not written gives a "Not run" card with the reason. Each section stays inside a byte budget, checked with 900 rows per table.
+
+`test/test_report_atlas_coverage.py` is the guard: the registry file mirrors the code, every card names a column contract and reads only the tables it declares, every plan output is drawn by a card, drawn in the Evidence and robustness view (checked against that view's source) or listed with a reason, and the decision-rule card matches the rule ids `consensus_tiers.py` can return. Guide: `docs/REPORT_ATLAS.md`.
+
 ### Added: evidence view in the HTML report (no registered score or rank changes)
 
 - New section of the view: the assembly graph around one truth plasmid, drawn when a run holds assembly graphs.

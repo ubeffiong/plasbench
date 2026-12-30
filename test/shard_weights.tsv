@@ -788,3 +788,5 @@ test_truth_locus_slices.py	0.3
 test_structural_adversarial.py	3.0
 test_long_first_truth_adversarial.py	2.0
 test_bin_scorecard_extras.py	2
+test_report_atlas.py	2.0
+test_report_atlas_coverage.py	1.0

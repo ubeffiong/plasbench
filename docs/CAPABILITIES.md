@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-118 implemented, 2 partly, 0 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+119 implemented, 2 partly, 0 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -250,4 +250,10 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
 | **Leave-one-taxon-out transfer** | Does the recommender work on a genus or phylum it never saw? | Implemented | `plasbench analysis leave-taxon-out` | `<out-prefix>.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_leave_taxon_out.py` |
+
+## Reporting
+
+| Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
+|---|---|---|---|---|---|---|---|
+| **Draw the mobile-element and consensus tables as linked, exportable cards** | Where is the evidence behind each analysis, and how far may it be read? | Implemented | - | `benchmark.report.html` | `atlas` | [docs/REPORT_ATLAS.md](../docs/REPORT_ATLAS.md) | `test_report_atlas.py` |
 
