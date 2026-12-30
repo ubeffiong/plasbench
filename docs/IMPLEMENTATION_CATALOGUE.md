@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 431 analysis modules, 26 registered tools and baselines (20 real tools), 416 registered
-outputs, 71 run switches, 777 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 436 analysis modules, 26 registered tools and baselines (20 real tools), 418 registered
+outputs, 73 run switches, 780 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-431 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+436 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -430,6 +430,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `truth_depth_anomalies.py` | Advisory truth QC: coverage-anomaly regions from benchmark-read depth. |
 | `truth_exclusion_sensitivity.py` | the headline with and without the evidence-based truth exclusion (audit AU-051). |
 | `truth_ledger.py` | Truth evidence ledger: three separate questions per replicon, who decided what, and where reviewers disagree. |
+| `truth_locus_slices.py` | Small regional slices of the long-read alignments around each assessed locus, for looking at by hand. |
 | `truth_marker_overlap.py` | which tools share a database with the evidence that labelled the truth? |
 | `truth_provenance.py` | how was each truth assembly built, and how far can it |
 | `truth_read_support.py` | what the long reads say about the structure of each truth replicon (advisory; never edits truth, never scored). |
@@ -733,6 +734,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `ledger_readings.py` | Score every tool against the truths the ledger says are plausible, through the unchanged scorer. |
 | `long_first_truth.py` | the long-read-first route of build_hybrid_truth.py (`--route flye-polish`). |
 | `long_read_facts.py` | what the long-read file of an isolate is, measured (descriptive; never excludes an isolate). |
+| `long_read_platform.py` | Where the long reads of one isolate come from: the platform and instrument model ENA records for the long-read run. |
 | `make_demo_readqc.py` | SYNTHETIC short-read QC and assembly-candidate tables for the six isolates of the offline demonstration. Never for real data. |
 | `make_sbom.py` | a software bill of materials (CycloneDX 1.5, JSON) for a PlasBench release. |
 | `make_submissions_repo.py` | Write a ready-to-push submissions repository from docs/submissions-repo-template, pinned to one PlasBench commit and one curator. |
@@ -772,11 +774,14 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `panel_summary.py` | Per-tool and per-stratum results of one panel run, on the panel task's headline measure, with every denominator. |
 | `parallel_plan.py` | AUTO_PARALLEL: how many isolates a stage runs at the same time, sized to this computer. |
 | `pefr_audit.py` | the evidence-fusion audit of a predicted plasmid, for an isolate that has no reference (PEFR, docs/PEFR.md). |
+| `pefr_composition.py` | PEFR stage 4 evidence about a prediction's own sequence: k-mer completeness against the reads that map onto it, and GC consistency inside a bin (docs/PEFR.md). |
 | `pefr_cross.py` | cross-isolate recurrence of a predicted sequence (a library of PEFR stage 2, run by pefr_evidence.py; docs/PEFR.md). |
 | `pefr_depth.py` | GC-corrected depth and copy-number clusters of an isolate's assembly (a library of PEFR stage 2, run by pefr_evidence.py; docs/PEFR.md). |
 | `pefr_encoder.py` | a trained sequence encoder for "does this look like a plasmid", checked by leave-isolate-out (PEFR stage 3, docs/PEFR.md). |
 | `pefr_evidence.py` | the extra evidence of PEFR stage 2: corrected depth, per-junction likelihoods with sequence masks, and cross-isolate recurrence (docs/PEFR.md). |
+| `pefr_export.py` | PEFR stage 4: the results a person can open (docs/PEFR.md). For each isolate that has an assembly graph it writes, under results/<sample>/pefr_inference/: |
 | `pefr_graph.py` | the graph-level cycle model of PEFR stage 3: which closed walks the assembly graph and the bridging evidence settle, and a conditional reconstruction (docs/PEFR |
+| `pefr_inference.py` | the whole reference-free inference chain on one results folder, in order (docs/PEFR.md, README "Phase four"). It runs, as the scripts they are: |
 | `pefr_junctions.py` | per-junction likelihoods and sequence masks from the reads mapped onto a predicted plasmid (a library of PEFR stage 2, run by pefr_evidence.py). |
 | `pefr_orthogonal.py` | orthogonal evidence for PEFR stage 3: long reads that span a repeat, and Hi-C contacts (docs/PEFR.md). |
 | `pefr_panel.py` | the synthetic repeat panel and the calibration run of PEFR stage 2 (docs/PEFR.md). |
@@ -863,7 +868,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-416 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+418 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -1016,9 +1021,11 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.pefr_calibration_real.tsv` | pefr_posterior.py | reads-only | partly | PEFR stage 3: calibration real: Does the posterior's probability of plasmid_single rank predictions the way the scorer does, on real isolates; too_few_clusters until there are ten. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_claims.tsv` | pefr_audit.py | reads-only | shown | Evidence-fusion audit: six claims per prediction: For each prediction of an isolate without a reference: sequence supported, plasmid or chromosome, one molecule, structure, closure and cargo, each a state (supported, contradicted, prior only, shared only, neutral, not measured) with the evidence families behind it (Isolates without a reference). Experimental, uncalibrated, not a score. |
 | `benchmark.pefr_cross_isolate.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: recurrence across isolates: The share of each prediction's sketch found in predictions for isolates of other independence clusters; listed in the Artifact explorer. |
+| `benchmark.pefr_decoy_fdr.tsv` | pefr_posterior.py | reads-only | partly | PEFR stage 4: decoy fdr: Target-decoy reading of p(plasmid_single) on labelled predictions: decoys passing each threshold; written only by the decoy-fdr command. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_depth.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: GC-corrected depth of every contig: Each contig's depth corrected for the isolate's own GC bias, its copy ratio to the chromosome and its copy-number class; the count is shown in Isolates without a reference. |
 | `benchmark.pefr_encoder_cv.tsv` | pefr_encoder.py | reads-only | partly | PEFR stage 3: encoder cv: Held-out AUROC and window accuracy of the encoder by isolate; written only by the train command. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_encoder_evidence.tsv` | pefr_encoder.py | reads-only | partly | PEFR stage 3: encoder evidence: A prior-only evidence row per prediction from a composition model; blank unless a validated model is given. Descriptive; listed in the Artifact explorer. |
+| `benchmark.pefr_exports.tsv` | pefr_export.py | reads-only | shown | PEFR stage 4: exports: The equivalence-class JSON and Bandage CSV written for each isolate, with their SHA-256. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_extra_evidence.tsv` | pefr_evidence.py | reads-only | partly | PEFR stage 2: extra evidence rows: Corrected-depth, junction and recurrence rows in the evidence table's own format, read by the audit; listed in the Artifact explorer. |
 | `benchmark.pefr_graph_identifiability.tsv` | pefr_structure.py | reads-only | partly | PEFR stage 3: graph identifiability: The graph model's reading of whether short reads can settle the structure; the audit takes the most cautious of it and the sampler's. Descriptive; listed in the Artifact explorer. |
 | `benchmark.pefr_hic.tsv` | pefr_structure.py | reads-only | partly | PEFR stage 3: hic: Hi-C contacts between contigs (empty without Hi-C reads). Descriptive; listed in the Artifact explorer. |
@@ -1342,6 +1349,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_PEFR_EVIDENCE` | `1` | 0: skip PEFR stage 2 evidence in stage 6 (corrected depth, junction likelihoods and masks, cross-isolate recurrence; benchmark.pefr_depth/junctions/masks/cross_isolate.tsv). It maps at most REFERENCE_FREE_MAP_MAX_PAIRS read pairs onto each prediction, changes no score, and is skipped when the isolate has no reads |
 | `RUN_PEFR_POSTERIOR` | `1` | 0: skip the joint posterior in stage 6 (benchmark.pefr_posterior*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote and changes no score |
 | `RUN_PEFR_STRUCTURE` | `1` | 0: skip PEFR stage 3 in stage 6 (graph-level cycle model, long-read and Hi-C evidence when those reads exist, conditional reconstruction; benchmark.pefr_switches/walks/bridges/hic/reconstruction/graph_identifiability/orthogonal_evidence.tsv). Reads the contigs and reads already on disk, skips an isolate with no graph, and changes no score |
+| `RUN_PEFR_EXPORT` | `1` | 0: skip the equivalence-class JSON and Bandage CSV written for each isolate with a graph (results/<sample>/pefr_inference/, benchmark.pefr_exports.tsv). Reads tables stage 6 already wrote and changes no score |
 | `RUN_CONSENSUS_EVIDENCE` | `1` | 0: skip the tool-agreement tables in stage 6 (benchmark.contig_manifest.tsv, bin_overlap_edges.tsv, tool_diversity.tsv; docs/CONSENSUS.md). Reads files stage 4 and 5 wrote, runs no tool and changes no score or rank |
 | `RUN_POSTERIOR_GRAPH` | `0` | 1: run the experimental posterior-graph track in stage 6 for every sample with an assembly graph (benchmark.posterior_*.tsv; docs/POSTERIOR_GRAPH.md). Off by default: it costs minutes per isolate and changes no score |
 | `RUN_PLASEVAL_GATE` | `auto` | see the comment block above it in config/config.sh |
@@ -1350,6 +1358,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_REPEAT_CONTENT` | `1` | see the comment block above it in config/config.sh |
 | `RUN_TRUTH_DEPTH_ANOMALIES` | `0` | see the comment block above it in config/config.sh |
 | `RUN_TRUTH_READ_SUPPORT` | `1` | see the comment block above it in config/config.sh |
+| `RUN_TRUTH_LOCUS_SLICES` | `1` | see the comment block above it in config/config.sh |
 | `RUN_AMR_CHROMOSOMAL_LEAK` | `1` | see the comment block above it in config/config.sh |
 | `RUN_STRUCTURAL_TOOL_CHECKS` | `1` | see the comment block above it in config/config.sh |
 | `RUN_LONG_READ_FACTS` | `1` | see the comment block above it in config/config.sh |

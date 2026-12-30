@@ -33,8 +33,6 @@ simulated world: the simulation is the maintainer's own, so a good result here s
   pefr_panel.py --out panel_out --isolates 24 --seed 7
 """
 import argparse
-import gzip
-import json
 import math
 import os
 import random
@@ -201,6 +199,64 @@ def write_isolate(root, sample, iso, rng):
     (data / "assembly_graph.gfa").write_text("\n".join(gfa) + "\n", encoding="utf-8")
 
 
+PERTURB_FIELDS = ["read_fraction", "isolates", "mean_p_plasmid_targets", "mean_p_plasmid_decoys", "unresolved_share", "note"]
+PERTURB_FRACTIONS = (0.5, 0.2, 0.1)
+
+
+def downsample_fastq(src, dst, fraction):
+    """The first `fraction` of the reads of a FASTQ (reads of both mates in the same order, so the pairs stay paired)."""
+    with open(src) as f:
+        lines = f.read().splitlines()
+    keep = max(1, int(len(lines) // 4 * fraction)) * 4
+    Path(dst).write_text("\n".join(lines[:keep]) + "\n", encoding="utf-8")
+
+
+def _p_by_label(prefix, labels):
+    label_of = {(r["sample"], r["tool"]): r["hypothesis"] for r in labels}
+    rows = pefr_audit.read_tsv_rows(prefix + ".pefr_posterior_summary.tsv")
+    targets = [float(r["p_plasmid_single"]) for r in rows if label_of.get((r["sample"], r["tool"])) == "plasmid_single" and r["p_plasmid_single"]]
+    decoys = [float(r["p_plasmid_single"]) for r in rows if label_of.get((r["sample"], r["tool"])) not in (None, "plasmid_single") and r["p_plasmid_single"]]
+    unresolved = [r for r in rows if label_of.get((r["sample"], r["tool"]))]
+    share = sum(1 for r in unresolved if str(r["resolved"]).startswith("unresolved")) / len(unresolved) if unresolved else ""
+    mean = lambda v: f"{sum(v) / len(v):.4f}" if v else ""
+    return mean(targets), mean(decoys), (f"{share:.4f}" if share != "" else "")
+
+
+def perturbation_arm(out, prefix, samples, labels, fractions=PERTURB_FRACTIONS, threads=4):
+    """The same predictions judged on less and less of the reads. A sound audit loses confidence as the data thins (the mean p(plasmid_single) of the true plasmids falls toward the prior) and
+    does not gain it for the decoys. One row per read fraction, the full data first. Written to benchmark.pefr_panel_perturbation.tsv."""
+    rows = [dict(zip(PERTURB_FIELDS, ["1.00", len(samples), *_p_by_label(prefix, [r for r in labels if r["sample"] in samples]), "all the reads"]))]
+    for frac in fractions:
+        folder = out / f"perturb_{int(frac * 100):03d}"
+        shutil.rmtree(folder, ignore_errors=True)
+        base = []
+        for sample in samples:
+            shutil.copytree(out / "results" / sample, folder / "results" / sample)
+            shutil.copytree(out / "data" / sample, folder / "data" / sample)
+            for mate in (1, 2):
+                path = folder / "data" / sample / f"{sample}_{mate}.fastq"
+                downsample_fastq(path, path, frac)
+            fastas = {f.name[len("pred_"):-len(".plasmid.fasta")]: f for f in (folder / "results" / sample).glob("pred_*.plasmid.fasta")}
+            observed = checks.observe(fastas, folder / "data" / sample, "", "short_read", threads=threads)
+            for tool in fastas:
+                base += [rfe.row(sample, tool, "short_read", cat, metric, value, source, status) for cat, metric, value, source, status in observed.get(tool, [])]
+        fprefix = str(folder / "benchmark")
+        write_tsv(fprefix + ".reference_free_evidence.tsv", rfe.FIELDS, base)
+        extra = pefr_evidence.collect(base, folder / "results", folder / "data", [], checks.DEFAULT_MAP_PAIRS)
+        pefr_evidence.write_all(fprefix, *extra)
+        pefr_audit.main(["--results-dir", str(folder), "--in-prefix", fprefix, "--out-prefix", fprefix])
+        pefr_posterior.main(["score", "--in-prefix", fprefix, "--out-prefix", fprefix])
+        rows.append(dict(zip(PERTURB_FIELDS, [f"{frac:.2f}", len(samples), *_p_by_label(fprefix, [r for r in labels if r["sample"] in samples]), f"first {int(frac * 100)} % of the read pairs"])))
+    full, lowest = rows[0], rows[-1]
+    try:
+        falls = float(lowest["mean_p_plasmid_targets"]) <= float(full["mean_p_plasmid_targets"])
+        rows[-1]["note"] += "; confidence in the true plasmids " + ("fell" if falls else "did NOT fall") + " with less data"
+    except ValueError:
+        pass
+    write_tsv(prefix + ".pefr_panel_perturbation.tsv", PERTURB_FIELDS, rows)
+    return rows
+
+
 TRUTH_SETS = (frozenset({"A_bb", "IS"}), frozenset({"B_bb", "IS"}))
 _SEGMENT = re.compile(r"_(c1|c2|c3|IS|A_bb|B_bb|C_bb)$")
 
@@ -252,7 +308,7 @@ def orthogonal_arm(out, prefix, base_rows, samples):
     return rows
 
 
-def run_panel(out, isolates, seed, threads=4, graph=True):
+def run_panel(out, isolates, seed, threads=4, graph=True, perturb=0):
     """Build, run and measure the panel. Returns {"claims", "labels", "calibration", "graph", "panel"} row lists (also written under out)."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -310,8 +366,10 @@ def run_panel(out, isolates, seed, threads=4, graph=True):
                            "shared_repeat": "yes", "false_certainty": "yes" if shown[0]["state"] == "resolved" else "no"})      # every isolate in the panel shares the IS between the chromosome and both plasmids
     write_tsv(prefix + ".pefr_panel_graph.tsv", GRAPH_FIELDS, graph_rows)
     orth = orthogonal_arm(out, prefix, base_rows, samples)
+    pefr_posterior.main(["decoy-fdr", "--in-prefix", prefix, "--out-prefix", prefix, "--labels", prefix + ".pefr_labels.tsv"])
+    perturbation = perturbation_arm(out, prefix, samples[:perturb], labels, threads=threads) if perturb else []
     cal = pefr_audit.read_tsv_rows(prefix + ".pefr_calibration.tsv")
-    return {"panel": panel, "calibration": cal, "graph": graph_rows, "labels": labels, "orthogonal": orth}
+    return {"panel": panel, "calibration": cal, "graph": graph_rows, "labels": labels, "orthogonal": orth, "perturbation": perturbation}
 
 
 def main(argv=None):
@@ -320,12 +378,13 @@ def main(argv=None):
     parser.add_argument("--isolates", type=int, default=24, help="independent synthetic isolates (default 24; the calibration needs at least %d)" % pefr_posterior.MIN_CLUSTERS)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--perturb", type=int, default=0, metavar="N", help="also judge the first N isolates on %s of their reads (default 0: off; each fraction repeats the whole chain)" % ", ".join(f"{int(f * 100)} %%" for f in PERTURB_FRACTIONS))
     parser.add_argument("--no-graph", action="store_true", help="skip the posterior-graph identifiability part")
     args = parser.parse_args(argv)
     if args.isolates < 1:
         print("pefr_panel: --isolates must be at least 1", file=sys.stderr)
         return 2
-    result = run_panel(args.out, args.isolates, args.seed, args.threads, not args.no_graph)
+    result = run_panel(args.out, args.isolates, args.seed, args.threads, not args.no_graph, args.perturb)
     gate = next((r for r in result["calibration"] if r["metric"] in ("gate", "status")), {})
     correct = sum(1 for r in result["panel"] if r["label"] and r["top_hypothesis"] == r["label"])
     labelled = sum(1 for r in result["panel"] if r["label"])

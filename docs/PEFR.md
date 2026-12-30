@@ -64,6 +64,18 @@ plasbench analysis pefr-posterior calibrate-real --scores results/scores.tsv --s
 
 Setting `RUN_PEFR_STRUCTURE=1` (default) runs the structure step in stage 6; `PEFR_ENCODER_MODEL` names a validated model (none ships). Tables: `benchmark.pefr_switches`, `pefr_walks`, `pefr_bridges`, `pefr_hic`, `pefr_reconstruction`, `pefr_graph_identifiability`, `pefr_orthogonal_evidence`, `pefr_encoder_evidence`, `pefr_encoder_cv`, `pefr_calibration_real`. Formulas and the synthetic-panel result are in the README section "Phase three". New rules: `mem_walk`, `mem_hic`, `clo_long_reads`, `mem_encoder`; `test/test_pefr_stage3.py` checks each on inputs whose answer is known.
 
+## Stage 4: soft sequence evidence, Bayes factor, target-decoy, perturbation, exports
+
+```bash
+plasbench analysis pefr-inference --results-dir results --data-dir data --sample-sheet samples.tsv      # evidence, structure, audit, posterior, export in order
+plasbench analysis pefr-inference --results-dir results --data-dir data --labels labels.tsv             # also calibration and the target-decoy table
+plasbench analysis pefr-export --results-dir results --data-dir data                                    # equivalence_classes.json + bandage_nodes.csv per isolate with a graph
+plasbench analysis pefr-posterior decoy-fdr --in-prefix results/benchmark --labels labels.tsv           # benchmark.pefr_decoy_fdr.tsv
+plasbench analysis pefr-panel --out panel --isolates 24 --seed 7 --perturb 6                           # also judge 6 isolates on 50 / 20 / 10 % of the reads
+```
+
+New evidence (in `benchmark.pefr_extra_evidence.tsv`): `kmer_read_completeness` (rule `seq_kmer_incomplete`, same reads family), over solid k-mers whose count cutoff follows the k-mer depth (`pefr_composition.solid_threshold`: errors repeat by chance at high depth, so a fixed cutoff of 2 read 0.23 against a true plasmid), `bin_gc_spread_z` (rule `mem_gc_spread`, a guard row that can only contradict) and `gc_offset_z` (reported, no rule). New columns and tables: `log10_bayes_factor_plasmid` in `pefr_posterior_summary`, `pefr_decoy_fdr`, `pefr_exports`, and in the panel's folder `pefr_panel_perturbation`. Setting: `RUN_PEFR_EXPORT=1`. Formulas, the choices not adopted from the fourth plan (no required rep or partition gene, no heavy chromosome-marker penalty, no circular completeness, no independent k-mer and depth factors) and the bounds are in the README section "Phase four". `test/test_pefr_stage4.py` checks each part on inputs whose answer is known.
+
 ## The six claims
 
 | Claim | Asks | Families that speak to it |

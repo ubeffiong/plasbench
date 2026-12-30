@@ -231,6 +231,10 @@ def schema_errors(rows, fields, ledger=None):
                 f"row {number}: truth_independent_of_long_reads must be yes/true/1/no/false/0 when supplied, "
                 f"got {row['truth_independent_of_long_reads']!r}"
             )
+        # Optional platform of the long reads; blank leaves it to the ENA lookup of long_read_sra_run (python/long_read_platform.py).
+        declared_platform = (row.get("long_read_platform") or "").strip().lower()
+        if declared_platform and declared_platform not in ("ont", "hifi", "clr"):
+            errors.append(f"row {number}: long_read_platform must be ont, hifi or clr when supplied, got {row['long_read_platform']!r}")
         # Hard rule, not a judgment call: a self-built truth is NOT independent
         # of the long reads that built it, by construction. Declaring
         # otherwise here would silently defeat scripts/lib.sh's own

@@ -449,6 +449,15 @@ case "$PROFILE" in
         -c conda-forge -c bioconda -- trycycler flye medaka
     exit $?
     ;;
+ truth-route)
+    # The long-read-first truth route (python/long_first_truth.py, HYBRID_TRUTH_ROUTE=flye-polish): the short-read polishers and the aligner they need.
+    # Flye comes from the long-read profile and Medaka from the trycycler profile (Medaka's PyTorch stack has its own environment), so neither is
+    # wrapped here: a second Flye wrapper would silently replace the one the long-read tools use. Flye is still solved into this environment so the
+    # route can also be run with this environment's bin directory alone on PATH.
+    install_isolated truthroute "Truth route" "bwa polypolish pypolca" "" "polypolish --version && pypolca --version && bwa 2>&1 | grep -q Version" \
+        -c conda-forge -c bioconda -- flye bwa "polypolish>=0.6" pypolca
+    exit $?
+    ;;
  genomad) PKGS=(genomad);;
  rfplasmid)
     # rfplasmid is a real bioconda package that pulls in CheckM and Jellyfish. RFPlasmid 0.0.18 calls pandas' str.split(sep, 1), which pandas 2 no longer
@@ -581,7 +590,7 @@ EOF
     # `metagenomics` is deliberately absent: its two baseline dependencies are
     # already covered by `assembly` and `genomad` below. Keeping it out avoids
     # a redundant second solver transaction during install-tools all.
-    ALL_PROFILES="core assembly mobsuite reconstruction simulate long-read plassembler hybracter trycycler genomad rfplasmid plasmidhunter plasmer plascope quast utilities reference-annotation annotation annotation-prokka gplas2 plasme plasgraph2 plasmidec plasbin_flow mobilome-map"
+    ALL_PROFILES="core assembly mobsuite reconstruction simulate long-read plassembler hybracter trycycler truth-route genomad rfplasmid plasmidhunter plasmer plascope quast utilities reference-annotation annotation annotation-prokka gplas2 plasme plasgraph2 plasmidec plasbin_flow mobilome-map"
     # shellcheck disable=SC2086
     new_stop_file
     for installed_profile in ${PLASBENCH_ALL_PROFILES:-$ALL_PROFILES}; do

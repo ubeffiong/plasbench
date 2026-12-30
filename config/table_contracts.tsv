@@ -14,8 +14,8 @@ benchmark.boundary_classes.tsv	1	sample_id,replicon_id,boundary_class,reasons,in
 benchmark.boundary_stratum.tsv	1	tool,boundary_class,in_headline,replicons,scored,no_row,recovered,share_recovered,status
 benchmark.boundary_summary.tsv	1	boundary_class,replicons,share
 benchmark.class_agreement.tsv	1	tool,kind,labelled_plasmids,matched,unmatched,exact_agreement,mean_label_recall,mean_label_precision,foreign_label_share,skipped_features,status
-benchmark.consensus_bins.tsv	1	sample,tool,bin,contigs,bp,mean_depth,mob_rep_types,tier1_contigs,tier2_contigs,tier3_contigs,best_partner,best_jaccard,diagnostic,diagnostic_with,suggested_resolution,status,size_family,size_range_bp,size_check
 benchmark.cluster_sensitivity.tsv	1	track,task,metric,tool,samples,study_clusters,lineage_clusters,mean,study_low,study_high,lineage_low,lineage_high,width_ratio,status
+benchmark.consensus_bins.tsv	1	sample,tool,bin,contigs,bp,mean_depth,mob_rep_types,tier1_contigs,tier2_contigs,tier3_contigs,best_partner,best_jaccard,diagnostic,diagnostic_with,suggested_resolution,status,size_family,size_range_bp,size_check
 benchmark.consensus_contigs.tsv	1	sample,contig,length,depth,depth_ratio_to_chromosome,mob_assignment,mob_rep_type,mob_relaxase_type,tools_plasmid,tools_not_plasmid,dependent_tools_plasmid,families_plasmid,families_not_plasmid,n_families_plasmid,n_families_eligible,bins,amr_loci,is_loci,truth_label,tier,rule_id,reason,final_assignment,status
 benchmark.contig_manifest.tsv	1	sample,contig,length,depth,sequence_sha256,in_graph,graph_identity,segments_inside,filtered_out,assembly_identity
 benchmark.cost_estimate.tsv	1	analysis_track,task,tool,profile,thread_hours_per_isolate,usd_per_isolate,kg_co2e_per_isolate,peak_memory_gb,fits_laptop,assumption
@@ -69,9 +69,11 @@ benchmark.pefr_calibration.tsv	1	scope,metric,value,n,note
 benchmark.pefr_calibration_real.tsv	1	scope,metric,value,n,note
 benchmark.pefr_claims.tsv	1	sample,tool,claim,state,families_supporting,families_contradicting,families_neutral,tool_uses_evidence,independent_support,orthogonal_validation,threshold_stable,basis,caveats,status
 benchmark.pefr_cross_isolate.tsv	1	sample,tool,hashes,recurrence,clusters_sharing,status
+benchmark.pefr_decoy_fdr.tsv	1	threshold,targets,decoys,targets_passing,decoys_passing,false_positive_rate,observed_fdr,note
 benchmark.pefr_depth.tsv	1	sample,contig,length,gc,depth,corrected_depth,copy_ratio,copy_class,status
 benchmark.pefr_encoder_cv.tsv	1	scope,metric,value,n,note
 benchmark.pefr_encoder_evidence.tsv	1	sample,tool,analysis_track,category,metric,value,evidence_source,tool_uses_same_evidence,status
+benchmark.pefr_exports.tsv	1	sample,file,kind,sha256,status
 benchmark.pefr_extra_evidence.tsv	1	sample,tool,analysis_track,category,metric,value,evidence_source,tool_uses_same_evidence,status
 benchmark.pefr_graph_identifiability.tsv	1	sample,producer,state,switches,abstained,reason,status
 benchmark.pefr_hic.tsv	1	sample,contig_a,contig_b,contacts,expected_share_weight
@@ -84,8 +86,9 @@ benchmark.pefr_orthogonal_evidence.tsv	1	sample,tool,analysis_track,category,met
 benchmark.pefr_panel.tsv	1	sample,tool,label,top_hypothesis,p_label,resolved,sequence_supported,plasmid_derived,molecule_membership,structure_order,circular_closure,note
 benchmark.pefr_panel_graph.tsv	1	sample,identifiability,sampler_state,graph_model_state,reason,shared_repeat,false_certainty
 benchmark.pefr_panel_orthogonal.tsv	1	sample,identifiability_short_only,identifiability_with_long_reads,walks_locked,walks_written,truth_plasmids_recovered,written_not_in_truth,membership_chimeric_AB_short_only,membership_chimeric_AB_with_orthogonal,hic_enrichment_true_A,hic_enrichment_chimeric_AB
+benchmark.pefr_panel_perturbation.tsv	1	read_fraction,isolates,mean_p_plasmid_targets,mean_p_plasmid_decoys,unresolved_share,note
 benchmark.pefr_posterior.tsv	1	sample,tool,hypothesis,probability,calibration
-benchmark.pefr_posterior_summary.tsv	1	sample,tool,top_hypothesis,top_probability,second_hypothesis,margin,entropy,p_plasmid_single,resolved,families_used,calibration
+benchmark.pefr_posterior_summary.tsv	1	sample,tool,top_hypothesis,top_probability,second_hypothesis,margin,entropy,p_plasmid_single,log10_bayes_factor_plasmid,resolved,families_used,calibration
 benchmark.pefr_reconstruction.tsv	1	sample,walk,segments,length,status,reason
 benchmark.pefr_sensitivity.tsv	1	rule_id,claim,factor,predictions_assessed,predictions_changed,changed
 benchmark.pefr_switches.tsv	1	sample,segment,length,predecessors,successors,pairings,bridged,state

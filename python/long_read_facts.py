@@ -20,6 +20,7 @@ Standard library only; the file is read once, streaming.
 
 import argparse
 import csv
+import json
 import gzip
 import os
 import sys
@@ -117,6 +118,7 @@ def main():
     ap.add_argument("--reference-length", type=int, default=0, help="total length of the reference (truth.tsv lengths summed); without it no depth is given")
     ap.add_argument("--platform", default="", help="ont, hifi or clr, as declared")
     ap.add_argument("--ena-run", default="", help="look the platform up in ENA for this run (needs the network; a failure is recorded, not fatal)")
+    ap.add_argument("--platform-json", default="", help="long_read_platform.json written by long_read_platform.py (the ENA answer kept with the isolate; no network here)")
     ap.add_argument("--short-bases", type=int, default=0, help="total bases of the short-read library, to give its depth against the same reference")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -136,6 +138,12 @@ def main():
                 notes.append(note)
         except Exception as exc:  # a lookup that fails is recorded; the declared platform still stands
             notes.append(f"ENA lookup failed for {args.ena_run}: {exc}")
+    if args.platform_json and os.path.isfile(args.platform_json):
+        with open(args.platform_json, encoding="utf-8") as handle:
+            kept = json.load(handle)
+        ena_family = ena_family or kept.get("family", "")
+        if kept.get("note"):
+            notes.append(kept["note"])
     platform, source = resolve_platform(args.platform, ena_family)
     if platform == "conflict":
         notes.append(source)

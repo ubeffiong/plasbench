@@ -61,11 +61,11 @@ class NoRecord(ValueError):
     """ENA answered, and has no read_run record for the run."""
 
 
-def file_report(run, timeout=60, retries=None):
+def file_report(run, timeout=60, retries=None, fields=None):
     """The ENA portal file report for `run`, with bounded retry/backoff (honouring Retry-After). Raises NoRecord (a fact), ncbi_client.PermanentError (HTTP 4xx) or ncbi_client.TransientError."""
     if not RUN_RE.match(run or ""):
         raise ncbi_client.PermanentError(f"{run!r} is not a run accession (SRR/ERR/DRR followed by letters or digits only)")
-    query = urllib.parse.urlencode({"accession": run, "result": "read_run", "fields": FIELDS, "format": "tsv"})
+    query = urllib.parse.urlencode({"accession": run, "result": "read_run", "fields": fields or FIELDS, "format": "tsv"})
     retries = retries if retries is not None else max(1, int(os.environ.get("ENA_LOOKUP_RETRIES", "4") or 4))
     sleep = (lambda _s: None) if RETRY_DELAY_SECONDS == 0 else time.sleep
     text = ncbi_client.fetch(urllib.request.Request(f"{PORTAL}?{query}", headers={"User-Agent": "PlasBench ENA lookup"}), timeout, retries, "ENA file report",
