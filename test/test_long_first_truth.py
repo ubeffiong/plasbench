@@ -139,6 +139,8 @@ with tempfile.TemporaryDirectory() as td:
     # --- refusals
     r, w, calls = run("nomodel", ["--platform", "ont"])
     check("ONT without a Medaka model is refused, nothing written", r.returncode != 0 and "Medaka needs --medaka-model" in r.stderr and not (w / "truth.tsv").exists(), r.stderr[-300:])
+    check("the refusal comes before any assembly: Flye was never started (the real-isolate run once spent 30 minutes in Flye first)",
+          not any(c.startswith("flye ") and "-o" in c.split() for c in calls), str(calls[:4]))
     r, w, calls = run("noplatform", [])
     check("no --platform is refused", r.returncode != 0 and "--platform" in r.stderr and not (w / "truth.tsv").exists())
     r, w, calls = run("oldpoly", ["--platform", "hifi"], {"POLY_OLD": "1"})

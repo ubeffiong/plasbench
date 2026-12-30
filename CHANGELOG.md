@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- the Flye route refuses a missing Medaka model or binary before it assembles (found by the real-isolate run)
+
+`python/long_first_truth.py` checked the Medaka model and binary only at the polish step, so an Oxford Nanopore run without `--medaka-model` spent about 30 minutes in Flye and then refused. The check now runs first, and the test asserts that Flye was never started. The real-isolate refusal now takes seconds.
+
 ### Fixed -- consensus configuration readers, and four tests that never ran
 - The rules file, the families file and the locus-count file of the tool-agreement module are validated when read: out-of-range, non-finite or missing settings, duplicate tools, empty families, dependence rings and garbled counts are refused or read as not assessed, naming the cause (the command exits 2 with `error:`), instead of silently changing every tier or crashing. Audit notes in `docs/CONSENSUS.md`; tests added to `test/test_consensus_adversarial.py`.
 - `test/run_tests.sh` passed four tests (`test_reader_migration`, `test_input_robustness`, `test_mutation_guard`, `test_plan_silos`) as arguments to `test_manual_analyses_docs.py`, so the suite never ran them and `test_shard_selection` failed on the mismatch; each now has its own `pb_run` line.

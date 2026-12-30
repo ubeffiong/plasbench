@@ -134,6 +134,12 @@ def run_route(work, long_reads, r1, r2, platform, medaka_model, threads, timeout
     if bool(r1) != bool(r2):
         raise RouteError("give both --r1 and --r2 for short-read polishing, or neither")
 
+    # Refuse before the hours-long assembly, not after it: a missing Medaka model or a missing Medaka binary would otherwise surface only at the polish step.
+    if platform == "ont":
+        if not medaka_model:
+            raise RouteError("Medaka needs --medaka-model (the basecaller and flow-cell model); it is never defaulted because a wrong model degrades the assembly")
+        _need("medaka_consensus")
+
     flye = _need("flye")
     tools["flye"] = _version(flye)
     help_text = subprocess.run([flye, "--help"], capture_output=True, text=True, timeout=60)
