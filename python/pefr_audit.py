@@ -47,6 +47,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pefr_guard import guarded, positive_int  # noqa: E402
 from plasbench_common import number, read_tsv_rows  # noqa: E402
 
 RULES_FILE = Path(__file__).resolve().parent.parent / "config" / "pefr_rules.tsv"
@@ -96,10 +97,15 @@ def load_rules(path=RULES_FILE):
         for key in ("support", "contradict"):
             text = (row.get(key) or "").strip()
             thresholds[key] = None if text == "" else number(text)
-            if text != "" and thresholds[key] is None:
-                raise RuleError(f"{where}: {key} {text!r} is not a number")
+            if text != "" and (thresholds[key] is None or thresholds[key] != thresholds[key] or thresholds[key] in (float("inf"), float("-inf"))):
+                raise RuleError(f"{where}: {key} {text!r} is not a finite number")
         if row["kind"] in ("low", "high", "closed_ratio") and thresholds["support"] is None and thresholds["contradict"] is None:
             raise RuleError(f"{where}: a {row['kind']} rule needs at least one threshold")
+        s, c = thresholds["support"], thresholds["contradict"]
+        if s is not None and c is not None:
+            # contradiction is tested first, so a support threshold on the wrong side of it can never fire: refuse the row instead of letting it be silently dead
+            if row["kind"] == "low" and not s < c or row["kind"] in ("high", "closed_ratio") and not s > c:
+                raise RuleError(f"{where}: support {s} must be {'below' if row['kind'] == 'low' else 'above'} contradict {c} for a {row['kind']} rule")
         rules.append({**row, "support_at": thresholds["support"], "contradict_at": thresholds["contradict"]})
     families = {}
     for rule in rules:
@@ -175,6 +181,19 @@ def cargo_rows(consensus):
     return out
 
 
+SHARE_WORDS = ("fraction", "share", "completeness", "dissimilarity")
+
+
+def in_domain(metric, value):
+    """Can this number be a measurement of this metric? Finite and not negative always; a fraction, share, completeness or dissimilarity also not above 1. A NaN or infinity (1e999 parses as one),
+    a negative depth or a completeness of 5 is a fault in a table, not evidence: left in, an infinity on a "high is good" metric would clear its support threshold."""
+    if value is None or value != value or value in (float("inf"), float("-inf")) or value < 0:
+        return False
+    if any(w in metric for w in SHARE_WORDS) and value > 1 + 1e-9:
+        return False
+    return True
+
+
 def observed(rule, evidence, cargo):
     """(value or None, evidence row or None, status text) for one rule."""
     category, metric = rule["category"], rule["metric"]
@@ -189,11 +208,15 @@ def observed(rule, evidence, cargo):
         a, c = number(assessed.get("value")), number(closed.get("value"))
         if a is None or c is None or a <= 0:
             return None, assessed, assessed.get("status") or "not_measured"
+        if not (in_domain("count", a) and in_domain("count", c)) or c > a:
+            return None, assessed, "invalid_value"
         return c / a, assessed, "ok"
     row = evidence.get((category, metric))
     if row is None:
         return None, None, "not_measured"
     value = number(row.get("value"))
+    if value is not None and not in_domain(metric, value):
+        return None, row, "invalid_value"
     return value, row, "ok" if value is not None else (row.get("status") or "not_measured")
 
 
@@ -524,6 +547,7 @@ def write_tsv(path, fields, rows):
     write(path, fields, rows)
 
 
+@guarded
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results-dir", default="results", help="folder holding benchmark.* tables (default: results)")
@@ -560,8 +584,8 @@ def main(argv=None):
     if not Path(evidence_path).is_file():
         print(f"pefr_audit: {evidence_path} does not exist; run stage 6 first (the audit reads what the reference-free evidence step wrote)", file=sys.stderr)
         return 2
-    caps = (args.map_pairs or int(os.environ.get("REFERENCE_FREE_MAP_MAX_PAIRS", DEFAULT_MAP_PAIRS)),
-            args.kmer_pairs or int(os.environ.get("REFERENCE_FREE_KMER_MAX_PAIRS", DEFAULT_KMER_PAIRS)))
+    caps = (positive_int(args.map_pairs, None) or positive_int(os.environ.get("REFERENCE_FREE_MAP_MAX_PAIRS"), DEFAULT_MAP_PAIRS),
+            positive_int(args.kmer_pairs, None) or positive_int(os.environ.get("REFERENCE_FREE_KMER_MAX_PAIRS"), DEFAULT_KMER_PAIRS))
     load = lambda p: read_tsv_rows(p, missing=list, empty_is_missing=True)
     evidence_rows = load(evidence_path) + [row for p in extra_paths for row in load(p)]
     graph_ident = load(prefix + GRAPH_IDENT_SUFFIX)

@@ -720,6 +720,7 @@ test_pefr_audit.py	3
 test_pefr_stage2.py	6
 test_pefr_stage3.py	8
 test_pefr_stage4.py	6
+test_pefr_adversarial.py	8
 test_consensus_evidence.py	2
 test_consensus_tiers.py	1
 test_report_consensus.py	1

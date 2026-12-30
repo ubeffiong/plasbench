@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pefr_guard import guarded  # noqa: E402
 import pefr_audit  # noqa: E402
 import pefr_evidence  # noqa: E402
 import pefr_export  # noqa: E402
@@ -60,6 +61,7 @@ def run(args):
     return 1 if failed else 0
 
 
+@guarded
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results-dir", default="results")
