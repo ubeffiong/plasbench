@@ -33,6 +33,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pefr_guard import guarded  # noqa: E402
 import pefr_audit  # noqa: E402
 from plasbench_common import number, read_tsv_rows  # noqa: E402
 
@@ -48,6 +49,8 @@ RESOLVED_P = 0.80
 RESOLVED_MARGIN = 0.40
 MIN_CLUSTERS = 10
 MAX_ECE = 0.10
+MIN_LABELS_PER_CLASS = 5       # a hypothesis with fewer labels than this cannot be told from chance
+MIN_CLASSES = 2                # a gate that passes on one class has learned nothing: everything is that class
 FOLDS = 5
 EPS = 1e-9
 TEMPERATURES = [round(0.30 + 0.05 * i, 2) for i in range(0, 55)]      # 0.30 to 3.00
@@ -59,7 +62,7 @@ SUMMARY_FIELDS = ["sample", "tool", "top_hypothesis", "top_probability", "second
 DECOY_FIELDS = ["threshold", "targets", "decoys", "targets_passing", "decoys_passing", "false_positive_rate", "observed_fdr", "note"]
 DECOY_THRESHOLDS = (0.5, 0.6, 0.7, 0.8, 0.9, 0.95)
 CALIBRATION_FIELDS = ["scope", "metric", "value", "n", "note"]
-WEIGHT_FIELDS = ["claim", "family", "weight"]
+WEIGHT_FIELDS = ["claim", "family", "weight", "gate"]
 
 
 class ModelError(Exception):
@@ -68,11 +71,14 @@ class ModelError(Exception):
 
 def load_model(path=HYPOTHESES_FILE):
     """{"prior": {H: p}, "emission": {(claim, family): {H: {signal: p}}}} from the hypotheses table, every row checked."""
-    prior, emission = {}, {}
+    prior, emission, seen = {}, {}, set()
     for row in read_tsv_rows(path):
         h, claim, family = row.get("hypothesis"), row.get("claim"), row.get("family")
         if h not in HYPOTHESES:
             raise ModelError(f"{path}: unknown hypothesis {h!r}")
+        if (h, claim, family) in seen:
+            raise ModelError(f"{path}: {h}/{claim}/{family} is given twice (the second would silently replace the first)")
+        seen.add((h, claim, family))
         values = [number(row.get(k)) for k in ("contradicts", "neutral", "supports")]
         if any(v is None or v < 0 for v in values) or abs(sum(values) - 1) > 1e-6:
             raise ModelError(f"{path}: the probabilities of {h}/{claim}/{family} are not a distribution")
@@ -124,6 +130,8 @@ def entropy(p):
 
 def temper(p, t):
     """Temperature scaling: probabilities p_i ** (1 / t), renormalised. t < 1 sharpens (the model was under-confident), t > 1 flattens (over-confident); t = 1 changes nothing."""
+    if not (t == t and 0 < t < float("inf")):
+        raise ModelError(f"a temperature must be a positive finite number, not {t!r}")
     if abs(t - 1) < 1e-12:
         return dict(p)
     logs = {h: math.log(max(v, EPS)) / t for h, v in p.items()}
@@ -298,7 +306,8 @@ def calibrate(model, data):
     cov80, auc = risk_coverage(conf, correct)
     slope = slope_of([p["plasmid_single"] for p in preds], [1 if y == "plasmid_single" else 0 for y in labels])
     error = ece(conf, correct)
-    passed = best_single is not None and fused < best_single[0] and error <= MAX_ECE
+    rich = [h for h in HYPOTHESES if counts[h] >= MIN_LABELS_PER_CLASS]
+    passed = best_single is not None and fused < best_single[0] and error <= MAX_ECE and len(rich) >= MIN_CLASSES
     conf_raw = [max(p.values()) for p in raw_preds]
     correct_raw = [1 if max(p, key=p.get) == y else 0 for p, y in zip(raw_preds, labels)]
     for metric, value, note in (("temperature_median", statistics.median(temperatures), "fitted on inner cross-fitted predictions; under 1 sharpens, over 1 flattens"),
@@ -311,7 +320,8 @@ def calibrate(model, data):
                                 ("baseline_log_loss_strongest_single_family", best_single[0] if best_single else None, "/".join(best_single[1]) if best_single else "no single family measured for every prediction")):
         rows.append({"scope": "heldout", "metric": metric, "value": "" if value is None else f"{value:.4f}", "n": n, "note": note})
     rows.append({"scope": "heldout", "metric": "gate", "value": "passed" if passed else "not_passed", "n": n,
-                 "note": "fused log loss below the strongest single family and calibration error within the limit" + (f"; hypotheses with under 5 labels: {', '.join(thin)}" if thin else "")})
+                 "note": "fused log loss below the strongest single family, calibration error within the limit and at least %d hypotheses with %d labels" % (MIN_CLASSES, MIN_LABELS_PER_CLASS)
+                 + (f"; hypotheses with under {MIN_LABELS_PER_CLASS} labels: {', '.join(thin)}" if thin else "") + ("" if len(rich) >= MIN_CLASSES else "; too few classes to have learned anything")})
     learned = reestimate(model, data)
     final = fit_weights(learned, data)
     final[TEMPERATURE_KEY] = inner_temperature(model, data)
@@ -334,7 +344,7 @@ def calibrate_real(units, score_rows, sheet, min_precision, model, rules):
     outcome = {}
     for r in score_rows:
         precision = number(r.get("precision"))
-        if precision is not None:
+        if precision is not None and 0 <= precision <= 1:
             outcome[(r.get("sample"), r.get("tool"))] = 1 if precision >= min_precision else 0
     ps, ys, groups = [], [], set()
     for key, u in sorted(units.items()):
@@ -399,9 +409,11 @@ def decoy_fdr(summary_rows, labels):
     observed_fdr = decoys at or over t / everything at or over t. Decoys are known to be wrong, so this is an observed rate on the labelled set, not an estimate for real isolates."""
     scored = []
     for r in summary_rows:
-        label = labels.get((r["sample"], r["tool"]))
-        if label and r.get("p_plasmid_single") not in ("", None):
-            scored.append((float(r["p_plasmid_single"]), label == "plasmid_single"))
+        label = labels.get((r.get("sample"), r.get("tool")))
+        p = number(r.get("p_plasmid_single"))
+        if label and p is not None and 0 <= p <= 1:
+            scored.append((p, label == "plasmid_single"))
+    unmatched = len(labels) - len(scored)
     targets = sum(1 for _, t in scored if t)
     decoys = len(scored) - targets
     rows = []
@@ -410,7 +422,7 @@ def decoy_fdr(summary_rows, labels):
         dp = sum(1 for p, is_t in scored if not is_t and p >= t)
         rows.append({"threshold": t, "targets": targets, "decoys": decoys, "targets_passing": tp, "decoys_passing": dp,
                      "false_positive_rate": f"{dp / decoys:.4f}" if decoys else "", "observed_fdr": f"{dp / (tp + dp):.4f}" if tp + dp else "",
-                     "note": "" if targets and decoys else "needs labelled targets and decoys"})
+                     "note": ("" if targets and decoys else "needs labelled targets and decoys") + (f"; {unmatched} label(s) match no scored prediction" if unmatched else "")})
     return rows
 
 
@@ -443,14 +455,42 @@ def p_plasmid_values(evidence_rows, rules=None, model=None):
     return out
 
 
-def read_labels(path, evidence_rows):
-    """[{sample, tool, hypothesis}] -> labels dict; every hypothesis must be one of the five."""
+def read_labels(path, evidence_rows=None):
+    """[{sample, tool, hypothesis}] -> {(sample, tool): hypothesis}. Every hypothesis must be one of the five, the three columns must exist, and a prediction may not be labelled two ways
+    (the last label would otherwise win without a word)."""
     labels = {}
-    for r in read_tsv_rows(path):
-        if r.get("hypothesis") not in HYPOTHESES:
-            raise ModelError(f"{path}: {r.get('sample')}/{r.get('tool')}: unknown hypothesis {r.get('hypothesis')!r}")
-        labels[(r["sample"], r["tool"])] = r["hypothesis"]
+    for number_, r in enumerate(read_tsv_rows(path), 2):
+        missing = [c for c in ("sample", "tool", "hypothesis") if not (r.get(c) or "").strip()]
+        if missing:
+            raise ModelError(f"{path}: row {number_} has no {', '.join(missing)}")
+        key, hypothesis = (r["sample"].strip(), r["tool"].strip()), r["hypothesis"].strip()
+        if hypothesis not in HYPOTHESES:
+            raise ModelError(f"{path}: {key[0]}/{key[1]}: unknown hypothesis {hypothesis!r}")
+        if labels.get(key, hypothesis) != hypothesis:
+            raise ModelError(f"{path}: {key[0]}/{key[1]} is labelled both {labels[key]} and {hypothesis}")
+        labels[key] = hypothesis
+    if not labels:
+        raise ModelError(f"{path}: no labels")
     return labels
+
+
+def read_weights(path):
+    """({(claim, family): weight}, gate) from a weights table written by calibrate. A weight must be finite and between 0 and W_MAX, the temperature positive and at most the largest tried:
+    a negative or infinite weight would turn evidence upside down or poison every probability. gate is the calibration gate the file was written under ('' for a file from before it was recorded)."""
+    out, gates = {}, set()
+    for number_, r in enumerate(read_tsv_rows(path), 2):
+        claim, family, w = (r.get("claim") or "").strip(), (r.get("family") or "").strip(), number(r.get("weight"))
+        if not claim or not family or w is None or w != w or w in (float("inf"), float("-inf")):
+            raise ModelError(f"{path}: row {number_} has no claim, family or finite weight")
+        key = (claim, family)
+        limits = (min(TEMPERATURES), max(TEMPERATURES)) if key == TEMPERATURE_KEY else (0.0, W_MAX)
+        if not limits[0] <= w <= limits[1]:
+            raise ModelError(f"{path}: the weight of {claim}/{family} is {w}, outside {limits[0]} to {limits[1]}")
+        out[key] = w
+        gates.add((r.get("gate") or "").strip())
+    if not out:
+        raise ModelError(f"{path}: no weights")
+    return out, (gates.pop() if len(gates) == 1 else "mixed")
 
 
 def sha256(path):
@@ -465,6 +505,7 @@ def write_tsv(path, fields, rows):
     write(path, fields, rows)
 
 
+@guarded
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("score", "calibrate", "calibrate-real", "decoy-fdr"), help="score: the posterior of every prediction; calibrate: held-out calibration on labelled predictions; calibrate-real: p(plasmid_single) against the scored outcome of real isolates")
@@ -483,6 +524,9 @@ def main(argv=None):
     parser.add_argument("--min-precision", type=float, default=0.90)
     parser.add_argument("--weights", help="score: weights written by calibrate (pefr_weights.tsv); default 1 for every family")
     args = parser.parse_args(argv)
+    if not 0 < args.min_precision <= 1:
+        print(f"pefr_posterior: --min-precision must be above 0 and at most 1, not {args.min_precision}", file=sys.stderr)
+        return 2
     prefix = args.in_prefix or str(Path(args.results_dir) / "benchmark")
     out_prefix = args.out_prefix or prefix
     evidence_path = args.evidence or prefix + ".reference_free_evidence.tsv"
@@ -513,29 +557,43 @@ def main(argv=None):
             print("pefr_posterior: calibrate needs --labels (sample, tool, hypothesis)", file=sys.stderr)
             return 2
         try:
-            labels = read_labels(args.labels, None)
-        except (ModelError, OSError, KeyError) as error:
+            labels = read_labels(args.labels)
+        except ModelError as error:
             print(f"pefr_posterior: {error}", file=sys.stderr)
             return 2
-        clusters = {r["sample"]: r["cluster"] for r in load(args.clusters)} if args.clusters else {}
+        clusters = {r.get("sample"): r.get("cluster") for r in load(args.clusters)} if args.clusters else {}
+        dropped = sorted(k for k in labels if k not in units)
+        if dropped:
+            print(f"pefr_posterior: {len(dropped)} label(s) match no prediction with evidence and are left out: " + ", ".join("/".join(k) for k in dropped[:5]) + (" ..." if len(dropped) > 5 else ""), file=sys.stderr)
         data = [{"signals": units[k]["signals"], "origins": units[k]["origins"], "label": labels[k], "cluster": clusters.get(k[0]) or k[0]} for k in sorted(labels) if k in units]
         if not data:
             print("pefr_posterior: none of the labelled predictions has evidence", file=sys.stderr)
             return 2
         rows, weights, status = calibrate(model, data)
         write_tsv(out_prefix + ".pefr_calibration.tsv", CALIBRATION_FIELDS, rows)
-        write_tsv(out_prefix + ".pefr_weights.tsv", WEIGHT_FIELDS, [{"claim": c, "family": f, "weight": f"{w:.4f}"} for (c, f), w in sorted(weights.items())])
+        write_tsv(out_prefix + ".pefr_weights.tsv", WEIGHT_FIELDS, [{"claim": c, "family": f, "weight": f"{w:.4f}", "gate": status} for (c, f), w in sorted(weights.items())])
         print(f"pefr_posterior: calibration {status} on {len(data)} labelled prediction(s) -> {out_prefix}.pefr_calibration.tsv, {out_prefix}.pefr_weights.tsv", file=sys.stderr)
         weights = None                                       # the scoring below stays on the expert values unless the user passes the fitted file
         status = "uncalibrated"
     elif args.weights:
-        weights = {(r["claim"], r["family"]): float(r["weight"]) for r in read_tsv_rows(args.weights)}
+        try:
+            weights, weights_gate = read_weights(args.weights)
+        except ModelError as error:
+            print(f"pefr_posterior: {error}", file=sys.stderr)
+            return 2
+        if weights_gate != "passed":
+            print(f"pefr_posterior: the weights in {args.weights} were fitted under a calibration gate that is '{weights_gate or 'not recorded'}', not 'passed'; the probabilities stay uncalibrated", file=sys.stderr)
     post, summ = run(units, model, weights, status)
     if args.command == "decoy-fdr":
         if not args.labels:
             print("pefr_posterior: decoy-fdr needs --labels (sample, tool, hypothesis)", file=sys.stderr)
             return 2
-        rows = decoy_fdr(summ, read_labels(args.labels, None))
+        try:
+            labels = read_labels(args.labels)
+        except ModelError as error:
+            print(f"pefr_posterior: {error}", file=sys.stderr)
+            return 2
+        rows = decoy_fdr(summ, labels)
         write_tsv(out_prefix + ".pefr_decoy_fdr.tsv", DECOY_FIELDS, rows)
         print(f"pefr_posterior: target-decoy table -> {out_prefix}.pefr_decoy_fdr.tsv", file=sys.stderr)
         return 0

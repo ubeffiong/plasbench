@@ -33,7 +33,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plasbench_common import iter_paf, read_tsv as read_rows, read_tsv_rows  # noqa: E402
+from plasbench_common import iter_paf, read_tsv as read_rows, read_guarded, read_tsv_rows, read_truth_rows, valid_intervals  # noqa: E402
 
 DEFAULTS = {
     "min_mapq": 20,
@@ -204,7 +204,14 @@ def load_alignments(paf_path, replicons, cfg):
     read_total_aligned = defaultdict(int)
     stats = {}
     if paf_path:
-        for row in iter_paf(paf_path, stats=stats, label="long-read PAF"):
+        # strict: a row that cannot be read would lower the depth and the closure counts and read as "the reads do not support it"
+        for row in iter_paf(paf_path, strict=True, stats=stats, label="long-read PAF"):
+            if row["tname"] in replicons and row["tlen"] != replicons[row["tname"]][1]:
+                raise ValueError(f"long-read PAF line {row['line']}: {row['tname']} is {row['tlen']} bp in the PAF but {replicons[row['tname']][1]} bp in the truth table "
+                                 f"(the reads were mapped to another version of the reference)")
+            if row["tname"] in replicons and not (0 <= row["tstart"] < row["tend"] <= row["tlen"] and 0 <= row["qstart"] < row["qend"] <= row["qlen"]):
+                raise ValueError(f"long-read PAF line {row['line']}: the alignment coordinates are impossible (target {row['tstart']}-{row['tend']} of {row['tlen']}, "
+                                 f"read {row['qstart']}-{row['qend']} of {row['qlen']})")
             read_total_aligned[row["qname"]] += max(row["qend"] - row["qstart"], 0)
             if row["tname"] in replicons and row["mapq"] >= cfg["min_mapq"]:
                 by_replicon[row["tname"]].append((row["qname"], row["qlen"], row["qstart"], row["qend"], row["strand"], row["tstart"], row["tend"], row["mapq"]))
@@ -386,11 +393,9 @@ def main():
         sys.exit(f"ERROR: {exc}")
     if not os.path.isfile(args.paf):
         sys.exit(f"ERROR: PAF not found: {args.paf}")
-    truth = read_rows(args.truth)
-    if not truth:
-        sys.exit(f"ERROR: no rows in {args.truth}")
+    truth = read_truth_rows(args.truth)
     reference = read_fasta(args.reference) if args.reference and os.path.isfile(args.reference) else None
-    reps, loci, stats = build(truth, args.paf, reference, read_rows(args.features), cfg, args.independent_reads)
+    reps, loci, stats = read_guarded('the long-read PAF', build, truth, args.paf, reference, valid_intervals(read_rows(args.features), 'the features table')[0], cfg, args.independent_reads)
     note = "truth_read_support: measured from long reads; advisory, consistency evidence unless the reads are independent"
     write_table(args.out, REPLICON_FIELDS, reps, cfg, note)
     write_table(args.loci_out, LOCUS_FIELDS, loci, cfg, note)

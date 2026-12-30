@@ -25,7 +25,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pefr_guard import guarded, safe_name  # noqa: E402
 import copy_number  # noqa: E402
+import pefr_audit  # noqa: E402
 import pefr_depth  # noqa: E402
 import pefr_graph as pg  # noqa: E402
 import pefr_orthogonal as orth  # noqa: E402
@@ -56,9 +58,11 @@ def ratios_of(graph):
 def match(name, graph_names):
     if name in graph_names:
         return name
-    token = name.split()[0]
+    words = name.split()
+    if not words:
+        return None
     for g in graph_names:
-        if g.split()[0] == token:
+        if g.split() and g.split()[0] == words[0]:
             return g
     return None
 
@@ -100,9 +104,13 @@ def sample_rows(sample, sample_dir, results_dir, tools, track, threads, reach, u
                              "state": w["state"], "reason": w["reason"] + ("; the cycle search was cut short" if cut else ""), "alternatives": ";".join(w["alternatives"])})
     fasta = []
     for w in walks:
-        if w["state"] == "locked" and source in SEPARATE:
-            fasta.append((w["id"], pg.sequence_of(graph, w["cycle"]), w))
-            out["recon"].append({"sample": sample, "walk": w["id"], "segments": ";".join(w["segments"]), "length": w["length"], "status": "written", "reason": "every repeat passage is bridged by long reads"})
+        sequence = pg.sequence_of(graph, w["cycle"]) if w["state"] == "locked" and source in SEPARATE else None
+        if sequence:
+            fasta.append((w["id"], sequence, w))
+            out["recon"].append({"sample": sample, "walk": w["id"], "segments": ";".join(w["segments"]), "length": len(sequence), "status": "written", "reason": "every repeat passage is bridged by long reads"})
+        elif w["state"] == "locked" and source in SEPARATE:
+            out["recon"].append({"sample": sample, "walk": w["id"], "segments": ";".join(w["segments"]), "length": w["length"], "status": "not_written",
+                                 "reason": "locked, but a segment has no sequence or a link overlaps by more than plain matches, so the sequence cannot be built correctly"})
         else:
             why = ("no separate data (long reads) bridged its repeat passages" if w["state"] == "locked" else w["reason"])
             out["recon"].append({"sample": sample, "walk": w["id"], "segments": ";".join(w["segments"]), "length": w["length"], "status": "not_written", "reason": why})
@@ -124,7 +132,7 @@ def sample_rows(sample, sample_dir, results_dir, tools, track, threads, reach, u
     contigs = copy_number.read_contigs(str(contigs_path)) if contigs_path.is_file() else {}
     index = copy_number.build_lookup_index(contigs) if contigs else {}
     names = set(graph["segments"])
-    for tool in tools:
+    for tool in (t for t in tools if safe_name(t)):
         bins_path = Path(results_dir) / sample / f"pred_{tool}.bins.tsv"
         bins = rfe.resolved_bins(str(bins_path), contigs, index) if contigs and bins_path.is_file() else None
         same = rfe.uses("graph_closure", tool)
@@ -161,6 +169,9 @@ def collect(evidence_rows, results_dir, data_dir, sheet, threads=4, reach=REACH,
         track[r.get("sample", "")] = r.get("analysis_track") or "short_read"
     acc = {k: [] for k in ("bridges", "hic", "switches", "walks", "recon", "ident", "evidence")}
     for sample in sorted(by_sample):
+        if not safe_name(sample):
+            acc["ident"].append({"sample": sample, "producer": PRODUCER, "state": "not_assessed", "switches": "", "abstained": "", "reason": "the sample name is not a plain folder name, so no folder is read or written for it", "status": "not_written"})
+            continue
         got = sample_rows(sample, Path(data_dir) / sample, results_dir, sorted(by_sample[sample]), track.get(sample, "short_read"), threads, reach, use_long, use_hic)
         for k in acc:
             acc[k] += got[k]
@@ -176,6 +187,7 @@ def write_all(prefix, acc):
         write_tsv(f"{prefix}.{name}.tsv", fields, acc[key])
 
 
+@guarded
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results-dir", default="results")
@@ -188,6 +200,9 @@ def main(argv=None):
     parser.add_argument("--no-long-reads", action="store_true")
     parser.add_argument("--no-hic", action="store_true")
     args = parser.parse_args(argv)
+    if args.reach < 1:
+        print("pefr_structure: --reach must be at least 1 base", file=sys.stderr)
+        return 2
     prefix = args.out_prefix or str(Path(args.results_dir) / "benchmark")
     path = args.evidence or str(Path(args.results_dir) / "benchmark.reference_free_evidence.tsv")
     if not Path(path).is_file():

@@ -29,7 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import score_bins  # noqa: E402
 import score_plasmids as sp  # noqa: E402
-from plasbench_common import read_tsv_rows, union_length  # noqa: E402
+from plasbench_common import read_guarded, read_tsv_rows, require_columns, union_length, valid_intervals  # noqa: E402
 
 FIELDS = ["sample", "tool", "sequence_id", "start", "end", "label", "covering_record", "assigned_bin", "status"]
 
@@ -90,14 +90,16 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    truth, _, _ = sp.read_truth(args.truth)
+    truth, _, _ = read_guarded("the truth table", sp.read_truth, args.truth)
     chromosomes = {sid for sid, (mol, _length) in truth.items() if mol == "CHROMOSOME"}
-    calls = [r for r in read_tsv_rows(args.features) if r.get("feature_type") == "amr" and r.get("sequence_id") in chromosomes]
-    pred_lengths = sp.read_fasta_lengths(args.pred_fasta) if os.path.getsize(args.pred_fasta) else {}
-    covered = sp.parse_paf_intervals(args.paf, truth, pred_lengths, args.min_alignment_length, args.min_alignment_identity, args.min_alignment_mapq,
-                                     args.min_alignment_query_coverage)[5] if pred_lengths else {}
+    features, _dropped = valid_intervals(require_columns(read_tsv_rows(args.features), ("sequence_id", "start", "end", "feature_type"), "the features table"),
+                                         "the features table")
+    calls = [r for r in features if r.get("feature_type") == "amr" and r.get("sequence_id") in chromosomes]
+    pred_lengths = read_guarded("the predicted FASTA", sp.read_fasta_lengths, args.pred_fasta) if os.path.getsize(args.pred_fasta) else {}
+    covered = read_guarded("the prediction's PAF", sp.parse_paf_intervals, args.paf, truth, pred_lengths, args.min_alignment_length, args.min_alignment_identity,
+                           args.min_alignment_mapq, args.min_alignment_query_coverage)[5] if pred_lengths else {}
     binner = bool(args.bins) and os.path.isfile(args.bins)
-    membership = score_bins.read_bins(args.bins) if binner else {}
+    membership = read_guarded("the bins table", score_bins.read_bins, args.bins) if binner else {}
     labels = {r["contig"]: r["label"] for r in read_tsv_rows(args.contig_labels)} if args.contig_labels and os.path.isfile(args.contig_labels) else {}
     rows = classify(calls, covered, membership, binner, labels, args.min_gene_coverage)
     for r in rows:
