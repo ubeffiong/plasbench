@@ -30,7 +30,7 @@ HASHES = os.path.join(ROOT, "docs", "reproduction_hashes.tsv")
 SLOW = {"test_latent_class_tools.py", "test_feature_model_comparison.py"}
 TESTS = ["test_calibration_tools.py", "test_consensus_calibration.py", "test_latent_class_tools.py", "test_repeat_depth_decomposition.py",
          "test_conformal_confidence.py", "test_feature_model_comparison.py", "test_model_ablation.py", "test_model_validation_report.py",
-         "test_dissim_exact.py", "test_reference_arm.py", "test_models_neutrality.py"]
+         "test_dissim_exact.py", "test_reference_arm.py", "test_models_adversarial.py", "test_models_neutrality.py"]
 STATIC = ["config/model_gates.tsv", "docs/calibration_gate_simulation.tsv", "docs/MODEL_VALIDATION.md"]
 SCAN_LIMIT = 6
 
@@ -89,11 +89,12 @@ def compare(artifacts, recorded):
 
 
 def write_sheet(out_dir, steps, rows):
-    ok = all(s[1] is not False for s in steps) and all(r[1] == "match" for r in rows)
+    skipped = sum(1 for s in steps if s[1] is None)
+    ok = all(s[1] is not False for s in steps) and all(r[1] == "match" for r in rows) and skipped == 0       # a run that skipped a step has not reproduced it
     commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    meta = {"commit": commit, "python": platform.python_version(), "platform": platform.platform(), "all_passed": ok}
+    meta = {"commit": commit, "python": platform.python_version(), "platform": platform.platform(), "all_passed": ok, "steps_skipped": skipped}
     lines = ["# Reproduction sheet", "", f"- commit: `{commit or 'unknown'}`", f"- Python: {meta['python']}", f"- platform: {meta['platform']}",
-             f"- result: **{'ALL PASSED' if ok else 'SOMETHING FAILED'}**", "", "## Steps", "", "| step | result | note |", "|---|---|---|"]
+             f"- result: **{'ALL PASSED' if ok else ('PASSED, BUT %d STEP(S) WERE SKIPPED (--quick): THIS DOES NOT COUNT AS A REPRODUCTION' % skipped if skipped and all(s[1] is not False for s in steps) and all(r[1] == 'match' for r in rows) else 'SOMETHING FAILED')}**", "", "## Steps", "", "| step | result | note |", "|---|---|---|"]
     for name, result, note in steps:
         lines.append(f"| {name} | {'skipped' if result is None else ('pass' if result else 'FAIL')} | {note} |")
     lines += ["", "## Artifacts (SHA-256, line endings normalised)", "", "| artifact | result | this run | recorded |", "|---|---|---|---|"]
@@ -133,7 +134,7 @@ def main(argv=None):
     os.makedirs(args.out, exist_ok=True)
     steps, artifacts = collect(args.out, args.quick)
     ok = write_sheet(args.out, steps, compare(artifacts, read_hashes()))
-    print(f"[reproduction_kit] {'ALL PASSED' if ok else 'SOMETHING FAILED'} -> {os.path.join(args.out, 'reproduction_sheet.md')}")
+    print(f"[reproduction_kit] {'ALL PASSED' if ok else 'NOT A FULL REPRODUCTION (see the sheet)'} -> {os.path.join(args.out, 'reproduction_sheet.md')}")
     return 0 if ok else 1
 
 

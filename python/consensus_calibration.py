@@ -45,16 +45,24 @@ BOOTSTRAP = 400
 
 
 def genus_of(organism):
+    """The lower-case first word of the organism name, or "unknown". An abbreviated genus ("E. coli", "K pneumoniae") is "unknown" too: it names the same genus as a spelled-out
+    "Escherichia coli" but would be split from it, so a fold could hold out one spelling and train on the other."""
     word = (organism or "").strip().split()
-    return word[0].lower() if word else "unknown"
+    if not word:
+        return "unknown"
+    first = word[0].strip(".,").lower()
+    if len(first) <= 2 or "." in word[0].strip(".,"):
+        return "unknown"
+    return first
 
 
 def smoothed_share(plasmid, eligible):
     """(k + 0.5) / (m + 1): the share of eligible independent families that call the contig plasmid, kept away from 0 and 1; 0.5 when none could assess it."""
     k = number(plasmid)
     m = number(eligible)
-    if k is None or m is None or m < 0:
+    if k is None or m is None or k != k or m != m or m < 0 or math.isinf(k) or math.isinf(m):
         return 0.5
+    k = min(max(k, 0.0), m)                      # a count of calling families cannot exceed the families that could call
     return (k + 0.5) / (m + 1.0)
 
 
@@ -62,13 +70,16 @@ def load_items(contigs_path, sample_sheet):
     """Contigs with a tier and a truth label of PLASMID or CHROMOSOME, joined to the isolate's genus and independence cluster."""
     sheet = {r.get("sample_id"): r for r in read_tsv_rows(sample_sheet, missing=list)}
     clusters, _ = sample_clusters(sample_sheet)
-    items = []
+    items, seen = [], set()
     for row in read_tsv_rows(contigs_path, missing=list):
         truth = (row.get("truth_label") or "").strip().upper()
         tier = (row.get("tier") or "").strip()
         if truth not in ("PLASMID", "CHROMOSOME") or tier not in ("1", "2", "3"):
             continue
         sample = row.get("sample") or ""
+        if (sample, row.get("contig") or "") in seen:
+            raise ValueError(f"{contigs_path}: contig {row.get('contig')!r} of sample {sample!r} appears twice; a repeated row would count as two independent calibration points")
+        seen.add((sample, row.get("contig") or ""))
         rep = (row.get("mob_rep_type") or "").strip()
         length = number(row.get("length"))
         depth = number(row.get("depth_ratio_to_chromosome"))
@@ -259,11 +270,13 @@ def _fmt_rows(rows, fields):
 
 
 def run(contigs_path, sample_sheet, out_prefix, gates=None):
+    ct.require_files(contigs=contigs_path, sample_sheet=sample_sheet)
     gates = gates if gates is not None else ct.load_gates()
     items = load_items(contigs_path, sample_sheet)
     clusters = {it["cluster"] for it in items}
     genera = {it["genus"] for it in items}
-    passes = len(clusters) >= gates["min_clusters"] and len(genera) >= gates["min_organisms"]
+    named_genera = genera - {"unknown"}               # contigs of "unknown" genus are not an organism: they cannot satisfy the organism gate
+    passes = len(clusters) >= gates["min_clusters"] and len(named_genera) >= gates["min_organisms"]
     tiers = tier_rows(items, gates, passes)
     scores, contigs, work = [], [], 0
     if passes:
@@ -272,7 +285,7 @@ def run(contigs_path, sample_sheet, out_prefix, gates=None):
         contigs = contig_rows(folds, gates)
     else:
         scores = [{"genus": "ALL", "contigs": len(items), "clusters": len(clusters), "calibrator": "none", "train_clusters": "", "worst_genus": "", "status": "too_few_clusters",
-                   "reason": f"{len(clusters)} independence cluster(s) in {len(genera)} genus/genera; the gate is {int(gates['min_clusters'])} clusters and {int(gates['min_organisms'])} genera"}]
+                   "reason": f"{len(clusters)} independence cluster(s) in {len(named_genera)} named genus/genera; the gate is {int(gates['min_clusters'])} clusters and {int(gates['min_organisms'])} genera"}]
     write_tsv(out_prefix + ".tier_calibration.tsv", TIER_FIELDS, _fmt_rows(tiers, TIER_FIELDS))
     write_tsv(out_prefix + ".score_calibration.tsv", SCORE_FIELDS, _fmt_rows(scores, SCORE_FIELDS))
     write_tsv(out_prefix + ".tier_calibration_contigs.tsv", CONTIG_FIELDS, _fmt_rows(contigs, CONTIG_FIELDS))
@@ -284,7 +297,7 @@ def run(contigs_path, sample_sheet, out_prefix, gates=None):
         params={"score": "(families_plasmid + 0.5) / (families_eligible + 1)", "folds": "leave one genus out, clusters shared with the held-out genus purged",
                 "bootstrap_resamples": BOOTSTRAP, "nn_reference": NN_REFERENCE, "nn_probes": NN_PROBES},
         seeds=["tier:<stratum>:<tier>:<rule>"], iterations=None, converged=None, work={"training_contig_visits": work, "contigs": len(items)},
-        strata={"contigs": len(items), "clusters": len(clusters), "genera": len(genera), "contig_status_counts": counts},
+        strata={"contigs": len(items), "clusters": len(clusters), "genera": len(genera), "named_genera": len(named_genera), "contig_status_counts": counts},
         gates={k: gates[k] for k in ("min_clusters", "min_organisms", "isotonic_min_points", "isotonic_min_clusters", "stratum_min_points", "ambiguous_band", "domain_quantile")},
         inputs={"contigs": contigs_path, "sample_sheet": sample_sheet}, contract_version=VERSION,
         status="ok" if passes else "too_few_clusters",
@@ -305,4 +318,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(ct.run_main(main, "consensus_calibration"))

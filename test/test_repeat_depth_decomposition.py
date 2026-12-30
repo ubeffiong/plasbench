@@ -120,4 +120,33 @@ with tempfile.TemporaryDirectory() as tmp:
     st = {r["repeat"]: r["tool_assignment_status"] for r in res2["multiplicity"]}
     assert st == {"IS": "consistent", "IS2": "inconsistent"}, st      # depth 90 needs a chromosome copy the tool did not place
 
+
+# --- an incomplete molecule set must not give a confident answer: a molecule left out could own the copies ---
+nan, inf = float("nan"), float("inf")
+rep1 = [{"sample": "S", "tool": "t", "repeat": "IS", "depth": 90.0, "assigned": ""}]
+base = [("chromosome", 40.0), ("pA", 20.0), ("pB", 30.0)]
+ok_rows, _ = rd.run_rows(rep1, {("S", "t"): base}, G)
+assert ok_rows[0]["status"] in ("ok", "underdetermined")
+for bad in (None, nan, inf, 0.0, -5.0):
+    rows, _ = rd.run_rows(rep1, {("S", "t"): base + [("pC", bad)]}, G)
+    assert rows[0]["status"] == "withheld" and "without a usable depth" in rows[0]["reason"], (bad, rows[0])
+rows, _ = rd.run_rows(rep1, {("S", "t"): base + [("pA", 21.0)]}, G)
+assert rows[0]["status"] == "withheld" and "share a name" in rows[0]["reason"], rows[0]
+for bad_depth in (nan, inf, 0.0, -1.0, None):
+    rows, _ = rd.run_rows([{**rep1[0], "depth": bad_depth}], {("S", "t"): base}, G)
+    assert rows[0]["status"] == "withheld", (bad_depth, rows[0])
+# a consensus isolate with no chromosome depth keeps the chromosome as a molecule with no depth, so its repeats are withheld rather than loaded onto the plasmids
+with tempfile.TemporaryDirectory() as tmp3:
+    contigs = os.path.join(tmp3, "c.tsv")
+    bins = os.path.join(tmp3, "b.tsv")
+    with open(contigs, "w") as f:
+        f.write("sample\tcontig\tdepth\tdepth_ratio_to_chromosome\tbins\n")
+        f.write("S\tIS\t90\t\tt:1;t:2\n")
+    with open(bins, "w") as f:
+        f.write("sample\ttool\tbin\tmean_depth\n")
+        f.write("S\tt\t1\t20\nS\tt\t2\t30\n")
+    reps3, mols3 = rd.read_consensus(contigs, bins)
+    rows3, _ = rd.run_rows(reps3, mols3, G)
+    assert rows3 and all(r["status"] == "withheld" for r in rows3), rows3
+
 print("repeat_depth_decomposition: all checks passed")

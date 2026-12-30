@@ -90,6 +90,32 @@ with tempfile.TemporaryDirectory() as tmp:
 src = open(os.path.join(ROOT, "python", "dissim_exact.py"), encoding="utf-8").read()
 check("scores.tsv" not in src, "the module must not name scores.tsv")
 
+
+# 7. Bad parameters and edge cases are refused or handled, never run through.
+for bad_alpha in (-0.1, 1.5, float("nan")):
+    try:
+        de.dissimilarity_exact({"P": ["a"]}, {"T": ["a"]}, {"a": 100}, bad_alpha)
+    except ValueError:
+        pass
+    else:
+        check(False, f"alpha {bad_alpha} must be refused")
+try:
+    de.dissimilarity_exact({"P": ["a"]}, {"T": ["a"]}, {"a": 100}, 0.5, 0)
+except ValueError:
+    pass
+else:
+    check(False, "max_calls 0 must be refused")
+empty = de.dissimilarity_exact({}, {}, {}, 0.5)
+check(empty["dissim"] == 0.0 and empty["search"] == "none" and empty["components"] == 0, empty)
+one_side = de.dissimilarity_exact({"P": ["a", "b"]}, {}, {"a": 100, "b": 200}, 0.5)
+check(one_side["dissim"] > 0 and one_side["search"] == "none", one_side)
+identical = de.dissimilarity_exact({"P": ["a", "b"]}, {"T": ["b", "a"]}, {"a": 100, "b": 200}, 0.5)
+check(identical["dissim"] == 0.0, identical)
+# a capped exact search is an upper bound: it must not appear as a measured difference
+cap_row = {"exact_dissimilarity": "0.5", "difference": "", "registered_search": "capped", "exact_search": "capped"}
+sm = de.summarise([cap_row])
+check(sm["exact_capped"] == 1 and sm["max_abs_difference"] == 0.0 and sm["registered_above_exact"] == 0 and sm["registered_below_exact"] == 0, sm)
+
 if FAILS:
     print(f"{len(FAILS)} check(s) failed")
     sys.exit(1)

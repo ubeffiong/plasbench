@@ -96,4 +96,34 @@ with tempfile.TemporaryDirectory() as tmp:
         outs.append(open(prefix + ".feature_model_comparison.tsv", "rb").read())
     assert outs[0] == outs[1]
 
+
+# --- bad input: set aside and counted, never silently dropped; no group column means no claim ---
+with tempfile.TemporaryDirectory() as tmpb:
+    def write_table(name, lines):
+        path = os.path.join(tmpb, name)
+        with open(path, "w") as f:
+            f.write("unit\tgroup\toutcome\tf1\tf2\n" + "".join(lines))
+        return path
+    rngb = random.Random("bad-features")
+    good = [f"u{i}\tg{i % 40}\t{i % 2}\t{rngb.gauss(i % 2, 1):.3f}\t{rngb.gauss(0, 1):.3f}\n" for i in range(200)]
+    rows_ok, rep_ok = fm.load_counted(write_table("ok.tsv", good))
+    assert len(rows_ok) == 200 and rep_ok["bad_outcome"] == rep_ok["bad_feature"] == rep_ok["ragged"] == 0
+    nasty = good + ["n1\tg1\t2\t0.1\t0.2\n", "n2\tg1\t1\tnan\t0.2\n", "n3\tg1\t1\tinf\t0.2\n", "n4\tg1\t1\tabc\t0.2\n", "n5\tg1\t1\t0.1\t\n", "n6\tg1\t\t0.1\t0.2\n"]
+    rows_n, rep_n = fm.load_counted(write_table("nasty.tsv", nasty))
+    assert len(rows_n) == 200 and rep_n["bad_outcome"] == 2 and rep_n["bad_feature"] == 3 and rep_n["ragged"] == 1, rep_n
+    try:
+        fm.load_counted(write_table("dup.tsv", good + [good[0]]))
+    except ValueError as e:
+        assert "appears twice" in str(e)
+    else:
+        raise AssertionError("a repeated unit must be refused")
+    # rows without a group: every unit would be its own group, so the gate would pass on 200 "groups" while lineages leak
+    ungrouped = [line.split("\t")[0] + "\t\t" + "\t".join(line.split("\t")[2:]) for line in good]
+    res_ug = fm.run(write_table("ungrouped.tsv", ungrouped), os.path.join(tmpb, "ug"), resamples=5)
+    assert res_ug["status"] == "withheld" and all(m["status"] == "withheld" and "without a group" in m["reason"] for m in res_ug["models"]), res_ug["models"]
+    # a constant feature column must not break any model
+    const = [line.rsplit("\t", 1)[0] + "\t5.0\n" for line in good]
+    res_c = fm.run(write_table("const.tsv", const), os.path.join(tmpb, "c"), resamples=5)
+    assert all(not any(isinstance(v, float) and v != v for v in m.values()) for m in res_c["models"]), res_c["models"]
+
 print("feature_model_comparison: all checks passed")

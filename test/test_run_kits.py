@@ -55,7 +55,30 @@ with tempfile.TemporaryDirectory() as tmp:
     check(not ok, "a failing step must fail the sheet")
     check("SOMETHING FAILED" in open(os.path.join(tmp, "reproduction_sheet.md"), encoding="utf-8").read(), "sheet wording")
     ok = rk.write_sheet(tmp, [("test a", True, ""), ("test b", None, "skipped")], [("x", "match", "aa", "aa")])
-    check(ok, "skipped steps do not fail the sheet")
+    check(not ok, "a run that skipped a step has not reproduced it: the sheet must not say ALL PASSED")
+    text = open(os.path.join(tmp, "reproduction_sheet.md"), encoding="utf-8").read()
+    check("DOES NOT COUNT AS A REPRODUCTION" in text and "ALL PASSED" not in text.split("## Steps")[0], "a --quick sheet must say it is not a reproduction")
+    import json as _json
+    check(_json.load(open(os.path.join(tmp, "reproduction_sheet.json")))["meta"]["steps_skipped"] == 1, "the sheet records the skipped count")
+    ok = rk.write_sheet(tmp, [("test a", True, "")], [("x", "match", "aa", "aa")])
+    check(ok and "ALL PASSED" in open(os.path.join(tmp, "reproduction_sheet.md"), encoding="utf-8").read(), "a full passing run says ALL PASSED")
+
+# the cohort name enters shell scripts: an unsafe file name is refused, a safe one is written as one word
+import cohort_run_kit as _ck
+for unsafe in ("cohorts/a b.tsv", "cohorts/a;rm -rf x.tsv", "cohorts/$(id).tsv", "cohorts/it's.tsv"):
+    try:
+        _ck.shell_name(unsafe)
+    except ValueError:
+        pass
+    else:
+        check(False, f"{unsafe!r} must be refused")
+check(_ck.shell_name("cohorts/proposed-independent-v1.tsv") == "proposed-independent-v1", "a normal name passes")
+try:
+    _ck.write("cohorts/proposed-independent-v1.tsv", tempfile.gettempdir(), 0, 4, os.path.join(ROOT, "config", "model_gates.tsv"))
+except ValueError:
+    pass
+else:
+    check(False, "a batch size of 0 must be refused")
 
 if FAILS:
     print(f"{len(FAILS)} check(s) failed")

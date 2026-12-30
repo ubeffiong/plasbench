@@ -38,8 +38,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 EXPECTED = Path(__file__).with_name("expected.tsv")
 SUMMARY_FIELDS = ["tool", "version", "database", "tool_exit", "adapter_exit", "seconds", "plasmid_share", "expected_min_share", "problems", "status", "plasmid_recovered", "expected_min_recovered"]
-SUBSET_OF_INPUT = {"mob_recon", "platon", "genomad", "rfplasmid", "plasmidhunter", "plascope", "plasmidec", "plasme"}   # their predictions are contigs of the input assembly; a re-assembler's are not
-NEEDS_DATABASE = {"platon": "PLATON_DB", "genomad": "GENOMAD_DB", "plascope": "PLASCOPE_ECOLI_DB", "plasgraph2": "PLASGRAPH2_MODEL_DIR", "plasme": "PLASME_DB"}
+SUBSET_OF_INPUT = {"mob_recon", "platon", "genomad", "rfplasmid", "plasmidhunter", "plascope", "plasmidec"}   # their predictions are contigs of the input assembly; a re-assembler's are not
+NEEDS_DATABASE = {"platon": "PLATON_DB", "genomad": "GENOMAD_DB", "plascope": "PLASCOPE_ECOLI_DB", "plasgraph2": "PLASGRAPH2_MODEL_DIR"}
 FIXTURE_ORGANISM = "Escherichia coli"   # the isolate behind the gplas2_mob fixture; chooses the species model of RFPlasmid, PlasmidEC and PlaScope
 SAMPLE_NAME = "fixture"
 DATABASE_SUBDIRECTORY = {"genomad": "genomad_db"}   # GENOMAD_DB is the folder that holds genomad_db, as in scripts/04_run_tools.sh
@@ -383,13 +383,6 @@ def run_tool(tool, assembly, workdir, reads=None, threads=2, graph=None, classif
         model = rfplasmid_species.choose(FIXTURE_ORGANISM, "skip")
         return (["rfplasmid", "--species", model, "--input", str(stage), "--out", str(out), "--threads", str(threads), "--jelly"], ["rfplasmid", "--version"],
                 "adapt_rfplasmid.sh", out, pred, bins)
-    if tool == "plasme":
-        # PLASMe.py has no database option: it reads "DB" in its WORKING folder, so it runs in `out` with DB linked to PLASME_DB (as run_plasme() in scripts/04_run_tools.sh)
-        out.mkdir(parents=True, exist_ok=True)
-        db = os.environ.get("PLASME_DB", "")
-        steps = [(["bash", "-c", f'ln -sfn "{db}" "{out}/DB"'], None),
-                 (["PLASMe.py", str(Path(assembly).resolve()), str(out / "plasme_output.fasta"), "-p", "0.5", "-t", str(threads)], out)]
-        return steps, ["PLASMe.py", "--help"], "adapt_plasme.sh", out, pred, bins
     if tool == "plasmidhunter":
         return (["plasmidhunter", "-i", str(assembly), "-o", str(out), "-c", str(threads)], ["plasmidhunter", "--version"], "adapt_plasmidhunter.sh", out, pred, bins)
     if tool == "plascope":
@@ -427,7 +420,7 @@ def run_tool(tool, assembly, workdir, reads=None, threads=2, graph=None, classif
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--tool", required=True, choices=("mob_recon", "platon", "plasmidspades", "genomad", "gplas2_mob", "rfplasmid", "plasmidhunter", "plascope", "plasmidec", "plasgraph2", "gplas2_external", "plasme"))
+    parser.add_argument("--tool", required=True, choices=("mob_recon", "platon", "plasmidspades", "genomad", "gplas2_mob", "rfplasmid", "plasmidhunter", "plascope", "plasmidec", "plasgraph2", "gplas2_external"))
     parser.add_argument("--assembly", required=True, help="the input assembly FASTA (the known plasmid)")
     parser.add_argument("--workdir", required=True)
     parser.add_argument("--summary", required=True)
@@ -458,7 +451,7 @@ def main():
         row.update(problems=problem, status="fail")
     else:
         command, version, adapter, out, pred, bins = run_tool(args.tool, args.assembly, workdir, reads, graph=args.graph, classifier=args.classifier)
-        row["version"] = (installed_version(args.tool, version[0]) if args.tool in ("plasmidhunter", "plasmidec", "plasgraph2", "plasme") else None) or version_of(version)
+        row["version"] = (installed_version(args.tool, version[0]) if args.tool in ("plasmidhunter", "plasmidec", "plasgraph2") else None) or version_of(version)
         started = time.time()
         log = workdir / f"{args.tool}.log"
         with open(log, "w", encoding="utf-8") as handle:
