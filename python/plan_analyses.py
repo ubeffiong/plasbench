@@ -239,7 +239,8 @@ def recipes(c):
     def selective_prediction():
         if not any(c.R.glob("*/*.records.tsv")):
             raise Skip("no <sample>/<tool>.records.tsv (stage 5 writes them for tools that give a probability)")
-        return [py("selective_prediction.py", "--results", c.R, "--out", c.out("selective_prediction"))], [c.out("selective_prediction")]
+        outs = [c.out("selective_prediction"), c.out("selective_prediction_curve")]
+        return [py("selective_prediction.py", "--results", c.R, "--out", outs[0], "--curve-out", outs[1])], outs
 
     def plasmid_lineage():
         fasta = c.truth_fasta()

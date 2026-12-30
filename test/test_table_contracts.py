@@ -112,7 +112,9 @@ def produced():
         "plan_analyses": plan_analyses.FIELDS, "plasmid_lineage_samples": plasmid_lineage.SAMPLE_FIELDS,
         "truth_region_ledger": truth_region.REGION_FIELDS, "rank_stability_ledger": truth_region.PAIR_FIELDS,
         "consensus_contigs": consensus_tiers.CONTIG_FIELDS, "consensus_bins": consensus_tiers.BIN_FIELDS,
-        "derived_arm": derived_arm.FIELDS})
+        "derived_arm": derived_arm.FIELDS,
+        "irt_rank_distribution": irt_rank.DISTRIBUTION_FIELDS, "epi_fidelity_pairs": epi_fidelity.PAIR_FIELDS,
+        "selective_prediction_curve": selective_prediction.CURVE_FIELDS})
     # The evaluation-side models (descriptive; never read by a scorer). Each writes its own tables beside a model card.
     import consensus_calibration as mcal
     import latent_class_tools as mlat

@@ -302,7 +302,7 @@ benchmark.recommender_feature_correlation.tsv	aggregate	evaluate_recommender.py	
 benchmark.recommender_regret.tsv	aggregate	evaluate_recommender.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	recommender-eval
 benchmark.warning_eval.tsv	aggregate	evaluate_warnings.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	recommender-eval
 benchmark.warnings.tsv	aggregate	evaluate_warnings.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	recommender-eval
-benchmark.leave_taxon_out.tsv	aggregate	leave_taxon_out.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	taxon-transfer
+benchmark.leave_taxon_out.tsv	aggregate	leave_taxon_out.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	ev-difficulty
 benchmark.accuracy.tsv	aggregate	alignment_accuracy.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	accuracy-dimension
 benchmark.missing_regions.tsv	aggregate	alignment_accuracy.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	accuracy-dimension
 benchmark.feature_preservation.tsv	aggregate	feature_preservation.py	6	scores.tsv, tool_status.tsv and the per-sample tables	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	feature-preservation
@@ -329,45 +329,46 @@ benchmark.irt_pairs.tsv	aggregate	irt_rank.py	6	scores.tsv and the sample sheet	
 benchmark.irt_rank_distribution.tsv	aggregate	irt_rank.py	6	scores.tsv and the sample sheet	plasbench analysis irt-rank		enriches	ev-ranking
 benchmark.irt_isolates.tsv	aggregate	irt_rank.py	6	scores.tsv and the sample sheet	plasbench analysis irt-rank		enriches	ev-ranking
 benchmark.rank_equivalence.tsv	aggregate	rank_equivalence.py	6	scores.tsv and the sample sheet	plasbench analysis rank-equivalence		enriches	ev-ranking
-benchmark.metamorphic.tsv	aggregate	metamorphic_audit.py	6	a tool command run on variants of one assembly	plasbench analysis metamorphic-audit (not run by stage 6)		enriches	metamorphic-audit
-benchmark.metric_axioms.tsv	aggregate	metric_axioms.py	6	none: a property of the metrics, not of any run	plasbench analysis metric-axioms (not run by stage 6)		enriches	metric-axioms
+benchmark.metamorphic.tsv	aggregate	metamorphic_audit.py	6	a tool command run on variants of one assembly	plasbench analysis metamorphic-audit (not run by stage 6)		enriches	ev-robustness
+benchmark.metric_axioms.tsv	aggregate	metric_axioms.py	6	none: a property of the metrics, not of any run	plasbench analysis metric-axioms (not run by stage 6)		enriches	ev-design
 benchmark.truth_region.tsv	aggregate	truth_region.py	6	the benchmark.rank_robustness.tsv written by stage 6	plasbench analysis truth-region (not run by stage 6)		enriches	ev-truth
 benchmark.rank_stability_truth.tsv	aggregate	truth_region.py	6	the benchmark.rank_robustness.tsv written by stage 6	plasbench analysis truth-region (not run by stage 6)		enriches	ev-truth
 benchmark.truth_ledger.tsv	aggregate	truth_ledger.py	6	a truth evidence ledger file	plasbench analysis truth-ledger (not run by stage 6)		enriches	ev-truth
 benchmark.truth_ledger_agreement.tsv	aggregate	truth_ledger.py	6	a truth evidence ledger file	plasbench analysis truth-ledger (not run by stage 6)		enriches	ev-truth
 benchmark.truth_ledger_variants.tsv	aggregate	truth_ledger.py	6	a truth evidence ledger file	plasbench analysis truth-ledger (not run by stage 6)		enriches	ev-truth
-benchmark.defect_injection.tsv	aggregate	defect_injection.py	6	one assembly and a tool command	plasbench analysis defect-injection (not run by stage 6)		enriches	defect-injection
-benchmark.boundary_classes.tsv	aggregate	boundary_classes.py	6	a truth evidence ledger file	plasbench analysis boundary-classes (not run by stage 6)		enriches	boundary-classes
-benchmark.boundary_summary.tsv	aggregate	boundary_classes.py	6	a truth evidence ledger file	plasbench analysis boundary-classes (not run by stage 6)		enriches	boundary-classes
-benchmark.selective_prediction.tsv	aggregate	selective_prediction.py	6	the <tool>.records.tsv files stage 5 writes for tools that emit scores	plasbench analysis selective-prediction (not run by stage 6)		enriches	selective-prediction
-benchmark.generalisation.tsv	aggregate	generalisation_curve.py	6	the benchmark.plsdb_novelty.tsv and the per-plasmid tables	plasbench analysis generalisation-curve (not run by stage 6)		enriches	generalisation-curve
-benchmark.generalisation_slope.tsv	aggregate	generalisation_curve.py	6	the benchmark.plsdb_novelty.tsv and the per-plasmid tables	plasbench analysis generalisation-curve (not run by stage 6)		enriches	generalisation-curve
-benchmark.arm_gap.tsv	aggregate	arm_gap.py	6	two scores.tsv files	plasbench analysis arm-gap (not run by stage 6)		enriches	arm-gap
+benchmark.defect_injection.tsv	aggregate	defect_injection.py	6	one assembly and a tool command	plasbench analysis defect-injection (not run by stage 6)		enriches	ev-robustness
+benchmark.boundary_classes.tsv	aggregate	boundary_classes.py	6	a truth evidence ledger file	plasbench analysis boundary-classes (not run by stage 6)		enriches	ev-truth
+benchmark.boundary_summary.tsv	aggregate	boundary_classes.py	6	a truth evidence ledger file	plasbench analysis boundary-classes (not run by stage 6)		enriches	ev-truth
+benchmark.selective_prediction.tsv	aggregate	selective_prediction.py	6	the <tool>.records.tsv files stage 5 writes for tools that emit scores	plasbench analysis selective-prediction (not run by stage 6)		enriches	ev-calibration
+benchmark.selective_prediction_curve.tsv	aggregate	selective_prediction.py	6	the <tool>.records.tsv files stage 5 writes for tools that emit scores	plasbench analysis selective-prediction (not run by stage 6)		enriches	ev-calibration
+benchmark.generalisation.tsv	aggregate	generalisation_curve.py	6	the benchmark.plsdb_novelty.tsv and the per-plasmid tables	plasbench analysis generalisation-curve (not run by stage 6)		enriches	ev-difficulty
+benchmark.generalisation_slope.tsv	aggregate	generalisation_curve.py	6	the benchmark.plsdb_novelty.tsv and the per-plasmid tables	plasbench analysis generalisation-curve (not run by stage 6)		enriches	ev-difficulty
+benchmark.arm_gap.tsv	aggregate	arm_gap.py	6	two scores.tsv files	plasbench analysis arm-gap (not run by stage 6)		enriches	ev-robustness
 benchmark.failure_causes.tsv	aggregate	failure_causes.py	6	the benchmark.candidate_multiplicity.tsv written by stage 6	plasbench analysis failure-causes (not run by stage 6)		enriches	ev-reconstruction
 benchmark.failure_causes_summary.tsv	aggregate	failure_causes.py	6	the benchmark.candidate_multiplicity.tsv written by stage 6	plasbench analysis failure-causes (not run by stage 6)		enriches	ev-reconstruction
-benchmark.cost_estimate.tsv	aggregate	cost_estimate.py	6	the benchmark.cost_accuracy.tsv written by stage 6	plasbench analysis cost-estimate (not run by stage 6)		enriches	cost-estimate
+benchmark.cost_estimate.tsv	aggregate	cost_estimate.py	6	the benchmark.cost_accuracy.tsv written by stage 6	plasbench analysis cost-estimate (not run by stage 6)		enriches	ev-cost
 benchmark.epi_fidelity.tsv	aggregate	epi_fidelity.py	6	truth plasmid FASTA and each tool's plasmid FASTA	plasbench analysis epi-fidelity (not run by stage 6)		enriches	ev-epidemiology
 benchmark.epi_fidelity_pairs.tsv	aggregate	epi_fidelity.py	6	truth plasmid FASTA and each tool's plasmid FASTA	plasbench analysis epi-fidelity (not run by stage 6)		enriches	ev-epidemiology
-benchmark.tool_cards.tsv	aggregate	tool_cards.py	6	the tool registries in config/	plasbench analysis tool-cards (not run by stage 6)		enriches	tool-cards
-benchmark.graph_eval.tsv	aggregate	graph_eval.py	6	an assembly graph, segment truth and predicted bins	plasbench analysis graph-eval (not run by stage 6)		enriches	graph-eval
-benchmark.graph_paths.tsv	aggregate	graph_eval.py	6	an assembly graph, segment truth and predicted bins	plasbench analysis graph-eval (not run by stage 6)		enriches	graph-eval
+benchmark.tool_cards.tsv	aggregate	tool_cards.py	6	the tool registries in config/	plasbench analysis tool-cards (not run by stage 6)		enriches	ev-design
+benchmark.graph_eval.tsv	aggregate	graph_eval.py	6	an assembly graph, segment truth and predicted bins	plasbench analysis graph-eval (not run by stage 6)		enriches	ev-robustness
+benchmark.graph_paths.tsv	aggregate	graph_eval.py	6	an assembly graph, segment truth and predicted bins	plasbench analysis graph-eval (not run by stage 6)		enriches	ev-robustness
 benchmark.ladder.tsv	aggregate	reconstruction_ladder.py	6	truth plasmid FASTA and each tool's plasmid FASTA	plasbench analysis ladder (not run by stage 6)		enriches	ev-reconstruction
 benchmark.ladder_summary.tsv	aggregate	reconstruction_ladder.py	6	truth plasmid FASTA and each tool's plasmid FASTA	plasbench analysis ladder (not run by stage 6)		enriches	ev-reconstruction
 benchmark.truth_uncertainty.tsv	aggregate	truth_uncertainty.py	6	each tool's per-plasmid scores and the truth ledger	plasbench analysis truth-uncertainty (not run by stage 6)		enriches	ev-truth
 benchmark.truth_uncertainty_pairs.tsv	aggregate	truth_uncertainty.py	6	each tool's per-plasmid scores and the truth ledger	plasbench analysis truth-uncertainty (not run by stage 6)		enriches	ev-truth
-benchmark.plasmid_lineage.tsv	aggregate	plasmid_lineage.py	6	truth plasmid FASTA	plasbench analysis plasmid-lineage (not run by stage 6)		enriches	plasmid_lineage
-benchmark.difficulty_model.tsv	aggregate	difficulty_model.py	6	truth plasmid FASTA and each tool's per-plasmid scores	plasbench analysis difficulty-model (not run by stage 6)		enriches	difficulty_model
-benchmark.difficulty_plasmids.tsv	aggregate	difficulty_model.py	6	truth plasmid FASTA and each tool's per-plasmid scores	plasbench analysis difficulty-model (not run by stage 6)		enriches	difficulty_model
-benchmark.baseline_skill.tsv	aggregate	baseline_skill.py	6	scores.tsv with the baseline_* rows	plasbench analysis baseline-skill (not run by stage 6)		enriches	baseline_skill
+benchmark.plasmid_lineage.tsv	aggregate	plasmid_lineage.py	6	truth plasmid FASTA	plasbench analysis plasmid-lineage (not run by stage 6)		enriches	ev-difficulty
+benchmark.difficulty_model.tsv	aggregate	difficulty_model.py	6	truth plasmid FASTA and each tool's per-plasmid scores	plasbench analysis difficulty-model (not run by stage 6)		enriches	ev-difficulty
+benchmark.difficulty_plasmids.tsv	aggregate	difficulty_model.py	6	truth plasmid FASTA and each tool's per-plasmid scores	plasbench analysis difficulty-model (not run by stage 6)		enriches	ev-difficulty
+benchmark.baseline_skill.tsv	aggregate	baseline_skill.py	6	scores.tsv with the baseline_* rows	plasbench analysis baseline-skill (not run by stage 6)		enriches	ev-difficulty
 benchmark.boundary_stratum.tsv	aggregate	boundary_stratum.py	6	the boundary-class table and each tool's per-plasmid results	plasbench analysis boundary-stratum (not run by stage 6)		enriches	ev-truth
 benchmark.class_agreement.tsv	aggregate	class_agreement.py	6	truth plasmid FASTA, truth_features.tsv and each tool's plasmid FASTA	plasbench analysis class-agreement (not run by stage 6)		enriches	ev-epidemiology
 benchmark.outbreak_linkage.tsv	aggregate	outbreak_linkage.py	6	truth plasmid FASTA, an outbreak truth table and each tool's plasmid FASTA	plasbench analysis outbreak-linkage (stage 6 when OUTBREAK_TRUTH or outbreak_truth.tsv exists)		enriches	ev-epidemiology
-benchmark.cluster_sensitivity.tsv	aggregate	cluster_sensitivity.py	6	scores.tsv, the sample sheet and the plasmid lineage clusters	plasbench analysis cluster-sensitivity (stage 6 after plasmid-lineage)		enriches	cluster_sensitivity
-benchmark.plasmid_transport.tsv	aggregate	plasmid_transport.py	6	truth plasmid FASTA and each tool's plasmid FASTA	plasbench analysis plasmid-transport (stage 6)		enriches	plasmid_transport
-benchmark.hypothesis_tests.tsv	aggregate	hypothesis_tests.py	6	truth plasmids and IS features, tool records, the generalisation slopes and the stress table	plasbench analysis hypothesis-tests (stage 6)		enriches	hypothesis_tests
-benchmark.deposition_split.tsv	aggregate	deposition_split.py	6	sample sheet, tool database release dates and each tool's per-plasmid results	plasbench analysis deposition-split (not run by stage 6)		enriches	deposition_split
-benchmark.irt_calibration.tsv	aggregate	irt_calibration.py	6	none (a simulation)	plasbench analysis irt-calibration (not run by stage 6)		enriches	irt_calibration
-benchmark.adaptive_design.tsv	aggregate	adaptive_design.py	6	benchmark.irt_isolates.tsv and isolate feature tables	plasbench analysis adaptive-design (not run by stage 6)		enriches	adaptive_design
+benchmark.cluster_sensitivity.tsv	aggregate	cluster_sensitivity.py	6	scores.tsv, the sample sheet and the plasmid lineage clusters	plasbench analysis cluster-sensitivity (stage 6 after plasmid-lineage)		enriches	ev-difficulty
+benchmark.plasmid_transport.tsv	aggregate	plasmid_transport.py	6	truth plasmid FASTA and each tool's plasmid FASTA	plasbench analysis plasmid-transport (stage 6)		enriches	ev-difficulty
+benchmark.hypothesis_tests.tsv	aggregate	hypothesis_tests.py	6	truth plasmids and IS features, tool records, the generalisation slopes and the stress table	plasbench analysis hypothesis-tests (stage 6)		enriches	ev-difficulty
+benchmark.deposition_split.tsv	aggregate	deposition_split.py	6	sample sheet, tool database release dates and each tool's per-plasmid results	plasbench analysis deposition-split (not run by stage 6)		enriches	ev-difficulty
+benchmark.irt_calibration.tsv	aggregate	irt_calibration.py	6	none (a simulation)	plasbench analysis irt-calibration (not run by stage 6)		enriches	ev-robustness
+benchmark.adaptive_design.tsv	aggregate	adaptive_design.py	6	benchmark.irt_isolates.tsv and isolate feature tables	plasbench analysis adaptive-design (not run by stage 6)		enriches	ev-design
 benchmark.ledger_variants.tsv	aggregate	ledger_readings.py	6	scores.tsv, the alignments and the truth ledger	plasbench analysis ledger-readings (not run by stage 6)		enriches	ev-truth
 benchmark.ledger_readings.tsv	aggregate	ledger_readings.py	6	the truth ledger	plasbench analysis ledger-readings (not run by stage 6)		enriches	ev-truth
 benchmark.pefr_extra_evidence.tsv	aggregate	pefr_evidence.py	6	benchmark.reference_free_evidence.tsv, the isolate's contigs and reads	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-evidence		enriches	reads-only
@@ -388,9 +389,9 @@ benchmark.consensus_bins.tsv	aggregate	consensus_evidence.py	6	contigs.fasta, as
 benchmark.derived_arm.tsv	aggregate	derived_arm.py	6	scores.derived.tsv and scores.tsv, and the consensus_info.json beside each fused prediction	re-run stage 6 (scripts/06_aggregate.sh), or python python/derived_arm.py summarise		enriches	all
 benchmark.conflict_summary.json	aggregate	consensus_evidence.py	6	contigs.fasta, assembly_graph.gfa, pred_<tool>.bins.tsv and pred_<tool>.plasmid.fasta of each isolate, contig_labels.tsv where there is truth	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis consensus-evidence		enriches	all
 benchmark.plan_analyses.tsv	aggregate	plan_analyses.py	6	the run's results folder	stage 6 (plan-analyses)		enriches	plan_analyses
-benchmark.plasmid_lineage_samples.tsv	aggregate	plasmid_lineage.py	6	truth plasmid FASTA	plasbench analysis plasmid-lineage		enriches	plasmid_lineage
+benchmark.plasmid_lineage_samples.tsv	aggregate	plasmid_lineage.py	6	truth plasmid FASTA	plasbench analysis plasmid-lineage		enriches	ev-difficulty
 benchmark.truth_region_ledger.tsv	aggregate	truth_region.py	6	benchmark.ledger_variants.tsv	plasbench analysis truth-region		enriches	ev-truth
-benchmark.rank_stability_ledger.tsv	aggregate	truth_region.py	6	benchmark.ledger_variants.tsv	plasbench analysis truth-region		enriches	ledger_readings
+benchmark.rank_stability_ledger.tsv	aggregate	truth_region.py	6	benchmark.ledger_variants.tsv	plasbench analysis truth-region		enriches	ev-truth
 tool_status.derived.tsv	aggregate	04_run_tools.sh	4	the stage 4 run record of the fused methods	not rebuildable; it is the record of the run		enriches	all
 scores.derived.tsv	aggregate	derived_arm.py	5	the fused predictions scored like any tool (stage 5), split out of scores.tsv	stage 5 from predictions + truth		enriches	all
 benchmark.pefr_switches.tsv	aggregate	pefr_structure.py	6	the isolate's assembly graph and reads	re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-structure		enriches	reads-only

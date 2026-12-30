@@ -152,7 +152,7 @@ panel_checks()
 def wiring_checks():
     """Every table the plan analyses write has a panel, or is named with the reason it has none."""
     import report_evidence_panels as panels
-    source = "".join((ROOT / "python" / f"report_evidence{x}.py").read_text(encoding="utf-8") for x in ("_panels", "_plasmid"))
+    source = "".join((ROOT / "python" / f"report_evidence{x}.py").read_text(encoding="utf-8") for x in ("_panels", "_plasmid", "_rest"))
     drawn = set(re.findall(r'panel\(ctx, "[a-z-]+", "[^"]*", "([a-z_]+)"', source))
     tables = {t for names in ev.ANALYSIS_TABLES.values() for t in names}
     listed = set(panels.DRAWN_ELSEWHERE) | set(panels.BOARD_ONLY)
@@ -164,7 +164,31 @@ def wiring_checks():
 
 wiring_checks()
 
+def rest_checks():
+    """The panels the demo cannot fill, drawn from handmade tables; a withheld model shows no prediction; one value makes no negative axis."""
+    import tempfile
+    import report_evidence_rest as rest
+    with tempfile.TemporaryDirectory() as tmp:
+        def table(name, header, *rows):
+            (Path(tmp) / f"benchmark.{name}.tsv").write_text("".join("\t".join(r) + "\n" for r in (header, *rows)), encoding="utf-8")
+        table("metamorphic", ("tool", "transform", "status", "base_overlap", "contigs_changed", "partition_agreement", "detail"),
+              ("a", "reorder", "identical", "1.0000", "0", "", ""), ("a", "rename", "differs_in_calls", "0.5000", "3", "", ""))
+        table("metric_axioms", ("axiom", "metric", "trials", "result", "counterexample"), ("rag_bag", "nmi", "5", "violated", "x"), ("rag_bag", "ari", "5", "satisfied", ""))
+        table("difficulty_model", ("tool", "plasmids", "recovered", "cv_auc", "status", "coef_log_length", "coef_gc_offset", "coef_repeat_density", "coef_shared_with_others"),
+              ("a", "4", "2", "", "withheld", "0", "0", "0", "0"))
+        table("difficulty_plasmids", ("tool", "sample_id", "replicon_id", "log_length", "gc_offset", "repeat_density", "shared_with_others", "observed", "predicted"),
+              ("a", "s", "p", "9", "0", "0", "0", "1", "0.7654"))
+        html = {i: section for i, _l, section in rest.sections(tmp, {}, ev.claim_tiers())}
+    check("a stability grid draws each outcome", ">same<" in html["ev-robustness"] and "calls differ" in html["ev-robustness"])
+    check("the metric grid is one card, not one per metric", html["ev-design"].count("id='ev-axioms") == 1, html["ev-design"].count("id='ev-axioms"))
+    check("a withheld model shows no prediction", "0.7654" not in html["ev-difficulty"])
+
+
+rest_checks()
+
 import report_evidence_charts as charts
+low, _high = charts._span([0.0281])
+check("one non-negative value makes no negative axis", low >= 0, low)
 check("neighbouring ticks of a narrow range differ", len({charts.tick(0.9998 + k * 0.00005, 0.00005) for k in range(5)}) == 5)
 
 if FAILURES:

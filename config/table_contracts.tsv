@@ -26,6 +26,7 @@ benchmark.derived_arm.tsv	1	derived_tool,analysis_track,metric,metric_label,n_is
 benchmark.difficulty_model.tsv	1	tool,plasmids,recovered,cv_auc,status,coef_log_length,coef_gc_offset,coef_repeat_density,coef_shared_with_others
 benchmark.difficulty_plasmids.tsv	1	tool,sample_id,replicon_id,log_length,gc_offset,repeat_density,shared_with_others,observed,predicted
 benchmark.epi_fidelity.tsv	1	tool,truth_plasmids,matched,unmatched,pairs,distance_spearman,nearest_neighbour_agreement,status
+benchmark.epi_fidelity_pairs.tsv	1	tool,plasmid_a,plasmid_b,truth_distance,reconstructed_distance
 benchmark.failure_causes.tsv	1	sample,tool,plasmid,plasmid_length,outcome,causes,evidence
 benchmark.failure_causes_summary.tsv	1	tool,cause,plasmids,share_of_tool_failures
 benchmark.generalisation.tsv	1	tool,band,plasmids,mean_completeness,recovered_fraction,status
@@ -38,6 +39,7 @@ benchmark.irt_calibration.tsv	1	clusters,isolates_per_cluster,tools,replicates,i
 benchmark.irt_isolates.tsv	1	analysis_track,task,metric,sample,cluster,difficulty_mean,informativeness,gap_on_uncertain_pairs
 benchmark.irt_pairs.tsv	1	analysis_track,task,metric,tool_a,tool_b,p_a_above_b,status
 benchmark.irt_rank.tsv	1	analysis_track,task,metric,tool,isolates,clusters,ability_mean,ability_lo,ability_hi,p_best,expected_rank,rank_lo,rank_hi,draws,status
+benchmark.irt_rank_distribution.tsv	1	analysis_track,task,metric,tool,rank,probability,status
 benchmark.is_copy_recovery.tsv	1	study_id,isolate_id,reference_replicon_id,tool_id,analysis_track,feature_id,element,family,start,end,group_id,reference_copies_in_group,reconstructed_regions_in_group,recovery_class,flank_state,alignment_identity,reference_coverage,query_coverage,reconstructed_record,replicon_assignment,assignment_confidence,collapse_event_id,confidence,evidence
 benchmark.is_copy_recovery_summary.tsv	1	tool_id,analysis_track,scope,n_copies,n_plasmids,n_studies,n_repeated_copies,n_repeated_groups,fully_recovered,partially_recovered,split_across_contigs,ambiguous_copy_assignment,potentially_collapsed,unplaced,missed,not_evaluable,copy_recovery_rate,ci_low,ci_high,collapse_rate,missing_rate,partial_rate,copy_number_difference_mean,family_recovery_rate,full_length_rate,underpowered
 benchmark.is_linkage.tsv	1	feature_id,sample,study,tool,analysis_track,sequence_id,gene,gene_start,gene_end,element,is_start,is_end,distance,linkage,family,confidence
@@ -122,6 +124,7 @@ benchmark.repeat_complexity_sensitivity.tsv	1	group_identity,group_coverage,n_pl
 benchmark.repeat_resolution_ambiguity.tsv	1	study_id,isolate_id,reference_replicon_id,tool_id,analysis_track,group_id,reference_copies,identity_min,identity_max,group_families,reconstructed_regions,n_anchored,n_ambiguous,n_collapsed,n_missed,n_partial,resolution_class,evidence
 benchmark.repeat_resolution_ambiguity_summary.tsv	1	tool_id,analysis_track,uniquely_resolved,partially_resolved,repeat_ambiguous,replicon_ambiguous,insufficient_evidence,not_evaluable,n_groups,n_plasmids,uniquely_resolved_rate,repeat_ambiguous_rate,ambiguous_among_unresolved,underpowered
 benchmark.selective_prediction.tsv	1	tool,samples,records,weight_bp,log_score,aurc,coverage_at_p95,coverage_at_p99,status
+benchmark.selective_prediction_curve.tsv	1	tool,coverage,precision
 benchmark.tool_cards.tsv	1	tool,method_class,primary_input,analysis_track,evaluation_task,validation_status,install_mode,runtime,verify_command,uses_reference_database,database,database_release_date,database_version
 benchmark.tool_diversity.tsv	1	tool_a,tool_b,family_a,family_b,same_family,n_isolates,n_contigs,bp_both_right,bp_only_a_right,bp_only_b_right,bp_both_wrong,yule_q,yule_q_ci_low,yule_q_ci_high,kappa,kappa_ci_low,kappa_ci_high,truth_plasmid_bp,bp_found_by_only_one,share_found_by_only_one,union_recall_bp,intersection_precision_bp,status
 benchmark.truth_ledger.tsv	1	sample_id,replicon_id,reviewers,sequence_present,plasmid_status,topology,flags,independent_technologies,tier

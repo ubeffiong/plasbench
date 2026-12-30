@@ -37,15 +37,16 @@ STATES = ("available", "exploratory", "underpowered", "not_applicable", "unavail
 DRAWS_VALUES = ("available", "exploratory", "underpowered")
 STATE_LABEL = {"available": "● Available", "exploratory": "◐ Exploratory", "underpowered": "▲ Underpowered", "not_applicable": "○ Not applicable",
                "unavailable": "○ Unavailable", "failed": "■ Failed", "withheld": "■ Withheld", "invalid": "■ Invalid table"}
-THIN_STATUSES = {"too_few_clusters", "too_few_pairs", "too_few_records", "too_few_plasmids", "too_few_samples", "too_few", "withheld", "not_assessable", "inconclusive"}
+THIN_STATUSES = {"too_few_clusters", "too_few_pairs", "too_few_records", "too_few_plasmids", "too_few_samples", "too_few", "thin", "withheld", "not_assessable", "inconclusive"}
 BOARD_ID = "evidence-board"
-SECTION_IDS = (BOARD_ID, "ev-ranking", "ev-truth", "ev-reconstruction", "ev-amr", "ev-epidemiology")
+SECTION_IDS = (BOARD_ID, "ev-ranking", "ev-truth", "ev-reconstruction", "ev-amr", "ev-epidemiology",
+               "ev-difficulty", "ev-calibration", "ev-robustness", "ev-cost", "ev-design")
 
 # the tables each analysis writes (benchmark.<name>.tsv), first one first
 ANALYSIS_TABLES = {
     "metric-axioms": ("metric_axioms",), "tool-cards": ("tool_cards",), "irt-rank": ("irt_rank", "irt_pairs", "irt_isolates", "irt_rank_distribution"),
     "rank-equivalence": ("rank_equivalence",), "baseline-skill": ("baseline_skill",), "deposition-split": ("deposition_split",),
-    "selective-prediction": ("selective_prediction",), "plasmid-lineage": ("plasmid_lineage", "plasmid_lineage_samples"),
+    "selective-prediction": ("selective_prediction", "selective_prediction_curve"), "plasmid-lineage": ("plasmid_lineage", "plasmid_lineage_samples"),
     "cluster-sensitivity": ("cluster_sensitivity",), "plasmid-transport": ("plasmid_transport",), "hypothesis-tests": ("hypothesis_tests",),
     "difficulty-model": ("difficulty_model", "difficulty_plasmids"), "ladder": ("ladder", "ladder_summary"), "epi-fidelity": ("epi_fidelity", "epi_fidelity_pairs"),
     "class-agreement": ("class_agreement",), "outbreak-linkage": ("outbreak_linkage",),
@@ -254,8 +255,10 @@ def inject(page, results_dir, data_dir, scores_path):
     page = rc.add_style(page)
     import report_evidence_panels                      # these import this module, so they are imported here
     import report_evidence_plasmid
+    import report_evidence_rest
     built = [(BOARD_ID, "Evidence board", str(board_section(results_dir, scores_path)))]
     built += report_evidence_panels.sections(results_dir, load_status(results_dir), claim_tiers())
     built += report_evidence_plasmid.sections(results_dir, load_status(results_dir), claim_tiers())
+    built += report_evidence_rest.sections(results_dir, load_status(results_dir), claim_tiers())
     html = "".join(section for _i, _l, section in built)
     return rc.inject_sections(page, html + asset("evidence_style.html") + asset("evidence_script.html"), [(i, label) for i, label, _s in built])
