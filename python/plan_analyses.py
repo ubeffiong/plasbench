@@ -323,7 +323,8 @@ def recipes(c):
 
     def epi_fidelity():
         fasta, preds = pooled("epi_fidelity.py", "epi_fidelity")
-        return [py("epi_fidelity.py", "--truth", fasta, *preds, "--out", c.out("epi_fidelity"))], [c.out("epi_fidelity")]
+        outs = [c.out("epi_fidelity"), c.out("epi_fidelity_pairs")]
+        return [py("epi_fidelity.py", "--truth", fasta, *preds, "--out", outs[0], "--pairs-out", outs[1])], outs
 
     def class_agreement():
         fasta, preds = pooled("class_agreement.py", "class_agreement")

@@ -31,6 +31,27 @@ def H(plain, data, how, read, why, careful):
 
 
 HELP = {
+    "ev-reconstruction": H(
+        "How far each plasmid was reconstructed and what went wrong when it was not.",
+        "The correctness ladder and the failure-cause tables of stage 6.",
+        "Levels run from L0 (lowest) to L4; counts of causes are counts of rows. A cause is tagged only when its evidence is there.",
+        "Select a coloured cell or a plasmid name to open it on the plasmid map. Highlight a tool with the filter.",
+        "Two tools with the same average can fail in different ways, and the way matters for what can be trusted.",
+        "Causes are inferred, not proven, and can overlap."),
+    "ev-amr": H(
+        "Where the resistance genes of the true plasmids ended up in each tool's output.",
+        "The resistance placement table (benchmark.amr_placement.tsv).",
+        "Each true gene copy is correct, on a wrong plasmid, on a shared contig, unassigned or not recovered, as the table counts it.",
+        "Read each bar as the split of all true copies. The gene-class chart and table show co-location and flanking context.",
+        "Finding a gene is not the same as knowing which plasmid carries it.",
+        "A bar describes how sequence was classified, not a movement of DNA."),
+    "ev-epidemiology": H(
+        "Whether plasmids that are close in truth are still close after reconstruction, and keep their labels.",
+        "The epidemiological fidelity, distance-pair, class agreement and outbreak linkage tables.",
+        "Distances are k-mer distances; a plasmid with no matching reconstruction is counted as unmatched and left out of the pairs.",
+        "On the scatter, a point on the dashed line kept its distance. Highlight a tool with the filter.",
+        "A surveillance conclusion rests on these relationships, not on base-level scores.",
+        "Descriptive; with few matched plasmids no correlation is shown."),
     "ev-ranking": H(
         "How sure this run can be about the order of the tools.",
         "The rank posteriors (irt_rank), the paired equivalence table and the isolate difficulty table that stage 6 writes, one card per analysis track.",

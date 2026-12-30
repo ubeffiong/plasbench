@@ -14,7 +14,7 @@ reconstruction. For one isolate or a pooled set this compares:
 A truth plasmid with no reconstructed record sharing at least --min-containment of its k-mers is
 `unmatched` and left out of both (and counted), never matched to nothing. With fewer than 4
 matched truth plasmids no correlation is reported (`too_few_pairs`). K-mer sets are exact; for
-large sets this is slow, not wrong. Descriptive; no score or rank changes. Standard library only.
+large sets this is slow, not wrong. With --pairs-out the two distances of every compared pair are written too. Descriptive; no score or rank changes. Standard library only.
 """
 import argparse
 import csv
@@ -22,6 +22,9 @@ import itertools
 import sys
 
 FIELDS = ("tool", "truth_plasmids", "matched", "unmatched", "pairs", "distance_spearman", "nearest_neighbour_agreement", "status")
+
+
+PAIR_FIELDS = ("tool", "plasmid_a", "plasmid_b", "truth_distance", "reconstructed_distance")
 
 
 def read_fasta(path):
@@ -110,7 +113,8 @@ def fidelity(truth, pred, k=15, min_containment=0.5):
             hits += nearest == a
         agree = hits / len(names)
     return {"truth_plasmids": len(truth), "matched": len(names), "unmatched": unmatched, "pairs": len(pairs),
-            "distance_spearman": spearman(dt, dp) if len(names) >= 4 else None, "nearest_neighbour_agreement": agree}
+            "distance_spearman": spearman(dt, dp) if len(names) >= 4 else None, "nearest_neighbour_agreement": agree,
+            "pair_distances": [(a, b, x, y) for (a, b), x, y in zip(pairs, dt, dp)]}
 
 
 def main(argv=None):
@@ -120,9 +124,10 @@ def main(argv=None):
     ap.add_argument("--k", type=int, default=15)
     ap.add_argument("--min-containment", type=float, default=0.5)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--pairs-out", help="also write the two distances of every compared pair")
     args = ap.parse_args(argv)
     truth = read_fasta(args.truth)
-    rows = []
+    rows, distances = [], []
     for item in args.pred:
         tool, _, path = item.partition("=")
         if not path:
@@ -130,6 +135,8 @@ def main(argv=None):
             return 2
         r = fidelity(truth, read_fasta(path), args.k, args.min_containment)
         r["tool"] = tool
+        distances += [{"tool": tool, "plasmid_a": a, "plasmid_b": b, "truth_distance": f"{x:.4f}", "reconstructed_distance": f"{y:.4f}"}
+                      for a, b, x, y in r.pop("pair_distances")]
         r["status"] = "too_few_pairs" if r["distance_spearman"] is None else "exploratory"
         for key in ("distance_spearman", "nearest_neighbour_agreement"):
             r[key] = "" if r[key] is None else f"{r[key]:.4f}"
@@ -138,6 +145,11 @@ def main(argv=None):
         writer = csv.DictWriter(handle, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+    if args.pairs_out:
+        with open(args.pairs_out, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=PAIR_FIELDS, delimiter="\t", lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(distances)
     print(f"wrote {args.out}: {len(rows)} tools")
     return 0
 

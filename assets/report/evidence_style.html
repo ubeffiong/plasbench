@@ -36,5 +36,9 @@
 .ev-chart{display:block;min-width:520px}
 .ev-mark:hover{filter:brightness(1.12)}
 .ev-twin summary{cursor:pointer;font:600 12px Arial,sans-serif;color:var(--muted);padding:4px 0}
-@media print{.ev-filters,.ev-actions,.ev-drawer{display:none!important}}
+.ev-mark[data-detail],.ev-mark a{cursor:pointer}
+.ev-margin{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:12px Arial,sans-serif;color:var(--muted)}
+.ev-margin[hidden]{display:none}
+.ev-drawer ol,.ev-drawer ul{padding-left:18px;overflow-wrap:anywhere}
+@media print{.ev-margin{display:none!important}.ev-filters,.ev-actions,.ev-drawer{display:none!important}}
 </style>

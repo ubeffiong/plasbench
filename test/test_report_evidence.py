@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """report_evidence.py: every panel says which state it is in and why, only tables the run wrote are shown, hostile text is escaped, a hold-out run gets no per-isolate report, and the script's pure functions (run in node when it is installed) filter, export and keep state without computing anything."""
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -146,6 +147,25 @@ else:
     print("  SKIP the script functions: node is not installed")
 
 panel_checks()
+
+
+def wiring_checks():
+    """Every table the plan analyses write has a panel, or is named with the reason it has none."""
+    import report_evidence_panels as panels
+    source = "".join((ROOT / "python" / f"report_evidence{x}.py").read_text(encoding="utf-8") for x in ("_panels", "_plasmid"))
+    drawn = set(re.findall(r'panel\(ctx, "[a-z-]+", "[^"]*", "([a-z_]+)"', source))
+    tables = {t for names in ev.ANALYSIS_TABLES.values() for t in names}
+    listed = set(panels.DRAWN_ELSEWHERE) | set(panels.BOARD_ONLY)
+    check("every plan table is drawn or has a written exclusion", not tables - drawn - listed, sorted(tables - drawn - listed))
+    check("no exclusion is left over for a table that now has a panel", not drawn & listed, sorted(drawn & listed))
+    check("a plasmid links to the map viewer, with its characters escaped", panels.map_link("s 1/p#2") == "#plasmid-maps?msample=s%201&mplasmid=p%232", panels.map_link("s 1/p#2"))
+    check("an isolate name cannot make the drawer link outside the run", panels.evidence_files(str(ROOT), "../x", "t") == [])
+
+
+wiring_checks()
+
+import report_evidence_charts as charts
+check("neighbouring ticks of a narrow range differ", len({charts.tick(0.9998 + k * 0.00005, 0.00005) for k in range(5)}) == 5)
 
 if FAILURES:
     print(f"\n{len(FAILURES)} FAILED")
