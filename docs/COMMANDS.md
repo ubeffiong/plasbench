@@ -1643,7 +1643,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, classifier-for-gplas, cluster-sensitivity, cohort-run-kit, compare-runs, compare-scoring, composite-score, conformal-confidence, consensus-calibration, consensus-evaluate, consensus-evidence, consensus-fuse, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, derived-arm, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, dissim-exact, epi-fidelity, evidence-status, export-definition, failure-causes, feature-models, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, model-ablation, model-validation, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-panel, pefr-posterior, pefr-structure, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, real-record-review, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, repeat-depth, reproduce-check, reproduce-teixeira, reproduction-kit, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
+| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, bin-scorecard, bin-scorecard-validate, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, classifier-for-gplas, cluster-sensitivity, cohort-run-kit, compare-runs, compare-scoring, composite-score, conformal-confidence, consensus-calibration, consensus-evaluate, consensus-evidence, consensus-fuse, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, derived-arm, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, dissim-exact, epi-fidelity, evidence-status, export-definition, failure-causes, feature-models, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, model-ablation, model-validation, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-panel, pefr-posterior, pefr-structure, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, real-record-review, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, repeat-depth, reproduce-check, reproduce-teixeira, reproduction-kit, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3633,6 +3633,8 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis baseline-skill`](#plasbench-analysis-baseline-skill) | Per tool: skill = (tool - best baseline) / (1 - best baseline) per sample, averaged by study, with an interval from 5 clusters |
 | [`plasbench analysis bin-agreement`](#plasbench-analysis-bin-agreement) | PlasEval-style best-match scores and split/join dissimilarity between bin sets |
 | [`plasbench analysis bin-quality`](#plasbench-analysis-bin-quality) | High and medium quality bin yield, homogeneity and completeness for one sample and tool |
+| [`plasbench analysis bin-scorecard`](#plasbench-analysis-bin-scorecard) | Does each predicted plasmid bin make biological sense? Replicon, mobility, partition and toxin-antitoxin genes, chromosomal markers and copy-number spread per bin, for benchmark predictions or any FASTA you give it (descriptive, uncalibrated; never a score) |
+| [`plasbench analysis bin-scorecard-validate`](#plasbench-analysis-bin-scorecard-validate) | How each rule of the per-bin check behaves against the truth on isolates with a reference: sensitivity, specificity and positive predictive value by size band, with isolate-resampled intervals and a guard against marker-labelled truth |
 | [`plasbench analysis biosample-source-lookup`](#plasbench-analysis-biosample-source-lookup) | Read the isolation source and host of a cohort's unclassified isolates from their NCBI BioSample records and propose categories |
 | [`plasbench analysis blind-release`](#plasbench-analysis-blind-release) | Release aggregate scores from a hidden-truth run after checking the log, the frozen version, the cap, the isolate minimum and a canary |
 | [`plasbench analysis boundary-classes`](#plasbench-analysis-boundary-classes) | Sort truth-ledger replicons into headline and boundary, naming the reason for every exclusion |
@@ -3790,6 +3792,9 @@ plasbench commands --search 'disk space'
 | [`plasbench analysis bin-agreement dissim`](#plasbench-analysis-bin-agreement-dissim) | The dissim step of analysis bin-agreement. |
 | [`plasbench analysis bin-agreement matrix`](#plasbench-analysis-bin-agreement-matrix) | The matrix step of analysis bin-agreement. |
 | [`plasbench analysis bin-agreement merge`](#plasbench-analysis-bin-agreement-merge) | The merge step of analysis bin-agreement. |
+| [`plasbench analysis bin-scorecard all`](#plasbench-analysis-bin-scorecard-all) | bin_scorecard.py -- does each predicted plasmid BIN make biological sense? (descriptive; never a score) |
+| [`plasbench analysis bin-scorecard reads_only`](#plasbench-analysis-bin-scorecard-reads_only) | bin_scorecard.py -- does each predicted plasmid BIN make biological sense? (descriptive; never a score) |
+| [`plasbench analysis bin-scorecard off`](#plasbench-analysis-bin-scorecard-off) | bin_scorecard.py -- does each predicted plasmid BIN make biological sense? (descriptive; never a score) |
 | [`plasbench analysis build-literature-cohorts connor`](#plasbench-analysis-build-literature-cohorts-connor) | build_literature_cohorts.py -- cohorts for published plasmid benchmarks that build_publication_cohorts.py cannot make. |
 | [`plasbench analysis build-literature-cohorts teixeira`](#plasbench-analysis-build-literature-cohorts-teixeira) | build_literature_cohorts.py -- cohorts for published plasmid benchmarks that build_publication_cohorts.py cannot make. |
 | [`plasbench analysis cite text`](#plasbench-analysis-cite-text) | Print the block a tool paper should use to cite a PlasBench result. |
@@ -4116,6 +4121,56 @@ plasbench analysis bin-quality --help
 | `--min-alignment-query-coverage MIN_ALIGNMENT_QUERY_COVERAGE` |  |
 
 - **Script:** `python/bin_quality.py`
+
+## plasbench analysis bin-scorecard
+
+Does each predicted plasmid bin make biological sense? Replicon, mobility, partition and toxin-antitoxin genes, chromosomal markers and copy-number spread per bin, for benchmark predictions or any FASTA you give it (descriptive, uncalibrated; never a score)
+
+```bash
+plasbench analysis bin-scorecard --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--out-prefix OUT_PREFIX` |  |
+| `--rules RULES` | the rules table (default: config/bin_scorecard_rules.tsv) |
+| `--compatibility COMPATIBILITY` | replicon types that may co-reside (default: config/replicon_compatibility.tsv) |
+| `--threads THREADS` |  |
+| `--components COMPONENTS` | comma list of what to run: markers (annotation), contamination (core genes), depth, structure |
+| `--json-dir JSON_DIR` | also write one JSON report per bin into this folder |
+| `--scores SCORES` |  |
+| `--tool-status TOOL_STATUS` |  |
+| `--sample-sheet SAMPLE_SHEET` |  |
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--scope {all,reads_only,off}` |  |
+| `--plasmids PLASMIDS` | a folder of FASTA files (one bin per file) or one FASTA (one bin per record) |
+| `--assembly ASSEMBLY` | the assembly the bins came from; gives depth, the chromosome estimate and GC |
+| `--bins BINS` | a bins table (bin_id, sequence_id) naming the assembly contigs of each bin, instead of --plasmids |
+| `--reads R1 R2` | paired short reads mapped onto the assembly for depth |
+| `--graph GRAPH` | assembly_graph.gfa, for graph closure |
+| `--proteins PROTEINS` | an annotate_proteins.py table, for partition and toxin-antitoxin genes |
+| `--sample SAMPLE` |  |
+
+- **Script:** `python/bin_scorecard.py`
+
+## plasbench analysis bin-scorecard-validate
+
+How each rule of the per-bin check behaves against the truth on isolates with a reference: sensitivity, specificity and positive predictive value by size band, with isolate-resampled intervals and a guard against marker-labelled truth
+
+```bash
+plasbench analysis bin-scorecard-validate --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--scorecard SCORECARD` | benchmark.bin_scorecard.tsv |
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--rules RULES` |  |
+| `--out-prefix OUT_PREFIX` |  |
+
+- **Script:** `python/bin_scorecard_validation.py`
 
 ## plasbench analysis biosample-source-lookup
 
@@ -7046,6 +7101,102 @@ plasbench analysis bin-agreement merge --help
 | `--results-dir RESULTS_DIR` |  |
 
 - **Script:** `python/bin_agreement.py merge`
+
+## plasbench analysis bin-scorecard all
+
+bin_scorecard.py -- does each predicted plasmid BIN make biological sense? (descriptive; never a score)
+
+```bash
+plasbench analysis bin-scorecard all --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--out-prefix OUT_PREFIX` |  |
+| `--rules RULES` | the rules table (default: config/bin_scorecard_rules.tsv) |
+| `--compatibility COMPATIBILITY` | replicon types that may co-reside (default: config/replicon_compatibility.tsv) |
+| `--threads THREADS` |  |
+| `--components COMPONENTS` | comma list of what to run: markers (annotation), contamination (core genes), depth, structure |
+| `--json-dir JSON_DIR` | also write one JSON report per bin into this folder |
+| `--scores SCORES` |  |
+| `--tool-status TOOL_STATUS` |  |
+| `--sample-sheet SAMPLE_SHEET` |  |
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--scope {all,reads_only,off}` |  |
+| `--plasmids PLASMIDS` | a folder of FASTA files (one bin per file) or one FASTA (one bin per record) |
+| `--assembly ASSEMBLY` | the assembly the bins came from; gives depth, the chromosome estimate and GC |
+| `--bins BINS` | a bins table (bin_id, sequence_id) naming the assembly contigs of each bin, instead of --plasmids |
+| `--reads R1 R2` | paired short reads mapped onto the assembly for depth |
+| `--graph GRAPH` | assembly_graph.gfa, for graph closure |
+| `--proteins PROTEINS` | an annotate_proteins.py table, for partition and toxin-antitoxin genes |
+| `--sample SAMPLE` |  |
+
+- **Script:** `python/bin_scorecard.py all`
+
+## plasbench analysis bin-scorecard reads_only
+
+bin_scorecard.py -- does each predicted plasmid BIN make biological sense? (descriptive; never a score)
+
+```bash
+plasbench analysis bin-scorecard reads_only --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--out-prefix OUT_PREFIX` |  |
+| `--rules RULES` | the rules table (default: config/bin_scorecard_rules.tsv) |
+| `--compatibility COMPATIBILITY` | replicon types that may co-reside (default: config/replicon_compatibility.tsv) |
+| `--threads THREADS` |  |
+| `--components COMPONENTS` | comma list of what to run: markers (annotation), contamination (core genes), depth, structure |
+| `--json-dir JSON_DIR` | also write one JSON report per bin into this folder |
+| `--scores SCORES` |  |
+| `--tool-status TOOL_STATUS` |  |
+| `--sample-sheet SAMPLE_SHEET` |  |
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--scope {all,reads_only,off}` |  |
+| `--plasmids PLASMIDS` | a folder of FASTA files (one bin per file) or one FASTA (one bin per record) |
+| `--assembly ASSEMBLY` | the assembly the bins came from; gives depth, the chromosome estimate and GC |
+| `--bins BINS` | a bins table (bin_id, sequence_id) naming the assembly contigs of each bin, instead of --plasmids |
+| `--reads R1 R2` | paired short reads mapped onto the assembly for depth |
+| `--graph GRAPH` | assembly_graph.gfa, for graph closure |
+| `--proteins PROTEINS` | an annotate_proteins.py table, for partition and toxin-antitoxin genes |
+| `--sample SAMPLE` |  |
+
+- **Script:** `python/bin_scorecard.py reads_only`
+
+## plasbench analysis bin-scorecard off
+
+bin_scorecard.py -- does each predicted plasmid BIN make biological sense? (descriptive; never a score)
+
+```bash
+plasbench analysis bin-scorecard off --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--out-prefix OUT_PREFIX` |  |
+| `--rules RULES` | the rules table (default: config/bin_scorecard_rules.tsv) |
+| `--compatibility COMPATIBILITY` | replicon types that may co-reside (default: config/replicon_compatibility.tsv) |
+| `--threads THREADS` |  |
+| `--components COMPONENTS` | comma list of what to run: markers (annotation), contamination (core genes), depth, structure |
+| `--json-dir JSON_DIR` | also write one JSON report per bin into this folder |
+| `--scores SCORES` |  |
+| `--tool-status TOOL_STATUS` |  |
+| `--sample-sheet SAMPLE_SHEET` |  |
+| `--results-dir RESULTS_DIR` |  |
+| `--data-dir DATA_DIR` |  |
+| `--scope {all,reads_only,off}` |  |
+| `--plasmids PLASMIDS` | a folder of FASTA files (one bin per file) or one FASTA (one bin per record) |
+| `--assembly ASSEMBLY` | the assembly the bins came from; gives depth, the chromosome estimate and GC |
+| `--bins BINS` | a bins table (bin_id, sequence_id) naming the assembly contigs of each bin, instead of --plasmids |
+| `--reads R1 R2` | paired short reads mapped onto the assembly for depth |
+| `--graph GRAPH` | assembly_graph.gfa, for graph closure |
+| `--proteins PROTEINS` | an annotate_proteins.py table, for partition and toxin-antitoxin genes |
+| `--sample SAMPLE` |  |
+
+- **Script:** `python/bin_scorecard.py off`
 
 ## plasbench analysis build-literature-cohorts connor
 

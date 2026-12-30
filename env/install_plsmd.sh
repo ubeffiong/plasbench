@@ -14,6 +14,9 @@
 #
 # Usage: bash env/install_plsmd.sh ISO_PREFIX MAIN_PREFIX
 set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/../config/config.sh"
+source "$HERE/../scripts/lib.sh"
 
 ISO="${1:?usage: install_plsmd.sh ISO_PREFIX MAIN_PREFIX}"
 MAIN="${2:?usage: install_plsmd.sh ISO_PREFIX MAIN_PREFIX}"
@@ -34,6 +37,7 @@ if [[ -d "$SRC/.git" && "$(git -C "$SRC" rev-parse HEAD 2>/dev/null)" == "$PIN" 
     say "scripts already at $PIN"
 else
     say "fetching the scripts at $PIN"
+    require_internet --action "Fetching plsMD" --hint "Tools that are already installed keep working offline. Install on a computer with internet." github
     rm -rf "$SRC"; mkdir -p "$(dirname "$SRC")"
     git clone --quiet "$REPO" "$SRC"
     git -C "$SRC" -c advice.detachedHead=false checkout --quiet "$PIN"
@@ -45,6 +49,7 @@ chmod +x "$SRC"/Code/*.sh "$SRC"/Code/*.py 2>/dev/null || true
 # 2. The two databases that come with the repository, from the same revision.
 mkdir -p "$DATA/IS" "$ISO/db"
 fetch() {   # URL DEST; prints the sha256
+    require_internet --action "Fetching a plsMD database file" --hint "Tools that are already installed keep working offline. Install on a computer with internet." github
     local url="$1" dest="$2"
     curl -fsSL --retry 3 -o "$dest" "$url" || die "could not download $url"
     sha256sum "$dest" | awk '{print $1}'
