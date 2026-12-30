@@ -38,6 +38,14 @@ def short(label, limit=28):
     return label if len(label) <= limit else label[:limit - 1] + "…"
 
 
+def tick(value, step):
+    """A tick label with enough digits that neighbouring ticks differ."""
+    digits = 3
+    if step > 0 and value:
+        digits = min(12, max(3, math.floor(math.log10(abs(value))) - math.floor(math.log10(step)) + 2))
+    return f"{value:.{digits}g}"
+
+
 def _mark(title, body, **data):
     attrs = "".join(f" data-{k}='{svg.esc(v)}'" for k, v in data.items())
     return f"<g class='ev-mark'{attrs}><title>{svg.esc(title)}</title>{body}</g>"
@@ -71,13 +79,14 @@ def interval_chart(title, rows, axis, lo=None, hi=None, band=None, zero=None):
 
     body = []
     if band:
-        body.append(f"<rect x='{svg.num(at(band[0]))}' y='4' width='{svg.num(max(at(band[1]) - at(band[0]), 0))}' height='{len(rows) * ROW}' fill='#dcefdc'/>")
+        body.append(f"<rect class='ev-band' data-zero='{svg.num(at(0), 3)}' data-scale='{svg.num(plot / (high - low), 6)}' data-left='{LEFT}' data-right='{LEFT + plot}' "
+                    f"x='{svg.num(at(band[0]))}' y='4' width='{svg.num(max(at(band[1]) - at(band[0]), 0))}' height='{len(rows) * ROW}' fill='#dcefdc'/>")
     if zero is not None:
         body.append(svg.line(at(zero), 4, at(zero), len(rows) * ROW + 4, INK, 1, "stroke-dasharray='3 3'"))
     for k in range(5):
         x = low + (high - low) * k / 4
         body.append(svg.line(at(x), len(rows) * ROW + 4, at(x), len(rows) * ROW + 8, GREY))
-        body.append(svg.text(at(x), len(rows) * ROW + 20, f"{x:.3g}", 10, "middle", fill=INK))
+        body.append(svg.text(at(x), len(rows) * ROW + 20, tick(x, (high - low) / 4), 10, "middle", fill=INK))
     body.append(svg.text(LEFT + plot / 2, height - 3, axis, 11, "middle", fill=INK))
     for i, r in enumerate(rows):
         y = 4 + i * ROW + ROW / 2
@@ -107,7 +116,7 @@ def _diverging(p):
     return "#" + "".join(f"{round(m + (e - m) * t):02x}" for m, e in zip(mid, end)), t > 0.55
 
 
-def matrix_chart(title, cells, thin, caption):
+def matrix_chart(title, cells, thin, caption, detail=None):
     """cells: {(a, b): value in [0, 1] or None}, the value being about row a against column b. thin: {(a, b): reason}."""
     names = sorted({n for key in list(cells) + list(thin) for n in key})
     if not names:
@@ -135,8 +144,9 @@ def matrix_chart(title, cells, thin, caption):
                 body.append(_mark(f"{a} against {b}: not available", box + "fill='#fff' stroke='#c5cdc7' stroke-dasharray='3 3'/>", tool=a, item=b))
             else:
                 fill, dark = _diverging(value)
+                extra = {"detail": detail[(a, b)]} if detail and (a, b) in detail else {}
                 body.append(_mark(f"{a} above {b}: {value:.3f}", box + f"fill='{fill}'/>"
-                                  + svg.text(x + side / 2, y + side / 2 + 4, f"{value:.2f}", 10, "middle", fill="#fff" if dark else INK), tool=a, item=b))
+                                  + svg.text(x + side / 2, y + side / 2 + 4, f"{value:.2f}", 10, "middle", fill="#fff" if dark else INK), tool=a, item=b, **extra))
     body.append(svg.text(LEFT, height - 6, caption, 10, fill=INK))
     return _figure(width, height, title, f"{title}. {caption}", body)
 
@@ -168,27 +178,31 @@ def blob_chart(title, tools, probability, thin):
     return _figure(WIDTH, height, title, f"{title}. The area of a dot is the share of posterior draws in which the tool took that rank.", body)
 
 
-def scatter_chart(title, points, x_axis, y_axis):
+def scatter_chart(title, points, x_axis, y_axis, identity=False):
     """points: {label, x, y}; a point with a blank coordinate is left out (the table keeps it)."""
     drawn = [p for p in points if p["x"] is not None and p["y"] is not None]
     if not drawn:
         return ""
     x0, x1 = _span([p["x"] for p in drawn])
     y0, y1 = _span([p["y"] for p in drawn])
+    if identity:                                             # one scale on both axes, so the diagonal means "unchanged"
+        x0, x1 = y0, y1 = min(x0, y0), max(x1, y1)
     left, top, plot_w, plot_h = 60, 10, WIDTH - 80, 300
     body = [svg.line(left, top + plot_h, left + plot_w, top + plot_h, GREY), svg.line(left, top, left, top + plot_h, GREY)]
     for k in range(5):
         x, y = x0 + (x1 - x0) * k / 4, y0 + (y1 - y0) * k / 4
-        body.append(svg.text(left + plot_w * k / 4, top + plot_h + 16, f"{x:.3g}", 10, "middle", fill=INK))
-        body.append(svg.text(left - 6, top + plot_h - plot_h * k / 4 + 4, f"{y:.3g}", 10, "end", fill=INK))
+        body.append(svg.text(left + plot_w * k / 4, top + plot_h + 16, tick(x, (x1 - x0) / 4), 10, "middle", fill=INK))
+        body.append(svg.text(left - 6, top + plot_h - plot_h * k / 4 + 4, tick(y, (y1 - y0) / 4), 10, "end", fill=INK))
     body.append(svg.text(left + plot_w / 2, top + plot_h + 34, x_axis, 11, "middle", fill=INK))
     body.append(svg.text(14, top + plot_h / 2, y_axis, 11, "middle", fill=INK, extra=f"transform='rotate(-90 14 {svg.num(top + plot_h / 2)})'"))
+    if identity:
+        body.append(svg.line(left, top + plot_h, left + plot_w, top, INK, 1, "stroke-dasharray='4 4'"))
     for p in drawn:
         cx, cy = left + (p["x"] - x0) / (x1 - x0) * plot_w, top + plot_h - (p["y"] - y0) / (y1 - y0) * plot_h
         mark = f"<circle cx='{svg.num(cx)}' cy='{svg.num(cy)}' r='5' fill='{BLUE}' stroke='#fff' stroke-width='2'/>"
         if len(drawn) <= 30:
             mark += svg.text(cx + 8, cy + 4, short(p["label"], 18), 9, fill=INK)
-        body.append(_mark(f"{p['label']}: {x_axis} {p['x']:.3g}, {y_axis} {p['y']:.3g}", mark, item=p["label"]))
+        body.append(_mark(f"{p['label']}: {x_axis} {p['x']:.3g}, {y_axis} {p['y']:.3g}", mark, item=p["label"], **({"tool": p["tool"]} if p.get("tool") else {})))
     return _figure(WIDTH, top + plot_h + 44, title, f"{title}. {len(drawn)} points; the table below holds the same values.", body)
 
 
@@ -198,7 +212,7 @@ def bar_chart(title, bars, axis, hi=None):
     if not bars:
         return ""
     top = hi if hi is not None else (max(known) if known else 1) or 1
-    plot, height = WIDTH - LEFT - 90, len(bars) * ROW + 24
+    plot, height = WIDTH - LEFT - 170, len(bars) * ROW + 24                      # room after the longest bar for its value and count
     body = []
     for i, b in enumerate(bars):
         y = 4 + i * ROW
@@ -212,3 +226,103 @@ def bar_chart(title, bars, axis, hi=None):
                           + svg.text(LEFT + width + 6, y + ROW / 2 + 4, shown, 10, fill=INK), tool=b.get("tool", "")))
     body.append(svg.text(LEFT + plot / 2, height - 5, axis, 11, "middle", fill=INK))
     return _figure(WIDTH, height, title, f"{title}. {len(bars)} rows; the table below holds the same values.", body)
+
+
+# part colours for stacked and ordered values; every part is also named in the legend and in its hover title, so colour is not the only channel
+PARTS = ("#d55e00", "#e69f00", "#f0e442", "#56b4e9", "#0072b2", "#999999", "#cc79a7")
+
+
+def stacked_chart(title, bars, parts, axis):
+    """bars: {label, tool, counts: {part: number or None}}; `parts` fixes the order and the colours. Widths are shares of each bar's own total."""
+    if not bars:
+        return ""
+    plot, legend_rows = WIDTH - LEFT - 70, (len(parts) + 3) // 4
+    height = len(bars) * ROW + 40 + legend_rows * 16
+    body = []
+    for i, b in enumerate(bars):
+        y = 4 + i * ROW
+        body.append(svg.text(LEFT - 8, y + ROW / 2 + 4, short(b["label"]), 11, "end", fill=INK))
+        total = sum(b["counts"].get(p) or 0 for p in parts)
+        if not total:
+            body.append(svg.text(LEFT + 6, y + ROW / 2 + 4, "nothing to show", 10, fill="#536158"))
+            continue
+        x = LEFT
+        for k, part in enumerate(parts):
+            n = b["counts"].get(part) or 0
+            if not n:
+                continue
+            width = plot * n / total
+            body.append(_mark(f"{b['label']}: {part} {n:g} of {total:g}", f"<rect x='{svg.num(x)}' y='{y + 4}' width='{svg.num(max(width - 2, 1))}' height='{ROW - 8}' fill='{PARTS[k % len(PARTS)]}'/>"
+                              + (svg.text(x + width / 2 - 1, y + ROW / 2 + 4, f"{n:g}", 10, "middle", fill="#17231d" if k in (1, 2, 3) else "#fff") if width > 24 else ""),
+                              tool=b.get("tool", "")))
+            x += width
+        body.append(svg.text(LEFT + plot + 6, y + ROW / 2 + 4, f"n={total:g}", 10, fill=INK))
+    top = len(bars) * ROW + 16
+    for k, part in enumerate(parts):
+        x, y = LEFT + (k % 4) * 140, top + (k // 4) * 16
+        body.append(f"<rect x='{x}' y='{y - 9}' width='10' height='10' fill='{PARTS[k % len(PARTS)]}'/>" + svg.text(x + 14, y, part, 10, fill=INK))
+    body.append(svg.text(LEFT + plot / 2, height - 4, axis, 11, "middle", fill=INK))
+    return _figure(WIDTH, height, title, f"{title}. Each bar is split by its own total; the table below holds the same counts.", body)
+
+
+def level_grid(title, rows, columns, cells, order, caption):
+    """A plasmid x tool grid of ordered levels. cells: {(row, column): {text, link, title}}; `order` lists the levels from worst to best."""
+    if not rows or not columns:
+        return ""
+    side_w, side_h, top = max(34, min(90, int((WIDTH - LEFT) / len(columns)))), 22, 92
+    width, height = LEFT + side_w * len(columns) + 70, top + side_h * len(rows) + 24
+    body = []
+    for j, name in enumerate(columns):
+        x = LEFT + j * side_w + side_w / 2
+        body.append(svg.text(x, top - 8, short(name, 16), 10, fill=INK, extra=f"transform='rotate(-45 {svg.num(x)} {top - 8})'"))
+    for i, row in enumerate(rows):
+        y = top + i * side_h
+        body.append(svg.text(LEFT - 8, y + side_h / 2 + 4, short(row), 11, "end", fill=INK))
+        for j, column in enumerate(columns):
+            x, cell = LEFT + j * side_w, cells.get((row, column))
+            box = f"<rect x='{svg.num(x + 1)}' y='{y + 1}' width='{side_w - 2}' height='{side_h - 2}' rx='3' "
+            if not cell:
+                body.append(box + "fill='#fff' stroke='#c5cdc7' stroke-dasharray='3 3'/>")
+                continue
+            k = order.index(cell["text"]) if cell["text"] in order else 0
+            mark = box + f"fill='{PARTS[k % len(PARTS)]}'/>" + svg.text(x + side_w / 2, y + side_h / 2 + 4, cell["text"], 10, "middle", fill="#17231d" if k in (1, 2, 3) else "#fff")
+            if cell.get("link"):
+                mark = f"<a href='{svg.esc(cell['link'])}'>{mark}</a>"
+            body.append(_mark(cell["title"], mark, tool=column, item=row))
+    body.append(svg.text(LEFT, height - 6, caption, 10, fill=INK))
+    return _figure(width, height, title, f"{title}. {caption}", body)
+
+
+def slope_chart(title, series, stops, axis):
+    """series: {label: [value or None per stop]}: one line per tool across the named stops."""
+    known = [v for values in series.values() for v in values if v is not None]
+    if not known or len(stops) < 2:
+        return ""
+    low, high = _span(known)
+    left, top, plot_w, plot_h = 60, 16, WIDTH - 250, 260
+    body = [svg.line(left, top, left, top + plot_h, GREY)]
+    for k in range(5):
+        v = low + (high - low) * k / 4
+        body.append(svg.text(left - 6, top + plot_h - plot_h * k / 4 + 4, tick(v, (high - low) / 4), 10, "end", fill=INK))
+    xs = [left + 20 + (plot_w - 40) * j / (len(stops) - 1) for j in range(len(stops))]
+    for x, stop in zip(xs, stops):
+        body.append(svg.line(x, top, x, top + plot_h, "#e2e6e3"))
+        body.append(svg.text(x, top + plot_h + 16, short(stop, 16), 10, "middle", fill=INK))
+    ends = []
+    for k, (label, values) in enumerate(sorted(series.items())):
+        points = [(x, top + plot_h - (v - low) / (high - low) * plot_h, v) for x, v in zip(xs, values) if v is not None]
+        if not points:
+            continue
+        colour = PARTS[(k * 2) % len(PARTS)] if k % len(PARTS) != 1 else "#009e73"
+        mark = "".join(svg.line(a[0], a[1], b[0], b[1], colour, 2) for a, b in zip(points, points[1:]))
+        mark += "".join(f"<circle cx='{svg.num(x)}' cy='{svg.num(y)}' r='4' fill='{colour}' stroke='#fff' stroke-width='2'/>" for x, y, _v in points)
+        body.append(_mark(f"{label}: " + ", ".join(f"{s} {v:.4g}" for s, v in zip(stops, values) if v is not None), mark, tool=label))
+        ends.append([points[-1][1], label, colour])
+    ends.sort()
+    for i in range(1, len(ends)):                            # keep the end labels apart
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 13)
+    for y, label, colour in ends:
+        body.append(f"<rect x='{left + plot_w}' y='{svg.num(y - 4)}' width='10' height='4' fill='{colour}'/>" + svg.text(left + plot_w + 14, y + 2, short(label, 22), 10, fill=INK))
+    height = max(top + plot_h + 40, (ends[-1][0] + 12) if ends else 0)
+    body.append(svg.text(left + plot_w / 2, height - 6, axis, 11, "middle", fill=INK))
+    return _figure(WIDTH, height, title, f"{title}. One line per tool; the table below holds the same values.", body)

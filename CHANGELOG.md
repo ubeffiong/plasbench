@@ -16,6 +16,9 @@ history is lost, only the numbering is cleaner. See
 ### Added: evidence view in the HTML report (no registered score or rank changes)
 
 - Two more sections of the view draw the ranking tables (probability of each rank, pairwise probabilities, paired differences against the equivalence margin, isolate difficulty) and the truth tables (ledger tiers, reviewer agreement, score ranges across truth readings, pair stability, boundary cases), one card per analysis track, each chart with its table. A group with too few independent study clusters is hatched and shows no rank, interval or verdict.
+- Three more sections draw how far each plasmid was reconstructed and why not further, where resistance genes ended up, and whether distances and labels between plasmids survive; each plasmid links to the map viewer.
+- The view's drawer traces a row to the truth file, prediction, alignment and run manifest; figures export as SVG, PNG or grey SVG and can be zoomed; the equivalence margin and the readings of contested replicons can be previewed without changing any verdict.
+- New table `benchmark.epi_fidelity_pairs.tsv`.
 - New table `benchmark.irt_rank_distribution.tsv`: the share of posterior draws in which each tool took each rank.
 - The report has a new view, "Evidence and robustness", with an evidence board: what each plan analysis did in this run and why any was skipped, benchmark coverage by track and truth evidence tier, the claims ledger, and links from each row to its source table. Rows can be filtered and saved as CSV, with a record of what was shown.
 - A run marked as a blind holdout (`PLASBENCH_HOLDOUT=1`, or a `HOLDOUT` file in the results) gets a report that holds no isolate-level truth.

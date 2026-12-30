@@ -56,7 +56,7 @@ VIEWS = [
      'more-metrics ranking-sensitivity statistics rank-robustness stratified which-tool scenarios replicon-recovery is-content is-census is-truth is-retention is-context mge-maps repeat-aware consensus graded-tiers accuracy-dimension feature-preservation bin-diagnostics bin-quality learn-agreement learn-multiplicity learn-stability learn-amrregions learn-synteny learn-copynumber learn-plsmd learn-published learn-drivers learn-novelty performance baselines-calibration scores'),
     ('evidence', 'Evidence and robustness', 'Evidence and robustness', 'check',
      'What the run can support: the evidence it covers, the state and claim tier of every analysis, and how far a result survives other truths and conditions.', False,
-     'evidence-board ev-ranking ev-truth'),
+     'evidence-board ev-ranking ev-truth ev-reconstruction ev-amr ev-epidemiology'),
     ('quality', 'Data and reference quality', 'Data and reference quality', 'shield',
      'The reference standard the scores rest on (design, tiers, labels, repeats) and checks on the assemblies, the cohort and the runs. Each card carries a status; open it for the detail.', True,
      'headline-design assembly-quality cohort-qc quast-diagnostics database-membership health isolate-difficulty reads-only orthogonal-evidence excluded-replicons label-schemes truth-label-audit learn-truthqc learn-readqc learn-assembly learn-refaudit metadata-completeness samples tools'),
@@ -93,7 +93,7 @@ ICONS = {
 
 
 SHORT_LABELS = {
-    "evidence-board": "Evidence board", "ev-ranking": "Ranking certainty", "ev-truth": "Truth uncertainty",
+    "evidence-board": "Evidence board", "ev-ranking": "Ranking certainty", "ev-truth": "Truth uncertainty", "ev-reconstruction": "Reconstruction levels", "ev-amr": "Resistance placement", "ev-epidemiology": "Epidemiological fidelity",
     "reads-only": "No reference",
     "which-tool": "Which tool, for what",
     "fig-landscape": "3D landscape", "fig-ladder": "Reconstruction ladder", "fig-forest": "CPRR differences", "fig-distributions": "CPRR distributions",

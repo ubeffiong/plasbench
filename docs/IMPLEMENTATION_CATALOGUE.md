@@ -8,7 +8,7 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 442 analysis modules, 26 registered tools and baselines (20 real tools), 433 registered
+**Size at the time of writing:** 443 analysis modules, 26 registered tools and baselines (20 real tools), 434 registered
 outputs, 74 run switches, 787 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-442 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+443 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -581,6 +581,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `report_evidence.py` | the "Evidence and robustness" view of the report: the tables of docs/GOLD_STANDARD_PLAN.md, shown with their state and claim tier. |
 | `report_evidence_charts.py` | the static SVG charts of the evidence view (python/report_evidence.py). |
 | `report_evidence_panels.py` | the ranking and truth panels of the evidence view (python/report_evidence.py). |
+| `report_evidence_plasmid.py` | the plasmid-level panels of the evidence view: how far each plasmid was reconstructed and why not, where the resistance genes |
 | `report_fig_binerrors.py` | Binning error profile: why a binner scores as it does, not only how much. |
 | `report_fig_complexity.py` | FIGURE 'Does isolate complexity explain performance?' (section fig-complexity). |
 | `report_fig_decision.py` | FIGURES 'Choosing a tool' (section fig-decision): six drawings that answer the questions a reader brings to a finished run. |
@@ -874,7 +875,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-433 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+434 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -914,7 +915,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.candidate_labels.tsv` | build_candidate_quality_dataset.py | None | not_surfaced | Candidate labels (selection-model dataset): Truth-derived labels kept apart from the features for later selection-model research; today's recommendations do not use them. |
 | `benchmark.candidate_multiplicity.tsv` | candidate_multiplicity.py | learn-multiplicity | shown | Candidates per plasmid: Per truth plasmid: candidates, best and combined coverage, redundancy, outcome. |
 | `benchmark.candidates.tsv` | candidate_multiplicity.py | learn-multiplicity | shown | Every predicted record: Per candidate: relationship to the others, chimera partners, off-target and unmapped bases. |
-| `benchmark.class_agreement.tsv` | class_agreement.py | evidence-board | partly | Replicon and mobility class agreement: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis class-agreement. Exploratory and descriptive; listed on the evidence board. |
+| `benchmark.class_agreement.tsv` | class_agreement.py | ev-epidemiology | shown | Replicon and mobility class agreement: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis class-agreement. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.clonal_groups.tsv` | clonal_groups.py | cohort-qc | shown | Clonal groups of isolates: The groups and their members are listed under the cohort QC flags. |
 | `benchmark.cluster_sensitivity.tsv` | cluster_sensitivity.py | evidence-board | partly | Intervals under study and lineage clusters: Written by stage 6 when plasmid-lineage wrote lineage clusters. Exploratory and descriptive; listed on the evidence board. |
 | `benchmark.cohort_qc_flags.tsv` | flag_cohort_outliers.py | cohort-qc | shown | Cohort QC flags: Table. |
@@ -943,13 +944,14 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.derived_arm.tsv` | derived_arm.py | consensus | shown | Fused methods beside the tools they are built from: Per fused (consensus) method and metric: its mean over the isolates it ran on, and the same isolates for each parent tool, for the best parent of each isolate (an oracle) and for the best trivial baseline, with wins, ties and losses; drawn in the Tool agreement and contig tiers section. Descriptive: no test, no rank, and the fused methods are in no ranking. |
 | `benchmark.difficulty_model.tsv` | difficulty_model.py | evidence-board | partly | Difficulty model per tool: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis difficulty-model. Exploratory and descriptive; listed on the evidence board. |
 | `benchmark.difficulty_plasmids.tsv` | difficulty_model.py | evidence-board | partly | Difficulty model: features and prediction per plasmid: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis difficulty-model. Exploratory and descriptive; listed on the evidence board. |
-| `benchmark.epi_fidelity.tsv` | epi_fidelity.py | evidence-board | partly | Epidemiological fidelity: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis epi-fidelity. Exploratory and descriptive; listed on the evidence board. |
+| `benchmark.epi_fidelity.tsv` | epi_fidelity.py | ev-epidemiology | shown | Epidemiological fidelity: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis epi-fidelity. Exploratory and descriptive; drawn in the Evidence and robustness view. |
+| `benchmark.epi_fidelity_pairs.tsv` | epi_fidelity.py | ev-epidemiology | shown | True and reconstructed distance of every compared plasmid pair: Written by stage 6 (plan analyses) with the fidelity table. Exploratory; drawn as the distance scatter. |
 | `benchmark.evidence_coverage.tsv` | evidence_coverage.py | reads-only | shown | Evidence coverage of reads-only isolates: Within, partly within or outside the scored isolates, with the reason per dimension (Isolates without a reference). |
 | `benchmark.evidence_domain.tsv` | evidence_coverage.py | reads-only | partly | Scored isolates as the evidence-coverage reference: Truth-free features of each scored isolate that an isolate without a reference is compared with; listed in the Artifact explorer. |
 | `benchmark.evidence_status.md` | evidence_status.py | files | partly | What the evidence supports, as Markdown: Readable summary. Listed in the Run files panel. |
 | `benchmark.evidence_status.tsv` | evidence_status.py | files | partly | What the evidence supports: One row per claim. Listed in the Run files panel. |
-| `benchmark.failure_causes.tsv` | failure_causes.py | evidence-board | partly | Inferred causes of each failing plasmid: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis failure-causes. Exploratory and descriptive; listed on the evidence board. |
-| `benchmark.failure_causes_summary.tsv` | failure_causes.py | evidence-board | partly | Inferred failure causes: counts: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis failure-causes. Exploratory and descriptive; listed on the evidence board. |
+| `benchmark.failure_causes.tsv` | failure_causes.py | ev-reconstruction | shown | Inferred causes of each failing plasmid: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis failure-causes. Exploratory and descriptive; drawn in the Evidence and robustness view. |
+| `benchmark.failure_causes_summary.tsv` | failure_causes.py | ev-reconstruction | shown | Inferred failure causes: counts: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis failure-causes. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.feature_preservation.tsv` | feature_preservation.py | feature-preservation | shown | Feature preservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.generalisation.tsv` | generalisation_curve.py | evidence-board | partly | Recovery by distance to the PLSDB: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis generalisation-curve. Exploratory and descriptive; listed on the evidence board. |
 | `benchmark.generalisation_slope.tsv` | generalisation_curve.py | evidence-board | partly | Recovery slope on distance to the PLSDB: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis generalisation-curve. Exploratory and descriptive; listed on the evidence board. |
@@ -987,8 +989,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.is_shared.tsv` | is_context.py | is-context | partly | Elements shared between plasmids and the chromosome: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.label_scheme_summary.tsv` | label_schemes.py | label-schemes | shown | Labelling scheme summary: Table. |
 | `benchmark.label_schemes.tsv` | label_schemes.py | label-schemes | shown | Labelling schemes, merged: Table. |
-| `benchmark.ladder.tsv` | reconstruction_ladder.py | evidence-board | partly | Correctness ladder per plasmid: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis ladder. Exploratory and descriptive; listed on the evidence board. |
-| `benchmark.ladder_summary.tsv` | reconstruction_ladder.py | evidence-board | partly | Correctness ladder: counts per tool: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis ladder. Exploratory and descriptive; listed on the evidence board. |
+| `benchmark.ladder.tsv` | reconstruction_ladder.py | ev-reconstruction | shown | Correctness ladder per plasmid: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis ladder. Exploratory and descriptive; drawn in the Evidence and robustness view. |
+| `benchmark.ladder_summary.tsv` | reconstruction_ladder.py | ev-reconstruction | shown | Correctness ladder: counts per tool: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis ladder. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.leaderboard.core.tsv` | leaderboard_split.py | files | partly | Leaderboard, core columns: The short table: rank, endpoint with interval, counts, failures, strict value. Listed in the Run files panel. |
 | `benchmark.leaderboard.detail.base_level.tsv` | leaderboard_split.py | files | partly | Leaderboard detail: base level: The leaderboard columns of this group, with the key columns. Listed in the Run files panel. |
 | `benchmark.leaderboard.detail.binning.tsv` | leaderboard_split.py | files | partly | Leaderboard detail: binning: The leaderboard columns of this group, with the key columns. Listed in the Run files panel. |
@@ -1002,8 +1004,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.leaderboard.md` | aggregate_results.py | files | shown | Leaderboard as Markdown: Linked from the Run files panel. |
 | `benchmark.leaderboard.tsv` | aggregate_results.py | leaderboard | shown | Leaderboard: Ranked table. |
 | `benchmark.leave_taxon_out.tsv` | leave_taxon_out.py | evidence-board | shown | Leave-taxon-out transfer: Table. |
-| `benchmark.ledger_readings.tsv` | ledger_readings.py | evidence-board | partly | Readings of the truth ledger: which contested replicon is a plasmid in each: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis ledger-readings. Exploratory and descriptive; listed on the evidence board. |
-| `benchmark.ledger_variants.tsv` | ledger_readings.py | evidence-board | partly | Scores under each reading of the truth ledger: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis ledger-readings. Exploratory and descriptive; listed on the evidence board. |
+| `benchmark.ledger_readings.tsv` | ledger_readings.py | ev-truth | shown | Readings of the truth ledger: which contested replicon is a plasmid in each: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis ledger-readings. Exploratory and descriptive; drawn in the Evidence and robustness view. |
+| `benchmark.ledger_variants.tsv` | ledger_readings.py | ev-truth | shown | Scores under each reading of the truth ledger: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis ledger-readings. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.manifest.json` | write_manifest.py | method | partly | Benchmark manifest: Settings appear in the method section. |
 | `benchmark.metadata_completeness.tsv` | aggregate_results.py | metadata-completeness | shown | Metadata completeness: Table. |
 | `benchmark.metamorphic.tsv` | metamorphic_audit.py | evidence-board | partly | Invariance and determinism audit: Written by running plasbench analysis metamorphic-audit on a tool command, not by stage 6; listed on the evidence board. |
@@ -1021,7 +1023,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.mge_structural_preservation.tsv` | is_context.py | is-context | partly | Curated mobile elements kept by each tool: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.missing_regions.tsv` | alignment_accuracy.py | accuracy-dimension | shown | Missing regions: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.ngoc.tsv` | feature_preservation.py | feature-preservation | shown | Gene order conservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
-| `benchmark.outbreak_linkage.tsv` | outbreak_linkage.py | evidence-board | partly | Outbreak linkage: Written by running plasbench analysis outbreak-linkage or by stage 6 when an outbreak truth table is present. Exploratory and descriptive; listed on the evidence board. |
+| `benchmark.outbreak_linkage.tsv` | outbreak_linkage.py | ev-epidemiology | shown | Outbreak linkage: Written by running plasbench analysis outbreak-linkage or by stage 6 when an outbreak truth table is present. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.outcome_states.tsv` | aggregate_results.py | outcome-states | shown | Run outcome states: Table. |
 | `benchmark.output_validation.tsv` | validate_outputs.py | files | partly | Output validation: Impossible or implausible values, if any. Listed in the Run files panel. |
 | `benchmark.paired_comparisons.tsv` | aggregate_results.py | statistics | shown | Paired tool comparisons: Table. |

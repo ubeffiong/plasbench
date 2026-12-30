@@ -8,6 +8,9 @@ are withheld from both the chart and the table; the linked source table still ho
 
 Standard library only.
 """
+import os
+import urllib.parse
+
 import report_common as rc
 import report_evidence as ev
 import report_evidence_charts as ch
@@ -34,6 +37,31 @@ def groups(rows):
     return dict(sorted(out.items()))
 
 
+def map_link(plasmid):
+    sample, _, name = plasmid.partition("/")
+    return f"#plasmid-maps?msample={urllib.parse.quote(sample, safe='')}&mplasmid={urllib.parse.quote(name, safe='')}" if name else ""
+
+
+def isolate_of(row):
+    """(isolate, plasmid or "") of a row, from whichever columns it has."""
+    sample = row.get("sample") or row.get("sample_id") or ""
+    plasmid = row.get("plasmid") or row.get("replicon_id") or ""
+    if "/" in plasmid:
+        sample, _, plasmid = plasmid.partition("/")
+    return sample, plasmid if sample else ""
+
+
+def evidence_files(results_dir, sample, tool):
+    """The files of the run behind one isolate (and tool), those that exist, as paths relative to the report."""
+    if not sample or "/" in sample or "\\" in sample or sample.startswith("."):
+        return []
+    wanted = [f"{sample}/truth.tsv"]
+    if tool and "/" not in tool and "\\" not in tool:
+        wanted += [f"{sample}/pred_{tool}.plasmid.fasta", f"{sample}/{tool}.pred_vs_ref.paf", f"{sample}/{tool}.per_plasmid.tsv"]
+    wanted.append("run_manifest.json")
+    return [f for f in wanted if os.path.isfile(os.path.join(str(results_dir), f))]
+
+
 def panel(ctx, figure_id, title, name, analysis, columns, figure=None, note="", hidden_when_thin=()):
     """The cards of one question. `columns` = [(header, field)]; `figure(group_rows, key)` returns an SVG string."""
     results_dir, status, tiers = ctx
@@ -49,10 +77,27 @@ def panel(ctx, figure_id, title, name, analysis, columns, figure=None, note="", 
         cells, attrs = [], []
         for r in part[:MAX_ROWS]:
             withheld = thin(r)
-            cells.append([rc.missing("withheld: " + withheld) if withheld and field in hidden_when_thin else (r.get(field) or "").replace("_", " ") if field == "status"
-                          else r.get(field) or rc.missing("not available in this table") for _header, field in columns])
+            sample, plasmid = isolate_of(r)
+            row = []
+            for _header, field in columns:
+                if withheld and field in hidden_when_thin:
+                    row.append(rc.missing("withheld: " + withheld))
+                elif field == "status":
+                    row.append((r.get(field) or "").replace("_", " "))
+                elif field == "plasmid" and plasmid:
+                    row.append(rc.Raw(f"<a href='{rc.esc(map_link(sample + '/' + plasmid))}' title='Open on the plasmid map'>{rc.esc(r.get(field))}</a>"))
+                else:
+                    row.append(r.get(field) or rc.missing("not available in this table"))
+            cells.append(row)
             tool = r.get("tool") or ""
-            attrs.append({"source": f"benchmark.{name}.tsv", **({"track": track} if track else {}), **({"tool": tool} if tool else {})})
+            extra = {"source": f"benchmark.{name}.tsv", **({"track": track} if track else {}), **({"tool": tool} if tool else {}),
+                     **({"sample": sample} if sample else {}), **({"variant": r["variant"]} if r.get("variant") else {})}
+            files = evidence_files(results_dir, sample, tool)
+            if files:
+                extra["files"] = ";".join(files)
+            if plasmid:
+                extra["map"] = map_link(f"{sample}/{plasmid}")
+            attrs.append(extra)
         part_state = "underpowered" if part and all(thin(r) for r in part) else state
         cut = f" The table shows the first {MAX_ROWS} of {len(part)} rows." if len(part) > MAX_ROWS else ""
         lead = (f"<p>{ev.state_chip(part_state)} {badge} <a href='benchmark.{name}.tsv' download>benchmark.{name}.tsv</a></p>")
@@ -64,6 +109,7 @@ def panel(ctx, figure_id, title, name, analysis, columns, figure=None, note="", 
 
 # ------------------------------------------------------------------------------------------------ ranking
 def ranking_section(ctx):
+    results_dir = ctx[0]
 
 
 
@@ -81,14 +127,19 @@ def ranking_section(ctx):
             else:
                 cells[(a, b)], cells[(b, a)] = p, None if p is None else 1 - p
         return ch.matrix_chart("Probability that the row tool ranks above the column tool", cells, weak,
-                               "Cell: share of posterior draws in which the row tool is above the column tool.")
+                               "Cell: share of posterior draws in which the row tool is above the column tool. Select a cell for the isolates.",
+                               detail=pair_isolates(results_dir, key, cells))
 
     def forest(part, key):
         rows = [{"label": f"{r['tool_a']} − {r['tool_b']}", "tool": r["tool_a"], "value": num(r, "mean_difference_clusters"), "low": num(r, "ci_lo"),
                  "high": num(r, "ci_hi"), "thin": thin(r)} for r in part]
         margins = {num(r, "margin") for r in part} - {None}
         band = (-margins.copy().pop(), margins.pop()) if len(margins) == 1 else None
-        return ch.interval_chart("Paired difference with its interval and the equivalence margin", rows, "difference, mean over study clusters", band=band, zero=0.0)
+        svg = ch.interval_chart("Paired difference with its interval and the equivalence margin", rows, "difference, mean over study clusters", band=band, zero=0.0)
+        if not svg or not band:
+            return svg
+        return svg + (f"<label class='ev-margin' data-needs-js hidden>Preview another margin <input type='range' min='0' max='{3 * band[1]:.4g}' step='{band[1] / 10:.4g}' "
+                      f"value='{band[1]:.4g}'> <output>{band[1]:.3g}</output> <span>(registered: {band[1]:.3g}; verdicts do not change)</span></label>")
 
     def scatter(part, key):
         points = [{"label": r["sample"], "x": num(r, "difficulty_mean"), "y": num(r, "informativeness")} for r in part]
@@ -119,7 +170,23 @@ def ranking_section(ctx):
 
 
 # ------------------------------------------------------------------------------------------------ truth
+def pair_isolates(results_dir, key, cells):
+    """{(tool a, tool b): "isolate: a 0.91, b 0.87; ..."} of the isolates both tools were scored on, read from scores.tsv."""
+    track, _task, metric = key
+    values = {}
+    for r in rc.read_tsv(os.path.join(str(results_dir), "scores.tsv")) or []:
+        if (r.get("analysis_track") or "") == track and r.get(metric):
+            values.setdefault(r.get("tool"), {})[r.get("sample")] = r[metric]
+    out = {}
+    for a, b in cells:
+        shared = sorted(set(values.get(a, {})) & set(values.get(b, {})))[:60]
+        if shared:
+            out[(a, b)] = "|".join(f"{s}: {a} {values[a][s]}, {b} {values[b][s]}" for s in shared)
+    return out
+
+
 def truth_section(ctx):
+    results_dir = ctx[0]
     def tiers_chart(part, key):
         counts = {}
         for r in part:
@@ -160,6 +227,17 @@ def truth_section(ctx):
                  "note": f"{r.get('recovered')} of {r.get('scored')}"} for r in part]
         return ch.bar_chart("Recovery by boundary class", bars, "share of scored replicons recovered", hi=1.0)
 
+    def inside_outside(part, key):
+        series = {r["tool"]: [num(r, "inside"), num(r, "outside")] for r in part if not thin(r)}
+        return ch.slope_chart("Score on confident truth against doubtful truth", series, ["confident truth", "outside it"], "where the truth is less certain")
+
+    def readings(part, key):
+        variants = sorted({r["variant"] for r in part})
+        series = {}
+        for r in part:
+            series.setdefault(r["tool"], [None] * len(variants))[variants.index(r["variant"])] = num(r, "mean_value")
+        return ch.slope_chart("Mean value under each reading of the contested replicons", series, variants, "reading of the contested replicons")
+
     region_columns = [("Tool", "tool"), ("Variants", "variants"), ("Baseline", "baseline_value"), ("Lowest", "min_value"), ("Highest", "max_value"),
                       ("Width", "interval_width"), ("Baseline rank", "baseline_rank"), ("Best rank", "best_rank"), ("Worst rank", "worst_rank")]
     sensitivity_note = "A range over truth readings is a sensitivity range, not a confidence interval."
@@ -173,6 +251,14 @@ def truth_section(ctx):
             panel(ctx, "ev-truth-uncertainty", "How far does each score depend on the doubtful truth?", "truth_uncertainty", "truth-uncertainty",
                   [("Tool", "tool"), ("Replicons", "replicons"), ("Confident", "confident"), ("Uncertain", "uncertain"), ("Point", "point"), ("From", "low"),
                    ("To", "high"), ("Readings", "readings"), ("Status", "status")], sensitivity, sensitivity_note, hidden_when_thin=("low", "high")),
+            panel(ctx, "ev-truth-inside", "Do tools do worse where the truth is doubtful?", "truth_uncertainty", "truth-uncertainty",
+                  [("Tool", "tool"), ("Confident truth", "inside"), ("Outside it", "outside"), ("Status", "status")], inside_outside,
+                  hidden_when_thin=("inside", "outside")),
+            variant_filter(results_dir),
+            panel(ctx, "ev-truth-readings", "What changes under each reading of a contested replicon?", "ledger_variants", "ledger-readings",
+                  [("Reading", "variant"), ("Tool", "tool"), ("Mean value", "mean_value"), ("Isolates", "samples")], readings),
+            panel(ctx, "ev-truth-contested", "What does each reading treat as a plasmid?", "ledger_readings", "ledger-readings",
+                  [("Reading", "variant"), ("Kind", "kind"), ("Contested", "contested"), ("As plasmid", "plasmid"), ("Not as plasmid", "not_plasmid")]),
             panel(ctx, "ev-truth-pairs", "Does the order of two tools survive the plausible truths?", "truth_uncertainty_pairs", "truth-uncertainty",
                   [("Tool A", "tool_a"), ("Tool B", "tool_b"), ("Readings", "readings"), ("A above", "a_above"), ("B above", "b_above"), ("Tied", "tied"),
                    ("Status", "status")], shares, hidden_when_thin=("a_above", "b_above", "tied")),
@@ -191,6 +277,14 @@ def truth_section(ctx):
     return rc.section(TRUTH_ID, "Truth: how much depends on the reference?", lead, "".join(body))
 
 
+def variant_filter(results_dir):
+    """A choice of one precomputed reading; it hides the other rows and re-scores nothing."""
+    names = sorted({r.get("variant") for r in (rc.read_tsv(ev.table_path(results_dir, "ledger_readings")) or []) if r.get("variant")})
+    if not names:
+        return ""
+    return "<div class='ev-filters' data-needs-js hidden>" + ev.filter_select("variant", "Show one reading", [(n, n) for n in names]) + "</div>"
+
+
 def filters(ctx, names):
     """Track and tool filters offering only what these tables hold."""
     rows = [r for name in names for r in (rc.read_tsv(ev.table_path(ctx[0], name)) or [])]
@@ -201,6 +295,19 @@ def filters(ctx, names):
     return ("<div class='ev-filters' data-needs-js hidden>"
             + ev.filter_select("track", "Track", [(t, t.replace("_", " ")) for t in tracks])
             + ev.filter_select("tool", "Highlight tool", [(t, t) for t in tools]) + "</div>")
+
+
+# every table of the plan is drawn by a panel, or is named here with why it is not (test/test_report_evidence.py)
+DRAWN_ELSEWHERE = {
+    "tool_diversity": "drawn by the Tool agreement section (#consensus)",
+    "tool_complementarity": "listed on the evidence board; its figure is in the Figures view",
+    "complementarity_summary": "listed on the evidence board; its figure is in the Figures view",
+}
+BOARD_ONLY = {name: "listed on the evidence board until its panel is built" for name in (
+    "metric_axioms", "tool_cards", "baseline_skill", "deposition_split", "selective_prediction", "plasmid_lineage", "plasmid_lineage_samples", "cluster_sensitivity",
+    "plasmid_transport", "hypothesis_tests", "difficulty_model", "difficulty_plasmids", "truth_ledger_variants", "boundary_classes", "boundary_summary",
+    "rank_stability_ledger", "generalisation", "generalisation_slope", "cost_estimate", "irt_calibration", "leave_taxon_out", "arm_gap", "defect_injection",
+    "metamorphic", "graph_eval", "graph_paths", "adaptive_design")}
 
 
 def sections(results_dir, status, tiers):

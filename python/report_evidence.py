@@ -39,7 +39,7 @@ STATE_LABEL = {"available": "● Available", "exploratory": "◐ Exploratory", "
                "unavailable": "○ Unavailable", "failed": "■ Failed", "withheld": "■ Withheld", "invalid": "■ Invalid table"}
 THIN_STATUSES = {"too_few_clusters", "too_few_pairs", "too_few_records", "too_few_plasmids", "too_few_samples", "too_few", "withheld", "not_assessable", "inconclusive"}
 BOARD_ID = "evidence-board"
-SECTION_IDS = (BOARD_ID, "ev-ranking", "ev-truth")
+SECTION_IDS = (BOARD_ID, "ev-ranking", "ev-truth", "ev-reconstruction", "ev-amr", "ev-epidemiology")
 
 # the tables each analysis writes (benchmark.<name>.tsv), first one first
 ANALYSIS_TABLES = {
@@ -47,7 +47,7 @@ ANALYSIS_TABLES = {
     "rank-equivalence": ("rank_equivalence",), "baseline-skill": ("baseline_skill",), "deposition-split": ("deposition_split",),
     "selective-prediction": ("selective_prediction",), "plasmid-lineage": ("plasmid_lineage", "plasmid_lineage_samples"),
     "cluster-sensitivity": ("cluster_sensitivity",), "plasmid-transport": ("plasmid_transport",), "hypothesis-tests": ("hypothesis_tests",),
-    "difficulty-model": ("difficulty_model", "difficulty_plasmids"), "ladder": ("ladder", "ladder_summary"), "epi-fidelity": ("epi_fidelity",),
+    "difficulty-model": ("difficulty_model", "difficulty_plasmids"), "ladder": ("ladder", "ladder_summary"), "epi-fidelity": ("epi_fidelity", "epi_fidelity_pairs"),
     "class-agreement": ("class_agreement",), "outbreak-linkage": ("outbreak_linkage",),
     "truth-ledger": ("truth_ledger", "truth_ledger_agreement", "truth_ledger_variants"), "boundary-classes": ("boundary_classes", "boundary_summary"),
     "boundary-stratum": ("boundary_stratum",), "truth-uncertainty": ("truth_uncertainty", "truth_uncertainty_pairs"),
@@ -172,7 +172,11 @@ def card(figure_id, title, headers, rows, attrs=None, sources=(), note="", tier=
         table = f"<div class='ev-figure'>{figure}</div><details class='ev-twin'><summary>View as table ({len(body)} rows)</summary>{table}</details>"
     return rc.Raw(f"<div class='ev-card' id='{rc.esc(figure_id)}'{meta}><div class='ev-card-head'><h3>{rc.esc(title)}</h3>"
                   "<span class='ev-actions' data-needs-js hidden><button type='button' data-ev-export='csv'>CSV</button>"
-                  "<button type='button' data-ev-export='meta'>Figure record</button></span></div>"
+                  "<button type='button' data-ev-export='meta'>Figure record</button>"
+                  + ("<button type='button' data-ev-export='svg'>SVG</button><button type='button' data-ev-export='png'>PNG</button>"
+                     "<button type='button' data-ev-export='mono'>SVG, grey</button>"
+                     "<button type='button' data-ev-zoom='1.25' aria-label='Zoom in'>+</button><button type='button' data-ev-zoom='0.8' aria-label='Zoom out'>−</button>"
+                     if figure else "") + "</span></div>"
                   + lead + (f"<p class='ev-note'>{rc.esc(note)}</p>" if note else "")
                   + "<p class='ev-count' aria-live='polite'></p>" + table + "</div>")
 
@@ -248,8 +252,10 @@ def board_section(results_dir, scores_path):
 
 def inject(page, results_dir, data_dir, scores_path):
     page = rc.add_style(page)
-    import report_evidence_panels                      # it imports this module, so it is imported here
+    import report_evidence_panels                      # these import this module, so they are imported here
+    import report_evidence_plasmid
     built = [(BOARD_ID, "Evidence board", str(board_section(results_dir, scores_path)))]
     built += report_evidence_panels.sections(results_dir, load_status(results_dir), claim_tiers())
+    built += report_evidence_plasmid.sections(results_dir, load_status(results_dir), claim_tiers())
     html = "".join(section for _i, _l, section in built)
     return rc.inject_sections(page, html + asset("evidence_style.html") + asset("evidence_script.html"), [(i, label) for i, label, _s in built])
