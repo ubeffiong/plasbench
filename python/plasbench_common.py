@@ -991,3 +991,78 @@ def run_cli(main, argv=None):
         prog = os.path.splitext(os.path.basename(sys.argv[0]))[0]
         sys.stderr.write("error (%s): %s\n" % (prog, what))
         return 2
+
+
+# --- input checks shared by the structural-evidence scripts -------------------------------------------------------------------------------
+# These scripts read tables written by other stages and by people. A malformed table ends a script with one `ERROR:` line that names the file
+# and the row, never with a traceback, and never by quietly reading a wrong number (a zero length, a reversed interval, a duplicated id).
+
+def read_guarded(label, function, *args, **kwargs):
+    """Call a reader of an input file; a malformed file ends the script with one ERROR line naming it, not a traceback."""
+    try:
+        return function(*args, **kwargs)
+    except (ValueError, IndexError, KeyError, TypeError) as exc:
+        sys.exit(f"ERROR: {label} is malformed ({type(exc).__name__}: {exc})")
+
+
+def require_columns(rows, columns, label):
+    """`rows` unchanged, after checking the first row has every column in `columns` (an empty table is left to the caller)."""
+    if rows:
+        absent = [c for c in columns if c not in rows[0]]
+        if absent:
+            sys.exit(f"ERROR: {label} lacks the column(s) {', '.join(absent)}; is it tab-separated, with its header row?")
+    return rows
+
+
+def valid_intervals(rows, label="", start="start", end="end"):
+    """(rows whose `start` and `end` are integers with 0 <= start < end, both made int, and without an exact repeat; the number of rows dropped). A warning on stderr names the count."""
+    kept, dropped, seen = [], 0, set()
+    for row in rows or []:
+        try:
+            s, e = int(str(row.get(start)).strip()), int(str(row.get(end)).strip())
+        except (TypeError, ValueError):
+            dropped += 1
+            continue
+        if s < 0 or e <= s or not row.get("sequence_id"):
+            dropped += 1
+            continue
+        key = (row.get("sequence_id"), s, e, row.get("feature_type"), row.get("label"))
+        if key in seen:      # the same call twice (two annotators, a table appended to itself) would count one gene as two
+            dropped += 1
+            continue
+        seen.add(key)
+        kept.append(dict(row, **{start: s, end: e}))
+    if dropped:
+        sys.stderr.write(f"WARNING: {dropped} row(s) of {label or 'a table'} dropped: coordinates that are not integers, are negative or are reversed, a repeat of an "
+                         f"earlier row, or no sequence_id\n")
+    return kept, dropped
+
+
+def read_truth_rows(path, extra_types=()):
+    """truth.tsv as a list of {sequence_id, molecule_type (upper case), length (int)}; exits with an ERROR naming the row for a missing file or column, a
+    molecule type other than PLASMID/CHROMOSOME (plus `extra_types`), a length that is not a positive integer, or a duplicated sequence_id."""
+    rows = read_tsv_rows(path, missing=None)
+    if rows is None:
+        sys.exit(f"ERROR: truth table not found: {path}")
+    if not rows:
+        sys.exit(f"ERROR: truth table has no rows: {path}")
+    require_columns(rows, ("sequence_id", "molecule_type", "length"), f"truth table {path}")
+    allowed = {"PLASMID", "CHROMOSOME", *(t.upper() for t in extra_types)}
+    seen, out = set(), []
+    for number, row in enumerate(rows, start=2):
+        sid, mol = (row.get("sequence_id") or "").strip(), (row.get("molecule_type") or "").strip().upper()
+        try:
+            length = int(str(row.get("length")).strip())
+        except (TypeError, ValueError):
+            sys.exit(f"ERROR: truth table {path}, row {number} ({sid or 'no id'}): length {row.get('length')!r} is not an integer")
+        if not sid:
+            sys.exit(f"ERROR: truth table {path}, row {number}: no sequence_id")
+        if mol not in allowed:
+            sys.exit(f"ERROR: truth table {path}, row {number} ({sid}): molecule_type {mol!r} is not one of {', '.join(sorted(allowed))}")
+        if length <= 0:
+            sys.exit(f"ERROR: truth table {path}, row {number} ({sid}): length {length} is not positive")
+        if sid in seen:
+            sys.exit(f"ERROR: truth table {path}, row {number}: duplicate sequence_id {sid}")
+        seen.add(sid)
+        out.append({"sequence_id": sid, "molecule_type": mol, "length": length})
+    return out
