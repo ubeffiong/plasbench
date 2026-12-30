@@ -72,7 +72,7 @@ truth_sample() {
                     --out-reference "$REF" --out-truth "$TRUTH" \
                     --out-provenance "$SDIR/truth_provenance.json" \
                     --min-chromosome-length "$HYBRID_TRUTH_MIN_CHROMOSOME_LENGTH" \
-                    --route "${HYBRID_TRUTH_ROUTE:-unicycler}" --platform "$LR_PLATFORM_ROUTE" --platform-source "$LR_PLATFORM_SOURCE" --medaka-model "${HYBRID_TRUTH_MEDAKA_MODEL:-}" \
+                    --route "${HYBRID_TRUTH_ROUTE:-unicycler}" ${LR_PLATFORM_ROUTE:+--platform "$LR_PLATFORM_ROUTE" --platform-source "$LR_PLATFORM_SOURCE"} --medaka-model "${HYBRID_TRUTH_MEDAKA_MODEL:-}" \
                     --threads "$HYBRID_TRUTH_THREADS" 2> >(tee -a "$LOG_DIR/${SAMPLE}.truth.log" >&2); then
                 warn "self-assembled hybrid truth build failed for $SAMPLE; see $LOG_DIR/${SAMPLE}.truth.log"
                 return 0

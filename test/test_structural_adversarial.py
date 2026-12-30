@@ -247,6 +247,10 @@ check("every new stage-2 step only warns when it fails (the isolate's truth is n
 check("reads are labelled independent only when the sheet declares it, and never for a truth this stage built from them",
       re.search(r'yes\|true\|1\) \[\[ "\$TRUTH_SOURCE" == "self_assembled_hybrid" \]\] \|\| TRS_ARGS\+=\(--independent-reads\)', truth_sh) is not None, "")
 
+check("an empty platform is never passed on the command line (the Unicycler route takes none and argparse rejects an empty value)",
+      all(truth_sh[max(0, m.start() - 25):m.start()].endswith("${LR_PLATFORM_ROUTE:+") for m in re.finditer(re.escape('--platform "$LR_PLATFORM_ROUTE"'), truth_sh))
+      and '${LR_PLATFORM_ROUTE:+--platform' in truth_sh, "")
+
 # --- the platform order of precedence as the stage evaluates it: the sample's own column, then the settings, then nothing
 line = re.search(r'^\s*(LR_DECLARED="\$\(sample_column[^\n]*)$', truth_sh, re.M)
 check("the stage's platform line is found", line is not None)
@@ -258,7 +262,9 @@ if line:
         def declared(sample, **env):
             script = ('cd "$ROOT"; source scripts/lib.sh; SAMPLE_SHEET="$SHEET"; SAMPLE="$S"; set +u\n' + line.group(1) + '\necho "$LR_DECLARED"')
             r = subprocess.run(["bash", "-c", script], capture_output=True, text=True, env=dict(os.environ, ROOT=ROOT.as_posix(), SHEET=sheet.as_posix(), S=sample, **env))
-            return r.stdout.strip().splitlines()[-1] if r.stdout.strip() else f"ERR {r.stderr[-120:]}"
+            if r.returncode != 0:
+                return f"ERR {r.stderr[-120:]}"
+            return (r.stdout.rstrip("\n").split("\n") or [""])[-1]
 
         sees_repo = subprocess.run(["bash", "-c", 'cd "$ROOT" && test -f scripts/lib.sh'], capture_output=True, env=dict(os.environ, ROOT=ROOT.as_posix())).returncode == 0
         works = sees_repo and declared("A") == "hifi"
