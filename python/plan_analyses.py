@@ -381,8 +381,12 @@ def recipes(c):
         if not c.has_per_plasmid():
             raise Skip("no per_plasmid tables")
         outs = [c.out("truth_uncertainty"), c.out("truth_uncertainty_pairs")]
+        more = ["--repeat-groups", c.out("reference_repeat_groups")] if c.exists(c.out("reference_repeat_groups")) else []
+        evidence = os.environ.get("ORTHOGONAL_EVIDENCE") or (str(c.D / "orthogonal_evidence.tsv") if c.D else "")
+        if evidence and Path(evidence).is_file():
+            more += ["--orthogonal", evidence]
         return [py("truth_uncertainty.py", "--results-dir", c.R, "--ledger-table", ledger_table("truth_ledger"), "--variants", ledger_table("truth_ledger_variants"),
-                   "--out", outs[0], "--pairs-out", outs[1])], outs
+                   *more, "--out", outs[0], "--pairs-out", outs[1])], outs
 
     def ledger_readings():
         if not c.scores.is_file():
@@ -406,7 +410,11 @@ def recipes(c):
     def failure_causes():
         if not c.exists(c.out("candidate_multiplicity")):
             raise Skip("no benchmark.candidate_multiplicity.tsv")
-        return [py("failure_causes.py", "--multiplicity", c.out("candidate_multiplicity"), *min_length_args(c.tools), "--out", c.out("failure_causes"), "--summary", c.out("failure_causes_summary"))], [c.out("failure_causes"), c.out("failure_causes_summary")]
+        evidence = ["--results-dir", c.R, *(["--data-dir", str(c.D)] if c.D else [])]
+        for flag, name in (("--candidates", "candidates"), ("--novelty", "plsdb_novelty")):
+            if c.exists(c.out(name)):
+                evidence += [flag, c.out(name)]
+        return [py("failure_causes.py", "--multiplicity", c.out("candidate_multiplicity"), *min_length_args(c.tools), *evidence, "--out", c.out("failure_causes"), "--summary", c.out("failure_causes_summary"))], [c.out("failure_causes"), c.out("failure_causes_summary")]
 
     def cost_estimate():
         if not c.exists(c.out("cost_accuracy")):

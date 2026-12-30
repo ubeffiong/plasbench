@@ -5,6 +5,7 @@ under deliberate disturbance, what a run costs, and what the metrics themselves 
 
 Each panel draws numbers a table already holds (a few count rows); nothing is scored. A blank stays "not available". Standard library only.
 """
+import os
 from collections import Counter
 
 import report_common as rc
@@ -226,9 +227,25 @@ def cost_section(ctx):
             panel(ctx, "ev-cost-estimate", "What would a run cost, and does it fit a laptop?", "cost_estimate", "cost-estimate",
                   [("Tool", "tool"), ("Profile", "profile"), ("Thread-hours per isolate", "thread_hours_per_isolate"), ("US$ per isolate", "usd_per_isolate"),
                    ("kg CO₂e per isolate", "kg_co2e_per_isolate"), ("Peak memory GB", "peak_memory_gb"), ("Fits a laptop", "fits_laptop"), ("Assumption", "assumption")],
-                  memory, "Money and carbon come from the stated profile's prices and factors; they are assumptions, not measurements. Temporary disk and I/O are not measured yet.")]
+                  memory, "Money and carbon come from the stated profile's prices and factors; they are assumptions, not measurements."),
+            disk_card(ctx)]
     lead = "What each tool needs to run, beside what it achieved."
     return section(COST_ID, "Cost: compute, memory and carbon", lead, body)
+
+
+def disk_card(ctx):
+    """Each run's disk reads and writes and what its folder holds, from stage 4's resource table; blank cells are not measured."""
+    path = os.path.join(str(ctx[0]), "tool_run_resources.tsv")
+    fields = ("disk_read_mb", "disk_written_mb", "run_folder_kb")
+    rows = [r for r in (rc.read_tsv(path) or []) if any(r.get(f) for f in fields)]
+    if not rows:
+        return ("<div class='ev-card' id='ev-disk'><div class='ev-card-head'><h3>How much does each run read, write and leave on disk?</h3></div>"
+                f"<p>{ev.state_chip('unavailable')}</p><p class='ev-note'>Not measured in this run: stage 4 records it in tool_run_resources.tsv where GNU time is installed.</p></div>")
+    cells = [[r.get("sample", ""), r.get("tool", ""), *(r.get(f) or rc.missing("not measured") for f in fields)] for r in rows[:panels.MAX_ROWS]]
+    cut = f" The table shows the first {panels.MAX_ROWS} of {len(rows)} rows." if len(rows) > panels.MAX_ROWS else ""
+    return str(ev.card("ev-disk", "How much does each run read, write and leave on disk?", ["Isolate", "Tool", "Read MB", "Written MB", "Run folder KB"], cells,
+                       [{"source": "tool_run_resources.tsv", "tool": r.get("tool", ""), "sample": r.get("sample", "")} for r in rows[:panels.MAX_ROWS]],
+                       sources=("tool_run_resources.tsv",), note="Reads served from memory are not counted. The run folder is measured after the run; the peak of temporary files is not sampled." + cut))
 
 
 def design_section(ctx):

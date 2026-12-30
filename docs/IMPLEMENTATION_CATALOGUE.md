@@ -8,7 +8,7 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 444 analysis modules, 26 registered tools and baselines (20 real tools), 435 registered
+**Size at the time of writing:** 445 analysis modules, 26 registered tools and baselines (20 real tools), 435 registered
 outputs, 74 run switches, 787 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-444 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+445 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -580,6 +580,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `report_dimensions.py` | HTML sections for the further benchmark dimensions, built from stage-6 tables. |
 | `report_evidence.py` | the "Evidence and robustness" view of the report: the tables of docs/GOLD_STANDARD_PLAN.md, shown with their state and claim tier. |
 | `report_evidence_charts.py` | the static SVG charts of the evidence view (python/report_evidence.py). |
+| `report_evidence_graph.py` | the assembly graph around one truth plasmid (section ev-graph of the evidence view). |
 | `report_evidence_panels.py` | the ranking and truth panels of the evidence view (python/report_evidence.py). |
 | `report_evidence_plasmid.py` | the plasmid-level panels of the evidence view: how far each plasmid was reconstructed and why not, where the resistance genes |
 | `report_evidence_rest.py` | the remaining panels of the evidence view: what makes a plasmid hard, whether a probability can be trusted, how the tools behave |

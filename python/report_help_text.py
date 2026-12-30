@@ -72,7 +72,7 @@ HELP = {
         "Thread-hours and memory are recorded from the run; money and carbon come from the stated profile's prices and factors.",
         "On the scatter, up and to the left is better. The memory slider only moves a reference line.",
         "A method that does not fit the computer in front of you is not an option there.",
-        "Runtime depends on the hardware; temporary disk and I/O are not measured."),
+        "Runtime depends on the hardware; the peak of temporary files is not sampled."),
     "ev-design": H(
         "What the metrics guarantee, what each tool is, and which isolate would add most.",
         "The metric axiom checks, tool cards and adaptive-design table.",
@@ -80,6 +80,13 @@ HELP = {
         "Open the table under the grid for the counterexample of a violated cell.",
         "A ranking is only as trustworthy as the measure behind it.",
         "A property satisfied in the trials run is not a proof."),
+    "ev-graph": H(
+        "What the assembly graph looks like around one truth plasmid.",
+        "Each isolate's assembly_graph.gfa, its contigs and their alignment to the reference, the annotated features and the tools' plasmid records.",
+        "A segment is labelled only when a contig with the same sequence aligns to a truth molecule; the layout follows link distance and segment name.",
+        "Choose a plasmid. Blue segments carry it, orange another plasmid, grey the chromosome, white are unlabelled. A dashed ring is a dead end.",
+        "A plasmid tangled with repeats or the chromosome is hard for every tool.",
+        "Only nearby segments are drawn, and an unlabelled segment is not evidence of anything."),
     "ev-epidemiology": H(
         "Whether plasmids that are close in truth are still close after reconstruction, and keep their labels.",
         "The epidemiological fidelity, distance-pair, class agreement and outbreak linkage tables.",

@@ -48,7 +48,7 @@ from plasbench_common import percentile  # noqa: E402,F401  (the one shared impl
 
 
 def read_cpu(logs_dir, sample, tool):
-    """CPU seconds (user + system) from the three-number .rss file, or None."""
+    """CPU seconds (user + system) from the .rss file (memory, user, system, and on newer runs two disk counts), or None."""
     if not logs_dir:
         return None
     path = os.path.join(logs_dir, f"{sample}.{tool}.rss")
@@ -56,11 +56,11 @@ def read_cpu(logs_dir, sample, tool):
         lines = open(path, encoding="utf-8").read().strip().splitlines()
     except OSError:
         return None
-    # One three-number line per attempt (a retried run appends): the runtime in tool_status.tsv covers every attempt, so the CPU seconds must too.
+    # One line of numbers per attempt (a retried run appends): the runtime in tool_status.tsv covers every attempt, so the CPU seconds must too.
     total, seen = 0.0, False
     for line in lines:
         parts = line.split()
-        if len(parts) == 3 and number(parts[0]) is not None:
+        if len(parts) in (3, 5) and number(parts[0]) is not None:
             user, system = number(parts[1]), number(parts[2])
             if user is not None and system is not None:
                 total += user + system

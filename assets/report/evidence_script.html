@@ -48,6 +48,11 @@ function apply() {
   all(document, '.ev-mark[data-tool]').forEach(function (mark) {
     mark.style.opacity = filters.tool && mark.getAttribute('data-tool') !== filters.tool ? '0.2' : '';      /* highlight, never re-draw */
   });
+  all(document, '.ev-mark[data-tools]').forEach(function (mark) {
+    mark.style.opacity = filters.tool && mark.getAttribute('data-tools').split(';').indexOf(filters.tool) < 0 ? '0.2' : '';
+  });
+  var graphs = all(document, '.ev-card[data-ev-graph]');                                /* one graph neighbourhood at a time */
+  graphs.forEach(function (card, i) { card.hidden = filters.graph ? card.getAttribute('data-ev-graph') !== filters.graph : i > 0; });
   all(document, '.ev-card[data-ev-track]').forEach(function (card) { card.hidden = !!filters.track && card.getAttribute('data-ev-track') !== filters.track; });
   all(document, '.ev-card').forEach(function (card) {
     var rows = all(card, 'tbody tr'), shown = 0, active = false;

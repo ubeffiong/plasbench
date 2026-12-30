@@ -149,7 +149,11 @@ record_status() {
             if [[ ! -x "$TIME_BIN" ]]; then rss_note="/usr/bin/time not installed"
             else rss_note="not measured (timed out, killed, or the tool does not run under the profiler)"; fi
         fi
-        printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$sample" "$tool" "$threads" "$attempt_seconds" "$rss" "$rss_note" \
+        local io_mb folder_kb=""
+        io_mb="$(profile_io "$LOG_DIR/${sample}.${tool}.rss")"
+        # what the run's own folder holds afterwards; the peak of its temporary files is not sampled
+        [[ -n "${OUT:-}" && -d "${OUT:-}" ]] && folder_kb="$(du -sk "$OUT" 2>/dev/null | cut -f1)"
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$sample" "$tool" "$threads" "$attempt_seconds" "$rss" "$rss_note" "$io_mb" "$folder_kb" \
             > "$RESOURCE_SHARDS/${sample}.${tool}.tsv"
     fi
 }
@@ -209,13 +213,16 @@ retry_exec() {
 
 profile_start() { date +%s; }
 profile_elapsed() { printf '%s' "$(( $(date +%s) - $1 ))"; }
-# /usr/bin/time writes 'maxrss user_cpu system_cpu' on its LAST line (a failed run adds a status line
+# /usr/bin/time writes 'maxrss user_cpu system_cpu fs_inputs fs_outputs' on its LAST line (a failed run adds a status line
 # before it); the memory figure is the first field, the CPU seconds are read by performance_summary.py.
-profile_rss() { [[ -s "$1" ]] && awk '$1 ~ /^[0-9]+$/ && NF == 3 { if ($1 + 0 > m) m = $1 + 0; seen = 1 } END { if (seen) printf "%d", m }' "$1" || true; }
+profile_rss() { [[ -s "$1" ]] && awk '$1 ~ /^[0-9]+$/ && (NF == 3 || NF == 5) { if ($1 + 0 > m) m = $1 + 0; seen = 1 } END { if (seen) printf "%d", m }' "$1" || true; }
+# MB read from and written to disk by every attempt, tab separated: GNU time counts 512-byte blocks that reached the file system (cached reads are not counted).
+# Both blank when the profiler did not report them: not measured is never 0.
+profile_io() { [[ -s "$1" ]] && awk '$1 ~ /^[0-9]+$/ && NF == 5 { r += $4; w += $5; seen = 1 } END { if (seen) printf "%.1f\t%.1f", r / 2048, w / 2048; else printf "\t" }' "$1" || printf '\t'; }
 profile_exec() {
     PROFILE_RSS_FILE="$LOG_DIR/${SAMPLE}.${TOOL}.rss"; rm -f "$PROFILE_RSS_FILE"
     local exit_file="$LOG_DIR/${SAMPLE}.${TOOL}.exit" rc=0; rm -f "$exit_file" "$LOG_DIR/${SAMPLE}.${TOOL}.attempts"
-    if [[ -x "$TIME_BIN" ]]; then retry_exec run_with_heartbeat "$SAMPLE / $TOOL" with_budget "$TIME_BIN" -a -f '%M %U %S' -o "$PROFILE_RSS_FILE" "$@" || rc=$?; else retry_exec run_with_heartbeat "$SAMPLE / $TOOL" with_budget "$@" || rc=$?; fi
+    if [[ -x "$TIME_BIN" ]]; then retry_exec run_with_heartbeat "$SAMPLE / $TOOL" with_budget "$TIME_BIN" -a -f '%M %U %S %I %O' -o "$PROFILE_RSS_FILE" "$@" || rc=$?; else retry_exec run_with_heartbeat "$SAMPLE / $TOOL" with_budget "$@" || rc=$?; fi
     printf '%s\n' "$rc" > "$exit_file"
     return "$rc"
 }
@@ -223,7 +230,7 @@ profile_exec_in_dir() {
     local run_dir="$1"; shift
     PROFILE_RSS_FILE="$LOG_DIR/${SAMPLE}.${TOOL}.rss"; rm -f "$PROFILE_RSS_FILE"
     local exit_file="$LOG_DIR/${SAMPLE}.${TOOL}.exit" rc=0; rm -f "$exit_file" "$LOG_DIR/${SAMPLE}.${TOOL}.attempts"
-    if [[ -x "$TIME_BIN" ]]; then retry_exec run_with_heartbeat "$SAMPLE / $TOOL" with_budget bash -c 'cd "$1" && "$TIME_BIN" -a -f "%M %U %S" -o "$2" "${@:3}"' _ "$run_dir" "$PROFILE_RSS_FILE" "$@" || rc=$?; else retry_exec run_with_heartbeat "$SAMPLE / $TOOL" with_budget bash -c 'cd "$1" && "${@:2}"' _ "$run_dir" "$@" || rc=$?; fi
+    if [[ -x "$TIME_BIN" ]]; then retry_exec run_with_heartbeat "$SAMPLE / $TOOL" with_budget bash -c 'cd "$1" && "$TIME_BIN" -a -f "%M %U %S %I %O" -o "$2" "${@:3}"' _ "$run_dir" "$PROFILE_RSS_FILE" "$@" || rc=$?; else retry_exec run_with_heartbeat "$SAMPLE / $TOOL" with_budget bash -c 'cd "$1" && "${@:2}"' _ "$run_dir" "$@" || rc=$?; fi
     printf '%s\n' "$rc" > "$exit_file"
     return "$rc"
 }
@@ -1508,7 +1515,7 @@ merge_shards "$OUTCOMES.tmp" "$(printf 'sample\ttool\tstatus\texit_code\tfailure
 keep_other_rows "$OUTCOMES" "$OUTCOMES.tmp" 2
 mv -f "$OUTCOMES.tmp" "$OUTCOMES"
 resource_shards=("${shards[@]/#"$STATUS_SHARDS"/"$RESOURCE_SHARDS"}")
-merge_shards "$RESULTS_DIR/tool_run_resources.tsv.tmp" "$(printf 'sample\ttool\tthreads\tattempt_seconds\tpeak_rss_kb\trss_note')" ${resource_shards[@]+"${resource_shards[@]}"}
+merge_shards "$RESULTS_DIR/tool_run_resources.tsv.tmp" "$(printf 'sample\ttool\tthreads\tattempt_seconds\tpeak_rss_kb\trss_note\tdisk_read_mb\tdisk_written_mb\trun_folder_kb')" ${resource_shards[@]+"${resource_shards[@]}"}
 keep_other_rows "$RESULTS_DIR/tool_run_resources.tsv" "$RESULTS_DIR/tool_run_resources.tsv.tmp" 2
 mv -f "$RESULTS_DIR/tool_run_resources.tsv.tmp" "$RESULTS_DIR/tool_run_resources.tsv"
 rm -rf "$STATUS_SHARDS" "$OUTCOME_SHARDS" "$RESOURCE_SHARDS"

@@ -179,12 +179,44 @@ def rest_checks():
         table("difficulty_plasmids", ("tool", "sample_id", "replicon_id", "log_length", "gc_offset", "repeat_density", "shared_with_others", "observed", "predicted"),
               ("a", "s", "p", "9", "0", "0", "0", "1", "0.7654"))
         html = {i: section for i, _l, section in rest.sections(tmp, {}, ev.claim_tiers())}
+        check("disk use that was not recorded is not measured, never 0", "Not measured in this run" in html["ev-cost"])
+        (Path(tmp) / "tool_run_resources.tsv").write_text("sample\ttool\tdisk_read_mb\tdisk_written_mb\trun_folder_kb\ns\ta\t12.5\t\t\n", encoding="utf-8")
+        shown = {i: section for i, _l, section in rest.sections(tmp, {}, ev.claim_tiers())}["ev-cost"]
+        check("recorded disk use is shown and the blanks stay not measured", "12.5" in shown and "not measured" in shown)
     check("a stability grid draws each outcome", ">same<" in html["ev-robustness"] and "calls differ" in html["ev-robustness"])
     check("the metric grid is one card, not one per metric", html["ev-design"].count("id='ev-axioms") == 1, html["ev-design"].count("id='ev-axioms"))
     check("a withheld model shows no prediction", "0.7654" not in html["ev-difficulty"])
 
 
 rest_checks()
+
+
+def graph_checks():
+    """The graph view: unavailable without a graph; with one, segments are labelled only through contigs of the same sequence, and the layout is stable."""
+    import tempfile
+    import report_evidence_graph as graph
+    with tempfile.TemporaryDirectory() as tmp:
+        sdir = Path(tmp) / "s1"
+        sdir.mkdir()
+        none = graph.sections(tmp, {}, {})[0][2]
+        check("without a graph the view says so", "Unavailable" in none and "<svg" not in none)
+        a, b, c = "ACGTTGCAAG" * 3, "GGGATCCATA" * 4, "TTTTCACCCA" * 2
+        (sdir / "assembly_graph.gfa").write_text(f"S\t1\t{a}\tdp:f:30\nS\t2\t{b}\nS\t3\t{c}\nL\t1\t+\t2\t+\t0M\n", encoding="utf-8")
+        rc_a = a.translate(str.maketrans("ACGT", "TGCA"))[::-1]
+        (sdir / "contigs.fasta").write_text(f">c1\n{rc_a}\n>c2\n{b}\n", encoding="utf-8")
+        (sdir / "contigs_vs_ref.paf").write_text(f"c1\t30\t0\t30\t-\tp\t500\t0\t30\t30\t30\t60\nc2\t40\t0\t40\t+\tchr\t9000\t0\t40\t40\t40\t60\n", encoding="utf-8")
+        (sdir / "truth.tsv").write_text("sequence_id\tmolecule_type\tlength\np\tPLASMID\t500\nchr\tCHROMOSOME\t9000\n", encoding="utf-8")
+        (sdir / "pred_x.plasmid.fasta").write_text(f">r\n{a}\n", encoding="utf-8")
+        data = graph.load_sample(tmp, "s1")
+        check("a contig on the other strand labels its segment", data["truth"] == {"1": "p", "2": "chr"}, data["truth"])
+        check("a tool is named on the segment its record matches", data["tools"] == {"1": {"x"}}, data["tools"])
+        kept, left = graph.neighbourhood(data, "p")
+        check("the neighbourhood holds the plasmid and its links, not the unlinked segment", sorted(kept) == ["1", "2"] and left == 0, kept)
+        first, second = graph.sections(tmp, {}, {})[0][2], graph.sections(tmp, {}, {})[0][2]
+        check("the same graph draws the same way", first == second and "<svg" in first and "data-ev-graph='s1/p'" in first)
+
+
+graph_checks()
 
 import report_evidence_charts as charts
 low, _high = charts._span([0.0281])
