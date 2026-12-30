@@ -5,6 +5,7 @@ under deliberate disturbance, what a run costs, and what the metrics themselves 
 
 Each panel draws numbers a table already holds (a few count rows); nothing is scored. A blank stays "not available". Standard library only.
 """
+import os
 from collections import Counter
 
 import report_common as rc
@@ -144,6 +145,45 @@ def calibration_section(ctx):
                    ("Coverage at 95%", "coverage_at_p95"), ("Coverage at 99%", "coverage_at_p99"), ("Status", "status")], scores,
                   "Lower log score and lower area are better. Brier score and calibration error are in the calibration section of the report.",
                   hidden_when_thin=("log_score", "aurc", "coverage_at_p95", "coverage_at_p99"))]
+    def tiers_right(part, key):
+        rows = [{"label": f"{r['tier']}: {r['rule_id']}", "value": num(r, "precision"), "low": num(r, "low"), "high": num(r, "high"), "thin": thin(r)}
+                for r in part if r.get("stratum") == "all"]
+        return ch.interval_chart("Share of each tier that really is plasmid", rows[:BAR_LIMIT], "share of the tier's contigs, with a cluster-bootstrap interval", lo=0.0, hi=1.0)
+
+    def families(part, key):
+        rows = [{"label": f"{r['family']} ({r['stratum']})", "value": num(r, "balanced_accuracy"), "low": num(r, "ba_low"), "high": num(r, "ba_high"), "thin": thin(r)}
+                for r in part if r.get("family") != "*"]
+        return ch.interval_chart("Estimated balanced accuracy of each evidence family", rows[:BAR_LIMIT],
+                                 "among contigs that at least one tool called plasmid; not a population error rate", lo=0.0, hi=1.0)
+
+    def no_probability(r):
+        return thin(r) or ("outside the calibrated range" if r.get("status") == "out_of_domain_uncalibrated" else "")
+
+    body += [panel(ctx, "ev-tier-precision", "How often is a consensus tier right?", "tier_calibration", "consensus-calibration",
+                   [("Stratum", "stratum"), ("Tier", "tier"), ("Rule", "rule_id"), ("Contigs", "contigs"), ("Clusters", "clusters"), ("Plasmid", "plasmid"),
+                    ("Precision", "precision"), ("From", "low"), ("To", "high"), ("Replicon rule alone", "replicon_rule_precision"),
+                    ("Every tiered contig", "all_tiered_precision"), ("Status", "status"), ("Reason", "reason")], tiers_right,
+                   "Below the cluster or organism gate only counts are given.",
+                   hidden_when_thin=("precision", "low", "high", "replicon_rule_precision", "all_tiered_precision")),
+             panel(ctx, "ev-score-calibration", "Is the evidence score calibrated in a genus it has not seen?", "score_calibration", "consensus-calibration",
+                   [("Genus", "genus"), ("Contigs", "contigs"), ("Clusters", "clusters"), ("Calibrator", "calibrator"), ("ECE, raw", "ece_raw"),
+                    ("ECE, calibrated", "ece_calibrated"), ("Brier, raw", "brier_raw"), ("Brier, calibrated", "brier_calibrated"), ("Status", "status"), ("Reason", "reason")],
+                   None, hidden_when_thin=("ece_raw", "ece_calibrated", "brier_raw", "brier_calibrated")),
+             panel(ctx, "ev-contig-probability", "Which contigs have a calibrated probability?", "tier_calibration_contigs", "consensus-calibration",
+                   [("Isolate", "sample"), ("Contig", "contig"), ("Tier", "tier"), ("Score", "score"), ("Calibrated probability", "p_calibrated"), ("Status", "status")],
+                   None, hidden_when_thin=("p_calibrated",), why_thin=no_probability),
+             panel(ctx, "ev-family-errors", "How often is each family of evidence wrong, with no family taken as the truth?", "latent_class_tools", "latent-class-tools",
+                   [("Family", "family"), ("Length band", "stratum"), ("Votes", "votes"), ("Sensitivity", "sensitivity"), ("Specificity", "specificity"),
+                    ("Balanced accuracy", "balanced_accuracy"), ("From", "ba_low"), ("To", "ba_high"), ("True sensitivity", "true_sensitivity"),
+                    ("True specificity", "true_specificity"), ("Depends on", "dependent_with"), ("Status", "status")], families,
+                   "A latent-class estimate from the votes. Families are assumed to err independently; a dependent pair is flagged.",
+                   hidden_when_thin=("sensitivity", "specificity", "balanced_accuracy", "ba_low", "ba_high")),
+             panel(ctx, "ev-family-pairs", "Which families err together?", "latent_class_pairs", "latent-class-tools",
+                   [("Family A", "family_a"), ("Family B", "family_b"), ("Contigs", "contigs"), ("Agreed", "agree_observed"), ("Expected if independent", "agree_expected"),
+                    ("z", "z"), ("Status", "status")], None),
+             panel(ctx, "ev-family-contigs", "What does the model say about each contested contig?", "latent_class_contigs", "latent-class-tools",
+                   [("Isolate", "sample"), ("Contig", "contig"), ("Families voting", "families_voting"), ("Plasmid votes", "plasmid_votes"), ("Model probability", "p_plasmid"),
+                    ("Majority", "majority_call"), ("Truth", "truth_label"), ("Status", "status")], None, hidden_when_thin=("p_plasmid",))]
     lead = "Some tools say how sure they are. Can that number be used to decide what to act on?"
     return section(CALIBRATION_ID, "Calibration: can a tool's confidence be used?", lead, body)
 
@@ -226,9 +266,25 @@ def cost_section(ctx):
             panel(ctx, "ev-cost-estimate", "What would a run cost, and does it fit a laptop?", "cost_estimate", "cost-estimate",
                   [("Tool", "tool"), ("Profile", "profile"), ("Thread-hours per isolate", "thread_hours_per_isolate"), ("US$ per isolate", "usd_per_isolate"),
                    ("kg CO₂e per isolate", "kg_co2e_per_isolate"), ("Peak memory GB", "peak_memory_gb"), ("Fits a laptop", "fits_laptop"), ("Assumption", "assumption")],
-                  memory, "Money and carbon come from the stated profile's prices and factors; they are assumptions, not measurements. Temporary disk and I/O are not measured yet.")]
+                  memory, "Money and carbon come from the stated profile's prices and factors; they are assumptions, not measurements."),
+            disk_card(ctx)]
     lead = "What each tool needs to run, beside what it achieved."
     return section(COST_ID, "Cost: compute, memory and carbon", lead, body)
+
+
+def disk_card(ctx):
+    """Each run's disk reads and writes and what its folder holds, from stage 4's resource table; blank cells are not measured."""
+    path = os.path.join(str(ctx[0]), "tool_run_resources.tsv")
+    fields = ("disk_read_mb", "disk_written_mb", "run_folder_kb")
+    rows = [r for r in (rc.read_tsv(path) or []) if any(r.get(f) for f in fields)]
+    if not rows:
+        return ("<div class='ev-card' id='ev-disk'><div class='ev-card-head'><h3>How much does each run read, write and leave on disk?</h3></div>"
+                f"<p>{ev.state_chip('unavailable')}</p><p class='ev-note'>Not measured in this run: stage 4 records it in tool_run_resources.tsv where GNU time is installed.</p></div>")
+    cells = [[r.get("sample", ""), r.get("tool", ""), *(r.get(f) or rc.missing("not measured") for f in fields)] for r in rows[:panels.MAX_ROWS]]
+    cut = f" The table shows the first {panels.MAX_ROWS} of {len(rows)} rows." if len(rows) > panels.MAX_ROWS else ""
+    return str(ev.card("ev-disk", "How much does each run read, write and leave on disk?", ["Isolate", "Tool", "Read MB", "Written MB", "Run folder KB"], cells,
+                       [{"source": "tool_run_resources.tsv", "tool": r.get("tool", ""), "sample": r.get("sample", "")} for r in rows[:panels.MAX_ROWS]],
+                       sources=("tool_run_resources.tsv",), note="Reads served from memory are not counted. The run folder is measured after the run; the peak of temporary files is not sampled." + cut))
 
 
 def design_section(ctx):

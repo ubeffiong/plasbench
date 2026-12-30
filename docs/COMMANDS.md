@@ -4916,6 +4916,7 @@ plasbench analysis epi-fidelity --help
 | `--k K` |  |
 | `--min-containment MIN_CONTAINMENT` |  |
 | `--out OUT` |  |
+| `--pairs-out PAIRS_OUT` | also write the two distances of every compared pair |
 
 - **Script:** `python/epi_fidelity.py`
 
@@ -4975,6 +4976,11 @@ plasbench analysis failure-causes --help
 | `--multiplicity MULTIPLICITY` | benchmark.candidate_multiplicity.tsv |
 | `--min-length MIN_LENGTH` | tool=bp, the tool's own minimum contig length; repeatable |
 | `--default-min-length DEFAULT_MIN_LENGTH` | minimum length for tools not listed (0 = none known) |
+| `--results-dir RESULTS_DIR` | folder of <sample>/ outputs (contig alignments, assembly graph) |
+| `--data-dir DATA_DIR` | folder of <sample>/ inputs (truth_depth_windows.tsv) |
+| `--candidates CANDIDATES` | benchmark.candidates.tsv |
+| `--novelty NOVELTY` | benchmark.plsdb_novelty.tsv |
+| `--depth-low DEPTH_LOW` | read depth below this counts as a dropout (default 5) |
 | `--out OUT` |  |
 | `--summary SUMMARY` |  |
 
@@ -5287,6 +5293,7 @@ plasbench analysis irt-rank --help
 | `--rank-out RANK_OUT` |  |
 | `--pairs-out PAIRS_OUT` |  |
 | `--isolates-out ISOLATES_OUT` |  |
+| `--distribution-out DISTRIBUTION_OUT` |  |
 
 - **Script:** `python/irt_rank.py`
 
@@ -6410,6 +6417,7 @@ plasbench analysis selective-prediction --help
 |---|---|
 | `--results RESULTS` | Folder holding <sample>/<tool>.records.tsv files. |
 | `--out OUT` | Output TSV (benchmark.selective_prediction.tsv). |
+| `--curve-out CURVE_OUT` | Also write the risk-coverage points (benchmark.selective_prediction_curve.tsv). |
 | `--min-records MIN_RECORDS` | Pooled records needed before numbers are given (default 20). |
 
 - **Script:** `python/selective_prediction.py`
@@ -6694,6 +6702,9 @@ plasbench analysis truth-uncertainty --help
 | `--max-enumerate MAX_ENUMERATE` |  |
 | `--samples SAMPLES` |  |
 | `--seed SEED` |  |
+| `--repeat-groups REPEAT_GROUPS` | benchmark.reference_repeat_groups.tsv |
+| `--orthogonal ORTHOGONAL` | orthogonal-evidence table; a sequence_id column names the reference sequence each row is about |
+| `--recovery-threshold RECOVERY_THRESHOLD` |  |
 | `--out OUT` |  |
 | `--pairs-out PAIRS_OUT` |  |
 

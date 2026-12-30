@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-118 implemented, 1 partly, 1 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+118 implemented, 2 partly, 0 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -58,7 +58,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Resource-aware planning** | How many isolates fit in memory, and how many threads per tool? | Implemented | - | - | - | [docs/RESOURCE_ADAPTATION.md](../docs/RESOURCE_ADAPTATION.md) | `test_resource_adapt.py` |
 | **Score, failure rate and runtime trade-off (Pareto)** | Which tools are not beaten on score, reliability and speed together? | Partly | `plasbench analysis decision-summary` | `benchmark.decision.tsv` | `fig-decision` | [docs/OPERATIONAL_SELECTION.md](../docs/OPERATIONAL_SELECTION.md) | `test_decision_summary.py` |
 | **Which machine ran the tools (CPU model, cores, memory, OS)** | Can runtimes from different machines be told apart? | Implemented | - | `run_hosts.tsv` | - | [docs/RESOURCES_AND_PARALLEL.md](../docs/RESOURCES_AND_PARALLEL.md) | `test_cost_accuracy.py` |
-| **Per-run temporary disk and bytes read and written** | What does each run cost in disk and I/O? | Not yet | - | - | - | - | - |
+| **Per-run temporary disk and bytes read and written** | What does each run cost in disk and I/O? | Partly | `plasbench run` | `tool_run_resources.tsv` | `ev-cost` | [docs/METHODS.md](../docs/METHODS.md) | `test_report_evidence.py` |
 | **Accuracy per unit of compute, with an interval** | Which tool gives the most accuracy per thread-hour (study-clustered interval), and which tools does another match on accuracy, compute and memory? | Implemented | - | `benchmark.cost_accuracy.tsv` | - | [docs/METHODS.md](../docs/METHODS.md) | `test_cost_accuracy.py` |
 
 ## Reproducibility

@@ -15,6 +15,11 @@ history is lost, only the numbering is cleaner. See
 
 ### Added: evidence view in the HTML report (no registered score or rank changes)
 
+- New section of the view: the assembly graph around one truth plasmid, drawn when a run holds assembly graphs.
+- `tool_run_resources.tsv` gains `disk_read_mb`, `disk_written_mb` and `run_folder_kb` for each tool run.
+- The evidence view draws the consensus calibration, latent-class and repeat-depth tables, and they are registered as report inputs.
+- Failure causes now also tag `depth_dropout`, `graph_tip_truncation` and `database_bias_merge`, each only when its evidence files exist.
+- Truth uncertainty gains two readings beside the registered score: repeat copies credited wherever placed, and the share of bases outside the truth plasmids that independent evidence supports.
 - Two more sections of the view draw the ranking tables (probability of each rank, pairwise probabilities, paired differences against the equivalence margin, isolate difficulty) and the truth tables (ledger tiers, reviewer agreement, score ranges across truth readings, pair stability, boundary cases), one card per analysis track, each chart with its table. A group with too few independent study clusters is hatched and shows no rank, interval or verdict.
 - Three more sections draw how far each plasmid was reconstructed and why not further, where resistance genes ended up, and whether distances and labels between plasmids survive; each plasmid links to the map viewer.
 - Five more sections draw difficulty and generalisation, whether a tool's confidence can be used, the robustness experiments, cost, and the metric and tool records; the reads-only section charts the fusion audit and the posterior-graph calibration. Every table of the plan now has a panel.

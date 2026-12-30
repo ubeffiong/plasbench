@@ -65,6 +65,17 @@ def reconstruction_section(ctx):
                          "A cause is tagged only when its evidence is there; an untagged failure has no known cause."),
             panels.panel(ctx, "ev-cause-combos", "Which causes come together?", "failure_causes", "failure-causes",
                          [("Plasmid", "plasmid"), ("Tool", "tool"), ("Outcome", "outcome"), ("Causes", "causes"), ("Evidence", "evidence")], combinations)]
+    def no_answer(r):
+        return r["status"].replace("_", " ") if r.get("status") in ("withheld", "infeasible") else ""
+
+    body += [panels.panel(ctx, "ev-repeat-copies", "How many copies of a repeat does the read depth support?", "repeat_multiplicity", "repeat-depth",
+                          [("Isolate", "sample"), ("Tool", "tool"), ("Repeat", "repeat"), ("Depth", "depth"), ("Status", "status"), ("Feasible ranges", "feasible_ranges"),
+                           ("One assignment", "representative"), ("Alternatives", "alternatives"), ("Tool's own placement", "tool_assignment_status"), ("Reason", "reason")],
+                          None, "When a repeat is underdetermined, the assignment shown is one of several that the depth supports equally well.",
+                          hidden_when_thin=("representative",), why_thin=no_answer),
+             panels.panel(ctx, "ev-repeat-alternatives", "Which other copy assignments fit the depth?", "repeat_alternatives", "repeat-depth",
+                          [("Isolate", "sample"), ("Tool", "tool"), ("Repeat", "repeat"), ("Rank", "rank"), ("Assignment", "assignment"), ("Misfit", "misfit_z"),
+                           ("Relative likelihood", "relative_likelihood")], None)]
     lead = "How far was each plasmid reconstructed, and where did it go wrong? Select a plasmid to open it on the map with its alignments."
     return rc.section(RECONSTRUCTION_ID, "Reconstruction: how far, and why not further?", lead, "".join(body))
 

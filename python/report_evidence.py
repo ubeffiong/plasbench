@@ -40,10 +40,12 @@ STATE_LABEL = {"available": "● Available", "exploratory": "◐ Exploratory", "
 THIN_STATUSES = {"too_few_clusters", "too_few_pairs", "too_few_records", "too_few_plasmids", "too_few_samples", "too_few", "thin", "withheld", "not_assessable", "inconclusive"}
 BOARD_ID = "evidence-board"
 SECTION_IDS = (BOARD_ID, "ev-ranking", "ev-truth", "ev-reconstruction", "ev-amr", "ev-epidemiology",
-               "ev-difficulty", "ev-calibration", "ev-robustness", "ev-cost", "ev-design")
+               "ev-difficulty", "ev-calibration", "ev-robustness", "ev-cost", "ev-design", "ev-graph")
 
 # the tables each analysis writes (benchmark.<name>.tsv), first one first
 ANALYSIS_TABLES = {
+    "consensus-calibration": ("tier_calibration", "score_calibration", "tier_calibration_contigs"),
+    "latent-class-tools": ("latent_class_tools", "latent_class_contigs", "latent_class_pairs"), "repeat-depth": ("repeat_multiplicity", "repeat_alternatives"),
     "metric-axioms": ("metric_axioms",), "tool-cards": ("tool_cards",), "irt-rank": ("irt_rank", "irt_pairs", "irt_isolates", "irt_rank_distribution"),
     "rank-equivalence": ("rank_equivalence",), "baseline-skill": ("baseline_skill",), "deposition-split": ("deposition_split",),
     "selective-prediction": ("selective_prediction", "selective_prediction_curve"), "plasmid-lineage": ("plasmid_lineage", "plasmid_lineage_samples"),
@@ -256,9 +258,11 @@ def inject(page, results_dir, data_dir, scores_path):
     import report_evidence_panels                      # these import this module, so they are imported here
     import report_evidence_plasmid
     import report_evidence_rest
+    import report_evidence_graph
     built = [(BOARD_ID, "Evidence board", str(board_section(results_dir, scores_path)))]
     built += report_evidence_panels.sections(results_dir, load_status(results_dir), claim_tiers())
     built += report_evidence_plasmid.sections(results_dir, load_status(results_dir), claim_tiers())
     built += report_evidence_rest.sections(results_dir, load_status(results_dir), claim_tiers())
+    built += report_evidence_graph.sections(results_dir, load_status(results_dir), claim_tiers())
     html = "".join(section for _i, _l, section in built)
     return rc.inject_sections(page, html + asset("evidence_style.html") + asset("evidence_script.html"), [(i, label) for i, label, _s in built])
