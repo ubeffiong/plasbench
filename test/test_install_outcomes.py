@@ -39,7 +39,7 @@ def kind_of(name):
     return kinds.get(name) or kinds.get(tool_profile.get(name, ""), "automatic")
 
 
-check("the registry has manual and built-in profiles to test", manual == ["ppr-meta"] and builtin == ["baseline"], (manual, builtin))
+check("the registry has manual and built-in profiles to test", manual == ["ppr-meta"] and builtin == ["baseline", "consensus"], (manual, builtin))
 check("the source-only profiles that can be pinned are automatic now; only ppr-meta stays manual (with evidence)",
       {"gplas2", "plasme", "plasgraph2", "mobilome-map", "plasbin_flow", "plasmidec"}.isdisjoint(manual), manual)
 
