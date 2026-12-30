@@ -87,15 +87,18 @@ def scan(lines, lengths, kmers=None):
         f = line.split("\t", 9)
         if len(f) < 9:
             continue
-        flag = int(f[1])
+        try:
+            flag, pos, mapq = int(f[1]), int(f[3]), int(f[4])
+        except ValueError:
+            continue                                  # a truncated or garbled line (minimap2 stopped part way): skipped, never a crash
         rec = f[2]
-        if flag & 0x904 or rec not in diff:
+        if flag & 0x904 or rec not in diff or pos < 1:
             continue
-        start = int(f[3]) - 1
+        start = pos - 1
         end = min(start + _span(f[5]), lengths[rec])
-        window = min(start // WINDOW, len(amb[rec]) - 1)
+        window = max(0, min(start // WINDOW, len(amb[rec]) - 1))
         tot[rec][window] += 1
-        if int(f[4]) < MIN_MAPQ:
+        if mapq < MIN_MAPQ:
             amb[rec][window] += 1
             continue
         if kmers is not None and kmer_reads < composition.READ_CAP and len(f) > 9:
@@ -111,9 +114,11 @@ def scan(lines, lengths, kmers=None):
         mate = rec if f[6] == "=" else f[6]
         if mate not in diff:
             continue
-        mate_start = int(f[7]) - 1
+        try:
+            mate_start, tlen = int(f[7]) - 1, abs(int(f[8]))
+        except ValueError:
+            continue
         reverse, mate_reverse = bool(flag & 0x10), bool(flag & 0x20)
-        tlen = abs(int(f[8]))
         if mate == rec and tlen:
             same_pairs += 1
             improper_pairs += 0 if flag & 2 else 1
@@ -249,7 +254,8 @@ def link_fraction(group, lengths, joined):
     size = {}
     for r in group:
         size[find(r)] = size.get(find(r), 0) + lengths[r]
-    return max(size.values()) / sum(lengths[r] for r in group)
+    total = sum(lengths[r] for r in group)
+    return max(size.values()) / total if total else 0.0
 
 
 def summarise(raw, lengths, groups=None):

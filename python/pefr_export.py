@@ -14,6 +14,7 @@ gets no file and a row saying why.
   pefr_export.py --results-dir results --data-dir data --out-prefix results/benchmark
 """
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -21,6 +22,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pefr_guard import guarded, safe_name  # noqa: E402
+import pefr_audit  # noqa: E402
 import pefr_graph as pg  # noqa: E402
 import pefr_structure as ps  # noqa: E402
 from evidence_coverage import write_tsv  # noqa: E402
@@ -40,6 +43,15 @@ def sha256_of(path):
 
 def _rows(prefix, name):
     return read_tsv_rows(f"{prefix}.{name}.tsv", missing=list, empty_is_missing=True)
+
+
+def _count(text):
+    """A whole number from a table cell: 3, '3', '3.0'; anything else (blank, text, nan, a negative) is 0."""
+    try:
+        value = float(text)
+    except (TypeError, ValueError):
+        return 0
+    return int(value) if value == value and 0 <= value < 1e15 else 0
 
 
 def _segments(text):
@@ -63,14 +75,14 @@ def build(sample, gfa_path, tables):
         "graph_sha256": sha256_of(gfa_path),
         "identifiability": {"state": shown[0]["state"] if shown else "not_assessed", "reason": shown[0].get("reason", "") if shown else "no identifiability row",
                             "producers": sorted({r.get("producer", "") for r in ident if r.get("producer")})},
-        "locked_core": [{"walk": w["walk"], "segments": _segments(w["segments"]), "length": int(w["length"] or 0), "copy_ratio": w.get("copy_ratio", "")} for w in locked],
-        "equivalence_classes": [{"switch": s["segment"], "state": s["state"], "pairings": int(s["pairings"] or 0), "bridged": int(s["bridged"] or 0),
-                                 "alternatives": [{"walk": w["walk"], "segments": _segments(w["segments"])} for w in abstained if s["segment"] in _segments(w["segments"])]}
+        "locked_core": [{"walk": w.get("walk", ""), "segments": _segments(w.get("segments")), "length": _count(w.get("length")), "copy_ratio": w.get("copy_ratio", "")} for w in locked],
+        "equivalence_classes": [{"switch": s.get("segment", ""), "state": s["state"], "pairings": _count(s.get("pairings")), "bridged": len(_segments(s.get("bridged"))),      # the table holds the bridged pairings as text, a;b;c
+                                 "alternatives": [{"walk": w.get("walk", ""), "segments": _segments(w.get("segments"))} for w in abstained if s.get("segment") in _segments(w.get("segments"))]}
                                 for s in open_switches],
-        "abstained_walks": [{"walk": w["walk"], "segments": _segments(w["segments"]), "reason": w.get("reason", ""), "alternatives": _segments(w.get("alternatives", ""))} for w in abstained],
-        "next_steps": sorted({r["step"] for r in mine("pefr_next_steps")}),
-        "predictions": [{"tool": r["tool"], "top_hypothesis": r["top_hypothesis"], "p_plasmid_single": r["p_plasmid_single"], "log10_bayes_factor_plasmid": r.get("log10_bayes_factor_plasmid", ""),
-                         "resolved": r["resolved"]} for r in mine("pefr_posterior_summary")],
+        "abstained_walks": [{"walk": w.get("walk", ""), "segments": _segments(w.get("segments")), "reason": w.get("reason", ""), "alternatives": _segments(w.get("alternatives", ""))} for w in abstained],
+        "next_steps": sorted({r["step"] for r in mine("pefr_next_steps") if r.get("step")}),
+        "predictions": [{"tool": r.get("tool", ""), "top_hypothesis": r.get("top_hypothesis", ""), "p_plasmid_single": r.get("p_plasmid_single", ""), "log10_bayes_factor_plasmid": r.get("log10_bayes_factor_plasmid", ""),
+                         "resolved": r.get("resolved", "")} for r in mine("pefr_posterior_summary")],
         "note": "Descriptive evidence, not a verdict. A locked walk is one the reads pair at every repeat; an equivalence class is a set of walks the reads cannot tell apart.",
     }
     in_locked = {s for w in locked for s in _segments(w["segments"])}
@@ -88,6 +100,9 @@ def run(results_dir, data_dir, prefix):
     samples = sorted({r["sample"] for rows in tables.values() for r in rows if r.get("sample")})
     out = []
     for sample in samples:
+        if not safe_name(sample):
+            out.append({"sample": sample, "file": "", "kind": "equivalence_classes", "sha256": "", "status": "unsafe_sample_name"})
+            continue
         gfa = Path(data_dir) / sample / "assembly_graph.gfa"
         if not gfa.is_file():
             out.append({"sample": sample, "file": "", "kind": "equivalence_classes", "sha256": "", "status": "no_assembly_graph"})
@@ -97,12 +112,16 @@ def run(results_dir, data_dir, prefix):
         doc, nodes = build(sample, gfa, tables)
         jpath, cpath = folder / "equivalence_classes.json", folder / "bandage_nodes.csv"
         jpath.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        cpath.write_text("node,colour,label\n" + "".join(f"{n['node']},{n['colour']},{n['label']}\n" for n in nodes), encoding="utf-8")
+        with open(cpath, "w", encoding="utf-8", newline="") as handle:         # csv quoting: a segment name may hold a comma or a quote
+            writer = csv.writer(handle, lineterminator="\n")
+            writer.writerow(["node", "colour", "label"])
+            writer.writerows([n["node"], n["colour"], n["label"]] for n in nodes)
         out += [{"sample": sample, "file": str(jpath), "kind": "equivalence_classes", "sha256": sha256_of(jpath), "status": "written"},
                 {"sample": sample, "file": str(cpath), "kind": "bandage_nodes", "sha256": sha256_of(cpath), "status": "written"}]
     return out
 
 
+@guarded
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--results-dir", default="results")

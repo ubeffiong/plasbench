@@ -60,7 +60,7 @@ def correct_depth(contigs):
     """contigs: {id: {"length", "gc", "depth"}}. Returns {"table": {id: {"gc","depth","corrected","ratio"}}, "chromosome_depth", "slope", "status"}.
 
     status: ok, no_depth (no contig has a depth), too_few_long_contigs (no fit possible: the chromosome depth is the median and the slope 0), no_gc_range (the fit contigs differ in GC by less than MIN_GC_SPAN, so no slope is fitted and the depth is left as it is)."""
-    usable = {c: v for c, v in contigs.items() if v.get("depth") and v["depth"] > 0 and v.get("gc") is not None and v.get("length")}
+    usable = {c: v for c, v in contigs.items() if v.get("depth") and math.isfinite(v["depth"]) and v["depth"] > 0 and v.get("gc") is not None and v.get("length")}
     if not usable:
         return {"table": {}, "chromosome_depth": None, "slope": None, "status": "no_depth"}
     long_ids = [c for c, v in usable.items() if v["length"] >= MIN_FIT_LENGTH] or list(usable)

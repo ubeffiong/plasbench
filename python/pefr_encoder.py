@@ -27,6 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pefr_guard import guarded, safe_name  # noqa: E402
 import reference_free_checks as checks  # noqa: E402
 from plasbench_common import read_tsv_rows  # noqa: E402
 
@@ -61,8 +62,8 @@ def encode(window):
             if j is not None and set(kmer) <= set("ACGT"):
                 counts[j] += 1
                 total += 1
-    if total < (len(window) - K + 1) / 2:
-        return None
+    if total == 0 or total < (len(window) - K + 1) / 2:
+        return None                                       # nothing called, or a window shorter than K: no frequencies to give (this divided by zero on an empty record)
     gc = (window.count("G") + window.count("C")) / max(1, len(window))
     return [c / total for c in counts] + [gc]
 
@@ -107,6 +108,29 @@ def fit(rows, labels, ridge=RIDGE, iterations=ITERATIONS, rate=RATE):
     return {"mean": mean, "sd": sd, "weights": weights, "bias": bias}
 
 
+class ModelError(Exception):
+    pass
+
+
+def load_model(path):
+    """The model stored at path, checked: a JSON object whose mean, sd and weights each hold one finite number per feature (the canonical 4-mers and GC), sd above 0, a finite bias. A truncated or hand-edited
+    file ends with a message, not a crash or a column of NaN scores."""
+    try:
+        model = json.loads(Path(path).read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise ModelError(f"{path} is not valid JSON: {error}")
+    if not isinstance(model, dict):
+        raise ModelError(f"{path} is not a model object")
+    width = len(KMERS) + 1
+    for key in ("mean", "sd", "weights"):
+        values = model.get(key)
+        if not isinstance(values, list) or len(values) != width or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values):
+            raise ModelError(f"{path}: '{key}' must hold {width} finite numbers")
+    if not all(s > 0 for s in model["sd"]) or not isinstance(model.get("bias"), (int, float)) or not math.isfinite(model["bias"]):
+        raise ModelError(f"{path}: every sd must be above 0 and the bias a finite number")
+    return model
+
+
 def predict(model, vector):
     z = model["bias"] + sum(w * (v - m) / s for w, v, m, s in zip(model["weights"], vector, model["mean"], model["sd"]))
     return 1 / (1 + math.exp(-max(-30, min(30, z))))
@@ -144,11 +168,12 @@ def train(label_rows):
     """(model dict, cv rows). label_rows: dicts with isolate, class, fasta."""
     by_isolate, windows_by = {}, 0
     for r in label_rows:
-        cls = r.get("class", "").strip().lower()
-        if cls not in ("plasmid", "chromosome") or not Path(r["fasta"]).is_file():
+        cls = (r.get("class") or "").strip().lower()
+        isolate, fasta = (r.get("isolate") or "").strip(), (r.get("fasta") or "").strip()
+        if cls not in ("plasmid", "chromosome") or not isolate or not fasta or not Path(fasta).is_file():
             continue
-        vecs = windows(checks.read_fasta(r["fasta"]))
-        by_isolate.setdefault(r["isolate"], []).extend((v, 1 if cls == "plasmid" else 0) for v in vecs)
+        vecs = windows(checks.read_fasta(fasta))
+        by_isolate.setdefault(isolate, []).extend((v, 1 if cls == "plasmid" else 0) for v in vecs)
         windows_by += len(vecs)
     both = {i: v for i, v in by_isolate.items() if len({y for _, y in v}) == 2}
     rows = []
@@ -159,7 +184,7 @@ def train(label_rows):
     validated = auc is not None and auc >= MIN_AUROC and len(both) >= MIN_ISOLATES
     flat = [(v, y) for vs in both.values() for v, y in vs]
     model = fit([v for v, _ in flat], [y for _, y in flat])
-    model.update({"k": K, "window": WINDOW, "validated": bool(validated), "isolates": len(both), "heldout_auroc": auc, "min_auroc": MIN_AUROC, "min_isolates": MIN_ISOLATES})
+    model.update({"k": K, "window": WINDOW, "validated": bool(validated), "isolates": len(both), "trained_on": sorted(both), "heldout_auroc": auc, "min_auroc": MIN_AUROC, "min_isolates": MIN_ISOLATES})
     rows += [{"scope": "heldout", "metric": "auroc", "value": "" if auc is None else f"{auc:.4f}", "n": n, "note": "isolates held out together"},
              {"scope": "heldout", "metric": "window_accuracy", "value": "" if acc is None else f"{acc:.4f}", "n": n, "note": "p >= 0.5 against the label"},
              {"scope": "run", "metric": "isolates", "value": str(len(both)), "n": windows_by, "note": f"isolates with both classes; {MIN_ISOLATES} are needed to validate"},
@@ -181,24 +206,30 @@ def evidence_rows(evidence_rows_in, results_dir, model):
     import reference_free_evidence as rfe
     rows, seen = [], set()
     for r in evidence_rows_in:
-        if not r.get("tool") or (r["sample"], r["tool"]) in seen:
+        sample, tool = r.get("sample", ""), r.get("tool", "")
+        if not tool or (sample, tool) in seen:
             continue
-        seen.add((r["sample"], r["tool"]))
+        seen.add((sample, tool))
         track = r.get("analysis_track") or "short_read"
-        fasta = Path(results_dir) / r["sample"] / f"pred_{r['tool']}.plasmid.fasta"
+        fasta = Path(results_dir) / sample / f"pred_{tool}.plasmid.fasta" if safe_name(sample) and safe_name(tool) else None
         if model is None:
             status, value = "no_model", ""
         elif not model.get("validated"):
             status, value = "model_not_validated", ""
+        elif sample in (model.get("trained_on") or ()):
+            status, value = "trained_on_this_isolate", ""        # a model scoring the sequences it was fitted on would hand the audit its own training labels back
+        elif fasta is None:
+            status, value = "unsafe_name", ""
         elif not (fasta.is_file() and fasta.stat().st_size):
             status, value = "no_prediction", ""
         else:
             got = score_records(model, checks.read_fasta(str(fasta)))
             status, value = ("ok", got[0]) if got else ("too_short", "")
-        rows.append(rfe.row(r["sample"], r["tool"], track, "encoder", "plasmid_like_fraction", value, "trained 4-mer composition model", status, "unknown"))
+        rows.append(rfe.row(sample, tool, track, "encoder", "plasmid_like_fraction", value, "trained 4-mer composition model", status, "unknown"))
     return rows
 
 
+@guarded
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("train", "score"))
@@ -223,7 +254,11 @@ def main(argv=None):
         print(f"pefr_encoder: model {'validated' if model['validated'] else 'NOT validated'} (held-out AUROC {model['heldout_auroc']}) -> {args.model}", file=sys.stderr)
         return 0
     path = args.model or os.environ.get("PEFR_ENCODER_MODEL", "")
-    model = json.loads(Path(path).read_text(encoding="utf-8")) if path and Path(path).is_file() else None
+    try:
+        model = load_model(path) if path and Path(path).is_file() else None
+    except ModelError as error:
+        print(f"pefr_encoder: {error}", file=sys.stderr)
+        return 2
     ev = args.evidence or str(Path(args.results_dir) / "benchmark.reference_free_evidence.tsv")
     if not Path(ev).is_file():
         print(f"pefr_encoder: {ev} does not exist; run stage 6 first", file=sys.stderr)

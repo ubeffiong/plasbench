@@ -23,8 +23,10 @@ import hashlib
 import re
 
 MIN_SUPPORT = 2
+BRIDGE_SHARE = 0.10     # a pairing is bridged only when it holds at least this share of the reads that enter the repeat from the same entrance
 MAX_CYCLES = 2000
 MAX_LENGTH = 16
+MAX_STEPS = 300000      # node expansions the cycle search may spend, whatever it has found: a dense graph has astronomically many paths and few cycles
 CHROMOSOME_LOW, CHROMOSOME_HIGH, CHROMOSOME_MIN = 0.6, 1.6, 5000
 _COMP = str.maketrans("ACGTacgtNn", "TGCAtgcaNn")
 
@@ -33,28 +35,65 @@ def flip(node):
     return (node[0], "-" if node[1] == "+" else "+")
 
 
+def _finite(text):
+    """A finite number of at least 0 from a tag or a name, else None (a depth of nan, inf or -3 is a fault in the file, not a depth)."""
+    try:
+        value = float(text)
+    except (TypeError, ValueError):
+        return None
+    return value if value == value and 0 <= value < float("inf") else None
+
+
+def _overlap(field):
+    """The overlap of a link in bases: '0M' and '*' are 0; 'nM' is n; any other CIGAR (an insertion, a deletion) is None, which no sequence is built across."""
+    m = re.fullmatch(r"(\d+)M", field or "*")
+    return int(m.group(1)) if m else (0 if (field or "*") == "*" else None)
+
+
 def read_gfa(path):
-    """{"segments": {name: {"length", "depth", "seq"}}, "succ": {oriented node: set of oriented nodes}, "pred": the reverse}. Every link is also entered as its reverse complement."""
-    segments, succ, pred = {}, {}, {}
+    """{"segments": {name: {"length", "depth", "seq"}}, "succ": {oriented node: set of oriented nodes}, "pred": the reverse, "overlap": {(oriented node, oriented node): bases or None}, "dropped": {...}}.
+    Every link is also entered as its reverse complement. A segment's length is its sequence, or the LN tag when the sequence is '*'. A link whose end is not a segment of the file, whose orientation is
+    not + or -, or that overlaps by more than either segment holds, is dropped and counted in "dropped" (walking it would fail or give a wrong sequence); a second S line of the same name is dropped too."""
+    segments, links = {}, []
+    dropped = {"duplicate_segments": 0, "dangling_links": 0, "bad_orientation": 0, "overlap_too_long": 0}
     with open(path, encoding="utf-8", errors="replace") as handle:
         for line in handle:
-            f = line.rstrip("\n").split("\t")
+            f = line.rstrip("\r\n").split("\t")
             if f[0] == "S" and len(f) > 2:
-                depth = None
+                if f[1] in segments:
+                    dropped["duplicate_segments"] += 1
+                    continue
+                depth, tagged = None, None
                 for tag in f[3:]:
                     if tag.upper().startswith("DP:F:"):
-                        depth = float(tag[5:])
+                        depth = _finite(tag[5:])
+                    elif tag.upper().startswith("LN:I:"):
+                        tagged = _finite(tag[5:])
                 if depth is None:
-                    m = re.search(r"cov_([0-9.]+)", f[1])
-                    depth = float(m.group(1)) if m else None
+                    m = re.search(r"cov_([0-9]+(?:\.[0-9]+)?)", f[1])
+                    depth = _finite(m.group(1)) if m else None
                 seq = f[2] if f[2] != "*" else ""
-                segments[f[1]] = {"length": len(seq), "depth": depth, "seq": seq}
+                segments[f[1]] = {"length": len(seq) if seq else int(tagged or 0), "depth": depth, "seq": seq}
             elif f[0] == "L" and len(f) >= 5:
-                a, b = (f[1], f[2]), (f[3], f[4])
-                for x, y in ((a, b), (flip(b), flip(a))):
-                    succ.setdefault(x, set()).add(y)
-                    pred.setdefault(y, set()).add(x)
-    return {"segments": segments, "succ": succ, "pred": pred}
+                links.append(f)
+    succ, pred, overlap = {}, {}, {}
+    for f in links:
+        if f[2] not in ("+", "-") or f[4] not in ("+", "-"):
+            dropped["bad_orientation"] += 1
+            continue
+        if f[1] not in segments or f[3] not in segments:
+            dropped["dangling_links"] += 1
+            continue
+        o = _overlap(f[5] if len(f) > 5 else "*")
+        if o and o > min(segments[f[1]]["length"], segments[f[3]]["length"]):
+            dropped["overlap_too_long"] += 1
+            continue
+        a, b = (f[1], f[2]), (f[3], f[4])
+        for x, y in ((a, b), (flip(b), flip(a))):
+            succ.setdefault(x, set()).add(y)
+            pred.setdefault(y, set()).add(x)
+            overlap[(x, y)] = o if overlap.get((x, y), o) == o else None       # two links between the same pair that disagree: no sequence is built across it
+    return {"segments": segments, "succ": succ, "pred": pred, "overlap": overlap, "dropped": dropped}
 
 
 def read_bridges(rows):
@@ -64,7 +103,9 @@ def read_bridges(rows):
     for r in rows:
         try:
             p, n, s, k = parse(r["prev"]), parse(r["node"]), parse(r["next"]), int(float(r["support"]))
-        except (KeyError, ValueError):
+        except (KeyError, ValueError, OverflowError, IndexError):     # a missing column, a support that is text, nan or infinity, an empty name
+            continue
+        if k < 0:
             continue
         for key in ((p, n, s), (flip(s), flip(n), flip(p))):
             out[key] = max(out.get(key, 0), k)
@@ -80,7 +121,12 @@ def switches(graph, reach, bridges, min_support=MIN_SUPPORT):
             continue
         seen.add(node[0])
         length = graph["segments"].get(node[0], {}).get("length", 0)
-        bridged = {(p, s) for p in preds for s in succs if bridges.get((p, node, s), 0) >= min_support}
+        bridged = set()
+        for p in preds:
+            seen_p = {s: bridges.get((p, node, s), 0) for s in succs}
+            total_p = sum(seen_p.values())
+            # enough reads, and a real share of the reads that enter this repeat from p: at long-read depth of hundreds a handful of chimeric reads (about 1 %) would otherwise "bridge" a false pairing
+            bridged |= {(p, s) for s, n in seen_p.items() if n >= min_support and n >= BRIDGE_SHARE * total_p}
         paired = {p for p, _ in bridged}
         unique = all(len({s for q, s in bridged if q == p}) == 1 for p in paired)
         if length and length < reach and not bridged:
@@ -121,7 +167,7 @@ def chromosome_like(graph, ratios):
 
 def cycles(graph, limit=MAX_CYCLES, max_length=MAX_LENGTH):
     """Simple cycles of the oriented graph, each once (rotation and strand collapsed), as tuples of oriented nodes; True when the enumeration was cut short."""
-    found, keys, cut = [], set(), False
+    found, keys, cut, steps = [], set(), False, [0]
     nodes = sorted(set(graph["succ"]))
     index = {n: i for i, n in enumerate(nodes)}
 
@@ -132,7 +178,8 @@ def cycles(graph, limit=MAX_CYCLES, max_length=MAX_LENGTH):
 
     def walk(start, node, path, on):
         nonlocal cut
-        if len(found) >= limit:
+        steps[0] += 1
+        if len(found) >= limit or steps[0] > MAX_STEPS:
             cut = True
             return
         for nxt in sorted(graph["succ"].get(node, ())):
@@ -172,9 +219,10 @@ def walks(graph, switch_rows, bridges, ratios, min_support=MIN_SUPPORT):
             if not ok:
                 open_at.append(node[0])
                 alts += [f"{a[0]}>{node[0]}>{b[0]}" for a in sw["predecessors"] for b in sw["successors"] if (a[0], b[0]) != (p[0], s[0])]
-        length = sum(graph["segments"][n]["length"] for n in names)
+        overlaps = [graph.get("overlap", {}).get((cyc[i - 1], cyc[i]), 0) for i in range(len(cyc))]
+        length = sum(graph["segments"][n]["length"] for n in names) - (sum(overlaps) if None not in overlaps else 0)
         depths = [(graph["segments"][n]["length"], ratios.get(n)) for n in names if n not in by_name and ratios.get(n) is not None]
-        ratio = sum(l * r for l, r in depths) / sum(l for l, _ in depths) if depths else None
+        ratio = sum(l * r for l, r in depths) / sum(l for l, _ in depths) if depths and sum(l for l, _ in depths) else None
         wid = "w_" + hashlib.sha256(">".join(f"{n}{o}" for n, o in cyc).encode()).hexdigest()[:8]
         out.append({"id": wid, "cycle": cyc, "segments": names, "length": length, "state": "locked" if not open_at else "abstained",
                     "reason": "every repeat passage is bridged" if not open_at else "passes " + ", ".join(sorted(set(open_at))) + " with no read spanning the pairing",
@@ -183,12 +231,19 @@ def walks(graph, switch_rows, bridges, ratios, min_support=MIN_SUPPORT):
 
 
 def sequence_of(graph, cycle):
-    """The walk's sequence: the segments in order, each reverse-complemented when traversed on the minus strand, joined with no overlap (0M links)."""
+    """The walk's sequence, or None when it cannot be built correctly: each segment in order (reverse-complemented when traversed on the minus strand) with the overlap of the link into it taken off, and
+    the overlap of the closing link taken off the end, so a circular walk of segments a and b joined by 77M links is len(a) + len(b) - 154 bases. None when a segment has no sequence or a link has an
+    overlap that is not plain matches (an insertion or a deletion), because writing the segments end to end would invent or repeat bases."""
+    overlaps = [graph.get("overlap", {}).get((cycle[i - 1], cycle[i]), 0) for i in range(len(cycle))]
+    if not cycle or None in overlaps or any(not graph["segments"].get(n, {}).get("seq") for n, _ in cycle):
+        return None
     parts = []
-    for name, sign in cycle:
+    for i, (name, sign) in enumerate(cycle):
         s = graph["segments"][name]["seq"]
-        parts.append(s if sign == "+" else s.translate(_COMP)[::-1])
-    return "".join(parts)
+        s = s if sign == "+" else s.translate(_COMP)[::-1]
+        parts.append(s if i == 0 else s[overlaps[i]:])
+    joined = "".join(parts)
+    return joined[:len(joined) - overlaps[0]] if overlaps[0] else joined
 
 
 def locked_share(segment_set, walk_rows, graph):
