@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 445 analysis modules, 26 registered tools and baselines (20 real tools), 443 registered
-outputs, 74 run switches, 787 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 448 analysis modules, 26 registered tools and baselines (20 real tools), 445 registered
+outputs, 74 run switches, 788 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-445 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+448 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -653,6 +653,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark_policy.py` | Read and check config/external_benchmark_policy.tsv: the decisions of docs/EXTERNAL_BENCHMARK_PROTOCOL.md that code depends on. |
 | `benchmark_submission.py` | Validate a versioned PlasBench benchmark submission bundle. |
 | `bin_scorecard.py` | does each predicted plasmid BIN make biological sense? (descriptive; never a score) |
+| `bin_scorecard_calibrate.py` | how would each numeric threshold of the per-bin check behave at other values, on isolates that have a reference? (a proposal, never applied) |
 | `bin_scorecard_validation.py` | does each rule of the per-bin check (bin_scorecard.py) separate bad bins from good ones, on isolates that have a reference? |
 | `biosample_source_lookup.py` | read the isolation source and host of a cohort's isolates from their NCBI BioSample records, so "Unclassified" can be classified. |
 | `blind_release.py` | Release aggregate scores from a hidden-truth run, enforcing the rules of a blind round. |
@@ -743,6 +744,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `long_first_truth.py` | the long-read-first route of build_hybrid_truth.py (`--route flye-polish`). |
 | `long_read_facts.py` | what the long-read file of an isolate is, measured (descriptive; never excludes an isolate). |
 | `long_read_platform.py` | Where the long reads of one isolate come from: the platform and instrument model ENA records for the long-read run. |
+| `maintenance_hmm.py` | partition and toxin-antitoxin genes of a plasmid bin without Bakta or Prokka |
 | `make_demo_readqc.py` | SYNTHETIC short-read QC and assembly-candidate tables for the six isolates of the offline demonstration. Never for real data. |
 | `make_sbom.py` | a software bill of materials (CycloneDX 1.5, JSON) for a PlasBench release. |
 | `make_submissions_repo.py` | Write a ready-to-push submissions repository from docs/submissions-repo-template, pinned to one PlasBench commit and one curator. |
@@ -824,6 +826,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `repeat_aware.py` | Repeat-aware evaluation of what each tool keeps of repeated insertion sequences (docs/REPEAT_AWARE_DESIGN.md). |
 | `repeat_depth_decomposition.py` | how many copies of a repeat does the read depth support, and on which molecules? (descriptive; never a score) |
 | `repeat_resolution.py` | score the predicted sequence that the primary alignment filters leave out. |
+| `replicon_cooccurrence.py` | which replicon types sit together on one complete plasmid, counted from the MOB-suite plasmid database (not from memory) |
 | `reproduce_check.py` | Does a rebuilt set of result tables match the published ones? |
 | `reproduce_teixeira_reconstruction.py` | run PlasBench's contig-clustering code on a published benchmark's own predictions. |
 | `reproduction_kit.py` | Reproduction kit for the evaluation-side models: rebuild the new analyses from a clean clone and compare them with recorded hashes. |
@@ -877,7 +880,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-443 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+445 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -904,6 +907,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.bin_quality.tsv` | bin_quality.py | bin-quality | shown | Bin quality tiers: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.bin_scorecard.provenance.json` | bin_scorecard.py | all | partly | Per-bin biological check: provenance: The SHA-256 of the rules and replicon-compatibility tables and the statement that nothing is calibrated; listed in the Artifact explorer. |
 | `benchmark.bin_scorecard.tsv` | bin_scorecard.py | reads-only | shown | Per-bin biological check: One row per predicted plasmid bin of an isolate without a reference: replicons, mobility, partition genes, chromosomal markers, copy-number spread against the chromosome estimate, each with a status (ok, flag, fail, not measured) and a summary (Isolates without a reference). Descriptive and uncalibrated, never a score; scored isolates' bins are in the table only. |
+| `benchmark.bin_scorecard_calibration.tsv` | bin_scorecard_calibrate.py | all | partly | Per-bin biological check: each threshold swept over the cohort's values: Sensitivity and specificity of each numeric threshold at every candidate value, with isolate-resampled intervals and Youden's J; a curve to read, not a setting; listed in the Artifact explorer. |
+| `benchmark.bin_scorecard_calibration_proposal.tsv` | bin_scorecard_calibrate.py | all | partly | Per-bin biological check: a proposal for each threshold: The current value and the value with the best J for each threshold, or why none is suggested (too few isolates or bins); a proposal only, the rules table is never changed; listed in the Artifact explorer. |
 | `benchmark.bin_scorecard_contigs.tsv` | bin_scorecard.py | all | partly | Per-bin biological check: per contig: Depth, copy number, multi-mapped read share, repeat masking and marker hits of each contig of each bin, so a flag can be traced to its contig; listed in the Artifact explorer. |
 | `benchmark.bin_scorecard_validation.tsv` | bin_scorecard_validation.py | all | partly | Per-bin biological check: how each rule behaves against the truth: Sensitivity, specificity and positive predictive value of each rule for merged plasmids and chromosomal content, by size band, with isolate-resampled intervals; listed in the Artifact explorer. |
 | `benchmark.bin_scorecard_whatif.tsv` | bin_scorecard_validation.py | all | partly | Per-bin biological check: what if the flagged bins were left out: Approximate precision and recall of each tool's bins with and without the bins the check flagged (review or suspect, and suspect only), per isolate and pooled; not the scorer's figure and no headline score changes; listed in the Artifact explorer. |
