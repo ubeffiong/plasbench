@@ -713,7 +713,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `hidden_reference_validation.py` | does any reference-free evidence track accuracy? (the gate before it may sit beside a tool) |
 | `holdout_governance.py` | Tools for running a blind hold-out honestly: an access log, a leak check and a blind audit packet. |
 | `hpc_env.py` | What this job or login session may actually use: CPUs, memory, scratch space, scheduler, file systems. |
-| `hypothesis_tests.py` | Judge the hypotheses H8 to H10 that are not about a safeguard (proposed, not registered). |
+| `hypothesis_tests.py` | Judge the hypotheses H8 to H10 that are not about a safeguard (confirmed by the owner on 2026-12-29, not yet registered). |
 | `import_conjscan.py` | MacSyFinder + CONJScan conjugation systems as ICE and IME rows of `truth_mobile_elements.tsv` (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `import_integronfinder.py` | IntegronFinder's integrons and gene cassettes as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
 | `import_mefinder.py` | MobileElementFinder's transposon calls as `truth_mobile_elements.tsv` rows (docs/INSERTION_SEQUENCE_PLAN.md, phase 5). |
@@ -956,7 +956,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.hidden_reference_validation.provenance.json` | hidden_reference_validation.py | reads-only | shown | Hidden-reference validation: record: The design fixed beforehand, the cohort status and the validated metrics (Isolates without a reference). |
 | `benchmark.hidden_reference_validation.tsv` | hidden_reference_validation.py | reads-only | shown | Hidden-reference validation of the reference-free evidence: Whether any reference-free metric tracks accuracy across tools, with the cohort status (Isolates without a reference). Written only with HIDDEN_REFERENCE_VALIDATION=on. Descriptive. |
 | `benchmark.hypothesis_outcomes.tsv` | safeguard_ablation.py | files | partly | Research hypothesis outcomes: config/research_hypotheses.tsv judged on this run. Listed in the Run files panel. |
-| `benchmark.hypothesis_tests.tsv` | hypothesis_tests.py | hypothesis_tests | partly | Proposed hypotheses H8 to H10: Written by stage 6. The hypotheses are proposed, not registered, so the outcomes are exploratory; listed in the Artifact explorer. |
+| `benchmark.hypothesis_tests.tsv` | hypothesis_tests.py | hypothesis_tests | partly | Hypotheses H8 to H10: Written by stage 6. The hypotheses are confirmed by the owner but not yet registered, so the outcomes are exploratory; listed in the Artifact explorer. |
 | `benchmark.input_consistency.tsv` | run_consistency.py | leaderboard | partly | Run tables that disagree: Empty when the tables agree; otherwise a banner above the ranking and this list. |
 | `benchmark.input_fingerprint.json` | aggregate_results.py | leaderboard | partly | Input fingerprint: Which score table and tool set the leaderboard was ranked from; the report refuses a leaderboard paired with different scores. |
 | `benchmark.irt_calibration.tsv` | irt_calibration.py | irt_calibration | partly | Interval calibration at 5, 10 and 20 clusters: Written by running plasbench analysis irt-calibration, not by stage 6. Exploratory and descriptive; listed in the Artifact explorer. |

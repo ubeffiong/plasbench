@@ -42,6 +42,7 @@ def settings():
             if match:
                 note = match.group(3) or " ".join(block)
                 result.append((match.group(1), match.group(2), note[:220]))
+                block = []     # a comment describes the setting right below it, not every setting after it
             else:
                 block = []
     return result

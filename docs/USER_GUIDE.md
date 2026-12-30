@@ -1330,7 +1330,7 @@ Besides the scores, stage 6 runs a set of descriptive analyses beside, never ins
 
 **Optional inputs that switch more on.** An outbreak truth table (`OUTBREAK_TRUTH`, or `outbreak_truth.tsv` in the data folder; see [OUTBREAK_LINKAGE.md](OUTBREAK_LINKAGE.md)) turns on `outbreak-linkage`. `CLUSTER_FILE` (or `aggregate_results.py --cluster-file`) makes the resampling use the plasmid-lineage clusters instead of the studies; `cluster-sensitivity` shows both intervals side by side. Without either, nothing changes.
 
-**Proposed, not adopted.** The right-of-reply round for tool developers (`plasbench analysis right-of-reply`) and the hypotheses H8 to H10 (`plasbench analysis hypothesis-tests`) are proposals: nothing in a release waits for the round, and H8 to H10 need the owner's confirmation before registration. The optimal-transport distance (`plasmid-transport`) is experimental and is never used for a ranking.
+**Proposed, not adopted.** The right-of-reply round for tool developers (`plasbench analysis right-of-reply`) is a proposal: nothing in a release waits for it. **Confirmed, not registered.** The hypotheses H8 to H10 (`plasbench analysis hypothesis-tests`) were confirmed by the owner on 29 December 2026 and are not yet registered, so their outcomes stay exploratory. The optimal-transport distance (`plasmid-transport`) is experimental and is never used for a ranking.
 
 How each analysis runs is in [PLAN_WIRING.md](PLAN_WIRING.md), the claim level each may carry is in [CLAIM_TIERS.md](CLAIM_TIERS.md), and the plan itself is [GOLD_STANDARD_PLAN.md](GOLD_STANDARD_PLAN.md).
 

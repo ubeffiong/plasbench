@@ -1,5 +1,5 @@
 # Testable hypotheses of the PlasBench research question (docs/RESEARCH_QUESTION.md). H1-H7 are evaluated by python/safeguard_ablation.py, H8-H10 (variant hypothesis_tests) by python/hypothesis_tests.py.
-# registration_status: "proposed" -> "confirmed" (the owner confirmed wording and thresholds, 2026-12-02) -> "registered" (deposited with a date and a registry link). Not yet registered.
+# registration_status: "proposed" -> "confirmed" (the owner confirmed wording and thresholds: H1-H7 on 2026-12-02, H8-H10 on 2026-12-29) -> "registered" (deposited with a date and a registry link). Not yet registered.
 # They are confirmatory only for data first examined AFTER registration. A hypothesis read after seeing a run is exploratory for that run. These are separate from config/prereg.tsv,
 # whose frozen lock this file does not change.
 id	variant	criterion	threshold	statement	registration_status
@@ -10,6 +10,6 @@ H4	without_clustering	intervals_wider_with_safeguard	0.1	Resampling by study or 
 H5	without_clustering	fewer_separated_pairs_with_safeguard		Resampling by study or clonal group leaves fewer tool pairs separated than resampling isolates.	confirmed
 H6	with_strict_scoring	order_changes	0.8	Charging unaligned predicted sequence changes the leader or the order compared with the permissive endpoint.	confirmed
 H7	with_repeats_resolved	order_changes	0.8	Resolving repeats and other filtered predicted sequence (lower bound) changes the leader or the order compared with the registered endpoint.	confirmed
-H8	hypothesis_tests	merge_rate_higher_with_shared_is	0	Tools put two plasmids of one isolate into one record more often when the plasmids share an insertion sequence than when they do not.	proposed
-H9	hypothesis_tests	ml_slope_more_negative	0.1	Learned classifiers lose more recovery per unit of distance from the reference database than the other tools (the median slope is lower by at least 0.1).	proposed
-H10	hypothesis_tests	binners_degrade_more	0.1	Under mixed-strain samples binning tools fall further below their own baseline than classification tools (by at least 0.1 of the baseline).	proposed
+H8	hypothesis_tests	merge_rate_higher_with_shared_is	0	Tools put two plasmids of one isolate into one record more often when the plasmids share an insertion sequence than when they do not.	confirmed
+H9	hypothesis_tests	ml_slope_more_negative	0.1	Learned classifiers lose more recovery per unit of distance from the reference database than the other tools (the median slope is lower by at least 0.1).	confirmed
+H10	hypothesis_tests	binners_degrade_more	0.1	Under mixed-strain samples binning tools fall further below their own baseline than classification tools (by at least 0.1 of the baseline).	confirmed
