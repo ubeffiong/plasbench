@@ -56,11 +56,18 @@ def _figure(width, height, title, desc, body):
             + "".join(body) + svg.svg_close())
 
 
+def _preview(label, low, high, value):
+    """A slider that moves the chart's dashed reference line. It shows where a limit would fall; nothing is recomputed."""
+    return (f"<label class='ev-preview' data-needs-js hidden>{svg.esc(label)} <input type='range' min='{low:.4g}' max='{high:.4g}' step='{(high - low) / 100:.4g}' "
+            f"value='{value:.4g}'> <output>{value:.3g}</output> <span>(preview only; no value or verdict changes)</span></label>")
+
+
 def _span(values, lo=None, hi=None):
     low = min(values) if lo is None else lo
     high = max(values) if hi is None else hi
-    if high <= low:
-        low, high = low - 0.5, high + 0.5
+    if high <= low:                                          # one value: centre it, and do not invent a negative axis for a non-negative one
+        half = abs(low) * 0.5 or 0.5
+        low, high = low - half, high + half
     pad = 0 if lo is not None and hi is not None else (high - low) * 0.06
     return low - (0 if lo is not None else pad), high + (0 if hi is not None else pad)
 
@@ -206,7 +213,7 @@ def scatter_chart(title, points, x_axis, y_axis, identity=False):
     return _figure(WIDTH, top + plot_h + 44, title, f"{title}. {len(drawn)} points; the table below holds the same values.", body)
 
 
-def bar_chart(title, bars, axis, hi=None):
+def bar_chart(title, bars, axis, hi=None, preview=""):
     """bars: {label, tool, value, note}. `value` None is written as not available, never as an empty bar."""
     known = [b["value"] for b in bars if b["value"] is not None]
     if not bars:
@@ -225,7 +232,49 @@ def bar_chart(title, bars, axis, hi=None):
         body.append(_mark(f"{b['label']}: {shown}", f"<rect x='{LEFT}' y='{y + 4}' width='{svg.num(width)}' height='{ROW - 8}' rx='3' fill='{BLUE}'/>"
                           + svg.text(LEFT + width + 6, y + ROW / 2 + 4, shown, 10, fill=INK), tool=b.get("tool", "")))
     body.append(svg.text(LEFT + plot / 2, height - 5, axis, 11, "middle", fill=INK))
-    return _figure(WIDTH, height, title, f"{title}. {len(bars)} rows; the table below holds the same values.", body)
+    control = ""
+    if preview and known:
+        body.append(f"<line class='ev-threshold' data-axis='x' data-zero='{LEFT}' data-scale='{svg.num(plot / top, 6)}' x1='{LEFT + plot}' x2='{LEFT + plot}' y1='2' "
+                    f"y2='{len(bars) * ROW + 4}' stroke='{INK}' stroke-dasharray='4 4'/>")
+        control = _preview(preview, 0, top, top)
+    return _figure(WIDTH, height, title, f"{title}. {len(bars)} rows; the table below holds the same values.", body) + control
+
+
+def line_chart(title, series, x_axis, y_axis, refs=(), preview=""):
+    """series: {label: [(x, y)]}, one stepped line per tool, x and y in [0, 1]. `refs` are horizontal reference values."""
+    series = {k: sorted(v) for k, v in series.items() if v}
+    if not series:
+        return ""
+    low = max(0.0, min(min(y for v in series.values() for _x, y in v), min(refs, default=1.0)) - 0.05)
+    left, top, plot_w, plot_h = 60, 10, WIDTH - 250, 260
+
+    def at(x, y):
+        return left + x * plot_w, top + plot_h - (y - low) / (1 - low) * plot_h
+
+    body = [svg.line(left, top + plot_h, left + plot_w, top + plot_h, GREY), svg.line(left, top, left, top + plot_h, GREY)]
+    for k in range(5):
+        x, y = k / 4, low + (1 - low) * k / 4
+        body.append(svg.text(at(x, low)[0], top + plot_h + 16, tick(x, 0.25), 10, "middle", fill=INK))
+        body.append(svg.text(left - 6, at(0, y)[1] + 4, tick(y, (1 - low) / 4), 10, "end", fill=INK))
+    for ref in refs:
+        y = at(0, ref)[1]
+        body.append(svg.line(left, y, left + plot_w, y, GREY, 1, "stroke-dasharray='2 4'") + svg.text(left + plot_w - 2, y - 3, f"{ref:g}", 9, "end", fill=INK))
+    for k, (label, points) in enumerate(sorted(series.items())):
+        colour = PARTS[(k * 2) % len(PARTS)] if k % len(PARTS) != 1 else "#009e73"
+        path = " ".join(f"{'M' if i == 0 else 'L'}{svg.num(at(x, y)[0])},{svg.num(at(x, y)[1])}" for i, (x, y) in enumerate(points))
+        dots = "".join(f"<circle cx='{svg.num(at(x, y)[0])}' cy='{svg.num(at(x, y)[1])}' r='3' fill='{colour}'/>" for x, y in points) if len(points) <= 40 else ""
+        body.append(_mark(f"{label}: {len(points)} points", f"<path d='{path}' fill='none' stroke='{colour}' stroke-width='2'/>" + dots, tool=label))
+        body.append(f"<rect x='{left + plot_w + 14}' y='{top + k * 15 + 2}' width='10' height='4' fill='{colour}'/>" + svg.text(left + plot_w + 28, top + k * 15 + 8, short(label, 22), 10, fill=INK))
+    body.append(svg.text(left + plot_w / 2, top + plot_h + 34, x_axis, 11, "middle", fill=INK))
+    body.append(svg.text(14, top + plot_h / 2, y_axis, 11, "middle", fill=INK, extra=f"transform='rotate(-90 14 {svg.num(top + plot_h / 2)})'"))
+    control = ""
+    if preview:
+        start = max(refs, default=1.0)
+        y = at(0, start)[1]
+        body.append(f"<line class='ev-threshold' data-axis='y' data-zero='{svg.num(at(0, 0)[1], 3)}' data-scale='{svg.num(-plot_h / (1 - low), 6)}' x1='{left}' x2='{left + plot_w}' "
+                    f"y1='{svg.num(y)}' y2='{svg.num(y)}' stroke='{INK}' stroke-dasharray='4 4'/>")
+        control = _preview(preview, low, 1.0, start)
+    return _figure(WIDTH, max(top + plot_h + 44, top + len(series) * 15 + 20), title, f"{title}. One line per tool; the table below holds the points.", body) + control
 
 
 # part colours for stacked and ordered values; every part is also named in the legend and in its hover title, so colour is not the only channel
@@ -265,11 +314,12 @@ def stacked_chart(title, bars, parts, axis):
     return _figure(WIDTH, height, title, f"{title}. Each bar is split by its own total; the table below holds the same counts.", body)
 
 
-def level_grid(title, rows, columns, cells, order, caption):
+def level_grid(title, rows, columns, cells, order, caption, colours=None):
     """A plasmid x tool grid of ordered levels. cells: {(row, column): {text, link, title}}; `order` lists the levels from worst to best."""
     if not rows or not columns:
         return ""
-    side_w, side_h, top = max(34, min(90, int((WIDTH - LEFT) / len(columns)))), 22, 92
+    wide = max((len(c["text"]) for c in cells.values()), default=0) * 6 + 12
+    side_w, side_h, top = max(34, min(90, int((WIDTH - LEFT) / len(columns))), min(wide, 90)), 22, 92
     width, height = LEFT + side_w * len(columns) + 70, top + side_h * len(rows) + 24
     body = []
     for j, name in enumerate(columns):
@@ -285,6 +335,8 @@ def level_grid(title, rows, columns, cells, order, caption):
                 body.append(box + "fill='#fff' stroke='#c5cdc7' stroke-dasharray='3 3'/>")
                 continue
             k = order.index(cell["text"]) if cell["text"] in order else 0
+            if colours:
+                k = colours[k] if cell["text"] in order else 5
             mark = box + f"fill='{PARTS[k % len(PARTS)]}'/>" + svg.text(x + side_w / 2, y + side_h / 2 + 4, cell["text"], 10, "middle", fill="#17231d" if k in (1, 2, 3) else "#fff")
             if cell.get("link"):
                 mark = f"<a href='{svg.esc(cell['link'])}'>{mark}</a>"

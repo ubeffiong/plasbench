@@ -16,10 +16,11 @@ other evidence row, with whether the tool itself uses that evidence (python/tool
 import json
 import os
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import report_common as rc  # noqa: E402
+import report_evidence_charts as ch  # noqa: E402
 from plasbench_common import display_tool_name, number  # noqa: E402
 
 SECTION = "reads-only"
@@ -213,6 +214,28 @@ def validation_block(prefix, esc, link):
     return "<h3>Hidden-reference validation</h3>" + lead
 
 
+def audit_charts(prefix):
+    """Charts of the fusion audit and the posterior-graph scoring, drawn from their tables when the run wrote them. Counts and listed values only."""
+    out = []
+    ablation = rc.read_tsv(f"{prefix}.pefr_ablation.tsv") or []
+    if ablation:
+        total = Counter(r.get("dropped_family") or "?" for r in ablation)
+        changed = Counter(r.get("dropped_family") or "?" for r in ablation if (r.get("changed") or "").lower() in ("yes", "true", "1"))
+        out.append(ch.bar_chart("How many claims change when one evidence family is removed",
+                                [{"label": f.replace("_", " "), "value": float(changed[f]), "note": f"of {total[f]}"} for f in sorted(total)], "claims that change state"))
+    sensitivity = rc.read_tsv(f"{prefix}.pefr_sensitivity.tsv") or []
+    if sensitivity:
+        out.append(ch.bar_chart("How many claims change when a rule's thresholds move",
+                                [{"label": f"{r.get('rule_id', '')}: {(r.get('claim') or '').replace('_', ' ')} ×{r.get('factor', '')}", "value": ch.number(r.get("predictions_changed")),
+                                  "note": f"of {r.get('predictions_assessed', '')}"} for r in sensitivity[:40]], "predictions that change state"))
+    graph = rc.read_tsv(f"{prefix}.posterior_graph.tsv") or []
+    if graph:
+        out.append(ch.bar_chart("Calibration error of the graph posterior, per tool and stratum",
+                                [{"label": f"{r.get('sample', '')} {r.get('tool', '')}: {r.get('stratum', '')}", "tool": r.get("tool", ""), "value": ch.number(r.get("ece")),
+                                  "note": ""} for r in graph[:40]], "expected calibration error (0 is best)", hi=1.0))
+    return "<h3>Audit of the evidence fusion</h3>" + "".join(f"<div class='ev-figure'>{c}</div>" for c in out) if out else ""
+
+
 def render(prefix, esc, link):
     """(nav_html, sections_html): always one section, so a reader of any report learns whether the run had isolates without a reference."""
     coverage = rc.read_tsv(f"{prefix}.evidence_coverage.tsv") or []
@@ -251,5 +274,5 @@ def render(prefix, esc, link):
             parts.append(f"<div class='rpt-isolate'><h3>{esc(sample)}</h3>" + (f"<p class='muted'>{esc(facts)}</p>" if facts else "")
                          + str(coverage_block(by_cover.get(sample, []))) + "<h4>Agreement between tools</h4>" + str(agreement_block(rows)) + str(consensus_block(by_consensus.get(sample, []))) + str(switch_block(by_switch.get(sample, []))) + str(audit_block(by_claim.get(sample, []), by_ident.get(sample, []), by_step.get(sample, []), by_alt.get(sample, []))) + str(posterior_block(by_post.get(sample, []), by_depth.get(sample, []), by_junction.get(sample, []))) + str(bin_block(by_bin.get(sample, []))) + str(evidence_block(rows)) + "</div>")
         body = "".join(parts)
-    sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + validation_block(prefix, esc, link)))
+    sections = str(rc.section(SECTION, "Isolates without a reference", lead, body + audit_charts(prefix) + validation_block(prefix, esc, link)))
     return f"<a href='#{SECTION}'>Isolates without a reference</a>", sections

@@ -17,6 +17,8 @@ history is lost, only the numbering is cleaner. See
 
 - Two more sections of the view draw the ranking tables (probability of each rank, pairwise probabilities, paired differences against the equivalence margin, isolate difficulty) and the truth tables (ledger tiers, reviewer agreement, score ranges across truth readings, pair stability, boundary cases), one card per analysis track, each chart with its table. A group with too few independent study clusters is hatched and shows no rank, interval or verdict.
 - Three more sections draw how far each plasmid was reconstructed and why not further, where resistance genes ended up, and whether distances and labels between plasmids survive; each plasmid links to the map viewer.
+- Five more sections draw difficulty and generalisation, whether a tool's confidence can be used, the robustness experiments, cost, and the metric and tool records; the reads-only section charts the fusion audit and the posterior-graph calibration. Every table of the plan now has a panel.
+- New table `benchmark.selective_prediction_curve.tsv`: the points of each tool's risk-coverage curve.
 - The view's drawer traces a row to the truth file, prediction, alignment and run manifest; figures export as SVG, PNG or grey SVG and can be zoomed; the equivalence margin and the readings of contested replicons can be previewed without changing any verdict.
 - New table `benchmark.epi_fidelity_pairs.tsv`.
 - New table `benchmark.irt_rank_distribution.tsv`: the share of posterior draws in which each tool took each rank.

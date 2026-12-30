@@ -62,7 +62,7 @@ def evidence_files(results_dir, sample, tool):
     return [f for f in wanted if os.path.isfile(os.path.join(str(results_dir), f))]
 
 
-def panel(ctx, figure_id, title, name, analysis, columns, figure=None, note="", hidden_when_thin=()):
+def panel(ctx, figure_id, title, name, analysis, columns, figure=None, note="", hidden_when_thin=(), why_thin=None, grouped=True):
     """The cards of one question. `columns` = [(header, field)]; `figure(group_rows, key)` returns an SVG string."""
     results_dir, status, tiers = ctx
     state, rows, reason = ev.panel_state(results_dir, name, status, analysis)
@@ -71,12 +71,13 @@ def panel(ctx, figure_id, title, name, analysis, columns, figure=None, note="", 
         return str(rc.Raw(f"<div class='ev-card' id='{figure_id}'><div class='ev-card-head'><h3>{rc.esc(title)}</h3></div>"
                           f"<p>{ev.state_chip(state)} {badge}</p><p class='ev-note'>{rc.esc(reason)}</p></div>"))
     cards = []
-    for k, (key, part) in enumerate(groups(rows).items()):
+    why = why_thin or thin
+    for k, (key, part) in enumerate((groups(rows) if grouped else {("", "", ""): rows}).items()):
         track, task, metric = key
         label = " · ".join(x for x in (track.replace("_", " "), task.replace("_", " "), metric) if x)
         cells, attrs = [], []
         for r in part[:MAX_ROWS]:
-            withheld = thin(r)
+            withheld = why(r)
             sample, plasmid = isolate_of(r)
             row = []
             for _header, field in columns:
@@ -98,7 +99,7 @@ def panel(ctx, figure_id, title, name, analysis, columns, figure=None, note="", 
             if plasmid:
                 extra["map"] = map_link(f"{sample}/{plasmid}")
             attrs.append(extra)
-        part_state = "underpowered" if part and all(thin(r) for r in part) else state
+        part_state = "underpowered" if part and all(why(r) for r in part) else state
         cut = f" The table shows the first {MAX_ROWS} of {len(part)} rows." if len(part) > MAX_ROWS else ""
         lead = (f"<p>{ev.state_chip(part_state)} {badge} <a href='benchmark.{name}.tsv' download>benchmark.{name}.tsv</a></p>")
         cards.append(str(ev.card(figure_id if k == 0 else f"{figure_id}-{k + 1}", title + (f" — {label}" if label else ""), [h for h, _f in columns], cells, attrs,
@@ -231,6 +232,10 @@ def truth_section(ctx):
         series = {r["tool"]: [num(r, "inside"), num(r, "outside")] for r in part if not thin(r)}
         return ch.slope_chart("Score on confident truth against doubtful truth", series, ["confident truth", "outside it"], "where the truth is less certain")
 
+    def boundary_shares(part, key):
+        return ch.bar_chart("Truth replicons by boundary class", [{"label": r["boundary_class"].replace("_", " "), "value": num(r, "share"), "note": f"({r.get('replicons')})"}
+                            for r in part], "share of truth replicons", hi=1.0)
+
     def readings(part, key):
         variants = sorted({r["variant"] for r in part})
         series = {}
@@ -272,6 +277,15 @@ def truth_section(ctx):
             panel(ctx, "ev-truth-boundary", "Are the boundary cases recovered?", "boundary_stratum", "boundary-stratum",
                   [("Tool", "tool"), ("Boundary class", "boundary_class"), ("Replicons", "replicons"), ("Scored", "scored"), ("Recovered", "recovered"),
                    ("Share", "share_recovered"), ("Status", "status")], boundary, hidden_when_thin=("share_recovered",))]
+    body += [panel(ctx, "ev-ledger-alternatives", "Which replicons have more than one reading?", "truth_ledger_variants", "truth-ledger",
+                  [("Isolate", "sample_id"), ("Replicon", "replicon_id"), ("Tier", "tier"), ("Alternatives", "alternatives")]),
+             panel(ctx, "ev-boundary-summary", "How much of the truth is a boundary case?", "boundary_summary", "boundary-classes",
+                   [("Boundary class", "boundary_class"), ("Replicons", "replicons"), ("Share", "share")], boundary_shares),
+             panel(ctx, "ev-boundary-classes", "Which replicons are boundary cases, and why?", "boundary_classes", "boundary-classes",
+                   [("Isolate", "sample_id"), ("Replicon", "replicon_id"), ("Boundary class", "boundary_class"), ("Reasons", "reasons"), ("In the headline score", "in_headline")]),
+             panel(ctx, "ev-ledger-stability", "Which pairs keep their order across the ledger's readings?", "rank_stability_ledger", "ledger-readings",
+                   [("Tool A", "tool_a"), ("Tool B", "tool_b"), ("Variants", "variants"), ("A above B", "a_above_b"), ("B above A", "b_above_a"),
+                    ("Level", "level"), ("Verdict", "verdict")], shares)]
     lead = ("How much of each result rests on truth that is in doubt? Reviewer decisions, contested replicons and alternative scoring variants are shown beside "
             "the registered scores, which they never change.")
     return rc.section(TRUTH_ID, "Truth: how much depends on the reference?", lead, "".join(body))
@@ -303,11 +317,7 @@ DRAWN_ELSEWHERE = {
     "tool_complementarity": "listed on the evidence board; its figure is in the Figures view",
     "complementarity_summary": "listed on the evidence board; its figure is in the Figures view",
 }
-BOARD_ONLY = {name: "listed on the evidence board until its panel is built" for name in (
-    "metric_axioms", "tool_cards", "baseline_skill", "deposition_split", "selective_prediction", "plasmid_lineage", "plasmid_lineage_samples", "cluster_sensitivity",
-    "plasmid_transport", "hypothesis_tests", "difficulty_model", "difficulty_plasmids", "truth_ledger_variants", "boundary_classes", "boundary_summary",
-    "rank_stability_ledger", "generalisation", "generalisation_slope", "cost_estimate", "irt_calibration", "leave_taxon_out", "arm_gap", "defect_injection",
-    "metamorphic", "graph_eval", "graph_paths", "adaptive_design")}
+BOARD_ONLY = {}                  # every table of the plan has a panel now
 
 
 def sections(results_dir, status, tiers):

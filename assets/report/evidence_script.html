@@ -193,6 +193,15 @@ function start() {
     });
   });
   all(document, '.ev-margin').forEach(function (e) { e.hidden = false; });
+  all(document, '.ev-preview').forEach(function (label) {
+    var input = label.querySelector('input');
+    input.addEventListener('input', function () {
+      var line = label.closest('.ev-card').querySelector('.ev-threshold'), value = Number(input.value), axis = line.getAttribute('data-axis');
+      var at = Number(line.getAttribute('data-zero')) + value * Number(line.getAttribute('data-scale'));
+      line.setAttribute(axis + '1', at); line.setAttribute(axis + '2', at); label.querySelector('output').textContent = value.toPrecision(3);
+    });
+    label.hidden = false;
+  });
   apply();
 }
 if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
