@@ -120,7 +120,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (324 files)
+## Per run (results folder top level) (327 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -366,12 +366,15 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.failure_causes.tsv` | failure_causes.py | 6 aggregation | the benchmark.candidate_multiplicity.tsv written by stage 6 | plasbench analysis failure-causes (not run by stage 6) | none | enriches | `ev-reconstruction` |
 | `benchmark.failure_causes_summary.tsv` | failure_causes.py | 6 aggregation | the benchmark.candidate_multiplicity.tsv written by stage 6 | plasbench analysis failure-causes (not run by stage 6) | none | enriches | `ev-reconstruction` |
 | `benchmark.tier_calibration.tsv` | consensus_calibration.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis consensus-calibration | none | enriches | `ev-calibration` |
+| `benchmark.tier_calibration.card.json` | consensus_calibration.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis consensus-calibration | none | enriches | `ev-calibration` |
 | `benchmark.score_calibration.tsv` | consensus_calibration.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis consensus-calibration | none | enriches | `ev-calibration` |
 | `benchmark.tier_calibration_contigs.tsv` | consensus_calibration.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis consensus-calibration | none | enriches | `ev-calibration` |
 | `benchmark.latent_class_tools.tsv` | latent_class_tools.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis latent-class-tools | none | enriches | `ev-calibration` |
+| `benchmark.latent_class.card.json` | latent_class_tools.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis latent-class-tools | none | enriches | `ev-calibration` |
 | `benchmark.latent_class_contigs.tsv` | latent_class_tools.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis latent-class-tools | none | enriches | `ev-calibration` |
 | `benchmark.latent_class_pairs.tsv` | latent_class_tools.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis latent-class-tools | none | enriches | `ev-calibration` |
 | `benchmark.repeat_multiplicity.tsv` | repeat_depth_decomposition.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis repeat-depth | none | enriches | `ev-reconstruction` |
+| `benchmark.repeat_multiplicity.card.json` | repeat_depth_decomposition.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis repeat-depth | none | enriches | `ev-calibration` |
 | `benchmark.repeat_alternatives.tsv` | repeat_depth_decomposition.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis repeat-depth | none | enriches | `ev-reconstruction` |
 | `benchmark.cost_estimate.tsv` | cost_estimate.py | 6 aggregation | the benchmark.cost_accuracy.tsv written by stage 6 | plasbench analysis cost-estimate (not run by stage 6) | none | enriches | `ev-cost` |
 | `benchmark.epi_fidelity.tsv` | epi_fidelity.py | 6 aggregation | truth plasmid FASTA and each tool's plasmid FASTA | plasbench analysis epi-fidelity (not run by stage 6) | none | enriches | `ev-epidemiology` |
