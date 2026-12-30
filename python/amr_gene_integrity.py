@@ -23,7 +23,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from plasbench_common import iter_paf, read_tsv_rows  # noqa: E402
+from plasbench_common import iter_paf, read_guarded, read_tsv_rows, require_columns, valid_intervals  # noqa: E402
 
 FIELDS = ["sample", "tool", "sequence_id", "start", "end", "label", "covering_record", "status", "indel_net_bp", "indel_events"]
 CIGAR = re.compile(r"(\d+)([MIDNSHP=X])")
@@ -88,13 +88,15 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     if args.amr_truth and Path(args.amr_truth).is_file():
-        genes = read_tsv_rows(args.amr_truth)
+        genes = valid_intervals(require_columns(read_tsv_rows(args.amr_truth), ("sequence_id", "start", "end"), "the amr truth table"), "the amr truth table")[0]
     elif args.features and Path(args.features).is_file():
-        genes = [r for r in read_tsv_rows(args.features) if r.get("feature_type") == "amr"]
+        features = valid_intervals(require_columns(read_tsv_rows(args.features), ("sequence_id", "start", "end", "feature_type"), "the features table"),
+                                   "the features table")[0]
+        genes = [r for r in features if r.get("feature_type") == "amr"]
     else:
         sys.exit("ERROR: give --amr-truth or --features")
     alignments = defaultdict(list)
-    for row in iter_paf(args.paf):
+    for row in read_guarded("the prediction's PAF", lambda: list(iter_paf(args.paf, strict=True))):
         block = row["block_length"] or 0
         identity = (row["matches"] / block) if block else 0.0
         cigar = next((t[5:] for t in row["tags"] if t.startswith("cg:Z:")), "")

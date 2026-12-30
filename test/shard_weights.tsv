@@ -777,3 +777,5 @@ test_models_neutrality.py	60
 test_model_validation_report.py	2
 test_long_read_platform.py	0.3
 test_truth_locus_slices.py	0.3
+test_structural_adversarial.py	3.0
+test_long_first_truth_adversarial.py	2.0

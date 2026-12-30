@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import score_plasmids as sp  # noqa: E402
-from plasbench_common import read_tsv_rows, union_length  # noqa: E402
+from plasbench_common import read_guarded, read_tsv_rows, union_length  # noqa: E402
 
 FIELDS = ["sample", "tool", "sequence_id", "length", "truth_circular", "single_record", "covering_record", "record_length", "coverage", "topology_reported", "record_circular"]
 TOPOLOGY = re.compile(r"\bcircular=(true|false|y|n|yes|no)\b", re.IGNORECASE)
@@ -120,11 +120,11 @@ def main():
     ap.add_argument("--min-alignment-query-coverage", type=float, default=0.0)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
-    truth, _, _ = sp.read_truth(args.truth)
+    truth, _, _ = read_guarded("the truth table", sp.read_truth, args.truth)
     plasmids = {sid: length for sid, (mol, length) in truth.items() if mol == "PLASMID"}
-    pred_lengths = sp.read_fasta_lengths(args.pred_fasta) if Path(args.pred_fasta).stat().st_size else {}
-    covered = sp.parse_paf_intervals(args.paf, truth, pred_lengths, args.min_alignment_length, args.min_alignment_identity, args.min_alignment_mapq,
-                                     args.min_alignment_query_coverage)[5] if pred_lengths else {}
+    pred_lengths = read_guarded("the predicted FASTA", sp.read_fasta_lengths, args.pred_fasta) if Path(args.pred_fasta).stat().st_size else {}
+    covered = read_guarded("the prediction's PAF", sp.parse_paf_intervals, args.paf, truth, pred_lengths, args.min_alignment_length, args.min_alignment_identity,
+                           args.min_alignment_mapq, args.min_alignment_query_coverage)[5] if pred_lengths else {}
     headers = read_headers(args.pred_fasta) if pred_lengths else {}
     topo = {}
     if args.circularity and Path(args.circularity).is_file():
