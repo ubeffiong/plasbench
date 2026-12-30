@@ -28,7 +28,6 @@ bin_scorecard.provenance.json. Standard library only; minimap2, prodigal, hmmsea
   bin_scorecard.py --plasmids bins_dir_or.fasta [--assembly contigs.fasta] [--bins bins.tsv] [--reads R1.fq.gz R2.fq.gz] [--graph assembly_graph.gfa] --out-prefix out/mine
 """
 import argparse
-import csv
 import json
 import os
 import re

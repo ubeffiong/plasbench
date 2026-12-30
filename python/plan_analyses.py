@@ -40,6 +40,8 @@ WIRING = {
     "difficulty-model": ("stage6", ""), "ladder": ("stage6", ""), "epi-fidelity": ("stage6", ""), "class-agreement": ("stage6", ""), "plasmid-transport": ("stage6", "experimental"), "hypothesis-tests": ("stage6", "proposed hypotheses; each is not_assessable without its evidence"), "right-of-reply": ("manual", "a process with a steward and developers, not a computation on one run"), "cluster-sensitivity": ("stage6", "needs the lineage clusters that plasmid-lineage writes first"), "outbreak-linkage": ("stage6", "needs an outbreak truth table; skipped without one"),
     "truth-ledger": ("stage6", ""), "boundary-classes": ("stage6", ""), "boundary-stratum": ("stage6", ""), "truth-uncertainty": ("stage6", ""),
     "ledger-readings": ("stage6", ""), "truth-region": ("stage6", ""), "generalisation-curve": ("stage6", ""), "failure-causes": ("stage6", ""),
+    "consensus-calibration": ("stage6", "runs when the consensus tables exist, else is skipped with the reason"), "latent-class-tools": ("stage6", "runs when the consensus tables exist, else is skipped with the reason"),
+    "repeat-depth": ("stage6", "runs when the consensus tables exist, else is skipped with the reason"),
     "cost-estimate": ("stage6", ""), "plan-analyses": ("stage6", "the driver itself"),
     "amr-placement": ("stage6", "its own stage-6 job"), "tool-complementarity": ("stage6", "its own stage-6 job"), "leave-taxon-out": ("stage6", "its own stage-6 job"),
     "arm-gap": ("manual", "needs a second run (real against twin, or one database against another)"),
@@ -329,10 +331,36 @@ def recipes(c):
             raise Skip("off by default: a simulation that does not depend on the run (PLAN_IRT_CALIBRATION=1)")
         return [py("irt_calibration.py", "--out", c.out("irt_calibration"))], [c.out("irt_calibration")]
 
+    def consensus_tables():
+        contigs = c.R / "benchmark.consensus_contigs.tsv"
+        if not c.exists(contigs):
+            raise Skip("no benchmark.consensus_contigs.tsv (run the consensus tiers first)")
+        if not c.sheet or not Path(c.sheet).is_file():
+            raise Skip("no sample sheet")
+        return contigs
+
+    def consensus_calibration():
+        contigs = consensus_tables()
+        outs = [c.out(n) for n in ("tier_calibration", "score_calibration", "tier_calibration_contigs")] + [str(c.R / "benchmark.tier_calibration.card.json")]
+        return [py("consensus_calibration.py", "--contigs", contigs, "--sample-sheet", c.sheet, "--out-prefix", c.R / "benchmark")], outs
+
+    def latent_class_tools():
+        contigs = consensus_tables()
+        outs = [c.out(n) for n in ("latent_class_tools", "latent_class_contigs", "latent_class_pairs")] + [str(c.R / "benchmark.latent_class.card.json")]
+        return [py("latent_class_tools.py", "--contigs", contigs, "--sample-sheet", c.sheet, "--out-prefix", c.R / "benchmark")], outs
+
+    def repeat_depth_decomposition():
+        contigs, bins = c.R / "benchmark.consensus_contigs.tsv", c.R / "benchmark.consensus_bins.tsv"
+        if not (c.exists(contigs) and c.exists(bins)):
+            raise Skip("no benchmark.consensus_contigs.tsv and benchmark.consensus_bins.tsv (run the consensus tiers first)")
+        outs = [c.out(n) for n in ("repeat_multiplicity", "repeat_alternatives")] + [str(c.R / "benchmark.repeat_multiplicity.card.json")]
+        return [py("repeat_depth_decomposition.py", "--from-consensus", "--contigs", contigs, "--bins", bins, "--out-prefix", c.R / "benchmark")], outs
+
     return [("metric-axioms", metric_axioms), ("tool-cards", tool_cards), ("irt-rank", irt_rank), ("rank-equivalence", rank_equivalence), ("baseline-skill", baseline_skill),
             ("deposition-split", deposition_split), ("selective-prediction", selective_prediction), ("plasmid-lineage", plasmid_lineage), ("cluster-sensitivity", cluster_sensitivity), ("plasmid-transport", plasmid_transport), ("hypothesis-tests", hypothesis_tests), ("difficulty-model", difficulty_model),
             ("ladder", ladder), ("epi-fidelity", epi_fidelity), ("class-agreement", class_agreement), ("outbreak-linkage", outbreak_linkage), ("truth-ledger", ledger_chain), ("truth-region", truth_region),
-            ("generalisation-curve", generalisation), ("failure-causes", failure_causes), ("cost-estimate", cost_estimate), ("irt-calibration", irt_calibration)]
+            ("generalisation-curve", generalisation), ("failure-causes", failure_causes), ("cost-estimate", cost_estimate), ("irt-calibration", irt_calibration),
+            ("consensus-calibration", consensus_calibration), ("latent-class-tools", latent_class_tools), ("repeat-depth", repeat_depth_decomposition)]
 
 
 def run_one(name, plan, timeout):

@@ -87,6 +87,30 @@ with tempfile.TemporaryDirectory() as tmp:
     done = subprocess.run([sys.executable, os.path.join(ROOT, "python", "dissim_exact.py"), "scan", "--alpha", "2", "--out-prefix", os.path.join(tmp, "d")], capture_output=True, text=True)
     check(done.returncode == 2, "alpha outside [0, 1] is refused at the command line")
 
+# Stage-6 wiring: the three consensus-fed models run through plan_analyses.py, are skipped with a reason when the consensus tables are missing, and never fail the run.
+sys.path.insert(0, os.path.join(ROOT, "test"))
+import test_consensus_calibration as tcc  # noqa: E402
+WIRED = "consensus-calibration,latent-class-tools,repeat-depth"
+with tempfile.TemporaryDirectory() as tmp:
+    empty = os.path.join(tmp, "empty")
+    os.makedirs(empty)
+    open(os.path.join(empty, "scores.tsv"), "w").write("sample\ttool\n")
+    done = subprocess.run([sys.executable, os.path.join(ROOT, "python", "plan_analyses.py"), "--results-dir", empty, "--scores", os.path.join(empty, "scores.tsv"), "--only", WIRED],
+                          capture_output=True, text=True)
+    rows = [l.split("\t") for l in open(os.path.join(empty, "benchmark.plan_analyses.tsv")).read().splitlines()[1:]]
+    check(done.returncode == 0 and len(rows) == 3 and all(r[2] == "skipped" and "consensus" in r[3] for r in rows), f"missing consensus tables must skip with a reason: {rows}")
+    full = os.path.join(tmp, "full")
+    os.makedirs(full)
+    tcc.build(full, 24)
+    os.replace(os.path.join(full, "contigs.tsv"), os.path.join(full, "benchmark.consensus_contigs.tsv"))
+    open(os.path.join(full, "scores.tsv"), "w").write("sample\ttool\n")
+    done = subprocess.run([sys.executable, os.path.join(ROOT, "python", "plan_analyses.py"), "--results-dir", full, "--scores", os.path.join(full, "scores.tsv"),
+                           "--sample-sheet", os.path.join(full, "samples.tsv"), "--only", "consensus-calibration,latent-class-tools"], capture_output=True, text=True)
+    rows = {l.split("\t")[0]: l.split("\t") for l in open(os.path.join(full, "benchmark.plan_analyses.tsv")).read().splitlines()[1:]}
+    check(done.returncode == 0 and all(rows[k][2] == "ran" for k in ("consensus-calibration", "latent-class-tools")), f"the wired models must run on consensus tables: {rows}")
+    made = set(os.listdir(full))
+    check({"benchmark.tier_calibration.tsv", "benchmark.tier_calibration.card.json", "benchmark.latent_class_tools.tsv", "benchmark.latent_class.card.json"} <= made, f"outputs missing: {sorted(made)}")
+
 if FAILS:
     print(f"{len(FAILS)} check(s) failed")
     sys.exit(1)
