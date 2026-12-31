@@ -874,6 +874,15 @@ def build_parser():
     report_issue_parser.add_argument("--hostname", action="store_true", help="Keep this computer's name in the report (it is removed by default).")
     report_issue_parser.add_argument("--open", action="store_true", help="Open the GitHub new-issue form in your browser with the version and a short summary filled in.")
     report_issue_parser.add_argument("--title", help="With --open: the issue title to fill in (default: a template sentence to complete).")
+    peap_parser = sub.add_parser(
+        "peap",
+        help="PlasBench Early Access Pilot helpers: `peap pack` zips a study's full results and logs (redacted, path columns dropped) for your return; "
+             "`peap draw` gives your personal 3 to 10 isolates for the optional task T7.",
+        description="pack: one zip, peap_return_<ID>.zip, of the study's results/ and logs/ folders, your return files and the environment, with secrets, e-mail, "
+                    "your user name and file-path columns removed and a manifest of every file; nothing is uploaded. draw: a reproducible personal sample sheet "
+                    "from the pool the owner supplied, never an excluded isolate and never one drawn for another participant. Guide: docs/initiative/peap/PILOT_GUIDE.md.")
+    from . import peap as peap_cli
+    peap_cli.add_arguments(peap_parser)
     from . import ai_cli
     ai_cli.add_parsers(sub)
     from . import cmd_parity
@@ -1828,6 +1837,9 @@ def main(argv=None):
     if args.command == "issue-report":
         from . import issue_report
         raise SystemExit(issue_report.command(args, root, how))
+    if args.command == "peap":
+        from . import peap as peap_cli
+        raise SystemExit(peap_cli.command(args, root, how))
     if args.command in ("ask", "ai"):   # AI help (plasbench/ai_cli.py): works without a PlasBench folder; settings are read from it when there is one
         from . import ai_cli
         raise SystemExit(ai_cli.command(args, root))

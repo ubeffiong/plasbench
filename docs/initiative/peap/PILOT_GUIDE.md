@@ -35,10 +35,11 @@ Do them in order. Each has what counts as a pass. Record the result as you go in
 | **T3** | Run `public-v1` with the core tools: `plasbench run --cohort public-v1`. It downloads public reads, so it needs internet; a cluster login node can do that step ([HPC guide](https://github.com/ubeffiong/plasbench/blob/main/docs/HPC.md)). Keep the run's own tables for section 6: they hold the time, memory and disk it used. | The run finishes, or resumes to the end |
 | **T4** | Open `benchmark.evidence_status.md` from the run and say which tool is best. | You correctly say whether any claim is supported (it may be that none is) |
 | **T5** | Interrupt a run partway, then resume it. See the [run guide](https://github.com/ubeffiong/plasbench/blob/main/docs/RUN_GUIDE.md). | No finished work is repeated |
-| **T6** | Rebuild the archived run in this package ([outside rebuild](https://github.com/ubeffiong/plasbench/blob/main/docs/OUTSIDE_REBUILD.md)). | The rebuild reports every row reproduced |
+| **T6** | Rebuild the archived run in this package ([outside rebuild](https://github.com/ubeffiong/plasbench/blob/main/docs/OUTSIDE_REBUILD.md)). A digest sent to you is optional. | The rebuild reports every row reproduced |
+| **T7** | *Optional.* Run your own 3 to 10 isolates, drawn for you alone with `plasbench peap draw` (appendix). | The run finishes, or resumes to the end |
 | **W1** | *Wave 2 only.* Bring one tool through the submission contract ([guide](https://github.com/ubeffiong/plasbench/blob/main/docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md)); finish with `plasbench submission validate`. | The validator accepts your bundle |
 
-**T6 uses the archive in this package**: a rebuild of the PlasBench **demo run** (synthetic data), made for the pilot. It shows that you can rebuild scores from archived files with the manifest digest you are sent separately. It is not the registered study. If `PACKAGE_MANIFEST.md` says the archive is not yet available, mark T6 `blocked` and carry on.
+**T6 uses the archive in this package**: a rebuild of the PlasBench **demo run** (synthetic data), made for the pilot. It shows that you can rebuild scores from archived files with the manifest digest you are sent separately. It is not the registered study. If `PACKAGE_MANIFEST.md` says the archive is not yet available, mark T6 `blocked` and carry on. With no digest the report says "not anchored"; that is expected and still a pass.
 
 **The exact commands for every task are in the Appendix at the end of this guide.** Use them in order.
 
@@ -60,15 +61,19 @@ The developer answers as time allows and promises no response time. If you wait,
 
 ## 6. Sending your results
 
-When you have done what you can (you need not finish everything):
+When you have done what you can (you need not finish everything), run **one command**:
 
-1. Fill in `peap_return.tsv` and `peap_survey.tsv`.
-2. Make `peap_environment.md`: `plasbench issue-report --out peap_environment.md`, and read it once.
-3. If you did T3, copy the run's own time, memory and disk tables from the study folder's `results/` (the exact commands are in `RETURN_FILE_SPEC.md`, section 4): `peap_tool_status.tsv`, `peap_disk_usage.tsv`, `peap_scores_core.tsv` and `peap_hardware.tsv`. If a tool failed, open a Bug report for it so the reason is on record.
-4. Zip the files as `peap_return_<ID>.zip`.
-5. Open a [PEAP return](https://github.com/ubeffiong/plasbench/issues/new?template=peap-return.yml) issue and drag the zip in.
+```bash
+plasbench peap pack --participant P__ --study pilot
+```
 
-Exact columns, allowed values, the checks to do before sending and how to send privately are in `RETURN_FILE_SPEC.md`.
+It does the rest:
+
+* It reads your study and fills in what it can by itself: whether the demo ran, how the run finished, whether the rebuild reproduced, your `--threads` setting, the run tables and your computer (its cores, memory, disk type and free space: you do not have to say what the computer is). It asks the few things only you can answer (did you say the data were synthetic, did you need help, would you use it again, and so on). **Press Enter to skip any question**; `--yes` asks none. The two forms it makes (`peap_return.tsv`, `peap_survey.tsv`) stay in the folder, so you can correct them and run the command again; they are never overwritten.
+* It makes **`peap_return_<ID>.zip`** with the study's full results and full logs, removing secrets, e-mail addresses, your user name and the columns that hold file paths, and leaving out reads, assemblies and databases. Nothing is uploaded.
+* It **prints where the file is** (and opens that folder). Open the zip once and read `README_PACK.txt` and `PACK_MANIFEST.tsv` to see what is inside.
+
+Then send that one file. A zip of 25 MB or less can be dragged into a [PEAP return](https://github.com/ubeffiong/plasbench/issues/new?template=peap-return.yml) issue, which is **public**. A bigger one, or one you would rather not post, goes privately to the addresses in section 8: it is counted the same way and is not published. `--no-logs` makes a smaller zip, and `--dry-run` shows what would go in without writing anything. If you did T6, keep `rebuild_report.txt` in the folder you run the command from.
 
 ## 7. What happens next
 
@@ -127,10 +132,10 @@ Open the report. In `note`, write in your own words what it shows and what it do
 plasbench cohorts info public-v1          # read it: where the isolates came from and what they can show
 plasbench install-tools core --yes        # MOB-suite, Platon, plasmidSPAdes and their databases: several GB, can take an hour or more
 plasbench check                           # every core tool should show OK; if one says BROKEN, see section 5
-plasbench run --cohort public-v1 --study pilot --threads 8
+plasbench run --cohort public-v1 --study pilot
 ```
 
-* Use `--threads` = your number of cores minus one or two (`nproc` prints it), and **write that number in `threads_setting` in the survey**.
+* PlasBench uses the cores it finds, so you do not set `--threads`. Add `--threads N` only if you want to keep some cores free for other work; the pack records what was used.
 * The run downloads public reads, so it needs internet. On a cluster, use the [HPC guide](https://github.com/ubeffiong/plasbench/blob/main/docs/HPC.md): downloads on the login node, the run on the nodes.
 * Allow **hours**. Check it from a second terminal without disturbing it:
 
@@ -167,7 +172,7 @@ The cheapest way is to do this **during T3**, once the run has finished at least
 3. Run the **same command as in T3** again:
 
    ```bash
-   plasbench run --cohort public-v1 --study pilot --threads 8
+   plasbench run --cohort public-v1 --study pilot
    ```
 
    (Or `plasbench study resume pilot`.)
@@ -177,21 +182,40 @@ The cheapest way is to do this **during T3**, once the run has finished at least
 
 ### T6. Rebuild the archived run
 
-You need the **manifest digest**: 64 letters and digits, sent to you in a **separate message** (it is not in this package). Python 3.9 or later is all this needs; no tools, databases or reads.
+You may have been sent a **manifest digest** (64 letters and digits, in a message separate from this package). It is what shows the archive was not changed. **It is optional here:** without it the rebuild still reproduces the scores, and the report says it is "not anchored". Python 3.9 or later is all this needs; no tools, databases or reads.
 
 ```bash
 mkdir -p ~/t6 && cd ~/t6
 unzip "$PKG"/t6_archive/run-archive.zip                  # makes ./run-archive
 tar -xzf "$PKG"/release/plasbench-0.6.3.tar.gz           # makes ./plasbench-0.6.3
-bash plasbench-0.6.3/docs/registration/outside_rebuild.sh run-archive <the digest you were sent>
+bash plasbench-0.6.3/docs/registration/outside_rebuild.sh run-archive --unanchored              # no digest
+bash plasbench-0.6.3/docs/registration/outside_rebuild.sh run-archive <the digest you were sent>   # with a digest: it also says "manifest anchored"
 ```
 
-It prints the result and writes **`rebuild_report.tsv`** and **`rebuild_report.txt`** in the folder you ran it from. **Pass:** it says `reproduced=32, different=0` and `manifest anchored`. If you have no `unzip`: `python3 -m zipfile -e "$PKG"/t6_archive/run-archive.zip .`. If you did not receive the digest, mark T6 `blocked` and say so. Keep both report files for your return zip.
+It prints the result and writes **`rebuild_report.tsv`** and **`rebuild_report.txt`** in the folder you ran it from. **Pass:** it says `reproduced=32, different=0`. If you have no `unzip`: `python3 -m zipfile -e "$PKG"/t6_archive/run-archive.zip .`. Keep both report files in the folder you will run `plasbench peap pack` from.
 
 ### W1 (wave 2 only). Bring a tool
 
 The developer will contact you before wave 2 with the details. In outline: follow the [submission guide](https://github.com/ubeffiong/plasbench/blob/main/docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md), then check your bundle with `plasbench submission validate MANIFEST --panel PANEL --bundle-dir DIR` (the guide gives the manifest, the panel and the folder for your tool; `plasbench submission validate --help` lists every option). **Pass:** the validator accepts it.
 
+### T7 (optional). Your own isolates
+
+`plasbench peap draw` gives each participant their own 3 to 10 isolates from a pool the owner supplies. The same participant always gets the same list, and a smaller number is the start of the larger list, so you can choose fewer if your computer or internet is slow. No two participants share an isolate. The isolates of `public-v1` (you ran those in T3), any exclusion sheet you are given, and isolates from the same BioProject as an excluded one are left out. The pool is not in this package: the owner sends it with your participant ID, and has already removed the registered study isolates, any holdout and the evaluation isolates from it.
+
+```bash
+plasbench peap draw --participant P__ --pool pool.tsv --n 10
+plasbench run --cohort peap_t7_P__.tsv --study pilot-t7
+```
+
+`--n` is 3 to 10 (default 10). The second command is printed for you. `peap_t7_P__.draw.json` says what the draw came from; keep it in the folder you run `plasbench peap pack` from. `plasbench peap pack` can pack this study too (`--study pilot-t7`). **Pass:** the run finishes, or resumes to the end.
+
 ### When you finish
 
-Section 6 of this guide and `RETURN_FILE_SPEC.md` say what to send. The commands that copy your run tables are in `RETURN_FILE_SPEC.md`, section 4; run them from the study's `results/` folder (`cd "$(plasbench study path pilot)/results"`).
+Section 6 of this guide has the one command. From the folder you ran T6 in (so that `rebuild_report.txt` is found):
+
+```bash
+plasbench peap pack --participant P__ --study pilot --dry-run   # what would go in, nothing written
+plasbench peap pack --participant P__ --study pilot             # makes peap_return_P__.zip and says where it is
+```
+
+`RETURN_FILE_SPEC.md` describes every file, for anyone who makes them by hand.
