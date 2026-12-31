@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- gplasCC passed `general` to gplas, found by its first real run
+
+- `tools.d/available/gplascc/species.py` read the model names from `gplas --speciesopts` by picking every word, so the note after `General (warning: ... needs >47GB of RAM)` produced a lower-case `general`, which gplas rejects. It now reads one name per line. The test uses the listing exactly as gplas 1.0.1 prints it. The adapter also warns when General is chosen on a computer with under 47 GB of RAM.
+- The two add-ons ran on real isolates for the first time (HyAsP and gplasCC on `ng_samn62266361`); the manifests and `docs/PRIOR_WORK_ADOPTION.md` record the scores as one-isolate runs, the database sizes and the NCBI and Zenodo limits met on the way.
 ### Fixed
 
 - The Flye, Medaka and short-read truth route no longer rejects a result only because pypolca wrote the contigs in a different order; a renamed, dropped or added contig is still refused. Found on the first real-isolate run, which is recorded, with its four attempts and why the route gave no reference, in `docs/SEQUENCING_FOR_TRUTH.md`.
