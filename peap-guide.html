@@ -98,8 +98,14 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 </tr>
 <tr>
 <td><strong>T6</strong></td>
-<td>Rebuild the archived run in this package (<a href="https://github.com/ubeffiong/plasbench/blob/main/docs/OUTSIDE_REBUILD.md">outside rebuild</a>).</td>
+<td>Rebuild the archived run in this package (<a href="https://github.com/ubeffiong/plasbench/blob/main/docs/OUTSIDE_REBUILD.md">outside rebuild</a>). A digest sent to you is optional.</td>
 <td>The rebuild reports every row reproduced</td>
+</tr>
+<tr>
+<td><strong>T7</strong></td>
+<td>
+<em>Optional.</em> Run your own 3 to 10 isolates, drawn for you alone with <code>plasbench peap draw</code> (appendix).</td>
+<td>The run finishes, or resumes to the end</td>
 </tr>
 <tr>
 <td><strong>W1</strong></td>
@@ -109,7 +115,7 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 </tr>
 </tbody>
 </table>
-<p><strong>T6 uses the archive in this package</strong>: a rebuild of the PlasBench <strong>demo run</strong> (synthetic data), made for the pilot. It shows that you can rebuild scores from archived files with the manifest digest you are sent separately. It is not the registered study. If <code>PACKAGE_MANIFEST.md</code> says the archive is not yet available, mark T6 <code>blocked</code> and carry on.</p>
+<p><strong>T6 uses the archive in this package</strong>: a rebuild of the PlasBench <strong>demo run</strong> (synthetic data), made for the pilot. It shows that you can rebuild scores from archived files with the manifest digest you are sent separately. It is not the registered study. If <code>PACKAGE_MANIFEST.md</code> says the archive is not yet available, mark T6 <code>blocked</code> and carry on. With no digest the report says "not anchored"; that is expected and still a pass.</p>
 <p><strong>The exact commands for every task are in the Appendix at the end of this guide.</strong> Use them in order.</p>
 <p><strong>T2 and T4 are questions, not commands.</strong> Write your answer in <code>note</code> and mark pass or fail honestly; do not look up the answer from the developer.</p>
 <div class="markdown-heading"><h2 id="5-when-something-goes-wrong">5. When something goes wrong</h2><a id="user-content-5-when-something-goes-wrong" class="anchor" aria-label="Permalink: 5. When something goes wrong" href="#5-when-something-goes-wrong"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
@@ -128,15 +134,15 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 <p>Issues are <strong>public</strong>. Never paste tokens, passwords, patient data or genomes. Do not write your name or e-mail in the text.</p>
 <p>The developer answers as time allows and promises no response time. If you wait, write that in <code>note</code>. If you are blocked for more than a few days, say so in the issue and carry on with the next task.</p>
 <div class="markdown-heading"><h2 id="6-sending-your-results">6. Sending your results</h2><a id="user-content-6-sending-your-results" class="anchor" aria-label="Permalink: 6. Sending your results" href="#6-sending-your-results"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<p>When you have done what you can (you need not finish everything):</p>
-<ol>
-<li>Fill in <code>peap_return.tsv</code> and <code>peap_survey.tsv</code>.</li>
-<li>Make <code>peap_environment.md</code>: <code>plasbench issue-report --out peap_environment.md</code>, and read it once.</li>
-<li>If you did T3, copy the run's own time, memory and disk tables from the study folder's <code>results/</code> (the exact commands are in <code>RETURN_FILE_SPEC.md</code>, section 4): <code>peap_tool_status.tsv</code>, <code>peap_disk_usage.tsv</code>, <code>peap_scores_core.tsv</code> and <code>peap_hardware.tsv</code>. If a tool failed, open a Bug report for it so the reason is on record.</li>
-<li>Zip the files as <code>peap_return_&lt;ID&gt;.zip</code>.</li>
-<li>Open a <a href="https://github.com/ubeffiong/plasbench/issues/new?template=peap-return.yml">PEAP return</a> issue and drag the zip in.</li>
-</ol>
-<p>Exact columns, allowed values, the checks to do before sending and how to send privately are in <code>RETURN_FILE_SPEC.md</code>.</p>
+<p>When you have done what you can (you need not finish everything), run <strong>one command</strong>:</p>
+<div class="highlight highlight-source-shell"><pre>plasbench peap pack --participant P__ --study pilot</pre></div>
+<p>It does the rest:</p>
+<ul>
+<li>It reads your study and fills in what it can by itself: whether the demo ran, how the run finished, whether the rebuild reproduced, your <code>--threads</code> setting, the run tables and your computer (its cores, memory, disk type and free space: you do not have to say what the computer is). It asks the few things only you can answer (did you say the data were synthetic, did you need help, would you use it again, and so on). <strong>Press Enter to skip any question</strong>; <code>--yes</code> asks none. The two forms it makes (<code>peap_return.tsv</code>, <code>peap_survey.tsv</code>) stay in the folder, so you can correct them and run the command again; they are never overwritten.</li>
+<li>It makes <strong><code>peap_return_&lt;ID&gt;.zip</code></strong> with the study's full results and full logs, removing secrets, e-mail addresses, your user name and the columns that hold file paths, and leaving out reads, assemblies and databases. Nothing is uploaded.</li>
+<li>It <strong>prints where the file is</strong> (and opens that folder). Open the zip once and read <code>README_PACK.txt</code> and <code>PACK_MANIFEST.tsv</code> to see what is inside.</li>
+</ul>
+<p>Then send that one file. A zip of 25 MB or less can be dragged into a <a href="https://github.com/ubeffiong/plasbench/issues/new?template=peap-return.yml">PEAP return</a> issue, which is <strong>public</strong>. A bigger one, or one you would rather not post, goes privately to the addresses in section 8: it is counted the same way and is not published. <code>--no-logs</code> makes a smaller zip, and <code>--dry-run</code> shows what would go in without writing anything. If you did T6, keep <code>rebuild_report.txt</code> in the folder you run the command from.</p>
 <div class="markdown-heading"><h2 id="7-what-happens-next">7. What happens next</h2><a id="user-content-7-what-happens-next" class="anchor" aria-label="Permalink: 7. What happens next" href="#7-what-happens-next"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>The developer counts the results (how many finished unaided, how many reproduced a result, what broke and what was fixed) and writes a <strong>pilot report that includes every failure</strong>. You are named only if you agree, for each use. You may be asked, and you may refuse, for a written statement of support. Anything you report that is a bug and is fixed is credited in the release notes if you agree.</p>
 <p>If you find a problem the developer must fix, you may be asked to run the affected task again on the fixed release.</p>
@@ -173,10 +179,10 @@ plasbench demo</pre></div>
 <div class="highlight highlight-source-shell"><pre>plasbench cohorts info public-v1          <span class="pl-c"><span class="pl-c">#</span> read it: where the isolates came from and what they can show</span>
 plasbench install-tools core --yes        <span class="pl-c"><span class="pl-c">#</span> MOB-suite, Platon, plasmidSPAdes and their databases: several GB, can take an hour or more</span>
 plasbench check                           <span class="pl-c"><span class="pl-c">#</span> every core tool should show OK; if one says BROKEN, see section 5</span>
-plasbench run --cohort public-v1 --study pilot --threads 8</pre></div>
+plasbench run --cohort public-v1 --study pilot</pre></div>
 <ul>
 <li>
-<p>Use <code>--threads</code> = your number of cores minus one or two (<code>nproc</code> prints it), and <strong>write that number in <code>threads_setting</code> in the survey</strong>.</p>
+<p>PlasBench uses the cores it finds, so you do not set <code>--threads</code>. Add <code>--threads N</code> only if you want to keep some cores free for other work; the pack records what was used.</p>
 </li>
 <li>
 <p>The run downloads public reads, so it needs internet. On a cluster, use the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/HPC.md">HPC guide</a>: downloads on the login node, the run on the nodes.</p>
@@ -240,7 +246,7 @@ plasbench logs --study pilot --follow</pre></div>
 </li>
 <li>
 <p>Run the <strong>same command as in T3</strong> again:</p>
-<div class="highlight highlight-source-shell"><pre>plasbench run --cohort public-v1 --study pilot --threads 8</pre></div>
+<div class="highlight highlight-source-shell"><pre>plasbench run --cohort public-v1 --study pilot</pre></div>
 <p>(Or <code>plasbench study resume pilot</code>.)</p>
 </li>
 <li>
@@ -249,16 +255,25 @@ plasbench logs --study pilot --follow</pre></div>
 </ol>
 <p><strong>Pass:</strong> no finished work is repeated. If you already finished T3, interrupt a run in a new study instead: use <code>--study pilot-t5</code>; the reads you have already downloaded are reused, so it starts quickly. If you cannot tell whether work was repeated, say so in <code>note</code> and mark it <code>fail</code>: that is useful.</p>
 <div class="markdown-heading"><h3 id="t6-rebuild-the-archived-run">T6. Rebuild the archived run</h3><a id="user-content-t6-rebuild-the-archived-run" class="anchor" aria-label="Permalink: T6. Rebuild the archived run" href="#t6-rebuild-the-archived-run"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<p>You need the <strong>manifest digest</strong>: 64 letters and digits, sent to you in a <strong>separate message</strong> (it is not in this package). Python 3.9 or later is all this needs; no tools, databases or reads.</p>
+<p>You may have been sent a <strong>manifest digest</strong> (64 letters and digits, in a message separate from this package). It is what shows the archive was not changed. <strong>It is optional here:</strong> without it the rebuild still reproduces the scores, and the report says it is "not anchored". Python 3.9 or later is all this needs; no tools, databases or reads.</p>
 <div class="highlight highlight-source-shell"><pre>mkdir -p <span class="pl-k">~</span>/t6 <span class="pl-k">&amp;&amp;</span> <span class="pl-c1">cd</span> <span class="pl-k">~</span>/t6
 unzip <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$PKG</span><span class="pl-pds">"</span></span>/t6_archive/run-archive.zip                  <span class="pl-c"><span class="pl-c">#</span> makes ./run-archive</span>
 tar -xzf <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$PKG</span><span class="pl-pds">"</span></span>/release/plasbench-0.6.3.tar.gz           <span class="pl-c"><span class="pl-c">#</span> makes ./plasbench-0.6.3</span>
-bash plasbench-0.6.3/docs/registration/outside_rebuild.sh run-archive <span class="pl-k">&lt;</span>the digest you were sent<span class="pl-k">&gt;</span></pre></div>
-<p>It prints the result and writes <strong><code>rebuild_report.tsv</code></strong> and <strong><code>rebuild_report.txt</code></strong> in the folder you ran it from. <strong>Pass:</strong> it says <code>reproduced=32, different=0</code> and <code>manifest anchored</code>. If you have no <code>unzip</code>: <code>python3 -m zipfile -e "$PKG"/t6_archive/run-archive.zip .</code>. If you did not receive the digest, mark T6 <code>blocked</code> and say so. Keep both report files for your return zip.</p>
+bash plasbench-0.6.3/docs/registration/outside_rebuild.sh run-archive --unanchored              <span class="pl-c"><span class="pl-c">#</span> no digest</span>
+bash plasbench-0.6.3/docs/registration/outside_rebuild.sh run-archive <span class="pl-k">&lt;</span>the digest you were sent<span class="pl-k">&gt;</span>   <span class="pl-c"><span class="pl-c">#</span> with a digest: it also says "manifest anchored"</span></pre></div>
+<p>It prints the result and writes <strong><code>rebuild_report.tsv</code></strong> and <strong><code>rebuild_report.txt</code></strong> in the folder you ran it from. <strong>Pass:</strong> it says <code>reproduced=32, different=0</code>. If you have no <code>unzip</code>: <code>python3 -m zipfile -e "$PKG"/t6_archive/run-archive.zip .</code>. Keep both report files in the folder you will run <code>plasbench peap pack</code> from.</p>
 <div class="markdown-heading"><h3 id="w1-wave-2-only-bring-a-tool">W1 (wave 2 only). Bring a tool</h3><a id="user-content-w1-wave-2-only-bring-a-tool" class="anchor" aria-label="Permalink: W1 (wave 2 only). Bring a tool" href="#w1-wave-2-only-bring-a-tool"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>The developer will contact you before wave 2 with the details. In outline: follow the <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/BENCHMARK_PANELS_AND_SUBMISSIONS.md">submission guide</a>, then check your bundle with <code>plasbench submission validate MANIFEST --panel PANEL --bundle-dir DIR</code> (the guide gives the manifest, the panel and the folder for your tool; <code>plasbench submission validate --help</code> lists every option). <strong>Pass:</strong> the validator accepts it.</p>
+<div class="markdown-heading"><h3 id="t7-optional-your-own-isolates">T7 (optional). Your own isolates</h3><a id="user-content-t7-optional-your-own-isolates" class="anchor" aria-label="Permalink: T7 (optional). Your own isolates" href="#t7-optional-your-own-isolates"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>plasbench peap draw</code> gives each participant their own 3 to 10 isolates from a pool the owner supplies. The same participant always gets the same list, and a smaller number is the start of the larger list, so you can choose fewer if your computer or internet is slow. No two participants share an isolate. The isolates of <code>public-v1</code> (you ran those in T3), any exclusion sheet you are given, and isolates from the same BioProject as an excluded one are left out. The pool is not in this package: the owner sends it with your participant ID, and has already removed the registered study isolates, any holdout and the evaluation isolates from it.</p>
+<div class="highlight highlight-source-shell"><pre>plasbench peap draw --participant P__ --pool pool.tsv --n 10
+plasbench run --cohort peap_t7_P__.tsv --study pilot-t7</pre></div>
+<p><code>--n</code> is 3 to 10 (default 10). The second command is printed for you. <code>peap_t7_P__.draw.json</code> says what the draw came from; keep it in the folder you run <code>plasbench peap pack</code> from. <code>plasbench peap pack</code> can pack this study too (<code>--study pilot-t7</code>). <strong>Pass:</strong> the run finishes, or resumes to the end.</p>
 <div class="markdown-heading"><h3 id="when-you-finish">When you finish</h3><a id="user-content-when-you-finish" class="anchor" aria-label="Permalink: When you finish" href="#when-you-finish"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<p>Section 6 of this guide and <code>RETURN_FILE_SPEC.md</code> say what to send. The commands that copy your run tables are in <code>RETURN_FILE_SPEC.md</code>, section 4; run them from the study's <code>results/</code> folder (<code>cd "$(plasbench study path pilot)/results"</code>).</p>
+<p>Section 6 of this guide has the one command. From the folder you ran T6 in (so that <code>rebuild_report.txt</code> is found):</p>
+<div class="highlight highlight-source-shell"><pre>plasbench peap pack --participant P__ --study pilot --dry-run   <span class="pl-c"><span class="pl-c">#</span> what would go in, nothing written</span>
+plasbench peap pack --participant P__ --study pilot             <span class="pl-c"><span class="pl-c">#</span> makes peap_return_P__.zip and says where it is</span></pre></div>
+<p><code>RETURN_FILE_SPEC.md</code> describes every file, for anyone who makes them by hand.</p>
 
 </main>
 <script src="zoom.js"></script>

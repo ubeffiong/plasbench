@@ -40,7 +40,8 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 <p><strong>Proposed · December 2026 · part of the <a href="peap.html">PEAP charter</a></strong></p>
 <p>What a participant sends back at the end of the PlasBench Early Access Pilot, how it is made, where it goes, and what happens to it. It is small on purpose: versions, timings, pass or fail, and your own words. <strong>No genomes, no run folders, no names or e-mail addresses.</strong></p>
 <div class="markdown-heading"><h2 id="1-what-you-send-one-zip">1. What you send: one zip</h2><a id="user-content-1-what-you-send-one-zip" class="anchor" aria-label="Permalink: 1. What you send: one zip" href="#1-what-you-send-one-zip"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<p><code>peap_return_&lt;ID&gt;.zip</code> (for example <code>peap_return_P03.zip</code>), at most 5 MiB, holding:</p>
+<p><strong>The easy way:</strong> <code>plasbench peap pack --participant P__ --study pilot</code> makes this zip for you, and puts in the study's <strong>full</strong> <code>results/</code> and <code>logs/</code> folders as well (redacted, with the path columns dropped; a manifest inside lists every file and what was done to it). The rest of this page describes the files, and the manual route.</p>
+<p><code>peap_return_&lt;ID&gt;.zip</code> (for example <code>peap_return_P03.zip</code>), holding the files below. Made by hand it is at most 5 MiB; made by <code>plasbench peap pack</code> it also holds the full results and logs and can be larger (a file over 25 MB cannot be attached to an issue and is sent privately):</p>
 <table>
 <thead>
 <tr>
@@ -77,6 +78,12 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 </td>
 </tr>
 <tr>
+<td><code>peap_resources.tsv</code></td>
+<td>made by <code>plasbench peap pack</code>
+</td>
+<td>What the computer is and what the run was given, measured (operating system, cores, memory, disk type and free space, threads used): the survey's storage and thread answers come from it</td>
+</tr>
+<tr>
 <td><code>peap_hardware.tsv</code></td>
 <td>if you did T3</td>
 <td>The CPUs and memory the run was allowed to use, and the scheduler, taken from the run's own record. This is what lets the pilot relate time and memory to the computer (<a href="#9-what-the-returns-can-and-cannot-show">section 9</a>)</td>
@@ -95,11 +102,11 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 </tr>
 </tbody>
 </table>
-<p>Nothing else goes in the zip. Templates for the two TSV files are in the Pilot Package: <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_return.tsv"><code>peap_return.tsv</code></a> and <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_survey.tsv"><code>peap_survey.tsv</code></a>.</p>
+<p>By hand, nothing else goes in the zip. <code>plasbench peap pack</code> adds <code>results/</code>, <code>logs/</code>, <code>study.json</code>, <code>PACK_MANIFEST.tsv</code> and <code>README_PACK.txt</code>, and nothing else. Templates for the two TSV files are in the Pilot Package: <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_return.tsv"><code>peap_return.tsv</code></a> and <a href="https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_survey.tsv"><code>peap_survey.tsv</code></a>.</p>
 <p>Your <strong>participant ID</strong> (<code>P</code> and two digits) is given to you when you are accepted. Use it in every file and in the zip's name, not your name.</p>
 <div class="markdown-heading"><h2 id="2-peap_returntsv">2. <code>peap_return.tsv</code>
 </h2><a id="user-content-2-peap_returntsv" class="anchor" aria-label="Permalink: 2. peap_return.tsv" href="#2-peap_returntsv"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<p>UTF-8, tab-separated, one header line, these columns in this order. Keep the template's rows: T1 to T6, and W1 if you took part in wave 2.</p>
+<p>UTF-8, tab-separated, one header line, these columns in this order. Keep the template's rows: T1 to T6, and W1 if you took part in wave 2 (add a T7 row if you did the optional draw). <code>plasbench peap pack</code> writes the file for you from what the study shows and your answers.</p>
 <table>
 <thead>
 <tr>
@@ -196,9 +203,14 @@ details{background:var(--panel);border:1px solid var(--line);border-radius:8px;p
 </tr>
 <tr>
 <td>T6</td>
-<td>Rebuilt an archived run</td>
+<td>Rebuilt an archived run (a digest is optional; without one the report says "not anchored")</td>
 <td>
 <code>rebuild</code> reported every row reproduced</td>
+</tr>
+<tr>
+<td>T7</td>
+<td>(optional) Ran your own draw of 3 to 10 isolates from the pool the owner sent (<code>plasbench peap draw</code>)</td>
+<td>The run finished, or resumed to the end</td>
 </tr>
 <tr>
 <td>W1</td>
