@@ -19,11 +19,12 @@ Rules, none of them a guess:
 Every tool, version and command is written to the provenance. Standard library only.
 """
 
-import hashlib
 import re
 import shutil
 import subprocess
 from pathlib import Path
+
+from plasbench_common import sha256_file
 
 PLATFORMS = ("ont", "hifi")
 MIN_POLYPOLISH = (0, 6)
@@ -118,12 +119,6 @@ def _need(name):
     return path
 
 
-def sha256_of(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def run_route(work, long_reads, r1, r2, platform, medaka_model, threads, timeout, read_fasta_records):
@@ -202,5 +197,5 @@ def run_route(work, long_reads, r1, r2, platform, medaka_model, threads, timeout
                 "medaka_model_source": "declared by the user with --medaka-model; not verified against the run's metadata" if platform == "ont" else "",
                 "polishers": polishers, "short_read_polished": polish_short, "tool_versions": tools, "steps": steps,
                 "flye_contigs": [{"sequence_id": i, "length": info[i]["length"], "circular": info[i]["circular"]} for i in expected_ids],
-                "unpolished_assembly_sha256": sha256_of(assembly)}
+                "unpolished_assembly_sha256": sha256_file(assembly)}
     return current, final_topology, fragment
