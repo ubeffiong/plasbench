@@ -1,0 +1,126 @@
+<script>
+/* Bins view kit: behaviour on top of static tables and SVG. Nothing here recomputes a score; a filter hides rows, a slider re-reads a stored row. No network, no library. */
+(function(){
+'use strict';
+var root=document.getElementById('bins');if(!root)return;
+function $(s,c){return (c||root).querySelector(s);}
+function $$(s,c){return Array.prototype.slice.call((c||root).querySelectorAll(s));}
+var bar=$('#bn-bar');if(bar)bar.hidden=false;
+var detail={};try{detail=JSON.parse(document.getElementById('bn-detail').textContent);}catch(e){}
+var rows=$$('tr.bn-row'),body=$('#bn-body'),drawer=$('#bn-drawer'),countEl=$('#bn-count');
+var state={s:'',t:'',m:'',c:'',b:'',ind:false,ref:false,q:'',f:'',bin:''};
+rows.forEach(function(r){r._t=r.textContent.toLowerCase();});
+function band(n){return n<15000?'small':(n<50000?'mid':'large');}
+function words(v){return v?v.split(' ').filter(Boolean):[];}
+function flagsOf(r){return words(state.ind?r.dataset.flagsind:r.dataset.flags);}
+function keep(r){
+  var d=r.dataset;
+  if(state.s&&d.sample!==state.s)return false;
+  if(state.t&&d.tool!==state.t)return false;
+  if(state.m==='flagged'){if(!flagsOf(r).length)return false;}
+  else if(state.m&&d.summary!==state.m)return false;
+  if(state.c&&flagsOf(r).indexOf(state.c)<0)return false;
+  if(state.b&&band(+d.len||0)!==state.b)return false;
+  if(state.ref&&d.ref!=='1')return false;
+  if(state.f&&d.flagkey!==state.f)return false;
+  if(state.q&&r._t.indexOf(state.q)<0)return false;
+  return true;
+}
+function apply(){
+  var n=0;
+  rows.forEach(function(r){var k=keep(r);r.hidden=!k;if(k)n++;
+    words(r.dataset.circ).forEach(function(c){var cell=r.querySelector('td[data-cat="'+c+'"]');if(cell)cell.classList.toggle('bn-off',state.ind);});});
+  if(countEl)countEl.textContent=n+' of '+rows.length+' bins shown';
+  $$('.gs-mark[data-flagset]').forEach(function(m){m.classList.toggle('gs-hot',!!state.f&&m.getAttribute('data-key')===state.f);});
+  hashWrite();
+}
+function hashRead(){
+  try{var q=location.hash.replace(/^#/,'').split('?')[1]||'';var p=new URLSearchParams(q);
+    ['s','t','m','c','b','q','f','bin'].forEach(function(k){if(p.get('bn'+k)!==null)state[k]=p.get('bn'+k);});
+    state.ind=p.get('bnind')==='1';state.ref=p.get('bnref')==='1';}catch(e){}
+}
+function hashWrite(){
+  try{var p=new URLSearchParams();
+    ['s','t','m','c','b','q','f','bin'].forEach(function(k){if(state[k])p.set('bn'+k,state[k]);});
+    if(state.ind)p.set('bnind','1');if(state.ref)p.set('bnref','1');
+    var s=p.toString();if(!s&&location.hash.indexOf('?')<0)return;
+    history.replaceState(null,'','#bins'+(s?'?'+s:''));}catch(e){}
+}
+function syncControls(){
+  var map={'bn-sample':'s','bn-tool':'t','bn-summary':'m','bn-cat':'c','bn-band':'b','bn-q':'q'};
+  Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el)el.value=state[map[id]];});
+  var i=document.getElementById('bn-indep');if(i)i.checked=state.ind;var rf=document.getElementById('bn-ref');if(rf)rf.checked=state.ref;
+}
+if(bar){bar.addEventListener('input',function(e){
+  var map={'bn-sample':'s','bn-tool':'t','bn-summary':'m','bn-cat':'c','bn-band':'b'};
+  if(map[e.target.id])state[map[e.target.id]]=e.target.value;
+  if(e.target.id==='bn-q')state.q=e.target.value.toLowerCase();
+  if(e.target.id==='bn-indep')state.ind=e.target.checked;
+  if(e.target.id==='bn-ref')state.ref=e.target.checked;
+  apply();});
+  var clr=$('#bn-clear');if(clr)clr.addEventListener('click',function(){state={s:'',t:'',m:'',c:'',b:'',ind:false,ref:false,q:'',f:'',bin:state.bin};syncControls();apply();});}
+/* sort */
+$$('th[data-sort]').forEach(function(th,idx){
+  th.tabIndex=0;th.setAttribute('role','button');
+  function go(){var asc=th.getAttribute('aria-sort')!=='ascending';
+    $$('th[data-sort]').forEach(function(o){o.removeAttribute('aria-sort');});th.setAttribute('aria-sort',asc?'ascending':'descending');
+    var col=th.cellIndex,num=th.getAttribute('data-sort')==='num';
+    var sorted=rows.slice().sort(function(a,b){var x=a.cells[col].getAttribute('data-v')||'',y=b.cells[col].getAttribute('data-v')||'';
+      var r=num?((parseFloat(x)||0)-(parseFloat(y)||0)):x.localeCompare(y);return asc?r:-r;});
+    sorted.forEach(function(r){body.appendChild(r);});}
+  th.addEventListener('click',go);th.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+});
+/* drawer */
+function openBin(key,scroll){
+  if(!drawer)return;state.bin=key;
+  rows.forEach(function(r){r.classList.toggle('bn-sel',r.getAttribute('data-key')===key);});
+  var html=detail[key];
+  drawer.innerHTML='<button type="button" class="bn-close" aria-label="Close the bin detail">Close</button>'+(html||'<p class="note">The detail of this bin is not embedded (the page keeps the detail of the bins that most need a look, within a size budget). Its rows are in benchmark.bin_scorecard.tsv, benchmark.bin_checks.tsv and benchmark.bin_scorecard_contigs.tsv.</p>');
+  drawer.hidden=false;if(scroll!==false)drawer.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  hashWrite();
+}
+function closeBin(){if(!drawer)return;drawer.hidden=true;drawer.innerHTML='';state.bin='';rows.forEach(function(r){r.classList.remove('bn-sel');});hashWrite();}
+document.addEventListener('click',function(e){
+  if(!(e.target.closest&&e.target.closest("section[id^='bins']")))return;
+  var close=e.target.closest&&e.target.closest('.bn-close');if(close){closeBin();return;}
+  var exp=e.target.closest&&e.target.closest('[data-gs-export]');if(exp){exportCard(exp.closest('.gs-card'),exp.getAttribute('data-gs-export'));return;}
+  var dm=e.target.closest&&e.target.closest('#bn-drawer [data-key]');
+  if(dm){var k=dm.getAttribute('data-key');var on=!dm.classList.contains('gs-hot');
+    $$('#bn-drawer [data-key]').forEach(function(x){x.classList.remove('gs-hot');});
+    if(on)$$('#bn-drawer [data-key]').forEach(function(x){if(x.getAttribute('data-key')===k)x.classList.add('gs-hot');});return;}
+  var fs=e.target.closest&&e.target.closest('.gs-mark[data-flagset]');
+  if(fs){var f=fs.getAttribute('data-key');state.f=state.f===f?'':f;apply();return;}
+  var tr=e.target.closest&&e.target.closest('tr.bn-row');if(tr){openBin(tr.getAttribute('data-key'));}
+});
+document.addEventListener('keydown',function(e){
+  if(!(e.target.closest&&e.target.closest("section[id^='bins']")))return;
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr.bn-row')){e.preventDefault();openBin(e.target.getAttribute('data-key'));}
+  if(e.key==='Escape'&&drawer&&!drawer.hidden)closeBin();});
+/* threshold slider: re-reads a stored row of the sweep (nothing is recomputed, nothing is saved) */
+$$('input.bn-slider',document).forEach(function(sl){
+  var rowsData=[];try{rowsData=JSON.parse(sl.getAttribute('data-sweep'));}catch(e){}
+  var out=document.getElementById(sl.getAttribute('data-out'));
+  function show(){var i=+sl.value,r=rowsData[i];if(!r||!out)return;
+    out.textContent='at '+r.candidate+': sensitivity '+(r.sensitivity||'not measured')+', specificity '+(r.specificity||'not measured')+', J '+(r.youden_j||'not defined')+(r.is_current==='1'||r.is_current===1?' (the current value)':'');}
+  sl.addEventListener('input',show);show();
+});
+/* exports */
+function stamp(card){var m=document.querySelector('meta[name="plasbench-stamp"]');var s=m?m.content:'PlasBench report';
+  return s+' | figure '+card.getAttribute('data-figure')+' | source benchmark.'+(card.getAttribute('data-sources')||'').split(',').join('.tsv, benchmark.')+'.tsv';}
+function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function csvOf(card){var d=card.querySelector('script.gs-data');if(!d)return '';var r=[];try{r=JSON.parse(d.textContent);}catch(e){}if(!r.length)return '';
+  var cols=Object.keys(r[0]);function q(v){v=v==null?'':String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+  return '# '+stamp(card)+'\n'+cols.join(',')+'\n'+r.map(function(x){return cols.map(function(c){return q(x[c]);}).join(',');}).join('\n')+'\n';}
+function exportCard(card,kind){if(!card)return;var id=card.getAttribute('data-figure')||'figure';
+  if(kind==='csv'){download(id+'.csv',new Blob([csvOf(card)],{type:'text/csv'}));return;}
+  var s=card.querySelector('svg.gs-chart');if(!s)return;var c=s.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  var t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x','6');t.setAttribute('y',String(s.viewBox.baseVal.height-2));t.setAttribute('font-size','8');t.setAttribute('fill','#666');t.textContent=stamp(card);c.appendChild(t);
+  var svg=new XMLSerializer().serializeToString(c);
+  if(kind==='svg'){download(id+'.svg',new Blob([svg],{type:'image/svg+xml'}));return;}
+  var vb=s.viewBox.baseVal,img=new Image();
+  img.onload=function(){var cv=document.createElement('canvas');cv.width=vb.width*2;cv.height=vb.height*2;var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);cv.toBlob(function(b){download(id+'.png',b);});};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+hashRead();syncControls();apply();if(state.bin)openBin(state.bin,false);
+window.pbBins={state:state,openBin:openBin,csvOf:csvOf};
+})();
+</script>

@@ -48,6 +48,10 @@ plasbench diagnose
 plasbench issue-report      # a redacted report to attach to an issue
 ```
 
+### Reading the Bins view
+
+Open the report and choose **Bins**. Filter by isolate, tool or summary, click a column heading to sort, and click a bin to open its drawer (the address records which bin, so a link opens it). A flag is a thing to look at, not a verdict: the rules are uncalibrated, and a check marked as using the tool's own evidence cannot confirm that tool. A blank or "not measured" means the evidence was missing, never zero.
+
 ## 5. Keep it reproducible
 
 ```bash
