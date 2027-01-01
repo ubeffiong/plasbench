@@ -6,6 +6,10 @@
 # (TOOL_DATABASE_FASTAS) and (b) a reference for the trivial reference baseline
 # (PLASMID_REFERENCE_FASTA). It is never a search feature and never a truth source.
 #
+# VERIFIED 2027-01-01: the release 2024_05_31_v2 is on Figshare (https://doi.org/10.6084/m9.figshare.27252609.v2) as sequences.fasta.bz2, and
+#     PLSDB_URL=https://ndownloader.figshare.com/files/49859772
+# is pinned in config/download_checksums.tsv (SHA-256 of the decompressed FASTA; Figshare's own MD5 of the archive matched). The script decompresses .gz and that .bz2.
+#
 # No URL is trusted by default: you must supply PLSDB_URL. The plsMD Dockerfile uses
 #     https://ccb-microbe.cs.uni-saarland.de/plsdb2025/download_fasta
 # CHECKED 2026-11-08: that address answers HTTP 302 to /plsdb2025/download, which is an
@@ -51,6 +55,7 @@ fi
 
 case "$PLSDB_URL" in
     *.gz) mv "$TMP" "$TMP.gz"; gunzip -f "$TMP.gz" ;;
+    *.bz2|*/files/49859772) mv "$TMP" "$TMP.bz2"; bunzip2 -f "$TMP.bz2" ;;   # Figshare serves sequences.fasta.bz2 (its URL has no extension)
 esac
 [[ -s "$TMP" ]] || die "download is empty"
 

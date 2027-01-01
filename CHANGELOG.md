@@ -18,6 +18,23 @@ history is lost, only the numbering is cleaner. See
 - A bin whose contigs had no read depth, although reads were mapped, gave the mapping method as its reason. It now says `contigs_not_in_mapped_assembly` (and `no_depth` when nothing was mapped).
 - The column contract of `benchmark.bin_scorecard.tsv` lacked `kmer_collapsed_fraction`, `kmer_excess_fraction` and `depth_split_ratio`, which the table has written since 29 December; they are appended.
 
+### Added -- `plasbench analysis alignment-gate-audit`: why a tool's headline precision can read 1.000
+
+- The first real plsMD run scored precision 1.000 and recall 0.203 although its four records total 154,188 bp. Cause: the scorer counts a predicted base only when its alignment passes the identity floor, and a row's identity is matches over block length including gap columns, so three alignments of plsMD's 110,942 bp record that cross large gaps (row identity 0.43 to 0.68, gap-compressed 0.9989 to 0.9999) were dropped whole; 79.4% of the prediction was unscored and the strict precision is 0.205. The new command prints, per tool, the bases lost to the gate and the truth bases a gap-compressed identity would cover (0.635 of the plasmid, against 0.203 scored). It is a diagnostic and changes no score; whether the scorer should change is left to the maintainer. Documented in `docs/METHODS.md` (known limitations) and tested in `test/test_alignment_gate_audit.py`.
+- Database overlap checked for plsMD and HyAsP: PLSDB 2024_05_31_v2 has no copy of the isolate's plasmid (best relative 80.9% covered at 97.8%), so the results are not inflated by the isolate's own plasmid, only helped by relatives, which is what a reference-based tool uses. Evidence in `docs/tool-inventory/evidence/`.
+### Added -- the "Reliability and models" view of the report
+
+The existing report gets a view that shows what the evaluation-side models can say yet: a state chip per model, clusters or held-out units seen against the gate in `config/model_gates.tsv`, the reason a model is withheld, the cohort-run batch count, and a model-card browser with copyable input hashes. A page with no model output is unchanged byte for byte. `config/model_report_wiring.tsv` and `test/test_model_report_wiring.py` keep every column of the fifteen model tables and every card key wired to an element or an honest reason. See [docs/REPORT_MODELS.md](docs/REPORT_MODELS.md).
+
+### Fixed -- the PLSDB download is pinned, and its .bz2 archive now unpacks
+
+- The PLSDB 2024_05_31_v2 FASTA is pinned in `config/download_checksums.tsv` (Figshare URL `https://ndownloader.figshare.com/files/49859772`, SHA-256 of the decompressed FASTA `e654c106...587a`, 7,425,668,755 bytes, 72,556 records). Figshare publishes only an MD5 for the archive (`11e4e64f972e61f3183fd0af26163f2a`); a fresh download matched it, and its decompressed SHA-256 equals the hash recorded for the file the add-on runs used, so those runs used the published release. The PLSDB site's own `download_fasta` link is an HTML page.
+- `env/download_plsdb.sh` unpacked only `.gz`, so the Figshare `.bz2` would have been refused as not FASTA; it now unpacks `.bz2` too, with a test. plsMD's BLAST was `blastn 2.13.0+`. Evidence: `docs/tool-inventory/evidence/2027-01-01_plsdb_2024_05_31_v2_checksums.tsv`.
+
+### Added -- first real plsMD run, with its evidence kept
+
+- plsMD was run for the first time on a real isolate (`ng_samn62266361`) against the full PLSDB 2024_05_31_v2 (7,425,668,755 bytes, 72,556 sequences; SHA-256 observed, not verified against a published value): 4 records, no false-positive records, length-weighted bin precision 1.000 (strict 0.205), recall 0.203, F1 0.337 (strict 0.204), CPRR 0/1, 13,234 s. One isolate; not a ranking. The score rows of all three add-on runs (HyAsP, gplasCC, plsMD) and plsMD's tool status are kept in `docs/tool-inventory/evidence/`, and `docs/tool-inventory/RUNS.md` has the three rows. The plasmid-overlap and the record-length-versus-recall questions raised by this run are answered in the entry above.
+
 ### Fixed -- gplasCC passed `general` to gplas, found by its first real run
 
 - `tools.d/available/gplascc/species.py` read the model names from `gplas --speciesopts` by picking every word, so the note after `General (warning: ... needs >47GB of RAM)` produced a lower-case `general`, which gplas rejects. It now reads one name per line. The test uses the listing exactly as gplas 1.0.1 prints it. The adapter also warns when General is chosen on a computer with under 47 GB of RAM.

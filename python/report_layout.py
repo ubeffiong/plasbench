@@ -60,6 +60,9 @@ VIEWS = [
     ('evidence', 'Evidence and robustness', 'Evidence and robustness', 'check',
      'What the run can support: the evidence it covers, the state and claim tier of every analysis, and how far a result survives other truths and conditions.', False,
      'evidence-board ev-ranking ev-truth ev-reconstruction ev-amr ev-epidemiology ev-difficulty ev-calibration ev-robustness ev-cost ev-design ev-graph'),
+    ('reliability', 'Reliability and models', 'Reliability and models', 'check',
+     'What each evaluation-side model says, whether it may say anything yet, and how far the run is from the gates that let it. Descriptive and exploratory; nothing here scores or ranks a tool.', False,
+     'rel-overview rel-cards'),
     ('quality', 'Data and reference quality', 'Data and reference quality', 'shield',
      'The reference standard the scores rest on (design, tiers, labels, repeats) and checks on the assemblies, the cohort and the runs. Each card carries a status; open it for the detail.', True,
      'headline-design assembly-quality cohort-qc quast-diagnostics database-membership health isolate-difficulty reads-only orthogonal-evidence excluded-replicons label-schemes truth-label-audit learn-truthqc learn-readqc learn-assembly learn-refaudit metadata-completeness samples tools'),
@@ -98,7 +101,7 @@ ICONS = {
 SHORT_LABELS = {
     "evidence-board": "Evidence board", "ev-ranking": "Ranking certainty", "ev-truth": "Truth uncertainty", "ev-reconstruction": "Reconstruction levels", "ev-amr": "Resistance placement", "ev-epidemiology": "Epidemiological fidelity",
     "ev-difficulty": "Difficulty and generalisation", "ev-calibration": "Confidence calibration", "ev-robustness": "Robustness", "ev-cost": "Cost", "ev-design": "Metrics and tools", "ev-graph": "Assembly graph",
-    "reads-only": "No reference",
+    "reads-only": "No reference", "rel-overview": "What may be said yet", "rel-cards": "Model cards",
     "which-tool": "Which tool, for what",
     "fig-landscape": "3D landscape", "fig-ladder": "Reconstruction ladder", "fig-forest": "CPRR differences", "fig-distributions": "CPRR distributions",
     "fig-heatmap": "Tool heatmap", "fig-radar": "Tool fingerprint", "fig-complexity": "Complexity", "fig-facets": "Facet heatmaps", "fig-presence": "Feature matrix", "fig-decision": "Choosing a tool", "fig-pr": "Precision-recall", "per-plasmid-detail": "Per-plasmid detail", "assembly-quality": "Assembly quality",

@@ -38,6 +38,20 @@ HELP = {
         "Select a coloured cell or a plasmid name to open it on the plasmid map. Highlight a tool with the filter.",
         "Two tools with the same average can fail in different ways, and the way matters for what can be trusted.",
         "Causes are inferred, not proven, and can overlap."),
+    "rel-overview": H(
+        "What the evaluation-side models can and cannot say yet, and how far each one is from the evidence it needs.",
+        "The model tables and cards stage 6 writes, the gates in config/model_gates.tsv and, when the run was split, batches/state.json.",
+        "Each bar counts what the card recorded (clusters, or held-out units for the conformal gate) against the gate. A model below its gate is withheld and says why; a model that has not been run says which command runs it.",
+        "A full bar means the gate is met, not that the model is right. 'Not measured' means the card does not hold the count, which is not zero.",
+        "A number from a model fitted on too few independent plasmids would look as sure as one from many, so the page shows the evidence first.",
+        "Gates are fixed in advance but untested on real data; nothing here changes a score, a rank or a recommendation."),
+    "rel-cards": H(
+        "The exact recipe behind every model output: algorithm, parameters, seeds, how it ended and what it read.",
+        "The benchmark.<name>.card.json file each model writes beside its tables.",
+        "Each card lists its parameters, strata, gates and the SHA-256 of every input, so a reader can rerun it and compare hashes.",
+        "Copy a hash and compare it with the one printed by your own run; a mismatch means a different input.",
+        "A number that cannot be rerun from its inputs cannot be checked.",
+        "A card says how a table was made, not that its conclusions hold."),
     "ev-amr": H(
         "Where the resistance genes of the true plasmids ended up in each tool's output.",
         "The resistance placement table (benchmark.amr_placement.tsv).",

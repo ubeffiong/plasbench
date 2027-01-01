@@ -1,0 +1,16 @@
+# Does PLSDB 2024_05_31_v2 contain the truth plasmid of ng_samn62266361 (155,983 bp)? megablast of the truth plasmid against the PLSDB BLAST index (blastn 2.13.0+, evalue 1e-20), union of aligned query bases per subject.
+# No subject covers 90% of the truth plasmid and none is a near-identical copy: the best covers 80.9% at 97.8% identity. Close relatives are present (which is what a reference-based tool needs), the isolate's own plasmid is not.
+rank	subject	subject_length_bp	truth_bp_covered	fraction_of_truth	mean_identity_percent
+1	NZ_CP141540.1	213832	126185	0.809	97.83
+2	NZ_CP155706.1	158035	120828	0.775	98.18
+3	NZ_CP145720.1	198461	120414	0.772	98.14
+4	CP151661.1	196148	120336	0.771	97.77
+5	NZ_CP085867.1	202882	120286	0.771	97.84
+6	CP117220.1	194062	120105	0.770	97.88
+7	CP117218.1	190147	120098	0.770	97.85
+8	NZ_CP060050.1	199783	120096	0.770	97.97
+9	NZ_CP154429.1	198026	119948	0.769	97.76
+10	NZ_CP142967.1	192083	116011	0.744	97.73
+# Subjects with at least 90% of the truth covered: 0. With at least 99% covered and at least 99.9% identity: 0.
+# plsMD chose NZ_CP023917.1 (pCAV1099-114, IncFIB) for its 110,942 bp record; it covered 59.02% of that reference.
+# HyAsP's 1,000-plasmid sample (seed 20261231, hyasp/accessions.txt): 7 sampled accessions hit the truth plasmid; the best covers 74,328 bp (47.7%, NZ_CP084027); no near-copy.
