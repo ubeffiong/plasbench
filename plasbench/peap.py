@@ -160,13 +160,19 @@ class Packer:
         return n
 
 
+def _common():
+    """The shared table reader module (python/plasbench_common.py), with the repository's python folder put on the path first."""
+    from . import roots
+    roots.ensure_python_on_path(None)
+    import plasbench_common
+    return plasbench_common
+
+
 def _read_table(path: Path):
     try:
-        with open(path, encoding="utf-8", errors="replace", newline="") as fh:
-            lines = [l for l in fh.read().splitlines() if l.strip() and not l.startswith("#")]
+        return _common().read_tsv_rows(path, missing=list, errors="replace")
     except OSError:
         return []
-    return list(csv.DictReader(lines, delimiter="\t"))
 
 
 def alias_tables(packer: Packer, results: Path):
@@ -221,8 +227,7 @@ def own_files(packer: Packer, folder: Path, participant: str) -> list:
 
 
 def _read_table_text(text):
-    lines = [l for l in text.splitlines() if l.strip() and not l.startswith("#")]
-    return list(csv.DictReader(lines, delimiter="\t"))
+    return _common().parse_tsv_text(text)[0]
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------ the return forms
@@ -615,14 +620,12 @@ def pack_command(args, root, how) -> int:
 # ------------------------------------------------------------------------------------------------------------------------------------------ draw
 def _sheet(path: Path):
     try:
-        with open(path, encoding="utf-8", newline="") as fh:
-            lines = [l for l in fh.read().splitlines() if l.strip() and not l.lstrip().startswith("#")]
+        rows, header = _common().read_tsv_table(path)
     except OSError as exc:
         raise PackError(f"cannot read {path}: {exc.strerror or exc}")
-    if not lines:
+    if not header:
         raise PackError(f"{path} has no rows")
-    reader = csv.DictReader(lines, delimiter="\t")
-    return list(reader.fieldnames or []), list(reader)
+    return list(header), rows
 
 
 def draw(pool: Path, participant, n=DRAW_MAX, excludes=(), seed=DEFAULT_SEED) -> tuple:
