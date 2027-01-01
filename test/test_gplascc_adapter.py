@@ -31,6 +31,18 @@ check("another organism gets the General model, and the reason says so", model =
 check("an organism that is blank gets General, not a guess", species.choose("", OPTIONS)[0] == "General")
 check("without a General model nothing is chosen", species.choose("Serratia marcescens", OPTIONS[:-1])[0] is None)
 
+# The listing exactly as `gplas --speciesopts` prints it (gplas 1.0.1): one name per line, a note after General. A first real run failed on this:
+# the note's words were read as names, and gplas was handed "general" instead of "General".
+REAL_LISTING = ("General (warning: general database requires >47GB of availabe RAM)\nEscherichia_coli\nEnterococcus_faecium\nEnterococcus_faecalis\n"
+                "Salmonella_enterica\nStaphylococcus_aureus\nAcinetobacter_baumannii\nKlebsiella_pneumoniae\n")
+with tempfile.TemporaryDirectory() as real_tmp:
+    real_file = Path(real_tmp) / "speciesopts.txt"
+    real_file.write_text(REAL_LISTING, encoding="utf-8")
+    real_options = species.read_options(str(real_file))
+    check("the real gplas listing gives exactly the eight model names (General and seven species), no words from the note", real_options == ["General", "Escherichia_coli", "Enterococcus_faecium", "Enterococcus_faecalis", "Salmonella_enterica", "Staphylococcus_aureus", "Acinetobacter_baumannii", "Klebsiella_pneumoniae"], real_options)
+    check("a Klebsiella isolate gets its own model from the real listing", species.choose("Klebsiella pneumoniae", real_options)[0] == "Klebsiella_pneumoniae")
+    check("an unsupported organism gets General spelled as gplas spells it", species.choose("Serratia marcescens", real_options)[0] == "General")
+
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     sheet = tmp / "sheet.tsv"
