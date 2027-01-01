@@ -71,7 +71,7 @@ def derived_vs_parents(ctx):
 
 @gs.figure("bin_checks", T, "Biological checks on each predicted bin", ["bin_checks"], "bin_scorecard.py", "bin-scorecard",
            {"bin_checks": ["sample", "tool", "bin_id", "category", "check", "status", "value"]}, "sample+tool+bin_id",
-           "Bin x check for the first isolate and tool: the word is the outcome of each truth-free check (replicon, relaxase, rRNA, core markers, depth, mapping).")
+           "Bin x check for the first isolate and tool: the word is the outcome of each truth-free check (replicon, relaxase, rRNA, core markers, depth, mapping). The Bins view (#bins) has every bin, its contigs and its reasons.")
 def bin_checks(ctx):
     rows = ctx.t("bin_checks")
     first = gs.first_sample(rows)
@@ -107,7 +107,7 @@ def pefr_perturbation(ctx):
 
 @gs.figure("bin_scorecard_validation", T, "Do the bin checks predict wrong bins?", ["bin_scorecard_validation", "bin_truth_outcomes"], "bin_scorecard_validation.py", "bin-scorecard-validation",
            {"bin_scorecard_validation": ["rule", "sensitivity", "sensitivity_low", "sensitivity_high", "ppv", "specificity"], "bin_truth_outcomes": ["sample", "tool", "bin_id", "outcome"]}, "rule",
-           "Sensitivity of each truth-free rule for flagging a bin the truth calls wrong, with its interval. A rule is a screen, not a verdict.")
+           "Sensitivity of each truth-free rule for flagging a bin the truth calls wrong, with its interval. A rule is a screen, not a verdict. The Bins view (#bins) has every bin, its contigs and its reasons.")
 def bin_scorecard_validation(ctx):
     rows, _ = ctx.t("bin_scorecard_validation"), ctx.t("bin_truth_outcomes")
     rows = gs.tag(rows, "_label", "rule", "size_band")
@@ -117,7 +117,7 @@ def bin_scorecard_validation(ctx):
 
 @gs.figure("bin_scorecard_flags", T, "Flags raised on predicted bins", ["bin_scorecard"], "bin_scorecard.py", "bin-scorecard",
            {"bin_scorecard": ["sample", "tool", "bin_id", "rep_conflict", "contamination_flag", "size_mobility_mismatch", "length_bp"]}, "sample+tool+bin_id",
-           "Per tool, how many bins carry each truth-free flag (conflicting replicons, contamination, size not matching the mobility class).")
+           "Per tool, how many bins carry each truth-free flag (conflicting replicons, contamination, size not matching the mobility class). The Bins view (#bins) has every bin, its contigs and its reasons.")
 def bin_scorecard_flags(ctx):
     rows, long_ = ctx.t("bin_scorecard"), []
     for r in rows:

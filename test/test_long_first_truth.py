@@ -8,6 +8,7 @@ its refusals:
   ONT without model   refused (a model is never defaulted)
   polypolish 0.5      refused (needs `polypolish filter`)
   a polisher renames a contig            refused
+  a polisher only reorders the contigs    accepted, same truth
   Flye leaves a contig open               refused by the strict acceptance rule, nothing written
   --plasmids          passed only when the installed Flye lists it in --help
   no short reads      long-read-only truth, short_read_polished false
@@ -75,6 +76,9 @@ elif name == "pypolca":
         print("pypolca 0.3.1"); sys.exit(0)
     out = opt("-o"); os.makedirs(out)
     shutil.copy(opt("-a"), out + "/pypolca_corrected.fasta")
+    if env("PYPOLCA_REORDER") == "1":
+        recs = open(out + "/pypolca_corrected.fasta").read().split(">")[1:]
+        open(out + "/pypolca_corrected.fasta", "w").write("".join(">" + r for r in recs[1:] + recs[:1]))
 '''
 
 with tempfile.TemporaryDirectory() as td:
@@ -146,7 +150,12 @@ with tempfile.TemporaryDirectory() as td:
     r, w, calls = run("oldpoly", ["--platform", "hifi"], {"POLY_OLD": "1"})
     check("polypolish older than 0.6 is refused", r.returncode != 0 and "older than 0.6" in r.stderr and not (w / "truth.tsv").exists(), r.stderr[-300:])
     r, w, calls = run("rename", ["--platform", "ont", "--medaka-model", "m"], {"MEDAKA_RENAME": "1"})
-    check("a polisher that renames a contig is refused", r.returncode != 0 and "changed the set or order of contigs" in r.stderr and not (w / "truth.tsv").exists(), r.stderr[-300:])
+    check("a polisher that renames a contig is refused", r.returncode != 0 and "changed the set of contigs" in r.stderr and not (w / "truth.tsv").exists(), r.stderr[-300:])
+    r, w, calls = run("ordered", ["--platform", "ont", "--medaka-model", "m"])
+    r2, w2, _ = run("reordered", ["--platform", "ont", "--medaka-model", "m"], {"PYPOLCA_REORDER": "1"})
+    check("a polisher that only reorders the contigs is accepted and gives the same truth (the real isolate hit this)",
+          r.returncode == 0 and r2.returncode == 0 and sorted((w / "truth.tsv").read_text().splitlines()) == sorted((w2 / "truth.tsv").read_text().splitlines()),
+          r2.stderr[-300:])
     r, w, calls = run("open", ["--platform", "hifi"], {"OPEN_CONTIG": "1"})
     check("a contig Flye left open rejects the sample, nothing written", r.returncode != 0 and "non-circular" in r.stderr and not (w / "truth.tsv").exists() and not (w / "prov.json").exists(), r.stderr[-300:])
     r, w, calls = run("halfshort", ["--platform", "hifi", "--r1", str(td / "r1.fq")], short=False)

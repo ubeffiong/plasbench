@@ -6,7 +6,9 @@ What a participant sends back at the end of the PlasBench Early Access Pilot, ho
 
 ## 1. What you send: one zip
 
-`peap_return_<ID>.zip` (for example `peap_return_P03.zip`), at most 5 MiB, holding:
+**The easy way:** `plasbench peap pack --participant P__ --study pilot` makes this zip for you, and puts in the study's **full** `results/` and `logs/` folders as well (redacted, with the path columns dropped; a manifest inside lists every file and what was done to it). The rest of this page describes the files, and the manual route.
+
+`peap_return_<ID>.zip` (for example `peap_return_P03.zip`), holding the files below. Made by hand it is at most 5 MiB; made by `plasbench peap pack` it also holds the full results and logs and can be larger (a file over 25 MB cannot be attached to an issue and is sent privately):
 
 | File | Required | What it is |
 |---|---|---|
@@ -15,17 +17,18 @@ What a participant sends back at the end of the PlasBench Early Access Pilot, ho
 | `peap_environment.md` | yes | Your computer and PlasBench version, made by one command ([section 4](#4-peap_environmentmd-and-the-run-tables)) |
 | `peap_tool_status.tsv` | if you did T3 | Time and memory each tool used, made from the run's `tool_status.tsv` with the path columns removed ([section 4](#4-peap_environmentmd-and-the-run-tables)) |
 | `peap_disk_usage.tsv` | if you did T3 | The disk the run used, copied unchanged from the run's `disk_usage.tsv` |
+| `peap_resources.tsv` | made by `plasbench peap pack` | What the computer is and what the run was given, measured (operating system, cores, memory, disk type and free space, threads used): the survey's storage and thread answers come from it |
 | `peap_hardware.tsv` | if you did T3 | The CPUs and memory the run was allowed to use, and the scheduler, taken from the run's own record. This is what lets the pilot relate time and memory to the computer ([section 9](#9-what-the-returns-can-and-cannot-show)) |
 | `peap_scores_core.tsv` | if you did T3 | The run's per-isolate, per-tool scores, copied unchanged from `benchmark.scores.core.tsv`. Used only to compare scores across computers ([section 9](#9-what-the-returns-can-and-cannot-show)) |
 | `rebuild_report.tsv` and `rebuild_report.txt` | if you did task T6 | The two files the rebuild script writes, unchanged |
 
-Nothing else goes in the zip. Templates for the two TSV files are in the Pilot Package: [`peap_return.tsv`](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_return.tsv) and [`peap_survey.tsv`](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_survey.tsv).
+By hand, nothing else goes in the zip. `plasbench peap pack` adds `results/`, `logs/`, `study.json`, `PACK_MANIFEST.tsv` and `README_PACK.txt`, and nothing else. Templates for the two TSV files are in the Pilot Package: [`peap_return.tsv`](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_return.tsv) and [`peap_survey.tsv`](https://github.com/ubeffiong/plasbench/blob/main/docs/initiative/peap/return_template/peap_survey.tsv).
 
 Your **participant ID** (`P` and two digits) is given to you when you are accepted. Use it in every file and in the zip's name, not your name.
 
 ## 2. `peap_return.tsv`
 
-UTF-8, tab-separated, one header line, these columns in this order. Keep the template's rows: T1 to T6, and W1 if you took part in wave 2.
+UTF-8, tab-separated, one header line, these columns in this order. Keep the template's rows: T1 to T6, and W1 if you took part in wave 2 (add a T7 row if you did the optional draw). `plasbench peap pack` writes the file for you from what the study shows and your answers.
 
 | Column | Meaning | Allowed values |
 |---|---|---|
@@ -47,7 +50,8 @@ UTF-8, tab-separated, one header line, these columns in this order. Keep the tem
 | T3 | Ran `public-v1` with the core tools | The run finished, or resumed to the end |
 | T4 | Read `benchmark.evidence_status.md` and said which tool is best | You correctly said whether any claim is supported |
 | T5 | Interrupted a run and resumed it | No finished work was repeated |
-| T6 | Rebuilt an archived run | `rebuild` reported every row reproduced |
+| T6 | Rebuilt an archived run (a digest is optional; without one the report says "not anchored") | `rebuild` reported every row reproduced |
+| T7 | (optional) Ran your own draw of 3 to 10 isolates from the pool the owner sent (`plasbench peap draw`) | The run finished, or resumed to the end |
 | W1 | (wave 2) Built a submission bundle for your tool | `plasbench submission validate` accepted it |
 
 `blocked` means the task could not be done for a reason outside you, for example the archive for T6 did not exist. Say why in `note`.

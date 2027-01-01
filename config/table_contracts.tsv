@@ -9,7 +9,15 @@ benchmark.arg_mge_summary.tsv	1	tool_id,analysis_track,measure,group,numerator,d
 benchmark.arg_recovery.tsv	1	study_id,isolate_id,reference_replicon_id,tool_id,analysis_track,arg_id,gene,start,end,recovery_class,reference_coverage,reconstructed_record,bin_id,replicon_assignment,nearest_is_tier,in_curated_structure,evidence
 benchmark.arm_gap.tsv	1	analysis_track,task,metric,tool,label_a,label_b,paired_samples,clusters,mean_a,mean_b,mean_gap,ci_low,ci_high,largest_gap_sample,status
 benchmark.baseline_skill.tsv	1	analysis_track,task,metric,tool,baselines,paired_samples,no_headroom,clusters,mean_tool,mean_best_baseline,mean_skill,ci_low,ci_high,share_above_baseline,status
+benchmark.bin_checks.tsv	1	sample,tool,bin_id,category,check,status,value,reason,evidence_source,tool_uses_evidence
 benchmark.bin_overlap_edges.tsv	1	sample,tool_a,bin_a,tool_b,bin_b,shared_contigs,shared_bp,bp_a,bp_b,jaccard_bp,best_match,status
+benchmark.bin_scorecard.tsv	1	sample,tool,bin_id,n_contigs,length_bp,rep_count,rep_names,rep_conflict,mobility_class,relaxase,mpf,orit,size_mobility_mismatch,maintenance_genes,rrna_hits,core_marker_hits,contamination_flag,median_cn,cn_mad,repeat_masked_contigs,depth_source,graph_closed,discordant_share,low_window_share,kmer_collapsed_fraction,kmer_excess_fraction,gc_difference,depth_split_ratio,replicon_status,mobility_status,maintenance_status,contamination_status,depth_status,structure_status,checks_measured,summary,tool_uses_evidence
+benchmark.bin_scorecard_calibration.tsv	1	parameter,column,predicts,candidate,is_current,isolates,bins,tp,fp,fn,tn,sensitivity,sensitivity_low,sensitivity_high,specificity,specificity_low,specificity_high,youden_j
+benchmark.bin_scorecard_calibration_proposal.tsv	1	parameter,column,predicts,current,current_j,suggested,suggested_j,isolates,problem_bins,clean_bins,status,note
+benchmark.bin_scorecard_contigs.tsv	1	sample,tool,bin_id,contig,length_bp,depth,copy_number,depth_source,low_mapq_share,discordant_share,low_window_share,is_loci,rrna_hits,core_marker_hits,repeat_masked
+benchmark.bin_scorecard_validation.tsv	1	rule,predicts,size_band,isolates,bins,tp,fp,fn,tn,sensitivity,sensitivity_low,sensitivity_high,specificity,specificity_low,specificity_high,ppv,ppv_low,ppv_high,truth,note
+benchmark.bin_scorecard_whatif.tsv	1	sample,tool,filter,bins,bins_removed,aligned_bp_removed,precision_before,recall_before,f1_before,precision_after,recall_after,f1_after,note
+benchmark.bin_truth_outcomes.tsv	1	sample,tool,bin_id,length_bp,size_band,aligned_bp,chromosome_share,second_plasmid_share,outcome,marker_labelled_truth
 benchmark.boundary_classes.tsv	1	sample_id,replicon_id,boundary_class,reasons,in_headline
 benchmark.boundary_stratum.tsv	1	tool,boundary_class,in_headline,replicons,scored,no_row,recovered,share_recovered,status
 benchmark.boundary_summary.tsv	1	boundary_class,replicons,share

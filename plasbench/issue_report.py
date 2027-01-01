@@ -73,15 +73,18 @@ def _home_forms(home):
     return sorted((f for f in forms if len(f) > 3), key=len, reverse=True)
 
 
-def redact(text, home=None, user=None, hostname=None) -> str:
-    """The text with every secret shape, address, e-mail, home-folder user name and (when given) host name removed. Idempotent."""
+def redact(text, home=None, user=None, hostname=None, tables=False) -> str:
+    """The text with every secret shape, address, e-mail, home-folder user name and (when given) host name removed. Idempotent.
+    `tables=True` is for result tables, where checksums, accessions and version strings are data: it keeps long hex and mixed strings and dotted numbers
+    (still removing secret shapes, e-mail, home folders, the user and host names)."""
     out = str(text or "")
     out = _PRIVATE_KEY.sub("<private key removed>", out)
     out = _COOKIE.sub(r"\1 <hidden>", out)
     out = redact_command(out)                                   # NAME=secret, --token VALUE, Authorization/Bearer, user:pass@host, ghp_/github_pat_/sk-/AKIA shapes
     out = _TOKEN_SHAPES.sub("<hidden>", out)
-    out = _HEX_TOKEN.sub("<hex token removed>", out)
-    out = _LONG_MIXED.sub("<token removed>", out)
+    if not tables:
+        out = _HEX_TOKEN.sub("<hex token removed>", out)
+        out = _LONG_MIXED.sub("<token removed>", out)
     for form in _home_forms(home):
         out = out.replace(form, "~")
     out = _WSL_WIN_HOME.sub(r"\1<user>", out)
@@ -90,8 +93,9 @@ def redact(text, home=None, user=None, hostname=None) -> str:
     out = _LINUX_HOME.sub(r"\1<user>", out)
     out = _MAC_HOME.sub(r"\1<user>", out)
     out = _EMAIL.sub("<email>", out)
-    out = _IPV4.sub(_ipv4, out)
-    out = _IPV6.sub(_ipv6, out)
+    if not tables:
+        out = _IPV4.sub(_ipv4, out)
+        out = _IPV6.sub(_ipv6, out)
     if user and len(user) >= 3:
         out = re.sub(r"(?<![\w-])" + re.escape(user) + r"(?![\w-])", "<user>", out)
     if hostname and len(hostname) >= 3:

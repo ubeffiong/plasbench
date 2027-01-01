@@ -215,6 +215,7 @@ test_performance_summary.py	0.3
 test_permutation_reporting.py	0.3
 test_picker_diagnostics.py	7.0
 test_issue_report.py	4.0
+test_peap.py	6.0
 test_picker_ui_browser.py	0.3
 test_plasbench_common.py	0.3
 test_plasbin_flow_adapter.py	0.3
@@ -792,3 +793,7 @@ test_plasme_wiring.py	0.3
 test_bin_scorecard_extras.py	2
 test_report_atlas.py	2.0
 test_report_atlas_coverage.py	1.0
+test_bin_charts.py	0.5
+test_bins_view.py	6.0
+test_bin_report_wiring.py	2.0
+test_bins_view_browser.py	12.0

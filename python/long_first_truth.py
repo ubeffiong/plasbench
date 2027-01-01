@@ -19,11 +19,12 @@ Rules, none of them a guess:
 Every tool, version and command is written to the provenance. Standard library only.
 """
 
-import hashlib
 import re
 import shutil
 import subprocess
 from pathlib import Path
+
+from plasbench_common import sha256_file
 
 PLATFORMS = ("ont", "hifi")
 MIN_POLYPOLISH = (0, 6)
@@ -118,12 +119,6 @@ def _need(name):
     return path
 
 
-def sha256_of(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def run_route(work, long_reads, r1, r2, platform, medaka_model, threads, timeout, read_fasta_records):
@@ -193,14 +188,16 @@ def run_route(work, long_reads, r1, r2, platform, medaka_model, threads, timeout
             big.unlink(missing_ok=True)
 
     final_records = read_fasta_records(current)
-    if [r[1] for r in final_records] != expected_ids:
-        raise RouteError("polishing changed the set or order of contigs (expected "
-                         f"{expected_ids[:5]}, got {[r[1] for r in final_records][:5]}): not accepted")
+    # pypolca writes its records in a different order (seen on the real isolate: contig_2 moved last). The order carries no
+    # meaning, because everything downstream goes by contig id, so a reorder is accepted; a renamed, dropped or added contig is not.
+    if sorted(r[1] for r in final_records) != sorted(expected_ids):
+        raise RouteError("polishing changed the set of contigs (expected "
+                         f"{sorted(expected_ids)[:5]}, got {sorted(r[1] for r in final_records)[:5]}): not accepted")
     final_topology = [(h + (" circular=true" if info[i]["circular"] else ""), i, n) for (h, i, n) in final_records]
     fragment = {"route": "flye-polish", "platform": platform, "assembler": "flye", "assembler_version": tools["flye"],
                 "flye_plasmids_flag": with_plasmids, "medaka_model": medaka_model if platform == "ont" else "",
                 "medaka_model_source": "declared by the user with --medaka-model; not verified against the run's metadata" if platform == "ont" else "",
                 "polishers": polishers, "short_read_polished": polish_short, "tool_versions": tools, "steps": steps,
                 "flye_contigs": [{"sequence_id": i, "length": info[i]["length"], "circular": info[i]["circular"]} for i in expected_ids],
-                "unpolished_assembly_sha256": sha256_of(assembly)}
+                "unpolished_assembly_sha256": sha256_file(assembly)}
     return current, final_topology, fragment

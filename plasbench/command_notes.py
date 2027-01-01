@@ -54,6 +54,9 @@ NOTES = {
                 "When nothing matches, send plasbench issue-report.", "troubleshoot, status, issue-report"),
     "troubleshoot": ("plasbench troubleshoot\nplasbench troubleshoot 'no space left'", "Try fewer words; see docs/TROUBLESHOOTING.md.", "explain"),
     "issue-report": ("plasbench issue-report > issue.txt", "Run it from the PlasBench folder with --study NAME for run details.", "explain, ui-state"),
+    "peap": ("plasbench peap pack --participant P03 --study pilot --dry-run\nplasbench peap pack --participant P03 --study pilot\nplasbench peap draw --participant P03 --pool pool.tsv --n 6",
+             "pack: a participant ID is P and two digits; give --study or --study-dir; a zip over 25 MB is sent privately (--no-logs makes it smaller). draw: --n is 3 to 10 and the pool comes from the owner.",
+             "issue-report, study, run"),
     "stop": ("plasbench stop --dry-run\nplasbench stop --runs --yes", "Runs on another node must be stopped with the scheduler (scancel, qdel).", "status"),
     # ------------------------------------------------------------------ choosing isolates, storage
     "coverage": ("plasbench coverage --rank family --top 20\nplasbench coverage --rank genus --samples my.tsv --json",
