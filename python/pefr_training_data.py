@@ -125,6 +125,8 @@ def main(argv=None):
     if args.per_genus < 1 or args.look < args.per_genus:
         print("error: --per-genus must be at least 1 and --look at least --per-genus", file=sys.stderr)
         return 2
+    from plasbench_common import net_require
+    net_require(["ncbi_datasets"], action="Fetching complete genomes to fit the PEFR composition model")
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     banned = excluded_identifiers(args.cohorts)

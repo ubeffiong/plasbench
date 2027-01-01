@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bin_scorecard  # noqa: E402
 import bin_scorecard_validation as validation  # noqa: E402
 from evidence_coverage import write_tsv  # noqa: E402
-from plasbench_common import read_tsv_rows, sha256  # noqa: E402
+from plasbench_common import number, read_tsv_rows, sha256  # noqa: E402
 MIN_CLUSTERS_CI = validation.MIN_CLUSTERS_CI
 
 # parameter -> (bin_scorecard.tsv column, outcome predicted)
@@ -53,13 +53,6 @@ MIN_EACH = 10
 CURVE_FIELDS = ["parameter", "column", "predicts", "candidate", "is_current", "isolates", "bins", "tp", "fp", "fn", "tn", "sensitivity", "sensitivity_low", "sensitivity_high",
                 "specificity", "specificity_low", "specificity_high", "youden_j"]
 PROPOSAL_FIELDS = ["parameter", "column", "predicts", "current", "current_j", "suggested", "suggested_j", "isolates", "problem_bins", "clean_bins", "status", "note"]
-
-
-def number(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
 
 
 def candidates(values, current, limit=MAX_CANDIDATES):

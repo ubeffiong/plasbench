@@ -37,7 +37,7 @@ def check(label, condition, detail=""):
 # Flags of the stage-6 report call that the demo cannot pass (they need an external tool, an orthogonal validation run or a failed-scoring table).
 OPTIONAL_REAL_ONLY = {"--quast-diagnostics", "--orthogonal-summary", "--score-failures"}
 DEMO_ONLY = {"--embed-dashboard"}                       # opt-in in a real run (REPORT_EMBED_DASHBOARD=1): the sample shows the dashboard so every feature can be seen
-OPT_IN = {"enterprise"}                                 # sections that exist only when that flag is given; the real report says so under 'Optional analyses not run'
+OPT_IN = {"enterprise", "bins", "bins-truth", "bins-thresholds", "bins-provenance"}   # sections that exist only when that flag or input is given (the Bins view needs a bin-scorecard run); the real report says so under 'Optional analyses not run'
 
 
 def report_flags(text, start_marker):
