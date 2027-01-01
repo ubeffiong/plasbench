@@ -796,6 +796,8 @@ test_report_atlas_coverage.py	1.0
 test_bin_charts.py	0.5
 test_bins_view.py	6.0
 test_bin_report_wiring.py	2.0
+test_model_report_wiring.py	2.0
+test_models_view.py	2.0
 test_bins_view_browser.py	12.0
 test_report_atlas_stress.py	1.0
 test_report_atlas_browser.py	0.3

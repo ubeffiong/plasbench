@@ -1,0 +1,15 @@
+<script>
+/* Models kit: behaviour on top of static HTML. Nothing here recomputes a result. No network, no library. */
+(function(){
+'use strict';
+window.pbModels=true;
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.rel-copy');
+  if(!b)return;
+  var v=b.getAttribute('data-copy')||'';
+  function done(){var t=b.textContent;b.textContent='copied';setTimeout(function(){b.textContent=t;},1200);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){});}
+  else{var ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(x){}document.body.removeChild(ta);}
+});
+})();
+</script>
