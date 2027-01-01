@@ -40,7 +40,7 @@ STATUS_FIELDS = ["sample", "tool", "status", "prediction_fasta", "reason", "runt
 def read_tsv(path):
     if not os.path.isfile(path):
         return []
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
