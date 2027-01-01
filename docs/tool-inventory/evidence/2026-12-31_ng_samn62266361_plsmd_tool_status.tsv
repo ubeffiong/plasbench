@@ -1,0 +1,5 @@
+sample	tool	status	prediction_fasta	reason	runtime_seconds	peak_rss_kb
+ng_samn62266361	mob_recon	completed	/home/effiong/addon_run/results/ng_samn62266361/pred_mob_recon.plasmid.fasta		137	1215372
+ng_samn62266361	baseline_coverage	completed	/home/effiong/addon_run/results/ng_samn62266361/pred_baseline_coverage.plasmid.fasta	trivial baseline	0	
+ng_samn62266361	baseline_reference	skipped		plasmid reference set not built (build_plasmid_reference_set.py)		
+ng_samn62266361	plsmd	completed	/home/effiong/addon_run/results/ng_samn62266361/pred_plsmd.plasmid.fasta	database: /home/effiong/.plasbench/databases/plsdb/plsdb_blast	13234	1158980

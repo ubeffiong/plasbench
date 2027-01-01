@@ -18,6 +18,8 @@
 # <stem>.plsmd_report.tsv so copy number and replicon evidence stay available
 # as tool evidence. It is never used for scoring.
 #
+# Checked on real plsMD output once (2026-12-31, one isolate, four records read and scored; see docs/tool-inventory/RUNS.md).
+#
 # Usage: adapt_plsmd.sh <plsmd_processing_output_dir> <base_assembly_fasta> <out_fasta>
 # The base assembly is unused here; kept for the one adapter calling convention.
 set -euo pipefail

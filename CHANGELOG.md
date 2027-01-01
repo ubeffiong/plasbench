@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- first real plsMD run, with its evidence kept
+
+- plsMD was run for the first time on a real isolate (`ng_samn62266361`) against the full PLSDB 2024_05_31_v2 (7,425,668,755 bytes, 72,556 sequences; SHA-256 observed, not verified against a published value): 4 records, no false-positive records, length-weighted bin precision 1.000, recall 0.203, F1 0.337, CPRR 0/1, 13,234 s. One isolate; not a ranking. The score rows of all three add-on runs (HyAsP, gplasCC, plsMD) and plsMD's tool status are kept in `docs/tool-inventory/evidence/`, and `docs/tool-inventory/RUNS.md` has the three rows. Open: the full PLSDB may contain the isolate's own plasmid (containment not assessed), and the four records sum to 154,188 bp against a recall of 0.203, which is not explained yet.
+
 ### Fixed -- gplasCC passed `general` to gplas, found by its first real run
 
 - `tools.d/available/gplascc/species.py` read the model names from `gplas --speciesopts` by picking every word, so the note after `General (warning: ... needs >47GB of RAM)` produced a lower-case `general`, which gplas rejects. It now reads one name per line. The test uses the listing exactly as gplas 1.0.1 prints it. The adapter also warns when General is chosen on a computer with under 47 GB of RAM.
