@@ -27,13 +27,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import report_common as rc  # noqa: E402
 import report_gs as gs  # noqa: E402
+import report_model_charts as mc  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 esc = rc.esc
 
 OVERVIEW_ID, CARDS_ID = "rel-overview", "rel-cards"
-SECTION_IDS = [OVERVIEW_ID, CARDS_ID]
+SECTION_IDS = [OVERVIEW_ID] + list(mc.SECTION_IDS) + [CARDS_ID]
 FIGURE_SECTIONS = list(SECTION_IDS)
 SCHEMA_VERSION = 1
 
@@ -262,7 +263,7 @@ def sections(results_dir, data=None):
     data = data or Data(results_dir)
     if not data.has_any():
         return []
-    return [overview_section(data), cards_section(data)]
+    return [overview_section(data)] + mc.sections(data.dir) + [cards_section(data)]
 
 
 def kit_script():

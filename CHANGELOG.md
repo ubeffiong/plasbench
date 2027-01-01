@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- the charts of the evaluation-side models, in the existing report
+
+The Reliability and models view now draws every model table as a card with its table, CSV and evidence chip: the reliability of the calibrated probability (isotonic curve and ten bins, joined to the truth label), error before and after calibration, precision by tier, observed against nominal conformal coverage, the reliability lower bound per unit, evidence families in sensitivity and false-positive space, the dependence between families, the feasible copy number of each molecule, ablation against the baseline and by genus, feature models against ridge, and registered against exact dissimilarity. A withheld model shows its reason and no chart; a blank is left out and counted. `config/model_report_wiring.tsv` now places every column of the fifteen model tables on a card. See [docs/REPORT_MODELS.md](docs/REPORT_MODELS.md).
+
 ### Added -- the "Reliability and models" view of the report
 
 The existing report gets a view that shows what the evaluation-side models can say yet: a state chip per model, clusters or held-out units seen against the gate in `config/model_gates.tsv`, the reason a model is withheld, the cohort-run batch count, and a model-card browser with copyable input hashes. A page with no model output is unchanged byte for byte. `config/model_report_wiring.tsv` and `test/test_model_report_wiring.py` keep every column of the fifteen model tables and every card key wired to an element or an honest reason. See [docs/REPORT_MODELS.md](docs/REPORT_MODELS.md).
