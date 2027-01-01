@@ -610,7 +610,7 @@ def evidence_chip(sources, producer="", command="", exploratory=True, n_isolates
         bits.append("<span class='gs-chip'>%s independent clusters</span>" % esc(n_clusters))
     sv = scoring_version()
     if sv:
-        bits.append("<span class='gs-chip'>scoring v%s</span>" % esc(sv))
+        bits.append("<span class='gs-chip'>scoring version %s</span>" % esc(sv))
     return "<div class='gs-chips'>%s</div>" % "".join(bits)
 
 

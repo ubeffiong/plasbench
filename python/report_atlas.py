@@ -127,7 +127,7 @@ def sections(results_dir):
 
 def inject(page, results_dir, data_dir=None, scores_path=None):
     secs = sections(results_dir)
-    stamp = "<meta name='plasbench-stamp' content='PlasBench %s | scoring v%s'>" % (rc.esc(_version()), rc.esc(gs.scoring_version()))
+    stamp = "<meta name='plasbench-stamp' content='PlasBench %s | scoring version %s'>" % (rc.esc(_version()), rc.esc(gs.scoring_version()))
     if "plasbench-stamp" not in page:
         page = page.replace("</head>", stamp + "</head>", 1)
     page = rc.add_style(page)
