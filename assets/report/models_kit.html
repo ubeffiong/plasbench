@@ -11,5 +11,74 @@ document.addEventListener('click',function(e){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){});}
   else{var ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(x){}document.body.removeChild(ta);}
 });
+
+/* ---- the command bar: a filter over the rows already on the page. It hides and shows; it recomputes nothing. ---- */
+var OPS=['<=','>=','!=','=','<','>','~'];
+var NUM=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+function num(t){t=(t==null?'':String(t)).trim();return NUM.test(t)?parseFloat(t):null;}
+function parse(text){
+  text=(text||'').trim();if(!text)return{ok:true,clauses:[]};
+  if(/(^|\s)(or|not)\s/i.test(text)&&!/~\s*[^=<>!~]*(^|\s)(or|not)\s/i.test(text))return{ok:false,error:"only 'and' is supported; 'or' and 'not' are not (use != for not equal)"};
+  var parts=text.split(/\s+and\s+/i),out=[];
+  for(var i=0;i<parts.length;i++){
+    var m=/^\s*([A-Za-z_][A-Za-z0-9_ ]*?)\s*(<=|>=|!=|=|<|>|~)\s*(.+?)\s*$/.exec(parts[i]);
+    if(!m)return{ok:false,error:"cannot read '"+parts[i].trim()+"': write column, an operator (= != < <= > >= ~) and a value"};
+    out.push([m[1].trim().toLowerCase(),m[2],m[3].trim()]);
+  }
+  return{ok:true,clauses:out};
+}
+function matches(clauses,row){
+  var cells={};Object.keys(row).forEach(function(k){cells[String(k).trim().toLowerCase()]=row[k];});
+  for(var i=0;i<clauses.length;i++){
+    var col=clauses[i][0],op=clauses[i][1],value=clauses[i][2];
+    if(!Object.prototype.hasOwnProperty.call(cells,col))return false;
+    var cell=cells[col]==null?'':String(cells[col]).trim(),a=num(cell),b=num(value),ok;
+    if(op==='<'||op==='<='||op==='>'||op==='>='){
+      if(a===null||b===null)return false;
+      ok=op==='<'?a<b:op==='<='?a<=b:op==='>'?a>b:a>=b;
+    }else if(op==='~'){ok=cell.toLowerCase().indexOf(value.toLowerCase())>=0;}
+    else{var same=(a!==null&&b!==null)?(a===b):(cell.toLowerCase()===value.toLowerCase());ok=(op==='=')?same:!same;}
+    if(!ok)return false;
+  }
+  return true;
+}
+window.pbQuery={parse:parse,matches:matches};
+var bar=document.getElementById('rel-bar');
+if(!bar||typeof document==='undefined')return;
+bar.hidden=false;
+var q=document.getElementById('rel-q'),t=document.getElementById('rel-text'),st=document.getElementById('rel-status'),msg=document.getElementById('rel-count'),err=document.getElementById('rel-err');
+function cols(table){return Array.prototype.map.call(table.querySelectorAll('thead th'),function(h){return h.textContent.trim();});}
+function rowObj(tr,heads){var o={};Array.prototype.forEach.call(tr.children,function(c,i){if(heads[i]!==undefined)o[heads[i]]=c.textContent.trim();});return o;}
+var tables=Array.prototype.slice.call(document.querySelectorAll("section[id^='rel-'] .gs-card table, section[id^='rel-'] table.rel-board"));
+function apply(){
+  var p=parse(q.value);err.textContent=p.ok?'':p.error;err.hidden=p.ok;
+  var clauses=p.ok?p.clauses:[],text=(t.value||'').toLowerCase(),status=st.value,shown=0,total=0;
+  tables.forEach(function(tb){
+    var heads=cols(tb);
+    Array.prototype.forEach.call(tb.querySelectorAll('tbody tr'),function(tr){
+      total++;
+      var keep=true;
+      if(status&&tr.hasAttribute('data-status')&&tr.getAttribute('data-status')!==status)keep=false;
+      if(keep&&text&&tr.textContent.toLowerCase().indexOf(text)<0)keep=false;
+      if(keep&&clauses.length&&!tr.hasAttribute('data-status')&&!matches(clauses,rowObj(tr,heads)))keep=false;
+      tr.hidden=!keep;if(keep)shown++;
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("section[id^='rel-'] details.rel-card"),function(d){
+    var keep=(!status||d.getAttribute('data-status')===status)&&(!text||d.textContent.toLowerCase().indexOf(text)>=0);d.hidden=!keep;});
+  msg.textContent='showing '+shown+' of '+total+' table rows';
+  try{var o={q:q.value,t:t.value,s:status};var base=location.hash.replace(/^#/,'').split('?')[0];
+    if(o.q||o.t||o.s)history.replaceState(null,'','#'+base+'?rel='+encodeURIComponent(JSON.stringify(o)));}catch(e){}
+  document.dispatchEvent(new CustomEvent('pb:filter',{detail:{query:q.value,text:t.value,status:status,shown:shown,total:total}}));
+}
+function restore(){try{var m=/rel=([^&]*)/.exec(location.hash.replace(/^#/,'').split('?')[1]||'');if(m){var o=JSON.parse(decodeURIComponent(m[1]));q.value=o.q||'';t.value=o.t||'';st.value=o.s||'';}}catch(e){}}
+[q,t].forEach(function(el){el.addEventListener('input',apply);});st.addEventListener('change',apply);
+document.getElementById('rel-clear').addEventListener('click',function(){q.value='';t.value='';st.value='';apply();});
+document.getElementById('rel-link').addEventListener('click',function(){var v=location.href;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v);});
+document.getElementById('rel-json').addEventListener('click',function(){
+  var rows=[];tables.forEach(function(tb){var heads=cols(tb);Array.prototype.forEach.call(tb.querySelectorAll('tbody tr'),function(tr){if(!tr.hidden)rows.push(rowObj(tr,heads));});});
+  var blob=new Blob([JSON.stringify({filter:{query:q.value,text:t.value,status:st.value},rows:rows},null,1)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='reliability_view_filtered.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},500);});
+restore();apply();
 })();
 </script>

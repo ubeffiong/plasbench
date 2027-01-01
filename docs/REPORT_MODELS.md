@@ -9,7 +9,27 @@ The evaluation-side models (tier calibration, latent-class tool error rates, rep
 | `rel-overview` (What may be said yet) | One row per model: state chip, clusters or held-out units seen against the gate, the reason when withheld, and the command that runs it. A cohort-run panel counts batches from `batches/state.json` when a run was split. | model cards, `config/model_gates.tsv`, `batches/state.json` |
 | `rel-cards` (Model cards) | Algorithm, version, parameters, seeds, iterations, convergence, strata, gates, and the SHA-256 of every input, with a copy button. | `benchmark.<name>.card.json` |
 
-Later packages add the charts of each table (reliability diagram, conformal coverage, error-family plane, copy-number ladder, ablation board, feature-model comparison, exact-dissimilarity scatter) in this view. `config/model_report_wiring.tsv` records, for every column of the fifteen model tables and every key of the cards, the element that shows it or why it is not drawn yet; `test/test_model_report_wiring.py` fails when the register and the page disagree.
+The charts of each table are drawn by `python/report_model_charts.py` in their own sections, each a card with its table, CSV and evidence chip:
+
+| Section | Cards |
+|---|---|
+| `rel-calibration` | reliability of the calibrated probability (isotonic curve and ten bins, joined to the truth label), error before and after, precision by tier, raw score against calibrated probability |
+| `rel-conformal` | observed against nominal coverage per stratum, reliability lower bound per unit |
+| `rel-consensus` | evidence families in sensitivity / false-positive space, dependence between families, votes against estimated probability |
+| `rel-repeats` | feasible copy number of each molecule, alternative assignments with relative likelihood |
+| `rel-ablation` | F1 difference against the baseline, F1 of each arm in each genus |
+| `rel-features` | AUC difference against ridge, ridge against boosted stumps per unit |
+| `rel-exact` | registered against exact dissimilarity |
+
+## The command bar
+
+A bar at the top of the view (shown by JavaScript; without it the view is simply whole) filters the rows already on the page and recomputes nothing:
+
+- **Find** hides rows whose text does not contain the words; **State** narrows the model board and the cards to one state.
+- **Query** applies to table columns by header: `stratum = all and heldout_units >= 200`. Operators are `=`, `!=`, `<`, `<=`, `>`, `>=` and `~` (contains), joined by `and`. Numbers compare as numbers; a blank cell never passes a number test (a blank is not zero). `or` and `not` are refused with a reason, and nothing in the query is evaluated as code. The grammar lives in `python/report_query.py`; the browser runs its twin in `assets/report/models_kit.html`, and `test/test_report_query.py` requires the same answers from both.
+- It hides table rows only; the charts keep every row, and the page says so. The filter is in the address (`#...?rel=...`) so a link restores it, **Copy link** copies it, **Export rows (JSON)** saves the visible rows with the filter, and a `pb:filter` event lets other views follow.
+
+Still to come in later packages: linked brushing across charts and the deeper Bins view. `config/model_report_wiring.tsv` records, for every column of the fifteen model tables and every key of the cards, the element that shows it or why it is not drawn yet; `test/test_model_report_wiring.py` fails when the register and the page disagree.
 
 ## Rules the view keeps
 

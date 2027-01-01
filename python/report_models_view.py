@@ -27,13 +27,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import report_common as rc  # noqa: E402
 import report_gs as gs  # noqa: E402
+import report_model_charts as mc  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 esc = rc.esc
 
 OVERVIEW_ID, CARDS_ID = "rel-overview", "rel-cards"
-SECTION_IDS = [OVERVIEW_ID, CARDS_ID]
+SECTION_IDS = [OVERVIEW_ID] + list(mc.SECTION_IDS) + [CARDS_ID]
 FIGURE_SECTIONS = list(SECTION_IDS)
 SCHEMA_VERSION = 1
 
@@ -204,10 +205,24 @@ def kpis(data):
     return gs.kpi_strip(items)
 
 
+def command_bar(data):
+    """The bar over the view: text search, model state, and a query over table columns (for example  stratum = all and heldout_units >= 200 ). It only hides rows
+    already on the page and is shown by JavaScript; without it the page is simply the whole view. The grammar is in python/report_query.py."""
+    states = sorted({status_of(m, data) for m in MODELS})
+    opts = "<option value=''>any state</option>" + "".join("<option value='%s'>%s</option>" % (esc(x), esc(STATUS_WORD.get(x, x.replace("_", " ")))) for x in states)
+    return ("<div class='rel-bar' id='rel-bar' hidden role='search' aria-label='Filter the Reliability and models view'>"
+            "<label>Find <input type='search' id='rel-text' placeholder='text in a row' autocomplete='off'></label>"
+            "<label>State <select id='rel-status'>%s</select></label>"
+            "<label class='rel-q'>Query <input type='text' id='rel-q' placeholder='stratum = all and heldout_units >= 200' spellcheck='false' autocomplete='off' aria-describedby='rel-err'></label>"
+            "<button type='button' id='rel-clear'>Clear</button><button type='button' id='rel-link'>Copy link</button><button type='button' id='rel-json'>Export rows (JSON)</button>"
+            "<span id='rel-count' class='note' aria-live='polite'></span><span id='rel-err' class='rel-err' role='alert' hidden></span>"
+            "<p class='note'>Hides table rows only; the charts keep every row. Columns are matched by header; operators = != &lt; &lt;= &gt; &gt;= ~ joined by <em>and</em>; a blank never satisfies a number test.</p></div>" % opts)
+
+
 def overview_section(data):
     lead = ("Every evaluation-side model, whether it may speak yet and how far the run is from its gate. Descriptive and exploratory: nothing here scores or ranks a tool, "
             "and a withheld model is a result, not a failure.")
-    body = kpis(data) + gate_board(data) + cohort_panel(data)
+    body = command_bar(data) + kpis(data) + gate_board(data) + cohort_panel(data)
     return rc.section(OVERVIEW_ID, "Reliability and models: what may be said yet", lead, body)
 
 
@@ -244,6 +259,7 @@ def cards_section(data):
 
 # ------------------------------------------------------------------------------------------------ assembly
 STYLE = """
+.rel-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#fff;border:1px solid #cfd8d2;border-radius:8px;padding:8px 10px;margin:0 0 10px;font:12px Arial,sans-serif}.rel-bar input,.rel-bar select{font:12px Arial,sans-serif;padding:3px 5px}.rel-bar .rel-q input{width:24em;max-width:100%}.rel-err{color:#8a1f11;font-weight:bold}.rel-bar p{flex-basis:100%;margin:0}@media print{.rel-bar{display:none}}
 .rel-chip{display:inline-block;font:bold 11px Arial,sans-serif;padding:2px 9px;border-radius:12px;border:2px solid #777;background:#f2f2f2;color:#333;white-space:nowrap}
 .rel-chip.rel-ok{border-color:#1b7837;background:#e6f2e9;color:#145a2a}.rel-chip.rel-warn{border-color:#a35c05;background:#f6ead1;color:#765000}.rel-chip.rel-off{border-color:#8a8a8a;background:#f2f2f2;color:#555}
 .rel-board{border-collapse:collapse;width:100%;font:12px Arial,sans-serif}.rel-board th,.rel-board td{padding:6px 8px;border-bottom:1px solid #e3e8e4;vertical-align:top;text-align:left}
@@ -262,7 +278,7 @@ def sections(results_dir, data=None):
     data = data or Data(results_dir)
     if not data.has_any():
         return []
-    return [overview_section(data), cards_section(data)]
+    return [overview_section(data)] + mc.sections(data.dir) + [cards_section(data)]
 
 
 def kit_script():

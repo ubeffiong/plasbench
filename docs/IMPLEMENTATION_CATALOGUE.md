@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 458 analysis modules, 26 registered tools and baselines (20 real tools), 453 registered
-outputs, 74 run switches, 802 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 460 analysis modules, 26 registered tools and baselines (20 real tools), 460 registered
+outputs, 74 run switches, 806 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-458 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+460 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -615,10 +615,12 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `report_maps.py` | CGView / Proksee-style circular plasmid maps for the PlasBench report. |
 | `report_merge.py` | fold related analyses into one container section with tabs, deleting nothing. |
 | `report_mge_maps.py` | Maps of the mobile elements of each reference plasmid and what each tool kept (report section `mge-maps`). |
+| `report_model_charts.py` | the charts of the "Reliability and models" view of the report (sections rel-calibration ... rel-exact). |
 | `report_models_view.py` | the "Reliability and models" view of the HTML report (#rel-overview and the sections after it): what each evaluation-side model |
 | `report_names.py` | reader-facing tool names, applied when the report is built. |
 | `report_post.py` | the post-processing steps that reshape the finished report page, in one fixed order. |
 | `report_prune.py` | a section or tab that holds only a "Not run" notice is not shown; what was not run is listed once, in Run metadata. |
+| `report_query.py` | the small query language of the report's command bar, in Python, beside its twin in assets/report/models_kit.html (the browser runs the |
 | `report_question_bank.py` | HTML report sections that answer reviewer |
 | `report_readqc_panel.py` | The short-read QC panel: a MultiQC-style, interactive view of the QC gate, with a side panel for every sample. |
 | `report_reads_only.py` | HTML section for isolates without a reference (reads-only): what can be said about them, and what cannot. |
@@ -890,7 +892,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-453 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+460 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -941,6 +943,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.composite_sensitivity.tsv` | composite_score.py | composite | shown | Composite weight sensitivity: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.conflict_summary.json` | consensus_evidence.py | consensus | partly | Tool agreement: what was read and what was left out: The tools and evidence families used per isolate, the tools left out and why (a tool that writes sequences, another assembly, a prediction that is not on the shared contigs, a mismatching graph), the thresholds and the hashes of the inputs; its counts are summarised in the Tool agreement and contig tiers section; the file is listed in the Artifact explorer. |
 | `benchmark.conformal.card.json` | conformal_confidence.py | rel-cards | shown | Conformal reliability model card: The algorithm, parameters, seeds, convergence, strata, gate status and input hashes behind the matching tables; read in the Model cards section of the Reliability and models view. |
+| `benchmark.conformal_coverage.tsv` | conformal_confidence.py | rel-conformal | shown | Conformal coverage by stratum: Observed against nominal coverage per stratum, with the gate on held-out units. Written by plasbench analysis; exploratory and descriptive. |
+| `benchmark.conformal_risk.tsv` | conformal_confidence.py | rel-conformal | shown | Conformal reliability per unit: Predicted loss and reliability lower bound per unit; a unit out of domain has no bound. Written by plasbench analysis; exploratory and descriptive. |
 | `benchmark.consensus_bins.tsv` | consensus_evidence.py | all | partly | Tiers: what looks merged or fragmented in each tool's bins: One row per bin of each tool that groups contigs: size, mean depth, replicon types, how many of its contigs fall in each tier, its best-matching bin of another tool, and a diagnostic where one database bin spans several graph bins (database_over_merge when their depths differ, graph_fragmentation when they do not); a diagnostic only, nothing is split or merged; listed in the Artifact explorer. |
 | `benchmark.consensus_contigs.tsv` | consensus_evidence.py | all | partly | Tiers: how well each plasmid contig is supported by independent evidence: One row per contig that at least one tool called plasmid, in isolates where two or more independent evidence families could assess it: which families called it plasmid and which did not, depth against the chromosome, MOB-recon's replicon and relaxase hit, the tier (1 supported by independent families and a replicon, 2 uncertain, 3 conflict or likely chromosomal), the rule that decided it and the reason; listed in the Artifact explorer. Descriptive, not a score. |
 | `benchmark.contig_clustering.tsv` | contig_clustering.py | files | partly | Contig clustering as published benchmarks compute it: Per tool, taxon group, scope and weighting. Listed in the Run files panel. |
@@ -963,6 +967,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.difficulty_model.tsv` | difficulty_model.py | ev-difficulty | shown | Difficulty model per tool: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis difficulty-model. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.difficulty_plasmids.tsv` | difficulty_model.py | ev-difficulty | shown | Difficulty model: features and prediction per plasmid: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis difficulty-model. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.dissim_exact.card.json` | dissim_exact.py | rel-cards | shown | Exact dissimilarity card: The algorithm, parameters, seeds, convergence, strata, gate status and input hashes behind the matching tables; read in the Model cards section of the Reliability and models view. |
+| `benchmark.dissim_exact.tsv` | dissim_exact.py | rel-exact | shown | Exact dissimilarity: The registered dissimilarity beside the exact one; it changes no score. Written by plasbench analysis; exploratory and descriptive. |
 | `benchmark.epi_fidelity.tsv` | epi_fidelity.py | ev-epidemiology | shown | Epidemiological fidelity: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis epi-fidelity. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.epi_fidelity_pairs.tsv` | epi_fidelity.py | ev-epidemiology | shown | True and reconstructed distance of every compared plasmid pair: Written by stage 6 (plan analyses) with the fidelity table. Exploratory; drawn as the distance scatter. |
 | `benchmark.evidence_coverage.tsv` | evidence_coverage.py | reads-only | shown | Evidence coverage of reads-only isolates: Within, partly within or outside the scored isolates, with the reason per dimension (Isolates without a reference). |
@@ -972,6 +977,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.failure_causes.tsv` | failure_causes.py | ev-reconstruction | shown | Inferred causes of each failing plasmid: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis failure-causes. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.failure_causes_summary.tsv` | failure_causes.py | ev-reconstruction | shown | Inferred failure causes: counts: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis failure-causes. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.feature_model.card.json` | feature_model_comparison.py | rel-cards | shown | Feature-model comparison card: The algorithm, parameters, seeds, convergence, strata, gate status and input hashes behind the matching tables; read in the Model cards section of the Reliability and models view. |
+| `benchmark.feature_model_comparison.tsv` | feature_model_comparison.py | rel-features | shown | Feature-model comparison: The AUC difference of each feature model against ridge, out of fold. Written by plasbench analysis; exploratory and descriptive. |
+| `benchmark.feature_model_units.tsv` | feature_model_comparison.py | rel-features | shown | Feature-model predictions per unit: Each unit's out-of-fold predictions and outcome. Written by plasbench analysis; exploratory and descriptive. |
 | `benchmark.feature_preservation.tsv` | feature_preservation.py | feature-preservation | shown | Feature preservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.generalisation.tsv` | generalisation_curve.py | ev-difficulty | shown | Recovery by distance to the PLSDB: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis generalisation-curve. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.generalisation_slope.tsv` | generalisation_curve.py | ev-difficulty | shown | Recovery slope on distance to the PLSDB: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis generalisation-curve. Exploratory and descriptive; drawn in the Evidence and robustness view. |
@@ -1047,6 +1054,8 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.mge_structural_preservation.tsv` | is_context.py | is-context | partly | Curated mobile elements kept by each tool: Offered as a download. Written only when there are IS calls or curated elements. |
 | `benchmark.missing_regions.tsv` | alignment_accuracy.py | accuracy-dimension | shown | Missing regions: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.model_ablation.card.json` | model_ablation.py | rel-cards | shown | Model ablation card: The algorithm, parameters, seeds, convergence, strata, gate status and input hashes behind the matching tables; read in the Model cards section of the Reliability and models view. |
+| `benchmark.model_ablation.tsv` | model_ablation.py | rel-ablation | shown | Model ablation: The F1 difference of each arm against the baseline with its interval. Written by plasbench analysis; exploratory and descriptive. |
+| `benchmark.model_ablation_strata.tsv` | model_ablation.py | rel-ablation | shown | Model ablation by genus: The F1 of each arm in each genus. Written by plasbench analysis; exploratory and descriptive. |
 | `benchmark.ngoc.tsv` | feature_preservation.py | feature-preservation | shown | Gene order conservation: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.outbreak_linkage.tsv` | outbreak_linkage.py | ev-epidemiology | shown | Outbreak linkage: Written by running plasbench analysis outbreak-linkage or by stage 6 when an outbreak truth table is present. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.outcome_states.tsv` | aggregate_results.py | outcome-states | shown | Run outcome states: Table. |

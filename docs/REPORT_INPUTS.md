@@ -120,7 +120,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (331 files)
+## Per run (results folder top level) (338 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -455,6 +455,13 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.feature_model.card.json` | feature_model_comparison.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis feature-models | none | enriches | `rel-cards` |
 | `benchmark.model_ablation.card.json` | model_ablation.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis model-ablation | none | enriches | `rel-cards` |
 | `benchmark.dissim_exact.card.json` | dissim_exact.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis dissim-exact | none | enriches | `rel-cards` |
+| `benchmark.conformal_coverage.tsv` | conformal_confidence.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis conformal-confidence | none | enriches | `rel-conformal` |
+| `benchmark.conformal_risk.tsv` | conformal_confidence.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis conformal-confidence | none | enriches | `rel-conformal` |
+| `benchmark.model_ablation.tsv` | model_ablation.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis model-ablation | none | enriches | `rel-ablation` |
+| `benchmark.model_ablation_strata.tsv` | model_ablation.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis model-ablation | none | enriches | `rel-ablation` |
+| `benchmark.feature_model_comparison.tsv` | feature_model_comparison.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis feature-models | none | enriches | `rel-features` |
+| `benchmark.feature_model_units.tsv` | feature_model_comparison.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis feature-models | none | enriches | `rel-features` |
+| `benchmark.dissim_exact.tsv` | dissim_exact.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis dissim-exact | none | enriches | `rel-exact` |
 
 ## Figure sections from branches that are not merged yet
 

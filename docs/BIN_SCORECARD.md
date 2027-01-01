@@ -101,3 +101,11 @@ Not drawn in this release: the assembly-graph subgraph of a bin, the reference s
 * **Real runs of the additions.** Only the Pfam search has run on real sequences: on three plasmids from the MOB-suite database it reported, for NC_002483 (the F plasmid) ccdA, ccdB, hok, maze, para, parb and vapc, for NC_001735 para, parb and rele, and for NC_002134 maze, mazf and parb. That fits the F plasmid's known ccdAB and sopAB systems, but no truth set was compared and some of those symbols come from broad families (see above), so it shows the search runs and finds plausible systems, not how accurate it is. The long-read mapping, the per-bin k-mer figures on real reads and CONJScan on real MacSyFinder output have not been run; they are tested on synthetic inputs with the programs replaced. The calibration has had no real cohort.
 
 Related: [PEFR.md](PEFR.md) (six claims per prediction), [README](../README.md#per-bin-biological-check-does-each-predicted-plasmid-make-sense).
+
+## Additions to the report view
+
+- **Replicon network** in a bin's detail panel: each pair of replicons is an edge, green when `config/replicon_compatibility.tsv` lists it as found together, blue dashed for a listed multi-allele type, red for two alleles of one type that are not listed (a chimera candidate), and grey dashed for any other pair, which is *unverified* and never drawn as compatible.
+- **Rules on a check**: the *rules* link of each check carries that category's parameters and meanings from `config/bin_scorecard_rules.tsv` as hover text; the whole table stays in the provenance section.
+- **Which tools use which evidence** (from `config/tool_evidence_use.tsv`) in the provenance section, beside the note that a reference-free check is circular for a tool that uses the same evidence.
+- **`scores.tsv` hash**: the provenance section prints the SHA-256 of the scores file at report time and states that nothing in this view reads it to produce a flag or changes it.
+- **Links out**: the detail panel links to the plasmid maps, assembly graph, consensus tables and reconstruction levels, only where those sections exist in the report.
