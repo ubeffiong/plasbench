@@ -331,3 +331,47 @@ def sweep_chart(rows, current=None, suggested=None, title="", xlabel=""):
         out.append(gs._text(xs(sug) + 4, top + 26, "proposal", 10, fill="#7b3294"))
     out.append("</svg>")
     return gs.Chart("".join(out), len(pts) - omitted, omitted, [dict(r) for r in rows])
+
+
+def replicon_type(label):
+    """'IncFIB(AP001918)' -> 'IncFIB': the type a replicon name belongs to (the same reduction the scorecard uses)."""
+    return str(label).split("(")[0].split("_")[0].strip()
+
+
+def replicon_pair_state(a, b, compat):
+    """How the table of known pairs sees two replicons of one bin: co_resident_ok, multi_allele_ok, incompatible (same type, different alleles, not listed) or unverified (different types, not listed; never guessed)."""
+    ta, tb = replicon_type(a), replicon_type(b)
+    if ta == tb:
+        return "multi_allele_ok" if ("multi_allele_ok", ta, ta) in compat else "incompatible"
+    return "co_resident_ok" if ("co_resident_ok", ta, tb) in compat or ("co_resident_ok", tb, ta) in compat else "unverified"
+
+
+def replicon_network(names, compat, title=""):
+    """The replicons of one bin as nodes on a circle, one edge per pair: green = a listed co-resident pair, blue dashed = same type listed as multi-allele, red = two alleles of one type that are
+    not listed, grey dashed = a pair the table does not list ('unverified', never drawn as compatible). Fewer than two replicons: nothing to draw."""
+    names = [n for n in dict.fromkeys(str(x).strip() for x in names) if n]
+    if len(names) < 2:
+        return gs.empty_chart("this bin has fewer than two replicons")
+    names = names[:10]
+    width, height, cx, cy, radius = 360, 300, 180, 150, 100
+    pos = {}
+    for i, n in enumerate(names):
+        a = -math.pi / 2 + 2 * math.pi * i / len(names)
+        pos[n] = (cx + radius * math.cos(a), cy + radius * math.sin(a))
+    style = {"co_resident_ok": ("#1a7f4b", "", "listed as found together"), "multi_allele_ok": ("#0072B2", "4 3", "same type, several alleles listed as normal"),
+             "incompatible": ("#b3261e", "", "two alleles of one type, not listed: a chimera candidate"), "unverified": ("#8a8f8c", "5 4", "not in the table of known pairs: unverified")}
+    out = [gs._open(width, height, title or "Replicons of a bin", "The replicons of a bin and whether each pair is a known co-resident pair.")]
+    rows = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            state = replicon_pair_state(a, b, compat)
+            colour, dash, why = style[state]
+            (x1, y1), (x2, y2) = pos[a], pos[b]
+            out.append("<g class='gs-mark' data-replicon='%s %s'><title>%s</title>%s</g>" % (esc(a), esc(b), esc("%s + %s: %s" % (a, b, why)), gs._line(x1, y1, x2, y2, colour, 2.2, dash)))
+            rows.append({"replicon_a": a, "replicon_b": b, "pair": state})
+    for n, (x, y) in pos.items():
+        out.append("<g class='gs-mark' data-replicon='%s'><circle cx='%.1f' cy='%.1f' r='6' fill='#fff' stroke='#222' stroke-width='1.6'/>%s</g>" % (
+            esc(n), x, y, gs._text(x + (9 if x >= cx else -9), y + 4, gs.short(n, 16), 10, "start" if x >= cx else "end")))
+    out.append(gs._text(10, height - 6, "green listed pair \u00b7 blue dashed multi-allele \u00b7 red not listed (chimera candidate) \u00b7 grey dashed unverified", 9, fill="#555"))
+    out.append("</svg>")
+    return gs.Chart("".join(out), len(names), 0, rows)

@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 459 analysis modules, 26 registered tools and baselines (20 real tools), 460 registered
-outputs, 74 run switches, 803 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 460 analysis modules, 26 registered tools and baselines (20 real tools), 460 registered
+outputs, 74 run switches, 806 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-459 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+460 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -620,6 +620,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `report_names.py` | reader-facing tool names, applied when the report is built. |
 | `report_post.py` | the post-processing steps that reshape the finished report page, in one fixed order. |
 | `report_prune.py` | a section or tab that holds only a "Not run" notice is not shown; what was not run is listed once, in Run metadata. |
+| `report_query.py` | the small query language of the report's command bar, in Python, beside its twin in assets/report/models_kit.html (the browser runs the |
 | `report_question_bank.py` | HTML report sections that answer reviewer |
 | `report_readqc_panel.py` | The short-read QC panel: a MultiQC-style, interactive view of the QC gate, with a side panel for every sample. |
 | `report_reads_only.py` | HTML section for isolates without a reference (reads-only): what can be said about them, and what cannot. |
