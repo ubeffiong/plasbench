@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- the per-bin check's provenance and depth reason, found by a run on real isolates
+- `benchmark.bin_scorecard.provenance.json` recorded an error message as the version of prodigal (`Unknown option.`) and of hmmsearch. A version is now read with each program's own flag (`-v`, `-h`) and kept only when it contains a version number, else `unreported`.
+- A bin whose contigs had no read depth, although reads were mapped, gave the mapping method as its reason. It now says `contigs_not_in_mapped_assembly` (and `no_depth` when nothing was mapped).
+- The column contract of `benchmark.bin_scorecard.tsv` lacked `kmer_collapsed_fraction`, `kmer_excess_fraction` and `depth_split_ratio`, which the table has written since 29 December; they are appended.
+
 ### Added -- `plasbench analysis alignment-gate-audit`: why a tool's headline precision can read 1.000
 
 - The first real plsMD run scored precision 1.000 and recall 0.203 although its four records total 154,188 bp. Cause: the scorer counts a predicted base only when its alignment passes the identity floor, and a row's identity is matches over block length including gap columns, so three alignments of plsMD's 110,942 bp record that cross large gaps (row identity 0.43 to 0.68, gap-compressed 0.9989 to 0.9999) were dropped whole; 79.4% of the prediction was unscored and the strict precision is 0.205. The new command prints, per tool, the bases lost to the gate and the truth bases a gap-compressed identity would cover (0.635 of the plasmid, against 0.203 scored). It is a diagnostic and changes no score; whether the scorer should change is left to the maintainer. Documented in `docs/METHODS.md` (known limitations) and tested in `test/test_alignment_gate_audit.py`.

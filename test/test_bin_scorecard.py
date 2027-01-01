@@ -145,6 +145,10 @@ def depth():
     check("no chromosome estimate: not_measured", r["status"] == "not_measured" and r["reason"] == "no_chromosome_estimate", r)
     r, *_ = bs.check_depth([], 10.0, "", RULES)
     check("no depth at all: not_measured", r["status"] == "not_measured", r)
+    r, *_ = bs.check_depth([{"id": "x", "length": 30000, "depth": None, "low_mapq_share": None, "is_loci": 0}], 10.0, "reads mapped with minimap2", RULES)
+    check("reads were mapped but the bin's contigs have no depth: the reason is the cause, not the method", r["status"] == "not_measured" and r["reason"] == "contigs_not_in_mapped_assembly", r)
+    r, *_ = bs.check_depth([], 10.0, "", RULES)
+    check("no mapping at all: the reason says no depth", r["reason"] == "no_depth", r)
     check("the chromosome estimate ignores binned and short contigs", bs.chromosome_estimate({"chr": 10.0, "p": 40.0, "s": 99.0}, {"chr": 3000000, "p": 50000, "s": 5000}, {"p"}, 10000) == 10.0)
 
 
