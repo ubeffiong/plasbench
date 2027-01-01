@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- more in the Bins view of the report
+
+A bin's detail panel now draws its replicons as a network (listed co-resident pairs green, unlisted pairs of one type red as chimera candidates, any other pair grey and *unverified*, never compatible); each check's *rules* link carries its category's parameters; the provenance section shows which tools use which evidence and the SHA-256 of `scores.tsv` with the statement that the checks never read or change it; and the panel links to the plasmid maps, assembly graph, consensus tables and reconstruction levels where they exist. See [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).
+
 ### Added -- a command bar for the Reliability and models view
 
 A bar over the view filters the table rows already on the page: free text, model state, and a query over column headers such as `stratum = all and heldout_units >= 200` (`= != < <= > >= ~` joined by `and`; a blank never passes a number test; `or` and `not` are refused with a reason, and nothing is evaluated as code). The filter is kept in the address, can be copied as a link, exported as JSON, and is announced as a `pb:filter` event. The Python grammar (`python/report_query.py`) and its JavaScript twin give the same answers on the same cases, and a browser test drives the bar. See [docs/REPORT_MODELS.md](docs/REPORT_MODELS.md).

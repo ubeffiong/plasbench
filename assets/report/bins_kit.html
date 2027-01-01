@@ -76,6 +76,9 @@ function openBin(key,scroll){
   rows.forEach(function(r){r.classList.toggle('bn-sel',r.getAttribute('data-key')===key);});
   var html=detail[key];
   drawer.innerHTML='<button type="button" class="bn-close" aria-label="Close the bin detail">Close</button>'+(html||'<p class="note">The detail of this bin is not embedded (the page keeps the detail of the bins that most need a look, within a size budget). Its rows are in benchmark.bin_scorecard.tsv, benchmark.bin_checks.tsv and benchmark.bin_scorecard_contigs.tsv.</p>');
+  (function(){var tg=[['plasmid-maps','Plasmid maps'],['ev-graph','Assembly graph'],['atlas-consensus','Consensus tables'],['ev-reconstruction','Reconstruction levels']],h='';
+    tg.forEach(function(t){if(document.getElementById(t[0]))h+=' <a href="#'+t[0]+'">'+t[1]+'</a>';});
+    if(h)drawer.insertAdjacentHTML('beforeend','<p class="bn-links note">Open elsewhere in this report:'+h+'</p>');})();
   drawer.hidden=false;if(scroll!==false)drawer.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   hashWrite();
 }

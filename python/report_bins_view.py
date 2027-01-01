@@ -19,6 +19,7 @@ look and is never a verdict. The page opens from file:// and prints; the matrix 
 
 Standard library only.
 """
+import hashlib
 import json
 import os
 import sys
@@ -144,6 +145,14 @@ class Data:
 
 
 # ------------------------------------------------------------------------------------------------ the detail panel of one bin
+def rules_text(rules):
+    """{category: 'parameter = value unit: meaning; ...'}, the text of the popover on a check's 'rules' link (the whole table is in the provenance section)."""
+    out = {}
+    for r in rules:
+        out.setdefault(r.get("category", ""), []).append("%s = %s %s: %s" % (r.get("parameter", ""), r.get("value", ""), r.get("unit", ""), r.get("meaning", "")))
+    return {k: " | ".join(v) for k, v in out.items()}
+
+
 def checks_table(checks, rules_cats):
     if not checks:
         return "<p class='note'>No check rows were written for this bin.</p>"
@@ -151,7 +160,7 @@ def checks_table(checks, rules_cats):
     for r in checks:
         status = str(r.get("status", "") or "not_measured")
         cat = str(r.get("category", ""))
-        link = "<a href='#bn-rules-%s' title='the rules of this category'>rules</a>" % esc(cat) if cat in rules_cats else ""
+        link = "<a href='#bn-rules-%s' title='%s'>rules</a>" % (esc(cat), esc(rules_cats[cat] if isinstance(rules_cats, dict) and rules_cats.get(cat) else "the rules of this category")) if cat in rules_cats else ""
         body.append("<tr><td>%s</td><td>%s</td><td class='bn-c bn-%s'>%s %s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
             esc(CAT_LABEL.get(cat, cat)), esc(str(r.get("check", "")).replace("_", " ")), esc(status), bc.STATUS_GLYPH.get(status, "?"), esc(bc.STATUS_WORD.get(status, status)),
             esc(r.get("value", "")) or "<span class='rpt-missing' title='not measured'>\u2014</span>", esc(str(r.get("reason", "")).replace("_", " ")) or "\u2014",
@@ -201,6 +210,10 @@ def detail_html(row, checks, contigs, rules_cats):
     figs = ""
     figs += "<figure class='bn-fig'>%s</figure>" % ring.svg if ring.svg else "<p class='note'>%s</p>" % esc(ring.note)
     figs += "<figure class='bn-fig'>%s%s</figure>" % (strip.svg, ("<p class='note'>%d contig(s) without a copy number are not drawn (a blank is not a zero).</p>" % strip.omitted) if strip.omitted and strip.svg else "") if strip.svg else "<p class='note'>%s</p>" % esc(strip.note)
+    compat = {(r.get("kind", ""), r.get("type_a", ""), r.get("type_b", "")) for r in read_config_tsv("replicon_compatibility.tsv")}
+    net = bc.replicon_network([n for n in str(row.get("rep_names", "")).split(";")], compat, "Replicons of %s" % row.get("bin_id", ""))
+    if net.svg:
+        figs += "<figure class='bn-fig'>%s<p class='note'>An edge is a pair of replicons in this bin. Green: listed as found together. Red: two alleles of one type that are not listed. Grey dashed: not in the table of known pairs, so unverified (never treated as compatible).</p></figure>" % net.svg
     return (head + "<div class='bn-figs'>%s</div><ul class='bn-facts'>%s</ul><h4>Every check, with its reason</h4>%s<h4>Contigs</h4>%s" % (
         figs, "".join(facts), checks_table(checks, rules_cats), contig_table(contigs)))
 
@@ -208,7 +221,7 @@ def detail_html(row, checks, contigs, rules_cats):
 def detail_island(results_dir, data=None):
     """{bin key: detail html} within ISLAND_BUDGET, the bins that most need a look first. Also the count of bins that did not fit."""
     data = data or Data(results_dir)
-    rules_cats = {r.get("category", "") for r in read_config_tsv("bin_scorecard_rules.tsv")}
+    rules_cats = rules_text(read_config_tsv("bin_scorecard_rules.tsv"))
     out, used = {}, 0
     for row in sort_rows(data.bins):
         k = key_of(row)
@@ -463,6 +476,15 @@ def provenance_section(data):
             cats.append(r.get("category"))
     rule_html = "".join("<h4 id='bn-rules-%s'>%s</h4>%s" % (esc(c), esc(c), rc.panel(["Parameter", "Value", "Unit", "Meaning"], [[r.get("parameter", ""), r.get("value", ""), r.get("unit", ""), r.get("meaning", "")] for r in rules if r.get("category") == c], sortable=False)) for c in cats)
     compat = read_config_tsv("replicon_compatibility.tsv")
+    use = read_config_tsv("tool_evidence_use.tsv")
+    tools_u = sorted({r.get("tool", "") for r in use})
+    evid_u = sorted({r.get("evidence", "") for r in use})
+    cell_u = {(r.get("tool", ""), r.get("evidence", "")): r.get("uses", "") for r in use}
+    word_u = {"yes": "\u2713 uses it", "no": "independent", "unknown": "unknown"}
+    use_html = str(rc.panel(["Tool"] + evid_u, [[t] + [word_u.get(cell_u.get((t, e), ""), "not reviewed") for e in evid_u] for t in tools_u], "No tool-evidence table is present.", sortable=False)) if use else ""
+    sha = getattr(data, "scores_sha", "")
+    scores_note = ("<p class='note'>The checks are descriptive and change no score: the SHA-256 of <code>scores.tsv</code> at the time of this report is <code>%s</code>. Nothing in this view reads that file to produce a flag, and the what-if "
+                   "(leaving flagged bins out) re-reads stored rows only, so it cannot change it.</p>" % esc(sha)) if sha else ""
     shown_keys = {"generated_at", "bins", "meaning", "components", "tool_versions", "rules_sha256", "replicon_compatibility_sha256", "replicon_cooccurrence_sha256"}
     other = [[k, json.dumps(v) if not isinstance(v, str) else v] for k, v in sorted(p.items()) if k not in shown_keys]
     nm = Counter()
@@ -474,6 +496,7 @@ def provenance_section(data):
         + "<h3>Tools and databases</h3>" + str(rc.panel(["Program", "Version", "Database", "Status"], [[rc.Raw(c) for c in r] for r in vrows], "No tool versions were recorded for this run (it predates the record).", sortable=False))
         + "<h3>Other settings recorded</h3>" + str(rc.panel(["Setting", "Value"], other, "None.", sortable=False))
         + "<h3>The rules in force</h3>" + str(rc.panel(["File", "SHA-256"], hashes, sortable=False)) + rule_html
+        + scores_note + ("<h3>Which tools use which evidence themselves</h3><p class='note'>A reference-free check is circular for a tool that uses the same evidence (marked in the checks table).</p>" + use_html if use_html else "")
         + "<h3>Replicon pairs known to sit together</h3>" + str(rc.panel(["Kind", "Type", "Type", "Source", "Note"], [[r.get("kind", ""), r.get("type_a", ""), r.get("type_b", ""), r.get("source", ""), r.get("note", "")] for r in compat], "No pair is listed.", sortable=False))
         + "<h3>What was not measured, and why</h3>" + str(rc.panel(["Check", "Reason", "Bins"], [[a, b, str(n)] for (a, b), n in sorted(nm.items(), key=lambda kv: -kv[1])], "Every check was measured for every bin.", sortable=True)))
     return rc.section("bins-provenance", "Bins: provenance and rules", "What produced these checks: program versions, the rules and their hashes, and what could not be measured.", rc.Raw(body), group=GROUP)
@@ -509,6 +532,13 @@ def inject(page, results_dir, data_dir=None, scores_path=None):
     if "id='bins'" in page:                 # already injected: never add the view twice
         return page
     data = Data(results_dir)
+    data.scores_sha = ""
+    if scores_path and os.path.isfile(str(scores_path)):
+        h = hashlib.sha256()
+        with open(str(scores_path), "rb") as handle:
+            for chunk in iter(lambda: handle.read(1 << 20), b""):
+                h.update(chunk)
+        data.scores_sha = h.hexdigest()
     secs = sections(results_dir, data)
     if not secs:
         return page
