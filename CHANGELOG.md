@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed
+
+- The Flye, Medaka and short-read truth route no longer rejects a result only because pypolca wrote the contigs in a different order; a renamed, dropped or added contig is still refused. Found on the first real-isolate run, which is recorded, with its four attempts and why the route gave no reference, in `docs/SEQUENCING_FOR_TRUTH.md`.
+
 ### Added -- `plasbench peap pack` and `plasbench peap draw`, for the early access pilot
 
 `plasbench peap pack --participant P03 --study pilot` zips the study's full `results/` and `logs/` folders, `study.json`, the participant's return files and a record of the computer into `peap_return_P03.zip`, so a return carries what is needed to study the faults. Text is redacted (secrets, e-mail, home folder, user name; addresses in logs; tables keep checksums and versions), columns that hold file paths are dropped and named, reads, assemblies, hidden files, links and oversized files are left out and named, and a manifest with every file's size and checksum is written inside. Nothing is uploaded. A return file carrying another participant's ID stops the pack. `plasbench peap draw` is the optional task T7: a reproducible personal draw of 3 to 10 isolates from a pool the owner supplies; a smaller number is the start of the larger list, no two participants share an isolate, and `public-v1` and any exclusion sheet are left out by sample, assembly, BioSample and BioProject. `issue_report.redact` gains `tables=True`, which keeps checksums and version strings. The pilot guide and the return specification describe both.
