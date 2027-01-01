@@ -34,11 +34,22 @@ def _run(argv, timeout=30, env=None):
     return done, ""
 
 
+def _conda_database(executable):
+    """The database folder inside the conda environment of this amrfinder, or None. The conda package looks for its database under the path it was built in
+    (.../conda-bld/..., which does not exist on a user's machine), so `amrfinder` says 'database not installed' although <prefix>/share/amrfinderplus/data/latest is there;
+    passing that folder with -d is what works."""
+    if not executable:
+        return None
+    prefix = os.path.dirname(os.path.dirname(os.path.realpath(executable)))
+    latest = os.path.join(prefix, "share", "amrfinderplus", "data", "latest")
+    return latest if os.path.isdir(latest) else None
+
+
 def amrfinder_db_dir(environ=None):
     """The database folder PlasBench passes to AMRFinderPlus (-d) in Docker mode, else None (the tool's own default folder)."""
     environ = os.environ if environ is None else environ
     if str(environ.get("PLASBENCH_IN_DOCKER", "")) != "1":
-        return None
+        return _conda_database(shutil.which("amrfinder"))
     base = environ.get("PLASBENCH_DB_DIR") or os.path.join(os.path.expanduser("~"), ".plasbench", "databases")
     latest = os.path.join(base, "amrfinder", "latest")
     return latest if os.path.isdir(latest) else None
