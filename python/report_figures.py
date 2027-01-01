@@ -23,8 +23,8 @@ Standard library only.
 """
 import importlib
 
-FIGURE_MODULES = ["report_fig_ladder", "report_fig_landscape", "report_fig_heatmap", "report_fig_stats", "report_fig_pr", "report_fig_radar", "report_fig_complexity", "report_fig_facets", "report_fig_presence", "report_fig_decision", "report_atlas", "report_bins_view"]
-FIGURE_SECTIONS = ["fig-ladder", "fig-landscape", "fig-heatmap", "fig-distributions", "fig-forest", "fig-pr", "fig-radar", "fig-complexity", "fig-facets", "fig-presence", "fig-decision", "atlas", "atlas-mge", "atlas-consensus", "bins", "bins-truth", "bins-thresholds", "bins-provenance"]
+FIGURE_MODULES = ["report_fig_ladder", "report_fig_landscape", "report_fig_heatmap", "report_fig_stats", "report_fig_pr", "report_fig_radar", "report_fig_complexity", "report_fig_facets", "report_fig_presence", "report_fig_decision", "report_atlas", "report_bins_view", "report_models_view"]
+FIGURE_SECTIONS = ["fig-ladder", "fig-landscape", "fig-heatmap", "fig-distributions", "fig-forest", "fig-pr", "fig-radar", "fig-complexity", "fig-facets", "fig-presence", "fig-decision", "atlas", "atlas-mge", "atlas-consensus", "bins", "bins-truth", "bins-thresholds", "bins-provenance", "rel-overview", "rel-cards"]
 
 
 def inject(page, results_dir, data_dir, scores_path):

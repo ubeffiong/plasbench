@@ -120,7 +120,7 @@ The table has one row for every file the report reads (the registry in `python/r
 | `{sample}/{tool}.multiplicity_candidates.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 | `{sample}/{tool}.multiplicity_intervals.tsv` | candidate_multiplicity.py | 5 scoring | predictions, reference and truth tables | re-run stage 5 (scripts/05_score.sh) from the predictions, reference and truth | none | enriches | `learn-multiplicity` |
 
-## Per run (results folder top level) (327 files)
+## Per run (results folder top level) (331 files)
 
 | File | Written by | Stage | Needs | Rebuild from | --only | Role | Sections |
 |---|---|---|---|---|---|---|---|
@@ -451,6 +451,10 @@ The table has one row for every file the report reads (the registry in `python/r
 | `benchmark.pefr_calibration_real.tsv` | pefr_posterior.py | 6 aggregation | benchmark.pefr_claims inputs and scored predictions | plasbench analysis pefr-posterior calibrate-real | none | enriches | `reads-only` |
 | `benchmark.pefr_exports.tsv` | pefr_export.py | 6 aggregation | the isolate's assembly graph and the PEFR tables | re-run stage 6 (scripts/06_aggregate.sh), or plasbench analysis pefr-export | none | enriches | `reads-only` |
 | `benchmark.pefr_decoy_fdr.tsv` | pefr_posterior.py | 6 aggregation | benchmark.pefr_claims inputs and labelled predictions | plasbench analysis pefr-posterior decoy-fdr --labels labels.tsv | none | enriches | `reads-only` |
+| `benchmark.conformal.card.json` | conformal_confidence.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis conformal-confidence | none | enriches | `rel-cards` |
+| `benchmark.feature_model.card.json` | feature_model_comparison.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis feature-models | none | enriches | `rel-cards` |
+| `benchmark.model_ablation.card.json` | model_ablation.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis model-ablation | none | enriches | `rel-cards` |
+| `benchmark.dissim_exact.card.json` | dissim_exact.py | 6 aggregation | the consensus tables and, for calibration, the sample sheet | re-run stage 6, or plasbench analysis dissim-exact | none | enriches | `rel-cards` |
 
 ## Figure sections from branches that are not merged yet
 
