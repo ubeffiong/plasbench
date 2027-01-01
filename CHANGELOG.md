@@ -13,6 +13,11 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- the per-bin check's provenance and depth reason, found by a run on real isolates
+- `benchmark.bin_scorecard.provenance.json` recorded an error message as the version of prodigal (`Unknown option.`) and of hmmsearch. A version is now read with each program's own flag (`-v`, `-h`) and kept only when it contains a version number, else `unreported`.
+- A bin whose contigs had no read depth, although reads were mapped, gave the mapping method as its reason. It now says `contigs_not_in_mapped_assembly` (and `no_depth` when nothing was mapped).
+- The column contract of `benchmark.bin_scorecard.tsv` lacked `kmer_collapsed_fraction`, `kmer_excess_fraction` and `depth_split_ratio`, which the table has written since 29 December; they are appended.
+
 ### Fixed -- gplasCC passed `general` to gplas, found by its first real run
 
 - `tools.d/available/gplascc/species.py` read the model names from `gplas --speciesopts` by picking every word, so the note after `General (warning: ... needs >47GB of RAM)` produced a lower-case `general`, which gplas rejects. It now reads one name per line. The test uses the listing exactly as gplas 1.0.1 prints it. The adapter also warns when General is chosen on a computer with under 47 GB of RAM.

@@ -224,7 +224,7 @@ def check_depth(contigs, chromosome_depth, depth_source, rules):
     """contigs: [{id, length, depth, low_mapq_share, is_loci}] of the bin. -> (result, median_cn, mad, masked ids)"""
     have = [c for c in contigs if c.get("depth") is not None and c["length"]]
     if not have:
-        return result("depth", "copy_number_spread", "not_measured", "", depth_source or "no_depth"), "", "", []
+        return result("depth", "copy_number_spread", "not_measured", "", "contigs_not_in_mapped_assembly" if depth_source else "no_depth"), "", "", []
     if not chromosome_depth:
         return result("depth", "copy_number_spread", "not_measured", "", "no_chromosome_estimate"), "", "", []
     masked = [c["id"] for c in have if contig_is_repeat(c, rules)]
@@ -558,12 +558,30 @@ def remember_versions(provenance):
             TOOL_VERSIONS[name] = keep
 
 
+PROGRAM_VERSION_FLAGS = {"prodigal": ("-v",), "hmmsearch": ("-h",), "minimap2": ("--version",)}
+
+
+def program_version(name):
+    """The version a program reports, or 'unreported' (never an error message taken for a version: prodigal rejects --version and hmmsearch has no such option)."""
+    import subprocess
+    if not shutil.which(name):
+        return "not installed"
+    for flag in PROGRAM_VERSION_FLAGS.get(name, ("--version", "-v", "-h")):
+        try:
+            done = subprocess.run([name, flag], text=True, capture_output=True, timeout=30, stdin=subprocess.DEVNULL)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        for line in ((done.stdout or "") + "\n" + (done.stderr or "")).splitlines():
+            if re.search(r"\d+\.\d+", line) and "option" not in line.lower() and "usage" not in line.lower():
+                return line.strip().lstrip("# ").strip()
+    return "unreported"
+
+
 def observed_versions(extra_tools=("minimap2", "prodigal", "hmmsearch")):
     """{caller: {...}} for the provenance file: the annotation callers that ran plus the three programs of the evidence steps, 'unreported' when a program is not installed."""
-    import annotate_reference as ar
     out = {k: dict(v) for k, v in sorted(TOOL_VERSIONS.items())}
     for name in extra_tools:
-        out.setdefault(name, {"version": ar.tool_version(name) if shutil.which(name) else "not installed"})
+        out.setdefault(name, {"version": program_version(name)})
     return out
 
 
