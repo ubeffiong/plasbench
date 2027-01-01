@@ -79,6 +79,27 @@ bsc.remember_versions({"callers": {"abricate": {"status": "ok", "version": "1.0.
 check("the first record with a version wins and a later record adds a missing version", bsc.TOOL_VERSIONS["mob_typer"]["version"] == "3.1.9" and bsc.TOOL_VERSIONS["abricate"].get("version") == "1.0.1", bsc.TOOL_VERSIONS)
 seen = bsc.observed_versions(extra_tools=("definitely_not_a_program_xyz",))
 check("a program that is not installed is recorded as not installed, never given a version", seen["definitely_not_a_program_xyz"] == {"version": "not installed"} and "mob_typer" in seen)
+import subprocess as _sp, shutil as _sh
+class _Done:
+    def __init__(self, out="", err=""): self.stdout, self.stderr = out, err
+_asked = []
+def _fake_run(cmd, **kw):
+    _asked.append(cmd)
+    name, flag = cmd[0], cmd[1]
+    if name == "prodigal":      # rejects --version, answers -v on stderr
+        return _Done("", "Unknown option.\n") if flag == "--version" else _Done("", "\nProdigal V2.6.3: February, 2016\n")
+    if name == "hmmsearch":     # no --version option; -h prints a banner
+        return _Done("", 'Failed to parse command line: No such option "--version".\n') if flag == "--version" else _Done("# hmmsearch :: search profile(s) against a sequence database\n# HMMER 3.4 (Aug 2023); http://hmmer.org/\n")
+    return _Done("", "Usage: whatever [options]\n")
+_real_run, _real_which = _sp.run, _sh.which
+_sp.run, _sh.which = _fake_run, (lambda n: "/x/" + n if n in ("prodigal", "hmmsearch", "oddball") else None)
+try:
+    got = {n: bsc.program_version(n) for n in ("prodigal", "hmmsearch", "oddball", "absent")}
+finally:
+    _sp.run, _sh.which = _real_run, _real_which
+check("prodigal and hmmsearch give their own version, not an error message", got["prodigal"].startswith("Prodigal V2.6.3") and got["hmmsearch"].startswith("HMMER 3.4"), got)
+check("a program with no readable version is 'unreported' and an absent one 'not installed'", got["oddball"] == "unreported" and got["absent"] == "not installed", got)
+
 bsc.TOOL_VERSIONS.clear()
 
 print("PASS" if ok else "FAIL")
