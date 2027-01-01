@@ -13,13 +13,17 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- `plasbench analysis alignment-gate-audit`: why a tool's headline precision can read 1.000
+
+- The first real plsMD run scored precision 1.000 and recall 0.203 although its four records total 154,188 bp. Cause: the scorer counts a predicted base only when its alignment passes the identity floor, and a row's identity is matches over block length including gap columns, so three alignments of plsMD's 110,942 bp record that cross large gaps (row identity 0.43 to 0.68, gap-compressed 0.9989 to 0.9999) were dropped whole; 79.4% of the prediction was unscored and the strict precision is 0.205. The new command prints, per tool, the bases lost to the gate and the truth bases a gap-compressed identity would cover (0.635 of the plasmid, against 0.203 scored). It is a diagnostic and changes no score; whether the scorer should change is left to the maintainer. Documented in `docs/METHODS.md` (known limitations) and tested in `test/test_alignment_gate_audit.py`.
+- Database overlap checked for plsMD and HyAsP: PLSDB 2024_05_31_v2 has no copy of the isolate's plasmid (best relative 80.9% covered at 97.8%), so the results are not inflated by the isolate's own plasmid, only helped by relatives, which is what a reference-based tool uses. Evidence in `docs/tool-inventory/evidence/`.
 ### Added -- the "Reliability and models" view of the report
 
 The existing report gets a view that shows what the evaluation-side models can say yet: a state chip per model, clusters or held-out units seen against the gate in `config/model_gates.tsv`, the reason a model is withheld, the cohort-run batch count, and a model-card browser with copyable input hashes. A page with no model output is unchanged byte for byte. `config/model_report_wiring.tsv` and `test/test_model_report_wiring.py` keep every column of the fifteen model tables and every card key wired to an element or an honest reason. See [docs/REPORT_MODELS.md](docs/REPORT_MODELS.md).
 
 ### Added -- first real plsMD run, with its evidence kept
 
-- plsMD was run for the first time on a real isolate (`ng_samn62266361`) against the full PLSDB 2024_05_31_v2 (7,425,668,755 bytes, 72,556 sequences; SHA-256 observed, not verified against a published value): 4 records, no false-positive records, length-weighted bin precision 1.000, recall 0.203, F1 0.337, CPRR 0/1, 13,234 s. One isolate; not a ranking. The score rows of all three add-on runs (HyAsP, gplasCC, plsMD) and plsMD's tool status are kept in `docs/tool-inventory/evidence/`, and `docs/tool-inventory/RUNS.md` has the three rows. Open: the full PLSDB may contain the isolate's own plasmid (containment not assessed), and the four records sum to 154,188 bp against a recall of 0.203, which is not explained yet.
+- plsMD was run for the first time on a real isolate (`ng_samn62266361`) against the full PLSDB 2024_05_31_v2 (7,425,668,755 bytes, 72,556 sequences; SHA-256 observed, not verified against a published value): 4 records, no false-positive records, length-weighted bin precision 1.000 (strict 0.205), recall 0.203, F1 0.337 (strict 0.204), CPRR 0/1, 13,234 s. One isolate; not a ranking. The score rows of all three add-on runs (HyAsP, gplasCC, plsMD) and plsMD's tool status are kept in `docs/tool-inventory/evidence/`, and `docs/tool-inventory/RUNS.md` has the three rows. The plasmid-overlap and the record-length-versus-recall questions raised by this run are answered in the entry above.
 
 ### Fixed -- gplasCC passed `general` to gplas, found by its first real run
 
