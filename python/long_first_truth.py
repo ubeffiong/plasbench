@@ -188,9 +188,11 @@ def run_route(work, long_reads, r1, r2, platform, medaka_model, threads, timeout
             big.unlink(missing_ok=True)
 
     final_records = read_fasta_records(current)
-    if [r[1] for r in final_records] != expected_ids:
-        raise RouteError("polishing changed the set or order of contigs (expected "
-                         f"{expected_ids[:5]}, got {[r[1] for r in final_records][:5]}): not accepted")
+    # pypolca writes its records in a different order (seen on the real isolate: contig_2 moved last). The order carries no
+    # meaning, because everything downstream goes by contig id, so a reorder is accepted; a renamed, dropped or added contig is not.
+    if sorted(r[1] for r in final_records) != sorted(expected_ids):
+        raise RouteError("polishing changed the set of contigs (expected "
+                         f"{sorted(expected_ids)[:5]}, got {sorted(r[1] for r in final_records)[:5]}): not accepted")
     final_topology = [(h + (" circular=true" if info[i]["circular"] else ""), i, n) for (h, i, n) in final_records]
     fragment = {"route": "flye-polish", "platform": platform, "assembler": "flye", "assembler_version": tools["flye"],
                 "flye_plasmids_flag": with_plasmids, "medaka_model": medaka_model if platform == "ont" else "",
