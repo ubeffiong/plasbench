@@ -43,7 +43,7 @@ READING_FIELDS = ("variant", "kind", "contested", "plasmid", "not_plasmid")
 
 
 def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 

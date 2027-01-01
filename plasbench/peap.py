@@ -385,7 +385,8 @@ def make_forms(participant, study_dir, root, return_dir, ask=None, hardware=None
         if t7:
             lines.append("\t".join([participant, "T7", "partial", "", "", "", "", "a T7 draw was made; set the status once its run finished"]))
         lines.append("\t".join([participant, "W1", "not_attempted", "", "", "", "", "wave 2 only"]))
-        (return_dir / "peap_return.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="")
+        with open((return_dir / "peap_return.tsv"), "w", encoding="utf-8", newline="") as _fh:
+            _fh.write("\n".join(lines) + "\n")
         written.append("peap_return.tsv")
     if need_survey:
         if ask:
@@ -402,7 +403,8 @@ def make_forms(participant, study_dir, root, return_dir, ask=None, hardware=None
                 ("most_confusing", confusing), ("storage_type", storage),
                 ("internet_mbps", mbps or "not_sure"), ("threads_setting", detect_threads(study_dir)),
                 ("may_be_asked_for_support", "yes" if support in YES else ("no" if support in NO else ""))]
-        (return_dir / "peap_survey.tsv").write_text("key\tvalue\n" + "".join(f"{k}\t{_cell(v)}\n" for k, v in rows), encoding="utf-8", newline="")
+        with open((return_dir / "peap_survey.tsv"), "w", encoding="utf-8", newline="") as _fh:
+            _fh.write("key\tvalue\n" + "".join(f"{k}\t{_cell(v)}\n" for k, v in rows))
         written.append("peap_survey.tsv")
     return written
 

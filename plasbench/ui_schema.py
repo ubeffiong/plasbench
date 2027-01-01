@@ -26,7 +26,7 @@ CATEGORIES = [
       "panels", "cohort-summary", "coverage", "enrich-sheet", "build-ledger", "collect-truth-provenance", "derive-amr-truth", "promote-amr-truth", "amr-truth", "audit-truth-labels", "prepare-contribution"]),
     ("results", "Results and analysis", "Reports, PDFs and standalone analyses of a completed run.",
      ["status", "diagnose", "logs", "tail", "results", "profile-run", "open-report", "report-pdf", "runs", "disk-usage", "clean", "check-results", "regenerate-visuals", "analysis", "candidate-dataset", "import-external-benchmark", "submission", "metric-audit", "benchmark", "compare-published",
-      "validate-orthogonal-evidence"]),
+      "validate-orthogonal-evidence", "peap"]),
     ("meta", "Metagenomics track", "The separate graph-aware metagenomic track.",
      ["metagenomics", "audit-meta-cohort", "design-meta-synthetic", "validate-meta-intake", "materialize-meta-bmock12",
       "normalize-meta-classifier", "import-mobilome-evidence"]),

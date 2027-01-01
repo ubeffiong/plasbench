@@ -57,7 +57,8 @@ with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
 
     def put(name, text):
-        (tmp / name).write_text(text, newline="", encoding="utf-8")
+        with open(tmp / name, "w", newline="", encoding="utf-8") as _fh:
+            _fh.write(text)
         return tmp / name
 
     truth, features = put("truth.tsv", TRUTH), put("features.tsv", FEATURES)
@@ -257,7 +258,8 @@ check("the stage's platform line is found", line is not None)
 if line:
     with tempfile.TemporaryDirectory() as tmp:
         sheet = Path(tmp) / "samples.tsv"
-        sheet.write_text("sample_id\tlong_read_platform\nA\thifi\nB\t\n", newline="", encoding="utf-8")
+        with open(sheet, "w", newline="", encoding="utf-8") as _fh:
+            _fh.write("sample_id\tlong_read_platform\nA\thifi\nB\t\n")
 
         def declared(sample, **env):
             script = ('cd "$ROOT"; source scripts/lib.sh; SAMPLE_SHEET="$SHEET"; SAMPLE="$S"; set +u\n' + line.group(1) + '\necho "$LR_DECLARED"')

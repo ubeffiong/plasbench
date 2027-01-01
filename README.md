@@ -186,6 +186,7 @@ PlasBench is the engine of the proposed **[Open Plasmid Benchmarking Initiative]
 
   In the window: **Runs & reports**, then **Submit…** on the run. Signed in to GitHub, a checked bundle can go straight to the
   [submissions repository](https://github.com/ubeffiong/plasbench-submissions); otherwise it goes through Zenodo.
+* **The early access pilot** has two helpers: `plasbench peap pack` zips a study's results and logs (secrets and e-mail removed, path columns dropped) for your return, and `plasbench peap draw` gives the 3 to 10 isolates for the optional task T7. See [the pilot guide](docs/initiative/peap/PILOT_GUIDE.md).
 * **Data protection:** a submission is public and should be treated as permanent. Never include patient or personal data, or sequences you may not share.
 * **The registered comparison** (not yet registered or run): [plan](docs/REGISTRATION_PLAN.md), [how to run it](docs/COHORT_RUN.md),
   [outside rebuild](docs/OUTSIDE_REBUILD.md). Where the project stands: [conditions](docs/FEATURE_FREEZE.md).

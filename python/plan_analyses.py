@@ -517,7 +517,8 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true", help="print how each plan analysis runs, and why the manual ones do not")
     args = ap.parse_args(argv)
     if args.write_doc:
-        (HERE.parent / "docs" / "PLAN_WIRING.md").write_text(render_wiring(), encoding="utf-8", newline="\n")
+        with open((HERE.parent / "docs" / "PLAN_WIRING.md"), "w", encoding="utf-8", newline="\n") as _fh:
+            _fh.write(render_wiring())
         print("wrote docs/PLAN_WIRING.md")
         return 0
     if args.list:
