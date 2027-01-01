@@ -1,0 +1,40 @@
+<script>
+/* Figure pack: every visible figure card of a scope as SVG and CSV in one zip (stored, no compression), each stamped with the report's version line. No network, no library. */
+(function(){
+'use strict';
+if(window.pbPack)return;
+var TABLE=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=TABLE[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function utf8(s){return new TextEncoder().encode(s);}
+function zip(files){
+  var parts=[],central=[],offset=0;
+  function u16(v){return [v&255,(v>>8)&255];}function u32(v){return [v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];}
+  files.forEach(function(f){var name=utf8(f.name),data=f.data,crc=crc32(data);
+    var head=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0));
+    parts.push(new Uint8Array(head),name,data);
+    central.push({name:name,crc:crc,size:data.length,offset:offset});offset+=head.length+name.length+data.length;});
+  var cstart=offset,csize=0;
+  central.forEach(function(c){var h=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c.crc),u32(c.size),u32(c.size),u16(c.name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.offset));
+    parts.push(new Uint8Array(h),c.name);csize+=h.length+c.name.length;});
+  parts.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(central.length),u16(central.length),u32(csize),u32(cstart),u16(0))));
+  var total=parts.reduce(function(a,p){return a+p.length;},0),out=new Uint8Array(total),pos=0;parts.forEach(function(p){out.set(p,pos);pos+=p.length;});return out;}
+function stamp(card){var m=document.querySelector('meta[name="plasbench-stamp"]');var s=m?m.content:'PlasBench report';
+  return s+' | figure '+card.getAttribute('data-figure')+' | source benchmark.'+(card.getAttribute('data-sources')||'').split(',').join('.tsv, benchmark.')+'.tsv';}
+function csvOf(card){var d=card.querySelector('script.gs-data');if(!d)return '';var r=[];try{r=JSON.parse(d.textContent);}catch(e){}if(!r.length)return '';
+  var cols=Object.keys(r[0]);function q(v){v=v==null?'':String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+  return '# '+stamp(card)+'\n'+cols.join(',')+'\n'+r.map(function(x){return cols.map(function(c){return q(x[c]);}).join(',');}).join('\n')+'\n';}
+function svgOf(card){var s=card.querySelector('svg.gs-chart');if(!s)return '';var c=s.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  var t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x','6');t.setAttribute('y',String((s.viewBox&&s.viewBox.baseVal?s.viewBox.baseVal.height:300)-2));t.setAttribute('font-size','8');t.setAttribute('fill','#666');t.textContent=stamp(card);c.appendChild(t);
+  return new XMLSerializer().serializeToString(c);}
+function collect(scope){
+  var files=[],seen={};
+  Array.prototype.forEach.call(document.querySelectorAll(scope),function(card){
+    if(card.hidden||card.closest('[hidden]'))return;var id=(card.getAttribute('data-figure')||'figure').replace(/[^A-Za-z0-9_.-]/g,'_');if(seen[id])return;seen[id]=1;
+    var s=svgOf(card),c=csvOf(card);if(s)files.push({name:id+'.svg',data:utf8(s)});if(c)files.push({name:id+'.csv',data:utf8(c)});});
+  return files;}
+function download(scope,name){var files=collect(scope);if(!files.length)return 0;
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([zip(files)],{type:'application/zip'}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);return files.length;}
+window.pbPack={crc32:crc32,zip:zip,collect:collect,download:download};
+})();
+</script>

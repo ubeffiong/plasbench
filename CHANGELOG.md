@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- a figure pack, shared search and a measured budget for the model and bin views
+
+Both the Reliability and models view and the Bins view get a **Figure pack (zip)** button that saves every visible card as SVG and CSV, each stamped with the version line (`assets/report/figure_pack.html`, a stored zip written in the page and checked against Python's `zipfile`). The models bar now folds away a card when none of its rows match, and its text box is shared with the Bins search. `test/test_report_budget.py` measures the size and build time of the new sections (a 30000-row table gives a section no bigger than a 4000-row one) and prints the margin.
+
 ### Added -- linked charts in the Bins view: brushing, parallel coordinates, ridgeline, treemap, summaries and comparison
 
 Under the matrix of bins, an *Explore the bins* panel draws the table's rows as linked charts: parallel coordinates of seven features and a GC-difference against copy-number scatter, each with a brush that hides the bins outside the range everywhere; a ridgeline of copy number by tool; a treemap of bases by tool and summary that filters the table on click; summaries by size band, check and copy-number spread; and a comparison of up to four pinned bins. A blank is never read as zero, brush and pins are kept in the address, and the pure parts are tested in Node and the interactions in a headless browser. See [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).

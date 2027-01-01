@@ -55,6 +55,8 @@ window.addEventListener('load',function(){
  var sel=q('#rel-status');sel.value='too_few_clusters';sel.dispatchEvent(new Event('change',{bubbles:true}));R.board_rows=qa('table.rel-board tbody tr:not([hidden])').length;R.cards=qa('details.rel-card:not([hidden])').length;
  q('#rel-clear').click();R.board_all=qa('table.rel-board tbody tr:not([hidden])').length;
  input('#rel-q','heldout_units >= 200');R.hash=location.hash;R.events=events.length>0;
+ input('#rel-q','heldout_units >= 100000');R.card_folded=q('#gs-rel_conformal_coverage').hidden;input('#rel-q','');R.card_back=!q('#gs-rel_conformal_coverage').hidden;
+ R.pack=window.pbPack?window.pbPack.collect("section[id^='rel-'] .gs-card").map(function(f){return f.name;}):null;
  }catch(e){R.error=String(e)+' '+(e.stack||'');}
  var pre=document.createElement('pre');pre.id='result';pre.textContent=JSON.stringify(R);document.body.appendChild(pre);
 });
@@ -95,6 +97,8 @@ with tempfile.TemporaryDirectory() as tmp:
     check("text search narrows the rows", r.get("text") == 1, r.get("text"))
     check("the state filter narrows the model board and the cards, and Clear restores them", 0 < (r.get("board_rows") or 0) < (r.get("board_all") or 0) and r.get("cards", 99) < 7, (r.get("board_rows"), r.get("board_all"), r.get("cards")))
     check("the address records the filter and an event is sent for other views", "rel=" in r.get("hash", "") and r.get("events") is True, r.get("hash"))
+    check("a card with no matching row is folded away and comes back", r.get("card_folded") is True and r.get("card_back") is True, (r.get("card_folded"), r.get("card_back")))
+    check("the figure pack collects the visible cards as SVG and CSV", isinstance(r.get("pack"), list) and any(n.endswith(".svg") for n in r["pack"]) and any(n.endswith(".csv") for n in r["pack"]), r.get("pack"))
     again, stderr2 = run("#rel-overview?rel=" + "%7B%22q%22%3A%22heldout_units%20%3E%3D%20200%22%7D")
     check("a reload of that address restores the filter", (again or {}).get("rows_start") == (r.get("ge200")), (again or {}).get("rows_start"))
 

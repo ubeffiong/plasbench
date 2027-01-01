@@ -296,7 +296,7 @@ def filter_bar(data):
             "<label>Flagged in <select id='bn-cat'><option value=''>any</option>%s</select></label>"
             "<label>Length <select id='bn-band'><option value=''>any</option><option value='small'>under 15 kb</option><option value='mid'>15 to 50 kb</option><option value='large'>50 kb and over</option></select></label>"
             "<label><input type='checkbox' id='bn-indep'> independent evidence only</label>%s"
-            "<label>Search <input type='search' id='bn-q' placeholder='bin, contig, replicon'></label><button type='button' id='bn-clear'>Show all</button>"
+            "<label>Search <input type='search' id='bn-q' placeholder='bin, contig, replicon'></label><button type='button' id='bn-clear'>Show all</button><button type='button' id='bn-pack'>Figure pack (zip)</button>"
             "<span id='bn-count' class='bn-count' aria-live='polite'></span></div>" % (
                 opts([r.get("sample", "") for r in data.bins], "all"), opts([r.get("tool", "") for r in data.bins], "all"), cats,
                 "<label><input type='checkbox' id='bn-ref'> isolates with a reference only</label>" if data.ref_samples else ""))
@@ -548,7 +548,7 @@ def sections(results_dir, data=None, shrink=SHRINK):
 
 def kit_script():
     out = ""
-    for name in ("bins_kit.html", "bins_explore.html"):
+    for name in ("figure_pack.html", "bins_kit.html", "bins_explore.html"):
         with open(os.path.join(HERE, "..", "assets", "report", name), encoding="utf-8", newline="") as handle:
             out += handle.read()
     return out

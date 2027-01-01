@@ -27,11 +27,13 @@ function keep(r){
   for(var bk in state.brush){var v=parseFloat(d['f'+bk]),rg=state.brush[bk];if(!(v>=rg[0]&&v<=rg[1]))return false;}
   return true;
 }
+var lastQ='';
 function apply(){
   var n=0;
   rows.forEach(function(r){var k=keep(r);r.hidden=!k;if(k)n++;
     words(r.dataset.circ).forEach(function(c){var cell=r.querySelector('td[data-cat="'+c+'"]');if(cell)cell.classList.toggle('bn-off',state.ind);});});
   if(countEl)countEl.textContent=n+' of '+rows.length+' bins shown';
+  if(!window.__pbFromModels&&state.q!==lastQ){lastQ=state.q;document.dispatchEvent(new CustomEvent('pb:filter',{detail:{source:'bins',text:state.q}}));}
   $$('.gs-mark[data-flagset]').forEach(function(m){m.classList.toggle('gs-hot',!!state.f&&m.getAttribute('data-key')===state.f);});
   hashWrite();
   if(window.pbBinsExplore)window.pbBinsExplore.draw();
@@ -63,6 +65,8 @@ if(bar){bar.addEventListener('input',function(e){
   if(e.target.id==='bn-ref')state.ref=e.target.checked;
   apply();});
   var clr=$('#bn-clear');if(clr)clr.addEventListener('click',function(){state={s:'',t:'',m:'',c:'',b:'',ind:false,ref:false,q:'',f:'',bin:state.bin,brush:{},pin:state.pin};syncControls();apply();});}
+var pk=$('#bn-pack');if(pk)pk.addEventListener('click',function(){var n=window.pbPack?window.pbPack.download("section[id^='bins'] .gs-card",'bins_figures.zip'):0;if(countEl&&!n)countEl.textContent='no figure to pack';});
+document.addEventListener('pb:filter',function(e){var d=e.detail||{};if(d.source!=='models'||typeof d.text!=='string'||d.text.toLowerCase()===state.q)return;window.__pbFromModels=true;state.q=d.text.toLowerCase();lastQ=state.q;syncControls();apply();window.__pbFromModels=false;});
 /* sort */
 $$('th[data-sort]').forEach(function(th,idx){
   th.tabIndex=0;th.setAttribute('role','button');
