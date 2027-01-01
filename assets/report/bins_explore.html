@@ -1,0 +1,154 @@
+<script>
+/* Bins explore kit: linked charts drawn from the rows of the matrix. A brush hides rows; nothing is recomputed or saved. No network, no library. */
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(v){if(v===''||v==null)return null;var n=parseFloat(v);return isFinite(n)?n:null;}
+/* ---- pure helpers (tested in Node) ---- */
+function kde(values,lo,hi,steps,bw){var out=[],n=values.length;if(!n)return out;
+  for(var i=0;i<=steps;i++){var x=lo+(hi-lo)*i/steps,s=0;for(var j=0;j<n;j++){var u=(x-values[j])/bw;s+=Math.exp(-0.5*u*u);}out.push([x,s/(n*bw*Math.sqrt(2*Math.PI))]);}
+  return out;}
+function quantile(sorted,q){if(!sorted.length)return null;var p=(sorted.length-1)*q,b=Math.floor(p),r=p-b;return sorted[b+1]!==undefined?sorted[b]+r*(sorted[b+1]-sorted[b]):sorted[b];}
+function treemap(items,x,y,w,h,vertical){
+  /* slice and dice: items [{label,value}] laid along the long side; areas are proportional to value; zero and blank values take no area */
+  var good=items.filter(function(i){return i.value>0;}),tot=good.reduce(function(a,i){return a+i.value;},0),out=[];if(!tot)return out;
+  var pos=0;good.forEach(function(i){var f=i.value/tot;
+    out.push(vertical?{item:i,x:x,y:y+pos*h,w:w,h:f*h}:{item:i,x:x+pos*w,y:y,w:f*w,h:h});pos+=f;});
+  return out;}
+function keepBrush(brush,feat){for(var k in brush){var v=num(feat[k]),r=brush[k];if(!(v!==null&&v>=r[0]&&v<=r[1]))return false;}return true;}
+window.pbBinsExplore={kde:kde,quantile:quantile,treemap:treemap,keepBrush:keepBrush,num:num};
+var B=window.pbBins;if(!B||!document.getElementById('bn-explore'))return;
+var host=document.getElementById('bn-explore');host.hidden=false;
+var AX=[['len','Length (bp)',true],['rc','Replicons',false],['cn','Median copy number',true],['mad','Copy-number MAD',false],['gc','GC difference',false],['disc','Discordant share',false],['low','Low-depth share',false]];
+var COL={suspect:'#b2182b',review:'#e6ab02',no_flags:'#1b7837',not_assessed:'#8a8f8c'};
+function q(id){return document.querySelector('#'+id+' .bn-xp-plot');}
+function all(){return B.rows;}
+function feat(r,k){return num(r.getAttribute('data-f'+k));}
+function ext(k,lg){var v=[];all().forEach(function(r){var n=feat(r,k);if(n!==null&&(!lg||n>0))v.push(lg?Math.log2(n):n);});
+  if(!v.length)return null;var a=Math.min.apply(null,v),b=Math.max.apply(null,v);if(a===b){a-=1;b+=1;}return [a,b];}
+function tr(v,lg){return lg?Math.log2(v):v;}
+function shown(){return all().filter(function(r){return !r.hidden;});}
+function note(){var n=document.getElementById('bn-brush-note'),b=B.getState().brush,k=Object.keys(b);
+  if(n)n.textContent=k.length?('Brush on '+k.map(function(x){var a=AX.filter(function(z){return z[0]===x;})[0];return (a?a[1]:x)+' '+(+b[x][0].toPrecision(3))+' to '+(+b[x][1].toPrecision(3));}).join('; ')):'No brush.';}
+function svg(w,h,label,inner){return '<svg xmlns="'+NS+'" class="gs-chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(label)+'"><title>'+esc(label)+'</title>'+inner+'</svg>';}
+/* ---- parallel coordinates with a brush on each axis ---- */
+function pcoords(){
+  var W=760,H=300,L=40,R=30,T=34,Bm=34,ax=AX.map(function(a){return {k:a[0],name:a[1],lg:a[2],e:ext(a[0],a[2])};}).filter(function(a){return a.e;});
+  var el=q('bn-xp-pc');if(!el)return;if(ax.length<2){el.innerHTML='<p class="note">Fewer than two features have values for these bins.</p>';return;}
+  var step=(W-L-R)/(ax.length-1),X=function(i){return L+i*step;},Y=function(a,v){return T+(H-T-Bm)*(1-(tr(v,a.lg)-a.e[0])/(a.e[1]-a.e[0]));};
+  var s='',vis=shown(),drawn=0,br=B.getState().brush;
+  ax.forEach(function(a,i){
+    s+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+T+'" y2="'+(H-Bm)+'" stroke="#555"/><text x="'+X(i)+'" y="'+(T-16)+'" text-anchor="middle">'+esc(a.name)+'</text>'
+      +'<text x="'+X(i)+'" y="'+(T-5)+'" text-anchor="middle" fill="#666">'+(+(a.lg?Math.pow(2,a.e[1]):a.e[1]).toPrecision(3))+'</text><text x="'+X(i)+'" y="'+(H-Bm+13)+'" text-anchor="middle" fill="#666">'+(+(a.lg?Math.pow(2,a.e[0]):a.e[0]).toPrecision(3))+'</text>';
+    if(br[a.k]){var y1=Y(a,br[a.k][1]),y0=Y(a,br[a.k][0]);if(a.lg){y1=Y(a,br[a.k][1]);y0=Y(a,br[a.k][0]);}s+='<rect class="bn-axis-brush" x="'+(X(i)-7)+'" y="'+Math.min(y0,y1)+'" width="14" height="'+Math.abs(y1-y0)+'"/>';}
+  });
+  vis.forEach(function(r){var d='',pen=false;
+    ax.forEach(function(a,i){var n=feat(r,a.k);if(n===null||(a.lg&&n<=0)){pen=false;return;}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(a,n).toFixed(1);pen=true;});
+    if(d){drawn++;s+='<path class="bn-pc-line" data-key="'+esc(r.getAttribute('data-key'))+'" d="'+d+'" stroke="'+(COL[r.getAttribute('data-summary')]||'#555')+'"><title>'+esc(r.getAttribute('data-key'))+'</title></path>';}});
+  ax.forEach(function(a,i){s+='<rect class="bn-pc-hit" data-axis="'+a.k+'" data-i="'+i+'" x="'+(X(i)-12)+'" y="'+T+'" width="24" height="'+(H-T-Bm)+'" fill="transparent" style="cursor:ns-resize"/>';});
+  el.innerHTML=svg(W,H,'Parallel coordinates of '+vis.length+' bins',s)+'<p class="note">'+drawn+' of '+vis.length+' bins shown have at least one value to draw.</p>';
+  var sv=el.querySelector('svg');
+  function unit(e){var r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal;return (e.clientY-r.top)/r.height*vb.height;}
+  el.querySelectorAll('.bn-pc-hit').forEach(function(h){
+    h.addEventListener('mousedown',function(e){e.preventDefault();var a=ax[+h.getAttribute('data-i')],y0=unit(e),moved=false;
+      function val(y){var f=1-(y-T)/(H-T-Bm);f=Math.max(0,Math.min(1,f));var v=a.e[0]+f*(a.e[1]-a.e[0]);return a.lg?Math.pow(2,v):v;}
+      function mv(ev){moved=true;var y1=unit(ev),lo=Math.min(val(y0),val(y1)),hi=Math.max(val(y0),val(y1));B.getState().brush[a.k]=[lo,hi];B.apply();}
+      function up(){document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);if(!moved){delete B.getState().brush[a.k];B.apply();}}
+      document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);});});
+}
+/* ---- scatter with a rectangle brush over two features ---- */
+function scatter(){
+  var el=q('bn-xp-sc');if(!el)return;var ex=ext('gc',false),ey=ext('cn',true);
+  if(!ex||!ey){el.innerHTML='<p class="note">No bin has both a GC difference and a copy number.</p>';return;}
+  var W=560,H=300,L=56,R=16,T=16,Bm=40,X=function(v){return L+(v-ex[0])/(ex[1]-ex[0])*(W-L-R);},Y=function(v){return T+(H-T-Bm)*(1-(Math.log2(v)-ey[0])/(ey[1]-ey[0]));};
+  var s='<rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-Bm)+'" fill="#fafbfa" stroke="#cfd8d2"/>',n=0,omit=0;
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(1)+'" y2="'+Y(1)+'" stroke="#222" stroke-dasharray="4 3"/><text x="'+(W-R)+'" y="'+(Y(1)-3)+'" text-anchor="end">1x chromosome estimate</text>';
+  all().forEach(function(r){var gx=feat(r,'gc'),cy=feat(r,'cn');if(gx===null||cy===null||cy<=0){omit++;return;}
+    var on=!r.hidden;n++;s+='<circle cx="'+X(gx).toFixed(1)+'" cy="'+Y(cy).toFixed(1)+'" r="'+(on?4.2:2.6)+'" fill="'+(on?(COL[r.getAttribute('data-summary')]||'#555'):'#c9cdca')+'" fill-opacity="'+(on?0.8:0.5)+'" stroke="#222" stroke-width="'+(on?0.8:0)+'"><title>'+esc(r.getAttribute('data-key'))+'</title></circle>';});
+  var b=B.getState().brush;
+  if(b.gc&&b.cn){s+='<rect class="bn-axis-brush" x="'+X(b.gc[0])+'" y="'+Y(b.cn[1])+'" width="'+Math.abs(X(b.gc[1])-X(b.gc[0]))+'" height="'+Math.abs(Y(b.cn[0])-Y(b.cn[1]))+'"/>';}
+  s+='<text x="'+(L+(W-L-R)/2)+'" y="'+(H-6)+'" text-anchor="middle">GC difference to the chromosome estimate</text><text transform="rotate(-90)" x="'+(-(T+(H-T-Bm)/2))+'" y="13" text-anchor="middle">median copy number (log2 axis)</text>';
+  s+='<rect class="bn-sc-hit" x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-Bm)+'" fill="transparent" style="cursor:crosshair"/>';
+  el.innerHTML=svg(W,H,'GC difference against median copy number of '+n+' bins',s)+(omit?'<p class="note">'+omit+' bin(s) without both values are not drawn (a blank is not a zero).</p>':'');
+  var sv=el.querySelector('svg'),hit=el.querySelector('.bn-sc-hit');
+  function pt(e){var r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,x=(e.clientX-r.left)/r.width*vb.width,y=(e.clientY-r.top)/r.height*vb.height;
+    return [ex[0]+(Math.max(L,Math.min(W-R,x))-L)/(W-L-R)*(ex[1]-ex[0]),Math.pow(2,ey[0]+(1-(Math.max(T,Math.min(H-Bm,y))-T)/(H-T-Bm))*(ey[1]-ey[0]))];}
+  hit.addEventListener('mousedown',function(e){e.preventDefault();var a=pt(e),moved=false;
+    function mv(ev){moved=true;var c=pt(ev);B.getState().brush.gc=[Math.min(a[0],c[0]),Math.max(a[0],c[0])];B.getState().brush.cn=[Math.min(a[1],c[1]),Math.max(a[1],c[1])];B.apply();}
+    function up(){document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);if(!moved){delete B.getState().brush.gc;delete B.getState().brush.cn;B.apply();}}
+    document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);});
+}
+/* ---- ridgeline of median copy number by tool ---- */
+function ridge(){
+  var el=q('bn-xp-rl');if(!el)return;var by={};shown().forEach(function(r){var c=feat(r,'cn');if(c!==null&&c>0)(by[r.getAttribute('data-tool')]=by[r.getAttribute('data-tool')]||[]).push(Math.log2(c));});
+  var tools=Object.keys(by).sort();if(!tools.length){el.innerHTML='<p class="note">No bin shown has a copy number.</p>';return;}
+  var lo=-2,hi=5,W=760,rowH=46,L=110,Rr=20,H=30+tools.length*rowH+30,X=function(v){return L+(v-lo)/(hi-lo)*(W-L-Rr);},s='';
+  for(var t=lo;t<=hi;t++)s+='<line x1="'+X(t)+'" x2="'+X(t)+'" y1="20" y2="'+(H-28)+'" stroke="#e3e8e4"/><text x="'+X(t)+'" y="'+(H-14)+'" text-anchor="middle" fill="#555">'+(+Math.pow(2,t).toPrecision(2))+'x</text>';
+  s+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="20" y2="'+(H-28)+'" stroke="#222"/>';
+  tools.forEach(function(tool,i){var base=30+(i+1)*rowH-4,v=by[tool];
+    s+='<text x="'+(L-8)+'" y="'+(base-4)+'" text-anchor="end">'+esc(tool)+' (n='+v.length+')</text>';
+    if(v.length>=2){var d=kde(v,lo,hi,80,0.3),mx=Math.max.apply(null,d.map(function(p){return p[1];}))||1,path='M'+X(lo)+' '+base;
+      d.forEach(function(p){path+='L'+X(p[0]).toFixed(1)+' '+(base-p[1]/mx*(rowH-8)).toFixed(1);});path+='L'+X(hi)+' '+base+'Z';
+      s+='<path d="'+path+'" fill="#0072B2" fill-opacity="0.35" stroke="#0072B2"/>';}
+    v.forEach(function(x){s+='<circle cx="'+X(x).toFixed(1)+'" cy="'+(base+1)+'" r="2.2" fill="#222"/>';});});
+  el.innerHTML=svg(W,H,'Copy number of the bins shown, by tool',s);
+}
+/* ---- treemap of bases by tool then summary ---- */
+function tmap(){
+  var el=q('bn-xp-tm');if(!el)return;var by={},tot=0;shown().forEach(function(r){var l=num(r.getAttribute('data-len'))||0,t=r.getAttribute('data-tool'),m=r.getAttribute('data-summary');
+    by[t]=by[t]||{};by[t][m]=(by[t][m]||0)+l;tot+=l;});
+  if(!tot){el.innerHTML='<p class="note">No bin shown has a length.</p>';return;}
+  var W=760,H=220,s='',tools=Object.keys(by).sort().map(function(t){return {label:t,value:Object.keys(by[t]).reduce(function(a,m){return a+by[t][m];},0)};});
+  treemap(tools,0,0,W,H,false).forEach(function(c){var t=c.item.label,subs=Object.keys(by[t]).sort().map(function(m){return {label:m,value:by[t][m]};});
+    treemap(subs,c.x,c.y,c.w,c.h,true).forEach(function(d){
+      s+='<g class="gs-mark bn-tm" data-tool="'+esc(t)+'" data-sum="'+esc(d.item.label)+'" style="cursor:pointer"><title>'+esc(t+' / '+d.item.label+': '+Math.round(d.item.value).toLocaleString()+' bp')+'</title><rect x="'+d.x.toFixed(1)+'" y="'+d.y.toFixed(1)+'" width="'+Math.max(0,d.w-1).toFixed(1)+'" height="'+Math.max(0,d.h-1).toFixed(1)+'" fill="'+(COL[d.item.label]||'#999')+'" fill-opacity="0.75" stroke="#fff"/>'
+        +(d.h>14&&d.w>50?'<text x="'+(d.x+4)+'" y="'+(d.y+12)+'" fill="#111">'+esc(t+' '+d.item.label.replace('_',' '))+'</text>':'')+'</g>';});});
+  el.innerHTML=svg(W,H,'Bases of the bins shown, by tool and summary',s);
+  el.querySelectorAll('.bn-tm').forEach(function(g){g.addEventListener('click',function(){var st=B.getState();st.t=g.getAttribute('data-tool');st.m=g.getAttribute('data-sum');
+    var t=document.getElementById('bn-tool'),m=document.getElementById('bn-summary');if(t)t.value=st.t;if(m)m.value=st.m;B.apply();});});
+}
+/* ---- summaries over the bins shown ---- */
+function summ(){
+  var el=q('bn-xp-sm');if(!el)return;var v=shown(),bands={small:[0,0],mid:[0,0],large:[0,0]},cats={},mad={small:[],mid:[],large:[]};
+  function band(n){return n<15000?'small':(n<50000?'mid':'large');}
+  v.forEach(function(r){var b=band(num(r.getAttribute('data-len'))||0),fl=(r.getAttribute('data-flags')||'').split(' ').filter(Boolean);bands[b][0]++;if(fl.length)bands[b][1]++;
+    fl.forEach(function(c){cats[c]=(cats[c]||0)+1;});var m=feat(r,'mad');if(m!==null)mad[b].push(m);});
+  var W=760,H=210,s='<text x="6" y="14" font-weight="bold">Flagged share by size band</text>';
+  ['small','mid','large'].forEach(function(b,i){var n=bands[b][0],f=bands[b][1],y=26+i*26;
+    s+='<text x="70" y="'+(y+11)+'" text-anchor="end">'+b+' (n='+n+')</text><rect x="76" y="'+y+'" width="150" height="14" fill="#eef1ef"/>'+(n?'<rect x="76" y="'+y+'" width="'+(150*f/n).toFixed(1)+'" height="14" fill="#e6ab02"/><text x="232" y="'+(y+11)+'">'+f+' of '+n+'</text>':'<text x="82" y="'+(y+11)+'" fill="#666">no bins</text>');});
+  s+='<text x="330" y="14" font-weight="bold">Bins flagged, by check</text>';var names=Object.keys(cats).sort(),mx=Math.max.apply(null,names.map(function(c){return cats[c];}).concat([1]));
+  names.forEach(function(c,i){var y=26+i*20;s+='<text x="400" y="'+(y+11)+'" text-anchor="end">'+esc(c)+'</text><rect x="406" y="'+y+'" width="'+(120*cats[c]/mx).toFixed(1)+'" height="12" fill="#0072B2"/><text x="'+(410+120*cats[c]/mx)+'" y="'+(y+11)+'">'+cats[c]+'</text>';});
+  if(!names.length)s+='<text x="336" y="38" fill="#666">no bin shown has a flag</text>';
+  s+='<text x="6" y="118" font-weight="bold">Copy-number MAD by size band (box: quartiles; whiskers: range)</text>';
+  var all_=[].concat(mad.small,mad.mid,mad.large),mm=Math.max.apply(null,all_.concat([0.0001])),X=function(x){return 90+x/mm*300;};
+  ['small','mid','large'].forEach(function(b,i){var a=mad[b].slice().sort(function(p,q_){return p-q_;}),y=130+i*24;s+='<text x="84" y="'+(y+10)+'" text-anchor="end">'+b+' (n='+a.length+')</text>';
+    if(a.length){var q1=quantile(a,.25),q2=quantile(a,.5),q3=quantile(a,.75);
+      s+='<line x1="'+X(a[0])+'" x2="'+X(a[a.length-1])+'" y1="'+(y+6)+'" y2="'+(y+6)+'" stroke="#555"/><rect x="'+X(q1)+'" y="'+y+'" width="'+Math.max(1,X(q3)-X(q1))+'" height="12" fill="#56B4E9" stroke="#222"/><line x1="'+X(q2)+'" x2="'+X(q2)+'" y1="'+y+'" y2="'+(y+12)+'" stroke="#222" stroke-width="2"/>';}
+    else s+='<text x="96" y="'+(y+10)+'" fill="#666">no value</text>';});
+  el.innerHTML=svg(W,H,'Summaries over '+v.length+' bins shown',s);
+}
+/* ---- compare up to four pinned bins ---- */
+function compare(){
+  var box=document.querySelector('#bn-compare .bn-xp-plot');if(!box)return;var pins=B.getState().pin;
+  var rows=pins.map(function(k){return all().filter(function(r){return r.getAttribute('data-key')===k;})[0];}).filter(Boolean);
+  if(!rows.length){box.innerHTML='<p class="note">No bin is pinned.</p>';return;}
+  var heads=['Tool','Isolate','Bin','Length (bp)','Replicons','Replicon','Mobility','Maintenance','Chromosomal markers','Copy number','Structure','Summary'],cells=[0,1,2,3,4,5,6,7,8,9,10,11];
+  function txt(r,i){return (r.cells[i]?r.cells[i].textContent.trim():'')||'not measured';}
+  var h='<table class="bn-cmp"><thead><tr><th></th>'+rows.map(function(r){return '<th>'+esc(r.getAttribute('data-key'))+' <button type="button" class="bn-unpin" data-key="'+esc(r.getAttribute('data-key'))+'" aria-label="Unpin">x</button></th>';}).join('')+'</tr></thead><tbody>';
+  heads.forEach(function(name,i){h+='<tr><th scope="row">'+esc(name)+'</th>'+rows.map(function(r){return '<td>'+esc(txt(r,cells[i]))+'</td>';}).join('')+'</tr>';});
+  box.innerHTML=h+'</tbody></table>';
+  box.querySelectorAll('.bn-unpin').forEach(function(b){b.addEventListener('click',function(){var st=B.getState();st.pin=st.pin.filter(function(k){return k!==b.getAttribute('data-key');});B.hashWrite();compare();pinButton();});});
+}
+function pinButton(){var d=document.getElementById('bn-drawer');if(!d||d.hidden)return;var key=B.getState().bin,old=d.querySelector('.bn-pin');if(old)old.remove();if(!key)return;
+  var on=B.getState().pin.indexOf(key)>=0,b=document.createElement('button');b.type='button';b.className='bn-pin';b.textContent=on?'Unpin from comparison':'Pin for comparison';b.setAttribute('aria-pressed',on?'true':'false');
+  b.addEventListener('click',function(){var st=B.getState(),i=st.pin.indexOf(key);if(i>=0)st.pin.splice(i,1);else if(st.pin.length>=4){var m=document.getElementById('bn-brush-note');if(m)m.textContent='Four bins are pinned already: unpin one first.';return;}else st.pin.push(key);B.hashWrite();compare();pinButton();});
+  d.insertBefore(b,d.children[1]||null);}
+var openOrig=B.openBin;B.openBin=function(k,s){openOrig(k,s);pinButton();};
+document.addEventListener('click',function(e){var tr=e.target.closest&&e.target.closest('tr.bn-row');if(tr)setTimeout(pinButton,0);});
+function draw(){note();pcoords();scatter();ridge();tmap();summ();compare();}
+window.pbBinsExplore.draw=draw;
+var clr=document.getElementById('bn-brush-clear');if(clr)clr.addEventListener('click',function(){B.getState().brush={};B.apply();});
+draw();pinButton();
+})();
+</script>

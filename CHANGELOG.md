@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- linked charts in the Bins view: brushing, parallel coordinates, ridgeline, treemap, summaries and comparison
+
+Under the matrix of bins, an *Explore the bins* panel draws the table's rows as linked charts: parallel coordinates of seven features and a GC-difference against copy-number scatter, each with a brush that hides the bins outside the range everywhere; a ridgeline of copy number by tool; a treemap of bases by tool and summary that filters the table on click; summaries by size band, check and copy-number spread; and a comparison of up to four pinned bins. A blank is never read as zero, brush and pins are kept in the address, and the pure parts are tested in Node and the interactions in a headless browser. See [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).
+
 ### Added -- more in the Bins view of the report
 
 A bin's detail panel now draws its replicons as a network (listed co-resident pairs green, unlisted pairs of one type red as chimera candidates, any other pair grey and *unverified*, never compatible); each check's *rules* link carries its category's parameters; the provenance section shows which tools use which evidence and the SHA-256 of `scores.tsv` with the statement that the checks never read or change it; and the panel links to the plasmid maps, assembly graph, consensus tables and reconstruction levels where they exist. See [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).

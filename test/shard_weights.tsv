@@ -802,6 +802,8 @@ test_models_view.py	2.0
 test_model_charts.py	2.0
 test_report_query.py	3.0
 test_bins_extras.py	3.0
+test_bins_explore.py	3.0
+test_bins_explore_browser.py	12.0
 test_models_bar_browser.py	10.0
 test_bins_view_browser.py	12.0
 test_report_atlas_stress.py	1.0
