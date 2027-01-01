@@ -21,7 +21,15 @@ The charts of each table are drawn by `python/report_model_charts.py` in their o
 | `rel-features` | AUC difference against ridge, ridge against boosted stumps per unit |
 | `rel-exact` | registered against exact dissimilarity |
 
-Still to come in later packages: the shared command bar, linked brushing and the deeper Bins view. `config/model_report_wiring.tsv` records, for every column of the fifteen model tables and every key of the cards, the element that shows it or why it is not drawn yet; `test/test_model_report_wiring.py` fails when the register and the page disagree.
+## The command bar
+
+A bar at the top of the view (shown by JavaScript; without it the view is simply whole) filters the rows already on the page and recomputes nothing:
+
+- **Find** hides rows whose text does not contain the words; **State** narrows the model board and the cards to one state.
+- **Query** applies to table columns by header: `stratum = all and heldout_units >= 200`. Operators are `=`, `!=`, `<`, `<=`, `>`, `>=` and `~` (contains), joined by `and`. Numbers compare as numbers; a blank cell never passes a number test (a blank is not zero). `or` and `not` are refused with a reason, and nothing in the query is evaluated as code. The grammar lives in `python/report_query.py`; the browser runs its twin in `assets/report/models_kit.html`, and `test/test_report_query.py` requires the same answers from both.
+- It hides table rows only; the charts keep every row, and the page says so. The filter is in the address (`#...?rel=...`) so a link restores it, **Copy link** copies it, **Export rows (JSON)** saves the visible rows with the filter, and a `pb:filter` event lets other views follow.
+
+Still to come in later packages: linked brushing across charts and the deeper Bins view. `config/model_report_wiring.tsv` records, for every column of the fifteen model tables and every key of the cards, the element that shows it or why it is not drawn yet; `test/test_model_report_wiring.py` fails when the register and the page disagree.
 
 ## Rules the view keeps
 

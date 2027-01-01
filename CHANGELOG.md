@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- a command bar for the Reliability and models view
+
+A bar over the view filters the table rows already on the page: free text, model state, and a query over column headers such as `stratum = all and heldout_units >= 200` (`= != < <= > >= ~` joined by `and`; a blank never passes a number test; `or` and `not` are refused with a reason, and nothing is evaluated as code). The filter is kept in the address, can be copied as a link, exported as JSON, and is announced as a `pb:filter` event. The Python grammar (`python/report_query.py`) and its JavaScript twin give the same answers on the same cases, and a browser test drives the bar. See [docs/REPORT_MODELS.md](docs/REPORT_MODELS.md).
+
 ### Added -- the charts of the evaluation-side models, in the existing report
 
 The Reliability and models view now draws every model table as a card with its table, CSV and evidence chip: the reliability of the calibrated probability (isotonic curve and ten bins, joined to the truth label), error before and after calibration, precision by tier, observed against nominal conformal coverage, the reliability lower bound per unit, evidence families in sensitivity and false-positive space, the dependence between families, the feasible copy number of each molecule, ablation against the baseline and by genus, feature models against ridge, and registered against exact dissimilarity. A withheld model shows its reason and no chart; a blank is left out and counted. `config/model_report_wiring.tsv` now places every column of the fifteen model tables on a card. See [docs/REPORT_MODELS.md](docs/REPORT_MODELS.md).
