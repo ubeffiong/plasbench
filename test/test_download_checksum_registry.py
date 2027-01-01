@@ -8,7 +8,7 @@
   - PLASBENCH_REQUIRE_CHECKSUMS=1 refuses a download that has no pin at all;
   - the Dockerfile verifies the gplas2 archive when GPLAS2_SHA256 is given.
 The gplas2 archive was pinned on 2026-11-17; the Platon, MOB-suite and two PlaScope archives on 2026-12-01, each hashed from a download that matched Zenodo's md5
-and size. PLSDB has no trusted default address and stays unpinned.
+and size. PLSDB is pinned for the Figshare 2024_05_31_v2 URL only; any other URL has no pin.
 Needs bash (skipped when none is usable).
 """
 import csv

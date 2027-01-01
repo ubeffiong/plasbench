@@ -791,6 +791,7 @@ test_structural_adversarial.py	3.0
 test_long_first_truth_adversarial.py	2.0
 test_plasme_wiring.py	0.3
 test_bin_scorecard_extras.py	2
+test_alignment_gate_audit.py	1
 test_report_atlas.py	2.0
 test_report_atlas_coverage.py	1.0
 test_bin_charts.py	0.5

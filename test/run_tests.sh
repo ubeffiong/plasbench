@@ -317,6 +317,7 @@ pb_run python3 test_pefr_real_data.py
 pb_run python3 test_bin_scorecard.py
 pb_run python3 test_bin_scorecard_validation.py
 pb_run python3 test_bin_scorecard_extras.py
+pb_run python3 test_alignment_gate_audit.py
 pb_run python3 test_consensus_evidence.py
 pb_run python3 test_consensus_tiers.py
 pb_run python3 test_report_consensus.py

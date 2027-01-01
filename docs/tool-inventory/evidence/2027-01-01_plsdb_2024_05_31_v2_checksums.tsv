@@ -1,0 +1,12 @@
+# PLSDB 2024_05_31_v2 sequences: what was checked, against what. Figshare record https://doi.org/10.6084/m9.figshare.27252609.v2 (API https://api.figshare.com/v2/articles/27252609/versions/2).
+# Neither Figshare nor the PLSDB download page publishes a SHA-256; Figshare publishes an MD5 for each file.
+item	value	how_obtained
+figshare_file	sequences.fasta.bz2 (https://ndownloader.figshare.com/files/49859772)	Figshare API file list
+archive_bytes	2055633972	Figshare API; the re-download had the same size
+archive_md5_published	11e4e64f972e61f3183fd0af26163f2a	Figshare API (computed_md5 = supplied_md5)
+archive_md5_of_2027-01-01_download	11e4e64f972e61f3183fd0af26163f2a	md5sum of a fresh download; MATCHES the published value
+decompressed_sha256_of_2027-01-01_download	e654c106d8a15a2d5d55a8b680087377cb84e654e63d41bca181fc69a23e587a	bzip2 -dc | sha256sum
+decompressed_sha256_of_the_file_used_in_the_runs	e654c106d8a15a2d5d55a8b680087377cb84e654e63d41bca181fc69a23e587a	recorded when ~/.plasbench/databases/plsdb/sequences.fasta was installed (31 December 2026); IDENTICAL to the line above, so the runs used the published release
+decompressed_bytes	7425668755	72,556 records
+blast_version_used_for_plsMD_and_the_index	blastn 2.13.0+ (package blast 2.13.0, build Apr 22 2023)	blastn -version in the plasbench-plsmd environment
+note_first_attempts	two earlier re-download attempts failed (wget exit 4 after 30 MB; a second concurrent run appended to the same file and produced 2,996,482,048 bytes); both were discarded and the verified copy came from a single curl resume loop	

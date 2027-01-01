@@ -1679,7 +1679,7 @@ plasbench analysis --list
 
 | Option | Meaning | Usage |
 |---|---|---|
-| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, bin-scorecard, bin-scorecard-calibrate, bin-scorecard-validate, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, classifier-for-gplas, cluster-sensitivity, cohort-run-kit, compare-runs, compare-scoring, composite-score, conformal-confidence, consensus-calibration, consensus-evaluate, consensus-evidence, consensus-fuse, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, derived-arm, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, dissim-exact, epi-fidelity, evidence-status, export-definition, failure-causes, feature-models, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, maintenance-hmm, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, model-ablation, model-validation, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-orthogonal-check, pefr-panel, pefr-posterior, pefr-structure, pefr-training-data, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, real-record-review, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, repeat-depth, replicon-cooccurrence, reproduce-check, reproduce-teixeira, reproduction-kit, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
+| `name` | Analysis to run. Choices: adaptive-design, alignment-accuracy, alignment-gate-audit, amr-placement, archive-run, arm-gap, assembly-adequacy, assembly-qc, attest, audit-three-class-scoring, baseline-skill, bin-agreement, bin-quality, bin-scorecard, bin-scorecard-calibrate, bin-scorecard-validate, biosample-source-lookup, blind-release, boundary-classes, boundary-stratum, build-capabilities, build-literature-cohorts, build-published-outcomes, build-reference-docs, calibration-simulation, call-structural-variants, characterise-dataset, cite, claim-tiers, claims-ledger, class-agreement, classifier-for-gplas, cluster-sensitivity, cohort-run-kit, compare-runs, compare-scoring, composite-score, conformal-confidence, consensus-calibration, consensus-evaluate, consensus-evidence, consensus-fuse, contig-clustering, contig-crosscheck, copy-number, cost-estimate, database-provenance, decision-summary, defect-injection, deposition-split, derived-arm, detect-dimers, difficulty-model, digital-twin, discover-plasmid-free, dissim-exact, epi-fidelity, evidence-status, export-definition, failure-causes, feature-models, feature-preservation, flag-cohort-outliers, flag-database-overlap, flow-posterior, freeze-prereg, generalisation-curve, graph-eval, holdout, hypothesis-tests, import-conjscan, import-integronfinder, import-mefinder, irt-calibration, irt-rank, is-census, is-context, is-curate, is-retention, is-truth, label-schemes, ladder, latent-class-tools, leave-taxon-out, ledger-readings, maintenance-hmm, make-sbom, mask-accuracy, merge-tables, metamorphic-audit, metric-axioms, mge-handcheck, mobile-context, model-ablation, model-validation, outbreak-linkage, panel-cards, pefr-audit, pefr-encoder, pefr-evidence, pefr-export, pefr-inference, pefr-orthogonal-check, pefr-panel, pefr-posterior, pefr-structure, pefr-training-data, performance-drivers, performance-summary, plan-analyses, plaseval-replication, plasmid-lineage, plasmid-transport, plsdb-novelty, posterior-graph-run, posterior-graph-score, posterior-graph-validate, power-analysis, prereg, propose-independent-cohort, rank-equivalence, rank-sensitivity, real-record-review, recommender-eval, record-disk-usage, registration-bundle, repeat-aware, repeat-content, repeat-depth, replicon-cooccurrence, reproduce-check, reproduce-teixeira, reproduction-kit, right-of-reply, run-quast-diagnostics, safeguard-ablation, scenario-tags, selective-prediction, simulate-stress, simulate-validation, smoke, split-leaderboard, stratify-recovery, stress-thresholds, tool-cards, tool-complementarity, trivial-baseline, truth-depth-anomalies, truth-exclusion-sensitivity, truth-ledger, truth-marker-overlap, truth-region, truth-uncertainty, validate-outputs, validate-reference-materials, validate-truth-table, warning-eval. | `plasbench analysis adaptive-design` |
 | `--list` | List the available analyses and exit. | `plasbench analysis --list` |
 | `analysis_args` | Arguments passed to the script. | `plasbench analysis stratify-recovery --out out.tsv` |
 
@@ -3659,6 +3659,7 @@ plasbench commands --search 'disk space'
 |---|---|
 | [`plasbench analysis adaptive-design`](#plasbench-analysis-adaptive-design) | Rank candidate isolates for sequencing by the predicted gap on uncertain tool pairs, preferring new clusters |
 | [`plasbench analysis alignment-accuracy`](#plasbench-analysis-alignment-accuracy) | Identity, mismatch and indel rates and missing regions for one sample and tool |
+| [`plasbench analysis alignment-gate-audit`](#plasbench-analysis-alignment-gate-audit) | How much of each prediction the alignment-quality gate leaves out of the binning scores, and why: predicted bases kept, bases lost to the row-identity floor on alignments that cross a large gap, and truth bases covered if gap-compressed identity were used (a diagnostic; changes no score) |
 | [`plasbench analysis amr-placement`](#plasbench-analysis-amr-placement) | AMR gene copies placed on the right plasmid, by gene class |
 | [`plasbench analysis archive-run`](#plasbench-analysis-archive-run) | Archive a finished run with checksums (create), check it (verify) and re-score it from the archived files alone (rebuild) |
 | [`plasbench analysis arm-gap`](#plasbench-analysis-arm-gap) | Per-tool mean gap between two scores.tsv files with a cluster bootstrap interval (twin gap, database ablation) |
@@ -4002,6 +4003,26 @@ plasbench analysis alignment-accuracy --help
 | `--min-alignment-query-coverage MIN_ALIGNMENT_QUERY_COVERAGE` |  |
 
 - **Script:** `python/alignment_accuracy.py`
+
+## plasbench analysis alignment-gate-audit
+
+How much of each prediction the alignment-quality gate leaves out of the binning scores, and why: predicted bases kept, bases lost to the row-identity floor on alignments that cross a large gap, and truth bases covered if gap-compressed identity were used (a diagnostic; changes no score)
+
+```bash
+plasbench analysis alignment-gate-audit --help
+```
+
+| Option | Meaning |
+|---|---|
+| `--results-dir RESULTS_DIR` | a results folder with <sample>/<tool>.pred_vs_ref.all.paf |
+| `--data-dir DATA_DIR` | the data folder with <sample>/truth.tsv (plasmid sequences only); optional |
+| `--out OUT` | write the table here as well as printing it |
+| `--min-alignment-length MIN_ALIGNMENT_LENGTH` |  |
+| `--min-alignment-identity MIN_ALIGNMENT_IDENTITY` |  |
+| `--min-alignment-mapq MIN_ALIGNMENT_MAPQ` |  |
+| `--min-alignment-query-coverage MIN_ALIGNMENT_QUERY_COVERAGE` |  |
+
+- **Script:** `python/alignment_gate_audit.py`
 
 ## plasbench analysis amr-placement
 
