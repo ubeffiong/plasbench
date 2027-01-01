@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Documentation -- trial runs 2 and 3, and the OSF wording for the trial
+
+- `docs/registration/trial-run-2-2026-12-29.md` records the two later runs of the four-isolate trial (28 to 30 December 2026): all four isolates assembled, 1 of 24 tool runs failed (gplas2's own "no plasmid" message, recorded as a failure because the trial's checkout lacks the later correction). `docs/registration/osf-trial-paragraph.md` is the corrected paragraph for the OSF form (the earlier wording said the second trial had not been run) with a table of what changed. The trial is still not clean; a fourth run on rebuilt environments and verified databases is needed before the registered run.
+
 ### Added -- more in the Bins view of the report
 
 A bin's detail panel now draws its replicons as a network (listed co-resident pairs green, unlisted pairs of one type red as chimera candidates, any other pair grey and *unverified*, never compatible); each check's *rules* link carries its category's parameters; the provenance section shows which tools use which evidence and the SHA-256 of `scores.tsv` with the statement that the checks never read or change it; and the panel links to the plasmid maps, assembly graph, consensus tables and reconstruction levels where they exist. See [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).
