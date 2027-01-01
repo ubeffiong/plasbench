@@ -1279,6 +1279,17 @@ of `reproducible`, `score_stable` or `variable`. A single run proves nothing and
   precisely because tool performance is not taxon-independent — this is external,
   peer-reviewed confirmation of that design choice, not a hypothetical.
 
+- **The alignment gate can hide a prediction, and the headline precision does not show it.** A predicted base is scored only if its alignment to the
+  truth passes the length, MAPQ and identity floors, and a row's identity is matches divided by its block length, which counts every gap column. One
+  alignment that crosses a large insertion or deletion (a tool that joins contigs in the order of a reference plasmid, as plsMD does) therefore has a low
+  row identity even when every aligned base matches, and the whole row is dropped. Its bases leave the numerator of recall and also the denominator of
+  `lw_bin_precision`, so precision can read 1.000 while most of the prediction was never scored. Read `bin_unaligned_fraction` and `lw_bin_precision_strict`
+  beside it. Worked case (31 December 2026, one isolate, plsMD): four records of 154,188 bp; three rows of the 110,942 bp record (103,394 query bases)
+  failed only the row-identity floor (row identity 0.43 to 0.68; gap-compressed identity 0.9989 to 0.9999); headline precision 1.000, strict precision 0.205;
+  recall 0.203 by the scorer's rule but 0.635 of the truth plasmid by matched columns. `plasbench analysis alignment-gate-audit --results-dir R --data-dir D`
+  prints, per tool, the bases lost to the gate and the truth bases covered if gap-compressed identity were used. It is a diagnostic: it changes no score.
+  Whether the scorer should use a gap-compressed identity is a maintainer decision, because it would move every published number and need a scoring version.
+
 ## Reproducibility
 All randomness-free. Regenerate the explicit lock with `bash env/lock_environment.sh` and record tool versions per run. The
 scoring scripts depend only on the Python standard library, so they are stable across

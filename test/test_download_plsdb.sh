@@ -43,4 +43,11 @@ echo "a verified FASTA installs with provenance (2 records, sha256, verified) ->
 run PLSDB_URL="$URL_PAGE" || { echo "FAIL: a second run must be a no-op while the file exists" >&2; exit 1; }
 grep -q "already present" "$TMP/out.log" || { echo "FAIL: expected the already-present message" >&2; exit 1; }
 echo "a second run is a no-op -> PASS"
+if command -v bzip2 >/dev/null 2>&1; then
+    bzip2 -k -c "$TMP/good.fasta" > "$TMP/good.fasta.bz2"
+    rm -rf "$TMP/data"
+    run PLSDB_URL="$BASE/good.fasta.bz2" PLSDB_SHA256="$GOOD_SHA" || { echo "FAIL: a .bz2 archive (the Figshare form) should unpack and verify" >&2; cat "$TMP/out.log" >&2; exit 1; }
+    grep -q "\"records\": 2" "$TMP/data/db/plsdb/sequences.provenance.json" || { echo "FAIL: the unpacked .bz2 should hold 2 records" >&2; exit 1; }
+    echo "a .bz2 archive is unpacked, verified against the decompressed checksum -> PASS"
+fi
 echo "ALL DOWNLOAD PLSDB TESTS PASSED"
