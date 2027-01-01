@@ -110,7 +110,8 @@ def genome_fasta(accession):
 def write_fasta(path, records):
     path.parent.mkdir(parents=True, exist_ok=True)
     body = "".join(f">{h}\n" + "\n".join(s[i:i + 80] for i in range(0, len(s), 80)) + "\n" for h, s in records)
-    path.write_text(body, encoding="utf-8", newline="\n")
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(body)
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
