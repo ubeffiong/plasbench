@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- the Pfam fetch for the maintenance search survives a passing network fault
+- `plasbench analysis maintenance-hmm fetch` stopped at the first HTTP error, so one answer of 404 from InterPro for PF06296 (a 404 on one day, 200 the next) left the maintenance search with no HMM file at all. A timeout or 404 is now tried three times. A family that still answers 404 on every try is skipped with a warning and listed under `unavailable` in `maintenance.sources.json`; any other error that lasts is raised, so a passing fault cannot silently shrink the search; when no family downloads, the fetch fails.
+- With the twelve families fetched (from a machine that can reach EBI; WSL here could not), the maintenance search found partition and toxin-antitoxin families on the bins of all four trial isolates, where it was blank on every bin before.
+
 ### Added -- more in the Bins view of the report
 
 A bin's detail panel now draws its replicons as a network (listed co-resident pairs green, unlisted pairs of one type red as chimera candidates, any other pair grey and *unverified*, never compatible); each check's *rules* link carries its category's parameters; the provenance section shows which tools use which evidence and the SHA-256 of `scores.tsv` with the statement that the checks never read or change it; and the panel links to the plasmid maps, assembly graph, consensus tables and reconstruction levels where they exist. See [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).
