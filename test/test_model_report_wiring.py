@@ -39,6 +39,10 @@ with tempfile.TemporaryDirectory() as tmp:
     for m in mv.MODELS:                  # one card per model, carrying every key, so the rendered view holds every element
         ct.write_model_card(os.path.join(tmp, "benchmark.%s.card.json" % m["card"]), m["script"], "1", params={"p": 1}, seeds=["s"], iterations=3, converged=True, work={"w": 1},
                             strata={"clusters": 3}, gates={"min_clusters": 20}, inputs={"x": __file__}, contract_version="1", status="too_few_clusters", notes="a note")
+    for t in TABLES:                     # one row of every model table, so every chart card is rendered and its table holds every column
+        cols = contracts["benchmark.%s.tsv" % t][1]
+        with open(os.path.join(tmp, "benchmark.%s.tsv" % t), "w", encoding="utf-8", newline="") as h:
+            h.write("\t".join(cols) + "\n" + "\t".join("1" for _ in cols) + "\n")
     page = mv.inject("<html><head><style></style></head><body><nav><a href='#recommendations'>R</a></nav><section id='recommendations'>R</section></body></html>", tmp)
 
 print("the register is complete")

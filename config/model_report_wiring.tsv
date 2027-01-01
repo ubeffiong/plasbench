@@ -1,169 +1,169 @@
 # Where the Reliability and models view (python/report_models_view.py and python/report_model_charts.py) shows every column of the model tables and every key of their model cards. test/test_model_report_wiring.py fails when a contract column or a card key has no row here, or when a row's element is not in the rendered page. element = a token that must appear in the rendered view; not_drawn rows give the reason.
 source	column	element	note
-tier_calibration	stratum	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	tier	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	rule_id	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	contigs	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	clusters	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	plasmid	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	precision	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	low	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	high	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	replicon_rule_contigs	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	replicon_rule_precision	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	all_tiered_precision	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration	reason	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	genus	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	contigs	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	clusters	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	calibrator	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	train_clusters	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	ece_raw	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	ece_calibrated	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	brier_raw	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	brier_calibrated	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	worst_genus	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-score_calibration	reason	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration_contigs	sample	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration_contigs	contig	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration_contigs	tier	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration_contigs	genus	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration_contigs	score	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration_contigs	p_calibrated	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration_contigs	nn_distance	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-tier_calibration_contigs	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	family	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	stratum	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	votes	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	clusters	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	sensitivity	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	specificity	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	balanced_accuracy	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	ba_low	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	ba_high	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	true_sensitivity	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	true_specificity	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	dependent_with	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	scope	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_tools	reason	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_contigs	sample	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_contigs	contig	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_contigs	stratum	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_contigs	families_voting	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_contigs	plasmid_votes	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_contigs	p_plasmid	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_contigs	majority_call	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_contigs	truth_label	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_contigs	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_pairs	family_a	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_pairs	family_b	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_pairs	contigs	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_pairs	agree_observed	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_pairs	agree_expected	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_pairs	z	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-latent_class_pairs	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	sample	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	tool	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	repeat	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	depth	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	molecules	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	feasible_ranges	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	representative	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	representative_relative_likelihood	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	alternatives	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	subtraction	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	subtraction_agrees	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	tool_assignment	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	tool_assignment_status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	work_nodes	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_multiplicity	reason	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_alternatives	sample	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_alternatives	tool	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_alternatives	repeat	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_alternatives	rank	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_alternatives	assignment	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_alternatives	misfit_z	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_alternatives	relative_likelihood	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-repeat_alternatives	representative	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	unit	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	stratum	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	used_stratum	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	calibration_units	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	calibration_clusters	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	q_hat	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	predicted_loss	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	upper_bound_loss	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	reliability_lower_bound	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_risk	statement	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_coverage	stratum	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_coverage	heldout_units	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_coverage	heldout_clusters	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_coverage	nominal	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_coverage	observed_coverage	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_coverage	se	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_coverage	z	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_coverage	claim_allowed	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_coverage	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-conformal_coverage	reason	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	model	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	units	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	groups	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	oof_auc	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	auc_diff_vs_ridge	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	diff_low	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	diff_high	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	oof_ece_raw	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	oof_ece_calibrated	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_comparison	reason	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_units	unit	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_units	group	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_units	outcome	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_units	ridge	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_units	naive_bayes	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-feature_model_units	boosted_stumps	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	arm	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	kind	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	contigs	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	clusters	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	abstained	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	precision	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	recall	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	f1	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	worst_genus	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	worst_genus_f1	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	f1_diff_vs_baseline	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	low	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	high	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	baseline	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	verdict	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation	reason	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation_strata	arm	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation_strata	genus	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation_strata	contigs	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation_strata	tp	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation_strata	fp	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation_strata	fn	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation_strata	f1	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-model_ablation_strata	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	sample	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	tool	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	status	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	registered_dissimilarity	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	registered_search	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	exact_dissimilarity	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	exact_search	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	difference	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	repeat_families	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	components	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	largest_component_families	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
-dissim_exact	calls	not_drawn	not yet drawn: the charts of this table are a later package of the report plan (the table is in the results folder and the report's file list)
+tier_calibration	stratum	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	tier	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	rule_id	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	contigs	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	clusters	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	plasmid	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	precision	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	low	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	high	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	replicon_rule_contigs	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	replicon_rule_precision	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	all_tiered_precision	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	status	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration	reason	id='gs-rel_tier_precision'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	genus	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	contigs	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	clusters	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	calibrator	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	train_clusters	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	ece_raw	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	ece_calibrated	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	brier_raw	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	brier_calibrated	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	worst_genus	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	status	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+score_calibration	reason	id='gs-rel_calibration_error'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration_contigs	sample	id='gs-rel_calibrated_contigs'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration_contigs	contig	id='gs-rel_calibrated_contigs'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration_contigs	tier	id='gs-rel_calibrated_contigs'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration_contigs	genus	id='gs-rel_calibrated_contigs'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration_contigs	score	id='gs-rel_calibrated_contigs'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration_contigs	p_calibrated	id='gs-rel_calibrated_contigs'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration_contigs	nn_distance	id='gs-rel_calibrated_contigs'	drawn in the card's table, and charted where the card's chart uses it
+tier_calibration_contigs	status	id='gs-rel_calibrated_contigs'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	family	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	stratum	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	votes	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	clusters	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	sensitivity	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	specificity	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	balanced_accuracy	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	ba_low	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	ba_high	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	true_sensitivity	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	true_specificity	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	dependent_with	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	scope	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	status	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_tools	reason	id='gs-rel_family_plane'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_contigs	sample	id='gs-rel_family_votes'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_contigs	contig	id='gs-rel_family_votes'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_contigs	stratum	id='gs-rel_family_votes'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_contigs	families_voting	id='gs-rel_family_votes'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_contigs	plasmid_votes	id='gs-rel_family_votes'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_contigs	p_plasmid	id='gs-rel_family_votes'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_contigs	majority_call	id='gs-rel_family_votes'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_contigs	truth_label	id='gs-rel_family_votes'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_contigs	status	id='gs-rel_family_votes'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_pairs	family_a	id='gs-rel_dependence'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_pairs	family_b	id='gs-rel_dependence'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_pairs	contigs	id='gs-rel_dependence'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_pairs	agree_observed	id='gs-rel_dependence'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_pairs	agree_expected	id='gs-rel_dependence'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_pairs	z	id='gs-rel_dependence'	drawn in the card's table, and charted where the card's chart uses it
+latent_class_pairs	status	id='gs-rel_dependence'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	sample	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	tool	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	repeat	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	depth	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	molecules	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	status	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	feasible_ranges	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	representative	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	representative_relative_likelihood	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	alternatives	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	subtraction	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	subtraction_agrees	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	tool_assignment	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	tool_assignment_status	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	work_nodes	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_multiplicity	reason	id='gs-rel_copy_ladder'	drawn in the card's table, and charted where the card's chart uses it
+repeat_alternatives	sample	id='gs-rel_repeat_alternatives'	drawn in the card's table, and charted where the card's chart uses it
+repeat_alternatives	tool	id='gs-rel_repeat_alternatives'	drawn in the card's table, and charted where the card's chart uses it
+repeat_alternatives	repeat	id='gs-rel_repeat_alternatives'	drawn in the card's table, and charted where the card's chart uses it
+repeat_alternatives	rank	id='gs-rel_repeat_alternatives'	drawn in the card's table, and charted where the card's chart uses it
+repeat_alternatives	assignment	id='gs-rel_repeat_alternatives'	drawn in the card's table, and charted where the card's chart uses it
+repeat_alternatives	misfit_z	id='gs-rel_repeat_alternatives'	drawn in the card's table, and charted where the card's chart uses it
+repeat_alternatives	relative_likelihood	id='gs-rel_repeat_alternatives'	drawn in the card's table, and charted where the card's chart uses it
+repeat_alternatives	representative	id='gs-rel_repeat_alternatives'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	unit	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	stratum	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	used_stratum	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	status	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	calibration_units	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	calibration_clusters	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	q_hat	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	predicted_loss	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	upper_bound_loss	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	reliability_lower_bound	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_risk	statement	id='gs-rel_conformal_units'	drawn in the card's table, and charted where the card's chart uses it
+conformal_coverage	stratum	id='gs-rel_conformal_coverage'	drawn in the card's table, and charted where the card's chart uses it
+conformal_coverage	heldout_units	id='gs-rel_conformal_coverage'	drawn in the card's table, and charted where the card's chart uses it
+conformal_coverage	heldout_clusters	id='gs-rel_conformal_coverage'	drawn in the card's table, and charted where the card's chart uses it
+conformal_coverage	nominal	id='gs-rel_conformal_coverage'	drawn in the card's table, and charted where the card's chart uses it
+conformal_coverage	observed_coverage	id='gs-rel_conformal_coverage'	drawn in the card's table, and charted where the card's chart uses it
+conformal_coverage	se	id='gs-rel_conformal_coverage'	drawn in the card's table, and charted where the card's chart uses it
+conformal_coverage	z	id='gs-rel_conformal_coverage'	drawn in the card's table, and charted where the card's chart uses it
+conformal_coverage	claim_allowed	id='gs-rel_conformal_coverage'	drawn in the card's table, and charted where the card's chart uses it
+conformal_coverage	status	id='gs-rel_conformal_coverage'	drawn in the card's table, and charted where the card's chart uses it
+conformal_coverage	reason	id='gs-rel_conformal_coverage'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	model	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	units	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	groups	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	oof_auc	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	auc_diff_vs_ridge	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	diff_low	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	diff_high	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	oof_ece_raw	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	oof_ece_calibrated	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	status	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_comparison	reason	id='gs-rel_feature_models'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_units	unit	id='gs-rel_feature_units'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_units	group	id='gs-rel_feature_units'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_units	outcome	id='gs-rel_feature_units'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_units	ridge	id='gs-rel_feature_units'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_units	naive_bayes	id='gs-rel_feature_units'	drawn in the card's table, and charted where the card's chart uses it
+feature_model_units	boosted_stumps	id='gs-rel_feature_units'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	arm	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	kind	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	contigs	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	clusters	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	abstained	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	precision	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	recall	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	f1	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	worst_genus	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	worst_genus_f1	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	f1_diff_vs_baseline	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	low	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	high	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	baseline	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	verdict	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	status	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation	reason	id='gs-rel_ablation'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation_strata	arm	id='gs-rel_ablation_genus'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation_strata	genus	id='gs-rel_ablation_genus'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation_strata	contigs	id='gs-rel_ablation_genus'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation_strata	tp	id='gs-rel_ablation_genus'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation_strata	fp	id='gs-rel_ablation_genus'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation_strata	fn	id='gs-rel_ablation_genus'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation_strata	f1	id='gs-rel_ablation_genus'	drawn in the card's table, and charted where the card's chart uses it
+model_ablation_strata	status	id='gs-rel_ablation_genus'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	sample	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	tool	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	status	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	registered_dissimilarity	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	registered_search	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	exact_dissimilarity	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	exact_search	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	difference	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	repeat_families	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	components	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	largest_component_families	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
+dissim_exact	calls	id='gs-rel_dissim_exact'	drawn in the card's table, and charted where the card's chart uses it
 card.json	algorithm	Algorithm	the model card section
 card.json	version	Version	the model card section
 card.json	contract_version	Contract version	the model card section
