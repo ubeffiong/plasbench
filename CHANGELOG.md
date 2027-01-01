@@ -21,6 +21,11 @@ history is lost, only the numbering is cleaner. See
 
 The existing report gets a view that shows what the evaluation-side models can say yet: a state chip per model, clusters or held-out units seen against the gate in `config/model_gates.tsv`, the reason a model is withheld, the cohort-run batch count, and a model-card browser with copyable input hashes. A page with no model output is unchanged byte for byte. `config/model_report_wiring.tsv` and `test/test_model_report_wiring.py` keep every column of the fifteen model tables and every card key wired to an element or an honest reason. See [docs/REPORT_MODELS.md](docs/REPORT_MODELS.md).
 
+### Fixed -- the PLSDB download is pinned, and its .bz2 archive now unpacks
+
+- The PLSDB 2024_05_31_v2 FASTA is pinned in `config/download_checksums.tsv` (Figshare URL `https://ndownloader.figshare.com/files/49859772`, SHA-256 of the decompressed FASTA `e654c106...587a`, 7,425,668,755 bytes, 72,556 records). Figshare publishes only an MD5 for the archive (`11e4e64f972e61f3183fd0af26163f2a`); a fresh download matched it, and its decompressed SHA-256 equals the hash recorded for the file the add-on runs used, so those runs used the published release. The PLSDB site's own `download_fasta` link is an HTML page.
+- `env/download_plsdb.sh` unpacked only `.gz`, so the Figshare `.bz2` would have been refused as not FASTA; it now unpacks `.bz2` too, with a test. plsMD's BLAST was `blastn 2.13.0+`. Evidence: `docs/tool-inventory/evidence/2027-01-01_plsdb_2024_05_31_v2_checksums.tsv`.
+
 ### Added -- first real plsMD run, with its evidence kept
 
 - plsMD was run for the first time on a real isolate (`ng_samn62266361`) against the full PLSDB 2024_05_31_v2 (7,425,668,755 bytes, 72,556 sequences; SHA-256 observed, not verified against a published value): 4 records, no false-positive records, length-weighted bin precision 1.000 (strict 0.205), recall 0.203, F1 0.337 (strict 0.204), CPRR 0/1, 13,234 s. One isolate; not a ranking. The score rows of all three add-on runs (HyAsP, gplasCC, plsMD) and plsMD's tool status are kept in `docs/tool-inventory/evidence/`, and `docs/tool-inventory/RUNS.md` has the three rows. The plasmid-overlap and the record-length-versus-recall questions raised by this run are answered in the entry above.

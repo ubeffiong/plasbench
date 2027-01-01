@@ -389,7 +389,7 @@ plsMD needs a Unicycler assembly (it reads `circular=` and `depth=` headers), so
 `ASSEMBLER=spades`; it also skips when `PLSMD_DB` (the PLSDB BLAST index prefix) or the `plsMD` command is missing. A skip is
 not a failure. plsMD reconstructs against PLSDB, so set its release date in `config/tool_database_releases.tsv` and list the PLSDB
 FASTA in `TOOL_DATABASE_FASTAS` (`plsmd=/path/plsdb.fasta`) to see recovery inside versus outside its database. `env/download_plsdb.sh`
-downloads a PLSDB FASTA you name with `PLSDB_URL` and records its provenance (the URL in plsMD's Dockerfile redirects to an HTML page, so the script refuses anything that is not a FASTA); it is used only as a tool's database and as an optional
+downloads a PLSDB FASTA you name with `PLSDB_URL` and records its provenance (the URL in plsMD's Dockerfile redirects to an HTML page, so the script refuses anything that is not a FASTA; the Figshare file of release 2024_05_31_v2, `PLSDB_URL=https://ndownloader.figshare.com/files/49859772`, is pinned in `config/download_checksums.tsv` and unpacked from its `.bz2`); it is used only as a tool's database and as an optional
 reference for the trivial baseline, never as a search feature.
 
 ## baseline_replicon
