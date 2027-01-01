@@ -186,6 +186,72 @@ def long_reads():
     check("presets are the minimap2 long-read ones", set(bs.LONG_PRESETS) == {"map-ont", "map-hifi", "map-pb", "lr:hq"})
 
 
+def own_records():
+    print("depth for records that are not contigs of the assembly")
+    rng = random.Random(11)
+    contig = "".join(rng.choice("ACGT") for _ in range(3000))
+    plasmid = "".join(rng.choice("ACGT") for _ in range(2500))
+    rc = plasmid.upper().translate(bs._COMPLEMENT)[::-1]
+    index = bs.sequence_index({"NODE_1": contig, "NODE_2": plasmid})
+    check("a record equal to a contig is that contig", bs.assembly_contig_of(plasmid, index) == "NODE_2")
+    check("the same record in lower case is matched", bs.assembly_contig_of(plasmid.lower(), index) == "NODE_2")
+    check("the reverse complement is matched", bs.assembly_contig_of(rc, index) == "NODE_2")
+    check("a part of a contig is not matched", bs.assembly_contig_of(plasmid[:2000], index) is None)
+    check("a merged record is not matched", bs.assembly_contig_of(plasmid + contig, index) is None)
+    check("an empty assembly matches nothing", bs.assembly_contig_of(plasmid, bs.sequence_index(None)) is None)
+    check("a sequence shared by two contigs keeps the first id", bs.sequence_index({"b": plasmid, "a": plasmid})[plasmid.upper()] == "a")
+    sequences = {"NODE_1": contig, "tool::merged": plasmid + contig[:500], "tool::own": plasmid[:1500]}
+    assembly = {"NODE_1": contig}
+    seen = {}
+
+    def fake_sample(m1, m2, n, tmp):
+        seen["sampled"] = True
+        return "m1", "m2", 5
+
+    def fake_map(fasta, m1, m2, threads):
+        seen["fasta"] = Path(fasta).read_text(encoding="utf-8")
+        for start in range(0, 1500 - 100 + 1, 50):
+            yield f"x{start}\t0\tr{1}\t{start + 1}\t60\t100M\t*\t0\t0\t*\t*\n"
+    saved = (bs.checks.sample_pairs, bs.checks.run_minimap2)
+    bs.checks.sample_pairs, bs.checks.run_minimap2 = fake_sample, fake_map
+    try:
+        stats, source = bs.map_own_records(sequences, assembly, ("a", "b"), None, "map-ont", 1)
+        none_stats, none_source = bs.map_own_records({"NODE_1": contig}, assembly, ("a", "b"), None, "map-ont", 1)
+        no_reads = bs.map_own_records(sequences, assembly, None, None, "map-ont", 1)
+    finally:
+        bs.checks.sample_pairs, bs.checks.run_minimap2 = saved
+    check("only the records that are not contigs are mapped", seen["fasta"].count(">") == 2 and ">r0" in seen["fasta"] and "NODE_1" not in seen["fasta"], seen.get("fasta", "")[:80])
+    check("the depth is keyed by the record, not by the temporary name", set(stats) <= {"tool::merged", "tool::own"} and stats, stats)
+    check("the source says the records were mapped on their own", "own records" in source, source)
+    check("nothing is mapped when every record is a contig", none_stats == {} and none_source == "")
+    check("no reads gives no depth, never zero", no_reads == ({}, ""))
+
+
+def readiness_and_reasons():
+    print("why a program did not run, and the conda AMRFinder database")
+    import tool_readiness
+    saved = dict(bs.TOOL_VERSIONS)
+    bs.TOOL_VERSIONS.clear()
+    try:
+        bs.remember_versions({"callers": {"amrfinder": {"status": "not_evaluated", "reason": "amrfinder database not installed", "version": "3.12.8"},
+                                           "mob_typer": {"status": "ok", "version": "3.1.9", "reason": "ignored"}}})
+        kept = {k: dict(v) for k, v in bs.TOOL_VERSIONS.items()}
+    finally:
+        bs.TOOL_VERSIONS.clear()
+        bs.TOOL_VERSIONS.update(saved)
+    check("a program that did not run keeps its reason", kept.get("amrfinder", {}).get("reason") == "amrfinder database not installed", kept)
+    check("a program that ran does not carry a reason", "reason" not in kept.get("mob_typer", {}), kept)
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / "env"
+        (prefix / "bin").mkdir(parents=True)
+        exe = prefix / "bin" / "amrfinder"
+        exe.write_text("#!/bin/sh\n", encoding="utf-8")
+        check("no database folder: none", tool_readiness._conda_database(str(exe)) is None)
+        (prefix / "share" / "amrfinderplus" / "data" / "latest").mkdir(parents=True)
+        check("the environment's own database folder is found", tool_readiness._conda_database(str(exe)) == str(prefix / "share" / "amrfinderplus" / "data" / "latest"))
+        check("a missing program gives none", tool_readiness._conda_database(None) is None)
+
+
 def kmers():
     print("k-mer collapse and excess per bin")
     rng = random.Random(7)

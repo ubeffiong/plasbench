@@ -13,6 +13,13 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- depth for records that are not contigs of the shared assembly, and why a program did not run
+- The per-bin check gave no depth to any bin of geNomad, gplas2_mob or plasmidSPAdes (327 of 479 bins on the four trial isolates): their record ids carry a tool prefix that matches no assembly contig. A record equal to an assembly contig (either strand) is now that contig; a record that is not (plasmidSPAdes' own contigs, merged or trimmed gplas2 records) gets its depth from the reads mapped onto those records alone, and the depth source says so. Whole-sequence identity only: a part of a contig is never matched.
+- The scorecard provenance now keeps the reason a program did not run (for example "amrfinder database not installed"), not only `not_evaluated`.
+- AMRFinderPlus from conda looks for its database under the path it was built in, so it reported "database not installed" although the environment holds one. PlasBench now passes the environment's own `share/amrfinderplus/data/latest` with `-d` when it exists.
+- The scorecard asks for the IS search over all contigs but never switched ISEScan on; it now does when ISEScan is installed and `ANNOTATE_WITH_ISESCAN` is unset (`BIN_SCORECARD_ISESCAN=0` keeps it off; `config.sh` sets `ANNOTATE_WITH_ISESCAN=0`, which is respected).
+- Not fixed, cause found: the marker check is blank for bins under 20 kb by design (`min_marker_bin_bp`), and the Pfam families for the maintenance search could not be fetched here (EBI unreachable from this machine).
+
 ### Fixed -- the per-bin check's provenance and depth reason, found by a run on real isolates
 - `benchmark.bin_scorecard.provenance.json` recorded an error message as the version of prodigal (`Unknown option.`) and of hmmsearch. A version is now read with each program's own flag (`-v`, `-h`) and kept only when it contains a version number, else `unreported`.
 - A bin whose contigs had no read depth, although reads were mapped, gave the mapping method as its reason. It now says `contigs_not_in_mapped_assembly` (and `no_depth` when nothing was mapped).
