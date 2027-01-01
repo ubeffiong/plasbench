@@ -1,6 +1,6 @@
 # Decision record: when a comparison between tools may be called inferential
 
-**Date:** 28 December 2026 · **Status:** taken by AI-assisted expert review on the owner's instruction to "take an expert decision"; **the owner confirms or changes it**. It adds to, and does not replace, [the decision of 4 December 2026](2026-12-04-repeat-scoring.md).
+**Date:** 28 December 2026 · **Status:** decided by the project owner, reviewed by a peer, and confirmed by the owner on 1 January 2027. (An earlier version of this record said the decision was taken by an AI-assisted expert review on the owner's instruction; the owner corrected that on 1 January 2027: the decision is the owner's, not an AI's.) It adds to, and does not replace, [the decision of 4 December 2026](2026-12-04-repeat-scoring.md).
 
 ## Question
 
