@@ -73,7 +73,7 @@ Team makes its own assessment of those tools. The maintainer and that team decla
   cohort or the negative controls, and any result they give on an evaluation-study isolate is exploratory.
 * Before registration, a **trial run** of four isolates ([`registration/trial-isolates.tsv`](registration/trial-isolates.tsv), picked from `public-v4` by a fixed
   hash) checks the setup and measures time and disk. They are in neither sheet nor their BioProjects, and their truth is short-read-first, so they could
-  never enter the headline. Their scores are not part of any registered analysis.
+  never enter the headline. Their scores are not part of any registered analysis. Status: run three times, not yet clean ([run 1](registration/trial-run-1-2026-12-28.md), [runs 2 and 3](registration/trial-run-2-2026-12-29.md)); the registered run waits for a clean trial on rebuilt environments with the Platon and MOB-suite databases checked; the text for the OSF form is [osf-trial-paragraph.md](registration/osf-trial-paragraph.md).
 
 ## What cannot be assessed, and missing data
 
