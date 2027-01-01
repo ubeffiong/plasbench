@@ -1,0 +1,9 @@
+run_folder	tool	fp_predicted_record_count	FP_bp	bin_f1	lw_bin_precision	lw_bin_recall	lw_bin_f1	cprr_plasmids	cprr_correct
+addon_run	baseline_coverage	3	4738						
+addon_run	mob_recon	1	1386	0.0000	0.6244	0.5279	0.5721	1	0
+addon_run	plsmd	0	0	0.0000	1.0000	0.2029	0.3373	1	0
+addon_run2	baseline_coverage	3	4738						
+addon_run2	hyasp	5	153013	0.0000	0.0988	0.1719	0.1255	1	0
+addon_run2	mob_recon	1	1386	0.0000	0.6244	0.5279	0.5721	1	0
+addon_run3	baseline_coverage	3	4738						
+addon_run3	gplascc	0	0	0.0000	0.4245	0.2880	0.3432	1	0
