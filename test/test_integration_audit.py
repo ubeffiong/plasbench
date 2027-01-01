@@ -61,8 +61,8 @@ def main():
     import report_help_text as help_text
     import report_layout as layout
     check("every figure section has help text", all(s in help_text.HELP for s in figs.FIGURE_SECTIONS), [s for s in figs.FIGURE_SECTIONS if s not in help_text.HELP])
-    figures_view = next(v for v in layout.VIEWS if v[0] == "figures")
-    check("every figure section is in the Figures view", all(s in figures_view[-1].split() for s in figs.FIGURE_SECTIONS), [s for s in figs.FIGURE_SECTIONS if s not in figures_view[-1].split()])
+    in_a_view = {s for v in layout.VIEWS for s in v[-1].split()}   # the atlas, bins and models sections have a view of their own
+    check("every figure section is in a view", all(s in in_a_view for s in figs.FIGURE_SECTIONS), [s for s in figs.FIGURE_SECTIONS if s not in in_a_view])
     labels = layout.SECTION_LABELS if hasattr(layout, "SECTION_LABELS") else {}
     layout_source = (ROOT / "python" / "report_layout.py").read_text(encoding="utf-8")
     check("every figure section has a tab label in the layout", all(f'"{s}":' in layout_source for s in figs.FIGURE_SECTIONS), [s for s in figs.FIGURE_SECTIONS if f'"{s}":' not in layout_source])
