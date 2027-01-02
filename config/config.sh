@@ -984,6 +984,9 @@ export RUN_PLSMD="${RUN_PLSMD:-0}"
 export PLSMD_CMD="${PLSMD_CMD:-plsMD}"
 export PLSMD_DB="${PLSMD_DB:-}"
 export PLSMD_THREADS="${PLSMD_THREADS:-$THREADS}"
+# BLAST search mode of plsMD's preprocessing: megablast (the default, about 40 times faster on a 450 kb slice, 8 s against 335 s; on the first real isolate three of four
+# records were identical and one was 611 bp shorter). Needs a plsMD installed with the current `plasbench install-tools plsmd`. A value other than these two is refused.
+export PLSMD_BLAST_TASK="${PLSMD_BLAST_TASK:-megablast}"
 # Evaluation additions learned from PlasEval, plsMD and GAEMR (docs/SCIENTIFIC_GUIDE.md section 7.9). All descriptive.
 #   RUN_BIN_AGREEMENT      best-match (non-one-to-one) P/R/F1 and split/join dissimilarity on the contig labels;
 #                          DISSIMILARITY_ALPHA is the length exponent (0 ignores contig length, 1 is fully weighted).
@@ -1062,7 +1065,7 @@ export RUN_PEFR_POSTERIOR="${RUN_PEFR_POSTERIOR:-1}"   # 0: skip the joint poste
 export RUN_PEFR_STRUCTURE="${RUN_PEFR_STRUCTURE:-1}"   # 0: skip PEFR stage 3 in stage 6 (graph-level cycle model, long-read and Hi-C evidence when those reads exist, conditional reconstruction; benchmark.pefr_switches/walks/bridges/hic/reconstruction/graph_identifiability/orthogonal_evidence.tsv). Reads the contigs and reads already on disk, skips an isolate with no graph, and changes no score
 export RUN_PEFR_EXPORT="${RUN_PEFR_EXPORT:-1}"   # 0: skip the equivalence-class JSON and Bandage CSV written for each isolate with a graph (results/<sample>/pefr_inference/, benchmark.pefr_exports.tsv). Reads tables stage 6 already wrote and changes no score
 export PEFR_ENCODER_MODEL="${PEFR_ENCODER_MODEL:-}"   # path of a validated model written by `plasbench analysis pefr-encoder train`; empty (default): no encoder evidence row is scored. None ships with PlasBench
-export RUN_BIN_SCORECARD="${RUN_BIN_SCORECARD:-1}"   # 0: skip the per-bin biological check in stage 6 (benchmark.bin_scorecard.tsv, bin_checks.tsv, bin_scorecard_contigs.tsv, and bin_scorecard_validation.tsv for isolates with a reference; docs/BIN_SCORECARD.md). Annotates the contigs of the predicted bins only, descriptive, changes no score or rank
+export RUN_BIN_SCORECARD="${RUN_BIN_SCORECARD:-1}"   # 0: skip the per-bin biological check in stage 6 (benchmark.bin_scorecard.tsv, bin_checks.tsv, bin_scorecard_contigs.tsv, bin_features.tsv, and bin_scorecard_validation.tsv for isolates with a reference; docs/BIN_SCORECARD.md). Annotates the contigs of the predicted bins only, descriptive, changes no score or rank
 export BIN_SCORECARD_LONG_READS="${BIN_SCORECARD_LONG_READS:-200000}"   # the most long reads (first N of data/<sample>/$LONG_READS_FILE) mapped for the per-bin depth when ANALYSIS_TRACK is not short_read (docs/BIN_SCORECARD.md)
 export MAINTENANCE_HMM="${MAINTENANCE_HMM:-}"   # the Pfam family HMM file for the partition and toxin-antitoxin search used when no Bakta or Prokka table exists; empty = $PLASBENCH_DB_DIR/maintenance/maintenance.hmm (download it once with `plasbench analysis maintenance-hmm fetch`; docs/BIN_SCORECARD.md)
 export BIN_SCORECARD_SCOPE="${BIN_SCORECARD_SCOPE:-all}"   # all (default: every isolate, so isolates with a reference can validate the rules), reads_only (isolates without a reference) or off

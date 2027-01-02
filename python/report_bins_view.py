@@ -122,6 +122,7 @@ class Data:
         self.bins = self.ctx.t("bin_scorecard")
         self.checks = self.ctx.t("bin_checks")
         self.contigs = self.ctx.t("bin_scorecard_contigs")
+        self.features = self.ctx.t("bin_features")
         self.validation = self.ctx.t("bin_scorecard_validation")
         self.whatif = self.ctx.t("bin_scorecard_whatif")
         self.calibration = self.ctx.t("bin_scorecard_calibration")
@@ -134,6 +135,9 @@ class Data:
         self.contigs_by = defaultdict(list)
         for r in self.contigs:
             self.contigs_by[key_of(r)].append(r)
+        self.features_by = defaultdict(list)
+        for r in self.features:
+            self.features_by[key_of(r)].append(r)
         self.ref_samples = {r.get("sample") for r in self.truth}
         self._island = None
 
@@ -188,7 +192,7 @@ def contig_table(contigs):
             "<tbody>%s</tbody></table></div>" % "".join(body))
 
 
-def detail_html(row, checks, contigs, rules_cats):
+def detail_html(row, checks, contigs, rules_cats, features=None, data_has_features=False):
     """The detail panel of one bin: header, ring, strip, every check with its reason, the contigs."""
     summary = summary_of(row)
     centre = ("%s" % row.get("bin_id", ""), "{:,} bp".format(length_of(row)))
@@ -210,6 +214,12 @@ def detail_html(row, checks, contigs, rules_cats):
     figs = ""
     figs += "<figure class='bn-fig'>%s</figure>" % ring.svg if ring.svg else "<p class='note'>%s</p>" % esc(ring.note)
     figs += "<figure class='bn-fig'>%s%s</figure>" % (strip.svg, ("<p class='note'>%d contig(s) without a copy number are not drawn (a blank is not a zero).</p>" % strip.omitted) if strip.omitted and strip.svg else "") if strip.svg else "<p class='note'>%s</p>" % esc(strip.note)
+    fmap = bc.feature_map(features or [], contigs, row.get("graph_closed", ""), "Features of %s" % row.get("bin_id", ""))
+    if fmap.svg:
+        figs += "<figure class='bn-fig'>%s<p class='note'>Where the annotated features lie%s. %d feature(s) without a position are not drawn. Maintenance genes come from a protein table without positions and are not on this map.</p></figure>" % (
+            fmap.svg, " (a circle, because the assembly graph closes this bin)" if str(row.get("graph_closed", "")).strip().lower() == "yes" else " (contigs laid end to end; a boundary is not a join)", fmap.omitted)
+    elif data_has_features:
+        figs += "<p class='note'>%s</p>" % esc(fmap.note)
     compat = {(r.get("kind", ""), r.get("type_a", ""), r.get("type_b", "")) for r in read_config_tsv("replicon_compatibility.tsv")}
     net = bc.replicon_network([n for n in str(row.get("rep_names", "")).split(";")], compat, "Replicons of %s" % row.get("bin_id", ""))
     if net.svg:
@@ -225,7 +235,7 @@ def detail_island(results_dir, data=None):
     out, used = {}, 0
     for row in sort_rows(data.bins):
         k = key_of(row)
-        html_ = detail_html(row, data.checks_by.get(k, []), data.contigs_by.get(k, []), rules_cats)
+        html_ = detail_html(row, data.checks_by.get(k, []), data.contigs_by.get(k, []), rules_cats, data.features_by.get(k, []), bool(data.features))
         if used + len(html_) > ISLAND_BUDGET:
             continue
         out[k] = html_
@@ -234,6 +244,10 @@ def detail_island(results_dir, data=None):
 
 
 # ------------------------------------------------------------------------------------------------ the overview section
+# (short name used by the page's script, column of benchmark.bin_scorecard.tsv): the numbers the linked charts draw. A blank stays blank and is never read as zero.
+FEATURES = (("len", "length_bp"), ("rc", "rep_count"), ("cn", "median_cn"), ("mad", "cn_mad"), ("gc", "gc_difference"), ("disc", "discordant_share"), ("low", "low_window_share"))
+
+
 def matrix_row(r, ref_samples):
     k = key_of(r)
     flags = flagged_categories(r)
@@ -244,9 +258,10 @@ def matrix_row(r, ref_samples):
         cells.append(glyph_cell(status_of(r, col), circ.get(cat, False), cat))
     summary = summary_of(r)
     flagkey = " + ".join(CAT_LABEL[c] for c, _, _ in CATS if c in flags)
-    return ("<tr class='bn-row' tabindex='0' data-key='%s' data-sample='%s' data-tool='%s' data-summary='%s' data-flags='%s' data-flagsind='%s' data-circ='%s' data-flagkey='%s' data-len='%d' data-ref='%d'>"
+    nums = " ".join("data-f%s='%s'" % (a, ("%.6g" % n) if (n := gs.num(r.get(c))) is not None else "") for a, c in FEATURES)
+    return ("<tr class='bn-row' tabindex='0' data-key='%s' data-sample='%s' data-tool='%s' data-summary='%s' data-flags='%s' data-flagsind='%s' data-circ='%s' data-flagkey='%s' data-len='%d' data-ref='%d' %s>"
             "<td data-v='%s'>%s</td><td data-v='%s'>%s</td><td data-v='%s'>%s</td><td class='bn-num' data-v='%d'>%s</td><td>%s</td>%s<td class='bn-s bn-s-%s' data-v='%d'>%s</td></tr>" % (
-                esc(k), esc(r.get("sample", "")), esc(r.get("tool", "")), esc(summary), esc(" ".join(flags)), esc(" ".join(flags_ind)), esc(" ".join(circ)), esc(flagkey), length_of(r), 1 if r.get("sample") in ref_samples else 0,
+                esc(k), esc(r.get("sample", "")), esc(r.get("tool", "")), esc(summary), esc(" ".join(flags)), esc(" ".join(flags_ind)), esc(" ".join(circ)), esc(flagkey), length_of(r), 1 if r.get("sample") in ref_samples else 0, nums,
                 esc(r.get("tool", "")), esc(r.get("tool", "")), esc(r.get("sample", "")), esc(r.get("sample", "")), esc(r.get("bin_id", "")), esc(r.get("bin_id", "")), length_of(r), "{:,}".format(length_of(r)),
                 esc(r.get("rep_names", "")) or "\u2014", "".join(cells), esc(summary), 3 - SUMMARY_ORDER.index(summary), esc(SUMMARY_WORD[summary])))
 
@@ -291,7 +306,7 @@ def filter_bar(data):
             "<label>Flagged in <select id='bn-cat'><option value=''>any</option>%s</select></label>"
             "<label>Length <select id='bn-band'><option value=''>any</option><option value='small'>under 15 kb</option><option value='mid'>15 to 50 kb</option><option value='large'>50 kb and over</option></select></label>"
             "<label><input type='checkbox' id='bn-indep'> independent evidence only</label>%s"
-            "<label>Search <input type='search' id='bn-q' placeholder='bin, contig, replicon'></label><button type='button' id='bn-clear'>Show all</button>"
+            "<label>Search <input type='search' id='bn-q' placeholder='bin, contig, replicon'></label><button type='button' id='bn-clear'>Show all</button><button type='button' id='bn-pack'>Figure pack (zip)</button>"
             "<span id='bn-count' class='bn-count' aria-live='polite'></span></div>" % (
                 opts([r.get("sample", "") for r in data.bins], "all"), opts([r.get("tool", "") for r in data.bins], "all"), cats,
                 "<label><input type='checkbox' id='bn-ref'> isolates with a reference only</label>" if data.ref_samples else ""))
@@ -346,6 +361,7 @@ def kpis(data):
 
 
 STYLE = """
+.bn-explore{margin:12px 0}.bn-xp{margin:10px 0}.bn-xp svg{max-width:100%;height:auto}.bn-xp-plot text{font:10px Arial,sans-serif}.bn-axis-brush{fill:#0072B2;fill-opacity:.18;stroke:#0072B2}.bn-pc-line{fill:none;stroke-width:1.1;opacity:.55}.bn-cmp{border-collapse:collapse;font:12px Arial,sans-serif}.bn-cmp th,.bn-cmp td{border:1px solid #e3e8e4;padding:3px 8px;text-align:left}@media print{#bn-brush-clear,.bn-pin{display:none}}
 .bn-badge{display:inline-block;margin-left:8px;font:bold 11px Arial,sans-serif;padding:2px 9px;border-radius:12px;background:#f6ead1;border:2px solid #a35c05;color:#765000}
 .bn-bar select,.bn-bar input[type=search]{font:12px Arial,sans-serif;padding:2px 4px}.bn-count{margin-left:auto;font-weight:bold}
 .bn-scroll{max-height:560px;overflow:auto}.bn-matrix{border-collapse:collapse;width:100%;font:12px Arial,sans-serif}
@@ -367,12 +383,29 @@ STYLE = """
 """
 
 
+def explore_panel():
+    """The linked charts, drawn by the page's script from the rows of the matrix above (bins_explore.html): brushing an axis or a rectangle hides the other rows everywhere. Hidden without JavaScript."""
+    def box(i, title, note=""):
+        return "<div class='bn-xp' id='%s'><h4>%s</h4><div class='bn-xp-plot' role='img' aria-label='%s'></div>%s</div>" % (i, esc(title), esc(title), ("<p class='note'>%s</p>" % note) if note else "")
+    return ("<div id='bn-explore' class='bn-explore' hidden><h3>Explore the bins</h3>"
+            "<p class='note'>These charts are drawn from the rows of the table above and follow its filters. Drag on an axis or inside the scatter to keep only bins in that range; click an axis or press Clear brush to release it. "
+            "A bin with no value for an axis is left out of that range and its line has a gap: a blank is never a zero. Nothing here is a score.</p>"
+            "<p><button type='button' id='bn-brush-clear'>Clear brush</button> <span id='bn-brush-note' class='note'></span></p>"
+            + box("bn-xp-pc", "Parallel coordinates of the bins", "One line per bin; colour is the summary. The table above has the same rows.")
+            + box("bn-xp-sc", "GC difference against median copy number", "Drag a rectangle to brush both axes.")
+            + box("bn-xp-rl", "Copy number of the bins, by tool", "A smoothed density of each tool's median copy number (log2 axis) over the bins shown; a tool with fewer than two bins shows dots.")
+            + box("bn-xp-tm", "Bases in the bins, by tool and summary", "Area is the bases of the bins shown. Click a block to filter the table to that tool and summary.")
+            + box("bn-xp-sm", "Across the bins shown", "Flagged share by size band, how often each check is flagged, and the spread of copy-number MAD by size band.")
+            + "<div id='bn-compare' class='bn-compare'><h4>Compare bins</h4><p class='note'>Open a bin and press Pin to compare up to four side by side.</p><div class='bn-xp-plot'></div></div></div>")
+
+
 def overview_section(data, cap):
     lead = ("For every bin a tool predicted: does its content make sense for a self-replicating plasmid, and do its contigs belong together? Six checks per bin "
             "(replicon, mobility, maintenance genes, chromosomal markers, copy number against the chromosome, structure).<span class='bn-badge' title='The thresholds are the maintainer&#39;s checklist numbers, not fitted'>experimental \u00b7 uncalibrated rules</span> "
             "<strong>Nothing here is a score or a rank, and no score, ranking or recommendation reads it.</strong> A flag asks for a look and is never a verdict; \u201cno flags\u201d does not mean correct.")
     body = (str(kpis(data)) + filter_bar(data) + matrix_card(data, cap) +
             "<div id='bn-drawer' class='bn-drawer' hidden aria-live='polite'></div>" +
+            explore_panel() +
             "<h3>Across all bins</h3><div class='gs-grid'>%s</div>" % "".join(overview_cards(data)))
     return rc.section(SECTION_ID, "Bins: do the predicted plasmid bins make biological sense?", lead, rc.Raw(body), group=GROUP)
 
@@ -524,8 +557,11 @@ def sections(results_dir, data=None, shrink=SHRINK):
 
 
 def kit_script():
-    with open(os.path.join(HERE, "..", "assets", "report", "bins_kit.html"), encoding="utf-8", newline="") as handle:
-        return handle.read()
+    out = ""
+    for name in ("figure_pack.html", "bins_kit.html", "bins_explore.html"):
+        with open(os.path.join(HERE, "..", "assets", "report", name), encoding="utf-8", newline="") as handle:
+            out += handle.read()
+    return out
 
 
 def inject(page, results_dir, data_dir=None, scores_path=None):

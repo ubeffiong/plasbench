@@ -214,9 +214,9 @@ def command_bar(data):
             "<label>Find <input type='search' id='rel-text' placeholder='text in a row' autocomplete='off'></label>"
             "<label>State <select id='rel-status'>%s</select></label>"
             "<label class='rel-q'>Query <input type='text' id='rel-q' placeholder='stratum = all and heldout_units >= 200' spellcheck='false' autocomplete='off' aria-describedby='rel-err'></label>"
-            "<button type='button' id='rel-clear'>Clear</button><button type='button' id='rel-link'>Copy link</button><button type='button' id='rel-json'>Export rows (JSON)</button>"
+            "<button type='button' id='rel-clear'>Clear</button><button type='button' id='rel-link'>Copy link</button><button type='button' id='rel-json'>Export rows (JSON)</button><button type='button' id='rel-pack'>Figure pack (zip)</button>"
             "<span id='rel-count' class='note' aria-live='polite'></span><span id='rel-err' class='rel-err' role='alert' hidden></span>"
-            "<p class='note'>Hides table rows only; the charts keep every row. Columns are matched by header; operators = != &lt; &lt;= &gt; &gt;= ~ joined by <em>and</em>; a blank never satisfies a number test.</p></div>" % opts)
+            "<p class='note'>Hides table rows, dims the chart marks of the rows it hides (a curve or a cell that sums several rows cannot be dimmed, and the card says so), and folds away a card when none of its rows match. Nothing is recomputed: the axes stay where they are. The text box is shared with the Bins search. Columns are matched by header; operators = != &lt; &lt;= &gt; &gt;= ~ joined by <em>and</em>; a blank never satisfies a number test.</p></div>" % opts)
 
 
 def overview_section(data):
@@ -282,8 +282,11 @@ def sections(results_dir, data=None):
 
 
 def kit_script():
-    with open(os.path.join(ROOT, "assets", "report", "models_kit.html"), encoding="utf-8", newline="") as handle:
-        return handle.read()
+    out = ""
+    for name in ("figure_pack.html", "models_kit.html"):
+        with open(os.path.join(ROOT, "assets", "report", name), encoding="utf-8", newline="") as handle:
+            out += handle.read()
+    return out
 
 
 def inject(page, results_dir, data_dir=None, scores_path=None):

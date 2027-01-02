@@ -62,6 +62,7 @@ WIDE_FIELDS = ["sample", "tool", "bin_id", "n_contigs", "length_bp", "rep_count"
                "contamination_status", "depth_status", "structure_status", "checks_measured", "summary", "tool_uses_evidence"]
 CONTIG_FIELDS = ["sample", "tool", "bin_id", "contig", "length_bp", "depth", "copy_number", "depth_source", "low_mapq_share", "discordant_share", "low_window_share",
                  "is_loci", "rrna_hits", "core_marker_hits", "repeat_masked"]
+FEATURE_FIELDS = ["sample", "tool", "bin_id", "contig", "contig_length", "contig_offset", "feature_type", "label", "source", "start", "end", "strand"]
 CATEGORIES = ("replicon", "mobility", "maintenance", "contamination", "depth", "structure")
 EVIDENCE_KIND = {"replicon": "replicon_markers", "mobility": "relaxase_markers", "contamination": "rrna_genes", "depth": "read_depth", "structure": "assembly_graph"}
 # Gene symbols (lower case, trailing allele numbers removed) of partition and toxin-antitoxin systems. parC, parD and parE are left out: they are also chromosomal topoisomerase genes.
@@ -268,6 +269,32 @@ def summarise(results):
     if "flag" in statuses:
         return "review"
     return "no_flags" if "ok" in statuses else "not_assessed"
+
+
+def _pos(value):
+    """A coordinate as a number (an integer when it is one); a blank or unreadable value stays blank, never 0."""
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        return ""
+    return int(n) if n == int(n) else n
+
+
+def bin_feature_rows(unit, ev):
+    """One row per annotated feature of a bin, with where it lies: the contig, the contig's offset in the bin (contigs laid end to end, longest first), and start and end on the contig.
+    Only features the annotators gave coordinates to are here (replicons, mobility and conjugation genes, oriT, rRNA, resistance, insertion sequences); the maintenance genes come from a
+    protein table without coordinates and are not. A bin without annotation has no rows: a blank is not 'no features'."""
+    if ev.features is None:
+        return []
+    members = sorted((m for m in unit["members"] if m in ev.sequences), key=lambda m: (-len(ev.sequences[m]), m))
+    rows, offset = [], 0
+    for m in members:
+        for f in sorted(ev.features.get(m, []), key=lambda f: (_pos(f.get("start")) if _pos(f.get("start")) != "" else -1, str(f.get("label", "")))):
+            rows.append({"sample": unit["sample"], "tool": unit["tool"], "bin_id": unit["bin_id"], "contig": m, "contig_length": len(ev.sequences[m]), "contig_offset": offset,
+                         "feature_type": f.get("feature_type", ""), "label": f.get("label", ""), "source": f.get("source", ""),
+                         "start": _pos(f.get("start")), "end": _pos(f.get("end")), "strand": f.get("strand", "") or ""})
+        offset += len(ev.sequences[m])
+    return rows
 
 
 def score_bin(unit, ev, rules, compat):
@@ -691,7 +718,7 @@ def read_proteins(path):
 
 
 def build_isolate(sample, tool_units, sequences_of, assembly, graph, reads, rules, compat, proteins=None, with_annotation=True, with_core=True, threads=4, track="short_read",
-                  header_depths=None, long_reads=None, long_preset="map-ont"):
+                  header_depths=None, long_reads=None, long_preset="map-ont", feature_rows=None):
     """Score the bins of one isolate. tool_units: {tool: {bin_id: [record keys]}}; sequences_of: {key: sequence} for every key; assembly: {contig: sequence} or None;
     reads: (mate1, mate2) or None. long_reads: a long-read FASTQ path or None; it replaces the short reads for depth (the pair and k-mer checks need short reads and stay blank).
     -> (wide rows, long rows, contig rows)."""
@@ -754,13 +781,16 @@ def build_isolate(sample, tool_units, sequences_of, assembly, graph, reads, rule
             wide.append(w)
             longs += l
             per_contig += c
+            if feature_rows is not None:
+                feature_rows += bin_feature_rows({"sample": sample, "tool": tool, "bin_id": bin_id, "members": members}, ev)
     return wide, longs, per_contig
 
 
-def write_outputs(prefix, wide, longs, contigs, rules_path=RULES_PATH, compat_path=COMPAT_PATH, extra=None):
+def write_outputs(prefix, wide, longs, contigs, rules_path=RULES_PATH, compat_path=COMPAT_PATH, extra=None, features=None):
     write_tsv(prefix + ".bin_scorecard.tsv", WIDE_FIELDS, wide)
     write_tsv(prefix + ".bin_checks.tsv", CHECK_FIELDS, longs)
     write_tsv(prefix + ".bin_scorecard_contigs.tsv", CONTIG_FIELDS, contigs)
+    write_tsv(prefix + ".bin_features.tsv", FEATURE_FIELDS, sorted(features or [], key=lambda r: (r["sample"], r["tool"], r["bin_id"], -int(r["contig_length"]), r["contig"], (r["start"] if r["start"] != "" else -1), str(r["label"]))))
     record = {"generated_at": datetime.now(timezone.utc).isoformat(), "bins": len(wide), "rules_sha256": sha256(str(rules_path)), "replicon_compatibility_sha256": sha256(str(compat_path)), "replicon_cooccurrence_sha256": sha256(str(OBSERVED_PATH)) if OBSERVED_PATH.is_file() else "", "observed_pair_min_plasmids": OBSERVED_MIN_PLASMIDS, "observed_pair_min_share": OBSERVED_MIN_SHARE,
               "meaning": "Descriptive checks of whether each predicted bin makes biological sense. Not a score, not accuracy, and read by no scorer, ranking or recommender. "
                          "The thresholds are uncalibrated; a flag asks for a look and is never a verdict. A blank is not measured, never zero.",
@@ -781,7 +811,7 @@ def write_json_reports(directory, wide, longs):
         (directory / f"{name}.json").write_text(json.dumps({"bin": w, "checks": by[(w["sample"], w["tool"], w["bin_id"])]}, indent=2) + "\n", encoding="utf-8")
 
 
-def stage_six(args, rules, compat):
+def stage_six(args, rules, compat, feature_rows=None):
     """The benchmark mode: bins of every tool of every isolate in the sample sheet (BIN_SCORECARD_SCOPE: all, reads_only or off)."""
     import reference_free_evidence as rfe
     sheet = read_tsv_rows(args.sample_sheet, missing=list)
@@ -827,14 +857,14 @@ def stage_six(args, rules, compat):
                 proteins = {**(proteins or {}), **table}
         header = {c: v["depth"] for c, v in meta_contigs.items() if v.get("depth") is not None}
         w, l, c = build_isolate(sample, units, sequences, assembly, graph, reads[:2] if reads else None, rules, compat, proteins, args.annotate, args.core, args.threads, track, header,
-                                long_reads=long_reads, long_preset=os.environ.get("TRUTH_LONG_READ_PRESET", "map-ont"))
+                                long_reads=long_reads, long_preset=os.environ.get("TRUTH_LONG_READ_PRESET", "map-ont"), feature_rows=feature_rows)
         wide += w
         longs += l
         contigs += c
     return wide, longs, contigs
 
 
-def standalone(args, rules, compat):
+def standalone(args, rules, compat, feature_rows=None):
     """Any predicted plasmid FASTA: a directory (one bin per file) or one file (one bin per record), with an optional assembly, bins table, reads and graph."""
     import reference_free_evidence as rfe
     if args.plasmids and not Path(args.plasmids).exists():
@@ -874,7 +904,7 @@ def standalone(args, rules, compat):
     reads = tuple(args.reads) if args.reads and len(args.reads) == 2 else None
     proteins = read_proteins(args.proteins)
     return build_isolate(args.sample or "", {"": bins}, sequences, assembly or None, graph, reads, rules, compat, proteins, args.annotate, args.core, args.threads,
-                         long_reads=args.long_reads, long_preset=args.long_preset)
+                         long_reads=args.long_reads, long_preset=args.long_preset, feature_rows=feature_rows)
 
 
 def main(argv=None):
@@ -903,12 +933,13 @@ def main(argv=None):
     own.add_argument("--proteins", help="an annotate_proteins.py table, for partition and toxin-antitoxin genes")
     own.add_argument("--sample", default="")
     args = parser.parse_args(argv)
+    feature_rows = []
     parts = {p.strip() for p in args.components.split(",") if p.strip()}
     args.annotate, args.core = "markers" in parts, "contamination" in parts
     rules, compat = load_rules(args.rules), load_compatibility(args.compatibility)
     if args.plasmids or args.bins:
         try:
-            wide, longs, contigs = standalone(args, rules, compat)
+            wide, longs, contigs = standalone(args, rules, compat, feature_rows)
         except ValueError as problem:
             parser.error(str(problem))
         if not wide:
@@ -917,12 +948,12 @@ def main(argv=None):
     elif args.scores and args.tool_status and args.sample_sheet and args.results_dir and args.data_dir:
         if args.scope == "off":
             return 0
-        wide, longs, contigs = stage_six(args, rules, compat)
+        wide, longs, contigs = stage_six(args, rules, compat, feature_rows)
     else:
         parser.error("give --plasmids (or --bins), or the benchmark inputs --scores --tool-status --sample-sheet --results-dir --data-dir")
     Path(args.out_prefix).parent.mkdir(parents=True, exist_ok=True)
     write_outputs(args.out_prefix, wide, longs, contigs, args.rules, args.compatibility, {"components": sorted(parts), "tool_versions": observed_versions(),
-                                                                                         "schema_version": 1})
+                                                                                         "schema_version": 1}, features=feature_rows)
     if args.json_dir:
         write_json_reports(args.json_dir, wide, longs)
     counts = defaultdict(int)

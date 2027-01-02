@@ -1,0 +1,6 @@
+test	query	blast_task	threads	seconds	hit_lines	result
+slice	first contig of ng_samn62266361 (449,545 bp)	blastn (upstream default)	6	335	3	3 hits
+slice	same	blastn with -mt_mode 1	6	stopped at 1485	0	one long contig, one thread per query: slower, not used
+slice	same	megablast	6	8	3	same 3 hits, same coordinates; bit scores about 2 percent higher, identity differs by at most 0.002
+whole isolate, preprocessing	ng_samn62266361 (all contigs)	blastn (upstream default), shared machine	6	13234 (whole plsMD run)	46495	4 records: 12885, 5728, 24633, 110942 bp
+whole isolate, preprocessing	ng_samn62266361 (all contigs)	megablast, idle machine	6	102 (processing 79 more)	46781	4 records: 12885, 5728, 24633, 110331 bp (one record 611 bp shorter)

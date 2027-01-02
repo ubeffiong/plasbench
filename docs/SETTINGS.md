@@ -8,7 +8,7 @@ Variables the code reads that are not settings of a run (credentials, scheduler 
 |---|---|---|
 | Scientific | 34 | Pre-registered. A different value changes what is measured; the run manifest records the departure |
 | Analysis switches | 74 | Turn a step or tool on or off |
-| Operational | 293 | Resources, paths, retries and presentation. Most users need none |
+| Operational | 294 | Resources, paths, retries and presentation. Most users need none |
 
 ## Scientific (do not change for a registered analysis)
 
@@ -61,7 +61,7 @@ Variables the code reads that are not settings of a run (credentials, scheduler 
 | `RUN_BASELINE_REFERENCE` | `1` |  |
 | `RUN_BASELINE_REPLICON` | `0` | baseline_replicon (off by default; needs Abricate): a contig is plasmid when it carries a replicon marker (plsMD's enumeration idea, with its Col-vs-Inc rule). REPLICON_ABRICATE_DBS is the space-separated list of Abricat |
 | `RUN_BIN_AGREEMENT` | `1` | Evaluation additions learned from PlasEval, plsMD and GAEMR (docs/SCIENTIFIC_GUIDE.md section 7.9). All descriptive. RUN_BIN_AGREEMENT      best-match (non-one-to-one) P/R/F1 and split/join dissimilarity on the contig la |
-| `RUN_BIN_SCORECARD` | `1` | 0: skip the per-bin biological check in stage 6 (benchmark.bin_scorecard.tsv, bin_checks.tsv, bin_scorecard_contigs.tsv, and bin_scorecard_validation.tsv for isolates with a reference; docs/BIN_SCORECARD.md). Annotates t |
+| `RUN_BIN_SCORECARD` | `1` | 0: skip the per-bin biological check in stage 6 (benchmark.bin_scorecard.tsv, bin_checks.tsv, bin_scorecard_contigs.tsv, bin_features.tsv, and bin_scorecard_validation.tsv for isolates with a reference; docs/BIN_SCORECAR |
 | `RUN_CANDIDATE_MULTIPLICITY` | `1` | RUN_CANDIDATE_MULTIPLICITY  account for EVERY predicted record: per truth plasmid the number of candidates, the best candidate's coverage, the combined (union) coverage, redundancy, and per candidate its relationship (pr |
 | `RUN_COMPOSITE_VIEW` | `0` | 1: also write the weighted five-dimension composite (benchmark.composite*.tsv). Off by default: its weights are a proposal, not a standard |
 | `RUN_CONSENSUS_EVIDENCE` | `1` | 0: skip the tool-agreement tables in stage 6 (benchmark.contig_manifest.tsv, bin_overlap_edges.tsv, tool_diversity.tsv; docs/CONSENSUS.md). Reads files stage 4 and 5 wrote, runs no tool and changes no score or rank |
@@ -341,6 +341,7 @@ Variables the code reads that are not settings of a run (credentials, scheduler 
 | `PLATON_DB` | `$(plasbench_db_path platon/db)` | --- Tool databases (set after INSTALL step) --------------------------------- Platon needs its DB downloaded once; point to it here. |
 | `PLATON_THREADS` | `$THREADS` |  |
 | `PLSDB_FASTA` | `$(plasbench_db_path plsdb)/sequences.fasta` |  |
+| `PLSMD_BLAST_TASK` | `megablast` | BLAST search mode of plsMD's preprocessing: megablast (the default, about 40 times faster on a 450 kb slice, 8 s against 335 s; on the first real isolate three of four records were identical and one was 611 bp shorter). |
 | `PLSMD_CMD` | `plsMD` |  |
 | `PLSMD_DB` | `` |  |
 | `PLSMD_THREADS` | `$THREADS` |  |

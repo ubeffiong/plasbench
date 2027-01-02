@@ -19,6 +19,9 @@ echo "mob_init ran" >> "$TMP/mob_calls.log"
 EOF
 chmod +x "$TMP/bin_mob/mob_init"
 
+source "$HERE/hide_tool.sh"
+NO_MOB_PATH="$(hide_tool mob_recon)"   # the installer follows mob_recon to the real MOB-suite database, or imports mob_suite; on a machine that has it the database is "already present"
+mkdir -p "$TMP/nomob/mob_suite"; : > "$TMP/nomob/mob_suite/__init__.py"; export PYTHONPATH="$TMP/nomob${PYTHONPATH:+:$PYTHONPATH}"   # an empty mob_suite shadows a real one
 if PATH="/usr/bin:/bin" bash "$ROOT/env/download_mobsuite_db.sh" --yes 2>"$TMP/err.log"; then
     echo "FAIL: missing mob_init should be refused" >&2; exit 1
 fi
@@ -26,12 +29,12 @@ grep -qi "mob_init not found" "$TMP/err.log" || { echo "FAIL: expected a clear m
 echo "download_mobsuite_db.sh refuses cleanly when mob_init is missing -> PASS"
 
 : > "$TMP/mob_calls.log"
-PATH="$TMP/bin_mob:$PATH" bash "$ROOT/env/download_mobsuite_db.sh" --yes
+PATH="$TMP/bin_mob:$NO_MOB_PATH" bash "$ROOT/env/download_mobsuite_db.sh" --yes
 [[ -s "$TMP/mob_calls.log" ]] || { echo "FAIL: --yes should have run mob_init" >&2; exit 1; }
 echo "download_mobsuite_db.sh --yes actually runs mob_init -> PASS"
 
 : > "$TMP/mob_calls.log"
-if PATH="$TMP/bin_mob:$PATH" bash "$ROOT/env/download_mobsuite_db.sh" < /dev/null; then
+if PATH="$TMP/bin_mob:$NO_MOB_PATH" bash "$ROOT/env/download_mobsuite_db.sh" < /dev/null; then
     echo "FAIL: declining should exit non-zero" >&2; exit 1
 fi
 [[ ! -s "$TMP/mob_calls.log" ]] || { echo "FAIL: declining must not run mob_init" >&2; exit 1; }
@@ -114,12 +117,14 @@ mkdir -p "$TMP/bin_plasme"
 cat > "$TMP/bin_plasme/PLASMe_db.py" <<EOF
 #!/usr/bin/env bash
 echo "PLASMe_db.py \$*" >> "$TMP/plasme_calls.log"
-out=""
-while [[ \$# -gt 0 ]]; do case "\$1" in --database) out="\$2"; shift 2;; *) shift;; esac; done
+# the real script takes --threads only and builds DB (with its DIAMOND index) next to itself; the installer fetches the archive with curl, so the URL is a local file
+out="\$(cd "\$(dirname "\$0")" && pwd)/DB"
 mkdir -p "\$out"
 printf 'marker' > "\$out/db.marker"
+: > "\$out/plsdb_Mar30.dmnd"
 EOF
 chmod +x "$TMP/bin_plasme/PLASMe_db.py"
+printf 'not a real archive\n' > "$TMP/DB.zip.src"; export PLASME_ZIP_URL="file://$TMP/DB.zip.src"
 
 if PATH="/usr/bin:/bin" bash "$ROOT/env/download_plasme_db.sh" --yes 2>"$TMP/err.log"; then
     echo "FAIL: missing PLASMe_db.py should be refused" >&2; exit 1

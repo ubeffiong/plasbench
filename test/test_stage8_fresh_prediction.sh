@@ -41,8 +41,12 @@ mkdir -p "\$outdir"; printf '>contig1\nACGTACGTACGT\n' > "\$outdir/contigs.fasta
 EOF
 chmod +x "$TMP/bin/prefetch" "$TMP/bin/fasterq-dump" "$TMP/bin/fastp" "$TMP/bin/spades.py"
 
+# PATH without the real platon, so "not installed" holds on a machine that has it (test/hide_tool.sh)
+source "$HERE/hide_tool.sh"
+CLEAN_PATH="$(hide_tool platon)"
+
 reconstruct() {
-    PATH="$TMP/bin:$PATH" DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/results" LOG_DIR="$TMP/logs" TMP_DIR="$TMP/tmp" \
+    PATH="$TMP/bin:$CLEAN_PATH" DATA_DIR="$TMP/data" RESULTS_DIR="$TMP/results" LOG_DIR="$TMP/logs" TMP_DIR="$TMP/tmp" \
         bash "$ROOT/scripts/08_operational_reconstruct.sh" "$@"
 }
 

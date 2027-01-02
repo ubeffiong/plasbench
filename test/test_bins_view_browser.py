@@ -90,7 +90,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("no script error was raised", "error" not in r and "Uncaught" not in (stderr or ""), r.get("error") or (stderr or "")[-300:])
     print("a row opens its detail")
     check("every bin is a row and the panel starts closed", r.get("rows") == len(wide) and r.get("drawer_start_hidden") is True, r)
-    check("a click opens the panel with the ring and the strip drawn", r.get("drawer_open") is True and r.get("drawer_svgs") in (2, 3) and r.get("selected") == 1, r)
+    check("a click opens the panel with the ring and the strip drawn", r.get("drawer_open") is True and r.get("drawer_svgs") in (2, 3, 4) and r.get("selected") == 1, r)
     check("the address records the bin and clearing it on close", "bnbin=" in r.get("hash", "") and "bnbin" not in r.get("hash_after_close", "x"), (r.get("hash"), r.get("hash_after_close")))
     check("a contig row highlights its arc, its dot and itself", (r.get("hot") or 0) >= 3, r.get("hot"))
     check("the panel closes", r.get("closed") is True)

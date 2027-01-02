@@ -4,7 +4,7 @@
 
 PlasBench scores how accurately each tool reconstructs plasmids, and also diagnoses **how and why** a reconstruction fails, how performance depends on the biology of the plasmid and the sequencing, and what each tool costs to run. One row per capability: the question it answers, the command, the file it writes, the report section that shows it, the document that defines it and the test that checks it. **Not yet** rows are things PlasBench does not do today; they are listed so that nobody has to guess.
 
-121 implemented, 2 partly, 0 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
+127 implemented, 2 partly, 0 not yet. Everything here is descriptive and sits beside, never inside, the registered headline score, intervals and rankings.
 
 ## Error diagnosis
 
@@ -168,6 +168,7 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | **Long-read bridges against a closed assembly** | On a real isolate with a closed truth assembly, do the long-read bridges join contigs of one molecule, and how many cross molecules? | Implemented | `plasbench analysis pefr-orthogonal-check` | `benchmark.pefr_orthogonal_check.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_real_data.py` |
 | **The whole reference-free inference chain on a results folder** | Given a results folder, can the evidence, graph model, audit, posterior and exports be run in order with one command, naming any step that failed while the others finish? | Implemented | `plasbench analysis pefr-inference` | `benchmark.pefr_claims.tsv` | `reads-only` | [docs/PEFR.md](../docs/PEFR.md) | `test_pefr_stage4.py` |
 | **Tool agreement: identity of the shared assembly, bin overlap and diversity of mistakes** | Do the tools repeat each other's evidence, and do they make different mistakes (so that a consensus could help)? | Implemented | `plasbench analysis consensus-evidence` | `benchmark.contig_manifest.tsv, benchmark.bin_overlap_edges.tsv, benchmark.tool_diversity.tsv` | `all` | [docs/CONSENSUS.md](../docs/CONSENSUS.md) | `test_consensus_evidence.py` |
+| **Record where each annotated feature of a predicted bin lies, and draw it** | Where on a predicted plasmid lie its replicon, mobility genes, resistance genes and insertion sequences? | Implemented | `plasbench analysis bin-scorecard` | `benchmark.bin_features.tsv` | `bins` | [docs/BIN_SCORECARD.md](../docs/BIN_SCORECARD.md) | `test_bin_features.py` |
 
 ## Utility
 
@@ -258,4 +259,9 @@ PlasBench scores how accurately each tool reconstructs plasmids, and also diagno
 | Capability | What it answers | Status | Command | Output | Report section | Defined in | Checked by |
 |---|---|---|---|---|---|---|---|
 | **Draw the mobile-element and consensus tables as linked, exportable cards** | Where is the evidence behind each analysis, and how far may it be read? | Implemented | - | `benchmark.report.html` | `atlas` | [docs/REPORT_ATLAS.md](../docs/REPORT_ATLAS.md) | `test_report_atlas.py` |
+| **Show what the evaluation-side models may say yet, in the existing report** | Has each model met its gate, how far is the run from it, and what exactly produced its numbers? | Implemented | - | `benchmark.report.html` | `rel-overview` | [docs/REPORT_MODELS.md](../docs/REPORT_MODELS.md) | `test_models_view.py` |
+| **Draw every model table as a card with its table, CSV and evidence chip** | How reliable is the calibrated probability, how often did the conformal bound hold, which evidence families err together, and what does each ablation add? | Implemented | - | `benchmark.report.html` | `rel-calibration` | [docs/REPORT_MODELS.md](../docs/REPORT_MODELS.md) | `test_model_charts.py` |
+| **Filter the model view with text, state and a safe column query** | Which rows of these tables satisfy a condition such as heldout_units >= 200, without running anything? | Implemented | - | `benchmark.report.html` | `rel-overview` | [docs/REPORT_MODELS.md](../docs/REPORT_MODELS.md) | `test_report_query.py` |
+| **Explore the predicted bins with linked brushing, ridgeline, treemap, summaries and comparison** | Which bins share a range of copy number, GC difference or length, and how do four bins compare side by side? | Implemented | - | `benchmark.report.html` | `bins` | [docs/BIN_SCORECARD.md](../docs/BIN_SCORECARD.md) | `test_bins_explore.py` |
+| **Save every visible figure card of a view as SVG and CSV in one zip** | Can the figures and the numbers behind them be taken out of the report, with the version stamp? | Implemented | - | `bins_figures.zip, reliability_and_models_figures.zip` | `rel-overview` | [docs/REPORT_MODELS.md](../docs/REPORT_MODELS.md) | `test_figure_pack.py` |
 

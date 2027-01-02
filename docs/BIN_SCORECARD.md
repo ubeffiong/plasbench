@@ -109,3 +109,18 @@ Related: [PEFR.md](PEFR.md) (six claims per prediction), [README](../README.md#p
 - **Which tools use which evidence** (from `config/tool_evidence_use.tsv`) in the provenance section, beside the note that a reference-free check is circular for a tool that uses the same evidence.
 - **`scores.tsv` hash**: the provenance section prints the SHA-256 of the scores file at report time and states that nothing in this view reads it to produce a flag or changes it.
 - **Links out**: the detail panel links to the plasmid maps, assembly graph, consensus tables and reconstruction levels, only where those sections exist in the report.
+
+## Explore the bins (linked charts)
+
+Under the matrix, an *Explore the bins* panel draws the rows of the table as linked charts (`assets/report/bins_explore.html`; it needs JavaScript, and the table holds the same rows):
+
+- **Parallel coordinates** of seven features (length, replicons, median copy number, copy-number MAD, GC difference, discordant-pair share, low-depth-window share). Drag on an axis to keep only bins in that range; click the axis to release it. A bin with no value for an axis has a gap in its line and is hidden by a brush on that axis: a blank is never a zero.
+- **GC difference against copy number** with a rectangle brush over both axes; bins hidden by any filter are drawn faint.
+- **Ridgeline** of each tool's median copy number (smoothed density on a log2 axis), **treemap** of bases by tool and summary (click a block to filter the table), and **summaries**: flagged share by size band, how often each check is flagged, and the spread of copy-number MAD by size band.
+- **Compare**: open a bin and press *Pin for comparison*; up to four bins sit side by side, and a fifth is refused with a message.
+
+A brush and the pins are kept in the address, so a link restores them. Every chart follows the table's filters. Nothing here computes a score: a brush hides rows. The draggable threshold is the slider of the threshold section, which re-reads a stored row of the sweep.
+
+## `benchmark.bin_features.tsv`: where each feature lies
+
+Columns: `sample, tool, bin_id, contig, contig_length, contig_offset, feature_type, label, source, start, end, strand` (append-only contract). One row per annotated feature with a position: replicons, mobility and conjugation genes, oriT, chromosomal rRNA, resistance genes, insertion sequences. `contig_offset` is where the contig starts in the bin when the contigs are laid end to end, longest first; `start` and `end` are on the contig. A blank position is blank, never 0. Maintenance genes have no coordinates in their source tables and are not here. A bin that was not annotated has no rows; that is not the same as having no features. The file is written sorted, so the same input gives the same bytes. The report draws it as a circle only when the assembly graph closes the bin, otherwise as contigs on a line, and no scorer, ranking or recommender reads it.

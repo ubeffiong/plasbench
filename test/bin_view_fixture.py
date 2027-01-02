@@ -76,6 +76,22 @@ def make(out_dir, seed=7):
                 truth.append({"sample": sample, "tool": tool, "bin_id": bin_id, "length_bp": str(sum(lengths)), "size_band": "15-50kb" if sum(lengths) < 50000 else "50kb+", "aligned_bp": str(int(sum(lengths) * 0.95)),
                               "chromosome_share": "0.4" if kind == "contaminated" else "0.0", "second_plasmid_share": "0.45" if kind == "merged" else "0.0", "outcome": kind, "marker_labelled_truth": "no"})
     prefix = os.path.join(out_dir, "benchmark")
+    features = []
+    by_bin = {}
+    for c in contigs:
+        by_bin.setdefault((c["sample"], c["tool"], c["bin_id"]), []).append(c)
+    for (sample, tool, bin_id), cs in sorted(by_bin.items()):
+        if sample == "S3":                      # an isolate whose annotation did not run: no feature rows at all (not 'no features')
+            continue
+        at = 0
+        for c in sorted(cs, key=lambda c: (-int(c["length_bp"]), c["contig"])):
+            n = int(c["length_bp"])
+            for kind, label, source, a, b in (("replicon", "IncFIB", "abricate_replicon", 10, 400), ("insertion_sequence", "IS26", "isescan", 50, 90), ("amr", "blaCTX-M-15", "amrfinderplus", 120, 300)):
+                if b < n:
+                    features.append({"sample": sample, "tool": tool, "bin_id": bin_id, "contig": c["contig"], "contig_length": n, "contig_offset": at, "feature_type": kind, "label": label,
+                                     "source": source, "start": a, "end": b, "strand": "+"})
+            at += n
+    write_tsv(prefix + ".bin_features.tsv", bsc.FEATURE_FIELDS, features)
     write_tsv(prefix + ".bin_scorecard.tsv", bsc.WIDE_FIELDS, wide)
     write_tsv(prefix + ".bin_checks.tsv", bsc.CHECK_FIELDS, longs)
     write_tsv(prefix + ".bin_scorecard_contigs.tsv", bsc.CONTIG_FIELDS, contigs)

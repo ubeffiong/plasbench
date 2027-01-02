@@ -55,6 +55,18 @@ window.addEventListener('load',function(){
  var sel=q('#rel-status');sel.value='too_few_clusters';sel.dispatchEvent(new Event('change',{bubbles:true}));R.board_rows=qa('table.rel-board tbody tr:not([hidden])').length;R.cards=qa('details.rel-card:not([hidden])').length;
  q('#rel-clear').click();R.board_all=qa('table.rel-board tbody tr:not([hidden])').length;
  input('#rel-q','heldout_units >= 200');R.hash=location.hash;R.events=events.length>0;
+ input('#rel-q','heldout_units >= 100000');R.card_folded=q('#gs-rel_conformal_coverage').hidden;input('#rel-q','');R.card_back=!q('#gs-rel_conformal_coverage').hidden;
+ var cc='#gs-rel_conformal_coverage ';
+ function dimRows(){var seen={};qa(cc+'svg [data-off]').forEach(function(e){seen[e.getAttribute('data-row')]=1;});return Object.keys(seen).sort();}
+ function markRows(){var seen={};qa(cc+'svg [data-row]').forEach(function(e){seen[e.getAttribute('data-row')]=1;});return Object.keys(seen).sort();}
+ R.mark_rows=markRows();R.linked=q(cc.trim()).getAttribute('data-linked');
+ input('#rel-q','');R.dim_none=dimRows();
+ input('#rel-q','heldout_units >= 200');R.dim_ge200=dimRows();R.chart_note=(q(cc+'.gs-linknote')||{}).textContent;
+ R.opacity=qa(cc+'svg [data-off]').map(function(e){return e.getAttribute('opacity');}).filter(function(v,i,a){return a.indexOf(v)===i;});
+ input('#rel-q','heldout_units >= 100000');R.dim_all=dimRows();
+ input('#rel-text','klebsiella');input('#rel-q','');R.dim_text=dimRows();input('#rel-text','');
+ input('#rel-q','');R.dim_cleared=dimRows();R.note_cleared=(q(cc+'.gs-linknote')||{}).hidden;
+ R.pack=window.pbPack?window.pbPack.collect("section[id^='rel-'] .gs-card").map(function(f){return f.name;}):null;
  }catch(e){R.error=String(e)+' '+(e.stack||'');}
  var pre=document.createElement('pre');pre.id='result';pre.textContent=JSON.stringify(R);document.body.appendChild(pre);
 });
@@ -95,6 +107,16 @@ with tempfile.TemporaryDirectory() as tmp:
     check("text search narrows the rows", r.get("text") == 1, r.get("text"))
     check("the state filter narrows the model board and the cards, and Clear restores them", 0 < (r.get("board_rows") or 0) < (r.get("board_all") or 0) and r.get("cards", 99) < 7, (r.get("board_rows"), r.get("board_all"), r.get("cards")))
     check("the address records the filter and an event is sent for other views", "rel=" in r.get("hash", "") and r.get("events") is True, r.get("hash"))
+    check("a card with no matching row is folded away and comes back", r.get("card_folded") is True and r.get("card_back") is True, (r.get("card_folded"), r.get("card_back")))
+    check("the figure pack collects the visible cards as SVG and CSV", isinstance(r.get("pack"), list) and any(n.endswith(".svg") for n in r["pack"]) and any(n.endswith(".csv") for n in r["pack"]), r.get("pack"))
+    check("the chart marks are linked to their table rows", (r.get("linked") or "0") != "0" and r.get("mark_rows") == ["0", "2"], (r.get("linked"), r.get("mark_rows")))
+    check("with no filter no mark is dimmed", r.get("dim_none") == [], r.get("dim_none"))
+    check("a query dims the marks of the rows it hides and only those (250 kept; the row written 1e2 is hidden)", r.get("dim_ge200") == ["2"], r.get("dim_ge200"))
+    check("a dimmed mark is dimmed in its own attribute, so an exported SVG shows it too", r.get("opacity") == ["0.15"], r.get("opacity"))
+    check("the card says how many of the drawn rows are shown", "1 of 2" in (r.get("chart_note") or ""), r.get("chart_note"))
+    check("a query nothing satisfies dims every drawn mark", r.get("dim_all") == ["0", "2"], r.get("dim_all"))
+    check("text search dims the marks of the rows it hides", r.get("dim_text") == ["0"], r.get("dim_text"))
+    check("clearing the filter restores every mark and hides the note", r.get("dim_cleared") == [] and r.get("note_cleared") is True, (r.get("dim_cleared"), r.get("note_cleared")))
     again, stderr2 = run("#rel-overview?rel=" + "%7B%22q%22%3A%22heldout_units%20%3E%3D%20200%22%7D")
     check("a reload of that address restores the filter", (again or {}).get("rows_start") == (r.get("ge200")), (again or {}).get("rows_start"))
 
