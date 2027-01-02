@@ -916,6 +916,7 @@ Its settings (`plasbench settings describe NAME`; set with `--set NAME=VALUE`):
 | `PLSMD_CMD` | `plsMD` |  |
 | `PLSMD_DB` | `` |  |
 | `PLSMD_THREADS` | `$THREADS` |  |
+| `PLSMD_BLAST_TASK` | `megablast` | BLAST search mode of plsMD's preprocessing: megablast (the default, about 40 times faster on a 450 kb slice, 8 s against 335 s; on the first real isolate three of four records were identical and one was 611 bp shorter). Needs a plsMD installed with the current `plasbench install-tools plsmd`. A value other than these two is refused. |
 
 If it fails:
 
