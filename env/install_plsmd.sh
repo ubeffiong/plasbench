@@ -45,6 +45,11 @@ else
 fi
 [[ -f "$SRC/Code/plsMD_preprocessing.sh" && -f "$SRC/Code/plsMD_processing.py" ]] || die "the checkout lacks Code/plsMD_*.* (unexpected layout)"
 chmod +x "$SRC"/Code/*.sh "$SRC"/Code/*.py 2>/dev/null || true
+# Make the BLAST search mode of the preprocessing step a setting. Upstream runs `blastn -task blastn` (the slowest mode); PlasBench now
+# defaults the setting to megablast (config.sh), while the patched script itself still falls back to upstream's blastn when run on its own (about 40 times faster on the same slice of the first real isolate, 8 s against 335 s, with one record
+# of four 611 bp shorter on the whole isolate; see docs/tool-inventory/evidence/2027-01-02_plsmd_blast_task_benchmark.tsv).
+sed -i 's/-task blastn \\$/-task "${PLSMD_BLAST_TASK:-blastn}" \\/' "$SRC/Code/plsMD_preprocessing.sh"
+grep -q 'PLSMD_BLAST_TASK:-blastn' "$SRC/Code/plsMD_preprocessing.sh" || die "could not make the BLAST task of plsMD a setting (unexpected layout of plsMD_preprocessing.sh)"
 
 # 2. The two databases that come with the repository, from the same revision.
 mkdir -p "$DATA/IS" "$ISO/db"
