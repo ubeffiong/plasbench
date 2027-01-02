@@ -62,8 +62,8 @@ def main():
     order_in = rl.layout_plan(["leaderboard", "summary", "robustness", "chart", "metadata"])[0][1]
     check("the order inside a view is the defined order, not the document order",
           order_in == ["summary", "leaderboard", "robustness", "metadata"], order_in)
-    check("story order: headline -> recommendation -> figures -> evidence atlas -> maps -> detailed results -> evidence -> reliability and models -> quality -> methods and limits -> scorecard (exploratory) -> appendix",
-          [v[0] for v in rl.VIEWS] == ["overview", "recommendation", "figures", "atlas", "maps", "diagnostics", "evidence", "reliability", "quality", "methods", "scorecard", "appendix"])
+    check("story order: headline -> recommendation -> figures -> evidence atlas -> maps -> detailed results -> evidence -> reliability and models -> evidence workbench -> quality -> methods and limits -> scorecard (exploratory) -> appendix",
+          [v[0] for v in rl.VIEWS] == ["overview", "recommendation", "figures", "atlas", "maps", "diagnostics", "evidence", "reliability", "workbench", "quality", "methods", "scorecard", "appendix"])
     check("a rail label is the view's title (one name for one thing)", all(v[1] == v[2] for v in rl.VIEWS))
     check("section labels in the menu are short (a known override, else the text before a colon)",
           rl.short_label("per-plasmid-detail", "x") == "Per-plasmid detail" and rl.short_label("zz", "Assembly quality: size, contiguity and the gate") == "Assembly quality"
