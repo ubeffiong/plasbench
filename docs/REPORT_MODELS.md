@@ -40,3 +40,21 @@ Still to come in later packages: linked brushing across charts and the deeper Bi
 - The output is deterministic, offline, and needs no script to read.
 
 Command: the view is built by the normal report step (`plasbench report`); there is no separate command. The models themselves are run with `plasbench analysis <name>` (see [COMMANDS.md](COMMANDS.md)) and their gates are in `config/model_gates.tsv`. Design notes are in [MODEL_VALIDATION.md](MODEL_VALIDATION.md) and [REPORT_ATLAS.md](REPORT_ATLAS.md).
+
+## How it is tested
+
+| Test | What it holds |
+|---|---|
+| `test/test_model_report_wiring.py` | every column of the fifteen model tables and every card key is on a card, and every element named is in the rendered page |
+| `test/test_models_view.py` | nothing is added without model output, gates read `N of M`, a missing count is *not measured*, a damaged card is not a crash |
+| `test/test_model_charts.py` | a planted miscalibration shows as a large gap from the diagonal, a withheld stratum draws no chart, a blank is left out and counted |
+| `test/test_report_query.py` | the Python and JavaScript query grammars give the same answer on the same cases |
+| `test/test_models_bar_browser.py`, `test/test_views_linked_browser.py` | the bar, the fold-away of cards, the address, the shared search and the figure pack in a headless browser (`PLASBENCH_BROWSER_TESTS=1`) |
+| `test/test_figure_pack.py` | the zip opens in Python's `zipfile`, passes its checksums and packs only visible figures |
+| `test/test_report_budget.py` | section size and build time, printed with their margin |
+
+The browser tests skip, and say so, when no Chrome, Edge or Chromium is found (set `PLASBENCH_BROWSER` to choose one).
+
+## Not built
+
+The bar filters tables and cards, not the marks inside a chart. The conformal and feature-model charts are withheld on the shipped isolates until the independent-truth cohort run produces tables. A chart-level brush for the model charts is not built.

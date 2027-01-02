@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 460 analysis modules, 26 registered tools and baselines (20 real tools), 460 registered
-outputs, 74 run switches, 812 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 460 analysis modules, 26 registered tools and baselines (20 real tools), 461 registered
+outputs, 74 run switches, 813 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -892,7 +892,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 7. Every output file and where the report shows it
 
-460 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
+461 registered pipeline outputs, each with the module that writes it and where the report shows it. `shown` means the report draws or tabulates it; `partly` means it is available as a download or is summarised.
 
 | Output | Written by | Report section | Shown | What it holds |
 |---|---|---|---|---|
@@ -915,6 +915,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `benchmark.assembly_qc.tsv` | assembly_qc_gate.py | assembly-quality | shown | Assembly quality gate, all samples: The gate result of every sample is tabulated. |
 | `benchmark.baseline_skill.tsv` | baseline_skill.py | ev-difficulty | shown | Skill over the best trivial baseline: Written by stage 6 (plan analyses) when its inputs exist, or by plasbench analysis baseline-skill. Exploratory and descriptive; drawn in the Evidence and robustness view. |
 | `benchmark.bin_checks.tsv` | bin_scorecard.py | reads-only | shown | Per-bin biological check: every check as a row: The same checks in long form, with the reason, the evidence source and whether the tool uses that evidence; linked from the per-bin panel and drawn in the Bins view and listed in the Artifact explorer. |
+| `benchmark.bin_features.tsv` | bin_scorecard.py | all | shown | Per-bin biological check: where each annotated feature lies: The replicon, mobility, resistance, insertion-sequence and rRNA features of each bin with their positions, drawn as a map in the Bins detail panel (a circle only when the graph closes the bin). |
 | `benchmark.bin_overlap_edges.tsv` | consensus_evidence.py | all | partly | How each tool's bins overlap the other tools' bins: For every pair of tools that group contigs into bins, the length-weighted overlap of each bin of one with each bin of the other, so bins are matched by content and not by name; listed in the Artifact explorer. |
 | `benchmark.bin_quality.tsv` | bin_quality.py | bin-quality | shown | Bin quality tiers: Comparison table (python/report_compare_table.py): metrics by tools shaded by rank, with a side panel; the plain table is kept in a closed fold. |
 | `benchmark.bin_scorecard.provenance.json` | bin_scorecard.py | all | shown | Per-bin biological check: provenance: The SHA-256 of the rules and replicon-compatibility tables and the statement that nothing is calibrated; drawn in the Bins view and listed in the Artifact explorer. |
@@ -1416,7 +1417,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_PEFR_POSTERIOR` | `1` | 0: skip the joint posterior in stage 6 (benchmark.pefr_posterior*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote and changes no score |
 | `RUN_PEFR_STRUCTURE` | `1` | 0: skip PEFR stage 3 in stage 6 (graph-level cycle model, long-read and Hi-C evidence when those reads exist, conditional reconstruction; benchmark.pefr_switches/walks/bridges/hic/reconstruction/graph_identifiability/orthogonal_evidence.tsv). Reads the contigs and reads already on disk, skips an isolate with no graph, and changes no score |
 | `RUN_PEFR_EXPORT` | `1` | 0: skip the equivalence-class JSON and Bandage CSV written for each isolate with a graph (results/<sample>/pefr_inference/, benchmark.pefr_exports.tsv). Reads tables stage 6 already wrote and changes no score |
-| `RUN_BIN_SCORECARD` | `1` | 0: skip the per-bin biological check in stage 6 (benchmark.bin_scorecard.tsv, bin_checks.tsv, bin_scorecard_contigs.tsv, and bin_scorecard_validation.tsv for isolates with a reference; docs/BIN_SCORECARD.md). Annotates the contigs of the predicted bins only, descriptive, changes no score or rank |
+| `RUN_BIN_SCORECARD` | `1` | 0: skip the per-bin biological check in stage 6 (benchmark.bin_scorecard.tsv, bin_checks.tsv, bin_scorecard_contigs.tsv, bin_features.tsv, and bin_scorecard_validation.tsv for isolates with a reference; docs/BIN_SCORECARD.md). Annotates the contigs of the predicted bins only, descriptive, changes no score or rank |
 | `RUN_CONSENSUS_EVIDENCE` | `1` | 0: skip the tool-agreement tables in stage 6 (benchmark.contig_manifest.tsv, bin_overlap_edges.tsv, tool_diversity.tsv; docs/CONSENSUS.md). Reads files stage 4 and 5 wrote, runs no tool and changes no score or rank |
 | `RUN_POSTERIOR_GRAPH` | `0` | 1: run the experimental posterior-graph track in stage 6 for every sample with an assembly graph (benchmark.posterior_*.tsv; docs/POSTERIOR_GRAPH.md). Off by default: it costs minutes per isolate and changes no score |
 | `RUN_PLASEVAL_GATE` | `auto` | see the comment block above it in config/config.sh |

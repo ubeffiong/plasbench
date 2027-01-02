@@ -13,6 +13,14 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- `benchmark.bin_features.tsv` and a feature map for each predicted bin
+
+`plasbench analysis bin-scorecard` now also writes `benchmark.bin_features.tsv` (append-only contract): one row per annotated feature of each predicted bin, with the contig, the contig's offset in the bin and the start and end on the contig. The report's detail panel draws it as a circle only when the assembly graph closes the bin, otherwise as contigs on a line (a boundary is not a join). Maintenance genes have no coordinates and are not on the map; a bin that was not annotated has no rows; a blank position is blank, never 0. No scorer reads it.
+
+### Documented -- the model and bin views of the report
+
+README sections "Shown in the report: the Reliability and models view" and "Added on 2 January" give the formulas (isotonic reliability curve, coverage band, kernel density, treemap, query grammar), the choices, what each is not and what is not built; `docs/METHODS.md`, `docs/MODEL_VALIDATION.md`, `docs/REPORT_MODELS.md` (with how each piece is tested) and `docs/BIN_SCORECARD.md` are updated; six capabilities are listed in `docs/CAPABILITIES.md`.
+
 ### Fixed -- gplas2_mob "no suitable plasmids" was still recorded as failed
 - The fix that records gplas's own "There are no suitable plasmids to create the walks" answer as a completed run with an empty prediction wrote its marker one folder
   above the one `adapters/adapt_gplas.sh` reads (`OUT/`, while the adapter is given `OUT/results`). The adapter never saw it, exited 3 ("no output from gplas") and

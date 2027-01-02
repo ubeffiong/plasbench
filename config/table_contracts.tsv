@@ -10,6 +10,7 @@ benchmark.arg_recovery.tsv	1	study_id,isolate_id,reference_replicon_id,tool_id,a
 benchmark.arm_gap.tsv	1	analysis_track,task,metric,tool,label_a,label_b,paired_samples,clusters,mean_a,mean_b,mean_gap,ci_low,ci_high,largest_gap_sample,status
 benchmark.baseline_skill.tsv	1	analysis_track,task,metric,tool,baselines,paired_samples,no_headroom,clusters,mean_tool,mean_best_baseline,mean_skill,ci_low,ci_high,share_above_baseline,status
 benchmark.bin_checks.tsv	1	sample,tool,bin_id,category,check,status,value,reason,evidence_source,tool_uses_evidence
+benchmark.bin_features.tsv	1	sample,tool,bin_id,contig,contig_length,contig_offset,feature_type,label,source,start,end,strand
 benchmark.bin_overlap_edges.tsv	1	sample,tool_a,bin_a,tool_b,bin_b,shared_contigs,shared_bp,bp_a,bp_b,jaccard_bp,best_match,status
 benchmark.bin_scorecard.tsv	1	sample,tool,bin_id,n_contigs,length_bp,rep_count,rep_names,rep_conflict,mobility_class,relaxase,mpf,orit,size_mobility_mismatch,maintenance_genes,rrna_hits,core_marker_hits,contamination_flag,median_cn,cn_mad,repeat_masked_contigs,depth_source,graph_closed,discordant_share,low_window_share,kmer_collapsed_fraction,kmer_excess_fraction,gc_difference,depth_split_ratio,replicon_status,mobility_status,maintenance_status,contamination_status,depth_status,structure_status,checks_measured,summary,tool_uses_evidence
 benchmark.bin_scorecard_calibration.tsv	1	parameter,column,predicts,candidate,is_current,isolates,bins,tp,fp,fn,tn,sensitivity,sensitivity_low,sensitivity_high,specificity,specificity_low,specificity_high,youden_j

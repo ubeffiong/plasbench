@@ -30,7 +30,7 @@ def check(label, good, detail=""):
     ok &= bool(good)
 
 
-TABLES = ["bin_scorecard", "bin_checks", "bin_scorecard_contigs", "bin_scorecard_validation", "bin_scorecard_whatif", "bin_scorecard_calibration", "bin_scorecard_calibration_proposal", "bin_truth_outcomes"]
+TABLES = ["bin_scorecard", "bin_checks", "bin_scorecard_contigs", "bin_features", "bin_scorecard_validation", "bin_scorecard_whatif", "bin_scorecard_calibration", "bin_scorecard_calibration_proposal", "bin_truth_outcomes"]
 register = [r for r in bv.read_config_tsv("bin_report_wiring.tsv")]
 by = {(r["source"], r["column"]): r for r in register}
 contracts = tc.load()
@@ -65,7 +65,7 @@ check("the register has no duplicate row", len(by) == len(register), (len(by), l
 
 print("the report's surface list")
 text = open(os.path.join(ROOT, "python", "report_surfaces.py"), encoding="utf-8").read()
-for t in ("bin_scorecard.tsv", "bin_checks.tsv", "bin_scorecard_contigs.tsv", "bin_scorecard_validation.tsv", "bin_scorecard_whatif.tsv", "bin_scorecard_calibration.tsv", "bin_scorecard_calibration_proposal.tsv",
+for t in ("bin_scorecard.tsv", "bin_checks.tsv", "bin_scorecard_contigs.tsv", "bin_features.tsv", "bin_scorecard_validation.tsv", "bin_scorecard_whatif.tsv", "bin_scorecard_calibration.tsv", "bin_scorecard_calibration_proposal.tsv",
           "bin_truth_outcomes.tsv", "bin_scorecard.provenance.json"):
     i = text.index('S("benchmark.%s"' % t)
     seg = text[i:text.index("expected=False)", i) if "expected=False)" in text[i:i + 1500] else i + 900]
