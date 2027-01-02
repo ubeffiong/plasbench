@@ -2,6 +2,7 @@
 """The six additions to the per-bin check: threshold calibration (a proposal, never applied), the data-derived replicon co-residence table, the Pfam fallback for partition and
 toxin-antitoxin genes, long-read depth, per-bin k-mer collapse and excess, and CONJScan's plasmid models. Synthetic data only; no tool is run (the programs are replaced)."""
 import gzip
+import json
 import random
 import sys
 import tempfile
@@ -110,6 +111,52 @@ def maintenance():
         except ValueError:
             refused = True
         check("a download that is not the family the table names is refused (the table is not trusted over the source)", refused)
+        import urllib.error
+        two = Path(tmp) / "two.tsv"
+        two.write_text("accession\tpfam_name\tsymbol\trole\tspecificity\nPF01845\tCcdB\tccdb\ttoxin\tspecific\nPF06296\tRelE\trele\ttoxin\tmoderate\n", encoding="utf-8")
+
+        def missing_one(acc):
+            if acc == "PF06296":
+                raise urllib.error.HTTPError("u", 404, "Not Found", None, None)
+            return hmm
+        import contextlib, io
+        noise = io.StringIO()
+        with contextlib.redirect_stderr(noise):
+            skipped = mh.fetch(Path(tmp) / "db3", mh.load_families(two), fetcher=missing_one, pause=0)
+        record = json.loads((Path(tmp) / "db3" / "maintenance.sources.json").read_text(encoding="utf-8"))
+        check("a family with no HMM at InterPro (404) is skipped, not fatal", skipped.is_file() and [f["accession"] for f in record["families"]] == ["PF01845"], record)
+        check("the skipped family is listed with its reason and warned about", record["unavailable"] and record["unavailable"][0]["accession"] == "PF06296" and "PF06296" in noise.getvalue(), record)
+        tries = {"n": 0}
+
+        def flaky(acc):
+            tries["n"] += 1
+            if tries["n"] < 3:
+                raise TimeoutError("timed out")
+            return hmm
+        check("a timeout is tried again and then works", mh.fetch(Path(tmp) / "db4", mh.load_families(table), fetcher=flaky, pause=0).is_file() and tries["n"] == 3, tries)
+
+        def down(acc):
+            raise TimeoutError("timed out")
+        try:
+            mh.fetch(Path(tmp) / "db5", mh.load_families(table), fetcher=down, pause=0)
+            raised = False
+        except OSError:
+            raised = True
+        check("a network fault that lasts is raised, not turned into a skipped family", raised)
+        try:
+            mh.fetch(Path(tmp) / "db6", mh.load_families(table), fetcher=lambda acc: (_ for _ in ()).throw(urllib.error.HTTPError("u", 404, "x", None, None)), pause=0)
+            empty = False
+        except ValueError:
+            empty = True
+        check("when no family can be downloaded the fetch fails", empty)
+        seen404 = {"n": 0}
+
+        def blip(acc):
+            seen404["n"] += 1
+            if seen404["n"] == 1:
+                raise urllib.error.HTTPError("u", 404, "Not Found", None, None)
+            return hmm
+        check("a 404 that passes is not a skipped family", mh.fetch(Path(tmp) / "db7", mh.load_families(table), fetcher=blip, pause=0).is_file() and seen404["n"] == 2, seen404)
         saved = mh.run_search
         mh.run_search = lambda fasta, hmm_path, workdir, threads: [("plasA_3", "PF01845"), ("plasA_5", "PF99999"), ("plasB_1", "PF07362")]
         try:
