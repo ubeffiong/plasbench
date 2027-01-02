@@ -31,7 +31,8 @@ def seq(n, seed):
 
 def write(path, text):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(text, encoding="utf-8", newline="\n")
+    with open(Path(path), "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write(text)
 
 
 A, B = "NODE_1_length_4000_cov_9.0", "NODE_2_length_2400_cov_30.0"

@@ -43,11 +43,13 @@ def main():
         root = Path(tmp)
         without = root / "without" / "scores.tsv"
         without.parent.mkdir()
-        without.write_text(scores_text(REAL), encoding="utf-8", newline="\n")
+        with open(without, "w", encoding="utf-8", newline="\n") as _fh:
+            _fh.write(scores_text(REAL))
         withd = root / "with" / "scores.tsv"
         withd.parent.mkdir()
         mixed = REAL[:3] + DERIVED[:1] + REAL[3:] + DERIVED[1:]
-        withd.write_text(scores_text(mixed), encoding="utf-8", newline="\n")
+        with open(withd, "w", encoding="utf-8", newline="\n") as _fh:
+            _fh.write(scores_text(mixed))
         kept, taken = da.split(str(withd), str(withd.parent / "scores.derived.tsv"))
         check("scores.tsv is byte-identical to the run without the derived arm", withd.read_bytes() == without.read_bytes(), (kept, taken))
         check("the derived rows are in scores.derived.tsv with the same header", (withd.parent / "scores.derived.tsv").read_text(encoding="utf-8").startswith(HEADER) and taken == 2)
@@ -57,8 +59,10 @@ def main():
     print("summarise")
     with tempfile.TemporaryDirectory() as tmp:
         results = Path(tmp)
-        (results / "scores.tsv").write_text(scores_text(REAL), encoding="utf-8", newline="\n")
-        (results / "scores.derived.tsv").write_text(scores_text(DERIVED), encoding="utf-8", newline="\n")
+        with open((results / "scores.tsv"), "w", encoding="utf-8", newline="\n") as _fh:
+            _fh.write(scores_text(REAL))
+        with open((results / "scores.derived.tsv"), "w", encoding="utf-8", newline="\n") as _fh:
+            _fh.write(scores_text(DERIVED))
         for sample in ("S1", "S2"):
             (results / sample).mkdir()
             (results / sample / "pred_consensus_k.consensus_info.json").write_text(json.dumps({"tools_read": ["mob_recon", "platon", "baseline_coverage"]}), encoding="utf-8")
@@ -84,7 +88,8 @@ def main():
     print("the command line")
     with tempfile.TemporaryDirectory() as tmp:
         scores = Path(tmp) / "scores.tsv"
-        scores.write_text(scores_text(REAL + DERIVED), encoding="utf-8", newline="\n")
+        with open(scores, "w", encoding="utf-8", newline="\n") as _fh:
+            _fh.write(scores_text(REAL + DERIVED))
         rc = subprocess.run([sys.executable, str(ROOT / "python" / "derived_arm.py"), "split", "--scores", str(scores), "--derived-out", str(Path(tmp) / "scores.derived.tsv")], capture_output=True, text=True)
         check("split runs and reports what it moved", rc.returncode == 0 and "moved" in rc.stdout and "consensus_k" not in scores.read_text(encoding="utf-8"), rc.stdout + rc.stderr)
 

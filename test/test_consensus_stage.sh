@@ -146,7 +146,7 @@ for f in "$TMP"/res_both/benchmark.leaderboard.tsv "$TMP"/res_both/benchmark.*.l
     [[ -f "$f" ]] && { ! grep -q 'consensus_' "$f" || { echo "FAIL: $f lists a derived arm" >&2; exit 1; }; }
 done
 [[ -s "$TMP/res_both/benchmark.derived_arm.tsv" ]] || { echo "FAIL: stage 6 must write benchmark.derived_arm.tsv" >&2; tail -30 "$TMP/agg_both.log" >&2; exit 1; }
-REPORT="$(ls "$TMP"/res_both/*.html 2>/dev/null | head -1)"
+REPORT="$TMP/res_both/benchmark.report.html"   # not the first *.html: other pages (the published comparison) sort before it
 [[ -n "$REPORT" ]] && grep -q "id='cs-f'" "$REPORT" && grep -q 'consensus_k' "$REPORT" || { echo "FAIL: the report must show the fused methods in its Tool agreement section" >&2; ls "$TMP/res_both" | head -30 >&2; tail -20 "$TMP/agg_both.log" >&2; exit 1; }
 echo "stage 6: no leaderboard lists the derived arm; the report shows it beside its parents -> PASS"
 echo "ALL CONSENSUS STAGE TESTS PASSED"

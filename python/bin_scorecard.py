@@ -503,6 +503,11 @@ def annotate(fasta, workdir, threads=4):
     command = [sys.executable, str(ANNOTATE), "--reference", str(fasta), "--out", str(out), "--provenance", str(provenance), "--isescan-scope", "all", "--cache-dir", "",
                "--mob-extended", "--threads", str(threads)]
     env = dict(os.environ)
+    if shutil.which("isescan.py") or shutil.which("isescan"):
+        # The scorecard asks for the IS search over all contigs (--isescan-scope all) to mask repeats, but the annotator leaves ISEScan off unless told; switch it on when it is
+        # installed, and BIN_SCORECARD_ISESCAN=0 keeps it off (it takes minutes per isolate).
+        if env.get("BIN_SCORECARD_ISESCAN", "1") != "0":
+            env.setdefault("ANNOTATE_WITH_ISESCAN", "1")
     if conjscan_available() and env.get("ANNOTATE_WITH_CONJSCAN") != "0":
         # CONJScan's plasmid models give conjugation systems by system, not by gene-name text; opt-in in the annotator, so it is switched on here only when MacSyFinder is installed.
         command.append("--conjscan-plasmids")
@@ -554,6 +559,8 @@ def remember_versions(provenance):
         if not isinstance(info, dict):
             continue
         keep = {k: str(info[k]) for k in ("status", "version", "database") if str(info.get(k, "")).strip() != ""}
+        if info.get("status") == "not_evaluated" and str(info.get("reason", "")).strip():
+            keep["reason"] = str(info["reason"]).strip()[:300]      # why it did not run: a program that is not switched on is not a program that found nothing
         if keep and (name not in TOOL_VERSIONS or ("version" in keep and "version" not in TOOL_VERSIONS[name])):
             TOOL_VERSIONS[name] = keep
 
@@ -583,6 +590,50 @@ def observed_versions(extra_tools=("minimap2", "prodigal", "hmmsearch")):
     for name in extra_tools:
         out.setdefault(name, {"version": program_version(name)})
     return out
+
+
+_COMPLEMENT = str.maketrans("ACGTacgtN", "TGCAtgcaN")
+
+
+def sequence_index(assembly):
+    """{upper-case sequence: contig id} of the shared assembly, for matching a tool's records to contigs by sequence. A sequence shared by two contigs keeps the first id."""
+    index = {}
+    for name, seq in sorted((assembly or {}).items()):
+        index.setdefault(seq.upper(), name)
+    return index
+
+
+def assembly_contig_of(sequence, index):
+    """The assembly contig whose sequence equals this record on either strand, else None. Whole-sequence identity only: a record that is part of a contig or several merged is not matched."""
+    upper = sequence.upper()
+    return index.get(upper) or index.get(upper.translate(_COMPLEMENT)[::-1])
+
+
+def map_own_records(sequences, assembly, reads, long_reads, long_preset, threads):
+    """Read depth for the records that are not contigs of the shared assembly (an assembler's own contigs, merged or trimmed records): the reads are mapped onto those records alone,
+    so they do not compete with the assembly for reads. -> ({record: stats}, source text) or ({}, '')."""
+    own = {k: s for k, s in sequences.items() if k not in (assembly or {})}
+    if not own or not (reads or long_reads):
+        return {}, ""
+    names = {f"r{i}": k for i, k in enumerate(sorted(own))}
+    lengths = {n: len(own[k]) for n, k in names.items()}
+    try:
+        with tempfile.TemporaryDirectory(prefix="binqc_own_") as tmp:
+            fasta = Path(tmp) / "own.fasta"
+            fasta.write_text("".join(f">{n}\n{own[k]}\n" for n, k in names.items()), encoding="utf-8")
+            if long_reads:
+                sample_file, count = sample_long_reads(long_reads, int(os.environ.get("BIN_SCORECARD_LONG_READS", DEFAULT_LONG_READS)), tmp)
+                if not count:
+                    return {}, ""
+                stats = sam_contig_stats(run_minimap2_long(fasta, sample_file, long_preset, threads), lengths)
+            else:
+                mate1, mate2, pairs = checks.sample_pairs(reads[0], reads[1], int(os.environ.get("REFERENCE_FREE_MAP_MAX_PAIRS", checks.DEFAULT_MAP_PAIRS)), tmp)
+                if not pairs:
+                    return {}, ""
+                stats = sam_contig_stats(checks.run_minimap2(fasta, mate1, mate2, threads), lengths)
+    except (OSError, RuntimeError):
+        return {}, ""
+    return {names[n]: v for n, v in stats.items()}, "the tool's own records, with the reads mapped onto them alone"
 
 
 def observe(sequences, with_annotation=True, with_core=True, workdir=None, threads=4):
@@ -685,6 +736,11 @@ def build_isolate(sample, tool_units, sequences_of, assembly, graph, reads, rule
             depth, source = None, ""
     binned = {k for bins in tool_units.values() for ks in bins.values() for k in ks}
     if depth is not None:
+        own, own_source = map_own_records(sequences, assembly, reads if track == "short_read" else None, long_reads, long_preset, threads)
+        if own:
+            depth = {**depth, **own}
+            source += "; records that are not contigs of the assembly: " + own_source
+    if depth is not None:
         chromosome = chromosome_estimate({c: v["depth"] for c, v in depth.items()}, lengths, binned, rules["chromosome_min_bp"])
     elif header:
         source = "assembly header (the assembler's own estimate; not read mapping)"
@@ -745,6 +801,7 @@ def stage_six(args, rules, compat):
         meta_contigs = copy_number.read_contigs(str(path)) if path.is_file() else {}
         index = copy_number.build_lookup_index(meta_contigs)
         units, sequences = {}, dict(assembly)
+        by_sequence = sequence_index(assembly)
         for tool in sorted(tools[sample]):
             bins = rfe.resolved_bins(str(Path(args.results_dir) / sample / f"pred_{tool}.bins.tsv"), meta_contigs, index) if meta_contigs and (Path(args.results_dir) / sample / f"pred_{tool}.bins.tsv").is_file() else None
             if bins:
@@ -753,8 +810,12 @@ def stage_six(args, rules, compat):
             fasta = Path(args.results_dir) / sample / f"pred_{tool}.plasmid.fasta"
             if fasta.is_file() and fasta.stat().st_size:
                 records = read_fasta_dict(fasta)
-                units[tool] = {r: [f"{tool}::{r}"] for r in records}
-                sequences.update({f"{tool}::{r}": s for r, s in records.items()})
+                units[tool] = {}
+                for r, s in records.items():
+                    # A record that is a whole contig of the shared assembly (same sequence, either strand) is that contig, so it gets the contig's depth and graph.
+                    key = assembly_contig_of(s, by_sequence) or f"{tool}::{r}"
+                    units[tool][r] = [key]
+                    sequences[key] = assembly.get(key, s)
         graph = rfe.read_graph(sample_dir / "assembly_graph.gfa") if (sample_dir / "assembly_graph.gfa").is_file() else None
         reads = checks.find_reads(sample_dir, (meta.get(sample, {}).get("sra_run") or "").strip()) if track == "short_read" else None
         long_file = sample_dir / os.environ.get("LONG_READS_FILE", "long_reads.fastq.gz")

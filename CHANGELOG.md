@@ -21,6 +21,10 @@ Both the Reliability and models view and the Bins view get a **Figure pack (zip)
 
 Under the matrix of bins, an *Explore the bins* panel draws the table's rows as linked charts: parallel coordinates of seven features and a GC-difference against copy-number scatter, each with a brush that hides the bins outside the range everywhere; a ridgeline of copy number by tool; a treemap of bases by tool and summary that filters the table on click; summaries by size band, check and copy-number spread; and a comparison of up to four pinned bins. A blank is never read as zero, brush and pins are kept in the address, and the pure parts are tested in Node and the interactions in a headless browser. See [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).
 
+### Documentation -- trial runs 2 and 3, and the OSF wording for the trial
+
+- `docs/registration/trial-run-2-2026-12-29.md` records the two later runs of the four-isolate trial (28 to 30 December 2026): all four isolates assembled, 1 of 24 tool runs failed (gplas2's own "no plasmid" message, recorded as a failure because the trial's checkout lacks the later correction). `docs/registration/osf-trial-paragraph.md` is the corrected paragraph for the OSF form (the earlier wording said the second trial had not been run) with a table of what changed. The trial is still not clean; a fourth run on rebuilt environments and verified databases is needed before the registered run.
+
 ### Added -- more in the Bins view of the report
 
 A bin's detail panel now draws its replicons as a network (listed co-resident pairs green, unlisted pairs of one type red as chimera candidates, any other pair grey and *unverified*, never compatible); each check's *rules* link carries its category's parameters; the provenance section shows which tools use which evidence and the SHA-256 of `scores.tsv` with the statement that the checks never read or change it; and the panel links to the plasmid maps, assembly graph, consensus tables and reconstruction levels where they exist. See [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).
@@ -3142,6 +3146,13 @@ history is lost, only the numbering is cleaner. See
 [docs/releases/](docs/releases/) for the full per-version notes.
 
 ## [Unreleased]
+
+### Fixed -- depth for records that are not contigs of the shared assembly, and why a program did not run
+- The per-bin check gave no depth to any bin of geNomad, gplas2_mob or plasmidSPAdes (327 of 479 bins on the four trial isolates): their record ids carry a tool prefix that matches no assembly contig. A record equal to an assembly contig (either strand) is now that contig; a record that is not (plasmidSPAdes' own contigs, merged or trimmed gplas2 records) gets its depth from the reads mapped onto those records alone, and the depth source says so. Whole-sequence identity only: a part of a contig is never matched.
+- The scorecard provenance now keeps the reason a program did not run (for example "amrfinder database not installed"), not only `not_evaluated`.
+- AMRFinderPlus from conda looks for its database under the path it was built in, so it reported "database not installed" although the environment holds one. PlasBench now passes the environment's own `share/amrfinderplus/data/latest` with `-d` when it exists.
+- The scorecard asks for the IS search over all contigs but never switched ISEScan on; it now does when ISEScan is installed and `ANNOTATE_WITH_ISESCAN` is unset (`BIN_SCORECARD_ISESCAN=0` keeps it off; `config.sh` sets `ANNOTATE_WITH_ISESCAN=0`, which is respected).
+- Not fixed, cause found: the marker check is blank for bins under 20 kb by design (`min_marker_bin_bp`), and the Pfam families for the maintenance search could not be fetched here (EBI unreachable from this machine).
 
 ### Fixed -- the per-bin check's provenance and depth reason, found by a run on real isolates
 - `benchmark.bin_scorecard.provenance.json` recorded an error message as the version of prodigal (`Unknown option.`) and of hmmsearch. A version is now read with each program's own flag (`-v`, `-h`) and kept only when it contains a version number, else `unreported`.

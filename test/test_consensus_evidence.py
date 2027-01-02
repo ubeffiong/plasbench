@@ -25,7 +25,8 @@ def check(label, condition, detail=""):
 
 def write(path, text):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(text, encoding="utf-8", newline="\n")
+    with open(Path(path), "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write(text)
 
 
 def seq(n, seed):

@@ -229,7 +229,8 @@ def main():
             parts = line.split("\t")
             lines.append("\t".join([parts[0], value] + parts[2:]) if parts[0] == setting else line)
         path = Path(cfg.name) / "rules.tsv"
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        with open(path, "w", encoding="utf-8", newline="\n") as _fh:
+            _fh.write("\n".join(lines) + "\n")
         return str(path)
 
     def refused(call):
@@ -244,13 +245,15 @@ def main():
         said = refused(lambda s=setting, v=value: ce.read_rules(rules_with(s, v)))
         check(f"the rules file refuses {setting} = {value}, naming it", said is not None and (setting in said or "must be below" in said), said)
     check("the shipped rules file still loads", refused(ce.read_rules) is None)
-    (Path(cfg.name) / "short.tsv").write_text("setting\tvalue\tmeaning\nmin_contig_length\t1000\tx\n", encoding="utf-8", newline="\n")
+    with open((Path(cfg.name) / "short.tsv"), "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write("setting\tvalue\tmeaning\nmin_contig_length\t1000\tx\n")
     said = refused(lambda: ce.read_rules(str(Path(cfg.name) / "short.tsv")))
     check("a rules file with a missing setting names it instead of a KeyError", said is not None and "missing" in said, said)
     families_text = Path(ce.FAMILIES_PATH).read_text(encoding="utf-8").splitlines()
     data_lines = [l for l in families_text if l.strip() and not l.startswith("#")]      # the header, then one row per tool
     first_tool_row = data_lines[1]
-    (Path(cfg.name) / "dup.tsv").write_text("\n".join(families_text + [first_tool_row]) + "\n", encoding="utf-8", newline="\n")
+    with open((Path(cfg.name) / "dup.tsv"), "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write("\n".join(families_text + [first_tool_row]) + "\n")
     said = refused(lambda: ce.read_families(str(Path(cfg.name) / "dup.tsv")))
     check("a tool with two rows in the families file is refused, not overwritten", said is not None and "two rows" in said, said)
     header = data_lines[0].split("\t")
@@ -258,7 +261,8 @@ def main():
     if len(header) == 6:
         def families_file(rows):
             path = Path(cfg.name) / "cycle.tsv"
-            path.write_text("\n".join(["\t".join(header)] + ["\t".join(r) for r in rows]) + "\n", encoding="utf-8", newline="\n")
+            with open(path, "w", encoding="utf-8", newline="\n") as _fh:
+                _fh.write("\n".join(["\t".join(header)] + ["\t".join(r) for r in rows]) + "\n")
             return str(path)
         cols = dict((name, i) for i, name in enumerate(header))
 
@@ -275,7 +279,8 @@ def main():
     # ---- the AMR and IS count file: a garbled cell is "not assessed", never a crash or a negative count ----------------------------------------------------------------------
     cfg = tempfile.TemporaryDirectory()
     loci_path = Path(cfg.name) / "loci.tsv"
-    loci_path.write_text("sample\tcontig\tamr_loci\tis_loci\ns\ta\tnan\t1\ns\tb\tinf\t\ns\tc\t-3\t2\ns\td\tabc\t1e400\ns\te\t2\t3\ns\tf\t\t\n", encoding="utf-8", newline="\n")
+    with open(loci_path, "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write("sample\tcontig\tamr_loci\tis_loci\ns\ta\tnan\t1\ns\tb\tinf\t\ns\tc\t-3\t2\ns\td\tabc\t1e400\ns\te\t2\t3\ns\tf\t\t\n")
     try:
         found = ce.read_loci(str(loci_path))
         check("a nan, infinite, negative or text locus count does not crash the reader", True)
@@ -286,7 +291,8 @@ def main():
     cfg.cleanup()
     cfg = tempfile.TemporaryDirectory()
     bad_rules = Path(cfg.name) / "rules.tsv"
-    bad_rules.write_text("\n".join(base).replace("chromosomal_depth_low\t0.75", "chromosomal_depth_low\tnan") + "\n", encoding="utf-8", newline="\n")
+    with open(bad_rules, "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write("\n".join(base).replace("chromosomal_depth_low\t0.75", "chromosomal_depth_low\tnan") + "\n")
     code = subprocess.run([sys.executable, str(ROOT / "python" / "consensus_evidence.py"), "--help"], capture_output=True, text=True).returncode
     check("the evidence command still answers --help", code == 0)
     cfg.cleanup()

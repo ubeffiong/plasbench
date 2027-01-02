@@ -534,11 +534,13 @@ class Project:
         if entry["mode"] == "manual":
             info["reason"] = entry["manual"]["reason"]
         elif installed:
-            try:
-                import source_install
-                found = source_install.command_info(exe)
-            except Exception:  # noqa: BLE001
-                found = None
+            def probe():
+                try:
+                    import source_install
+                    return source_install.command_info(exe)   # a PATH search: remembered, so a warm Tools call does not repeat it
+                except Exception:  # noqa: BLE001
+                    return None
+            found = loadcache.ttl(("install_info", str(self.root), exe, entry["commit"]), 30, probe)
             if found:
                 info.update(revision=found["commit"], installed_ref=found.get("ref", ""), installed_at=found.get("installed_at", ""), current=found["commit"] == entry["commit"])
         return info
