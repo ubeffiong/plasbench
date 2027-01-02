@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as home:
     check("a name that is not a shipped add-on is refused with the reason", "not a shipped add-on" in out and "nosuchtool" in out, out[-800:])
 
 with tempfile.TemporaryDirectory() as home:
-    out = setup(home, "plsmd")
+    out = setup(home, "plsmd", {"PLSMD_CMD": "plsmd-not-installed"})   # a name no machine has, so a machine with plsMD installed still sees it missing
     check("plsmd is checked as an installer profile, not as a manifest", "(plsmd)" in out and not (Path(home) / ".plasbench" / "tools" / "plsmd").exists(), out[-800:])
     check("a missing plsMD queues `install-tools plsmd`, not a Docker recipe", "install-tools plsmd" in out and "Docker image" not in out, out[-1500:])
 

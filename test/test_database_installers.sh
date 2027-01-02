@@ -19,6 +19,8 @@ echo "mob_init ran" >> "$TMP/mob_calls.log"
 EOF
 chmod +x "$TMP/bin_mob/mob_init"
 
+source "$HERE/hide_tool.sh"
+NO_MOB_PATH="$(hide_tool mob_recon)"   # the installer follows mob_recon to the real MOB-suite database; on a machine that has it the database is "already present"
 if PATH="/usr/bin:/bin" bash "$ROOT/env/download_mobsuite_db.sh" --yes 2>"$TMP/err.log"; then
     echo "FAIL: missing mob_init should be refused" >&2; exit 1
 fi
@@ -26,12 +28,12 @@ grep -qi "mob_init not found" "$TMP/err.log" || { echo "FAIL: expected a clear m
 echo "download_mobsuite_db.sh refuses cleanly when mob_init is missing -> PASS"
 
 : > "$TMP/mob_calls.log"
-PATH="$TMP/bin_mob:$PATH" bash "$ROOT/env/download_mobsuite_db.sh" --yes
+PATH="$TMP/bin_mob:$NO_MOB_PATH" bash "$ROOT/env/download_mobsuite_db.sh" --yes
 [[ -s "$TMP/mob_calls.log" ]] || { echo "FAIL: --yes should have run mob_init" >&2; exit 1; }
 echo "download_mobsuite_db.sh --yes actually runs mob_init -> PASS"
 
 : > "$TMP/mob_calls.log"
-if PATH="$TMP/bin_mob:$PATH" bash "$ROOT/env/download_mobsuite_db.sh" < /dev/null; then
+if PATH="$TMP/bin_mob:$NO_MOB_PATH" bash "$ROOT/env/download_mobsuite_db.sh" < /dev/null; then
     echo "FAIL: declining should exit non-zero" >&2; exit 1
 fi
 [[ ! -s "$TMP/mob_calls.log" ]] || { echo "FAIL: declining must not run mob_init" >&2; exit 1; }
