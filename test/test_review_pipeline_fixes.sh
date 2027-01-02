@@ -189,16 +189,20 @@ mkdir -p "$2/genomad_db"; echo part > "$2/genomad_db/half"
 [[ -n "${FAKE_DB_FAIL:-}" ]] && exit 1
 echo full > "$2/genomad_db/full"
 EOF
+# PLASMe_db.py as the installer drives it now: it takes --threads only and builds DB (with the DIAMOND index) NEXT TO ITS OWN SCRIPT; the installer fetches DB.zip itself with
+# curl, so PLASME_ZIP_URL points at a local file and nothing is downloaded
 cat > "$TMP/dbbin/PLASMe_db.py" <<'EOF'
 #!/usr/bin/env bash
-# PLASMe_db.py --database DIR
-mkdir -p "$2"; echo part > "$2/half"
+d="$(cd "$(dirname "$0")" && pwd)/DB"
+mkdir -p "$d"; echo part > "$d/half"
 [[ -n "${FAKE_DB_FAIL:-}" ]] && exit 1
-echo full > "$2/full"
+echo full > "$d/full"; : > "$d/plsdb_Mar30.dmnd"
 EOF
+printf 'not a real archive\n' > "$TMP/DB.zip.src"
 chmod +x "$TMP/dbbin/genomad" "$TMP/dbbin/PLASMe_db.py"
 (
     export PATH="$TMP/dbbin:$PATH"
+    export PLASME_ZIP_URL="file://$TMP/DB.zip.src"
     FAKE_DB_FAIL=1 bash "$ROOT/env/download_genomad_db.sh" --yes --output "$TMP/gdb" > "$TMP/g1.log" 2>&1 && { echo "FAIL: a failed genomad download must fail the installer" >&2; exit 1; }
     [[ ! -e "$TMP/gdb/genomad_db" ]] || { echo "FAIL: a half-downloaded genomad_db was left in place" >&2; exit 1; }
     bash "$ROOT/env/download_genomad_db.sh" --yes --output "$TMP/gdb" > "$TMP/g2.log" 2>&1 || { cat "$TMP/g2.log" >&2; echo "FAIL: genomad installer" >&2; exit 1; }

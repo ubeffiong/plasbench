@@ -984,6 +984,9 @@ export RUN_PLSMD="${RUN_PLSMD:-0}"
 export PLSMD_CMD="${PLSMD_CMD:-plsMD}"
 export PLSMD_DB="${PLSMD_DB:-}"
 export PLSMD_THREADS="${PLSMD_THREADS:-$THREADS}"
+# BLAST search mode of plsMD's preprocessing: megablast (the default, about 40 times faster on a 450 kb slice, 8 s against 335 s; on the first real isolate three of four
+# records were identical and one was 611 bp shorter). Needs a plsMD installed with the current `plasbench install-tools plsmd`. A value other than these two is refused.
+export PLSMD_BLAST_TASK="${PLSMD_BLAST_TASK:-megablast}"
 # Evaluation additions learned from PlasEval, plsMD and GAEMR (docs/SCIENTIFIC_GUIDE.md section 7.9). All descriptive.
 #   RUN_BIN_AGREEMENT      best-match (non-one-to-one) P/R/F1 and split/join dissimilarity on the contig labels;
 #                          DISSIMILARITY_ALPHA is the length exponent (0 ignores contig length, 1 is fully weighted).

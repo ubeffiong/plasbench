@@ -9,7 +9,7 @@ a methods file, a changelog and the code. This catalogue is the index to all of 
 explains the method in depth.
 
 **Size at the time of writing:** 460 analysis modules, 26 registered tools and baselines (20 real tools), 461 registered
-outputs, 74 run switches, 812 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+outputs, 74 run switches, 813 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -1417,7 +1417,7 @@ These `RUN_*` settings in `config/config.sh` turn an analysis on or off (1 = on)
 | `RUN_PEFR_POSTERIOR` | `1` | 0: skip the joint posterior in stage 6 (benchmark.pefr_posterior*.tsv; docs/PEFR.md). It only reads tables stage 6 already wrote and changes no score |
 | `RUN_PEFR_STRUCTURE` | `1` | 0: skip PEFR stage 3 in stage 6 (graph-level cycle model, long-read and Hi-C evidence when those reads exist, conditional reconstruction; benchmark.pefr_switches/walks/bridges/hic/reconstruction/graph_identifiability/orthogonal_evidence.tsv). Reads the contigs and reads already on disk, skips an isolate with no graph, and changes no score |
 | `RUN_PEFR_EXPORT` | `1` | 0: skip the equivalence-class JSON and Bandage CSV written for each isolate with a graph (results/<sample>/pefr_inference/, benchmark.pefr_exports.tsv). Reads tables stage 6 already wrote and changes no score |
-| `RUN_BIN_SCORECARD` | `1` | 0: skip the per-bin biological check in stage 6 (benchmark.bin_scorecard.tsv, bin_checks.tsv, bin_scorecard_contigs.tsv, and bin_scorecard_validation.tsv for isolates with a reference; docs/BIN_SCORECARD.md). Annotates the contigs of the predicted bins only, descriptive, changes no score or rank |
+| `RUN_BIN_SCORECARD` | `1` | 0: skip the per-bin biological check in stage 6 (benchmark.bin_scorecard.tsv, bin_checks.tsv, bin_scorecard_contigs.tsv, bin_features.tsv, and bin_scorecard_validation.tsv for isolates with a reference; docs/BIN_SCORECARD.md). Annotates the contigs of the predicted bins only, descriptive, changes no score or rank |
 | `RUN_CONSENSUS_EVIDENCE` | `1` | 0: skip the tool-agreement tables in stage 6 (benchmark.contig_manifest.tsv, bin_overlap_edges.tsv, tool_diversity.tsv; docs/CONSENSUS.md). Reads files stage 4 and 5 wrote, runs no tool and changes no score or rank |
 | `RUN_POSTERIOR_GRAPH` | `0` | 1: run the experimental posterior-graph track in stage 6 for every sample with an assembly graph (benchmark.posterior_*.tsv; docs/POSTERIOR_GRAPH.md). Off by default: it costs minutes per isolate and changes no score |
 | `RUN_PLASEVAL_GATE` | `auto` | see the comment block above it in config/config.sh |

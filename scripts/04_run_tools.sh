@@ -694,6 +694,9 @@ run_plsmd() {
         if ! have "$PLSMD_CMD"; then
             warn "plsmd is enabled but '$PLSMD_CMD' is not installed; skipped for $SAMPLE"
             record_status "$SAMPLE" "$TOOL" "skipped" "" "command unavailable (install it: plasbench install-tools plsmd --yes; no Docker needed)"
+        elif [[ "${PLSMD_BLAST_TASK:-megablast}" != "blastn" && "${PLSMD_BLAST_TASK:-megablast}" != "megablast" ]]; then
+            warn "PLSMD_BLAST_TASK must be blastn or megablast (got '$PLSMD_BLAST_TASK'); plsmd skipped for $SAMPLE"
+            record_status "$SAMPLE" "$TOOL" "skipped" "" "PLSMD_BLAST_TASK must be blastn or megablast"
         elif [[ -z "${PLSMD_DB:-}" ]]; then
             warn "plsmd needs PLSMD_DB (the PLSDB BLAST index prefix); skipped for $SAMPLE"
             record_status "$SAMPLE" "$TOOL" "skipped" "" "PLSMD_DB not set"
@@ -714,7 +717,7 @@ run_plsmd() {
             if profile_exec "$PLSMD_CMD" --preprocessing --input fasta --dir "$OUT/input" --output "$OUT/preprocessing" --threads "$PLSMD_THREADS" --db "$PLSMD_DB" > "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 profile_exec "$PLSMD_CMD" --processing --dir "$OUT/preprocessing" --output "$OUT/processing" >> "$LOG_DIR/${SAMPLE}.${TOOL}.log" 2>&1 && \
                 bash "$ADAPT/adapt_plsmd.sh" "$OUT/processing" "$CONTIGS" "$PRED" 2>> "$LOG_DIR/${SAMPLE}.${TOOL}.log"; then
-                mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "database: $PLSMD_DB" "$(profile_elapsed "$START")"
+                mark_complete "$DONE"; record_status "$SAMPLE" "$TOOL" "completed" "$PRED" "database: $PLSMD_DB$([[ "${PLSMD_BLAST_TASK:-megablast}" != blastn ]] && printf '; BLAST task: %s (upstream uses blastn)' "${PLSMD_BLAST_TASK:-megablast}")" "$(profile_elapsed "$START")"
             else
                 rm -f "$PRED" "$DONE"; warn "plsmd failed for $SAMPLE; excluded from scoring"; record_status "$SAMPLE" "$TOOL" "failed" "" "see $LOG_DIR/${SAMPLE}.${TOOL}.log" "$(profile_elapsed "$START")"
             fi

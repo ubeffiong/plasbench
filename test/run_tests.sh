@@ -111,6 +111,7 @@ pb_run bash test_capability_cache.sh
 pb_run bash test_thread_budget.sh
 pb_run bash test_plsmd_adapter.sh
 pb_run bash test_plsmd_stage.sh
+pb_run bash test_plsmd_blast_task.sh
 pb_run bash test_plasbin_flow_stage.sh
 pb_run bash test_user_tool_stage.sh
 pb_run bash test_user_tool_multitask_stage.sh

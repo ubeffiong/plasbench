@@ -66,6 +66,22 @@ run_stage RUN_PLSMD=1 ASSEMBLER=unicycler PLSMD_DB="$TMP/db/plsdb" FAKE_PLSMD_FA
 [[ "$(col 3)" == "failed" ]] || { echo "FAIL: a crashing plsMD should be failed" >&2; cat "$STATUS" >&2; exit 1; }
 echo "a crashing plsMD is a tool failure -> PASS"
 
+run_stage RUN_PLSMD=1 ASSEMBLER=unicycler PLSMD_DB="$TMP/db/plsdb" PLSMD_BLAST_TASK=fast
+[[ "$(col 3)" == "skipped" && "$(col 5)" == *"blastn or megablast"* ]] || { echo "FAIL: an unknown BLAST task must skip with the reason" >&2; cat "$STATUS" >&2; exit 1; }
+echo "an unknown PLSMD_BLAST_TASK is a skip with the reason, not a silent run -> PASS"
+
+run_stage RUN_PLSMD=1 ASSEMBLER=unicycler PLSMD_DB="$TMP/db/plsdb" PLSMD_BLAST_TASK=megablast
+[[ "$(col 3)" == "completed" && "$(col 5)" == *"BLAST task: megablast (upstream uses blastn)"* ]] || { echo "FAIL: megablast must complete and be named in the status reason" >&2; cat "$STATUS" >&2; exit 1; }
+echo "megablast is allowed and recorded as a departure from upstream -> PASS"
+
+run_stage RUN_PLSMD=1 ASSEMBLER=unicycler PLSMD_DB="$TMP/db/plsdb"
+[[ "$(col 3)" == "completed" && "$(col 5)" == *"BLAST task: megablast (upstream uses blastn)"* ]] || { echo "FAIL: the default must be megablast and named in the status reason" >&2; cat "$STATUS" >&2; exit 1; }
+echo "the default is megablast and is recorded as a departure from upstream -> PASS"
+
+run_stage RUN_PLSMD=1 ASSEMBLER=unicycler PLSMD_DB="$TMP/db/plsdb" PLSMD_BLAST_TASK=blastn
+[[ "$(col 3)" == "completed" && "$(col 5)" != *"BLAST task"* ]] || { echo "FAIL: blastn (upstream's mode) must not be flagged as a departure" >&2; cat "$STATUS" >&2; exit 1; }
+echo "blastn (upstream's mode) leaves the status reason as before -> PASS"
+
 run_stage RUN_PLSMD=0
 [[ -z "$(col 3)" ]] || { echo "FAIL: RUN_PLSMD=0 must record no plsmd row" >&2; cat "$STATUS" >&2; exit 1; }
 echo "RUN_PLSMD=0 records nothing -> PASS"

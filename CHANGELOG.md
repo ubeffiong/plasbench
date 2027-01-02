@@ -21,6 +21,13 @@ history is lost, only the numbering is cleaner. See
 
 README sections "Shown in the report: the Reliability and models view" and "Added on 2 January" give the formulas (isotonic reliability curve, coverage band, kernel density, treemap, query grammar), the choices, what each is not and what is not built; `docs/METHODS.md`, `docs/MODEL_VALIDATION.md`, `docs/REPORT_MODELS.md` (with how each piece is tested) and `docs/BIN_SCORECARD.md` are updated; six capabilities are listed in `docs/CAPABILITIES.md`.
 
+### Fixed -- gplas2_mob "no suitable plasmids" was still recorded as failed
+- The fix that records gplas's own "There are no suitable plasmids to create the walks" answer as a completed run with an empty prediction wrote its marker one folder
+  above the one `adapters/adapt_gplas.sh` reads (`OUT/`, while the adapter is given `OUT/results`). The adapter never saw it, exited 3 ("no output from gplas") and
+  `tool_status.tsv` still said `failed` for *E. coli* samn21037614 in the fourth OPBI trial run (2 January 2027). The marker is now written under `OUT/results/`.
+  `test/test_gplas_predict_or_none.sh` now runs the adapter on the folder `04_run_tools.sh` gives it, and fails without the fix (the earlier unit test put the marker in the
+  adapter's own folder, so it could not see the mismatch).
+
 ### Added -- a figure pack, shared search and a measured budget for the model and bin views
 
 Both the Reliability and models view and the Bins view get a **Figure pack (zip)** button that saves every visible card as SVG and CSV, each stamped with the version line (`assets/report/figure_pack.html`, a stored zip written in the page and checked against Python's `zipfile`). The models bar now folds away a card when none of its rows match, and its text box is shared with the Bins search. `test/test_report_budget.py` measures the size and build time of the new sections (a 30000-row table gives a section no bigger than a 4000-row one) and prints the margin.
@@ -28,6 +35,10 @@ Both the Reliability and models view and the Bins view get a **Figure pack (zip)
 ### Added -- linked charts in the Bins view: brushing, parallel coordinates, ridgeline, treemap, summaries and comparison
 
 Under the matrix of bins, an *Explore the bins* panel draws the table's rows as linked charts: parallel coordinates of seven features and a GC-difference against copy-number scatter, each with a brush that hides the bins outside the range everywhere; a ridgeline of copy number by tool; a treemap of bases by tool and summary that filters the table on click; summaries by size band, check and copy-number spread; and a comparison of up to four pinned bins. A blank is never read as zero, brush and pins are kept in the address, and the pure parts are tested in Node and the interactions in a headless browser. See [docs/BIN_SCORECARD.md](docs/BIN_SCORECARD.md).
+
+### Changed -- plsMD now runs a faster BLAST mode by default (megablast), and the first timing is recorded
+
+- `PLSMD_BLAST_TASK` now defaults to `megablast`; `blastn` (upstream's own mode) stays available by setting it. plsMD's preprocessing spent almost all of its 13,234 s on `blastn -task blastn` against the full PLSDB. On a 450 kb slice `megablast` took 8 s against 335 s with the same hits; on the whole first real isolate it finished preprocessing in 102 s, and three of four records were identical while the fourth was 611 bp shorter, so it is a departure from upstream, recorded in every completed status reason (`BLAST task: megablast (upstream uses blastn)`). plsMD itself is still opt-in and is not one of the five registered tools, so no registered score, rank or setting changes; the 13,234 s run of 31 December used `blastn`, so it is the reference for what `blastn` gives. `blastn -mt_mode 1` was slower (one long contig cannot be split) and is not offered. Needs a plsMD installed with the current `plasbench install-tools plsmd`, which patches the one line. Evidence: `docs/tool-inventory/evidence/2027-01-02_plsmd_blast_task_benchmark.tsv`.
 
 ### Documentation -- trial runs 2 and 3, and the OSF wording for the trial
 

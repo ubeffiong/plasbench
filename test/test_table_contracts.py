@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The column contracts (config/table_contracts.tsv): what today's code writes still honours them, and a rename, removal or reorder is caught.
 
-UPDATE_TABLE_CONTRACTS=1 python test/test_table_contracts.py rewrites the file from today's headers (an intended appended column), then checks as usual.
+UPDATE_TABLE_CONTRACTS=1 python test/test_table_contracts.py rewrites the file from today's headers (an intended appended column), keeping every contract it does not re-observe, then checks as usual.
 """
 
 import csv
@@ -153,7 +153,7 @@ def produced():
 tables = produced()
 if os.environ.get("UPDATE_TABLE_CONTRACTS") == "1":
     existing = tc.load()
-    merged = {}
+    merged = dict(existing)   # a contract is append-only: one this test does not produce (a table another job writes) is kept, never dropped
     for name, header in tables.items():
         old = existing.get(name)
         merged[name] = (old[0] if old else SCHEMA, header)

@@ -34,6 +34,12 @@ rc=0; run noseeds noseeds || rc=$?
 [[ "$rc" == 0 && -f "$TMP/noseeds/$GPLAS_NO_SEEDS_MARKER" ]] && grep -q "no suitable plasmids" "$TMP/noseeds.log" || { echo "FAIL: 'no suitable plasmids' must count as a run that found nothing" >&2; exit 1; }
 echo "gplas's own 'no plasmid' answer is a completed run with a marker, and its output stays in the log -> PASS"
 
+# The chain as scripts/04_run_tools.sh runs it: the adapter is given OUT_DIR/results. The marker must be where the adapter looks (the fourth OPBI trial run recorded
+# this very case as failed because the marker was one folder up).
+rc=0; bash "$ROOT/adapters/adapt_gplas.sh" "$TMP/noseeds/results" /dev/null "$TMP/noseeds.plasmid.fasta" 2> "$TMP/noseeds.err" || rc=$?
+[[ "$rc" == 0 && -f "$TMP/noseeds.plasmid.fasta" && ! -s "$TMP/noseeds.plasmid.fasta" ]] && grep -q 'empty prediction' "$TMP/noseeds.err" || { echo "FAIL: the adapter must read the marker from the folder 04_run_tools.sh gives it (OUT_DIR/results)" >&2; cat "$TMP/noseeds.err" >&2; exit 1; }
+echo "the adapter, given OUT_DIR/results as 04_run_tools.sh does, reads the marker and records an empty prediction -> PASS"
+
 rc=0; run other other || rc=$?
 [[ "$rc" != 0 && ! -e "$TMP/other/$GPLAS_NO_SEEDS_MARKER" ]] || { echo "FAIL: another gplas failure must stay a failure" >&2; exit 1; }
 echo "another failure stays a failure and writes no marker -> PASS"

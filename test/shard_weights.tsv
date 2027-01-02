@@ -241,6 +241,7 @@ test_platon_db_download.sh	0.3
 test_plsdb_novelty.py	0.3
 test_plsmd_adapter.sh	0.3
 test_plsmd_stage.sh	4.0
+test_plsmd_blast_task.sh	1.0
 test_popen_pipeline_timeouts.py	10.0
 test_power_analysis.py	0.3
 test_pr_curve_chart.py	0.3
