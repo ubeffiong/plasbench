@@ -117,12 +117,14 @@ mkdir -p "$TMP/bin_plasme"
 cat > "$TMP/bin_plasme/PLASMe_db.py" <<EOF
 #!/usr/bin/env bash
 echo "PLASMe_db.py \$*" >> "$TMP/plasme_calls.log"
-out=""
-while [[ \$# -gt 0 ]]; do case "\$1" in --database) out="\$2"; shift 2;; *) shift;; esac; done
+# the real script takes --threads only and builds DB (with its DIAMOND index) next to itself; the installer fetches the archive with curl, so the URL is a local file
+out="\$(cd "\$(dirname "\$0")" && pwd)/DB"
 mkdir -p "\$out"
 printf 'marker' > "\$out/db.marker"
+: > "\$out/plsdb_Mar30.dmnd"
 EOF
 chmod +x "$TMP/bin_plasme/PLASMe_db.py"
+printf 'not a real archive\n' > "$TMP/DB.zip.src"; export PLASME_ZIP_URL="file://$TMP/DB.zip.src"
 
 if PATH="/usr/bin:/bin" bash "$ROOT/env/download_plasme_db.sh" --yes 2>"$TMP/err.log"; then
     echo "FAIL: missing PLASMe_db.py should be refused" >&2; exit 1
