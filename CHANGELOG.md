@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Documentation -- every environment variable the code reads is documented, and a test keeps it so
+- `docs/ENVIRONMENT_VARIABLES.md` (new, linked from the README and from `docs/SETTINGS.md`) describes the 140 variables the code reads that are not settings of `config/config.sh`: the operating-system, CI and scheduler variables it reads, credentials and licences, the switches of a run, downloads, tool installs, Docker and cluster use, the command line and web app, and the test hooks. 106 of them were in no document; the descriptions were written from the code that reads each.
+- `test/test_environment_variables.py` fails when the code reads a variable that is in none of `config/config.sh`, `docs/SETTINGS.md` and the new page, and when the page names a variable nothing reads. It counts `os.environ`, `environ` and `env` reads and ignores `env["NAME"] = value`, which sets a variable for a child process.
+
 ### Fixed -- the Pfam fetch for the maintenance search survives a passing network fault
 - `plasbench analysis maintenance-hmm fetch` stopped at the first HTTP error, so one answer of 404 from InterPro for PF06296 (a 404 on one day, 200 the next) left the maintenance search with no HMM file at all. A timeout or 404 is now tried three times. A family that still answers 404 on every try is skipped with a warning and listed under `unavailable` in `maintenance.sources.json`; any other error that lasts is raised, so a passing fault cannot silently shrink the search; when no family downloads, the fetch fails.
 - With the twelve families fetched (from a machine that can reach EBI; WSL here could not), the maintenance search found partition and toxin-antitoxin families on the bins of all four trial isolates, where it was blank on every bin before.

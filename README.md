@@ -79,7 +79,7 @@ makes no host-linkage claim, and several of its tool adapters have not yet been 
 A small physical control: `plasbench materialize-meta-bmock12 --out-dir "$HOME/.local/share/plasbench/metagenomics/controls"` downloads and verifies BMock12's
 assembly, graph and gold standard (not its ~64 Gbp of reads). It is chromosome-only truth: it measures false positives, never plasmid recall.
 
-**Start here:** [quick start](docs/QUICKSTART.md) · [which tools are covered and how far each is checked](docs/TOOL_COVERAGE.md) · [what an external review found and what is fixed](docs/REVIEW_STATUS.md) · [architecture](docs/ARCHITECTURE.md) · [settings](docs/SETTINGS.md) · [tool compatibility](docs/COMPATIBILITY.md)
+**Start here:** [quick start](docs/QUICKSTART.md) · [which tools are covered and how far each is checked](docs/TOOL_COVERAGE.md) · [what an external review found and what is fixed](docs/REVIEW_STATUS.md) · [architecture](docs/ARCHITECTURE.md) · [settings](docs/SETTINGS.md) · [environment variables outside the settings](docs/ENVIRONMENT_VARIABLES.md) · [tool compatibility](docs/COMPATIBILITY.md)
 
 ## Tool coverage
 
