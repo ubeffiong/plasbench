@@ -19,6 +19,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from collections import defaultdict
@@ -62,25 +63,50 @@ def download(accession, opener=urllib.request.urlopen):
         return gzip.decompress(response.read()).decode("utf-8")
 
 
-def fetch(directory=None, families=None, fetcher=download):
+def fetch_one(accession, fetcher, tries=3, pause=3.0):
+    """(HMM text, '') for one family, or ('', why it is unavailable). InterPro answered HTTP 404 for PF06296 on one day and 200 on the next, so a 404 is tried `tries` times like any other
+    network error; only a 404 on every try marks the family unavailable (skipped and recorded). Any other error that lasts is raised, because a family skipped for a passing network
+    fault would silently shrink the search."""
+    for attempt in range(tries):
+        try:
+            return fetcher(accession), ""
+        except OSError as error:
+            last = attempt + 1 == tries
+            if getattr(error, "code", None) == 404:
+                if last:
+                    return "", f"InterPro answered HTTP 404 for its HMM on {tries} tries"
+            elif last:
+                raise
+            time.sleep(pause)
+    return "", ""
+
+
+def fetch(directory=None, families=None, fetcher=download, pause=3.0):
     """Download every family, check that the accession and the Pfam name in the file are the ones the table lists, and write maintenance.hmm and maintenance.sources.json.
-    Raises ValueError when a file is not the family the table names (the table is not trusted over the source). -> the path of maintenance.hmm."""
+    A family InterPro has no HMM for is skipped and listed under `unavailable` in maintenance.sources.json with a warning; the search then runs without it.
+    Raises ValueError when a file is not the family the table names (the table is not trusted over the source) or when no family could be downloaded. -> the path of maintenance.hmm."""
     directory = Path(directory or default_dir())
     directory.mkdir(parents=True, exist_ok=True)
     families = families or load_families()
     if fetcher is download:
         net_require(["interpro"], action="Downloading the Pfam families for the maintenance search", hint="Place a maintenance.hmm you downloaded elsewhere in the database folder.")
-    parts, sources = [], []
+    parts, sources, unavailable = [], [], []
     for accession, info in sorted(families.items()):
-        text = fetcher(accession)
+        text, why = fetch_one(accession, fetcher, pause=pause)
+        if why:
+            unavailable.append({"accession": accession, "name": info["pfam_name"], "reason": why})
+            print(f"maintenance_hmm.py: warning: {accession} {info['pfam_name']} skipped: {why}", file=sys.stderr)
+            continue
         name, found = hmm_header(text)
         if found != accession or name != info["pfam_name"]:
             raise ValueError(f"{accession}: the downloaded HMM is {found} {name!r}, the table says {info['pfam_name']!r}")
         parts.append(text if text.endswith("\n") else text + "\n")
         sources.append({"accession": accession, "name": name, "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()})
+    if not parts:
+        raise ValueError("no family could be downloaded: " + "; ".join(f"{u['accession']} {u['reason']}" for u in unavailable))
     target = directory / "maintenance.hmm"
     target.write_text("".join(parts), encoding="utf-8")
-    (directory / "maintenance.sources.json").write_text(json.dumps({"fetched": datetime.now(timezone.utc).isoformat(), "families": sources}, indent=2) + "\n", encoding="utf-8")
+    (directory / "maintenance.sources.json").write_text(json.dumps({"fetched": datetime.now(timezone.utc).isoformat(), "families": sources, "unavailable": unavailable}, indent=2) + "\n", encoding="utf-8")
     return target
 
 

@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- the Pfam fetch for the maintenance search survives a passing network fault
+- `plasbench analysis maintenance-hmm fetch` stopped at the first HTTP error, so one answer of 404 from InterPro for PF06296 (a 404 on one day, 200 the next) left the maintenance search with no HMM file at all. A timeout or 404 is now tried three times. A family that still answers 404 on every try is skipped with a warning and listed under `unavailable` in `maintenance.sources.json`; any other error that lasts is raised, so a passing fault cannot silently shrink the search; when no family downloads, the fetch fails.
+- With the twelve families fetched (from a machine that can reach EBI; WSL here could not), the maintenance search found partition and toxin-antitoxin families on the bins of all four trial isolates, where it was blank on every bin before.
+
 ### Documentation -- trial runs 2 and 3, and the OSF wording for the trial
 
 - `docs/registration/trial-run-2-2026-12-29.md` records the two later runs of the four-isolate trial (28 to 30 December 2026): all four isolates assembled, 1 of 24 tool runs failed (gplas2's own "no plasmid" message, recorded as a failure because the trial's checkout lacks the later correction). `docs/registration/osf-trial-paragraph.md` is the corrected paragraph for the OSF form (the earlier wording said the second trial had not been run) with a table of what changed. The trial is still not clean; a fourth run on rebuilt environments and verified databases is needed before the registered run.
