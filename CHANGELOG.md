@@ -13,6 +13,14 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- the command bar dims the chart marks of the rows it hides
+
+The command bar of the Reliability and models view used to hide table rows only; a chart kept every mark. Now the marks of the range, bar, stacked-bar, matrix and scatter charts carry `data-row`, the position of their row in the table behind the card, and the bar dims the marks of the rows it hides (the opacity is set on the mark, so an exported SVG shows it too). The card says how many of the drawn rows are shown. A curve or a cell that sums several rows has no single row to follow; its card says so and the table under it is filtered. Nothing is recomputed: the axes stay where they are. One decision per row now comes from the rows stored with the card, for the table row and the mark alike. Tests: `test/test_chart_row_links.py` (every mark names its own row, also with the input reversed; a link is removed rather than left pointing at another row) and new checks in `test/test_models_bar_browser.py`.
+
+### Fixed -- two tests that the merged work had left failing
+
+`test/test_report_atlas_coverage.py` now lists `bin_features` as drawn in the Bins view's detail panel, and `test/test_models_neutrality.py` names the one chart module that may import the calibration helpers to draw a curve (no scorer may).
+
 ### Added -- `benchmark.bin_features.tsv` and a feature map for each predicted bin
 
 `plasbench analysis bin-scorecard` now also writes `benchmark.bin_features.tsv` (append-only contract): one row per annotated feature of each predicted bin, with the contig, the contig's offset in the bin and the start and end on the contig. The report's detail panel draws it as a circle only when the assembly graph closes the bin, otherwise as contigs on a line (a boundary is not a join). Maintenance genes have no coordinates and are not on the map; a bin that was not annotated has no rows; a blank position is blank, never 0. No scorer reads it.

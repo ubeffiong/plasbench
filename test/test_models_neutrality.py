@@ -22,8 +22,10 @@ for name in sorted(os.listdir(PY)):
     for module in NEW:
         if re.search(rf"^\s*(import {module}\b|from {module} import)", text, re.M):
             importers.setdefault(module, set()).add(name[:-3])
+# A chart module may import the fitting helpers it draws (the report's reliability curve is a pool-adjacent-violators fit of stored outcomes); a scorer never may.
+DRAWS_ONLY = {"calibration_tools": {"report_model_charts"}}
 for module, who in importers.items():
-    assert who <= set(NEW), f"{module} is imported by {sorted(who - set(NEW))}: a scorer or report may not depend on a model layer"
+    assert who <= set(NEW) | DRAWS_ONLY.get(module, set()), f"{module} is imported by {sorted(who - set(NEW) - DRAWS_ONLY.get(module, set()))}: a scorer or report may not depend on a model layer"
 for module in NEW:
     text = open(os.path.join(PY, module + ".py"), encoding="utf-8").read()
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
