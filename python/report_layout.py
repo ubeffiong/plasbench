@@ -63,6 +63,9 @@ VIEWS = [
     ('reliability', 'Reliability and models', 'Reliability and models', 'check',
      'What each evaluation-side model says, whether it may say anything yet, and how far the run is from the gates that let it. Descriptive and exploratory; nothing here scores or ranks a tool.', False,
      'rel-overview rel-calibration rel-conformal rel-consensus rel-repeats rel-ablation rel-features rel-exact rel-cards'),
+    ('workbench', 'Evidence workbench', 'Evidence workbench', 'pulse',
+     'Every PEFR, posterior-graph and model table of the run in one place: what was written, where it is drawn, and a selection (an isolate, a tool, a record) that every panel follows. Descriptive and exploratory; nothing here scores or ranks a tool.', False,
+     'wb-overview'),
     ('quality', 'Data and reference quality', 'Data and reference quality', 'shield',
      'The reference standard the scores rest on (design, tiers, labels, repeats) and checks on the assemblies, the cohort and the runs. Each card carries a status; open it for the detail.', True,
      'headline-design assembly-quality cohort-qc quast-diagnostics database-membership health isolate-difficulty reads-only orthogonal-evidence excluded-replicons label-schemes truth-label-audit learn-truthqc learn-readqc learn-assembly learn-refaudit metadata-completeness samples tools'),
@@ -101,7 +104,7 @@ ICONS = {
 SHORT_LABELS = {
     "evidence-board": "Evidence board", "ev-ranking": "Ranking certainty", "ev-truth": "Truth uncertainty", "ev-reconstruction": "Reconstruction levels", "ev-amr": "Resistance placement", "ev-epidemiology": "Epidemiological fidelity",
     "ev-difficulty": "Difficulty and generalisation", "ev-calibration": "Confidence calibration", "ev-robustness": "Robustness", "ev-cost": "Cost", "ev-design": "Metrics and tools", "ev-graph": "Assembly graph",
-    "reads-only": "No reference", "atlas": "Evidence atlas", "atlas-mge": "Mobile elements", "atlas-consensus": "Consensus", "bins": "Per-bin checks", "bins-truth": "Checks against the truth", "bins-thresholds": "Thresholds", "bins-provenance": "Provenance", "rel-overview": "What may be said yet", "rel-calibration": "Calibration", "rel-conformal": "Conformal reliability", "rel-consensus": "Evidence families", "rel-repeats": "Repeat copy number", "rel-ablation": "Ablation", "rel-features": "Feature models", "rel-exact": "Exact dissimilarity", "rel-cards": "Model cards",
+    "reads-only": "No reference", "atlas": "Evidence atlas", "wb-overview": "Evidence workbench", "atlas-mge": "Mobile elements", "atlas-consensus": "Consensus", "bins": "Per-bin checks", "bins-truth": "Checks against the truth", "bins-thresholds": "Thresholds", "bins-provenance": "Provenance", "rel-overview": "What may be said yet", "rel-calibration": "Calibration", "rel-conformal": "Conformal reliability", "rel-consensus": "Evidence families", "rel-repeats": "Repeat copy number", "rel-ablation": "Ablation", "rel-features": "Feature models", "rel-exact": "Exact dissimilarity", "rel-cards": "Model cards",
     "which-tool": "Which tool, for what",
     "fig-landscape": "3D landscape", "fig-ladder": "Reconstruction ladder", "fig-forest": "CPRR differences", "fig-distributions": "CPRR distributions",
     "fig-heatmap": "Tool heatmap", "fig-radar": "Tool fingerprint", "fig-complexity": "Complexity", "fig-facets": "Facet heatmaps", "fig-presence": "Feature matrix", "fig-decision": "Choosing a tool", "fig-pr": "Precision-recall", "per-plasmid-detail": "Per-plasmid detail", "assembly-quality": "Assembly quality",

@@ -8,8 +8,8 @@ funder, a collaborator or a new user who has not read the code and should not ha
 a methods file, a changelog and the code. This catalogue is the index to all of them. It does not replace them: each section links to the document that
 explains the method in depth.
 
-**Size at the time of writing:** 460 analysis modules, 26 registered tools and baselines (20 real tools), 461 registered
-outputs, 74 run switches, 815 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
+**Size at the time of writing:** 461 analysis modules, 26 registered tools and baselines (20 real tools), 461 registered
+outputs, 74 run switches, 818 test files and 91 merged pull requests. Sections 5 to 9 are generated from the repository itself, and a
 test (`test/test_implementation_catalogue.py`) fails if a module, a tool or an output is missing from them, so they cannot silently go out of date.
 
 ## 1. How to read this document
@@ -382,7 +382,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 
 ## 6. Every module
 
-460 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
+461 modules in `python/`. Every one has a header that says what it is for; the one-line summary below is taken from it.
 
 ### Truth, references and cohorts
 
@@ -635,6 +635,7 @@ The registry (`config/tool_capabilities.tsv`) lists 26 entries: 20 real tools an
 | `report_synteny.py` | synteny ribbons: how each tool's records sit on a truth plasmid, in order and orientation. |
 | `report_which_tool.py` | HTML section "Which tool, for what": the report's existing tables read together, so a reader can ask which tool does well for which plasmids, how it fails, and  |
 | `report_wiring.py` | wires pipeline outputs that the report did not show into HTML, and used to group the navigation (now python/report_layout.py). |
+| `report_workbench.py` | the "Evidence workbench" view of the HTML report (#wb-overview and the sections the later packages add): every PEFR, posterior-graph and model |
 | `report_workflow.py` | the PlasBench workflow figure, drawn once as docs/images/workflow.svg for the README. |
 
 ### Protein and annotation

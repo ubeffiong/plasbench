@@ -13,6 +13,8 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+
+
 ### Added -- the Evidence workbench view of the report (package W0)
 
 A new view of the existing report lists every PEFR, posterior-graph and model table the run wrote, says where each is drawn (not run, planned, or drawn in the Reliability and models view), and gives the report one selection that later panels follow: an isolate and tool bar, a detail drawer, a `pb:select` event and an address that restores the selection. A page with none of these tables is unchanged byte for byte, and the view adds no second page, file or command. `config/workbench_wiring.tsv` records the package that will draw each of the 284 columns; `test/test_workbench_wiring.py`, `test/test_workbench_view.py` and `test/test_workbench_browser.py` keep it true. README section "Shown in the report: the Evidence workbench view" and `docs/REPORT_WORKBENCH.md` describe it. The claim, posterior, structure and reliability panels follow in later packages.
