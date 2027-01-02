@@ -22,6 +22,7 @@ Standard library only.
 import json
 import math
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -94,6 +95,17 @@ def _text(x, y, content, size=11, anchor="start", weight="normal", fill="current
 def _line(x1, y1, x2, y2, stroke="#9aa59d", width=1, dash=""):
     d = " stroke-dasharray='%s'" % dash if dash else ""
     return "<line x1='%.1f' y1='%.1f' x2='%.1f' y2='%.1f' stroke='%s' stroke-width='%s'%s/>" % (x1, y1, x2, y2, stroke, width, d)
+
+
+def _index_rows(rows):
+    """Position of each row in the list a chart returns as its rows (by identity, used only while drawing; no address reaches the output)."""
+    return {id(r): i for i, r in enumerate(rows)}
+
+
+def _row_attr(index, r):
+    """data-row='i' on a mark: i is the row's position in the chart's rows; card() turns it into a position in the table behind the chart so that the command bar can dim the marks of rows it hides."""
+    i = index.get(id(r))
+    return "data-row='%d'" % i if i is not None else ""
 
 
 def marker(shape, x, y, size, fill, stroke="#222", derived=False, title="", tool="", key="", extra=""):
@@ -186,6 +198,7 @@ def range_chart(rows, label, point=None, lo=None, hi=None, extra=None, title="",
     if sort and point:
         kept.sort(key=lambda it: (it[1][point] is None, -(it[1][point] or 0)))
     all_kept = [r for r, _ in kept]
+    ix = _index_rows(all_kept)
     cut = max(0, len(kept) - MAX_ROWS)
     kept = kept[:MAX_ROWS]
     allv = [v for _, vals in kept for v in vals.values() if v is not None] + ([ref] if ref is not None else [])
@@ -211,17 +224,18 @@ def range_chart(rows, label, point=None, lo=None, hi=None, extra=None, title="",
         tool = str(r.get(tool_key or label, ""))
         drv = is_derived(tool) if derived is None else derived
         col = colours.get(tool, PALETTE[0])
-        out.append(_text(left - 8, y + 4, short(name, 26), 11, "end", extra="data-tool='%s'" % esc(tool)))
+        ra = _row_attr(ix, r)
+        out.append(_text(left - 8, y + 4, short(name, 26), 11, "end", extra="data-tool='%s' %s" % (esc(tool), ra)))
         l, h, p, e = (vals.get(c) if c else None for c in (lo, hi, point, extra))
         if l is not None and h is not None:
-            out.append("<g class='gs-mark' data-tool='%s'><title>%s</title><rect x='%.1f' y='%.1f' width='%.1f' height='8' rx='2' fill='%s' fill-opacity='0.30' stroke='%s'%s/></g>" % (
-                esc(tool), esc("%s: %s to %s" % (name, _fmt_tick(l), _fmt_tick(h))), xs(min(l, h)), y - 4, abs(xs(h) - xs(l)), col, col, " stroke-dasharray='3 2'" if drv else ""))
+            out.append("<g class='gs-mark' data-tool='%s' " % esc(tool) + ra + "><title>%s</title><rect x='%.1f' y='%.1f' width='%.1f' height='8' rx='2' fill='%s' fill-opacity='0.30' stroke='%s'%s/></g>" % (
+                esc("%s: %s to %s" % (name, _fmt_tick(l), _fmt_tick(h))), xs(min(l, h)), y - 4, abs(xs(h) - xs(l)), col, col, " stroke-dasharray='3 2'" if drv else ""))
         if l is not None and h is None and p is not None:
             out.append(_line(xs(min(l, p)), y, xs(max(l, p)), y, col, 3))
         if p is not None:
-            out.append(marker("circle", xs(p), y, 9, col, derived=drv, title="%s: %s" % (name, _fmt_tick(p)), tool=tool, key=name))
+            out.append(marker("circle", xs(p), y, 9, col, derived=drv, title="%s: %s" % (name, _fmt_tick(p)), tool=tool, key=name, extra=ra))
         if e is not None:
-            out.append(marker("diamond", xs(e), y, 9, "#ffffff", stroke=col, derived=drv, title="%s (%s): %s" % (name, extra, _fmt_tick(e)), tool=tool, key=name))
+            out.append(marker("diamond", xs(e), y, 9, "#ffffff", stroke=col, derived=drv, title="%s (%s): %s" % (name, extra, _fmt_tick(e)), tool=tool, key=name, extra=ra))
     out.append("</svg>")
     return Chart("".join(out), len(kept), omitted, all_kept, truncated=cut)
 
@@ -237,6 +251,7 @@ def bar_chart(rows, label, value, title="", domain=None, ref=None, xlabel="", to
     if sort:
         kept.sort(key=lambda it: -it[1])
     all_kept = [r for r, _ in kept]
+    ix = _index_rows(all_kept)
     cut = max(0, len(kept) - MAX_ROWS)
     kept = kept[:MAX_ROWS]
     d0, d1 = domain if domain else (min(0.0, min(v for _, v in kept)), max(v for _, v in kept) or 1.0)
@@ -261,9 +276,10 @@ def bar_chart(rows, label, value, title="", domain=None, ref=None, xlabel="", to
         drv = is_derived(tool)
         col = colours.get(tool, PALETTE[0])
         x0, x1 = xs(min(0.0, v) if d0 < 0 else d0), xs(v)
-        out.append(_text(left - 8, y + 14, short(r.get(label, ""), 26), 11, "end", extra="data-tool='%s'" % esc(tool)))
-        out.append("<g class='gs-mark' data-tool='%s' data-key='%s'><title>%s</title><rect x='%.1f' y='%.1f' width='%.1f' height='13' fill='%s' fill-opacity='%s' stroke='%s'%s/></g>" % (
-            esc(tool), esc(r.get(label, "")), esc("%s: %s" % (r.get(label, ""), _fmt_tick(v))), min(x0, x1), y + 3, abs(x1 - x0), col,
+        ra = _row_attr(ix, r)
+        out.append(_text(left - 8, y + 14, short(r.get(label, ""), 26), 11, "end", extra="data-tool='%s' %s" % (esc(tool), ra)))
+        out.append("<g class='gs-mark' data-tool='%s' data-key='%s' %s><title>%s</title><rect x='%.1f' y='%.1f' width='%.1f' height='13' fill='%s' fill-opacity='%s' stroke='%s'%s/></g>" % (
+            esc(tool), esc(r.get(label, "")), ra, esc("%s: %s" % (r.get(label, ""), _fmt_tick(v))), min(x0, x1), y + 3, abs(x1 - x0), col,
             "0" if drv else "0.85", col, " stroke-dasharray='3 2'" if drv else ""))
         out.append(_text(x1 + 5, y + 14, _fmt_tick(v), 10, fill="#333"))
         if flag and str(r.get(flag, "")).strip().lower() in ("1", "true", "yes", "y"):
@@ -284,6 +300,7 @@ def stack_chart(rows, label, parts, title="", normalise=True, xlabel="", tool_ke
     if not kept:
         return Chart("", 0, omitted, [], "no row has a value")
     all_kept = [r for r, _ in kept]
+    ix = _index_rows(all_kept)
     cut = max(0, len(kept) - MAX_ROWS)
     kept = kept[:MAX_ROWS]
     left, right, top, rowh, width = 170, 30, 34, 22, 760
@@ -299,14 +316,15 @@ def stack_chart(rows, label, parts, title="", normalise=True, xlabel="", tool_ke
         y = top + i * rowh
         total = sum(v for v in vals if v is not None) or 1.0
         denom = total if normalise else max(sum(v for v in vs if v is not None) for _, vs in kept) or 1.0
-        out.append(_text(left - 8, y + 14, short(r.get(label, ""), 26), 11, "end", extra="data-tool='%s'" % esc(r.get(tool_key or label, ""))))
+        ra = _row_attr(ix, r)
+        out.append(_text(left - 8, y + 14, short(r.get(label, ""), 26), 11, "end", extra="data-tool='%s' %s" % (esc(r.get(tool_key or label, "")), ra)))
         x = left
         for (c, name, col), v in zip(parts, vals):
             if v is None or v <= 0:
                 continue
             w = v / denom * plot
-            out.append("<g class='gs-mark' data-tool='%s' data-key='%s'><title>%s</title><rect x='%.1f' y='%.1f' width='%.1f' height='14' fill='%s' stroke='#fff' stroke-width='0.6'/></g>" % (
-                esc(r.get(tool_key or label, "")), esc(r.get(label, "")), esc("%s, %s: %s of %s" % (r.get(label, ""), name, _fmt_tick(v), _fmt_tick(total))), x, y + 3, w, col))
+            out.append("<g class='gs-mark' data-tool='%s' data-key='%s' %s><title>%s</title><rect x='%.1f' y='%.1f' width='%.1f' height='14' fill='%s' stroke='#fff' stroke-width='0.6'/></g>" % (
+                esc(r.get(tool_key or label, "")), esc(r.get(label, "")), ra, esc("%s, %s: %s of %s" % (r.get(label, ""), name, _fmt_tick(v), _fmt_tick(total))), x, y + 3, w, col))
             x += w
     if xlabel:
         out.append(_text(left + plot / 2.0, height - 4, xlabel, 10, "middle", fill="#555"))
@@ -345,6 +363,7 @@ def heat_chart(rows, row_key, col_key, value, title="", diverging=False, domain=
     if not cells:
         return Chart("", 0, omitted, [], "no row has a value")
     all_rows = [r for _, r in cells.values()]
+    ix = _index_rows(all_rows)
     cut = max(0, len(rkeys) - MAX_ROWS) + max(0, len(ckeys) - MAX_COLS)
     rkeys, ckeys = rkeys[:MAX_ROWS], ckeys[:MAX_COLS]
     cells = {k: v for k, v in cells.items() if k[0] in rkeys and k[1] in ckeys}
@@ -373,8 +392,8 @@ def heat_chart(rows, row_key, col_key, value, title="", diverging=False, domain=
             tip = "%s | %s: %s" % (rk, ck, "not available" if v is None else _fmt_tick(v))
             label = str(r.get(glyph, "")) if glyph else ("" if (v is None or not text) else _fmt_tick(v))
             dark = v is not None and t > 0.62 and not diverging
-            out.append("<g class='gs-mark' data-tool='%s' data-key='%s|%s'><title>%s</title><rect x='%.1f' y='%.1f' width='%d' height='%d' fill='%s' stroke='#fff'/>%s</g>" % (
-                esc(r.get(tool_key, rk) if tool_key else rk), esc(rk), esc(ck), esc(tip), x, y, cw, ch, fill,
+            out.append("<g class='gs-mark' data-tool='%s' data-key='%s|%s' %s><title>%s</title><rect x='%.1f' y='%.1f' width='%d' height='%d' fill='%s' stroke='#fff'/>%s</g>" % (
+                esc(r.get(tool_key, rk) if tool_key else rk), esc(rk), esc(ck), _row_attr(ix, r), esc(tip), x, y, cw, ch, fill,
                 _text(x + cw / 2.0, y + 17, label, 10, "middle", fill="#fff" if dark else "#222") if label else ""))
     out.append("</svg>")
     return Chart("".join(out), len(cells), omitted, all_rows, truncated=cut)
@@ -393,6 +412,7 @@ def scatter_chart(rows, x, y, label=None, size=None, group=None, title="", xlabe
     if not pts:
         return Chart("", 0, omitted, [], "no row has both values")
     all_rows = [r for r, _, _ in pts]
+    ix = _index_rows(all_rows)
     cut = max(0, len(pts) - MAX_POINTS)
     if cut:
         step = len(pts) / float(MAX_POINTS)
@@ -427,9 +447,9 @@ def scatter_chart(rows, x, y, label=None, size=None, group=None, title="", xlabe
         d = 9 if sv is None else 7 + 14 * math.sqrt(max(sv, 0) / smax)
         tool = str(r.get(tool_key, r.get(label, ""))) if (tool_key or label) else ""
         tip = "%s (%s, %s)" % (r.get(label, ""), _fmt_tick(xv), _fmt_tick(yv)) + ("; " + size + " " + _fmt_tick(sv) if sv is not None else "")
-        out.append(marker(SHAPES[gi % 4], xs(xv), ys(yv), d, colour_of(gi), derived=is_derived(tool), title=tip, tool=tool, key=str(r.get(label, ""))))
+        out.append(marker(SHAPES[gi % 4], xs(xv), ys(yv), d, colour_of(gi), derived=is_derived(tool), title=tip, tool=tool, key=str(r.get(label, "")), extra=_row_attr(ix, r)))
         if label and len(pts) <= 40:
-            out.append(_text(xs(xv) + d / 2.0 + 3, ys(yv) + 3, short(r.get(label, ""), 16), 9, fill="#333"))
+            out.append(_text(xs(xv) + d / 2.0 + 3, ys(yv) + 3, short(r.get(label, ""), 16), 9, fill="#333", extra=_row_attr(ix, r)))
     if group and len(groups) > 1:
         lx = left
         for gi, g in enumerate(groups[:8]):
@@ -626,9 +646,33 @@ def table_html(rows, columns, cap=None):
     return "<div class='panel'><table class='sortable'><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>%s" % (head, body, more)
 
 
+def _link_rows(svg, chart_rows, rows, cap):
+    """Turn the marks' data-row (a position in chart.rows) into a position in the rows behind the card (the table and the JSON the command bar reads).
+
+    A mark whose row is not among the first `cap` of those rows (a chart built from derived rows, or a row past the cap) loses the attribute: it is then never dimmed, and the
+    page says how many marks the bar can reach. Returns the new svg and the number of marks that stay linked."""
+    if "data-row='" not in svg:
+        return svg, 0
+    if rows is chart_rows:
+        to_table = {i: i for i in range(min(len(chart_rows), cap))}
+    else:
+        pos = {id(r): j for j, r in enumerate(rows[:cap])}
+        to_table = {i: pos[id(r)] for i, r in enumerate(chart_rows) if id(r) in pos}
+    linked = [0]
+
+    def sub(match):
+        j = to_table.get(int(match.group(1)))
+        if j is None:
+            return ""
+        linked[0] += 1
+        return " data-row='%d'" % j
+    return re.sub(r" ?data-row='(\d+)'", sub, svg), linked[0]
+
+
 def card(figure_id, title, chart, sources, columns, producer="", command="", how="", n_isolates=None, n_clusters=None, exploratory=True, derived_note=False, source_rows=None):
     """The unit of the atlas: title, evidence chip, chart (or a visible "Not run" reason), its caption, the table behind it, and the export row."""
     rows = source_rows if source_rows is not None else chart.rows
+    linked = 0
     if not chart.svg:
         body = str(rc.not_run(chart.note or "no row had a value for this chart"))
         exports = ""
@@ -637,15 +681,16 @@ def card(figure_id, title, chart, sources, columns, producer="", command="", how
         if chart.truncated:
             omitted += "<p class='note'>The chart draws the first %d; %d more are in the table (and in the CSV, up to %d rows).</p>" % (chart.drawn, chart.truncated, CARD_ROW_CAP * 3)
         dnote = "<p class='note'>Dashed, hollow marks are a derived arm: built from tools already ranked, drawn for comparison only, in no ranking.</p>" if derived_note else ""
+        svg, linked = _link_rows(chart.svg, chart.rows, rows, CARD_ROW_CAP * 3)
         payload = json.dumps(rows[:CARD_ROW_CAP * 3], separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
         cut_note = ("<p class='note'>The CSV holds the first %d of %d rows; the whole table is in the results folder.</p>" % (min(len(rows), CARD_ROW_CAP * 3), len(rows))) if len(rows) > CARD_ROW_CAP * 3 else ""
         body = ("<div class='gs-plot'>%s</div>%s%s%s<details><summary>Table behind this chart (%d rows)</summary>%s</details>"
                 "<script type='application/json' class='gs-data' data-figure='%s' data-total='%d'>%s</script>" % (
-                    chart.svg, omitted + cut_note, dnote, ("<p class='note'>%s</p>" % how) if how else "", len(rows), table_html(rows, columns), esc(figure_id), len(rows), payload))
+                    svg, omitted + cut_note, dnote, ("<p class='note'>%s</p>" % how) if how else "", len(rows), table_html(rows, columns), esc(figure_id), len(rows), payload))
         exports = ("<div class='gs-exports' role='group' aria-label='Export %s'><button type='button' data-gs-export='svg'>SVG</button>"
                    "<button type='button' data-gs-export='png'>PNG</button><button type='button' data-gs-export='csv'>CSV</button></div>" % esc(title))
-    return ("<article class='gs-card' id='gs-%s' data-figure='%s' data-sources='%s'><header><h3>%s</h3>%s</header>%s%s</article>" % (
-        esc(figure_id), esc(figure_id), esc(",".join(sources)), esc(title), evidence_chip(sources, producer, command, exploratory, n_isolates, n_clusters), body, exports))
+    return ("<article class='gs-card' id='gs-%s' data-figure='%s' data-sources='%s' data-linked='%d'><header><h3>%s</h3>%s</header>%s%s</article>" % (
+        esc(figure_id), esc(figure_id), esc(",".join(sources)), linked, esc(title), evidence_chip(sources, producer, command, exploratory, n_isolates, n_clusters), body, exports))
 
 
 def kpi_strip(items):

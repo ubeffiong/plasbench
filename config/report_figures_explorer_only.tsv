@@ -6,6 +6,7 @@ arg_mge_links	is_truth.py	per-element detail behind the maps in the Plasmid maps
 arg_mge_preservation	is_retention.py	per-element detail behind the maps in the Plasmid maps view (report_maps.py, report_mge_maps.py); the mobile-element cards summarise it
 arm_gap	arm_gap.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
 baseline_skill	baseline_skill.py	drawn in the Evidence and robustness view (python/report_evidence*.py)
+bin_features	bin_scorecard.py	per-feature rows; each bin's detail panel in the Bins view draws them as a feature map, and the Data in this report appendix lists the file
 bin_scorecard.provenance.json	bin_scorecard.py	provenance record: opened from the Data in this report appendix and the Artifact explorer; not a table to draw
 bin_scorecard_contigs	bin_scorecard.py	per-contig or per-bin rows; the bin cards summarise them and the Data in this report appendix lists every file
 bin_scorecard_whatif	bin_scorecard_validation.py	per-contig or per-bin rows; the bin cards summarise them and the Data in this report appendix lists every file

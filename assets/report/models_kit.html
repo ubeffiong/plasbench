@@ -50,12 +50,54 @@ var q=document.getElementById('rel-q'),t=document.getElementById('rel-text'),st=
 function cols(table){return Array.prototype.map.call(table.querySelectorAll('thead th'),function(h){return h.textContent.trim();});}
 function rowObj(tr,heads){var o={};Array.prototype.forEach.call(tr.children,function(c,i){if(heads[i]!==undefined)o[heads[i]]=c.textContent.trim();});return o;}
 var tables=Array.prototype.slice.call(document.querySelectorAll("section[id^='rel-'] .gs-card table, section[id^='rel-'] table.rel-board"));
+var rowsOf=typeof WeakMap==='function'?new WeakMap():null;
+/* The rows behind a card, as the page stores them (the same rows as its table and its CSV); null when the card has none. */
+function payload(card){
+  if(rowsOf&&rowsOf.has(card))return rowsOf.get(card);
+  var s=card.querySelector('script.gs-data'),rows=null;
+  if(s){try{rows=JSON.parse(s.textContent);}catch(x){rows=null;}}
+  if(rowsOf)rowsOf.set(card,rows);return rows;
+}
+/* One decision per row, made from the stored row (only the columns the table shows can be named, as before); the table row and the chart mark of that row follow it. */
+function keepRow(row,heads,clauses,text){
+  var o={},parts=[],i,v;
+  for(i=0;i<heads.length;i++){v=row[heads[i]];o[heads[i]]=(v===null||v===undefined)?'':v;parts.push(o[heads[i]]);}
+  if(text&&parts.join(' ').toLowerCase().indexOf(text)<0)return false;
+  return !clauses.length||matches(clauses,o);
+}
+function linkNote(card){
+  var n=card.querySelector('.gs-linknote');
+  if(!n){n=document.createElement('p');n.className='note gs-linknote';n.setAttribute('aria-live','polite');
+    var plot=card.querySelector('.gs-plot');if(plot&&plot.parentNode)plot.parentNode.insertBefore(n,plot.nextSibling);else return null;}
+  return n;
+}
+function dimMarks(card,keeps,active){
+  var marks=card.querySelectorAll('svg [data-row]'),seen={},shown={},i,e,r,k;
+  for(i=0;i<marks.length;i++){
+    e=marks[i];r=parseInt(e.getAttribute('data-row'),10);k=keeps?keeps[r]!==false:true;
+    seen[r]=1;if(k)shown[r]=1;
+    if(active&&!k){e.setAttribute('opacity','0.15');e.setAttribute('data-off','1');}
+    else{e.removeAttribute('opacity');e.removeAttribute('data-off');}
+  }
+  var n=linkNote(card);if(!n)return;
+  var total=Object.keys(seen).length,on=Object.keys(shown).length;
+  if(!active){n.textContent='';n.hidden=true;return;}
+  n.hidden=false;
+  n.textContent=total?('Chart: '+on+' of '+total+' marked rows shown; the marks of the other rows are dimmed.'):
+    'This chart summarises many rows in one curve or one cell, so the bar cannot dim its marks; the table below is filtered.';
+}
 function apply(){
   var p=parse(q.value);err.textContent=p.ok?'':p.error;err.hidden=p.ok;
-  var clauses=p.ok?p.clauses:[],text=(t.value||'').toLowerCase(),status=st.value,shown=0,total=0;
+  var clauses=p.ok?p.clauses:[],text=(t.value||'').toLowerCase(),status=st.value,shown=0,total=0,rowFilter=!!(text||clauses.length),done=[];
   tables.forEach(function(tb){
-    var heads=cols(tb);
-    Array.prototype.forEach.call(tb.querySelectorAll('tbody tr'),function(tr){
+    var heads=cols(tb),card=tb.closest&&tb.closest('.gs-card'),rows=card?payload(card):null,trs=tb.querySelectorAll('tbody tr');
+    if(rows){
+      var keeps=card._relKeep||(card._relKeep=[]);
+      keeps.length=0;rows.forEach(function(r,i){keeps[i]=keepRow(r,heads,clauses,text);});
+      Array.prototype.forEach.call(trs,function(tr,i){total++;var keep=keeps[i]!==false;tr.hidden=!keep;if(keep)shown++;});
+      done.push(card);dimMarks(card,keeps,rowFilter);return;
+    }
+    Array.prototype.forEach.call(trs,function(tr){
       total++;
       var keep=true;
       if(status&&tr.hasAttribute('data-status')&&tr.getAttribute('data-status')!==status)keep=false;
@@ -64,6 +106,7 @@ function apply(){
       tr.hidden=!keep;if(keep)shown++;
     });
   });
+  Array.prototype.forEach.call(document.querySelectorAll("section[id^='rel-'] .gs-card"),function(c){if(done.indexOf(c)<0&&c.querySelector('svg'))dimMarks(c,null,rowFilter);});
   var active=!!(text||clauses.length||status);
   Array.prototype.forEach.call(document.querySelectorAll("section[id^='rel-'] .gs-card"),function(c){var rs=c.querySelectorAll('tbody tr');
     c.hidden=active&&rs.length>0&&!Array.prototype.some.call(rs,function(r){return !r.hidden;});});

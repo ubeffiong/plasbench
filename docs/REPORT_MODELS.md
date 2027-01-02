@@ -27,7 +27,7 @@ A bar at the top of the view (shown by JavaScript; without it the view is simply
 
 - **Find** hides rows whose text does not contain the words; **State** narrows the model board and the cards to one state.
 - **Query** applies to table columns by header: `stratum = all and heldout_units >= 200`. Operators are `=`, `!=`, `<`, `<=`, `>`, `>=` and `~` (contains), joined by `and`. Numbers compare as numbers; a blank cell never passes a number test (a blank is not zero). `or` and `not` are refused with a reason, and nothing in the query is evaluated as code. The grammar lives in `python/report_query.py`; the browser runs its twin in `assets/report/models_kit.html`, and `test/test_report_query.py` requires the same answers from both.
-- It hides table rows and folds away a card when none of its rows match; a chart that stays keeps every row it draws, and the page says so. The text box is shared with the Bins search (each announces `pb:filter` with its source and the other follows), and **Figure pack (zip)** saves every visible card as SVG and CSV, stamped with the version line. The filter is in the address (`#...?rel=...`) so a link restores it, **Copy link** copies it, **Export rows (JSON)** saves the visible rows with the filter, and a `pb:filter` event lets other views follow.
+- It hides table rows, dims the chart marks of the rows it hides (a mark carries `data-row`, the position of its row in the table behind the card; a curve or a cell that sums several rows has none, and the card says so), and folds away a card when none of its rows match. The axes do not move: nothing is recomputed. The text box is shared with the Bins search (each announces `pb:filter` with its source and the other follows), and **Figure pack (zip)** saves every visible card as SVG and CSV, stamped with the version line. The filter is in the address (`#...?rel=...`) so a link restores it, **Copy link** copies it, **Export rows (JSON)** saves the visible rows with the filter, and a `pb:filter` event lets other views follow.
 
 Still to come in later packages: linked brushing across charts and the deeper Bins view. `config/model_report_wiring.tsv` records, for every column of the fifteen model tables and every key of the cards, the element that shows it or why it is not drawn yet; `test/test_model_report_wiring.py` fails when the register and the page disagree.
 
@@ -50,6 +50,7 @@ Command: the view is built by the normal report step (`plasbench report`); there
 | `test/test_model_charts.py` | a planted miscalibration shows as a large gap from the diagonal, a withheld stratum draws no chart, a blank is left out and counted |
 | `test/test_report_query.py` | the Python and JavaScript query grammars give the same answer on the same cases |
 | `test/test_models_bar_browser.py`, `test/test_views_linked_browser.py` | the bar, the fold-away of cards, the address, the shared search and the figure pack in a headless browser (`PLASBENCH_BROWSER_TESTS=1`) |
+| `test/test_chart_row_links.py` | every chart mark names its own row (also with the input reversed), a link is removed rather than left pointing at another row, the output is the same bytes twice |
 | `test/test_figure_pack.py` | the zip opens in Python's `zipfile`, passes its checksums and packs only visible figures |
 | `test/test_report_budget.py` | section size and build time, printed with their margin |
 
@@ -57,4 +58,4 @@ The browser tests skip, and say so, when no Chrome, Edge or Chromium is found (s
 
 ## Not built
 
-The bar filters tables and cards, not the marks inside a chart. The conformal and feature-model charts are withheld on the shipped isolates until the independent-truth cohort run produces tables. A chart-level brush for the model charts is not built.
+The bar cannot dim a curve or a cell that sums several rows (the reliability curve, the isotonic fit); its card says so and the table under it is filtered. Brushing a region of a model chart to pick rows is not built (the Bins view has brushing). The conformal and feature-model charts are withheld on the shipped isolates until the independent-truth cohort run produces tables. 
