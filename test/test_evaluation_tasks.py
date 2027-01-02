@@ -57,7 +57,8 @@ def main():
     caps = tc.read_capabilities(REGISTRY)
     expected = {"classification": {"platon", "genomad", "plasme", "rfplasmid", "plasmidhunter", "plasmer", "plascope", "plasmidec", "plasgraph2", "platon_like", "weak_like",
                                    "baseline_coverage", "baseline_reference", "baseline_replicon"},
-                "binning_reconstruction": {"mob_recon", "gplas2_mob", "gplas2_external", "flye_mob_recon", "trycycler_mob_recon", "mob_like", "gplas_like", "plasbin_flow"},
+                "binning_reconstruction": {"mob_recon", "gplas2_mob", "gplas2_external", "flye_mob_recon", "trycycler_mob_recon", "mob_like", "gplas_like", "plasbin_flow",
+                                              "consensus_k", "consensus_k_rules", "consensus_mob_gplas2"},
                 "sequence_reassembly": {"plasmidspades", "plassembler", "hybracter_long", "hybracter_hybrid", "spades_like", "plsmd"}}
     got = {task: {t for t, r in caps.items() if r["evaluation_task"] == task} for task in tc.EVALUATION_TASKS}
     check("every tool of the shipped registry has exactly the task it should", got == expected, {k: got[k] ^ expected[k] for k in got if got[k] != expected[k]})

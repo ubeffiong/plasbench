@@ -207,8 +207,10 @@ def mob_report_tests():
     header = "sample_id\tmolecule_type\tprimary_cluster_id\tsecondary_cluster_id\tcontig_id\tsize\tgc\tmd5\tcircularity_status\trep_type(s)\trep_type_accession(s)\trelaxase_type(s)\n"
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "contig_report.txt"
-        path.write_text(header + "S\tplasmid\tAA474\t-\tNODE_46_length_7231_cov_41.66\t7231\t0.5\tx\tcircular\tIncFII\tA\t-\n" + "S\tchromosome\t-\t-\tNODE_1_length_4000000_cov_10.0\t4000000\t0.5\tx\tincomplete\t-\t-\t-\n"
-                        + "S\tplasmid\tAA1\t-\tNOT_A_CONTIG\t100\t0.5\tx\t-\t-\t-\t-\n", encoding="utf-8", newline="\n")
+        body = (header + "S\tplasmid\tAA474\t-\tNODE_46_length_7231_cov_41.66\t7231\t0.5\tx\tcircular\tIncFII\tA\t-\n" + "S\tchromosome\t-\t-\tNODE_1_length_4000000_cov_10.0\t4000000\t0.5\tx\tincomplete\t-\t-\t-\n"
+                        + "S\tplasmid\tAA1\t-\tNOT_A_CONTIG\t100\t0.5\tx\t-\t-\t-\t-\n")
+        with open(path, "w", encoding="utf-8", newline="\n") as _fh:
+            _fh.write(body)
         contigs = {"NODE_46_length_7231_cov_41.66": {"length": 7231, "depth": 41.66}, "NODE_1_length_4000000_cov_10.0": {"length": 4000000, "depth": 10.0}}
         mob = ct.read_mob_report(str(path), contigs, ce.copy_number.build_lookup_index(contigs))
         check("the report is read: cluster, replicon, relaxase, with '-' as none", mob is not None and mob["NODE_46_length_7231_cov_41.66"] == {"molecule": "plasmid", "cluster": "AA474", "rep": "IncFII", "relaxase": ""}, mob)

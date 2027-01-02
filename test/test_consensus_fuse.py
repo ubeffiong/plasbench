@@ -29,7 +29,8 @@ def seq(n, seed):
 
 def write(path, text):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(text, encoding="utf-8", newline="\n")
+    with open(Path(path), "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write(text)
 
 
 # contigs: p1, p2 = one plasmid (MOB cluster AA1); p3 = a plasmid only one family calls (carries nothing); c1 = chromosome, called plasmid by one family at chromosomal depth

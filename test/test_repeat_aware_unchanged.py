@@ -95,6 +95,8 @@ with tempfile.TemporaryDirectory() as temporary:
     def lines(page):
         """The page as comparable lines: numbers masked (section, table and file counts rise by what was added) and the repeat-aware lines dropped."""
         out = Counter()
+        # the Evidence atlas draws the repeat-aware tables as cards when they exist and says "Not run" when they do not, so its sections are set aside like the repeat-aware lines
+        page = re.sub(r"<section id='atlas[^']*'.*?</section>", "", page, flags=re.S)
         for line in strip(page, work).replace("><", ">\n<").split("\n"):
             if any(k in line.lower() for k in ("repeat", "rpt-chip", "is_copy", "arg_mge", "arg_recovery", "is_region", "tracked artifacts", "class='file'", "rpt-card-body", " kb ", " b ")) or re.fullmatch(r"</?\w+>", line):
                 continue            # the file explorer lists the new files; a bare tag only closes a dropped line

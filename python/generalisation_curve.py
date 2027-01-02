@@ -31,7 +31,7 @@ SLOPE_FIELDS = ("tool", "plasmids", "slope_recovered_per_distance", "status")
 
 
 def read_tsv(path):
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 

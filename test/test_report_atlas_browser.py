@@ -36,7 +36,7 @@ def main():
     if not node or not browser:
         print(f"  n/a   node or a Chromium browser was not found (node={node}, browser={browser})")
         return 0
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         results = tmp / "results"
         results.mkdir()
