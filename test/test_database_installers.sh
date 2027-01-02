@@ -20,7 +20,8 @@ EOF
 chmod +x "$TMP/bin_mob/mob_init"
 
 source "$HERE/hide_tool.sh"
-NO_MOB_PATH="$(hide_tool mob_recon)"   # the installer follows mob_recon to the real MOB-suite database; on a machine that has it the database is "already present"
+NO_MOB_PATH="$(hide_tool mob_recon)"   # the installer follows mob_recon to the real MOB-suite database, or imports mob_suite; on a machine that has it the database is "already present"
+mkdir -p "$TMP/nomob/mob_suite"; : > "$TMP/nomob/mob_suite/__init__.py"; export PYTHONPATH="$TMP/nomob${PYTHONPATH:+:$PYTHONPATH}"   # an empty mob_suite shadows a real one
 if PATH="/usr/bin:/bin" bash "$ROOT/env/download_mobsuite_db.sh" --yes 2>"$TMP/err.log"; then
     echo "FAIL: missing mob_init should be refused" >&2; exit 1
 fi
