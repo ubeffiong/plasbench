@@ -1,0 +1,125 @@
+<script>
+/* Workbench kit: behaviour on top of static HTML. It selects, dims, hides and opens a drawer; it recomputes nothing. No network, no library. */
+(function(){
+'use strict';
+window.pbWorkbench=true;
+var bar=document.getElementById('wb-bar');
+if(!bar)return;
+var sSel=document.getElementById('wb-sample'),tSel=document.getElementById('wb-tool'),txt=document.getElementById('wb-text'),count=document.getElementById('wb-count');
+var drawer=document.getElementById('wb-drawer'),dBody=document.getElementById('wb-drawer-body'),dTitle=document.getElementById('wb-drawer-title'),dNote=document.getElementById('wb-drawer-note');
+var state={sample:'',tool:'',text:'',pick:null},listeners=[];
+bar.hidden=false;
+
+function roots(){return document.querySelectorAll('section[id^="wb-"]');}
+function within(el){var n=el;while(n){if(n.id&&n.id.indexOf('wb-')===0&&n.tagName==='SECTION')return true;n=n.parentNode;}return false;}
+
+/* The selection bus: one state, announced as pb:select. Every panel of the view follows it. */
+function emit(){
+  var d={sample:state.sample,tool:state.tool,text:state.text,pick:state.pick};
+  listeners.forEach(function(f){try{f(d);}catch(e){}});
+  try{document.dispatchEvent(new CustomEvent('pb:select',{detail:d}));}catch(e){}
+}
+function matchesSel(el){
+  var s=el.getAttribute('data-sample'),t=el.getAttribute('data-tool');
+  if(state.sample&&s!==null&&s!==state.sample)return false;
+  if(state.tool&&t!==null&&t!==state.tool)return false;
+  return true;
+}
+function apply(){
+  var words=state.text.toLowerCase().split(/\s+/).filter(Boolean),shown=0,total=0;
+  var rs=roots();
+  for(var i=0;i<rs.length;i++){
+    var marks=rs[i].querySelectorAll('[data-sample],[data-tool]');
+    for(var j=0;j<marks.length;j++){
+      var m=marks[j];
+      if(m.tagName==='TR'){continue;}
+      m.classList.toggle('wb-dim',!matchesSel(m));
+    }
+    var rows=rs[i].querySelectorAll('table tbody tr');
+    for(var k=0;k<rows.length;k++){
+      var r=rows[k],ok=matchesSel(r),body=r.textContent.toLowerCase();
+      for(var w=0;w<words.length&&ok;w++){if(body.indexOf(words[w])<0)ok=false;}
+      r.hidden=!ok;total++;if(ok)shown++;
+    }
+  }
+  count.textContent=(state.sample||state.tool||state.text)?(shown+' of '+total+' rows shown'):'';
+  writeHash();
+}
+function set(patch,quiet){
+  Object.keys(patch).forEach(function(k){state[k]=patch[k];});
+  sSel.value=state.sample;tSel.value=state.tool;txt.value=state.text;
+  apply();if(!quiet)emit();
+}
+
+/* The address carries the selection after the section name, as the atlas and the models view do:  #wb-overview?wb={...} */
+function writeHash(){
+  try{
+    var o={s:state.sample,t:state.tool,q:state.text};
+    var base=location.hash.replace(/^#/,'').split('?')[0];
+    if(!o.s&&!o.t&&!o.q){return;}
+    history.replaceState(null,'','#'+base+'?wb='+encodeURIComponent(JSON.stringify(o)));
+  }catch(e){}
+}
+function readHash(){
+  try{
+    var m=/wb=([^&]*)/.exec(location.hash.replace(/^#/,'').split('?')[1]||'');
+    if(m){var o=JSON.parse(decodeURIComponent(m[1]));return{sample:o.s||'',tool:o.t||'',text:o.q||''};}
+  }catch(e){}
+  return null;
+}
+
+/* The drawer: the attributes of what was clicked, and where it came from. */
+var LABEL={sample:'Isolate',tool:'Tool',contig:'Contig',claim:'Claim',state:'State',stratum:'Stratum',table:'Table',row:'Row key'};
+function openDrawer(el){
+  var pick={},keys=Object.keys(LABEL);
+  keys.forEach(function(k){var v=el.getAttribute('data-'+k);if(v!==null&&v!=='')pick[k]=v;});
+  var src=el.getAttribute('data-source');if(src)pick.table=pick.table||src;
+  state.pick=pick;
+  dTitle.textContent=el.getAttribute('data-title')||'Selected record';
+  dBody.textContent='';
+  keys.forEach(function(k){
+    if(pick[k]===undefined)return;
+    var dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=LABEL[k];dd.textContent=pick[k];dBody.appendChild(dt);dBody.appendChild(dd);
+  });
+  dNote.textContent=pick.table?('Source: benchmark.'+pick.table+'.tsv. Every row is in the Artifact explorer.'):'';
+  drawer.hidden=false;
+  emit();
+}
+function closeDrawer(){drawer.hidden=true;state.pick=null;emit();}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('[data-wb-select]');
+  if(!t||!within(t))return;
+  var patch={};
+  if(t.getAttribute('data-sample'))patch.sample=t.getAttribute('data-sample');
+  if(t.getAttribute('data-tool'))patch.tool=t.getAttribute('data-tool');
+  set(patch,true);openDrawer(t);
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!drawer.hidden){closeDrawer();return;}
+  var t=e.target;
+  if((e.key==='Enter'||e.key===' ')&&t&&t.getAttribute&&t.hasAttribute('data-wb-select')&&within(t)){e.preventDefault();t.click();}
+});
+document.getElementById('wb-drawer-close').addEventListener('click',closeDrawer);
+sSel.addEventListener('change',function(){set({sample:sSel.value});});
+tSel.addEventListener('change',function(){set({tool:tSel.value});});
+txt.addEventListener('input',function(){set({text:txt.value});});
+document.getElementById('wb-clear').addEventListener('click',function(){
+  state.pick=null;drawer.hidden=true;set({sample:'',tool:'',text:''});
+  try{history.replaceState(null,'','#'+location.hash.replace(/^#/,'').split('?')[0]);}catch(e){}
+});
+document.getElementById('wb-link').addEventListener('click',function(){
+  var b=this,u=location.href;
+  function done(){var o=b.textContent;b.textContent='copied';setTimeout(function(){b.textContent=o;},1200);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){});}
+});
+
+/* Anything a later panel marks data-wb-select can be focused and activated from the keyboard. */
+var sel=document.querySelectorAll('[data-wb-select]');
+for(var i=0;i<sel.length;i++){if(!sel[i].hasAttribute('tabindex'))sel[i].setAttribute('tabindex','0');if(!sel[i].hasAttribute('role'))sel[i].setAttribute('role','button');}
+
+window.pbWorkbenchApi={get:function(){return{sample:state.sample,tool:state.tool,text:state.text,pick:state.pick};},set:set,on:function(f){listeners.push(f);}};
+var start=readHash();if(start)set(start,true);else apply();
+})();
+</script>

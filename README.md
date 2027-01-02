@@ -702,6 +702,18 @@ A report panel for scored isolates and for the validation and calibration tables
 
 **Checked.** `test/test_model_report_wiring.py` keeps every column of the fifteen model tables and every card key on a card; `test/test_model_charts.py` plants a miscalibration and checks it shows; `test/test_report_budget.py` measures the size and build time; the bar, the brushes and the cross-view search are driven in a headless browser (`PLASBENCH_BROWSER_TESTS=1`, Chrome or Edge).
 
+### Shown in the report: the Evidence workbench view
+
+**What it is.** A view of the existing `benchmark.report.html` (no second page, no command of its own) that lists every PEFR, posterior-graph and model table the run wrote, says where each is drawn, and lets the reader pick an isolate, a tool or a record so that every panel of the view follows. Descriptive and exploratory: nothing here scores or ranks a tool, no scorer reads it, and the browser never recomputes a number.
+
+**What it shows (package W0).** A board with one row per table: its row count and its state, which is *not run* (the run did not write it, never an empty panel read as zero), *planned Wn* (the package that will draw it is not built yet) or *drawn elsewhere* (the Reliability and models view draws it). Counts of isolates and predictions audited, tables written and tables still to draw, and models withheld; "not measured" when the table behind a count does not exist. A bar selects an isolate, a tool or free text, and rows or marks that name another isolate or tool dim or hide; a click, or Enter on a focused row, opens a drawer with the record and its source table. The selection is announced as a `pb:select` event and written after the section name in the address (`#wb-overview?wb=...`), and a reload restores it.
+
+**Formulas.** None yet: this package only counts rows and filters what is on the page. The packages that follow draw the formulas they display (the posterior over explanations, the junction log-likelihood ratio, the GC-corrected copy ratio, expected calibration error, Brier score, conformal coverage and the reliability bound, switch entropy) and this section gains each one, with its choices and what it is not, when its package lands.
+
+**Not built.** The claim matrix and posterior ribbon (W1), the circular evidence map, assembly-graph explorer and contact matrix (W2), the depth, mask and reliability panels with linked brushing into the Reliability and models cards (W3), and the lineage, recurrence and compare panels (W4). `config/workbench_wiring.tsv` names the package for every column; `docs/REPORT_WORKBENCH.md` has the plan.
+
+**Checked.** `test/test_workbench_wiring.py` (every column of the PEFR and posterior-graph tables has a place, and a built package has none left undrawn), `test/test_workbench_view.py` (byte-identical page without the tables, one section, deterministic, escaped) and `test/test_workbench_browser.py` (selection, drawer, keyboard, address restore, in a real browser).
+
 ## Tool agreement: do the tools repeat each other, and do they make different mistakes?
 
 **What it is.** `plasbench analysis consensus-evidence` (stage 6, `RUN_CONSENSUS_EVIDENCE`, on by default) reads the files stages 4 and 5 wrote and asks what has to be known before a consensus of plasmid tools is worth building: whether the tools that agree repeat each other's evidence, and whether their mistakes differ. It runs no tool and changes no score or rank. Details, columns and limits: [docs/CONSENSUS.md](docs/CONSENSUS.md).

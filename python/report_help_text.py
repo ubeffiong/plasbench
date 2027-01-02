@@ -73,6 +73,13 @@ HELP = {
         "A full bar means the gate is met, not that the model is right. 'Not measured' means the card does not hold the count, which is not zero.",
         "A number from a model fitted on too few independent plasmids would look as sure as one from many, so the page shows the evidence first.",
         "Gates are fixed in advance but untested on real data; nothing here changes a score, a rank or a recommendation."),
+    "wb-overview": H(
+        "Which PEFR, posterior-graph and model tables the run wrote, where each is drawn, and a selection that every panel of the view follows.",
+        "The benchmark.pefr_*.tsv, benchmark.posterior_*.tsv and model tables stage 6 writes, counted and listed against config/workbench_wiring.tsv.",
+        "Each row is one table: its row count, whether it is drawn here, in the Reliability and models view, or still planned. Pick an isolate or a tool in the bar and the marks and rows that do not match dim or hide; click a row to see its source in the drawer.",
+        "A table marked not run was not written, which is not the same as an empty result. Planned names the work package that draws it; every row is in the Artifact explorer meanwhile.",
+        "Evidence spread over many tables is hard to audit; one board shows at a glance what exists and what is still undrawn.",
+        "The view describes evidence; it never scores, ranks or recommends, and the browser recomputes nothing."),
     "rel-cards": H(
         "The exact recipe behind every model output: algorithm, parameters, seeds, how it ended and what it read.",
         "The benchmark.<name>.card.json file each model writes beside its tables.",

@@ -13,6 +13,10 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- the Evidence workbench view of the report (package W0)
+
+A new view of the existing report lists every PEFR, posterior-graph and model table the run wrote, says where each is drawn (not run, planned, or drawn in the Reliability and models view), and gives the report one selection that later panels follow: an isolate and tool bar, a detail drawer, a `pb:select` event and an address that restores the selection. A page with none of these tables is unchanged byte for byte, and the view adds no second page, file or command. `config/workbench_wiring.tsv` records the package that will draw each of the 284 columns; `test/test_workbench_wiring.py`, `test/test_workbench_view.py` and `test/test_workbench_browser.py` keep it true. README section "Shown in the report: the Evidence workbench view" and `docs/REPORT_WORKBENCH.md` describe it. The claim, posterior, structure and reliability panels follow in later packages.
+
 ### Added -- the command bar dims the chart marks of the rows it hides
 
 The command bar of the Reliability and models view used to hide table rows only; a chart kept every mark. Now the marks of the range, bar, stacked-bar, matrix and scatter charts carry `data-row`, the position of their row in the table behind the card, and the bar dims the marks of the rows it hides (the opacity is set on the mark, so an exported SVG shows it too). The card says how many of the drawn rows are shown. A curve or a cell that sums several rows has no single row to follow; its card says so and the table under it is filtered. Nothing is recomputed: the axes stay where they are. One decision per row now comes from the rows stored with the card, for the table row and the mark alike. Tests: `test/test_chart_row_links.py` (every mark names its own row, also with the input reversed; a link is removed rather than left pointing at another row) and new checks in `test/test_models_bar_browser.py`.
