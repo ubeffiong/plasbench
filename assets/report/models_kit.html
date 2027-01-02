@@ -64,12 +64,15 @@ function apply(){
       tr.hidden=!keep;if(keep)shown++;
     });
   });
+  var active=!!(text||clauses.length||status);
+  Array.prototype.forEach.call(document.querySelectorAll("section[id^='rel-'] .gs-card"),function(c){var rs=c.querySelectorAll('tbody tr');
+    c.hidden=active&&rs.length>0&&!Array.prototype.some.call(rs,function(r){return !r.hidden;});});
   Array.prototype.forEach.call(document.querySelectorAll("section[id^='rel-'] details.rel-card"),function(d){
     var keep=(!status||d.getAttribute('data-status')===status)&&(!text||d.textContent.toLowerCase().indexOf(text)>=0);d.hidden=!keep;});
   msg.textContent='showing '+shown+' of '+total+' table rows';
   try{var o={q:q.value,t:t.value,s:status};var base=location.hash.replace(/^#/,'').split('?')[0];
     if(o.q||o.t||o.s)history.replaceState(null,'','#'+base+'?rel='+encodeURIComponent(JSON.stringify(o)));}catch(e){}
-  document.dispatchEvent(new CustomEvent('pb:filter',{detail:{query:q.value,text:t.value,status:status,shown:shown,total:total}}));
+  document.dispatchEvent(new CustomEvent('pb:filter',{detail:{source:'models',query:q.value,text:t.value,status:status,shown:shown,total:total}}));
 }
 function restore(){try{var m=/rel=([^&]*)/.exec(location.hash.replace(/^#/,'').split('?')[1]||'');if(m){var o=JSON.parse(decodeURIComponent(m[1]));q.value=o.q||'';t.value=o.t||'';st.value=o.s||'';}}catch(e){}}
 [q,t].forEach(function(el){el.addEventListener('input',apply);});st.addEventListener('change',apply);
@@ -79,6 +82,8 @@ document.getElementById('rel-json').addEventListener('click',function(){
   var rows=[];tables.forEach(function(tb){var heads=cols(tb);Array.prototype.forEach.call(tb.querySelectorAll('tbody tr'),function(tr){if(!tr.hidden)rows.push(rowObj(tr,heads));});});
   var blob=new Blob([JSON.stringify({filter:{query:q.value,text:t.value,status:st.value},rows:rows},null,1)],{type:'application/json'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='reliability_view_filtered.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},500);});
+var pk=document.getElementById('rel-pack');if(pk)pk.addEventListener('click',function(){var n=window.pbPack?window.pbPack.download("section[id^='rel-'] .gs-card",'reliability_and_models_figures.zip'):0;msg.textContent=n?('figure pack: '+n+' files'):'no figure to pack';});
+document.addEventListener('pb:filter',function(e){var d=e.detail||{};if(d.source!=='bins'||typeof d.text!=='string'||d.text===t.value)return;t.value=d.text;apply();});
 restore();apply();
 })();
 </script>
