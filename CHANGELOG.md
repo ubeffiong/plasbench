@@ -13,6 +13,13 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Fixed -- gplas2_mob "no suitable plasmids" was still recorded as failed
+- The fix that records gplas's own "There are no suitable plasmids to create the walks" answer as a completed run with an empty prediction wrote its marker one folder
+  above the one `adapters/adapt_gplas.sh` reads (`OUT/`, while the adapter is given `OUT/results`). The adapter never saw it, exited 3 ("no output from gplas") and
+  `tool_status.tsv` still said `failed` for *E. coli* samn21037614 in the fourth OPBI trial run (2 January 2027). The marker is now written under `OUT/results/`.
+  `test/test_gplas_predict_or_none.sh` now runs the adapter on the folder `04_run_tools.sh` gives it, and fails without the fix (the earlier unit test put the marker in the
+  adapter's own folder, so it could not see the mismatch).
+
 ### Added -- a figure pack, shared search and a measured budget for the model and bin views
 
 Both the Reliability and models view and the Bins view get a **Figure pack (zip)** button that saves every visible card as SVG and CSV, each stamped with the version line (`assets/report/figure_pack.html`, a stored zip written in the page and checked against Python's `zipfile`). The models bar now folds away a card when none of its rows match, and its text box is shared with the Bins search. `test/test_report_budget.py` measures the size and build time of the new sections (a 30000-row table gives a section no bigger than a 4000-row one) and prints the margin.
