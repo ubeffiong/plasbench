@@ -120,3 +120,7 @@ Under the matrix, an *Explore the bins* panel draws the rows of the table as lin
 - **Compare**: open a bin and press *Pin for comparison*; up to four bins sit side by side, and a fifth is refused with a message.
 
 A brush and the pins are kept in the address, so a link restores them. Every chart follows the table's filters. Nothing here computes a score: a brush hides rows. The draggable threshold is the slider of the threshold section, which re-reads a stored row of the sweep.
+
+## `benchmark.bin_features.tsv`: where each feature lies
+
+Columns: `sample, tool, bin_id, contig, contig_length, contig_offset, feature_type, label, source, start, end, strand` (append-only contract). One row per annotated feature with a position: replicons, mobility and conjugation genes, oriT, chromosomal rRNA, resistance genes, insertion sequences. `contig_offset` is where the contig starts in the bin when the contigs are laid end to end, longest first; `start` and `end` are on the contig. A blank position is blank, never 0. Maintenance genes have no coordinates in their source tables and are not here. A bin that was not annotated has no rows; that is not the same as having no features. The file is written sorted, so the same input gives the same bytes. The report draws it as a circle only when the assembly graph closes the bin, otherwise as contigs on a line, and no scorer, ranking or recommender reads it.

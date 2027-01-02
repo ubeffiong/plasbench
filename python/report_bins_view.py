@@ -122,6 +122,7 @@ class Data:
         self.bins = self.ctx.t("bin_scorecard")
         self.checks = self.ctx.t("bin_checks")
         self.contigs = self.ctx.t("bin_scorecard_contigs")
+        self.features = self.ctx.t("bin_features")
         self.validation = self.ctx.t("bin_scorecard_validation")
         self.whatif = self.ctx.t("bin_scorecard_whatif")
         self.calibration = self.ctx.t("bin_scorecard_calibration")
@@ -134,6 +135,9 @@ class Data:
         self.contigs_by = defaultdict(list)
         for r in self.contigs:
             self.contigs_by[key_of(r)].append(r)
+        self.features_by = defaultdict(list)
+        for r in self.features:
+            self.features_by[key_of(r)].append(r)
         self.ref_samples = {r.get("sample") for r in self.truth}
         self._island = None
 
@@ -188,7 +192,7 @@ def contig_table(contigs):
             "<tbody>%s</tbody></table></div>" % "".join(body))
 
 
-def detail_html(row, checks, contigs, rules_cats):
+def detail_html(row, checks, contigs, rules_cats, features=None, data_has_features=False):
     """The detail panel of one bin: header, ring, strip, every check with its reason, the contigs."""
     summary = summary_of(row)
     centre = ("%s" % row.get("bin_id", ""), "{:,} bp".format(length_of(row)))
@@ -210,6 +214,12 @@ def detail_html(row, checks, contigs, rules_cats):
     figs = ""
     figs += "<figure class='bn-fig'>%s</figure>" % ring.svg if ring.svg else "<p class='note'>%s</p>" % esc(ring.note)
     figs += "<figure class='bn-fig'>%s%s</figure>" % (strip.svg, ("<p class='note'>%d contig(s) without a copy number are not drawn (a blank is not a zero).</p>" % strip.omitted) if strip.omitted and strip.svg else "") if strip.svg else "<p class='note'>%s</p>" % esc(strip.note)
+    fmap = bc.feature_map(features or [], contigs, row.get("graph_closed", ""), "Features of %s" % row.get("bin_id", ""))
+    if fmap.svg:
+        figs += "<figure class='bn-fig'>%s<p class='note'>Where the annotated features lie%s. %d feature(s) without a position are not drawn. Maintenance genes come from a protein table without positions and are not on this map.</p></figure>" % (
+            fmap.svg, " (a circle, because the assembly graph closes this bin)" if str(row.get("graph_closed", "")).strip().lower() == "yes" else " (contigs laid end to end; a boundary is not a join)", fmap.omitted)
+    elif data_has_features:
+        figs += "<p class='note'>%s</p>" % esc(fmap.note)
     compat = {(r.get("kind", ""), r.get("type_a", ""), r.get("type_b", "")) for r in read_config_tsv("replicon_compatibility.tsv")}
     net = bc.replicon_network([n for n in str(row.get("rep_names", "")).split(";")], compat, "Replicons of %s" % row.get("bin_id", ""))
     if net.svg:
@@ -225,7 +235,7 @@ def detail_island(results_dir, data=None):
     out, used = {}, 0
     for row in sort_rows(data.bins):
         k = key_of(row)
-        html_ = detail_html(row, data.checks_by.get(k, []), data.contigs_by.get(k, []), rules_cats)
+        html_ = detail_html(row, data.checks_by.get(k, []), data.contigs_by.get(k, []), rules_cats, data.features_by.get(k, []), bool(data.features))
         if used + len(html_) > ISLAND_BUDGET:
             continue
         out[k] = html_

@@ -149,3 +149,15 @@ provenance.json	observed_pair_min_share	Other settings recorded	provenance secti
 provenance.json	categories	Other settings recorded	provenance section
 provenance.json	summary_values	Other settings recorded	provenance section
 provenance.json	schema_version	Other settings recorded	provenance section
+bin_features	sample	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	tool	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	bin_id	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	contig	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	contig_length	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	contig_offset	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	feature_type	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	label	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	source	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	start	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	end	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value
+bin_features	strand	bn-fig	detail panel feature map (a circle when the graph closes the bin, else contigs laid end to end); the hover text and the lane give the value

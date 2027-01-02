@@ -603,6 +603,8 @@ def _file_entries():
           "The same checks in long form, with the reason, the evidence source and whether the tool uses that evidence; linked from the per-bin panel and drawn in the Bins view and listed in the Artifact explorer.", expected=False),
         S("benchmark.bin_scorecard_contigs.tsv", ag, "Per-bin biological check: per contig", "bin_scorecard.py", "all", "shown",
           "Depth, copy number, multi-mapped read share, repeat masking and marker hits of each contig of each bin, so a flag can be traced to its contig; drawn in the Bins view and listed in the Artifact explorer.", expected=False),
+        S("benchmark.bin_features.tsv", ag, "Per-bin biological check: where each annotated feature lies", "bin_scorecard.py", "all", "shown",
+          "The replicon, mobility, resistance, insertion-sequence and rRNA features of each bin with their positions, drawn as a map in the Bins detail panel (a circle only when the graph closes the bin).", expected=False),
         S("benchmark.bin_scorecard_validation.tsv", ag, "Per-bin biological check: how each rule behaves against the truth", "bin_scorecard_validation.py", "all", "shown",
           "Sensitivity, specificity and positive predictive value of each rule for merged plasmids and chromosomal content, by size band, with isolate-resampled intervals; drawn in the Bins view and listed in the Artifact explorer.", expected=False),
         S("benchmark.bin_scorecard_whatif.tsv", ag, "Per-bin biological check: what if the flagged bins were left out", "bin_scorecard_validation.py", "all", "shown",

@@ -375,3 +375,89 @@ def replicon_network(names, compat, title=""):
     out.append(gs._text(10, height - 6, "green listed pair \u00b7 blue dashed multi-allele \u00b7 red not listed (chimera candidate) \u00b7 grey dashed unverified", 9, fill="#555"))
     out.append("</svg>")
     return gs.Chart("".join(out), len(names), 0, rows)
+
+
+FEATURE_LANES = (("replicon", "Replicon", "#0072B2", ("replicon",)), ("mobility", "Mobility", "#009E73", ("mob", "mpf", "orit", "mobility", "relaxase")),
+                 ("amr", "Resistance", "#D55E00", ("amr",)), ("is", "Insertion sequence", "#E69F00", ("insertion_sequence", "transposase")), ("rrna", "Chromosomal rRNA", "#b2182b", ("rRNA", "rrna")))
+
+
+def lane_of(feature_type):
+    for key, label, colour, types in FEATURE_LANES:
+        if feature_type in types:
+            return key
+    return "other"
+
+
+def feature_map(features, contigs, closed, title=""):
+    """Where the annotated features lie on one bin. `contigs` = the bin's contig rows (contig, length_bp), laid end to end longest first; `features` = its bin_features rows.
+    A circle only when the assembly graph closes the bin (closed == 'yes'); otherwise the contigs sit on a line and nothing implies they are adjacent. A feature without a start and an end
+    is left out and counted, never placed at zero. Each kind of feature has its own lane."""
+    order = sorted(((str(c.get("contig", "")), int(num(c.get("length_bp")) or 0)) for c in contigs), key=lambda t: (-t[1], t[0]))
+    total = sum(l for _, l in order)
+    if not order or total <= 0:
+        return gs.empty_chart("this bin has no contig with a length")
+    offset, at = {}, 0
+    for name, length in order:
+        offset[name] = at
+        at += length
+    placed, omitted = [], 0
+    for f in features:
+        s0, e0, name = num(f.get("start")), num(f.get("end")), str(f.get("contig", ""))
+        if s0 is None or e0 is None or name not in offset:
+            omitted += 1
+            continue
+        placed.append((offset[name] + min(s0, e0), offset[name] + max(s0, e0), f))
+    if not placed:
+        return gs.Chart("", 0, omitted, [], "no annotated feature with a position was written for this bin (the annotation did not run, or found none)" if not features else "no feature has a position")
+    lanes = [key for key, _, _, _ in FEATURE_LANES if any(lane_of(f.get("feature_type")) == key for _, _, f in placed)]
+    if any(lane_of(f.get("feature_type")) == "other" for _, _, f in placed):
+        lanes.append("other")
+    meta = {key: (label, colour) for key, label, colour, _ in FEATURE_LANES}
+    meta["other"] = ("Other", "#8a8f8c")
+    circle = str(closed).strip().lower() == "yes"
+    out = []
+    rows = [{"contig": f.get("contig"), "feature_type": f.get("feature_type"), "label": f.get("label"), "source": f.get("source"), "position_in_bin": "%d-%d" % (a, b), "lane": meta[lane_of(f.get("feature_type"))][0]}
+            for a, b, f in placed]
+    if circle:
+        width, height, cx, cy, r0 = 420, 420, 210, 210, 150
+        out.append(gs._open(width, height, title or "Features of a closed bin", "The annotated features of a bin whose assembly graph closes it, as arcs on a circle."))
+        out.append("<circle cx='%d' cy='%d' r='%d' fill='none' stroke='#cfd8d2' stroke-width='1'/>" % (cx, cy, r0))
+        frac = lambda pos: 2.0 * math.pi * pos / total       # clockwise from the top, as _arc and _xy expect
+        for name, length in order:
+            x1, y1 = _xy(cx, cy, r0 - 6, frac(offset[name]))
+            x2, y2 = _xy(cx, cy, r0 + 6 + 14 * len(lanes), frac(offset[name]))
+            out.append(gs._line(x1, y1, x2, y2, "#555", 0.8, "2 2"))
+        for i, key in enumerate(lanes):
+            ro, ri = r0 + 6 + 14 * (i + 1), r0 + 6 + 14 * i + 2
+            for a0, b0, f in placed:
+                if lane_of(f.get("feature_type")) != key:
+                    continue
+                b1 = max(b0, a0 + total * 0.004)
+                tip = "%s | %s | %s | %d-%d" % (f.get("label"), meta[key][0], f.get("source"), a0, b0)
+                out.append("<g class='gs-mark' data-key='%s'><title>%s</title><path d='%s' fill='%s'/></g>" % (esc(f.get("contig", "")), esc(tip), _arc(cx, cy, ro, ri, frac(a0), frac(b1)), meta[key][1]))
+        out.append(gs._text(cx, cy - 4, "%s bp" % "{:,}".format(total), 13, "middle", "bold"))
+        out.append(gs._text(cx, cy + 14, "closed by the assembly graph", 10, "middle", fill="#555"))
+    else:
+        left, right, lane_h = 150, 20, 18
+        width, height = 760, 50 + lane_h * len(lanes) + 40
+        px = width - left - right
+        xs = lambda pos: left + pos / float(total) * px
+        out.append(gs._open(width, height, title or "Features of a bin", "The annotated features of a bin, with its contigs laid end to end, longest first."))
+        base = 30 + lane_h * len(lanes)
+        for i, key in enumerate(lanes):
+            y = 24 + i * lane_h
+            out.append(gs._line(left, y + lane_h / 2.0, left + px, y + lane_h / 2.0, "#eef1ef"))
+            out.append(gs._text(left - 6, y + lane_h / 2.0 + 4, meta[key][0], 10, "end", fill="#333"))
+            for a0, b0, f in placed:
+                if lane_of(f.get("feature_type")) != key:
+                    continue
+                out.append("<g class='gs-mark' data-key='%s'><title>%s</title><rect x='%.1f' y='%.1f' width='%.1f' height='%d' fill='%s'/></g>" % (
+                    esc(f.get("contig", "")), esc("%s | %s | %s | %d-%d" % (f.get("label"), meta[key][0], f.get("source"), a0, b0)), xs(a0), y + 2, max(2.0, xs(b0) - xs(a0)), lane_h - 5, meta[key][1]))
+        for j, (name, length) in enumerate(order):
+            x0, x1 = xs(offset[name]), xs(offset[name] + length)
+            out.append("<g class='gs-mark' data-key='%s'><title>%s</title><rect x='%.1f' y='%d' width='%.1f' height='10' fill='%s' stroke='#fff'/></g>" % (
+                esc(name), esc("%s, %s bp" % (name, "{:,}".format(length))), x0, base, max(1.0, x1 - x0), "#9aa59d" if j % 2 else "#6b7770"))
+        out.append(gs._text(left + px / 2.0, base + 28, "contigs laid end to end, longest first; a boundary is not a join (%s bp)" % "{:,}".format(total), 10, "middle", fill="#555"))
+    out.append("</svg>")
+    return gs.Chart("".join(out), len(placed), omitted, rows)
+

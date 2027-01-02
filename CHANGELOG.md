@@ -13,6 +13,14 @@ history is lost, only the numbering is cleaner. See
 
 ## [Unreleased]
 
+### Added -- `benchmark.bin_features.tsv` and a feature map for each predicted bin
+
+`plasbench analysis bin-scorecard` now also writes `benchmark.bin_features.tsv` (append-only contract): one row per annotated feature of each predicted bin, with the contig, the contig's offset in the bin and the start and end on the contig. The report's detail panel draws it as a circle only when the assembly graph closes the bin, otherwise as contigs on a line (a boundary is not a join). Maintenance genes have no coordinates and are not on the map; a bin that was not annotated has no rows; a blank position is blank, never 0. No scorer reads it.
+
+### Documented -- the model and bin views of the report
+
+README sections "Shown in the report: the Reliability and models view" and "Added on 2 January" give the formulas (isotonic reliability curve, coverage band, kernel density, treemap, query grammar), the choices, what each is not and what is not built; `docs/METHODS.md`, `docs/MODEL_VALIDATION.md`, `docs/REPORT_MODELS.md` (with how each piece is tested) and `docs/BIN_SCORECARD.md` are updated; six capabilities are listed in `docs/CAPABILITIES.md`.
+
 ### Added -- a figure pack, shared search and a measured budget for the model and bin views
 
 Both the Reliability and models view and the Bins view get a **Figure pack (zip)** button that saves every visible card as SVG and CSV, each stamped with the version line (`assets/report/figure_pack.html`, a stored zip written in the page and checked against Python's `zipfile`). The models bar now folds away a card when none of its rows match, and its text box is shared with the Bins search. `test/test_report_budget.py` measures the size and build time of the new sections (a 30000-row table gives a section no bigger than a 4000-row one) and prints the margin.

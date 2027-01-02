@@ -92,6 +92,10 @@ A fitted model needs at least 20 independence clusters (a BioProject, else a sou
 
 A sheet that meets the gate is not a result: the cohort has to be run, truth labels attached and the analyses executed. Until then the table above is the whole answer to "how reliable is it?": counts and withheld statuses, not probabilities.
 
+## Where the results are shown
+
+The report's *Reliability and models* view shows each model's state against these gates, the cohort run's progress, and a card per table ([REPORT_MODELS.md](REPORT_MODELS.md)). A model below its gate is drawn as withheld with its reason, never as a number.
+
 ## Reproducing it
 
 ```bash

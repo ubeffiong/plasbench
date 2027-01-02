@@ -443,3 +443,4 @@ benchmark.model_ablation_strata.tsv	aggregate	model_ablation.py	6	the consensus 
 benchmark.feature_model_comparison.tsv	aggregate	feature_model_comparison.py	6	the consensus tables and, for calibration, the sample sheet	re-run stage 6, or plasbench analysis feature-models		enriches	rel-features
 benchmark.feature_model_units.tsv	aggregate	feature_model_comparison.py	6	the consensus tables and, for calibration, the sample sheet	re-run stage 6, or plasbench analysis feature-models		enriches	rel-features
 benchmark.dissim_exact.tsv	aggregate	dissim_exact.py	6	the consensus tables and, for calibration, the sample sheet	re-run stage 6, or plasbench analysis dissim-exact		enriches	rel-exact
+benchmark.bin_features.tsv	aggregate	bin_scorecard.py	6	the predictions' bins and the annotation of their contigs	re-run stage 6 (plasbench report / scripts/06_aggregate.sh) from the results folder		enriches	bins
